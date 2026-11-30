@@ -71,76 +71,6 @@
       "section": "05 §19.3 (Command table)",
       "location": "Scene views: frame markers, ghosts and pivot paths"
     },
-    "cell.blank.add": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Insert Blank Cell"
-    },
-    "cell.blank.remove": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Delete Blank Cell"
-    },
-    "cell.clipboard.apply": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Edit > Paste / Paste Special with cells selected"
-    },
-    "cell.clipboard.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Edit > Cut / Copy with cells selected in the Exposure Sheet or Timeline"
-    },
-    "cell.columnate.apply": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Columnate dialog"
-    },
-    "cell.cycle.create": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Create Cycle"
-    },
-    "cell.drawing.duplicate": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Duplicate Drawing"
-    },
-    "cell.exposure.add": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Add Exposure"
-    },
-    "cell.exposure.remove": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Remove Exposure"
-    },
-    "cell.exposure.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Set Exposure to 1/2/3/N"
-    },
-    "cell.fill.apply": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Extend Exposure"
-    },
-    "cell.note.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet cell context: Set Cell Note"
-    },
-    "cell.range.add": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Insert Cells"
-    },
-    "cell.range.delete": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Edit > Delete with cells selected in the Exposure Sheet or Timeline"
-    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
@@ -221,26 +151,6 @@
       "section": "04 §17.4 (Command table)",
       "location": "Library view of the scene: Duplicate Drawing"
     },
-    "element.drawing.rename": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet cell context: Rename Drawing; library view of the scene"
-    },
-    "element.drawingContent.delete": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet and Timeline cell context: Clear Drawing"
-    },
-    "element.drawingLock.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet cell context: Lock / Unlock Drawing"
-    },
-    "element.mediaLength.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet media cell context: Reset Media"
-    },
     "element.properties.set": {
       "owner": "M5 C5.2",
       "section": "04 §17.4 (Command table)",
@@ -260,11 +170,6 @@
       "owner": "M8 C8.1",
       "section": "04 §11.11 (Sound rows)",
       "location": "Timeline row and ruler context: Sound Waveforms (ruling E-9: shown with its owner until sound rows exist)"
-    },
-    "xsheet.lightTable.add": {
-      "owner": "M5 C5.2",
-      "section": "04 §13.18, §15.2",
-      "location": "Exposure Sheet and Timeline: cell and column-header contexts, Send to Static Light Table; cells dragged onto the panel"
     },
     "xsheet.lightTable.move": {
       "owner": "M5 C5.2",

@@ -3,7 +3,7 @@
 // a margin of one) are rendered. A press on a header goes to the kernel's timing-gesture interpreter (the panel's
 // handlers on the strip: click selects the element, a drag reorders); a double click renames in place (E-50, with E-53's
 // rule); the border is a window-only drag that previews the width and sends one `xsheet.columnWidth.set` at release.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { columnBoxes, sheetWindow } from './geometry';
 import type { SheetColumn } from './model';
@@ -22,7 +22,16 @@ interface Renaming {
   readonly refusal?: string;
 }
 
+/** What the panel can ask of the headers: the rename editor a context item opens (E-50: one thing with the double
+ *  click's). */
+export interface SheetHeadersApi {
+  rename(elementId: string): void;
+}
+
 export interface SheetHeadersProps {
+  readonly apiRef?: Ref<SheetHeadersApi>;
+  /** A header's context menu (the pointer's, or the keyboard's on the current column). */
+  onHeaderMenu(e: React.MouseEvent<HTMLElement>, elementId: string): void;
   readonly columns: readonly SheetColumn[];
   readonly widths: readonly number[];
   readonly scrollLeft: number;
@@ -60,6 +69,12 @@ export function SheetHeaders(p: SheetHeadersProps) {
   };
   const sending = useRef(false);
   const editor = useRef<HTMLInputElement | null>(null);
+  useImperativeHandle(p.apiRef, () => ({
+    rename: (elementId: string) => {
+      const col = p.columns.find((c) => c.elementId === elementId);
+      if (col) putRenaming({ elementId, text: col.name });
+    },
+  }));
   const renamingId = renaming?.elementId ?? null;
   useEffect(() => {
     if (renamingId !== null) editor.current?.select();
@@ -153,6 +168,9 @@ export function SheetHeaders(p: SheetHeadersProps) {
         }}
         onDoubleClick={() => {
           putRenaming({ elementId: col.elementId, text: col.name });
+        }}
+        onContextMenu={(e) => {
+          p.onHeaderMenu(e, col.elementId);
         }}
       >
         {editing ? (

@@ -9,6 +9,7 @@
 // or the kernel's "arrives with" for a command not implemented yet), and an item no command performs yet carries its
 // owner (`owner`). A toggle or a radio item shows its state (04 line 708): `check`, with the state the kernel completes.
 import type { MenuGroup } from '../shell/contextMenuModel';
+import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { CELL_BASED, loopable, PARENTABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
@@ -39,6 +40,8 @@ export interface DialogItem {
 export interface TimelineMenu {
   readonly groups: readonly MenuGroup[];
   readonly dialogs: readonly DialogItem[];
+  /** Items of `groups` that open one of the cell dialogs both views share (M5 C5.2b), by item id. */
+  readonly cellDialogs?: Readonly<Record<string, CellDialogItem>>;
 }
 
 /** The element types of Add (04 §3.1; `element.create`'s `type`). */
@@ -452,9 +455,16 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
   const keys = row.keyframes.map((k) => k.frame).sort((x, y) => x - y);
   const startKey = keys.filter((k) => k <= frame).at(-1) ?? frame;
   const endKey = keys.find((k) => k >= frame) ?? frame;
+  // The items that collect a value open the cell dialogs the Exposure Sheet's open (04 §13.4 to §13.10).
+  const cellDialogs: Record<string, CellDialogItem> = {};
+  const dialogItem = (itemId: string, label: string, dialog: CellDialog) => {
+    const d: CellDialogItem = { id: itemId, label, dialog, elementIds: [id], from: frame, to: frame };
+    cellDialogs[itemId] = d;
+    return { id: itemId, label, ...cellDialogCommand(d) };
+  };
   const groups: MenuGroup[] = [
     {
-      // Ruling E-2 (a): the cell commands, disabled with their owner M5 C5.2 until it binds them in both views.
+      // Ruling E-2 (a): the cell commands, bound in both views by M5 C5.2b.
       label: 'Exposure',
       items: [
         {
@@ -475,29 +485,14 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           command: 'cell.exposure.set',
           params: { ...cells, length: n },
         })),
-        {
-          id: 'timeline.cell.exposureN',
-          label: 'Set Exposure to N…',
-          command: 'cell.exposure.set',
-          params: cells,
-        },
-        {
-          id: 'timeline.cell.fill',
-          label: 'Extend Exposure',
-          command: 'cell.fill.apply',
-          params: { elementIds: [id], frame },
-        },
+        dialogItem('timeline.cell.exposureN', 'Set Exposure to N…', 'exposureN'),
+        dialogItem('timeline.cell.fill', 'Extend Exposure…', 'extend'),
       ],
     },
     {
       label: 'Cells',
       items: [
-        {
-          id: 'timeline.cell.insertCells',
-          label: 'Insert Cells…',
-          command: 'cell.range.add',
-          params: { elementIds: [id], frame },
-        },
+        dialogItem('timeline.cell.insertCells', 'Insert Cells…', 'insertCells'),
         {
           id: 'timeline.cell.insertBlank',
           label: 'Insert Blank Cell',
@@ -510,18 +505,8 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           command: 'cell.blank.remove',
           params: { elementIds: [id], frame },
         },
-        {
-          id: 'timeline.cell.cycle',
-          label: 'Create Cycle…',
-          command: 'cell.cycle.create',
-          params: { elementId: id, from: frame, to: frame },
-        },
-        {
-          id: 'timeline.cell.columnate',
-          label: 'Columnate…',
-          command: 'cell.columnate.apply',
-          params: { elementId: id, frame },
-        },
+        dialogItem('timeline.cell.cycle', 'Create Cycle…', 'cycle'),
+        dialogItem('timeline.cell.columnate', 'Columnate…', 'columnate'),
         {
           id: 'timeline.cell.duplicateDrawing',
           label: 'Duplicate Drawing',
@@ -619,7 +604,7 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           },
         ]
       : [];
-  return { groups, dialogs };
+  return { groups, dialogs, cellDialogs };
 }
 
 /** The ruler context (04 line 706, 09 line 85). */

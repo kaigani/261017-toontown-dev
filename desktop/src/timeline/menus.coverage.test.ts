@@ -196,7 +196,7 @@ describe('the Timeline contexts hold 04 §11.9 (ruling E-47)', () => {
     for (const i of owned) expect(i.command, i.id).toBe('');
   });
 
-  it('the C5.2 cell commands are shown disabled with their owner (E-2 a)', () => {
+  it('the C5.2 cell commands are in the cell context and have left the deferred list (E-2 a, bound by C5.2b)', () => {
     const deferred = (deferredTable as { deferred: Record<string, { owner: string }> }).deferred;
     const items = cellMenu(peg, 5).groups.flatMap((g) => g.items);
     for (const command of [
@@ -215,7 +215,7 @@ describe('the Timeline contexts hold 04 §11.9 (ruling E-47)', () => {
         items.some((i) => i.command === command),
         command,
       ).toBe(true);
-      expect(deferred[command]?.owner, command).toBe('M5 C5.2');
+      expect(deferred[command], command).toBeUndefined();
     }
   });
 

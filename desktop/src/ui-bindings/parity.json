@@ -71,6 +71,21 @@
     "float:text:selection",
     "float:xsheet",
     "float:xsheet:editor",
+    "xsheetContextMenu:drawingCells",
+    "dialog:Set Exposure",
+    "dialog:Extend Exposure",
+    "dialog:Insert Cells",
+    "dialog:Create Cycle",
+    "dialog:Columnate",
+    "dialog:Rename Drawing",
+    "dialog:Set Cell Note",
+    "xsheetContextMenu:imageCells",
+    "xsheetContextMenu:mediaCells",
+    "xsheetContextMenu:soundCells",
+    "xsheetContextMenu:header",
+    "dialog:Update Element Note",
+    "dialog:Marker Colour",
+    "xsheetContextMenu:emptyArea",
     "float:properties:drawing"
   ],
   "dom": [
@@ -168,6 +183,20 @@
       }
     },
     {
+      "id": "cellColumnate.submit",
+      "surface": "dialog:Columnate",
+      "commands": [
+        "cell.columnate.apply"
+      ]
+    },
+    {
+      "id": "cellCycle.submit",
+      "surface": "dialog:Create Cycle",
+      "commands": [
+        "cell.cycle.create"
+      ]
+    },
+    {
       "id": "toolbarSheet.restore",
       "surface": "dialog:Customize Toolbar",
       "commands": [
@@ -201,6 +230,20 @@
       "surface": "dialog:Extend Children Exposure",
       "commands": [
         "element.childExposure.apply"
+      ]
+    },
+    {
+      "id": "cellExtend.submit",
+      "surface": "dialog:Extend Exposure",
+      "commands": [
+        "cell.fill.apply"
+      ]
+    },
+    {
+      "id": "cellInsert.submit",
+      "surface": "dialog:Insert Cells",
+      "commands": [
+        "cell.range.add"
       ]
     },
     {
@@ -266,6 +309,13 @@
       ]
     },
     {
+      "id": "cellRenameDrawing.submit",
+      "surface": "dialog:Rename Drawing",
+      "commands": [
+        "element.drawing.rename"
+      ]
+    },
+    {
       "id": "workspaceRename.submit",
       "surface": "dialog:Rename Workspace",
       "commands": [
@@ -273,10 +323,24 @@
       ]
     },
     {
+      "id": "cellNote.submit",
+      "surface": "dialog:Set Cell Note",
+      "commands": [
+        "cell.note.set"
+      ]
+    },
+    {
       "id": "timelineCurrentFrame.submit",
       "surface": "dialog:Set Current Frame",
       "commands": [
         "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "id": "cellExposureN.submit",
+      "surface": "dialog:Set Exposure",
+      "commands": [
+        "cell.exposure.set"
       ]
     },
     {
@@ -3939,6 +4003,20 @@
       ]
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.addExposure",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.addKey",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -3948,6 +4026,17 @@
         "nodeIds": [
           "el_peg"
         ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.columnate",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.columnate.apply"
+      ],
+      "params": {
+        "elementId": "el_peg",
         "frame": 3
       }
     },
@@ -3986,6 +4075,18 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.cycle",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.cycle.create"
+      ],
+      "params": {
+        "elementId": "el_peg",
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.delete",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -3993,6 +4094,31 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.deleteBlank",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.duplicateDrawing",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.drawing.duplicate"
+      ],
+      "params": {
+        "elementId": "el_peg",
+        "from": 3,
+        "to": 3
       }
     },
     {
@@ -4006,6 +4132,65 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.exposure1",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 1
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure2",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 2
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposure3",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3,
+        "length": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.exposureN",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.extendChildren",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -4013,6 +4198,45 @@
       ],
       "params": {
         "pegId": "el_peg"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.fill",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.fill.apply"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertBlank",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "frame": 3
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.insertCells",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "frame": 3
       }
     },
     {
@@ -4037,6 +4261,20 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.removeExposure",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.exposure.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_peg"
+        ],
+        "from": 3,
+        "to": 3
       }
     },
     {
@@ -5862,6 +6100,1248 @@
       "params": {
         "context": "staging"
       }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.addExposure",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.changeLabel",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.label.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.clearDrawing",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "element.drawingContent.delete"
+      ],
+      "params": {
+        "drawingIds": [
+          "dr_1"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.columnate",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.columnate.apply"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cycle",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.cycle.create"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "edit.delete"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.duplicateDrawing",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.drawing.duplicate"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure1",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4,
+        "length": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure2",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4,
+        "length": 2
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure3",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4,
+        "length": 3
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposureN",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.extend",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.fill.apply"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importArtwork",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lightTable",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "xsheet.lightTable.add"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lock",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "element.drawingLock.set"
+      ],
+      "params": {
+        "drawingIds": [
+          "dr_1"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.note",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.note.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.exposure.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.renameDrawing",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "element.drawing.rename"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.add.annotation",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation"
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.add.drawing",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing"
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.add.image",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image"
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.add.media",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media"
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.add.sound",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound"
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.elementNames",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "elementNames": true
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.exposureText",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "exposureText": true
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.import",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.notes",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "notes": false
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.resetWidths",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "xsheet.columnWidth.set"
+      ],
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "id": "xsheet.gridMenu.xsheet.grid.thumbnails",
+      "surface": "xsheetContextMenu:emptyArea",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "thumbnails": true
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.arrange.back",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.arrange.backward",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.arrange.forward",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.arrange.front",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.clone",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_bob"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.copy",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.cut",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.defaultColour",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "marker": ""
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.delete",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.delete"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.duplicate",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.hide",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "scope": "xsheet",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.hideOthers",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "scope": "xsheet",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.lightTable",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "xsheet.lightTable.add"
+      ],
+      "params": {
+        "items": [
+          {
+            "elementId": "el_bob",
+            "frame": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.markerColour",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.note",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_bob"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.rename",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_bob"
+      }
+    },
+    {
+      "id": "xsheet.headerMenu.xsheet.header.showAll",
+      "surface": "xsheetContextMenu:header",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "xsheet",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.addExposure",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.changeLabel",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.label.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.columnate",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.columnate.apply"
+      ],
+      "params": {
+        "elementId": "el_img",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cycle",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.cycle.create"
+      ],
+      "params": {
+        "elementId": "el_img",
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "edit.delete"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure1",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure2",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 2
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure3",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 3
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposureN",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.extend",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.fill.apply"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importImages",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importMovie",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lightTable",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "xsheet.lightTable.add"
+      ],
+      "params": {
+        "items": [
+          {
+            "elementId": "el_img",
+            "frame": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.note",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.note.set"
+      ],
+      "params": {
+        "elementId": "el_img",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.exposure.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.renameDrawing",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "element.drawing.rename"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.addExposure",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.columnate",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.columnate.apply"
+      ],
+      "params": {
+        "elementId": "el_med",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cycle",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.cycle.create"
+      ],
+      "params": {
+        "elementId": "el_med",
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "edit.delete"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure1",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure2",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 2
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure3",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1,
+        "length": 3
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposureN",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.extend",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.fill.apply"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.play",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "elementId": "el_med"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "cell.exposure.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.resetMedia",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "element.mediaLength.set"
+      ],
+      "params": {
+        "elementId": "el_med"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.stop",
+      "surface": "xsheetContextMenu:mediaCells",
+      "commands": [
+        "sound.stop"
+      ],
+      "params": {}
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "edit.delete"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "cell.blank.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snd"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteSound",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.placement.remove"
+      ],
+      "params": {
+        "placementId": "pl_1"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importSound",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {
+        "elementId": "el_snd",
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "cell.blank.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snd"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "cell.range.add"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snd"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lipSync",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "lipsync.display.set"
+      ],
+      "params": {
+        "elementId": "el_snd",
+        "enabled": true
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.play",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.play"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.recomputeLipSync",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "lipsync.detect"
+      ],
+      "params": {
+        "elementId": "el_snd"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.stop",
+      "surface": "xsheetContextMenu:soundCells",
+      "commands": [
+        "sound.stop"
+      ],
+      "params": {}
     }
   ],
   "guiOnly": [
@@ -5914,6 +7394,66 @@
       "id": "checkProject.cancel",
       "surface": "dialog:Check Project",
       "reason": "dismiss"
+    },
+    {
+      "id": "cellColumnate.cancel",
+      "surface": "dialog:Columnate",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellColumnate.each",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.first",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.insert",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.last",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.lastFor",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.loops",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.mode",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.overwrite",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellColumnate.total",
+      "surface": "dialog:Columnate",
+      "reason": "typing"
+    },
+    {
+      "id": "cellCycle.cancel",
+      "surface": "dialog:Create Cycle",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellCycle.value",
+      "surface": "dialog:Create Cycle",
+      "reason": "typing"
     },
     {
       "id": "toolbarSheet.add",
@@ -6126,9 +7666,49 @@
       "reason": "typing"
     },
     {
+      "id": "cellExtend.cancel",
+      "surface": "dialog:Extend Exposure",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellExtend.value",
+      "surface": "dialog:Extend Exposure",
+      "reason": "typing"
+    },
+    {
       "id": "help.cancel",
       "surface": "dialog:Help",
       "reason": "dismiss"
+    },
+    {
+      "id": "cellInsert.after",
+      "surface": "dialog:Insert Cells",
+      "reason": "typing"
+    },
+    {
+      "id": "cellInsert.all",
+      "surface": "dialog:Insert Cells",
+      "reason": "typing"
+    },
+    {
+      "id": "cellInsert.before",
+      "surface": "dialog:Insert Cells",
+      "reason": "typing"
+    },
+    {
+      "id": "cellInsert.cancel",
+      "surface": "dialog:Insert Cells",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellInsert.count",
+      "surface": "dialog:Insert Cells",
+      "reason": "typing"
+    },
+    {
+      "id": "cellInsert.named",
+      "surface": "dialog:Insert Cells",
+      "reason": "typing"
     },
     {
       "id": "timelineMarkerColour.cancel",
@@ -6281,6 +7861,16 @@
       "reason": "typing"
     },
     {
+      "id": "cellRenameDrawing.cancel",
+      "surface": "dialog:Rename Drawing",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellRenameDrawing.value",
+      "surface": "dialog:Rename Drawing",
+      "reason": "typing"
+    },
+    {
       "id": "workspaceRename.cancel",
       "surface": "dialog:Rename Workspace",
       "reason": "dismiss"
@@ -6291,6 +7881,16 @@
       "reason": "typing"
     },
     {
+      "id": "cellNote.cancel",
+      "surface": "dialog:Set Cell Note",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellNote.value",
+      "surface": "dialog:Set Cell Note",
+      "reason": "typing"
+    },
+    {
       "id": "timelineCurrentFrame.cancel",
       "surface": "dialog:Set Current Frame",
       "reason": "dismiss"
@@ -6298,6 +7898,16 @@
     {
       "id": "timelineCurrentFrame.value",
       "surface": "dialog:Set Current Frame",
+      "reason": "typing"
+    },
+    {
+      "id": "cellExposureN.cancel",
+      "surface": "dialog:Set Exposure",
+      "reason": "dismiss"
+    },
+    {
+      "id": "cellExposureN.value",
+      "surface": "dialog:Set Exposure",
       "reason": "typing"
     },
     {
@@ -18596,72 +20206,7 @@
       "reason": "placeholder"
     },
     {
-      "id": "timeline.cellMenu.timeline.cell.addExposure",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.columnate",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.cycle",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.deleteBlank",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.duplicateDrawing",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.exposure1",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.exposure2",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.exposure3",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.exposureN",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.fill",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.cellMenu.timeline.cell.fitSound",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.insertBlank",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.insertCells",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.cellMenu.timeline.cell.removeExposure",
       "surface": "timelineContextMenu:cells",
       "reason": "placeholder"
     },
@@ -18698,6 +20243,51 @@
     {
       "id": "timeline.rulerMenu.timeline.ruler.waveforms",
       "surface": "timelineContextMenu:ruler",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.capture",
+      "surface": "xsheetContextMenu:drawingCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.scanner",
+      "surface": "xsheetContextMenu:drawingCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.vectorize",
+      "surface": "xsheetContextMenu:drawingCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.capture",
+      "surface": "xsheetContextMenu:imageCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.convertToVector",
+      "surface": "xsheetContextMenu:imageCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.scanner",
+      "surface": "xsheetContextMenu:imageCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.selectSound",
+      "surface": "xsheetContextMenu:soundCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.selectToEnd",
+      "surface": "xsheetContextMenu:soundCells",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.selectToStart",
+      "surface": "xsheetContextMenu:soundCells",
       "reason": "placeholder"
     }
   ],
@@ -21607,12 +23197,24 @@
       "file": "desktop/src/panels/DrawingInspectorPage.tsx"
     },
     {
+      "command": "element.drawing.list",
+      "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "element.drawing.list",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
       "command": "element.get",
       "file": "desktop/src/shell/makeActions.tsx"
     },
     {
       "command": "element.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "element.get",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
       "command": "element.parentPeg.create",
@@ -22077,6 +23679,10 @@
       "query": "doc.validate"
     },
     {
+      "surface": "dialog:Columnate",
+      "query": "element.drawing.list"
+    },
+    {
       "surface": "dialog:Customize Toolbar",
       "query": "window.toolbar.list"
     },
@@ -22091,6 +23697,10 @@
     {
       "surface": "dialog:Help",
       "query": "ui.help.get"
+    },
+    {
+      "surface": "dialog:Marker Colour",
+      "query": "element.get"
     },
     {
       "surface": "dialog:Open Backup",
@@ -22111,6 +23721,10 @@
     {
       "surface": "dialog:Project Properties",
       "query": "project.properties.get"
+    },
+    {
+      "surface": "dialog:Update Element Note",
+      "query": "element.get"
     },
     {
       "surface": "float:activity",
@@ -23423,6 +25037,18 @@
     {
       "surface": "viewContextMenu:drawing",
       "query": "tool.options.get"
+    },
+    {
+      "surface": "xsheetContextMenu:drawingCells",
+      "query": "element.drawing.list"
+    },
+    {
+      "surface": "xsheetContextMenu:imageCells",
+      "query": "element.drawing.list"
+    },
+    {
+      "surface": "xsheetContextMenu:mediaCells",
+      "query": "element.drawing.list"
     }
   ],
   "uses": [
@@ -23939,49 +25565,57 @@
     {
       "command": "cell.blank.add",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "cell.blank.remove",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "cell.columnate.apply",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/xsheet/cellDialogViews.tsx",
+        "desktop/src/xsheet/cellDialogs.tsx"
       ]
     },
     {
       "command": "cell.cycle.create",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/xsheet/cellDialogs.tsx"
       ]
     },
     {
       "command": "cell.drawing.duplicate",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "cell.exposure.add",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "cell.exposure.remove",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "cell.exposure.set",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/cellDialogs.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -23994,19 +25628,27 @@
     {
       "command": "cell.fill.apply",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/xsheet/cellDialogs.tsx"
       ]
     },
     {
       "command": "cell.label.set",
       "files": [
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "cell.note.set",
+      "files": [
+        "desktop/src/xsheet/cellDialogs.tsx"
       ]
     },
     {
       "command": "cell.range.add",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/xsheet/cellDialogViews.tsx",
+        "desktop/src/xsheet/cellDialogs.tsx"
       ]
     },
     {
@@ -24028,6 +25670,66 @@
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.mode",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.mode.continuous",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.mode.forwardBackward",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.mode.none",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.placement",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellColumnate.totalShown",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellInsert.all",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellInsert.count",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellInsert.named",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "cellInsert.position",
+      "files": [
+        "desktop/src/xsheet/cellDialogViews.tsx"
       ]
     },
     {
@@ -24396,7 +26098,8 @@
     {
       "command": "draw.vectorize.run",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24541,14 +26244,16 @@
       "command": "edit.copy",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "edit.cut",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24560,7 +26265,8 @@
     {
       "command": "edit.delete",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24593,7 +26299,8 @@
       "command": "edit.paste",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24645,7 +26352,8 @@
       "command": "element.clone",
       "files": [
         "desktop/src/shell/makeActions.tsx",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24661,7 +26369,8 @@
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/dialogOpen.tsx",
         "desktop/src/timeline/dialogs.tsx",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24672,7 +26381,8 @@
         "desktop/src/timeline/dialogOpen.tsx",
         "desktop/src/timeline/dialogs.tsx",
         "desktop/src/timeline/menus.ts",
-        "desktop/src/xsheet/SheetToolbar.tsx"
+        "desktop/src/xsheet/SheetToolbar.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24684,7 +26394,8 @@
     {
       "command": "element.delete",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24702,20 +26413,42 @@
     {
       "command": "element.drawing.list",
       "files": [
-        "desktop/src/panels/DrawingInspectorPage.tsx"
+        "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "element.drawing.rename",
+      "files": [
+        "desktop/src/xsheet/cellDialogs.tsx"
+      ]
+    },
+    {
+      "command": "element.drawingContent.delete",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "element.drawingLock.set",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "element.duplicate",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "element.get",
       "files": [
         "desktop/src/shell/makeActions.tsx",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -24740,6 +26473,12 @@
       "command": "element.locked",
       "files": [
         "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "element.mediaLength.set",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24770,13 +26509,15 @@
       "command": "element.note.set",
       "files": [
         "desktop/src/shell/makeActions.tsx",
-        "desktop/src/timeline/dialogOpen.tsx"
+        "desktop/src/timeline/dialogOpen.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "element.order.move",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24805,7 +26546,8 @@
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx",
-        "desktop/src/xsheet/SheetHeaders.tsx"
+        "desktop/src/xsheet/SheetHeaders.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24831,7 +26573,8 @@
       "command": "element.visibility.set",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -24930,13 +26673,15 @@
     {
       "command": "import.file.run",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "import.movie.run",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -25194,6 +26939,30 @@
       "command": "limit.exceeded",
       "files": [
         "desktop/src/ipc/mockTransport.ts"
+      ]
+    },
+    {
+      "command": "lipsync.detect",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "lipsync.display.set",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "lipsync.mouth.set",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "lipsync.panel.open",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -25825,19 +27594,33 @@
     {
       "command": "sound.editor.open",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "sound.import",
       "files": [
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.placement.remove",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
       "command": "sound.placement.split",
       "files": [
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.play",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -25850,6 +27633,12 @@
       "command": "sound.scrubbing.set",
       "files": [
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "sound.stop",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -27304,7 +29093,235 @@
       ]
     },
     {
+      "command": "xsheet.cell.addExposure",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.capture",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.changeLabel",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.clearDrawing",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.columnate",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.convertToVector",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.copy",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.cut",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.cycle",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.delete",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.deleteBlank",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.deleteSound",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.duplicateDrawing",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.exposureN",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.extend",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.importArtwork",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.importImages",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.importMovie",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.importSound",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.insertBlank",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.insertCells",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.lightTable",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.lipSync",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.lock",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.note",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.paste",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.play",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.recomputeLipSync",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.removeExposure",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.renameDrawing",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.resetMedia",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.scanner",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.selectSound",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.selectToEnd",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.selectToStart",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.stop",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.vectorize",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
       "command": "xsheet.cellEditor",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.cellMenu",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -27312,7 +29329,8 @@
     {
       "command": "xsheet.columnWidth.set",
       "files": [
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -27325,7 +29343,8 @@
     {
       "command": "xsheet.display.set",
       "files": [
-        "desktop/src/xsheet/SheetToolbar.tsx"
+        "desktop/src/xsheet/SheetToolbar.tsx",
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {
@@ -27360,6 +29379,123 @@
       ]
     },
     {
+      "command": "xsheet.grid.import",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.grid.resetWidths",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.gridMenu",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.header.clone",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.copy",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.cut",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.defaultColour",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.delete",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.duplicate",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.editSound",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.hide",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.hideOthers",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.lightTable",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.lipSyncMapping",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.markerColour",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.note",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.rename",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.header.showAll",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.headerMenu",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "xsheet.headers",
       "files": [
         "desktop/src/xsheet/SheetHeaders.tsx"
@@ -27369,6 +29505,12 @@
       "command": "xsheet.headers.drop",
       "files": [
         "desktop/src/xsheet/SheetHeaders.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.add",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
       ]
     },
     {

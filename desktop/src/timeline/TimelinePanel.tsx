@@ -46,6 +46,8 @@ import {
   type TransferOptions,
   type ViewAnswer,
 } from './model';
+import { openCellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
+import { parseSheet } from '../xsheet/model';
 import { dialogCommand, openTimelineDialog } from './dialogOpen';
 import { TransferOptionsDialog } from './dialogs';
 import { useDialogs } from '../shell/dialogsApi';
@@ -766,6 +768,54 @@ export function TimelinePanel() {
     }
     setReveal(null);
   }, [reveal, shown]);
+  /** The cell dialogs both views share (04 §13.4 to §13.10): the Timeline reads the clicked cells' exposures when one
+   *  opens (it holds bars, not cells). */
+  const runCellDialog = (item: CellDialogItem) => {
+    const elementId = item.elementIds[0] ?? '';
+    const row = shown.find((r) => r.elementId === elementId);
+    void openCellDialog(
+      dialogs,
+      item,
+      {
+        exposureLength: null,
+        currentFrame,
+        drawing: null,
+        elementType: row?.type ?? 'drawing',
+        note: '',
+        firstDrawing: null,
+        lastDrawing: null,
+        bank: async () => {
+          const env = await engine.run('element.drawing.list', { elementId }).done.catch(() => null);
+          const list = env?.status === 'ok' ? (env.result as { drawings?: unknown } | null)?.drawings : null;
+          return Array.isArray(list)
+            ? list.flatMap((d: unknown) => {
+                const n = (d as { name?: unknown } | null)?.name;
+                return typeof n === 'string' ? [n] : [];
+              })
+            : [];
+        },
+        readRun: async () => {
+          const env = await engine
+            // The element's whole column (from frame 1 to the scene's end): a run's true length, not the part in a window.
+            .run('xsheet.exposures.get', { elementIds: [elementId] })
+            .done.catch(() => null);
+          const sheet = env?.status === 'ok' ? parseSheet(env.result) : null;
+          const col = sheet?.columns.find((c) => c.elementId === elementId);
+          if (!col) return null;
+          const at = (f: number) => col.runs.find((r) => f >= r.from && f <= r.to);
+          const run = at(item.from);
+          return {
+            length: run ? run.to - run.from + 1 : null,
+            first: run?.drawing ?? null,
+            last: at(item.to)?.drawing ?? null,
+          };
+        },
+      },
+      (ref) => actions.submitTyped(ref.command, ref.params),
+    ).then((ref) => {
+      if (ref) void actions.perform(ref.command, ref.params);
+    });
+  };
   const runDialog = (item: DialogItem) => {
     // Rename is one thing in the Timeline (04 §4.1; ruling E-50 item 1): the context item opens the editor a double click
     // opens, in the row, prefilled with the name (the main menu's Rename keeps its dialog).
@@ -1100,7 +1150,20 @@ export function TimelinePanel() {
           label={menu.label}
           at={menu.at}
           groups={[
-            ...menu.menu.groups,
+            ...menu.menu.groups.map((g) => ({
+              ...g,
+              items: g.items.map((i) => {
+                const d = menu.menu.cellDialogs?.[i.id];
+                return d
+                  ? {
+                      ...i,
+                      onSelect: () => {
+                        runCellDialog(d);
+                      },
+                    }
+                  : i;
+              }),
+            })),
             ...(menu.menu.dialogs.length > 0
               ? [
                   {

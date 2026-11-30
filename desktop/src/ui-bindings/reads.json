@@ -763,6 +763,45 @@
     "float:xsheet:editor": {
       "description": "the Exposure Sheet’s in-cell editor, opened by typing in the current cell (04 §12.5, ruling E-54): no read of its own",
       "reads": {}
+    },
+    "dialog:Columnate": {
+      "description": "the Columnate dialog (04 §13.10; M5 C5.2b), from either view's cell context: the element's drawing bank read for its pickers",
+      "reads": {
+        "element.drawing.list": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      }
+    },
+    "xsheetContextMenu:drawingCells": {
+      "description": "the Exposure Sheet's cell context on a drawing column (04 §12.8): the bank read for the drawing's lock (Lock / Unlock, 13.12)",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "xsheetContextMenu:imageCells": {
+      "description": "the Exposure Sheet's cell context on an image column (04 §12.8): the bank read for the image's lock",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "xsheetContextMenu:mediaCells": {
+      "description": "the Exposure Sheet's cell context on a media column (04 §12.8): the bank read for the cell's media item",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "dialog:Marker Colour": {
+      "description": "the Marker Colour dialog: from the Exposure Sheet's column header, the element's own colour read when it opens (the Timeline's reads it with its rows)",
+      "reads": {
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "dialog:Update Element Note": {
+      "description": "the Update Element Note dialog: from the Exposure Sheet's column header, the element's note read when it opens (the Timeline's reads it with its rows)",
+      "reads": {
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
     }
   },
   "plumbing": {

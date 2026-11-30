@@ -828,6 +828,27 @@ async function surfaces(): Promise<Surface[]> {
           visible: true,
           exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }],
         },
+        {
+          elementId: 'el_img',
+          name: 'Plate',
+          elementType: 'image',
+          visible: true,
+          exposures: [{ drawing: 'bg', drawingId: 'dr_img', from: 1, to: 12 }],
+        },
+        {
+          elementId: 'el_med',
+          name: 'Clip',
+          elementType: 'media',
+          visible: true,
+          exposures: [{ drawing: 'clip', drawingId: 'dr_med', from: 1, to: 12 }],
+        },
+        {
+          elementId: 'el_snd',
+          name: 'Voice',
+          elementType: 'sound',
+          visible: true,
+          clips: [{ clipId: 'pl_1', file: 'voice.wav', from: 1, to: 12 }],
+        },
       ],
     });
   mark(sheet);
@@ -839,6 +860,116 @@ async function surfaces(): Promise<Surface[]> {
   if (sheetBox) fireEvent.keyDown(sheetBox, { key: '2' });
   await screen.findByRole('textbox', { name: 'Drawing name' });
   out.push(await settled('float:xsheet:editor', document.body));
+  act(() => {
+    const ed = document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+    if (ed) fireEvent.keyDown(ed, { key: 'Escape' });
+  });
+  // The sheet's context menus (04 §12.8; M5 C5.2b): the cells of each column type (the columns are 80 px wide from
+  // x = 0), a column header, the grid's empty area; then the dialogs their items open.
+  const grid = () => {
+    const g = document.querySelector('[data-tt-id="xsheet.grid"]');
+    if (!g) throw new Error('no sheet grid rendered');
+    return g;
+  };
+  const header = () => {
+    const g = document.querySelector('[data-tt-id="xsheet.header.el_bob"]');
+    if (!g) throw new Error('no sheet header rendered');
+    return g;
+  };
+  const sheetMenus: [string, string, () => void, string[]][] = [
+    [
+      'drawingCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 10, clientY: 5 });
+      },
+      [
+        'xsheet.cell.exposureN',
+        'xsheet.cell.extend',
+        'xsheet.cell.insertCells',
+        'xsheet.cell.cycle',
+        'xsheet.cell.columnate',
+        'xsheet.cell.renameDrawing',
+        'xsheet.cell.note',
+      ],
+    ],
+    [
+      'imageCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 90, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'mediaCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 170, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'soundCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 250, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'header',
+      'xsheet.headerMenu',
+      () => {
+        fireEvent.contextMenu(header(), { clientX: 10, clientY: 5 });
+      },
+      ['xsheet.header.note', 'xsheet.header.markerColour'],
+    ],
+    [
+      'emptyArea',
+      'xsheet.gridMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 600, clientY: 5 });
+      },
+      [],
+    ],
+  ];
+  for (const [name, menuId, open, dialogItems] of sheetMenus) {
+    mark(sheet);
+    act(open);
+    const menu = await waitFor(() => {
+      const m = document.querySelector(`[data-tt-id="${menuId}"]`);
+      if (!m) throw new Error(`no sheet ${name} menu`);
+      return m;
+    });
+    out.push(await settled(`xsheetContextMenu:${name}`, menu));
+    act(() => {
+      fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-tt-id="${menuId}"]`)).toBeNull();
+    });
+    for (const item of dialogItems) {
+      act(open);
+      const button = await waitFor(() => {
+        const b = document.querySelector<HTMLElement>(`[data-tt-id="${menuId}.${item}"]`);
+        if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error(`${item} not enabled`);
+        return b;
+      });
+      mark(sheet);
+      act(() => {
+        button.click();
+      });
+      const d = await screen.findByRole('dialog');
+      out.push(await settled(`dialog:${d.getAttribute('aria-label') ?? item}`, d));
+      act(() => {
+        d.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+    }
+  }
   cleanup();
 
   // The Properties panel's Drawing page, the drawing inspector (M4 C4.4a): the current element's drawing at frame 1.

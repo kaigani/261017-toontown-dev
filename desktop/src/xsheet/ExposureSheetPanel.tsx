@@ -9,6 +9,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { TimingLayout, TimingSample } from '../ipc';
 import { useActions } from '../shell/actionsApi';
+import { ContextMenu } from '../shell/ContextMenu';
+import { menuAt, type MenuAt, type MenuGroup } from '../shell/contextMenuModel';
+import { useDialogs } from '../shell/dialogsApi';
+import { openTimelineDialog } from '../timeline/dialogOpen';
+import { parseDisplay } from '../timeline/model';
 import { useMessages } from '../shell/messagesApi';
 import { useShell, useSlice } from '../state/context';
 import type { AppState } from '../state/types';
@@ -18,7 +23,9 @@ import { TimelineGesture, type Preview } from '../timeline/gesture';
 import { drawFrameNumbers, drawGrid, type GridModel } from './draw';
 import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from './geometry';
 import { NO_TRAVEL, previewOf } from './gesture';
-import { SheetHeaders } from './SheetHeaders';
+import { openCellDialog, type CellDialogItem } from './cellDialogs';
+import { sheetCellMenu, sheetGridMenu, sheetHeaderMenu, type CellDrawing, type SheetGroup } from './menus';
+import { SheetHeaders, type SheetHeadersApi } from './SheetHeaders';
 import { SheetToolbar } from './SheetToolbar';
 import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
 
@@ -65,6 +72,7 @@ export function ExposureSheetPanel() {
   const { engine } = useShell();
   const actions = useActions();
   const messages = useMessages();
+  const dialogs = useDialogs();
   const app = useSlice('appState') as AppState | null | undefined;
   const open = Boolean(app?.project);
 
@@ -468,6 +476,172 @@ export function ExposureSheetPanel() {
     wasEditing.current = editingOpen;
   }, [editingOpen]);
 
+  // ----- context menus (04 §12.8) ---------------------------------------------------------------------------------------
+
+  const [menu, setMenu] = useState<{
+    readonly at: MenuAt;
+    readonly id: string;
+    readonly label: string;
+    readonly groups: readonly SheetGroup[];
+  } | null>(null);
+  const headersApi = useRef<SheetHeadersApi | null>(null);
+  // A menu the keyboard opened (the context-menu key or Shift+F10: no pointer position, D-66 item 3) acts on the current
+  // cell (ruling E-48).
+  const byKeyboard = (e: React.MouseEvent) => e.clientX === 0 && e.clientY === 0;
+
+  /** The drawing a column's run exposes at a frame, with its lock read from the bank (13.12). */
+  const drawingAt = async (elementId: string, frame: number): Promise<CellDrawing | null> => {
+    const col = shown.find((c) => c.elementId === elementId);
+    const run = col?.runs.find((r) => frame >= r.from && frame <= r.to);
+    if (!run) return null;
+    const env = await engine.run('element.drawing.list', { elementId }).done.catch(() => null);
+    const list = env?.status === 'ok' ? obj(env.result)['drawings'] : null;
+    const entry = Array.isArray(list) ? list.map(obj).find((d) => d['id'] === run.drawingId) : undefined;
+    return { id: run.drawingId, name: run.drawing, locked: entry?.['locked'] === true };
+  };
+  const bankOf = async (elementId: string): Promise<readonly string[]> => {
+    const env = await engine.run('element.drawing.list', { elementId }).done.catch(() => null);
+    const list = env?.status === 'ok' ? obj(env.result)['drawings'] : null;
+    return Array.isArray(list)
+      ? list.map(obj).flatMap((d) => (typeof d['name'] === 'string' ? [d['name']] : []))
+      : [];
+  };
+
+  const runCellDialog = (item: CellDialogItem, drawing: CellDrawing | null) => {
+    const col = shown.find((c) => c.elementId === item.elementIds[0]);
+    if (!col) return;
+    const run = col.runs.find((r) => item.from >= r.from && item.from <= r.to);
+    const at = (f: number) => col.runs.find((r) => f >= r.from && f <= r.to)?.drawing ?? null;
+    void openCellDialog(
+      dialogs,
+      item,
+      {
+        exposureLength: run ? run.to - run.from + 1 : null,
+        currentFrame: current.frame,
+        drawing: drawing ? { id: drawing.id, name: drawing.name } : null,
+        elementType: col.elementType,
+        note: col.notes.get(item.from) ?? '',
+        firstDrawing: at(item.from),
+        lastDrawing: at(item.to),
+        bank: () => bankOf(col.elementId),
+      },
+      (ref) => actions.submitTyped(ref.command, ref.params),
+    ).then((ref) => {
+      if (ref) void actions.perform(ref.command, ref.params);
+    });
+  };
+
+  /** The header's note and marker colour open the Timeline's dialogs on the element's display fields. */
+  const runElementDialog = (dialog: 'note' | 'markerColour', elementId: string) => {
+    void engine
+      .run('element.get', { elementId })
+      .done.catch(() => null)
+      .then((env) => {
+        const d = env?.status === 'ok' ? parseDisplay(env.result) : null;
+        return openTimelineDialog(
+          dialogs,
+          { id: `xsheet.header.${dialog}`, label: '', dialog, elementId },
+          { rows: [], selected: [elementId], scene: null, display: new Map(d ? [[elementId, d]] : []) },
+          (ref) => actions.submitTyped(ref.command, ref.params),
+        );
+      })
+      .then((ref) => {
+        if (ref) void actions.perform(ref.command, ref.params);
+      });
+  };
+
+  /** The element a header item names (`elementId`, else the first of `elementIds`). */
+  const elementOf = (params: Readonly<Record<string, unknown>> | undefined): string => {
+    const one = params?.['elementId'];
+    if (typeof one === 'string') return one;
+    const many = params?.['elementIds'];
+    return Array.isArray(many) && typeof many[0] === 'string' ? many[0] : '';
+  };
+  /** The menu's groups for the shared ContextMenu: dialog and editor items run their own path when chosen. */
+  const toGroups = (groups: readonly SheetGroup[], drawing: CellDrawing | null): MenuGroup[] =>
+    groups.map((g) => ({
+      ...g,
+      items: g.items.map((i) => {
+        const { dialog, editor, ...item } = i;
+        if (dialog)
+          return {
+            ...item,
+            onSelect: () => {
+              runCellDialog(dialog, drawing);
+            },
+          };
+        if (editor)
+          return {
+            ...item,
+            onSelect: () => {
+              openEditor(editor.elementId, editor.frame, null);
+            },
+          };
+        if (item.id === 'xsheet.header.rename') {
+          const id = elementOf(item.params);
+          return {
+            ...item,
+            onSelect: () => {
+              headersApi.current?.rename(id);
+            },
+          };
+        }
+        if (item.id === 'xsheet.header.note' || item.id === 'xsheet.header.markerColour') {
+          const id = elementOf(item.params);
+          const kind = item.id === 'xsheet.header.note' ? 'note' : 'markerColour';
+          return {
+            ...item,
+            onSelect: () => {
+              runElementDialog(kind, id);
+            },
+          };
+        }
+        return item;
+      }),
+    }));
+
+  const openGridMenu = (e: React.MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    if (!open) return;
+    const at = menuAt(e);
+    const r = e.currentTarget.getBoundingClientRect();
+    const keyboard = byKeyboard(e);
+    const c = keyboard
+      ? shown.findIndex((x) => x.elementId === current.elementId)
+      : (columnAt(widths, scroll.left, e.clientX - r.left) ?? -1);
+    const col = c >= 0 ? shown[c] : undefined;
+    if (!col) {
+      setMenu({ at, id: 'xsheet.gridMenu', label: 'Exposure Sheet', groups: sheetGridMenu(view) });
+      return;
+    }
+    const frame = keyboard ? current.frame : frameAt(thumbnails, scroll.top, e.clientY - r.top);
+    const inSel =
+      cells?.elementIds.includes(col.elementId) === true && frame >= cells.from && frame <= cells.to;
+    const target = inSel
+      ? { elementIds: cells.elementIds, from: cells.from, to: cells.to, elementId: col.elementId, frame }
+      : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
+    void drawingAt(col.elementId, frame).then((drawing) => {
+      setMenu({
+        at,
+        id: 'xsheet.cellMenu',
+        label: 'Exposure Sheet cells',
+        groups: toGroups(sheetCellMenu(col, target, drawing), drawing),
+      });
+    });
+  };
+  const openHeaderMenu = (e: React.MouseEvent<HTMLElement>, elementId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const col = shown.find((c) => c.elementId === elementId);
+    if (!col) return;
+    setMenu({
+      at: menuAt(e),
+      id: 'xsheet.headerMenu',
+      label: 'Exposure Sheet column',
+      groups: toGroups(sheetHeaderMenu(col, current.frame), null),
+    });
+  };
+
   // ----- draw -----------------------------------------------------------------------------------------------------------
 
   // The preview holds until a read at the committed revision is drawn (D-53).
@@ -543,6 +717,8 @@ export function ExposureSheetPanel() {
           currentElementId={current.elementId}
           dropIndex={sheetPreview?.kind === 'drop' ? sheetPreview.index : null}
           pointer={pointerHandlers('xsheetHeaders')}
+          apiRef={headersApi}
+          onHeaderMenu={openHeaderMenu}
           rename={(elementId, name) => actions.submitTyped('element.rename', { elementId, name })}
           previewWidth={(d) => {
             setWidthDrag(d ? { ...d, view } : null);
@@ -574,6 +750,7 @@ export function ExposureSheetPanel() {
           height={size.height}
           style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
           onDoubleClick={onDoubleClick}
+          onContextMenu={openGridMenu}
           {...pointerHandlers('xsheetGrid')}
         />
         {editing ? (
@@ -622,6 +799,17 @@ export function ExposureSheetPanel() {
             }}
           />
         ) : null}
+        {menu && (
+          <ContextMenu
+            id={menu.id}
+            label={menu.label}
+            at={menu.at}
+            groups={menu.groups}
+            onClose={() => {
+              setMenu(null);
+            }}
+          />
+        )}
       </div>
     </div>
   );

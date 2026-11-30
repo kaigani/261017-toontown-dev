@@ -39,6 +39,13 @@ export interface CellDialogContext {
   readonly lastDrawing: string | null;
   /** The element's drawing bank in bank order (Columnate's pickers), read when the dialog opens. */
   bank(): Promise<readonly string[]>;
+  /** A view that does not hold the cells (the Timeline) reads the exposure at the clicked cell and the drawings at the
+   *  first and last selected cells when the dialog opens: the defaults of 13.4 and 13.10. */
+  readRun?(): Promise<{
+    readonly length: number | null;
+    readonly first: string | null;
+    readonly last: string | null;
+  } | null>;
 }
 
 /** The reference a dialog item completes (its menu item's availability is asked of it). */
@@ -73,6 +80,15 @@ export async function openCellDialog(
 ): Promise<CompletedRef | null> {
   const ids = [...item.elementIds];
   const first = ids[0] ?? '';
+  if (ctx.readRun && (item.dialog === 'exposureN' || item.dialog === 'columnate')) {
+    const run = await ctx.readRun();
+    ctx = {
+      ...ctx,
+      exposureLength: run?.length ?? ctx.exposureLength,
+      firstDrawing: run?.first ?? ctx.firstDrawing,
+      lastDrawing: run?.last ?? ctx.lastDrawing,
+    };
+  }
   switch (item.dialog) {
     case 'exposureN':
       return dialogs.open<CompletedRef>('Set Exposure', (close) => (

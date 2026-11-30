@@ -478,3 +478,74 @@ describe('the Exposure Sheet column headers', () => {
     expect(header('el_bob').style.width).toBe('1000px');
   });
 });
+
+describe('the Exposure Sheet context menus', () => {
+  const item = async (menuId: string, id: string) =>
+    waitFor(() => {
+      const b = document.querySelector<HTMLElement>(`[data-tt-id="${menuId}.${id}"]`);
+      if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error(`${id} not enabled`);
+      return b;
+    });
+
+  it("a drawing cell's context sends its command for the clicked cell", async () => {
+    const h = await mounted(() => [BOB, ANN]);
+    await waitFor(() => {
+      expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob', 'Ann']));
+    });
+    // Ann's column (x 80-159), frame 3 (y 40-59).
+    fireEvent.contextMenu(grid(), { clientX: 100, clientY: 45 });
+    fireEvent.click(await item('xsheet.cellMenu', 'xsheet.cell.insertBlank'));
+    await waitFor(() => {
+      expect(sentOf(h, 'cell.blank.add').map((x) => x.params)).toEqual([
+        { elementIds: ['el_ann'], frame: 3 },
+      ]);
+    });
+  });
+
+  it('Set Exposure to N opens prefilled with the exposure’s length and sends it at OK', async () => {
+    const h = await mounted(() => [BOB]);
+    await waitFor(() => {
+      expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob']));
+    });
+    fireEvent.contextMenu(grid(), { clientX: 10, clientY: 25 });
+    fireEvent.click(await item('xsheet.cellMenu', 'xsheet.cell.exposureN'));
+    const field = await waitFor(() => {
+      const f = document.querySelector('[data-tt-id="cellExposureN.value"]');
+      if (!(f instanceof HTMLInputElement)) throw new Error('no field');
+      return f;
+    });
+    // Bob's run of drawing 1 is frames 1 to 6.
+    expect(field.value).toBe('6');
+    const ok = document.querySelector<HTMLElement>('[data-tt-id="cellExposureN.submit"]');
+    if (!ok) throw new Error('no OK');
+    fireEvent.click(ok);
+    await waitFor(() => {
+      expect(sentOf(h, 'cell.exposure.set').map((x) => x.params)).toEqual([
+        { elementIds: ['el_bob'], from: 2, to: 2, length: 6 },
+      ]);
+    });
+  });
+
+  it("a header's Rename opens the in-place editor; the empty area gives the grid's menu", async () => {
+    const h = await mounted(() => [BOB]);
+    const header = await waitFor(() => {
+      const e = document.querySelector<HTMLElement>('[data-tt-id="xsheet.header.el_bob"]');
+      if (!e) throw new Error('no header');
+      return e;
+    });
+    fireEvent.contextMenu(header, { clientX: 10, clientY: 5 });
+    fireEvent.click(await item('xsheet.headerMenu', 'xsheet.header.rename'));
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.header.el_bob.name"]')).not.toBeNull();
+    });
+    const nameEditor = document.querySelector('[data-tt-id="xsheet.header.el_bob.name"]');
+    if (!nameEditor) throw new Error('no name editor');
+    fireEvent.keyDown(nameEditor, { key: 'Escape' });
+    // Right of the last column.
+    fireEvent.contextMenu(grid(), { clientX: 400, clientY: 5 });
+    fireEvent.click(await item('xsheet.gridMenu', 'xsheet.grid.thumbnails'));
+    await waitFor(() => {
+      expect(sentOf(h, 'xsheet.display.set').map((x) => x.params)).toEqual([{ thumbnails: true }]);
+    });
+  });
+});
