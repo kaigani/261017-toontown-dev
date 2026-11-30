@@ -15,9 +15,10 @@ import type { AppState } from '../state/types';
 import { useReadGate } from '../state/readGate';
 import { modifiersOf, platformOf } from '../timeline/geometry';
 import { TimelineGesture, type Preview } from '../timeline/gesture';
-import { drawFrameNumbers, drawGrid, drawHeaders, type GridModel } from './draw';
+import { drawFrameNumbers, drawGrid, type GridModel } from './draw';
 import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from './geometry';
 import { NO_TRAVEL, previewOf } from './gesture';
+import { SheetHeaders } from './SheetHeaders';
 import { SheetToolbar } from './SheetToolbar';
 import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
 
@@ -94,15 +95,26 @@ export function ExposureSheetPanel() {
   const selGate = useReadGate();
 
   const gridRef = useRef<HTMLCanvasElement | null>(null);
-  const headersRef = useRef<HTMLCanvasElement | null>(null);
   const numbersRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   const thumbnails = view?.thumbnails ?? false;
   const shown = useMemo(() => (sheet?.columns ?? []).filter((c) => c.visible), [sheet]);
+  // A header border dragged: its width while the drag lasts, then the committed width until the view notice carries
+  // it (the override holds only under the view it was set with; a refusal drops it).
+  const [widthDrag, setWidthDrag] = useState<{
+    readonly elementId: string;
+    readonly width: number;
+    readonly view: XsheetView | null;
+  } | null>(null);
   const widths = useMemo(
-    () => shown.map((c) => view?.columnWidths.get(c.elementId) ?? LAYOUT.columnWidth),
-    [shown, view],
+    () =>
+      shown.map((c) =>
+        widthDrag?.elementId === c.elementId && widthDrag.view === view
+          ? widthDrag.width
+          : (view?.columnWidths.get(c.elementId) ?? LAYOUT.columnWidth),
+      ),
+    [shown, view, widthDrag],
   );
 
   // ----- reads ----------------------------------------------------------------------------------------------------------
@@ -232,6 +244,8 @@ export function ExposureSheetPanel() {
 
   // ----- size and scroll ------------------------------------------------------------------------------------------------
 
+  // Observed again when the sheet's box mounts (the panel shows "No project is open" until a project opens: an
+  // observer made at the first mount would find no box and the sheet would never learn its size).
   useEffect(() => {
     const el = boxRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
@@ -247,7 +261,7 @@ export function ExposureSheetPanel() {
     return () => {
       ro.disconnect();
     };
-  }, []);
+  }, [open]);
 
   const onWheel = useCallback(
     (e: React.WheelEvent) => {
@@ -488,8 +502,6 @@ export function ExposureSheetPanel() {
         scrollTop: scroll.top,
         scrollLeft: scroll.left,
       });
-    const h = headersRef.current?.getContext('2d');
-    if (h) drawHeaders(h, model, { width: size.width, height: HEADER_HEIGHT, scrollLeft: scroll.left });
     const n = numbersRef.current?.getContext('2d');
     if (n) drawFrameNumbers(n, model, { width: NUMBERS_WIDTH, height: size.height, scrollTop: scroll.top });
   }, [model, size, scroll]);
@@ -521,13 +533,26 @@ export function ExposureSheetPanel() {
         onKeyDown={onKeyDown}
         style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}
       >
-        <canvas
-          ref={headersRef}
-          data-tt-id="xsheet.headers"
+        <SheetHeaders
+          columns={shown}
+          widths={widths}
+          scrollLeft={scroll.left}
           width={size.width}
           height={HEADER_HEIGHT}
-          style={{ position: 'absolute', left: NUMBERS_WIDTH, top: 0, touchAction: 'none' }}
-          {...pointerHandlers('xsheetHeaders')}
+          left={NUMBERS_WIDTH}
+          currentElementId={current.elementId}
+          dropIndex={sheetPreview?.kind === 'drop' ? sheetPreview.index : null}
+          pointer={pointerHandlers('xsheetHeaders')}
+          rename={(elementId, name) => actions.submitTyped('element.rename', { elementId, name })}
+          previewWidth={(d) => {
+            setWidthDrag(d ? { ...d, view } : null);
+          }}
+          commitWidth={(elementId, width) => {
+            setWidthDrag({ elementId, width, view });
+            void actions.run('xsheet.columnWidth.set', { elementId, width }).then((env) => {
+              if (env.status !== 'ok') setWidthDrag(null);
+            });
+          }}
         />
         <canvas
           ref={numbersRef}

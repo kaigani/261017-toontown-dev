@@ -175,45 +175,6 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
   return win;
 }
 
-/** Draws the column headers in view: each column's name and its right edge (the border a drag resizes). */
-export function drawHeaders(
-  ctx: Ctx2D,
-  m: GridModel,
-  g: { readonly width: number; readonly height: number; readonly scrollLeft: number },
-): void {
-  const boxes = columnBoxes(m.widths);
-  const win = sheetWindow(
-    { width: g.width, height: 1, scrollTop: 0, scrollLeft: g.scrollLeft },
-    m.widths,
-    false,
-    1,
-  );
-  ctx.clearRect(0, 0, g.width, g.height);
-  ctx.fillStyle = m.background;
-  ctx.fillRect(0, 0, g.width, g.height);
-  ctx.font = '12px sans-serif';
-  ctx.textBaseline = 'middle';
-  for (let c = win.firstColumn; c <= win.lastColumn; c++) {
-    const col = m.columns[c];
-    const box = boxes[c];
-    if (!col || !box) continue;
-    const left = box.x - g.scrollLeft;
-    if (m.currentElementId === col.elementId) {
-      ctx.fillStyle = GREY.selection;
-      ctx.fillRect(left, 0, box.width - 1, g.height);
-    }
-    ctx.fillStyle = GREY.text;
-    ctx.fillText(col.name, left + 4, g.height / 2);
-    ctx.fillStyle = GREY.grid;
-    ctx.fillRect(left + box.width - 1, 0, 1, g.height);
-  }
-  // A header drag: where the column lands.
-  if (m.preview?.kind === 'drop') {
-    ctx.fillStyle = GREY.preview;
-    ctx.fillRect(dropX(boxes, m.preview.index, g.scrollLeft) - 1, 0, 2, g.height);
-  }
-}
-
 /** Draws the frame-number column for the rows in view (the current frame highlighted). */
 export function drawFrameNumbers(
   ctx: Ctx2D,

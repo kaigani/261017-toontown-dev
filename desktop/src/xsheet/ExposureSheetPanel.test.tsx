@@ -2,7 +2,7 @@
 // mounts, the cells read again after a change of cells, the view notice applied without a read, the hidden columns not
 // drawn.
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
@@ -391,5 +391,90 @@ describe('the Exposure Sheet toolbar', () => {
     await waitFor(() => {
       expect(document.querySelector('[data-tt-id="xsheet.toolbar"]')).toBeNull();
     });
+  });
+});
+
+/** A ResizeObserver that reports the sheet at 800 by 600 pixels (jsdom lays nothing out): the headers in view. */
+class SizedObserver {
+  constructor(private readonly cb: ResizeObserverCallback) {}
+  observe = (): undefined => {
+    const entry = { contentRect: { width: 848, height: 624 } } as unknown as ResizeObserverEntry;
+    this.cb([entry], this);
+    return undefined;
+  };
+  unobserve = (): undefined => undefined;
+  disconnect = (): undefined => undefined;
+}
+
+describe('the Exposure Sheet column headers', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', SizedObserver);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const header = (id: string, part = '') => {
+    const e = document.querySelector(`[data-tt-id="xsheet.header.${id}${part}"]`);
+    if (!(e instanceof HTMLElement)) throw new Error(`no header ${id}${part}`);
+    return e;
+  };
+
+  it('renders a DOM header per column in view, with its name', async () => {
+    await mounted(() => [BOB, ANN]);
+    await waitFor(() => {
+      expect(header('el_ann').dataset['ttLabel']).toBe('Ann');
+    });
+    expect(header('el_bob', '.label').textContent).toBe('Bob');
+  });
+
+  it('a double click renames in place: Enter sends element.rename; unchanged text sends nothing', async () => {
+    const h = await mounted(() => [BOB]);
+    await waitFor(() => {
+      expect(header('el_bob')).toBeTruthy();
+    });
+    fireEvent.doubleClick(header('el_bob'));
+    const input = header('el_bob', '.name');
+    if (!(input instanceof HTMLInputElement)) throw new Error('no editor');
+    expect(input.value).toBe('Bob');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.header.el_bob.name"]')).toBeNull();
+    });
+    expect(sentOf(h, 'element.rename')).toHaveLength(0);
+    fireEvent.doubleClick(header('el_bob'));
+    const again = header('el_bob', '.name');
+    fireEvent.change(again, { target: { value: 'Robert' } });
+    fireEvent.keyDown(again, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sentOf(h, 'element.rename').map((x) => x.params)).toEqual([
+        { elementId: 'el_bob', name: 'Robert' },
+      ]);
+    });
+  });
+
+  it('a border drag previews the width in the header and the grid, then sends one xsheet.columnWidth.set, clamped', async () => {
+    const h = await mounted(() => [BOB, ANN]);
+    await waitFor(() => {
+      expect(header('el_bob')).toBeTruthy();
+    });
+    const border = header('el_bob', '.border');
+    fireEvent.pointerDown(border, { button: 0, buttons: 1, clientX: 80, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(border, { buttons: 1, clientX: 120, clientY: 10, pointerId: 1 });
+    await waitFor(() => {
+      expect(header('el_bob').style.width).toBe('120px');
+    });
+    // The next column moved with it.
+    expect(header('el_ann').style.left).toBe('120px');
+    // No interpreter press was made for the border.
+    expect(gestures(h)).toHaveLength(0);
+    expect(sentOf(h, 'xsheet.columnWidth.set')).toHaveLength(0);
+    fireEvent.pointerUp(border, { button: 0, clientX: 2000, clientY: 10, pointerId: 1 });
+    await waitFor(() => {
+      expect(sentOf(h, 'xsheet.columnWidth.set').map((x) => x.params)).toEqual([
+        { elementId: 'el_bob', width: 1000 },
+      ]);
+    });
+    // The committed width holds until the notice carries it.
+    expect(header('el_bob').style.width).toBe('1000px');
   });
 });

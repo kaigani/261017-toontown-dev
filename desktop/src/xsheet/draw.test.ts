@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Ctx2D } from '../timeline/draw';
-import { drawFrameNumbers, drawGrid, drawHeaders, type GridModel } from './draw';
+import { drawFrameNumbers, drawGrid, type GridModel } from './draw';
 import type { SheetColumn } from './model';
 
 /** A recording context: every call counted, the texts kept. */
@@ -84,7 +84,7 @@ function model(columns: number, frames: number): GridModel {
 const view = { width: 800, height: 600, scrollTop: 0, scrollLeft: 0 };
 
 describe('the Exposure Sheet drawing', () => {
-  it('draws the labels at runs’ first frames and the hold lines below, with the frame numbers and headers', () => {
+  it('draws the labels at runs’ first frames and the hold lines below, with the frame numbers', () => {
     const ctx = recorder();
     const win = drawGrid(ctx, model(3, 48), view);
     expect(win.from).toBe(1);
@@ -92,9 +92,6 @@ describe('the Exposure Sheet drawing', () => {
     // Each column: a label at frame 1 (drawing 1) and 13 (drawing 2), holds between.
     expect(ctx.texts.filter((t) => t === '1').length).toBe(3);
     expect(ctx.texts.filter((t) => t === '2').length).toBe(3);
-    const headers = recorder();
-    drawHeaders(headers, model(3, 48), { width: 800, height: 24, scrollLeft: 0 });
-    expect(headers.texts).toEqual(['C0', 'C1', 'C2']);
     const numbers = recorder();
     drawFrameNumbers(numbers, model(3, 48), { width: 40, height: 600, scrollTop: 0 });
     expect(numbers.texts[0]).toBe('1');

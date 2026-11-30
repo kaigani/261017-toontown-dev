@@ -261,11 +261,6 @@
       "section": "04 §11.11 (Sound rows)",
       "location": "Timeline row and ruler context: Sound Waveforms (ruling E-9: shown with its owner until sound rows exist)"
     },
-    "xsheet.columnWidth.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §12.2 (Column headers), §12.4 (Reset column width)",
-      "location": "Exposure Sheet: drag a column header's border; grid context Reset Column Width"
-    },
     "xsheet.lightTable.add": {
       "owner": "M5 C5.2",
       "section": "04 §13.18, §15.2",

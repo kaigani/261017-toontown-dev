@@ -21396,6 +21396,13 @@
       "commands": [
         "view.active.set"
       ]
+    },
+    {
+      "id": "xsheet:columnWidth",
+      "surface": "xsheet",
+      "commands": [
+        "xsheet.columnWidth.set"
+      ]
     }
   ],
   "callSites": [
@@ -21614,6 +21621,10 @@
     {
       "command": "element.rename",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "element.rename",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
       "command": "element.solo.set",
@@ -22026,6 +22037,10 @@
     {
       "command": "workspace.list",
       "file": "desktop/src/state/store.ts"
+    },
+    {
+      "command": "xsheet.columnWidth.set",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
       "command": "xsheet.currentCell.set",
@@ -24788,7 +24803,9 @@
       "files": [
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
-        "desktop/src/timeline/dialogOpen.tsx"
+        "desktop/src/timeline/dialogOpen.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/SheetHeaders.tsx"
       ]
     },
     {
@@ -27293,6 +27310,12 @@
       ]
     },
     {
+      "command": "xsheet.columnWidth.set",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "xsheet.currentCell.set",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -27339,7 +27362,13 @@
     {
       "command": "xsheet.headers",
       "files": [
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/SheetHeaders.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.headers.drop",
+      "files": [
+        "desktop/src/xsheet/SheetHeaders.tsx"
       ]
     },
     {

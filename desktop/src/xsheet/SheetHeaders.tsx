@@ -1,0 +1,247 @@
+// The Exposure Sheet's column headers (04 §12.2; reviews/M5-design-xsheet-view.md sections 1 and 3): DOM, so each
+// header, its name editor and its border are in the window tree with their references. Only the headers in view (with
+// a margin of one) are rendered. A press on a header goes to the kernel's timing-gesture interpreter (the panel's
+// handlers on the strip: click selects the element, a drag reorders); a double click renames in place (E-50, with E-53's
+// rule); the border is a window-only drag that previews the width and sends one `xsheet.columnWidth.set` at release.
+import { useEffect, useRef, useState } from 'react';
+
+import { columnBoxes, sheetWindow } from './geometry';
+import type { SheetColumn } from './model';
+
+/** The widths `xsheet.columnWidth.set` accepts (spec A: 20 to 1000). */
+export const WIDTH_MIN = 20;
+export const WIDTH_MAX = 1000;
+/** The border's grab zone in pixels each side of a header's right edge. */
+const BORDER_GRAB = 3;
+
+const clampWidth = (w: number) => Math.max(WIDTH_MIN, Math.min(WIDTH_MAX, Math.round(w)));
+
+interface Renaming {
+  readonly elementId: string;
+  readonly text: string;
+  readonly refusal?: string;
+}
+
+export interface SheetHeadersProps {
+  readonly columns: readonly SheetColumn[];
+  readonly widths: readonly number[];
+  readonly scrollLeft: number;
+  readonly width: number;
+  readonly height: number;
+  readonly left: number;
+  readonly currentElementId: string | null;
+  /** A header drag in progress: the column it lands before. */
+  readonly dropIndex: number | null;
+  /** The strip's pointer handlers (the interpreter's `xsheetHeaders` surface). */
+  readonly pointer: Readonly<Record<string, (e: React.PointerEvent<HTMLElement>) => void>>;
+  /** Sends a typed name (E-53): null when taken, else the refusal's line. */
+  rename(elementId: string, name: string): Promise<string | null>;
+  /** The width being dragged (`null` when the drag ends), so the grid follows the preview. */
+  previewWidth(drag: { readonly elementId: string; readonly width: number } | null): void;
+  /** The release of a border drag: one command. */
+  commitWidth(elementId: string, width: number): void;
+}
+
+export function SheetHeaders(p: SheetHeadersProps) {
+  const boxes = columnBoxes(p.widths);
+  const win = sheetWindow(
+    { width: p.width, height: 1, scrollTop: 0, scrollLeft: p.scrollLeft },
+    p.widths,
+    false,
+    1,
+  );
+
+  // ----- rename in place (E-50, E-53) ---------------------------------------------------------------------------------
+  const [renaming, setRenaming] = useState<Renaming | null>(null);
+  const renameNow = useRef<Renaming | null>(null);
+  const putRenaming = (next: Renaming | null) => {
+    renameNow.current = next;
+    setRenaming(next);
+  };
+  const sending = useRef(false);
+  const editor = useRef<HTMLInputElement | null>(null);
+  const renamingId = renaming?.elementId ?? null;
+  useEffect(() => {
+    if (renamingId !== null) editor.current?.select();
+  }, [renamingId]);
+  const endRename = (commit: boolean) => {
+    const r = renameNow.current;
+    if (!r) return;
+    const col = p.columns.find((c) => c.elementId === r.elementId);
+    if (!commit || !col || r.text === col.name) {
+      putRenaming(null);
+      return;
+    }
+    if (sending.current) return;
+    sending.current = true;
+    void p.rename(r.elementId, r.text).then((refused) => {
+      sending.current = false;
+      const now = renameNow.current;
+      if (now?.elementId !== r.elementId) return;
+      putRenaming(refused === null ? null : { ...now, refusal: refused });
+    });
+  };
+
+  // ----- the border drag (window-only, one command at release) --------------------------------------------------------
+  const drag = useRef<{ elementId: string; startX: number; startWidth: number; width: number } | null>(null);
+  // The handlers read the column from the border's attributes (one set of handlers for every border).
+  const borderOf = (e: React.PointerEvent<HTMLElement>) => {
+    const elementId = e.currentTarget.dataset['elementId'] ?? '';
+    const width = Number(e.currentTarget.dataset['width']);
+    return { elementId, width: Number.isFinite(width) ? width : WIDTH_MIN };
+  };
+  const onBorderDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return;
+    // The border's own drag: the strip's interpreter press is not made.
+    e.stopPropagation();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // A synthetic event has no capturable pointer.
+    }
+    const b = borderOf(e);
+    drag.current = { elementId: b.elementId, startX: e.clientX, startWidth: b.width, width: b.width };
+    p.previewWidth({ elementId: b.elementId, width: b.width });
+  };
+  const onBorderMove = (e: React.PointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    d.width = clampWidth(d.startWidth + e.clientX - d.startX);
+    p.previewWidth({ elementId: d.elementId, width: d.width });
+  };
+  const onBorderUp = (e: React.PointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const width = clampWidth(d.startWidth + e.clientX - d.startX);
+    p.previewWidth(null);
+    if (width !== d.startWidth) p.commitWidth(d.elementId, width);
+  };
+  const onBorderLost = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    p.previewWidth(null);
+  };
+
+  const dropBox = p.dropIndex === null ? null : (boxes[p.dropIndex] ?? null);
+  const end = boxes[boxes.length - 1];
+  const dropX =
+    p.dropIndex === null ? null : (dropBox ? dropBox.x : end ? end.x + end.width : 0) - p.scrollLeft;
+
+  const shown: React.ReactNode[] = [];
+  for (let c = win.firstColumn; c <= win.lastColumn; c++) {
+    const col = p.columns[c];
+    const box = boxes[c];
+    if (!col || !box) continue;
+    const left = box.x - p.scrollLeft;
+    const editing = renaming?.elementId === col.elementId ? renaming : null;
+    shown.push(
+      <div
+        key={col.elementId}
+        className={`xsheet-header${p.currentElementId === col.elementId ? ' current' : ''}`}
+        data-tt-role="group"
+        data-tt-id={`xsheet.header.${col.elementId}`}
+        data-tt-label={col.name}
+        data-tt-value={col.elementType}
+        style={{
+          position: 'absolute',
+          left,
+          top: 0,
+          width: box.width,
+          height: p.height,
+          boxSizing: 'border-box',
+        }}
+        onDoubleClick={() => {
+          putRenaming({ elementId: col.elementId, text: col.name });
+        }}
+      >
+        {editing ? (
+          <input
+            ref={editor}
+            className="xsheet-header-rename"
+            value={editing.text}
+            aria-label="Element name"
+            {...(editing.refusal !== undefined
+              ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
+              : {})}
+            data-tt-role="textField"
+            data-tt-id={`xsheet.header.${col.elementId}.name`}
+            data-tt-command="element.rename"
+            data-tt-params={JSON.stringify({ elementId: col.elementId })}
+            style={{ width: '100%', height: '100%', boxSizing: 'border-box', userSelect: 'text' }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+            }}
+            onChange={(e) => {
+              const now = renameNow.current;
+              if (now) putRenaming({ ...now, text: e.currentTarget.value });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') endRename(true);
+              if (e.key === 'Escape') endRename(false);
+              e.stopPropagation();
+            }}
+            onBlur={() => {
+              endRename(true);
+            }}
+          />
+        ) : (
+          <span
+            className="xsheet-header-name"
+            data-tt-role="text"
+            data-tt-id={`xsheet.header.${col.elementId}.label`}
+          >
+            {col.name}
+          </span>
+        )}
+        <div
+          className="xsheet-header-border"
+          data-tt-id={`xsheet.header.${col.elementId}.border`}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: -BORDER_GRAB,
+            width: BORDER_GRAB * 2,
+            height: '100%',
+            cursor: 'col-resize',
+            touchAction: 'none',
+            zIndex: 1,
+          }}
+          data-element-id={col.elementId}
+          data-width={box.width}
+          onPointerDown={onBorderDown}
+          onPointerMove={onBorderMove}
+          onPointerUp={onBorderUp}
+          onLostPointerCapture={onBorderLost}
+        />
+      </div>,
+    );
+  }
+
+  return (
+    <div
+      className="xsheet-headers"
+      data-tt-role="list"
+      data-tt-id="xsheet.headers"
+      style={{
+        position: 'absolute',
+        left: p.left,
+        top: 0,
+        width: p.width,
+        height: p.height,
+        overflow: 'hidden',
+        touchAction: 'none',
+      }}
+      {...p.pointer}
+    >
+      {shown}
+      {dropX !== null ? (
+        <div
+          className="xsheet-header-drop"
+          data-tt-id="xsheet.headers.drop"
+          style={{ position: 'absolute', left: dropX - 1, top: 0, width: 2, height: '100%' }}
+        />
+      ) : null}
+    </div>
+  );
+}
