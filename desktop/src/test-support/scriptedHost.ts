@@ -320,6 +320,24 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'context_menu_answer':
           host.contextMenuAnswers.push(json);
           return Promise.resolve({});
+        case 'xsheet_view_read': {
+          // The Exposure Sheet's view state (M5 C5.2b): a test's handler, else the defaults.
+          host.sent.push({ command: 'xsheet_view_read', params: {}, dryRun: false, token: null });
+          const h = host.handlers['xsheet_view_read'];
+          const answer = h
+            ? h({}, { command: 'xsheet_view_read', params: {}, dryRun: false, token: null })
+            : {
+                thumbnails: false,
+                exposureText: false,
+                elementNames: false,
+                notes: true,
+                elementList: false,
+                lightTable: false,
+                toolbar: true,
+                columnWidths: {},
+              };
+          return Promise.resolve(answer);
+        }
         case 'restart_engine':
           host.restarts += 1;
           host.generation += 1;

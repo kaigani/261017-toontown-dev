@@ -21313,6 +21313,10 @@
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
+      "command": "cell.selection.get",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
       "command": "colour.gapClosing.get",
       "file": "desktop/src/panels/ToolOptionsPage.tsx"
     },
@@ -21839,6 +21843,10 @@
     {
       "command": "xsheet.exposures.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "xsheet.exposures.get",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     }
   ],
   "surfaceReads": [
@@ -23571,7 +23579,8 @@
         "desktop/src-tauri/src/shell.rs",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -23700,7 +23709,8 @@
     {
       "command": "cell.exposures.changed",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -23724,13 +23734,15 @@
     {
       "command": "cell.selection.changed",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
       "command": "cell.selection.get",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -23914,7 +23926,8 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -24395,6 +24408,12 @@
       ]
     },
     {
+      "command": "element.drawing.changed",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "element.drawing.list",
       "files": [
         "desktop/src/panels/DrawingInspectorPage.tsx"
@@ -24510,7 +24529,8 @@
     {
       "command": "element.state.changed",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -25229,7 +25249,8 @@
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
         "desktop/src/state/store.ts",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -25299,7 +25320,8 @@
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/shell/toolbarGroups.tsx",
         "desktop/src/state/store.ts",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -25504,6 +25526,12 @@
       "command": "shell.window",
       "files": [
         "desktop/src-tauri/src/shell.rs"
+      ]
+    },
+    {
+      "command": "shell.xsheetView",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -25937,7 +25965,8 @@
     {
       "command": "timeline.currentFrame.changed",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -26993,9 +27022,34 @@
       ]
     },
     {
+      "command": "xsheet.empty",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "xsheet.exposures.get",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.frames",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.grid",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.headers",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     }
   ]

@@ -76,6 +76,8 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'context_menu_answer',
       // M5 ruling E-56: the window's thumbnails, read off the document thread.
       'thumbnails_read',
+      // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+      'xsheet_view_read',
       'canvas_presence',
       // D-62 item 2: Preferences › Agent access shows the agent token to the person (never a registry command).
       'agent_token',

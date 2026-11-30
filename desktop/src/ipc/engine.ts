@@ -150,6 +150,9 @@ export interface EngineApi {
   /** `thumbnails_read` (M5 ruling E-56): the drawings' thumbnails the cache holds now, the rest queued off the document
    *  thread and announced by `shell.thumbnailsReady`; each read replaces the queue (ask for what is shown). */
   thumbnailsRead(items: readonly { drawingId: string; size: number }[]): Promise<ThumbnailRead>;
+  /** `xsheet_view_read` (M5 C5.2b): the Exposure Sheet's view state (display options, panels, column widths), as
+   *  `shell.xsheetView` carries it on a change; the panel reads it when it mounts. */
+  xsheetViewRead(): Promise<unknown>;
   contextMenuAnswer(answer: {
     agentRequest: number;
     outcome: 'opened' | 'noMenu' | 'notFound' | 'notRendered';
@@ -529,6 +532,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         failed: list<ThumbnailKey>(o['failed']),
         ...(o['stale'] === true ? { stale: true } : {}),
       };
+    },
+    async xsheetViewRead() {
+      return decode(await invoke('xsheet_view_read', {}));
     },
     async contextMenuAnswer(answer) {
       await invoke('context_menu_answer', answer);

@@ -14,6 +14,7 @@ import { PenPanel } from './PenPanel';
 import { PropertiesPanel } from './PropertiesPanel';
 import { TextPanel } from './TextPanel';
 import { TimelinePanel } from '../timeline/TimelinePanel';
+import { ExposureSheetPanel } from '../xsheet/ExposureSheetPanel';
 
 export function PanelBody({ panelId }: { panelId: string }) {
   const info = panelInfo(panelId);
@@ -23,6 +24,7 @@ export function PanelBody({ panelId }: { panelId: string }) {
   if (panelId === 'properties') return <PropertiesPanel />;
   if (panelId === 'text') return <TextPanel />;
   if (panelId === 'timeline') return <TimelinePanel />;
+  if (panelId === 'xsheet') return <ExposureSheetPanel />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (
     <div

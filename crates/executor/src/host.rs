@@ -904,6 +904,19 @@ impl ExecutorHandle {
         Ok(self.thumbs.read(&items, &snapshot))
     }
 
+    /// The Exposure Sheet's view state for the window (M5 C5.2b): the display options, the panels' shown state and the
+    /// column widths, as the host-only notice `shell.xsheetView` carries them on a change. A host read, not a command:
+    /// agents read each part through the command that sets it.
+    ///
+    /// # Errors
+    /// `command.timeout` when the document thread does not answer within the budget.
+    pub fn xsheet_view(&self) -> Result<Value, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let s = core.session().ok_or_else(|| CommandError::internal("the session is unavailable"))?;
+            Ok::<_, CommandError>(crate::commands::xsheet_view::view_state_of(s))
+        })?
+    }
+
     /// The thumbnail cache's size in bytes and its number of thumbnails (tests of its bound).
     #[must_use]
     pub fn thumbnails_usage(&self) -> (usize, usize) {

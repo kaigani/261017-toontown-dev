@@ -68,6 +68,7 @@ command_registry![
     ipc::gesture_abort,
     ipc::context_menu_answer,
     ipc::thumbnails_read,
+    ipc::xsheet_view_read,
     ipc::canvas_presence,
     ipc::agent_token,
     ipc::token_hidden,
@@ -97,6 +98,7 @@ command_registry![
     ipc::gesture_abort,
     ipc::context_menu_answer,
     ipc::thumbnails_read,
+    ipc::xsheet_view_read,
     ipc::canvas_presence,
     ipc::agent_token,
     ipc::token_hidden,
@@ -323,6 +325,8 @@ mod tests {
                 "context_menu_answer",
                 // M5 ruling E-56: the window's thumbnails, read off the document thread.
                 "thumbnails_read",
+                // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+                "xsheet_view_read",
                 "canvas_presence",
                 // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
                 "agent_token",
@@ -350,7 +354,7 @@ mod tests {
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
         assert_eq!(
-            &names[..25],
+            &names[..26],
             [
                 "ping",
                 "app_info",
@@ -370,6 +374,8 @@ mod tests {
                 "context_menu_answer",
                 // M5 ruling E-56: the window's thumbnails, read off the document thread.
                 "thumbnails_read",
+                // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+                "xsheet_view_read",
                 "canvas_presence",
                 // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
                 "agent_token",

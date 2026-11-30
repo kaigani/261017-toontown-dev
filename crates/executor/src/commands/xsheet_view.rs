@@ -68,7 +68,12 @@ pub(crate) fn xsheet_current_cell_set(cx: &mut Cx, p: CurrentCellParams) -> Resu
 /// The Exposure Sheet's view state the window follows (the host-only notice `shell.xsheetView`): the display options,
 /// the panels' shown state and the column widths. An agent reads it through the commands that set it.
 fn view_state(cx: &Cx) -> Value {
-    let d = cx.ui().drawing();
+    view_state_of(cx.session())
+}
+
+/// [`view_state`] of a session (the host's read for the window, `ExecutorHandle::xsheet_view`).
+pub(crate) fn view_state_of(s: &crate::session::Session) -> Value {
+    let d = s.ui.drawing();
     json!({
         "thumbnails": d.xsheet.thumbnails,
         "exposureText": d.xsheet.exposure_text,
@@ -77,7 +82,7 @@ fn view_state(cx: &Cx) -> Value {
         "elementList": d.xsheet.element_list,
         "lightTable": d.aids.static_light_table_panel,
         "toolbar": d.xsheet.toolbar,
-        "columnWidths": cx.session().timeline.column_widths,
+        "columnWidths": s.timeline.column_widths,
     })
 }
 

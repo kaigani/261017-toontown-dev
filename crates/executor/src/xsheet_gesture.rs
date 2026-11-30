@@ -425,3 +425,62 @@ pub(crate) fn outcome(doc: &Document, command: &str, p: &serde_json::Value) -> O
         _ => return None,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    use super::*;
+    use crate::timing_gesture::Surface;
+
+    fn layout(scroll_top: f64, scroll_left: f64) -> GestureLayout {
+        GestureLayout {
+            surface: Surface::XsheetGrid,
+            zoom_level: 0,
+            first_frame: 1,
+            scroll_top,
+            scroll_left,
+            light_table: None,
+            platform: "windows".to_owned(),
+        }
+    }
+
+    fn boxes(widths: &[Value]) -> Vec<Column> {
+        let mut x = 0.0;
+        widths
+            .iter()
+            .map(|w| {
+                let width = w.as_f64().unwrap_or(1.0).max(1.0);
+                let c = Column { id: Id::parse("el_01K742SG12CTMHXEB7TY99G4XV").unwrap(), x, width };
+                x += width;
+                c
+            })
+            .collect()
+    }
+
+    /// The window's geometry (desktop/src/xsheet/geometry.ts) checks the same table, a byte copy of this file.
+    #[test]
+    fn geometry_follows_the_shared_case_table() {
+        let cases: Value = serde_json::from_str(include_str!("xsheet-geometry-cases.json")).unwrap_or_default();
+        let f = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let frames = cases["frameAt"].as_array().cloned().unwrap_or_default();
+        assert!(frames.len() > 50);
+        for c in &frames {
+            let state = State { thumbnails: c["thumbnails"] == true, ..State::default() };
+            let got = frame_at(&state, &layout(f(&c["scrollTop"]), 0.0), f(&c["y"]));
+            assert_eq!(Some(u64::from(got)), c["frame"].as_u64(), "{c}");
+        }
+        let columns = cases["columnAt"].as_array().cloned().unwrap_or_default();
+        assert!(columns.len() > 100);
+        for c in &columns {
+            let cols = boxes(c["widths"].as_array().map_or(&[][..], Vec::as_slice));
+            let got = column_at(&cols, &layout(0.0, f(&c["scrollLeft"])), f(&c["x"]));
+            assert_eq!(got.map(|i| i as u64), c["column"].as_u64(), "{c}");
+        }
+        for c in cases["dropIndex"].as_array().cloned().unwrap_or_default() {
+            let cols = boxes(c["widths"].as_array().map_or(&[][..], Vec::as_slice));
+            let got = drop_index(&cols, &layout(0.0, f(&c["scrollLeft"])), f(&c["x"]));
+            assert_eq!(Some(got as u64), c["index"].as_u64(), "{c}");
+        }
+    }
+}

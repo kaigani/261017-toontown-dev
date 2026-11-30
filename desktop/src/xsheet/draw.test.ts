@@ -1,0 +1,119 @@
+// The Exposure Sheet's drawing against a recording context: what a window shows, and the CI shape of the C5.2 plan's
+// section 11 (the draw follows the window, not the scene: 1,000 columns of 9,999 frames cost what 40 columns cost).
+import { describe, expect, it } from 'vitest';
+
+import type { Ctx2D } from '../timeline/draw';
+import { drawFrameNumbers, drawGrid, drawHeaders, type GridModel } from './draw';
+import type { SheetColumn } from './model';
+
+/** A recording context: every call counted, the texts kept. */
+function recorder(): Ctx2D & { calls: number; texts: string[]; rects: number } {
+  const r = {
+    calls: 0,
+    texts: [] as string[],
+    rects: 0,
+    fillStyle: '' as string,
+    strokeStyle: '' as string,
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: '',
+    textBaseline: 'alphabetic' as CanvasTextBaseline,
+  };
+  const count = () => {
+    r.calls += 1;
+  };
+  return Object.assign(r, {
+    fillRect: () => {
+      count();
+      r.rects += 1;
+    },
+    strokeRect: count,
+    clearRect: count,
+    beginPath: count,
+    moveTo: count,
+    lineTo: count,
+    closePath: count,
+    arc: count,
+    fill: count,
+    stroke: count,
+    fillText: (t: string) => {
+      count();
+      r.texts.push(t);
+    },
+    save: count,
+    restore: count,
+  });
+}
+
+function column(i: number, frames: number): SheetColumn {
+  // Runs of 12 frames cycling four drawings.
+  const runs = [];
+  for (let from = 1; from <= frames; from += 12) {
+    runs.push({
+      drawing: String((((from - 1) / 12) % 4) + 1),
+      drawingId: `dr_${i}_${from}`,
+      from,
+      to: Math.min(frames, from + 11),
+      continues: null,
+    });
+  }
+  return {
+    elementId: `el_${i}`,
+    name: `C${i}`,
+    elementType: 'drawing',
+    visible: true,
+    runs,
+    notes: new Map([[3, 'n']]),
+    clips: [],
+    mouths: [],
+  };
+}
+
+function model(columns: number, frames: number): GridModel {
+  return {
+    columns: Array.from({ length: columns }, (_, i) => column(i, frames)),
+    widths: Array.from({ length: columns }, () => 80),
+    display: { thumbnails: false, exposureText: false, elementNames: false, notes: true },
+    cells: { elementIds: ['el_1'], from: 2, to: 4 },
+    currentElementId: 'el_0',
+    currentFrame: 2,
+    background: '#2b2b2b',
+  };
+}
+
+const view = { width: 800, height: 600, scrollTop: 0, scrollLeft: 0 };
+
+describe('the Exposure Sheet drawing', () => {
+  it('draws the labels at runs’ first frames and the hold lines below, with the frame numbers and headers', () => {
+    const ctx = recorder();
+    const win = drawGrid(ctx, model(3, 48), view);
+    expect(win.from).toBe(1);
+    expect(win.lastColumn).toBe(2);
+    // Each column: a label at frame 1 (drawing 1) and 13 (drawing 2), holds between.
+    expect(ctx.texts.filter((t) => t === '1').length).toBe(3);
+    expect(ctx.texts.filter((t) => t === '2').length).toBe(3);
+    const headers = recorder();
+    drawHeaders(headers, model(3, 48), { width: 800, height: 24, scrollLeft: 0 });
+    expect(headers.texts).toEqual(['C0', 'C1', 'C2']);
+    const numbers = recorder();
+    drawFrameNumbers(numbers, model(3, 48), { width: 40, height: 600, scrollTop: 0 });
+    expect(numbers.texts[0]).toBe('1');
+    expect(numbers.texts.length).toBe(32);
+  });
+
+  it('draws what the window shows, not the scene: 1,000 columns of 9,999 frames cost what 40 columns cost', () => {
+    const small = recorder();
+    drawGrid(small, model(40, 9_999), view);
+    const large = recorder();
+    drawGrid(large, model(1_000, 9_999), view);
+    expect(large.calls).toBe(small.calls);
+    // Scrolled into the middle of each scene (a margin on every side): equal work again.
+    const scrolled = { ...view, scrollTop: 5_000 * 20, scrollLeft: 20 * 80 - 400 };
+    const smallMiddle = recorder();
+    drawGrid(smallMiddle, model(40, 9_999), scrolled);
+    const middle = recorder();
+    drawGrid(middle, model(1_000, 9_999), { ...scrolled, scrollLeft: 500 * 80 - 400 });
+    expect(middle.calls).toBe(smallMiddle.calls);
+    expect(middle.texts.length).toBeGreaterThan(0);
+  });
+});

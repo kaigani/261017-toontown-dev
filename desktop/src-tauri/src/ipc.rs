@@ -507,6 +507,23 @@ pub async fn thumbnails_read(app: AppHandle, json: String) -> Result<Response, S
     }
 }
 
+/// The Exposure Sheet's view state (M5 C5.2b): the display options, the panels and the column widths, as
+/// `shell.xsheetView` carries them on a change (`ExecutorHandle::xsheet_view`). A host read the panel makes when it
+/// mounts, not a command.
+///
+/// # Errors
+/// The JSON text of `command.timeout`.
+#[tauri::command]
+pub async fn xsheet_view_read(app: AppHandle) -> Result<Response, String> {
+    let answer = tauri::async_runtime::spawn_blocking(move || app.state::<Host>().exec().xsheet_view())
+        .await
+        .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
 /// The window keeps a record of a gesture of more than this many events by count, its commands by id (SI-141 item 9);
 /// the canvas's `RECORD_EVENTS`.
 const RECORD_EVENTS: usize = 4096;
