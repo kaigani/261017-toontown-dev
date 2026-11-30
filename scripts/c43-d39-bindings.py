@@ -474,8 +474,10 @@ class Table:
         return (await self.cmd("edit.history.get", {"limit": 1000})).get("position", 0)
 
     async def steps_since(self, pos: int) -> list:
-        h = await self.cmd("edit.history.get", {"limit": 1000})
-        return [(e.get("label"), e.get("source")) for e in (h.get("entries") or [])[pos:h.get("position", 0)]]
+        # Read from `pos`: `edit.history.get` answers `limit` entries from `offset`, so a table whose shared history has
+        # passed 1,000 steps read nothing past them from offset 0 (run 46521018119, a late row's step not seen).
+        h = await self.cmd("edit.history.get", {"offset": pos, "limit": 1000})
+        return [(e.get("label"), e.get("source")) for e in (h.get("entries") or [])[: max(0, h.get("position", 0) - pos)]]
 
     def recorded(self) -> list:
         """The page's commands since `clear`, without the canvas's own record of its back-end measurement (a
