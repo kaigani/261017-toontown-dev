@@ -22225,6 +22225,28 @@
       }
     },
     {
+      "id": "key:Alt+Shift+,@global",
+      "surface": "keymap",
+      "commands": [
+        "element.current.move"
+      ],
+      "params": {
+        "direction": "previous",
+        "order": "xsheet"
+      }
+    },
+    {
+      "id": "key:Alt+Shift+.@global",
+      "surface": "keymap",
+      "commands": [
+        "element.current.move"
+      ],
+      "params": {
+        "direction": "next",
+        "order": "xsheet"
+      }
+    },
+    {
       "id": "key:/@global",
       "surface": "keymap",
       "commands": [

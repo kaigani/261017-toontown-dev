@@ -136,11 +136,6 @@
       "section": "09 §8.1 (import entry points: Import and Vectorize)",
       "location": "the Import and Vectorize dialog"
     },
-    "element.current.move": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Keyboard: Previous / Next Element (in the Exposure Sheet)"
-    },
     "element.drawing.delete": {
       "owner": "M9 C9.1",
       "section": "04 §17.4 (Command table)",
