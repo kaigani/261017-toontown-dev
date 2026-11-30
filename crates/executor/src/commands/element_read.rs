@@ -327,7 +327,9 @@ pub(crate) fn info(cx: &Cx, doc: &Document, id: &Id) -> Result<ElementInfo, Comm
         effective_marker_colour: colour_str(e.marker_colour())
             .unwrap_or_else(|| key_colour(cx, colour_key(*e.element_type()))),
         note: e.note().clone(),
-        column_width: *e.column_width(),
+        // The width the Exposure Sheet shows: the session's (`xsheet.columnWidth.set`, M5 C5.2b), else the element's
+        // own (one state: an agent that sets a width reads it back here).
+        column_width: cx.session().timeline.column_widths.get(id.as_str()).copied().unwrap_or(*e.column_width()),
         clone_group_id: bank.as_ref().filter(|_| users.len() > 1).map(|b| b.as_str().to_owned()),
         clone_ids: if users.len() > 1 {
             users.iter().filter(|u| *u != id).map(|u| u.as_str().to_owned()).collect()

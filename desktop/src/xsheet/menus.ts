@@ -354,8 +354,11 @@ export function sheetHeaderMenu(col: SheetColumn, currentFrame: number, lipSyncS
     },
     {
       items: [
-        { id: 'xsheet.header.cut', label: 'Cut', command: 'edit.cut', params: { context: 'xsheet' } },
-        { id: 'xsheet.header.copy', label: 'Copy', command: 'edit.copy', params: { context: 'xsheet' } },
+        // 04 §12.8: cut and copy of the whole element. The header click selects the element (`element.select`, the
+        // rows' selection), and the edit context whose selection that is takes whole elements: `timeline` (the
+        // `xsheet` context turns a selected column into its cells, 13.16's cell copy).
+        { id: 'xsheet.header.cut', label: 'Cut', command: 'edit.cut', params: { context: 'timeline' } },
+        { id: 'xsheet.header.copy', label: 'Copy', command: 'edit.copy', params: { context: 'timeline' } },
         { id: 'xsheet.header.clone', label: 'Clone', command: 'element.clone', params: { elementId: id } },
         ...(sound
           ? []

@@ -6858,7 +6858,7 @@
         "edit.copy"
       ],
       "params": {
-        "context": "xsheet"
+        "context": "timeline"
       }
     },
     {
@@ -6868,7 +6868,7 @@
         "edit.cut"
       ],
       "params": {
-        "context": "xsheet"
+        "context": "timeline"
       }
     },
     {

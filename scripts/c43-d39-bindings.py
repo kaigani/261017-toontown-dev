@@ -3686,9 +3686,11 @@ async def xsheet_rows(t: Table, bob: str) -> list:
 
     async def a_selected():
         await cmd("element.select", {"elementIds": [ctx["a"]]})
-    menu_row("header", "cut", "Cut", "edit.cut", xs, "a",
+    # The whole element (04 §12.8): the rows' selection a header click makes, in the `timeline` edit context.
+    tl = {"context": "timeline"}
+    menu_row("header", "cut", "Cut", "edit.cut", tl, "a",
              lambda b, a, k: el(a, "a") is None and a["clip"] != b["clip"], a_selected)
-    menu_row("header", "copy", "Copy", "edit.copy", xs, "a",
+    menu_row("header", "copy", "Copy", "edit.copy", tl, "a",
              lambda b, a, k: el(a, "a") is not None and a["clip"] != b["clip"], a_selected)
     menu_row("header", "clone", "Clone", "element.clone", lambda: {"elementId": ctx["a"]}, "a",
              lambda b, a, k: len(new_of(b, a, "drawing")) == 1)

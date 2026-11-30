@@ -217,3 +217,26 @@ commit for a cell drag 50 ms (E-44: on the keyed 1,000-row scene this misses unt
 - The row height with thumbnails on (a fixed height per option, so the layout sent to the interpreter is exact).
 - The scene selector: `storyline.scene.list` for the list in order, `storyline.currentScene.set` for the choice (spec A
   lines 844, 856), followed through `storyline.currentScene.changed`.
+
+## 14. Established in C5.2b (each point answers §13 or records a choice the build made)
+
+- **E-58's preview path:** none exists; the views follow the Cells slider at the release (§8; SI-223).
+- **The row height with thumbnails on:** a fixed height per option, `xsheet-layout.json`'s `rowHeightThumbnails` (52),
+  so the layout the window sends to the interpreter is exact. A run's first cell shows its drawing's thumbnail with the
+  label beside it; held cells keep their hold line. The thumbnails come from the window's host read (E-56) for the
+  drawings the drawn window exposes, again after each `shell.thumbnailsReady`; "Computing thumbnails: n left" shows
+  while work is out (04 §12.3's progress indication).
+- **The scene selector:** `storyline.*` (08) is M9 C9.2's: the selector shows the current scene, disabled with that
+  owner (a GUI-only placeholder).
+- **The headers are DOM** (§2), each with the colour marker, the type icon, the foreground / background (and envelope)
+  indicator and the note indicator; the facts are read with `element.get` for the headers in view only.
+- **The header context's Cut and Copy** take the whole element (04 §12.8): they send `edit.cut` / `edit.copy` with
+  `context: "timeline"`, the context whose selection a header click makes (`element.select`, the rows' selection). The
+  `xsheet` context turns a selected column into its cells (13.16's cell copy), which is the cell context's Cut and Copy.
+- **The keyboard's menu** (Shift+F10, E-48) reads the current cell from the kernel as the key is pressed: the panel's
+  last read can be a notice behind an agent's move of the current cell.
+- **Show preview** in the Cells panel is the panel's own disclosure: no command or preference exists for it (§8).
+- **One state for a column's width:** `element.get`'s `columnWidth` reports the session's width
+  (`xsheet.columnWidth.set`) where one is set, else the element's own (`c52b_sheet.rs`).
+- **Paste as New Drawings** (04 §12.8, drawing and image cells): its only command, `cell.clipboard.apply {mode:
+  "newDrawings"}`, is agent-only by E-55; the item is left out pending a ruling (asked with the C5.2a handoff report).
