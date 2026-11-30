@@ -24183,6 +24183,10 @@
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
+      "command": "timeline.frameLabel.get",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
       "command": "timeline.playbackRange.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
@@ -25491,6 +25495,10 @@
     {
       "surface": "float:xsheet",
       "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "timeline.frameLabel.get"
     },
     {
       "surface": "float:xsheet",
@@ -28132,7 +28140,8 @@
         "desktop/src/panels/ToolOptionsPage.tsx",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/state/store.ts",
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -29097,7 +29106,8 @@
     {
       "command": "timeline.frameLabel.get",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {

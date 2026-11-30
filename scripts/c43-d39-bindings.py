@@ -3549,7 +3549,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                 "clip": json.dumps(clip, sort_keys=True)[:3000],
                 "lt": [(i.get("itemId"), i.get("visible"), i.get("placement")) for i in lt.get("items") or []],
                 "display": await cmd("xsheet.display.set", {}), "panels": await cmd("xsheet.panel.set", {}),
-                "sel": sorted(i for i in (await cmd("edit.selection.get", {"context": "xsheet"})).get("ids") or []
+                # The elements selected (`element.select` fills the rows' selection, the `timeline` context).
+                "sel": sorted(i for i in (await cmd("edit.selection.get", {"context": "timeline"})).get("ids") or []
                               if str(i).startswith("el_"))}
 
     def el(s, key):

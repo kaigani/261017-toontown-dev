@@ -684,3 +684,22 @@ describe('the Exposure Sheet thumbnails (04 §12.3; E-56)', () => {
     });
   });
 });
+
+describe('the Exposure Sheet frame column (04 §11.4; E-6)', () => {
+  it('reads its labels for the frames drawn, again when a preference changes (an agent’s change shows alone)', async () => {
+    const h = await mounted(() => [BOB], {
+      'timeline.frameLabel.get': (p) =>
+        ok({ labels: ((p['frames'] ?? []) as number[]).map((f) => `0-${String(f).padStart(2, '0')}`) }),
+    });
+    await waitFor(() => {
+      expect(sentOf(h, 'timeline.frameLabel.get').length).toBeGreaterThan(0);
+    });
+    const first = sentOf(h, 'timeline.frameLabel.get')[0]?.params['frames'] as number[];
+    expect(first[0]).toBe(1);
+    const n = sentOf(h, 'timeline.frameLabel.get').length;
+    h.event('prefs.changed', { keys: ['interface.timeMeasurement'] });
+    await waitFor(() => {
+      expect(sentOf(h, 'timeline.frameLabel.get').length).toBe(n + 1);
+    });
+  });
+});

@@ -107,6 +107,9 @@ export function ExposureSheetPanel() {
   const [thumbs, setThumbs] = useState<ReadonlyMap<string, CanvasImageSource>>(new Map());
   const [thumbsPending, setThumbsPending] = useState(0);
   const [thumbsTick, setThumbsTick] = useState(0);
+  /** The frame column's labels (04 §11.4) and the preference changes they follow (E-6). */
+  const [labels, setLabels] = useState<ReadonlyMap<number, string>>(new Map());
+  const [prefsTick, setPrefsTick] = useState(0);
   const [factsTick, setFactsTick] = useState(0);
   /** The revision a committed gesture's preview holds until (D-53: until a read at that revision is drawn). */
   const [committed, setCommitted] = useState<number | null>(null);
@@ -248,6 +251,7 @@ export function ExposureSheetPanel() {
         if (REREAD.has(e.name)) readers.current.readSheet();
         if (FACTS.has(e.name)) setFactsTick((n) => n + 1);
         if (e.name === 'shell.thumbnailsReady') setThumbsTick((n) => n + 1);
+        if (e.name === 'prefs.changed') setPrefsTick((n) => n + 1);
         if (SELECTION.has(e.name)) readers.current.readSelection();
         if (e.name === 'timeline.currentFrame.changed') {
           const f = obj(e.payload)['frame'];
@@ -384,6 +388,31 @@ export function ExposureSheetPanel() {
       })
       .catch(() => undefined);
   }, [open, engine, thumbsGate, exposedKey, thumbsTick]);
+
+  // ----- the frame column's labels (04 §11.4: frames, or feet and frames, by `interface.timeMeasurement`) --------------
+  const labelGate = useReadGate();
+  const labelFrom = drawnWindow.from;
+  const labelTo = drawnWindow.to;
+  useEffect(() => {
+    if (!open || labelTo < labelFrom) return;
+    const frames: number[] = [];
+    for (let f = labelFrom; f <= labelTo && frames.length < 400; f++) frames.push(f);
+    const live = labelGate();
+    void engine
+      .run('timeline.frameLabel.get', { frames })
+      .done.then((env) => {
+        if (!live() || env.status !== 'ok') return;
+        const list = obj(env.result)['labels'];
+        const m = new Map<number, string>();
+        if (Array.isArray(list))
+          list.forEach((l, i) => {
+            const f = frames[i];
+            if (typeof l === 'string' && f !== undefined) m.set(f, l);
+          });
+        setLabels(m);
+      })
+      .catch(() => undefined);
+  }, [open, engine, labelGate, labelFrom, labelTo, prefsTick]);
 
   // ----- gestures -------------------------------------------------------------------------------------------------------
 
@@ -817,7 +846,12 @@ export function ExposureSheetPanel() {
         scrollLeft: scroll.left,
       });
     const n = numbersRef.current?.getContext('2d');
-    if (n) drawFrameNumbers(n, model, { width: NUMBERS_WIDTH, height: size.height, scrollTop: scroll.top });
+    if (n)
+      drawFrameNumbers(
+        n,
+        { ...model, labels },
+        { width: NUMBERS_WIDTH, height: size.height, scrollTop: scroll.top },
+      );
     // M0 diagnostics only (plan §11's window budgets, desktop/src/diagnostics/sheetBudgets.ts): each draw's work and
     // what it showed. Absent from the default build.
     if (__TT_M0_DIAGNOSTICS__) {
@@ -833,7 +867,7 @@ export function ExposureSheetPanel() {
         thumbs: model.thumbs?.size ?? 0,
       });
     }
-  }, [model, size, scroll]);
+  }, [model, size, scroll, labels]);
 
   const boxes = columnBoxes(widths);
   const editorBox = (elementId: string) => boxes[shown.findIndex((c) => c.elementId === elementId)];

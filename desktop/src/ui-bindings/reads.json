@@ -40,7 +40,10 @@
         "project.presets.list": ["desktop/src/state/store.ts"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
-        "timeline.frameLabel.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "timeline.frameLabel.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "timeline.playbackRange.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "timeline.rows.list": ["desktop/src/timeline/TimelinePanel.tsx"],
         "tool.active.get": [
@@ -751,6 +754,7 @@
         "project.presets.list": ["desktop/src/state/store.ts"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.frameLabel.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
         "ui.statusBar.get": ["desktop/src/state/store.ts"],
         "ui.theme.list": ["desktop/src/state/store.ts"],
         "ui.tips.list": ["desktop/src/state/store.ts"],

@@ -195,7 +195,10 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
 /** Draws the frame-number column for the rows in view (the current frame highlighted). */
 export function drawFrameNumbers(
   ctx: Ctx2D,
-  m: Pick<GridModel, 'display' | 'currentFrame' | 'background'>,
+  m: Pick<GridModel, 'display' | 'currentFrame' | 'background'> & {
+    /** The frames' labels per `interface.timeMeasurement` (frames, or feet and frames; 04 §11.4), when read. */
+    readonly labels?: ReadonlyMap<number, string>;
+  },
   g: { readonly width: number; readonly height: number; readonly scrollTop: number },
 ): void {
   const rh = rowHeight(m.display.thumbnails);
@@ -213,6 +216,6 @@ export function drawFrameNumbers(
   for (let f = win.from; f <= win.to; f++) {
     const y = (f - 1) * rh - g.scrollTop;
     ctx.fillStyle = f === m.currentFrame ? GREY.current : GREY.hold;
-    ctx.fillText(String(f), 4, y + rh / 2);
+    ctx.fillText(m.labels?.get(f) ?? String(f), 4, y + rh / 2);
   }
 }
