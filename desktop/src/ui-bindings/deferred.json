@@ -216,11 +216,6 @@
       "section": "04 §17.4 (Command table)",
       "location": "Keyboard: Previous / Next Element (in the Exposure Sheet)"
     },
-    "element.drawing.create": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet: type a new name in a cell; Drawing view: draw in a blank cell"
-    },
     "element.drawing.delete": {
       "owner": "M9 C9.1",
       "section": "04 §17.4 (Command table)",
@@ -280,11 +275,6 @@
       "owner": "M5 C5.2",
       "section": "04 §12.4 (Display options)",
       "location": "Exposure Sheet: toolbar thumbnails toggle; grid context display options"
-    },
-    "xsheet.exposures.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet: type labels into cells (M5 C5.2); agents write whole windows atomically"
     },
     "xsheet.lightTable.add": {
       "owner": "M5 C5.2",

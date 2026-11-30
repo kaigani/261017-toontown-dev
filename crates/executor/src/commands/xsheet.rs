@@ -450,6 +450,7 @@ fn run_error(code: &str, message: String, column: usize, run: Option<usize>) -> 
     precheck = crate::prechecks::xsheet_exposures_set,
     kind = action,
     label = "Set exposure sheet",
+    agent_only = "04 line 1175 (ruling E-54): the agents' whole-window write; the GUI types into cells with cell.label.set, one state with it",
     scopes = [edit],
     undo = "Set Exposures",
     needs_project,

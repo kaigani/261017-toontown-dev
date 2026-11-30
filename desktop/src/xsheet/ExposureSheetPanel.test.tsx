@@ -1,12 +1,12 @@
 // The Exposure Sheet panel's reads (M5 C5.2b; reviews/M5-design-xsheet-view.md section 2): what it reads when it
 // mounts, the cells read again after a change of cells, the view notice applied without a read, the hidden columns not
 // drawn.
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
-import { createScriptedHost, ok, type ScriptedHost } from '../test-support/scriptedHost';
+import { createScriptedHost, fail, ok, type Handler, type ScriptedHost } from '../test-support/scriptedHost';
 
 afterEach(cleanup);
 
@@ -44,12 +44,13 @@ const NOTES = {
   exposures: [],
 };
 
-async function mounted(columns: () => unknown[]): Promise<ScriptedHost> {
+async function mounted(columns: () => unknown[], extra: Record<string, Handler> = {}): Promise<ScriptedHost> {
   const h = createScriptedHost({
     'app.state.get': () => ok({ ...PROJECT }),
     'xsheet.exposures.get': () => ok(sheet(columns())),
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_bob', currentFrame: 1 }),
+    ...extra,
   });
   render(
     <HostProvider api={createHostApi(h)}>
@@ -123,5 +124,182 @@ describe('the Exposure Sheet panel', () => {
       expect(grid().dataset['ttThumbnails']).toBe('true');
     });
     expect(reads(h, 'xsheet_view_read')).toBe(viewReads);
+  });
+});
+
+const ANN = { ...BOB, elementId: 'el_ann', name: 'Ann' };
+const gestures = (h: ScriptedHost) =>
+  h.sent.filter((x) => x.command === 'timing_gesture').map((x) => x.params);
+const sentOf = (h: ScriptedHost, command: string) => h.sent.filter((x) => x.command === command);
+
+describe('the Exposure Sheet panel: gestures, keys and the in-cell editor', () => {
+  it("sends a click to the interpreter on the sheet's grid and draws the selection from the release's answer", async () => {
+    const h = await mounted(() => [BOB, ANN], {
+      timing_gesture: (p) =>
+        p['phase'] === 'press'
+          ? {
+              grabId: 7,
+              target: { kind: 'sheetCell', column: 1, element: 'el_ann', frame: 2, selected: false },
+            }
+          : {
+              plan: {
+                commands: [
+                  ['cell.select', { elementIds: ['el_ann'], from: 2, to: 2 }],
+                  ['xsheet.currentCell.set', { elementId: 'el_ann', frame: 2 }],
+                ],
+              },
+              envelopes: [
+                { status: 'ok', result: { elementIds: ['el_ann'], from: 2, to: 2 }, documentRev: 3 },
+                { status: 'ok', result: { elementId: 'el_ann', frame: 2 }, documentRev: 3 },
+              ],
+            },
+    });
+    const selectionReads = reads(h, 'cell.selection.get');
+    fireEvent.pointerDown(grid(), { button: 0, buttons: 1, clientX: 90, clientY: 25, pointerId: 1 });
+    fireEvent.pointerUp(grid(), { button: 0, clientX: 90, clientY: 25, pointerId: 1 });
+    await waitFor(() => {
+      expect(grid().dataset['ttCells']).toBe(JSON.stringify({ elementIds: ['el_ann'], from: 2, to: 2 }));
+    });
+    expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_ann', frame: 2 }));
+    const [press, release] = gestures(h);
+    expect(press).toMatchObject({
+      phase: 'press',
+      layout: { surface: 'xsheetGrid', scrollTop: 0, scrollLeft: 0, zoomLevel: 0, firstFrame: 1 },
+      sample: { x: 90, y: 25 },
+    });
+    expect(release).toMatchObject({ phase: 'release', grabId: 7 });
+    // The selection was drawn from the answer: no selection read was needed for it.
+    expect(reads(h, 'cell.selection.get')).toBe(selectionReads);
+  });
+
+  it('a press on the headers names the header surface, unscrolled vertically', async () => {
+    const h = await mounted(() => [BOB]);
+    const headers = document.querySelector('[data-tt-id="xsheet.headers"]');
+    if (!(headers instanceof HTMLElement)) throw new Error('no headers');
+    fireEvent.pointerDown(headers, { button: 0, buttons: 1, clientX: 10, clientY: 5, pointerId: 1 });
+    await waitFor(() => {
+      expect(gestures(h)[0]).toMatchObject({
+        phase: 'press',
+        layout: { surface: 'xsheetHeaders', scrollTop: 0 },
+      });
+    });
+  });
+
+  it('a drag previews the rectangle it selects until the release', async () => {
+    const h = await mounted(() => [BOB, ANN], {
+      timing_gesture: (p) =>
+        p['phase'] === 'press'
+          ? {
+              grabId: 3,
+              target: { kind: 'sheetCell', column: 0, element: 'el_bob', frame: 1, selected: false },
+            }
+          : { cancelled: true, error: { code: 'timeline.targetChanged', message: 'changed' } },
+    });
+    fireEvent.pointerDown(grid(), { button: 0, buttons: 1, clientX: 10, clientY: 5, pointerId: 1 });
+    await waitFor(() => {
+      expect(gestures(h)).toHaveLength(1);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    fireEvent.pointerMove(grid(), { buttons: 1, clientX: 120, clientY: 70, pointerId: 1 });
+    await waitFor(() => {
+      expect(grid().dataset['ttPreview']).toBe('select');
+    });
+    // A cancelled release clears the preview at once.
+    fireEvent.pointerUp(grid(), { button: 0, clientX: 120, clientY: 70, pointerId: 1 });
+    await waitFor(() => {
+      expect(grid().dataset['ttPreview']).toBe('');
+    });
+  });
+
+  it('the arrows move the current cell: up and down a frame, left and right a shown column', async () => {
+    const h = await mounted(() => [BOB, ANN]);
+    await waitFor(() => {
+      expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_bob', frame: 1 }));
+    });
+    const box = document.querySelector('[data-tt-id="xsheet"]');
+    if (!(box instanceof HTMLElement)) throw new Error('no sheet');
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    fireEvent.keyDown(box, { key: 'ArrowRight' });
+    fireEvent.keyDown(box, { key: 'ArrowLeft' });
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(sentOf(h, 'xsheet.currentCell.set')).toHaveLength(4);
+    });
+    expect(sentOf(h, 'xsheet.currentCell.set').map((x) => x.params)).toEqual([
+      { elementId: 'el_bob', frame: 2 },
+      { elementId: 'el_ann', frame: 1 },
+      // The first column has no left neighbour; frame 1 has none above.
+      { elementId: 'el_bob', frame: 1 },
+      { elementId: 'el_bob', frame: 1 },
+    ]);
+  });
+
+  it('typing opens the in-cell editor; Enter sends one cell.label.set with createMissing; a refusal keeps it open', async () => {
+    let refuse = true;
+    const h = await mounted(() => [BOB], {
+      'cell.label.set': () =>
+        refuse
+          ? fail('arg.invalid', 'the name has a forbidden character')
+          : ok({ drawingId: 'dr_9', name: '9', changed: [] }),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_bob', frame: 1 }));
+    });
+    const box = document.querySelector('[data-tt-id="xsheet"]');
+    if (!(box instanceof HTMLElement)) throw new Error('no sheet');
+    fireEvent.keyDown(box, { key: '9' });
+    const editor = await waitFor(() => {
+      const e = document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+      if (!(e instanceof HTMLInputElement)) throw new Error('no editor');
+      return e;
+    });
+    expect(editor.value).toBe('9');
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    await waitFor(() => {
+      expect(editor.getAttribute('aria-invalid')).toBe('true');
+    });
+    expect(sentOf(h, 'cell.label.set').map((x) => x.params)).toEqual([
+      { elementIds: ['el_bob'], from: 1, to: 1, drawing: '9', createMissing: true },
+    ]);
+    refuse = false;
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.cellEditor"]')).toBeNull();
+    });
+    expect(sentOf(h, 'cell.label.set')).toHaveLength(2);
+  });
+
+  it('a double click opens the editor prefilled with the drawing; unchanged text or Escape sends nothing', async () => {
+    const h = await mounted(() => [BOB]);
+    await waitFor(() => {
+      expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob']));
+    });
+    fireEvent.doubleClick(grid(), { clientX: 10, clientY: 45 });
+    const editor = await waitFor(() => {
+      const e = document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+      if (!(e instanceof HTMLInputElement)) throw new Error('no editor');
+      return e;
+    });
+    // Frame 3 of Bob's run of drawing 1 (frames 1 to 6).
+    expect(editor.value).toBe('1');
+    expect(JSON.parse(editor.dataset['ttParams'] ?? '{}')).toMatchObject({ from: 3, to: 3 });
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.cellEditor"]')).toBeNull();
+    });
+    fireEvent.doubleClick(grid(), { clientX: 10, clientY: 45 });
+    const again = await waitFor(() => {
+      const e = document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+      if (!(e instanceof HTMLInputElement)) throw new Error('no editor');
+      return e;
+    });
+    fireEvent.change(again, { target: { value: '2' } });
+    fireEvent.keyDown(again, { key: 'Escape' });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.cellEditor"]')).toBeNull();
+    });
+    expect(sentOf(h, 'cell.label.set')).toHaveLength(0);
   });
 });

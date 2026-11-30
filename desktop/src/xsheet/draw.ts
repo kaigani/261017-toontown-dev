@@ -3,7 +3,8 @@
 // their operations: the CI shape of the C5.2 plan's section 11 (a 1,000-column, 9,999-frame scene costs what its window
 // costs, not more).
 import type { Ctx2D } from '../timeline/draw';
-import { columnBoxes, rowHeight, sheetWindow, type SheetWindow } from './geometry';
+import { columnBoxes, rowHeight, sheetWindow, type ColumnBox, type SheetWindow } from './geometry';
+import type { SheetPreview } from './gesture';
 import { cellText, type SheetColumn } from './model';
 
 /** What the grid shows. */
@@ -26,6 +27,8 @@ export interface GridModel {
   readonly currentElementId: string | null;
   readonly currentFrame: number;
   readonly background: string;
+  /** A gesture in progress (until its release is drawn, D-53). */
+  readonly preview?: SheetPreview | null;
 }
 
 /** Where the grid is drawn. */
@@ -45,7 +48,65 @@ const GREY = {
   current: 'rgba(80, 140, 255, 0.95)',
   currentRow: 'rgba(220, 60, 60, 0.18)',
   note: 'rgba(255, 200, 60, 0.95)',
+  preview: 'rgba(255, 255, 255, 0.9)',
 };
+
+/** The left edge (scrolled) of the column before which a header drop lands. */
+function dropX(boxes: readonly ColumnBox[], index: number, scrollLeft: number): number {
+  const b = boxes[index];
+  if (b) return b.x - scrollLeft;
+  const end = boxes[boxes.length - 1];
+  return (end ? end.x + end.width : 0) - scrollLeft;
+}
+
+/** The gesture preview over the grid: one rectangle or line, whatever the scene's size. */
+function drawPreview(
+  ctx: Ctx2D,
+  m: GridModel,
+  g: GridGeometry,
+  boxes: readonly ColumnBox[],
+  rh: number,
+): void {
+  const p = m.preview;
+  if (!p) return;
+  const top = (f: number) => (f - 1) * rh - g.scrollTop;
+  const span = (first: number, last: number) => {
+    const a = boxes[Math.max(0, first)];
+    const b = boxes[Math.min(boxes.length - 1, last)];
+    return a && b ? { left: a.x - g.scrollLeft, width: b.x + b.width - a.x } : null;
+  };
+  ctx.strokeStyle = GREY.preview;
+  ctx.lineWidth = 1;
+  if (p.kind === 'select') {
+    const s = span(p.first, p.last);
+    if (!s) return;
+    ctx.fillStyle = GREY.selection;
+    ctx.fillRect(s.left, top(p.from), s.width - 1, (p.to - p.from + 1) * rh);
+  } else if (p.kind === 'move') {
+    const sel = m.cells;
+    if (!sel) return;
+    const at = m.columns.flatMap((c, i) => (sel.elementIds.includes(c.elementId) ? [i] : []));
+    const first = at[0];
+    const last = at[at.length - 1];
+    if (first === undefined || last === undefined) return;
+    const s = span(first + p.columns, last + p.columns);
+    if (!s) return;
+    ctx.strokeRect(
+      s.left + 0.5,
+      top(sel.from + p.frames) + 0.5,
+      s.width - 2,
+      (sel.to - sel.from + 1) * rh - 1,
+    );
+  } else if (p.kind === 'edge') {
+    const s = span(p.column, p.column);
+    if (!s) return;
+    ctx.fillStyle = GREY.preview;
+    ctx.fillRect(s.left, top(p.frame) + rh - 2, s.width - 1, 2);
+  } else {
+    ctx.fillStyle = GREY.preview;
+    ctx.fillRect(dropX(boxes, p.index, g.scrollLeft) - 1, 0, 2, g.height);
+  }
+}
 
 /** The cells drawn for a model and a geometry: the window in view with a margin of two rows and one column. */
 export function gridWindow(m: GridModel, g: GridGeometry): SheetWindow {
@@ -110,6 +171,7 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
       ctx.strokeRect(left + 0.5, top(m.currentFrame) + 0.5, box.width - 2, rh - 1);
     }
   }
+  drawPreview(ctx, m, g, boxes, rh);
   return win;
 }
 
@@ -144,6 +206,11 @@ export function drawHeaders(
     ctx.fillText(col.name, left + 4, g.height / 2);
     ctx.fillStyle = GREY.grid;
     ctx.fillRect(left + box.width - 1, 0, 1, g.height);
+  }
+  // A header drag: where the column lands.
+  if (m.preview?.kind === 'drop') {
+    ctx.fillStyle = GREY.preview;
+    ctx.fillRect(dropX(boxes, m.preview.index, g.scrollLeft) - 1, 0, 2, g.height);
   }
 }
 

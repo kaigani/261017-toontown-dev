@@ -210,12 +210,21 @@ export interface TimingSample {
   readonly modifiers: readonly string[];
 }
 
-/** A Timeline gesture's layout, captured at the press (the kernel's `GestureLayout`). */
+/** A timing gesture's layout, captured at the press (the kernel's `GestureLayout`): the Timeline's surfaces, or the
+ *  Exposure Sheet's grid and headers (M5 C5.2b), which scroll their columns by `scrollLeft` and may show the static
+ *  light-table panel as a drop target (`lightTable`, in the surface's own pixels). */
 export interface TimingLayout {
-  readonly surface: 'layers' | 'tracks' | 'ruler';
+  readonly surface: 'layers' | 'tracks' | 'ruler' | 'xsheetGrid' | 'xsheetHeaders';
   readonly zoomLevel: number;
   readonly firstFrame: number;
   readonly scrollTop: number;
+  readonly scrollLeft?: number;
+  readonly lightTable?: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
   readonly platform: 'windows' | 'macos' | 'linux';
 }
 

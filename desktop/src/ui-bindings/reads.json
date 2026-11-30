@@ -14,7 +14,10 @@
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
         "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
-        "cell.selection.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
@@ -64,7 +67,10 @@
         "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
         "workspace.get": ["desktop/src/state/store.ts"],
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
-        "xsheet.exposures.get": ["desktop/src/timeline/TimelinePanel.tsx"]
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
       }
     },
     "startScreen": {
@@ -560,7 +566,10 @@
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
-        "cell.selection.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
@@ -593,7 +602,10 @@
         "ui.statusBar.get": ["desktop/src/state/store.ts"],
         "view.list": ["desktop/src/panels/PanelBody.tsx"],
         "view.transform.get": ["desktop/src/panels/ViewChrome.tsx"],
-        "xsheet.exposures.get": ["desktop/src/timeline/TimelinePanel.tsx"]
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
       }
     },
     "preferences:agent": {

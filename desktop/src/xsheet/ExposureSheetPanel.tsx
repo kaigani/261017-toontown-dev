@@ -1,14 +1,24 @@
 // The Exposure Sheet panel (M5 C5.2b; reviews/M5-design-xsheet-view.md): the frame numbers, the column headers and the
 // grid, virtualised in both directions, read from the kernel with the Timeline's read discipline (read gates, one heavy
-// read in flight, the subscription made once per engine, reads only of what a notice changed).
+// read in flight, the subscription made once per engine, reads only of what a notice changed). Every press, drag and
+// release goes to the kernel's timing-gesture interpreter on the sheet's surfaces (E-7, E-10), as the Timeline's do;
+// the window draws only a local preview in between. The arrow keys move the current cell (04 §12.5: up and down a frame,
+// left and right an element); typing or a double click opens the in-cell editor (`cell.label.set {createMissing}`,
+// E-54).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import type { TimingLayout, TimingSample } from '../ipc';
+import { useActions } from '../shell/actionsApi';
+import { useMessages } from '../shell/messagesApi';
 import { useShell, useSlice } from '../state/context';
 import type { AppState } from '../state/types';
 import { useReadGate } from '../state/readGate';
+import { modifiersOf, platformOf } from '../timeline/geometry';
+import { TimelineGesture, type Preview } from '../timeline/gesture';
 import { drawFrameNumbers, drawGrid, drawHeaders, type GridModel } from './draw';
-import { LAYOUT, rowHeight, sheetWindow } from './geometry';
-import { parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
+import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from './geometry';
+import { NO_TRAVEL, previewOf } from './gesture';
+import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -29,9 +39,30 @@ const HEADER_HEIGHT = 24;
 const NUMBERS_WIDTH = 48;
 /** Rows and columns read beyond the window in view, so a short scroll draws without waiting. */
 const READ_MARGIN = 20;
+const PLATFORM = platformOf(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+
+/** The arrow keys' steps of the current cell (04 §12.5): up and down a frame, left and right a shown column. */
+const ARROWS: Readonly<Record<string, { readonly columns: number; readonly frames: number }>> = {
+  ArrowUp: { columns: 0, frames: -1 },
+  ArrowDown: { columns: 0, frames: 1 },
+  ArrowLeft: { columns: -1, frames: 0 },
+  ArrowRight: { columns: 1, frames: 0 },
+};
+
+/** The in-cell editor: the cell it edits and the text typed (with the kernel's refusal while it stays open). */
+interface Editing {
+  readonly elementId: string;
+  readonly frame: number;
+  /** The drawing the cell showed when the editor opened (unchanged text closes it without a command). */
+  readonly before: string;
+  readonly text: string;
+  readonly refusal?: string;
+}
 
 export function ExposureSheetPanel() {
   const { engine } = useShell();
+  const actions = useActions();
+  const messages = useMessages();
   const app = useSlice('appState') as AppState | null | undefined;
   const open = Boolean(app?.project);
 
@@ -44,6 +75,18 @@ export function ExposureSheetPanel() {
   });
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [preview, setPreview] = useState<Preview | null>(null);
+  /** The revision a committed gesture's preview holds until (D-53: until a read at that revision is drawn). */
+  const [committed, setCommitted] = useState<number | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
+  // The editor's state as the handlers see it, set with the state in the same call: a blur that follows Escape or
+  // Enter (the focus going back to the sheet, or the input removed) must see the editor closed, not the render before.
+  const editNow = useRef<Editing | null>(null);
+  const putEditing = (next: Editing | null) => {
+    editNow.current = next;
+    setEditing(next);
+  };
+  const editSending = useRef(false);
 
   const sheetGate = useReadGate();
   const viewGate = useReadGate();
@@ -217,7 +260,204 @@ export function ExposureSheetPanel() {
     [thumbnails, widths, size.width],
   );
 
+  // ----- gestures -------------------------------------------------------------------------------------------------------
+
+  const gesture = useMemo(
+    () =>
+      new TimelineGesture(
+        {
+          timingGesture: (request) => engine.timingGesture(request),
+          // The sheet has no ruler: nothing scrubs.
+          scrub: () => Promise.resolve(),
+        },
+        {
+          preview: (p) => {
+            setPreview(p);
+            if (p) setCommitted(null);
+          },
+          refusal: (error) => {
+            if (!messages.refused(error, 'xsheet.gesture')) {
+              messages.status(`${error.code}: ${error.message}`, 'warning');
+            }
+          },
+          committed: (rev) => {
+            if (rev === null) setPreview(null);
+            else setCommitted(rev);
+          },
+          // A click's selection is drawn from the release's own answer (the Timeline's rule, plan §11: a click to the
+          // selection drawn within two frames); the reads the change's events make confirm it.
+          applied: (commands, envelopes) => {
+            const at = commands.findIndex(([name]) => name === 'cell.select');
+            const env = envelopes[at];
+            if (at < 0 || env?.['status'] !== 'ok') return;
+            const result = obj(env['result']);
+            const params = commands[at]?.[1] ?? {};
+            const ids = Array.isArray(result['elementIds']) ? result['elementIds'] : params['elementIds'];
+            const f = typeof result['from'] === 'number' ? result['from'] : params['from'];
+            const t = typeof result['to'] === 'number' ? result['to'] : params['to'];
+            if (!Array.isArray(ids) || typeof f !== 'number' || typeof t !== 'number') return;
+            selGate();
+            setCells({ elementIds: ids.filter((x): x is string => typeof x === 'string'), from: f, to: t });
+            const cell = commands.find(([name]) => name === 'xsheet.currentCell.set')?.[1];
+            const el = cell?.['elementId'];
+            const fr = cell?.['frame'];
+            if (typeof el === 'string' && typeof fr === 'number') setCurrent({ elementId: el, frame: fr });
+          },
+        },
+        NO_TRAVEL,
+      ),
+    [engine, messages, selGate],
+  );
+  useEffect(
+    () => () => {
+      gesture.abort();
+    },
+    [gesture],
+  );
+  useEffect(() => {
+    const blur = () => {
+      gesture.abort();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && gesture.active) gesture.abort();
+    };
+    window.addEventListener('blur', blur);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [gesture]);
+
+  const layoutFor = (surface: 'xsheetGrid' | 'xsheetHeaders'): TimingLayout => ({
+    surface,
+    zoomLevel: 0,
+    firstFrame: 1,
+    scrollTop: surface === 'xsheetHeaders' ? 0 : scroll.top,
+    scrollLeft: scroll.left,
+    platform: PLATFORM,
+  });
+  const sampleOf = (e: React.PointerEvent, el: Element): TimingSample => {
+    const r = el.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, modifiers: modifiersOf(e) };
+  };
+  const pointerHandlers = (surface: 'xsheetGrid' | 'xsheetHeaders') => ({
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || !open) return;
+      const el = e.currentTarget;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // A synthetic event has no capturable pointer.
+      }
+      // The sheet (the canvas's box) takes the keyboard focus: the arrows then move the current cell, typing opens the
+      // editor.
+      el.parentElement?.focus({ preventScroll: true });
+      gesture.press(layoutFor(surface), sampleOf(e, el));
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      if (gesture.active) gesture.move(sampleOf(e, e.currentTarget));
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      if (gesture.active) void gesture.release(sampleOf(e, e.currentTarget));
+    },
+    onLostPointerCapture: () => {
+      if (gesture.active) gesture.abort();
+    },
+  });
+
+  // ----- keys and the in-cell editor -----------------------------------------------------------------------------------
+
+  /** Opens the editor on a cell, with `text` (typing: the first character; a double click: the drawing shown). */
+  const openEditor = (elementId: string, frame: number, text: string | null) => {
+    const col = shown.find((c) => c.elementId === elementId);
+    if (!col) return;
+    const t = cellText(col, frame, { exposureText: true, elementNames: false });
+    const before = t.kind === 'blank' ? '' : t.text;
+    putEditing({ elementId, frame, before, text: text ?? before });
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tgt = e.target;
+    if (
+      tgt instanceof HTMLInputElement ||
+      tgt instanceof HTMLTextAreaElement ||
+      tgt instanceof HTMLSelectElement
+    )
+      return;
+    const step = ARROWS[e.key];
+    if (step && !e.shiftKey) {
+      if (shown.length === 0) return;
+      e.preventDefault();
+      const at = shown.findIndex((c) => c.elementId === current.elementId);
+      const col = shown[Math.max(0, Math.min(shown.length - 1, (at < 0 ? 0 : at) + step.columns))];
+      if (!col) return;
+      void actions.run('xsheet.currentCell.set', {
+        elementId: col.elementId,
+        frame: Math.max(1, current.frame + step.frames),
+      });
+      return;
+    }
+    // Typing a character in the current cell opens the editor with it (04 §12.5, 13.13).
+    if (e.key.length === 1 && e.key !== ' ' && current.elementId !== null) {
+      e.preventDefault();
+      openEditor(current.elementId, current.frame, e.key);
+    }
+  };
+
+  const onDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (!open) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const c = columnAt(widths, scroll.left, e.clientX - r.left);
+    const col = c === null ? undefined : shown[c];
+    if (!col) return;
+    openEditor(col.elementId, frameAt(thumbnails, scroll.top, e.clientY - r.top), null);
+  };
+
+  /** Ruling E-53's editor rule with E-54's command: Escape and unchanged text close it; every other text goes to the
+   *  kernel, which decides (a new name creates the drawing, `createMissing`); refused, the editor stays open with the
+   *  text and the status line says why. One submission at a time. */
+  const endEditing = (commit: boolean) => {
+    const ed = editNow.current;
+    if (!ed) return;
+    if (!commit || ed.text === ed.before) {
+      putEditing(null);
+      return;
+    }
+    if (editSending.current) return;
+    editSending.current = true;
+    void actions
+      .submitTyped('cell.label.set', {
+        elementIds: [ed.elementId],
+        from: ed.frame,
+        to: ed.frame,
+        drawing: ed.text,
+        createMissing: true,
+      })
+      .then((refused) => {
+        editSending.current = false;
+        const now = editNow.current;
+        if (now?.elementId !== ed.elementId || now.frame !== ed.frame) return;
+        putEditing(refused === null ? null : { ...now, refusal: refused });
+      });
+  };
+  const editorRef = useRef<HTMLInputElement | null>(null);
+  const editingOpen = editing !== null;
+  // The editor takes the focus once mounted (an effect, not `autoFocus`: the Timeline's rename rule); closed, the
+  // focus goes back to the sheet, after the editor has gone (so its blur commits nothing).
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (editingOpen) editorRef.current?.focus({ preventScroll: true });
+    else if (wasEditing.current) boxRef.current?.focus({ preventScroll: true });
+    wasEditing.current = editingOpen;
+  }, [editingOpen]);
+
   // ----- draw -----------------------------------------------------------------------------------------------------------
+
+  // The preview holds until a read at the committed revision is drawn (D-53).
+  const drawn = committed !== null && sheet !== null && sheet.rev >= committed;
+  const sheetPreview = preview && !drawn ? previewOf(preview, { thumbnails, widths }) : null;
 
   const model: GridModel = useMemo(
     () => ({
@@ -233,8 +473,9 @@ export function ExposureSheetPanel() {
       currentElementId: current.elementId,
       currentFrame: current.frame,
       background: '#2b2b2b',
+      preview: sheetPreview,
     }),
-    [shown, widths, thumbnails, view, cells, current],
+    [shown, widths, thumbnails, view, cells, current, sheetPreview],
   );
 
   useEffect(() => {
@@ -252,6 +493,11 @@ export function ExposureSheetPanel() {
     if (n) drawFrameNumbers(n, model, { width: NUMBERS_WIDTH, height: size.height, scrollTop: scroll.top });
   }, [model, size, scroll]);
 
+  const boxes = columnBoxes(widths);
+  const editorBox = (elementId: string) => boxes[shown.findIndex((c) => c.elementId === elementId)];
+  const editorLeft = (elementId: string) => editorBox(elementId)?.x ?? 0;
+  const editorWidth = (elementId: string) => editorBox(elementId)?.width ?? LAYOUT.columnWidth;
+
   if (!open) {
     return (
       <div className="panel-empty" data-tt-id="xsheet.empty">
@@ -264,7 +510,9 @@ export function ExposureSheetPanel() {
       ref={boxRef}
       className="xsheet"
       data-tt-id="xsheet"
+      tabIndex={0}
       onWheel={onWheel}
+      onKeyDown={onKeyDown}
       style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
     >
       <canvas
@@ -272,7 +520,8 @@ export function ExposureSheetPanel() {
         data-tt-id="xsheet.headers"
         width={size.width}
         height={HEADER_HEIGHT}
-        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: 0 }}
+        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: 0, touchAction: 'none' }}
+        {...pointerHandlers('xsheetHeaders')}
       />
       <canvas
         ref={numbersRef}
@@ -287,10 +536,61 @@ export function ExposureSheetPanel() {
         data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
         data-tt-thumbnails={String(thumbnails)}
         data-tt-window={JSON.stringify({ from, to })}
+        data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
+        data-tt-cells={cells ? JSON.stringify(cells) : ''}
+        data-tt-current={JSON.stringify(current)}
         width={size.width}
         height={size.height}
-        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT }}
+        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
+        onDoubleClick={onDoubleClick}
+        {...pointerHandlers('xsheetGrid')}
       />
+      {editing ? (
+        <input
+          ref={editorRef}
+          className="xsheet-cell-editor"
+          value={editing.text}
+          aria-label="Drawing name"
+          {...(editing.refusal !== undefined
+            ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
+            : {})}
+          data-tt-role="textField"
+          data-tt-id="xsheet.cellEditor"
+          data-tt-command="cell.label.set"
+          data-tt-params={JSON.stringify({
+            elementIds: [editing.elementId],
+            from: editing.frame,
+            to: editing.frame,
+            createMissing: true,
+          })}
+          style={{
+            position: 'absolute',
+            left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,
+            top: HEADER_HEIGHT + (editing.frame - 1) * rowHeight(thumbnails) - scroll.top,
+            width: editorWidth(editing.elementId),
+            height: rowHeight(thumbnails),
+            boxSizing: 'border-box',
+            userSelect: 'text',
+            WebkitUserSelect: 'text',
+          }}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+          }}
+          onChange={(e) => {
+            const text = e.currentTarget.value;
+            const now = editNow.current;
+            if (now) putEditing({ ...now, text });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') endEditing(true);
+            if (e.key === 'Escape') endEditing(false);
+            e.stopPropagation();
+          }}
+          onBlur={() => {
+            endEditing(true);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

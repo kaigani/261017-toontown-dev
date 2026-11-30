@@ -351,6 +351,7 @@ fn unique_drawing_name(
     id = "element.drawing.create",
     kind = action,
     label = "Create drawing",
+    agent_only = "04 line 1161 (ruling E-54): the GUI creates a drawing by drawing into a blank cell or typing a new name (cell.label.set with createMissing)",
     scopes = [edit],
     undo = "Create Drawing",
     needs_project,

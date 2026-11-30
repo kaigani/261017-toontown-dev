@@ -21309,6 +21309,10 @@
       "file": "desktop/src/state/store.ts"
     },
     {
+      "command": "cell.label.set",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
       "command": "cell.selection.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
@@ -21839,6 +21843,10 @@
     {
       "command": "xsheet.currentCell.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "xsheet.currentCell.set",
+      "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
       "command": "xsheet.exposures.get",
@@ -23720,6 +23728,12 @@
       ]
     },
     {
+      "command": "cell.label.set",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "cell.range.add",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -23728,7 +23742,8 @@
     {
       "command": "cell.select",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -27016,9 +27031,16 @@
       ]
     },
     {
+      "command": "xsheet.cellEditor",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
       "command": "xsheet.currentCell.set",
       "files": [
-        "desktop/src/timeline/TimelinePanel.tsx"
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -27036,6 +27058,12 @@
     },
     {
       "command": "xsheet.frames",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.gesture",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]

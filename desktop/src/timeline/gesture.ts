@@ -37,6 +37,20 @@ export interface Preview {
   readonly dragged: boolean;
 }
 
+/** The travel between two samples in a surface's own units: frames and rows (the Timeline: frames across, rows down;
+ *  the Exposure Sheet: frames down, columns across, as `rows`). */
+export type Measure = (
+  layout: TimingLayout,
+  press: TimingSample,
+  last: TimingSample,
+) => { readonly frames: number; readonly rows: number };
+
+/** The Timeline's travel (frames across, rows down). */
+export const timelineMeasure: Measure = (layout, press, last) => {
+  const row = (y: number) => Math.floor((y + layout.scrollTop) / LAYOUT.rowHeight);
+  return { frames: frameAt(layout, last.x) - frameAt(layout, press.x), rows: row(last.y) - row(press.y) };
+};
+
 /** What the controller tells the panel. */
 export interface GestureEvents {
   preview(p: Preview | null): void;
@@ -77,6 +91,7 @@ export class TimelineGesture {
   constructor(
     private readonly host: GestureHost,
     private readonly events: GestureEvents,
+    private readonly measure: Measure = timelineMeasure,
   ) {}
 
   /** Whether a gesture is in progress. */
@@ -188,15 +203,14 @@ export class TimelineGesture {
       (m, s) => Math.max(m, Math.abs(s.x - press.x), Math.abs(s.y - press.y)),
       0,
     );
-    const rh = LAYOUT.rowHeight;
-    const row = (y: number) => Math.floor((y + phase.layout.scrollTop) / rh);
+    const { frames, rows } = this.measure(phase.layout, press, last);
     this.events.preview({
       target,
       layout: phase.layout,
       press,
       last,
-      frames: frameAt(phase.layout, last.x) - frameAt(phase.layout, press.x),
-      rows: row(last.y) - row(press.y),
+      frames,
+      rows,
       dragged: travel >= LAYOUT.dragThreshold,
     });
   }
