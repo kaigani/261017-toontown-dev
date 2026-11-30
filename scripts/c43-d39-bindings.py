@@ -3660,7 +3660,13 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     xs = {"context": "xsheet"}
     menu_row("cell", "cut", "Cut", "edit.cut", xs, "a", lambda b, a, k: runs_changed(b, a, k) and a["clip"] != b["clip"],
              cells_selected)
-    menu_row("cell", "copy", "Copy", "edit.copy", xs, "a", lambda b, a, k: a["clip"] != b["clip"], cells_selected)
+    async def element_on_clipboard_then_cells():
+        # Another kind on the clipboard first (an element), so the copy's cells change it.
+        await cmd("element.select", {"elementIds": [ctx["a"]]})
+        await cmd("edit.copy", {"context": "timeline"})
+        await cells_selected()
+    menu_row("cell", "copy", "Copy", "edit.copy", xs, "a", lambda b, a, k: a["clip"] != b["clip"],
+             element_on_clipboard_then_cells)
     menu_row("cell", "paste", "Paste", "edit.paste", xs, "a", runs_changed, cells_copied,
              where=lambda: {"elementId": ctx["a"], "frame": 15})
     menu_row("cell", "delete", "Delete", "edit.delete", xs, "a", runs_changed, cells_selected)
@@ -3698,8 +3704,13 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     tl = {"context": "timeline"}
     menu_row("header", "cut", "Cut", "edit.cut", tl, "a",
              lambda b, a, k: el(a, "a") is None and a["clip"] != b["clip"], a_selected)
+    async def cells_on_clipboard_then_a():
+        # Another kind on the clipboard first (cells), so the copy's element changes it.
+        await cells_selected()
+        await cmd("edit.copy", {"context": "xsheet"})
+        await a_selected()
     menu_row("header", "copy", "Copy", "edit.copy", tl, "a",
-             lambda b, a, k: el(a, "a") is not None and a["clip"] != b["clip"], a_selected)
+             lambda b, a, k: el(a, "a") is not None and a["clip"] != b["clip"], cells_on_clipboard_then_a)
     menu_row("header", "clone", "Clone", "element.clone", lambda: {"elementId": ctx["a"]}, "a",
              lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
     menu_row("header", "duplicate", "Duplicate", "element.duplicate", ids("a"), "a",
