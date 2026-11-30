@@ -25470,6 +25470,10 @@
     },
     {
       "surface": "float:xsheet",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:xsheet",
       "query": "keymap.list"
     },
     {

@@ -23,7 +23,10 @@
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
-        "element.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "element.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
@@ -572,7 +575,10 @@
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
-        "element.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "element.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
         "prefs.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
@@ -739,6 +745,7 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "prefs.list": ["desktop/src/state/store.ts"],
         "project.presets.list": ["desktop/src/state/store.ts"],

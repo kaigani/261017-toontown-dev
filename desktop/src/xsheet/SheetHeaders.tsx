@@ -6,7 +6,18 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { columnBoxes, sheetWindow } from './geometry';
-import type { SheetColumn } from './model';
+import { TYPE_LETTER, type HeaderFacts, type SheetColumn } from './model';
+
+/** `#RRGGBBAA` as CSS (the kernel's colours carry alpha); transparent when unknown. */
+function cssColour(c: string | undefined): string {
+  if (!c || !/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(c)) return 'transparent';
+  return c;
+}
+
+/** The foreground / background indicator (04 §6.1: the composite role shows in the column header). */
+function roleMark(role: string | undefined): string {
+  return role === 'foreground' ? 'F' : role === 'background' ? 'B' : role === 'envelope' ? 'E' : '';
+}
 
 /** The widths `xsheet.columnWidth.set` accepts (spec A: 20 to 1000). */
 export const WIDTH_MIN = 20;
@@ -39,6 +50,8 @@ export interface SheetHeadersProps {
   readonly height: number;
   readonly left: number;
   readonly currentElementId: string | null;
+  /** The headers' facts read for the columns in view (the colour marker, the note, the role). */
+  readonly facts?: ReadonlyMap<string, HeaderFacts>;
   /** A header drag in progress: the column it lands before. */
   readonly dropIndex: number | null;
   /** The strip's pointer handlers (the interpreter's `xsheetHeaders` surface). */
@@ -173,6 +186,53 @@ export function SheetHeaders(p: SheetHeadersProps) {
           p.onHeaderMenu(e, col.elementId);
         }}
       >
+        {/* 04 §12.2: the colour marker, the type icon, the foreground / background and annotation indicators, the
+            note indicator (its text on hover). */}
+        <span
+          className="xsheet-header-marker"
+          data-tt-role="text"
+          data-tt-id={`xsheet.header.${col.elementId}.marker`}
+          data-tt-value={p.facts?.get(col.elementId)?.marker ?? ''}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: 3,
+            height: '100%',
+            background: cssColour(p.facts?.get(col.elementId)?.marker),
+          }}
+        />
+        <span
+          className="xsheet-header-type"
+          data-tt-role="text"
+          data-tt-id={`xsheet.header.${col.elementId}.type`}
+          data-tt-value={col.elementType}
+          title={col.elementType}
+        >
+          {TYPE_LETTER[col.elementType] ?? '?'}
+        </span>{' '}
+        {roleMark(p.facts?.get(col.elementId)?.role) ? (
+          <span
+            className="xsheet-header-role"
+            data-tt-role="text"
+            data-tt-id={`xsheet.header.${col.elementId}.role`}
+            data-tt-value={p.facts?.get(col.elementId)?.role ?? ''}
+            title={p.facts?.get(col.elementId)?.role ?? ''}
+          >
+            {roleMark(p.facts?.get(col.elementId)?.role)}
+          </span>
+        ) : null}
+        {(p.facts?.get(col.elementId)?.note ?? '') !== '' ? (
+          <span
+            className="xsheet-header-note"
+            data-tt-role="text"
+            data-tt-id={`xsheet.header.${col.elementId}.note`}
+            data-tt-value={p.facts?.get(col.elementId)?.note ?? ''}
+            title={p.facts?.get(col.elementId)?.note ?? ''}
+          >
+            ✎
+          </span>
+        ) : null}
         {editing ? (
           <input
             ref={editor}

@@ -186,3 +186,29 @@ export function parseXsheetView(v: unknown): XsheetView | null {
     columnWidths: widths,
   };
 }
+
+/** What a column header shows of its element (04 §12.2): the colour marker, the note, the composite role. */
+export interface HeaderFacts {
+  readonly marker: string;
+  readonly note: string;
+  readonly role: string;
+}
+
+/** `element.get`'s answer as a header shows it. */
+export function parseHeaderFacts(v: unknown): HeaderFacts | null {
+  if (!isObj(v) || !str(v['effectiveMarkerColour'])) return null;
+  return {
+    marker: v['effectiveMarkerColour'],
+    note: str(v['note']) ? v['note'] : '',
+    role: str(v['role']) ? v['role'] : 'normal',
+  };
+}
+
+/** A column type's letter in its header (04 §12.2's type icon): D, I, M, S, A. */
+export const TYPE_LETTER: Readonly<Record<string, string>> = {
+  drawing: 'D',
+  image: 'I',
+  media: 'M',
+  sound: 'S',
+  annotation: 'A',
+};

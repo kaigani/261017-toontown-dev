@@ -29,7 +29,15 @@ import { ElementListPanel } from './ElementListPanel';
 import { LightTablePanel } from './LightTablePanel';
 import { SheetHeaders, type SheetHeadersApi } from './SheetHeaders';
 import { SheetToolbar } from './SheetToolbar';
-import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
+import {
+  cellText,
+  parseHeaderFacts,
+  parseSheet,
+  parseXsheetView,
+  type HeaderFacts,
+  type SheetAnswer,
+  type XsheetView,
+} from './model';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -43,6 +51,8 @@ const REREAD = new Set([
   'project.opened',
   'project.closed',
 ]);
+/** Events after which the headers' facts are read again. */
+const FACTS = new Set(['element.state.changed', 'doc.changed', 'project.opened']);
 /** Events after which the selection is read again. */
 const SELECTION = new Set(['cell.selection.changed', 'app.state.changed']);
 
@@ -92,6 +102,8 @@ export function ExposureSheetPanel() {
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [facts, setFacts] = useState<ReadonlyMap<string, HeaderFacts>>(new Map());
+  const [factsTick, setFactsTick] = useState(0);
   /** The revision a committed gesture's preview holds until (D-53: until a read at that revision is drawn). */
   const [committed, setCommitted] = useState<number | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -230,6 +242,7 @@ export function ExposureSheetPanel() {
           if (v) setView(v);
         }
         if (REREAD.has(e.name)) readers.current.readSheet();
+        if (FACTS.has(e.name)) setFactsTick((n) => n + 1);
         if (SELECTION.has(e.name)) readers.current.readSelection();
         if (e.name === 'timeline.currentFrame.changed') {
           const f = obj(e.payload)['frame'];
@@ -289,6 +302,36 @@ export function ExposureSheetPanel() {
     },
     [thumbnails, widths, size.width],
   );
+
+  // ----- the headers' facts (04 §12.2: marker, role, note), read for the columns in view -----------------------------
+  const factsGate = useReadGate();
+  const headerWindow = sheetWindow(
+    { width: size.width, height: 1, scrollTop: 0, scrollLeft: scroll.left },
+    widths,
+    false,
+    1,
+  );
+  const inViewKey = shown
+    .slice(headerWindow.firstColumn, Math.max(headerWindow.firstColumn, headerWindow.lastColumn + 1))
+    .map((c) => c.elementId)
+    .join('|');
+  useEffect(() => {
+    if (!open || inViewKey === '') return;
+    const live = factsGate();
+    void Promise.all(
+      inViewKey.split('|').map((elementId) =>
+        engine
+          .run('element.get', { elementId })
+          .done.then((env) => [elementId, env.status === 'ok' ? parseHeaderFacts(env.result) : null] as const)
+          .catch(() => [elementId, null] as const),
+      ),
+    ).then((pairs) => {
+      if (!live()) return;
+      const m = new Map<string, HeaderFacts>();
+      for (const [id, f] of pairs) if (f) m.set(id, f);
+      setFacts(m);
+    });
+  }, [open, engine, factsGate, inViewKey, factsTick]);
 
   // ----- gestures -------------------------------------------------------------------------------------------------------
 
@@ -742,6 +785,7 @@ export function ExposureSheetPanel() {
             height={HEADER_HEIGHT}
             left={NUMBERS_WIDTH}
             currentElementId={current.elementId}
+            facts={facts}
             dropIndex={sheetPreview?.kind === 'drop' ? sheetPreview.index : null}
             pointer={pointerHandlers('xsheetHeaders')}
             apiRef={headersApi}

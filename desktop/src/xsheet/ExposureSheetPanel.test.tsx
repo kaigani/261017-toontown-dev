@@ -427,6 +427,31 @@ describe('the Exposure Sheet column headers', () => {
     expect(header('el_bob', '.label').textContent).toBe('Bob');
   });
 
+  it('shows the colour marker, the type, the role and the note of each column in view (04 §12.2)', async () => {
+    const h = await mounted(() => [BOB, ANN], {
+      'element.get': (p) =>
+        ok(
+          p['elementId'] === 'el_bob'
+            ? { effectiveMarkerColour: '#FF8800FF', note: 'redraw the hands', role: 'foreground' }
+            : { effectiveMarkerColour: '#00AA00FF', note: '', role: 'normal' },
+        ),
+    });
+    await waitFor(() => {
+      expect(header('el_bob', '.note').dataset['ttValue']).toBe('redraw the hands');
+    });
+    expect(header('el_bob', '.marker').dataset['ttValue']).toBe('#FF8800FF');
+    expect(header('el_bob', '.type').textContent).toBe('D');
+    expect(header('el_bob', '.role').textContent).toBe('F');
+    expect(document.querySelector('[data-tt-id="xsheet.header.el_ann.role"]')).toBeNull();
+    expect(document.querySelector('[data-tt-id="xsheet.header.el_ann.note"]')).toBeNull();
+    // An element changed: read again (a note set by an agent shows after the notice alone, E-6).
+    const reads = h.sent.filter((x) => x.command === 'element.get').length;
+    h.event('element.state.changed', { elementIds: ['el_ann'] });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'element.get').length).toBeGreaterThan(reads);
+    });
+  });
+
   it('a double click renames in place: Enter sends element.rename; unchanged text sends nothing', async () => {
     const h = await mounted(() => [BOB]);
     await waitFor(() => {

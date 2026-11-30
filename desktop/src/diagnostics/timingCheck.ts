@@ -16,6 +16,7 @@
 // The report goes to the host, which writes it and exits. Not product code: absent from the default build.
 import type { HostApi, TimingGestureAnswer, TimingGestureRequest } from '../ipc';
 import { LAYOUT, platformOf, type Platform } from '../timeline/geometry';
+import { LAYOUT as XS } from '../xsheet/geometry';
 import { runTimelineBudgets } from './timelineBudgets';
 
 type Json = Record<string, unknown>;
@@ -23,7 +24,7 @@ interface Point {
   readonly x: number;
   readonly y: number;
 }
-type Surface = 'ruler' | 'tracks' | 'layers';
+type Surface = 'ruler' | 'tracks' | 'layers' | 'xsheetGrid' | 'xsheetHeaders';
 type Role = 'extend' | 'toggle' | 'singleCell' | 'copy' | 'link';
 
 interface Case {
@@ -58,6 +59,17 @@ interface Geometry {
   edge(f: number): number;
   /** A y inside a row: `at` 'top' (upper quarter), 'upper' (upper half), 'middle', 'lower' (lower half). */
   y(name: string, at: 'top' | 'upper' | 'middle' | 'lower'): number;
+  /** The Exposure Sheet (M5 C5.2b; its cases only): a shown column's centre x by element name, its index, a frame's
+   *  row centre y and the y just above its row's bottom edge (the exposure edge's grab zone), the last frame of the
+   *  run that holds a frame, and the x right of the grid (the static light-table panel). */
+  sheet: {
+    x(name: string): number;
+    column(index: number): string;
+    cellY(frame: number): number;
+    edgeY(frame: number): number;
+    runEnd(name: string, frame: number): number;
+    rightOfGrid(): number;
+  };
 }
 
 const ZOOM = 6;
@@ -338,6 +350,105 @@ const CASES: readonly Case[] = [
       { x: g.frame(28), y: g.y('Fade', 'middle') },
     ],
   },
+  // ----- M5 C5.2b: the Exposure Sheet (04 §12.5, §12.9; the C5.2a interpreter's sheet surfaces; D-32, E-7) -----
+  {
+    name: 'sheet: a click on a cell selects it and makes it current',
+    spec: '04 §12.5 row 1',
+    surface: 'xsheetGrid',
+    command: 'cell.select',
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(4) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(4) },
+    ],
+  },
+  {
+    name: 'sheet: a drag from a cell selects the rectangle',
+    spec: '04 §12.5 row 2',
+    surface: 'xsheetGrid',
+    command: 'cell.select',
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(2) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(4) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(6) },
+    ],
+  },
+  {
+    name: 'sheet: the selected cells dragged move',
+    spec: '04 §12.9 row 1; 11.13',
+    surface: 'xsheetGrid',
+    command: 'cell.range.move',
+    setup: (ids) => [['cell.select', { elementIds: [ids['Bob']], from: 2, to: 3 }]],
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(2) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(6) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(10) },
+    ],
+  },
+  {
+    name: 'sheet: an exposure’s bottom edge dragged lengthens it',
+    spec: '04 §12.9 row 2',
+    surface: 'xsheetGrid',
+    command: 'cell.exposure.add',
+    points: (g) => {
+      const end = g.sheet.runEnd('Bob', 1);
+      return [
+        { x: g.sheet.x('Bob'), y: g.sheet.edgeY(end) },
+        { x: g.sheet.x('Bob'), y: g.sheet.edgeY(end + 1) },
+        { x: g.sheet.x('Bob'), y: g.sheet.edgeY(end + 3) },
+      ];
+    },
+  },
+  {
+    name: 'sheet: the selected cells dropped on the static light table',
+    spec: '04 §12.9 row 6; §15.2',
+    surface: 'xsheetGrid',
+    command: 'xsheet.lightTable.add',
+    setup: (ids) => [
+      ['xsheet.panel.set', { lightTable: true }],
+      ['cell.select', { elementIds: [ids['Bob']], from: 2, to: 2 }],
+    ],
+    teardown: () => [
+      ['xsheet.lightTable.remove', { all: true }],
+      ['xsheet.panel.set', { lightTable: false }],
+    ],
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(2) },
+      { x: g.sheet.rightOfGrid() - 40, y: g.sheet.cellY(2) },
+      { x: g.sheet.rightOfGrid() + 60, y: g.sheet.cellY(2) },
+    ],
+  },
+  {
+    name: 'sheet: Escape during a drag sends nothing',
+    spec: '01 line 495; E-10',
+    surface: 'xsheetGrid',
+    command: null,
+    escape: true,
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(2) },
+      { x: g.sheet.x('Bob'), y: g.sheet.cellY(6) },
+    ],
+  },
+  {
+    name: 'sheet headers: a click selects the column',
+    spec: '04 §12.5 row 3',
+    surface: 'xsheetHeaders',
+    command: 'element.select',
+    points: (g) => [
+      { x: g.sheet.x('Bob'), y: HEADER_Y },
+      { x: g.sheet.x('Bob'), y: HEADER_Y },
+    ],
+  },
+  {
+    name: 'sheet headers: a header dragged reorders the columns',
+    spec: '04 §12.9 row 3; E-71',
+    surface: 'xsheetHeaders',
+    command: 'element.order.set',
+    points: (g) => [
+      { x: g.sheet.x(g.sheet.column(0)), y: HEADER_Y },
+      { x: g.sheet.x(g.sheet.column(1)), y: HEADER_Y },
+      { x: g.sheet.x(g.sheet.column(1)) + XS.columnWidth / 2 + 4, y: HEADER_Y },
+    ],
+  },
 ];
 
 interface Recording {
@@ -370,7 +481,11 @@ const SURFACE_ID: Record<Surface, string> = {
   ruler: 'timeline.ruler',
   tracks: 'timeline.tracks',
   layers: 'timeline.layers',
+  xsheetGrid: 'xsheet.grid',
+  xsheetHeaders: 'xsheet.headers',
 };
+const isSheet = (s: Surface) => s === 'xsheetGrid' || s === 'xsheetHeaders';
+const HEADER_Y = 12;
 
 function el(id: string): HTMLElement | null {
   const e = document.querySelector(`[data-tt-id="${id}"]`);
@@ -463,6 +578,8 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
     const ui = await uiState();
     return {
       rows: await run('timeline.rows.list', {}),
+      sheet: await run('xsheet.exposures.get', {}),
+      lightTable: await run('xsheet.lightTable.list', {}),
       cells: await run('cell.selection.get', {}),
       ui,
       history: { position: history['position'], labels: entries.map((e) => e['label']) },
@@ -499,18 +616,32 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       for (const e of (listed['elements'] as Json[] | undefined) ?? []) {
         if (typeof e['name'] === 'string' && typeof e['id'] === 'string') ids[e['name']] = e['id'];
       }
-      await run('window.panel.set', { panelId: 'timeline', visible: true, focus: true });
+      const sheetCase = isSheet(c.surface);
+      await run('window.panel.set', {
+        panelId: sheetCase ? 'xsheet' : 'timeline',
+        visible: true,
+        focus: true,
+      });
       for (const [command, params] of c.setup?.(ids) ?? []) await run(command, params);
-      await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });
-      // The panel shows the view and the rows (a wait for a state; the bound guards a hang).
+      if (!sheetCase) await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });
+      // The panel shows the view and the rows (a wait for a state; the bound guards a hang). The sheet: its grid has
+      // drawn the document's present revision and Bob's header is shown.
+      const rev = sheetCase
+        ? (((await run('doc.state.get', {}))['documentRev'] as number | undefined) ?? 0)
+        : 0;
       for (let i = 0; i < 100; i++) {
-        const t = el('timeline.tracks');
-        if (
-          t?.dataset['ttZoom'] === String(ZOOM) &&
-          t.dataset['ttFirstFrame'] === '1' &&
-          el(`timeline.row.${ids['Bob'] ?? ''}`)
-        )
-          break;
+        if (sheetCase) {
+          const grid = el('xsheet.grid');
+          if (Number(grid?.dataset['ttValue'] ?? -1) >= rev && el(`xsheet.header.${ids['Bob'] ?? ''}`)) break;
+        } else {
+          const t = el('timeline.tracks');
+          if (
+            t?.dataset['ttZoom'] === String(ZOOM) &&
+            t.dataset['ttFirstFrame'] === '1' &&
+            el(`timeline.row.${ids['Bob'] ?? ''}`)
+          )
+            break;
+        }
         await sleep(50);
       }
       const list = el('timeline.layers');
@@ -519,6 +650,11 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         list.dispatchEvent(new Event('scroll'));
       }
       await sleep(250);
+      const sheetRead = sheetCase ? await run('xsheet.exposures.get', {}) : {};
+      const sheetColumns = ((sheetRead['columns'] as Json[] | undefined) ?? []).filter(
+        (x) => x['visible'] === true,
+      );
+      const gridBox = el('xsheet.grid')?.getBoundingClientRect();
       const shownRows = ((await run('timeline.rows.list', {}))['rows'] as Json[] | undefined) ?? [];
       const order = shownRows.map((r) => r['name'] as string);
       const scroll = list?.scrollTop ?? 0;
@@ -531,6 +667,29 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
           const top = order.indexOf(name) * LAYOUT.rowHeight - scroll;
           const h = LAYOUT.rowHeight;
           return top + (at === 'top' ? 2 : at === 'upper' ? 5 : at === 'middle' ? h / 2 : h - 6);
+        },
+        sheet: {
+          x: (name) => {
+            const h = el(`xsheet.header.${ids[name] ?? ''}`)?.getBoundingClientRect();
+            if (!h || !gridBox) throw new Error(`the sheet shows no column ${name}`);
+            return h.left - gridBox.left + Math.min(20, h.width / 2);
+          },
+          column: (index) => {
+            const col = sheetColumns[index];
+            if (!col || typeof col['name'] !== 'string')
+              throw new Error(`the sheet has no column ${String(index)}`);
+            return col['name'];
+          },
+          cellY: (f) => (f - 1) * XS.rowHeight + XS.rowHeight / 2,
+          edgeY: (f) => f * XS.rowHeight - 2,
+          runEnd: (name, f) => {
+            const col = sheetColumns.find((x) => x['name'] === name);
+            const runs = (col?.['exposures'] as Json[] | undefined) ?? [];
+            const r = runs.find((x) => (x['from'] as number) <= f && f <= (x['to'] as number));
+            if (!r) throw new Error(`${name} exposes nothing at frame ${String(f)}`);
+            return r['to'] as number;
+          },
+          rightOfGrid: () => gridBox?.width ?? 0,
         },
       };
       const surface = el(SURFACE_ID[c.surface]);
@@ -640,6 +799,10 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         if (changedDocument) {
           await run('edit.undo', {});
         } else if (r.before) {
+          const cells = before.cells;
+          const ids = Array.isArray(cells['elementIds']) ? (cells['elementIds'] as string[]) : [];
+          if (ids.length > 0)
+            await run('cell.select', { elementIds: ids, from: cells['from'], to: cells['to'] });
           await run('edit.selection.set', { context: 'timeline', ids: r.before.timelineIds });
           if (r.before.element)
             await run('app.context.set', { elementId: r.before.element, frame: r.before.frame });
