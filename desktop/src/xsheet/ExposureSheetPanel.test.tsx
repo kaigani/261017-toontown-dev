@@ -538,7 +538,13 @@ describe('the Exposure Sheet context menus', () => {
     // An agent moves the current cell; no notice has reached the panel yet.
     current = { currentElementId: 'el_ann', currentFrame: 5 };
     fireEvent.contextMenu(grid(), { clientX: 0, clientY: 0 });
-    fireEvent.click(await item('xsheet.cellMenu', 'xsheet.cell.insertBlank'));
+    // The menu renders at once from the panel's last read, then is corrected in place to the kernel's current cell.
+    const insert = await waitFor(() => {
+      const b = document.querySelector<HTMLElement>('[data-tt-id="xsheet.cellMenu.xsheet.cell.insertBlank"]');
+      if (!b?.dataset['ttParams']?.includes('el_ann')) throw new Error('not corrected yet');
+      return b;
+    });
+    fireEvent.click(insert);
     await waitFor(() => {
       expect(sentOf(h, 'cell.blank.add').map((x) => x.params)).toEqual([
         { elementIds: ['el_ann'], frame: 5 },

@@ -743,6 +743,12 @@ export function ExposureSheetPanel() {
       }),
     }));
 
+  /** Where a keyboard-opened menu acts: the current cell and the selected cells. */
+  interface Where {
+    readonly elementId: string | null;
+    readonly frame: number;
+    readonly cells: GridModel['cells'];
+  }
   const openGridMenu = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     if (!open) return;
@@ -750,9 +756,46 @@ export function ExposureSheetPanel() {
     const r = e.currentTarget.getBoundingClientRect();
     const pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
     const keyboard = byKeyboard(e);
-    // The keyboard's menu acts on the current cell (E-48), read as the key is pressed: the panel's last read can be a
-    // notice behind (an agent's move of the current cell just before the key).
-    const where: Promise<{ elementId: string | null; frame: number; cells: GridModel['cells'] }> = keyboard
+    /** The menu for a cell, with the drawing's lock when known (Lock / Unlock, 13.12). */
+    const build = (w: Where, locked: boolean | null) => {
+      const c = keyboard
+        ? shown.findIndex((x) => x.elementId === w.elementId)
+        : (columnAt(widths, scroll.left, pointer.x) ?? -1);
+      const col = c >= 0 ? shown[c] : undefined;
+      if (!col)
+        return {
+          menu: { at, id: 'xsheet.gridMenu', label: 'Exposure Sheet', groups: sheetGridMenu(view) },
+          col: null,
+          frame: 1,
+        };
+      const frame = keyboard ? w.frame : frameAt(thumbnails, scroll.top, pointer.y);
+      const sel = w.cells;
+      const inSel = sel?.elementIds.includes(col.elementId) === true && frame >= sel.from && frame <= sel.to;
+      const target = inSel
+        ? { elementIds: sel.elementIds, from: sel.from, to: sel.to, elementId: col.elementId, frame }
+        : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
+      const run = col.runs.find((x) => frame >= x.from && frame <= x.to);
+      const drawing: CellDrawing | null = run
+        ? { id: run.drawingId, name: run.drawing, locked: locked ?? false }
+        : null;
+      return {
+        menu: {
+          at,
+          id: 'xsheet.cellMenu',
+          label: 'Exposure Sheet cells',
+          groups: toGroups(sheetCellMenu(col, target, drawing), drawing),
+        },
+        col,
+        frame,
+      };
+    };
+    // The menu renders at once from what the panel holds (an agent's menu key waits one frame for it, E-63, E-66),
+    // then is corrected in place: the keyboard's current cell as the kernel has it now (the panel's last read can be a
+    // notice behind), and the drawing's lock from the bank.
+    const now: Where = { elementId: current.elementId, frame: current.frame, cells };
+    const first = build(now, null);
+    setMenu(first.menu);
+    const fresh: Promise<Where> = keyboard
       ? engine
           .run('cell.selection.get', {})
           .done.then((env) => {
@@ -770,30 +813,14 @@ export function ExposureSheetPanel() {
                   : null,
             };
           })
-          .catch(() => ({ elementId: current.elementId, frame: current.frame, cells }))
-      : Promise.resolve({ elementId: null, frame: 1, cells });
-    void where.then(async (w) => {
-      const c = keyboard
-        ? shown.findIndex((x) => x.elementId === w.elementId)
-        : (columnAt(widths, scroll.left, pointer.x) ?? -1);
-      const col = c >= 0 ? shown[c] : undefined;
-      if (!col) {
-        setMenu({ at, id: 'xsheet.gridMenu', label: 'Exposure Sheet', groups: sheetGridMenu(view) });
-        return;
-      }
-      const frame = keyboard ? w.frame : frameAt(thumbnails, scroll.top, pointer.y);
-      const sel = w.cells;
-      const inSel = sel?.elementIds.includes(col.elementId) === true && frame >= sel.from && frame <= sel.to;
-      const target = inSel
-        ? { elementIds: sel.elementIds, from: sel.from, to: sel.to, elementId: col.elementId, frame }
-        : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
-      const drawing = await drawingAt(col.elementId, frame);
-      setMenu({
-        at,
-        id: 'xsheet.cellMenu',
-        label: 'Exposure Sheet cells',
-        groups: toGroups(sheetCellMenu(col, target, drawing), drawing),
-      });
+          .catch(() => now)
+      : Promise.resolve(now);
+    void fresh.then(async (w) => {
+      const next = build(w, null);
+      const drawing = next.col ? await drawingAt(next.col.elementId, next.frame) : null;
+      const settled = build(w, drawing?.locked ?? false);
+      // Only the same opening is corrected (a menu closed or replaced meanwhile stays as it is).
+      setMenu((m) => (m?.at === at ? settled.menu : m));
     });
   };
   const openHeaderMenu = (e: React.MouseEvent<HTMLElement>, elementId: string) => {
@@ -931,6 +958,9 @@ export function ExposureSheetPanel() {
           <canvas
             ref={numbersRef}
             data-tt-id="xsheet.frames"
+            data-tt-role="canvas"
+            data-tt-label="Frame numbers"
+            data-tt-value={`${current.elementId ?? ''}@${String(current.frame)}`}
             width={NUMBERS_WIDTH}
             height={size.height}
             style={{ position: 'absolute', left: 0, top: HEADER_HEIGHT }}

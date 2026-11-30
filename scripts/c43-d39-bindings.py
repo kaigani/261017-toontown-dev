@@ -1025,9 +1025,16 @@ class McpTable(Table):
             where = action[3] if len(action) > 3 else None
             sheet = action[2].startswith("xsheet.")
             if where and sheet and "elementId" in where:
-                # The Exposure Sheet (M5 C5.2b): the current cell is the clicked cell (its element and frame).
+                # The Exposure Sheet (M5 C5.2b): the current cell is the clicked cell (its element and frame), and the
+                # sheet shows it (its frame column's value) before the key: a wait for a state (D-45).
                 await e2e.run_cmd(self.s, "xsheet.currentCell.set", {"elementId": where["elementId"],
                                                                        "frame": where["frame"]})
+                want = f"{where['elementId']}@{where['frame']}"
+                start = time.monotonic()
+                while time.monotonic() - start < 20.0:
+                    if (self.node(await self.tree(), "xsheet.frames") or {}).get("value") == want:
+                        break
+                    await asyncio.sleep(0.2)
             elif where and sheet:
                 # The sheet's empty area: an element with no column made current (the keyboard opens the area's menu).
                 await e2e.run_cmd(self.s, "app.context.set", {"elementId": where["current"], "frame": 1})
