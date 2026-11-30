@@ -1,5 +1,6 @@
 // The Properties panel's Drawing page, the drawing inspector (02 §9 lines 858-872; M4 C4.4a, reviews/M4-design-panels.md
-// §6). Its subject until M5 is the current element's drawing at the current frame (SI-168): the element and exposure
+// §6). Its subject is the current element's drawing at the current frame, which since M5 is the cell selected in the
+// Exposure Sheet or the Cells panel (04 §12.5; SI-168): the element and exposure
 // (read only), the drawing's name (`draw.drawing.rename` on Enter or blur), Show preview (`draw.inspectorPreview.set`, a
 // preference), the thumbnail (`draw.drawing.render`) and the Browse slider over the element's drawings, which shows
 // another drawing's thumbnail without changing anything (`element.drawing.list` is its read).

@@ -320,6 +320,16 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'context_menu_answer':
           host.contextMenuAnswers.push(json);
           return Promise.resolve({});
+        case 'thumbnails_read': {
+          // The window's thumbnail read (E-56): a test's handler, else nothing ready.
+          const items = (json['items'] ?? []) as unknown;
+          const sent: Sent = { command: 'thumbnails_read', params: { items }, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers['thumbnails_read'];
+          return Promise.resolve(
+            h ? h({ items }, sent) : { ready: [], pending: [], missing: [], failed: [] },
+          );
+        }
         case 'timing_gesture': {
           // The timing-gesture interpreter (M5 C5.2b): each phase recorded in `sent` as `timing_gesture`, answered by
           // a test's handler (else a press grabs nothing and a release cancels).

@@ -1053,6 +1053,43 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:properties:drawing', document.body));
   cleanup();
 
+  // The Cells window (M5 C5.2b; 04 §6.2; E-58): the selected cells of Bob, its bank of three drawings.
+  const cellsHost = host(true);
+  cellsHost.handlers['element.get'] = () => ok({ id: 'el_bob', name: 'Bob', elementType: 'drawing' });
+  cellsHost.handlers['element.drawing.list'] = () =>
+    ok({
+      drawings: [
+        { id: 'dr_1', name: '1' },
+        { id: 'dr_2', name: '2' },
+        { id: 'dr_3', name: '3' },
+      ],
+    });
+  cellsHost.handlers['xsheet.exposures.get'] = () =>
+    ok({
+      sceneId: 'sc_1',
+      rev: 1,
+      sceneLength: 24,
+      from: 1,
+      to: 1,
+      columns: [
+        {
+          elementId: 'el_bob',
+          name: 'Bob',
+          elementType: 'drawing',
+          visible: true,
+          exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }],
+        },
+      ],
+    });
+  mark(cellsHost);
+  mount(cellsHost, 'cells');
+  await waitFor(() => {
+    const s = document.querySelector('[data-tt-id="cells.slider"]');
+    if (!(s instanceof HTMLInputElement) || s.disabled) throw new Error('the Cells slider is not enabled');
+  });
+  out.push(await settled('float:cells', document.body));
+  cleanup();
+
   // The Properties panel's Element page (M5 C5.2b; 04 §6.1, §6.3; E-59): the Element panel on a drawing element, then
   // the Peg panel on a peg with motion keys.
   for (const [surface, elementId, facts] of [

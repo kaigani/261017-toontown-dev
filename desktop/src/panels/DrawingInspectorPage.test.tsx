@@ -133,4 +133,19 @@ describe('the drawing inspector (02 §9)', () => {
       expect((el('inspector.name') as HTMLInputElement).value).toBe('key-1');
     });
   });
+
+  it("SI-168 in M5: a cell the Exposure Sheet makes current is the inspector's subject (its drawing at that frame)", async () => {
+    // 04 §12.5: a click on a cell selects it and makes its element and frame current; the inspector follows the current
+    // cell, so its subject is the drawing selected in the sheet (or the Cells panel, which shows the same cells).
+    let state = STATE;
+    const h = await inspector({ 'app.state.get': () => ok(state) });
+    expect((el('inspector.name') as HTMLInputElement).value).toBe('1');
+    state = { ...STATE, frame: 15 };
+    act(() => {
+      h.event('app.state.changed', {});
+    });
+    await waitFor(() => {
+      expect((el('inspector.name') as HTMLInputElement).value).toBe('2');
+    });
+  });
 });

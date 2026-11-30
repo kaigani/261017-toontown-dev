@@ -2,6 +2,7 @@
 // panel's content, 02 §6.1), the drawing inspector (02 §9) and the current element's panel (04 §6.1, §6.3; M5 C5.2b). Choosing a page changes nothing but what the panel shows (`navigate`).
 import { useState } from 'react';
 
+import { CellsPage } from './CellsPage';
 import { DrawingInspectorPage } from './DrawingInspectorPage';
 import { ElementPage } from './ElementPage';
 import { PenPanel } from './PenPanel';
@@ -12,6 +13,7 @@ const PAGES = [
   { id: 'pen', label: 'Pen' },
   { id: 'drawing', label: 'Drawing' },
   { id: 'element', label: 'Element' },
+  { id: 'cells', label: 'Cells' },
 ] as const;
 
 type Page = (typeof PAGES)[number]['id'];
@@ -45,8 +47,10 @@ export function PropertiesPanel() {
           <PenPanel />
         ) : page === 'drawing' ? (
           <DrawingInspectorPage />
-        ) : (
+        ) : page === 'element' ? (
           <ElementPage />
+        ) : (
+          <CellsPage idPrefix="properties.cells" />
         )}
       </div>
     </div>

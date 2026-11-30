@@ -168,10 +168,14 @@ the aids kept and the document unchanged).
   `cell.drawingNotFound`, E-53's rules), drawing slider (bank order). **The slider (E-58)**: one `cell.label.set` at
   release, one undo step; Escape cancels; during the drag the panel's name field and preview follow each step. 04 line
   383 asks for the substitution to be live in the views: if the existing preview path can draw a substituted drawing
-  without a commit, the views show it during the drag (to be established in C5.2b and stated here); if not, the views
-  follow at release, recorded as a known limit and a spec issue. No interpreter surface for a slider. Disabled when the
-  selection is not a cell of a drawing, image, media or annotation element; follows the current frame.
+  without a commit, the views show it during the drag; if not, the views follow at release, recorded as a known limit
+  and a spec issue. **Established in C5.2b:** the views draw the kernel's scene and no path draws a substituted drawing
+  without a commit, so the views follow at the release (SI-223); the panel's name field and preview follow each step.
+  Show preview is the panel's own disclosure (no command or preference exists for it; it shows or hides a section). No
+  interpreter surface for a slider. Disabled when the selection is not a cell of a drawing, image, media or annotation
+  element; follows the current frame.
 - **Drawing inspector** (SI-168): its subject becomes the drawing of the cell selected in the Cells panel or the sheet.
+  **Established in C5.2b:** the selected cell is the current cell (04 §12.5), which the inspector already follows.
 
 ## 9. Preferences rows (E-6)
 

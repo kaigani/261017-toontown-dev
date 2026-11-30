@@ -2189,6 +2189,10 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   equivalent. `element.drawing.list` is the inspector's declared read and leaves agent-only (D-40 answer 5).
   `draw.drawing.get` stays agent-only: the inspector does not need it.
 - **Built:** `desktop/src/panels/DrawingInspectorPage.tsx`; `DrawingInspectorPage.test.tsx`; D-39 rows (OS form).
+- **M5 C5.2b:** a click on a cell in the Exposure Sheet selects it and makes its element and frame current (04 §12.5),
+  and the Cells panel shows those same selected cells; the inspector follows the current cell, so its subject is the
+  drawing selected in the sheet or the Cells panel with no further change (`DrawingInspectorPage.test.tsx`, the SI-168
+  test). The library's selection is M9's.
 
 ## SI-171 — the camera list's undo label (found in M4 C4.4a; decided by the builder)
 
@@ -2815,6 +2819,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** whether the retention of 10 AG-09 yields to a memory bound for records that keep whole documents, or the
   records keep a lighter form (until M11 shares the derived data, the cost cannot otherwise be lower).
 
+
+## SI-223 — The Cells panel's slider: the views follow at the release (M5 C5.2b; decided by ruling E-58's alternative)
+
+- **Sections:** 04 §6.2 (the drawing slider: "moving it substitutes the drawing in the selected cell(s) live, and the
+  name field and preview follow"), line 383; ruling E-58 (one `cell.label.set` at the release, one undo step).
+- **Problem:** "live" in the views needs the views to draw a substituted drawing before the substitution is committed.
+  The views draw the kernel's scene (`canvas_scene`), and no path draws a cell with another drawing than the one the
+  document exposes; a commit per step would make one undo step per step, against E-58.
+- **Decided (E-58's alternative):** during the drag the Cells panel's name field and preview follow each step; the
+  release sends one `cell.label.set` and the views follow it; Escape cancels. A known limit, for the user: a preview
+  path in the views (a scene drawn with one cell's drawing replaced, not committed) would make the substitution live.
+- **Built:** `desktop/src/panels/CellsPage.tsx`; `CellsPage.test.tsx`; the D-39 row "Cells panel › slider".
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

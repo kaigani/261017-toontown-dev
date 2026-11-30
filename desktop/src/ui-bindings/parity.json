@@ -90,6 +90,7 @@
     "xsheetLightTableMenu:item",
     "xsheetLightTableMenu:panel",
     "float:properties:drawing",
+    "float:cells",
     "float:properties:element",
     "float:properties:peg"
   ],
@@ -748,6 +749,34 @@
       ],
       "params": {
         "position": 0
+      }
+    },
+    {
+      "id": "cells.drawing",
+      "surface": "float:cells",
+      "commands": [
+        "cell.label.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4
+      }
+    },
+    {
+      "id": "cells.slider",
+      "surface": "float:cells",
+      "commands": [
+        "cell.label.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 4
       }
     },
     {
@@ -8328,6 +8357,16 @@
       "reason": "dismiss"
     },
     {
+      "id": "cells.showPreview",
+      "surface": "float:cells",
+      "reason": "disclose"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:brush",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.drawing",
       "surface": "float:properties:brush",
       "reason": "navigate"
@@ -8345,6 +8384,11 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:brush",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:contourEditor",
       "reason": "navigate"
     },
     {
@@ -8369,6 +8413,11 @@
     },
     {
       "id": "inspector.browse",
+      "surface": "float:properties:drawing",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
       "surface": "float:properties:drawing",
       "reason": "navigate"
     },
@@ -8468,6 +8517,11 @@
       "reason": "placeholder"
     },
     {
+      "id": "properties.page.cells",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.drawing",
       "surface": "float:properties:element",
       "reason": "navigate"
@@ -8488,6 +8542,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.cells",
+      "surface": "float:properties:eraser",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.drawing",
       "surface": "float:properties:eraser",
       "reason": "navigate"
@@ -8505,6 +8564,11 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:eraser",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:paint",
       "reason": "navigate"
     },
     {
@@ -8531,6 +8595,11 @@
       "id": "properties.element.velocity",
       "surface": "float:properties:peg",
       "reason": "placeholder"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
     },
     {
       "id": "properties.page.drawing",
@@ -8588,6 +8657,11 @@
       "reason": "placeholder"
     },
     {
+      "id": "properties.page.cells",
+      "surface": "float:properties:pencil",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.drawing",
       "surface": "float:properties:pencil",
       "reason": "navigate"
@@ -8608,6 +8682,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.cells",
+      "surface": "float:properties:polyline",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.drawing",
       "surface": "float:properties:polyline",
       "reason": "navigate"
@@ -8625,6 +8704,11 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:polyline",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:select",
       "reason": "navigate"
     },
     {
@@ -23637,7 +23721,15 @@
     },
     {
       "command": "cell.label.set",
+      "file": "desktop/src/panels/CellsPage.tsx"
+    },
+    {
+      "command": "cell.label.set",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "cell.selection.get",
+      "file": "desktop/src/panels/CellsPage.tsx"
     },
     {
       "command": "cell.selection.get",
@@ -23737,6 +23829,10 @@
     },
     {
       "command": "element.drawing.list",
+      "file": "desktop/src/panels/CellsPage.tsx"
+    },
+    {
+      "command": "element.drawing.list",
       "file": "desktop/src/panels/DrawingInspectorPage.tsx"
     },
     {
@@ -23746,6 +23842,10 @@
     {
       "command": "element.drawing.list",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "element.get",
+      "file": "desktop/src/panels/CellsPage.tsx"
     },
     {
       "command": "element.get",
@@ -24205,6 +24305,10 @@
     },
     {
       "command": "xsheet.exposures.get",
+      "file": "desktop/src/panels/CellsPage.tsx"
+    },
+    {
+      "command": "xsheet.exposures.get",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -24352,6 +24456,82 @@
     {
       "surface": "float:activity",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:cells",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "element.drawing.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:cells",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:cells",
+      "query": "xsheet.exposures.get"
     },
     {
       "surface": "float:history",
@@ -26070,6 +26250,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
@@ -26187,6 +26368,12 @@
       ]
     },
     {
+      "command": "cell.drawingNotFound",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
       "command": "cell.exposure.add",
       "files": [
         "desktop/src/timeline/menus.ts",
@@ -26211,6 +26398,7 @@
     {
       "command": "cell.exposures.changed",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -26225,6 +26413,7 @@
     {
       "command": "cell.label.set",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx",
         "desktop/src/xsheet/menus.ts"
       ]
@@ -26252,6 +26441,7 @@
     {
       "command": "cell.selection.changed",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -26260,6 +26450,7 @@
     {
       "command": "cell.selection.get",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -26503,6 +26694,7 @@
       "command": "doc.changed",
       "files": [
         "desktop/src-tauri/src/menu.rs",
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
@@ -26794,15 +26986,23 @@
       ]
     },
     {
+      "command": "drawing.nameDuplicate",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
       "command": "drawing.nameExists",
       "files": [
-        "desktop/src/panels/DrawingInspectorPage.tsx"
+        "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
       "command": "drawing.nameInvalid",
       "files": [
-        "desktop/src/panels/DrawingInspectorPage.tsx"
+        "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
@@ -26972,12 +27172,14 @@
     {
       "command": "element.drawing.changed",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
       "command": "element.drawing.list",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -27011,6 +27213,7 @@
     {
       "command": "element.get",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -27131,6 +27334,7 @@
     {
       "command": "element.state.changed",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -27869,6 +28073,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
@@ -27941,6 +28146,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
@@ -28049,6 +28255,12 @@
       "command": "properties.camera",
       "files": [
         "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.cells",
+      "files": [
+        "desktop/src/panels/PropertiesPanel.tsx"
       ]
     },
     {
@@ -28222,6 +28434,12 @@
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/TextPanel.tsx"
+      ]
+    },
+    {
+      "command": "shell.thumbnailsReady",
+      "files": [
+        "desktop/src/panels/CellsPage.tsx"
       ]
     },
     {
@@ -28703,6 +28921,7 @@
     {
       "command": "timeline.currentFrame.changed",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -30018,6 +30237,7 @@
     {
       "command": "xsheet.exposures.get",
       "files": [
+        "desktop/src/panels/CellsPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]

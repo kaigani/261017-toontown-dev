@@ -27,6 +27,11 @@ export const REFUSALS: ReadonlySet<string> = new Set([
   'element.nameInvalid',
   'element.nameDuplicate',
   'element.nameTooLong',
+  // A typed drawing name (04 §13.13, §13.14; M5 C5.2b: the in-cell editor, the Cells panel, Rename Drawing).
+  'cell.drawingNotFound',
+  'drawing.nameExists',
+  'drawing.nameInvalid',
+  'drawing.nameDuplicate',
 ]);
 
 /** A refusal as the window receives it: an envelope's `error`, or a host error of the key dispatch. */

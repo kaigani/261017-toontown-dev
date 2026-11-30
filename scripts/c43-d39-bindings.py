@@ -3899,6 +3899,43 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "expect": expect, "undoOf": command, "setup": setup("a"), "state": state, "effect": effect,
                      "disabled": None, "osOnly": True, "mcpReason": typing})
 
+    # The Cells window (E-58): the drawing name typed, and the slider (a real click at its right end: one press and
+    # release, the last drawing of the bank).
+    def cells_shown():
+        async def go():
+            await fixture("a")
+            await cmd("cell.select", {"elementIds": [ctx["a"]], "from": 2, "to": 2})
+            await cmd("xsheet.currentCell.set", {"elementId": ctx["a"], "frame": 2})
+            await cmd("window.panel.set", {"panelId": "cells", "visible": True, "focus": True})
+            await shown("cells.slider")
+            await asyncio.sleep(0.6)
+        return go
+
+    async def cells_name():
+        t.click("cells.drawing")
+        key(0x41, 0x11)
+        type_text("2")
+        key(0x0D)
+        await asyncio.sleep(0.5)
+        return "a real click on the drawing name, 2 typed, Enter"
+
+    async def cells_slider_end():
+        r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"cells.slider\"]'); if (!e) return null;"
+                     " const b = e.getBoundingClientRect(); return [b.x + b.width - 3, b.y + b.height / 2]; })()")
+        if not r:
+            raise RuntimeError("the Cells slider is absent")
+        click_screen(*screen_of(*r))
+        await asyncio.sleep(0.5)
+        return "a real click at the slider's right end"
+
+    sub_2 = lambda b: ("cell.label.set", {"elementIds": [ctx["a"]], "from": 2, "to": 2, "drawing": "2"})  # noqa: E731
+    shows_2 = lambda b, a, k: ("2", 2, 2) in a["runs"] or any(r[0] == "2" and r[1] <= 2 <= r[2] for r in a["runs"])  # noqa: E731
+    for what, flow in (("drawing name (typed, Enter)", cells_name), ("slider (to the last drawing)", cells_slider_end)):
+        rows.append({"name": f"Cells panel › {what}", "spec": f"{spec_line('cell.label.set')}; 04 §6.2; ruling E-58",
+                     "action": ("none",), "custom": flow, "expect": sub_2, "undoOf": "cell.label.set",
+                     "setup": cells_shown(), "state": state, "effect": shows_2, "disabled": None, "osOnly": True,
+                     "mcpReason": "a typed name and a slider's drag are the person's input"})
+
     # The Properties panel's Element page (E-59): the page chosen by a real click on its tab, then the control.
     def element_page(key_):
         async def go():
