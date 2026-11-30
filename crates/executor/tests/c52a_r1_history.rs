@@ -17,6 +17,9 @@ use serde_json::json;
 
 const CHANGES: usize = 400;
 
+/// `hooks::set_history_bound` is process-wide: the tests that set it run one at a time (ruling E-78).
+static HOOK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// The note of change `i`: 5,000 characters, different for each change.
 fn note(i: usize) -> String {
     let head = format!("note {i:04} ");
@@ -28,6 +31,7 @@ fn note(i: usize) -> String {
 
 #[test]
 fn history_commands_never_reach_a_discarded_step() {
+    let _hook = HOOK.lock().unwrap_or_else(|e| e.into_inner());
     // About 230 changes' worth (each change: the new and the previous note, 10 KB, with its pointers).
     tt_executor::hooks::set_history_bound(230 * 10_100);
     let dir = tmp();
@@ -102,6 +106,7 @@ fn content(h: &tt_executor::ExecutorHandle) -> Vec<serde_json::Value> {
 }
 #[test]
 fn p1_mixed_history_whole_document_and_negative_floor(){
+ let _hook = HOOK.lock().unwrap_or_else(|e| e.into_inner());
  tt_executor::hooks::set_history_bound(1);
  let h=fixture();
  let bob=get(&h,"scene:\"Intro\"/element:\"Bob\"")["id"].as_str().unwrap().to_owned();

@@ -8,6 +8,10 @@ use tt_executor::thumbnails::ThumbnailRequest;
 
 const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
 
+/// `hooks::set_thumbnail_delay_ms` is process-wide: the tests that set it run one at a time (ruling E-78).
+#[cfg(feature = "test-hooks")]
+static HOOK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// A new drawing of Bob with one stroke; its ID.
 fn drawing(h: &tt_executor::ExecutorHandle, name: &str) -> String {
     let d = ok(h, "element.drawing.create", json!({ "elementId": BOB, "name": name }))["drawingId"]
@@ -157,6 +161,7 @@ fn b1_blob_paths_are_refused_and_executor_survives() {
 #[cfg(feature="test-hooks")]
 #[test]
 fn b1_two_hundred_pending_fifty_commands_answer(){
+ let _hook = HOOK.lock().unwrap_or_else(|e| e.into_inner());
  let h=fixture();
  let ids:Vec<_>=(0..200).map(|i|drawing(&h,&format!("pending{i}"))).collect();
  tt_executor::hooks::set_thumbnail_delay_ms(15);
@@ -168,6 +173,7 @@ fn b1_two_hundred_pending_fifty_commands_answer(){
 #[cfg(feature="test-hooks")]
 #[test]
 fn p4_edit_during_render_answers_new_pixels(){
+ let _hook = HOOK.lock().unwrap_or_else(|e| e.into_inner());
  let h=fixture();let d=drawing(&h,"Race");let rx=h.subscribe();
  tt_executor::hooks::set_thumbnail_delay_ms(300);
  let ask=||vec![ThumbnailRequest{drawing_id:d.clone(),size:64}];
@@ -189,6 +195,7 @@ fn p4_edit_during_render_answers_new_pixels(){
 #[cfg(feature="test-hooks")]
 #[test]
 fn p4_unrelated_project_drops_old_notices_and_images(){
+ let _hook = HOOK.lock().unwrap_or_else(|e| e.into_inner());
  let h=fixture();let d=drawing(&h,"Departing");let rx=h.subscribe();
  tt_executor::hooks::set_thumbnail_delay_ms(300);
  assert_eq!(h.thumbnails_read(vec![ThumbnailRequest{drawing_id:d.clone(),size:64}]).unwrap().pending.len(),1);
