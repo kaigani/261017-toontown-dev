@@ -86,7 +86,9 @@
     "dialog:Update Element Note",
     "dialog:Marker Colour",
     "xsheetContextMenu:emptyArea",
-    "float:properties:drawing"
+    "float:properties:drawing",
+    "float:properties:element",
+    "float:properties:peg"
   ],
   "dom": [
     {
@@ -1277,6 +1279,68 @@
       }
     },
     {
+      "id": "properties.element.deformable",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "deformable": true
+      }
+    },
+    {
+      "id": "properties.element.type",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ]
+    },
+    {
+      "id": "properties.element.type.background",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "role": "background"
+      }
+    },
+    {
+      "id": "properties.element.type.envelope",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "role": "envelope"
+      }
+    },
+    {
+      "id": "properties.element.type.foreground",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "role": "foreground"
+      }
+    },
+    {
+      "id": "properties.element.type.normal",
+      "surface": "float:properties:element",
+      "commands": [
+        "element.properties.set"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "role": "normal"
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:eraser",
       "commands": [
@@ -1398,6 +1462,27 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.peg.constantZ",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "frame": 1
+      }
+    },
+    {
+      "id": "properties.peg.loops",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_peg"
       }
     },
     {
@@ -8031,6 +8116,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.element",
+      "surface": "float:properties:brush",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:brush",
       "reason": "navigate"
@@ -8042,6 +8132,11 @@
     },
     {
       "id": "properties.page.drawing",
+      "surface": "float:properties:contourEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
       "surface": "float:properties:contourEditor",
       "reason": "navigate"
     },
@@ -8066,6 +8161,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.element",
+      "surface": "float:properties:drawing",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:drawing",
       "reason": "navigate"
@@ -8076,7 +8176,107 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.element.keepProportions",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.offsetEW",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.offsetFB",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.offsetNS",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.orientToPath",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.rotation",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.rotationPivotEW",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.rotationPivotNS",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.scaleEW",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.scaleNS",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.scalePivotEW",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.scalePivotNS",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.skew",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.useRotationPivot",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.element.velocity",
+      "surface": "float:properties:element",
+      "reason": "placeholder"
+    },
+    {
       "id": "properties.page.drawing",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:eraser",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
       "surface": "float:properties:eraser",
       "reason": "navigate"
     },
@@ -8096,6 +8296,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.element",
+      "surface": "float:properties:paint",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:paint",
       "reason": "navigate"
@@ -8106,7 +8311,72 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.element.velocity",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
       "id": "properties.page.drawing",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.peg.keepProportions",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.orientToPath",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.pivotApplication",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.rotation",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.scaleEW",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.scaleNS",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.skew",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:pencil",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
       "surface": "float:properties:pencil",
       "reason": "navigate"
     },
@@ -8126,6 +8396,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.element",
+      "surface": "float:properties:polyline",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:polyline",
       "reason": "navigate"
@@ -8137,6 +8412,11 @@
     },
     {
       "id": "properties.page.drawing",
+      "surface": "float:properties:select",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
       "surface": "float:properties:select",
       "reason": "navigate"
     },
@@ -23087,6 +23367,18 @@
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.key.list",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.loop.set",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.path.lockDepth.set",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
       "command": "anim.tool.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
     },
@@ -23117,6 +23409,10 @@
     {
       "command": "cell.label.set",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "cell.selection.get",
+      "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
       "command": "cell.selection.get",
@@ -23228,6 +23524,10 @@
     },
     {
       "command": "element.get",
+      "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "element.get",
       "file": "desktop/src/shell/makeActions.tsx"
     },
     {
@@ -23241,6 +23541,10 @@
     {
       "command": "element.parentPeg.create",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "element.properties.set",
+      "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
       "command": "element.rename",
@@ -24125,6 +24429,14 @@
       "query": "prefs.get"
     },
     {
+      "surface": "float:properties:element",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:element",
+      "query": "element.get"
+    },
+    {
       "surface": "float:properties:eraser",
       "query": "agent.server.status"
     },
@@ -24283,6 +24595,18 @@
     {
       "surface": "float:properties:paint",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "anim.key.list"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "element.get"
     },
     {
       "surface": "float:properties:pencil",
@@ -25403,6 +25727,7 @@
     {
       "command": "anim.changed",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },
@@ -25413,14 +25738,27 @@
       ]
     },
     {
+      "command": "anim.key.list",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
       "command": "anim.key.remove",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]
     },
     {
+      "command": "anim.loop.set",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
       "command": "anim.path.lockDepth.set",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -25503,6 +25841,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -25643,6 +25982,7 @@
     {
       "command": "cell.exposures.changed",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -25683,6 +26023,7 @@
     {
       "command": "cell.selection.changed",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -25690,6 +26031,7 @@
     {
       "command": "cell.selection.get",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -25933,6 +26275,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -26468,6 +26811,7 @@
     {
       "command": "element.get",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -26562,6 +26906,12 @@
       ]
     },
     {
+      "command": "element.properties.set",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
       "command": "element.rename",
       "files": [
         "desktop/src/shell/makeActions.tsx",
@@ -26581,6 +26931,7 @@
     {
       "command": "element.state.changed",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -27319,6 +27670,7 @@
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
@@ -27389,6 +27741,7 @@
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
@@ -27488,6 +27841,90 @@
       "command": "projectProperties.setAsDefault",
       "files": [
         "desktop/src/shell/projectForms.tsx"
+      ]
+    },
+    {
+      "command": "properties.camera",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.deformable",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.duration",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.name",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.none",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.start",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.type",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.element.velocity",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.peg",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.peg.constantZ",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.peg.loops",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.sound",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.sound.owner",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx"
       ]
     },
     {
@@ -28064,6 +28501,7 @@
     {
       "command": "timeline.currentFrame.changed",
       "files": [
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]

@@ -1,8 +1,9 @@
 // The Properties panel (01 §5.2 `properties`; M4 C4.4a): pages for the active tool's options, the current pen (the Pen
-// panel's content, 02 §6.1) and the drawing inspector (02 §9). Choosing a page changes nothing but what the panel shows (`navigate`).
+// panel's content, 02 §6.1), the drawing inspector (02 §9) and the current element's panel (04 §6.1, §6.3; M5 C5.2b). Choosing a page changes nothing but what the panel shows (`navigate`).
 import { useState } from 'react';
 
 import { DrawingInspectorPage } from './DrawingInspectorPage';
+import { ElementPage } from './ElementPage';
 import { PenPanel } from './PenPanel';
 import { ToolOptionsPage } from './ToolOptionsPage';
 
@@ -10,6 +11,7 @@ const PAGES = [
   { id: 'toolOptions', label: 'Tool options' },
   { id: 'pen', label: 'Pen' },
   { id: 'drawing', label: 'Drawing' },
+  { id: 'element', label: 'Element' },
 ] as const;
 
 type Page = (typeof PAGES)[number]['id'];
@@ -41,8 +43,10 @@ export function PropertiesPanel() {
           <ToolOptionsPage />
         ) : page === 'pen' ? (
           <PenPanel />
-        ) : (
+        ) : page === 'drawing' ? (
           <DrawingInspectorPage />
+        ) : (
+          <ElementPage />
         )}
       </div>
     </div>

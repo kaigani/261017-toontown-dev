@@ -995,6 +995,55 @@ async function surfaces(): Promise<Surface[]> {
   await screen.findByText('Show preview');
   out.push(await settled('float:properties:drawing', document.body));
   cleanup();
+
+  // The Properties panel's Element page (M5 C5.2b; 04 §6.1, §6.3; E-59): the Element panel on a drawing element, then
+  // the Peg panel on a peg with motion keys.
+  for (const [surface, elementId, facts] of [
+    [
+      'float:properties:element',
+      'el_bob',
+      {
+        id: 'el_bob',
+        name: 'Bob',
+        elementType: 'drawing',
+        start: 1,
+        duration: 12,
+        loops: 1,
+        role: 'normal',
+        deformable: false,
+      },
+    ],
+    [
+      'float:properties:peg',
+      'el_peg',
+      {
+        id: 'el_peg',
+        name: 'Bob-P',
+        elementType: 'peg',
+        start: 1,
+        duration: 48,
+        loops: 1,
+        role: 'normal',
+        deformable: false,
+      },
+    ],
+  ] as const) {
+    const props = host(true);
+    props.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: elementId, currentFrame: 5 });
+    props.handlers['element.get'] = () => ok(facts);
+    props.handlers['anim.key.list'] = () =>
+      ok({ keys: [{ frame: 1, channels: ['position'], constant: [] }] });
+    mount(props, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(props);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await screen.findByText('Duration');
+    out.push(await settled(surface, document.body));
+    cleanup();
+  }
   return out;
 }
 

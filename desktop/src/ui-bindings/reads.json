@@ -802,6 +802,21 @@
       "reads": {
         "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
       }
+    },
+    "float:properties:element": {
+      "description": "the Properties panel's Element page on a drawing element (04 §6.1; M5 C5.2b): the current element and its facts",
+      "reads": {
+        "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
+        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+      }
+    },
+    "float:properties:peg": {
+      "description": "the Properties panel's Element page on a peg (04 §6.3; M5 C5.2b): the current element, its facts and its motion keys (Constant Z's segment)",
+      "reads": {
+        "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
+        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+      }
     }
   },
   "plumbing": {

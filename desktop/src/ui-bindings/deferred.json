@@ -46,11 +46,6 @@
       "section": "05 §19.3 (Command table)",
       "location": "Function editor: Reshape"
     },
-    "anim.loop.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §6.3 (Peg panel: loop mode; 05 §8.4)",
-      "location": "Properties › Peg panel: loop mode (ruling E-3; the Timeline's loops send element.timing.set, 04 §17.1 item 4)"
-    },
     "anim.path.point.add": {
       "owner": "M6 C6.2",
       "section": "05 §19.3 (Command table)",
@@ -145,11 +140,6 @@
       "owner": "M9 C9.1",
       "section": "04 §17.4 (Command table)",
       "location": "Library view of the scene: Duplicate Drawing"
-    },
-    "element.properties.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Properties view: Element panel, Type and Deformable"
     },
     "render.frame.run": {
       "owner": "M10 C10.1",
