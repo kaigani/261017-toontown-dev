@@ -993,7 +993,7 @@ async function surfaces(): Promise<Surface[]> {
       exposureText: false,
       elementNames: false,
       notes: true,
-      elementList: false,
+      elementList: true,
       lightTable: true,
       toolbar: true,
       columnWidths: {},

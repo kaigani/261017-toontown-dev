@@ -42,6 +42,13 @@
       "gesture": "drag a static light table item to another place in the list (04 §15.3): a window-only drag, one command at release",
       "commands": ["xsheet.lightTable.move"],
       "files": ["desktop/src/xsheet/LightTablePanel.tsx"]
+    },
+    {
+      "id": "xsheet:elementListMove",
+      "surface": "xsheet",
+      "gesture": "drag an item of the Exposure Sheet's element list to another place (04 §12.6): a window-only drag, one command with the complete order at release",
+      "commands": ["element.order.set"],
+      "files": ["desktop/src/xsheet/ElementListPanel.tsx"]
     }
   ]
 }

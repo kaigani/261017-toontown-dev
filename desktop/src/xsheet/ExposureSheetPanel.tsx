@@ -25,6 +25,7 @@ import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from '
 import { NO_TRAVEL, previewOf } from './gesture';
 import { openCellDialog, type CellDialogItem } from './cellDialogs';
 import { sheetCellMenu, sheetGridMenu, sheetHeaderMenu, type CellDrawing, type SheetGroup } from './menus';
+import { ElementListPanel } from './ElementListPanel';
 import { LightTablePanel } from './LightTablePanel';
 import { SheetHeaders, type SheetHeadersApi } from './SheetHeaders';
 import { SheetToolbar } from './SheetToolbar';
@@ -51,6 +52,8 @@ const NUMBERS_WIDTH = 48;
 const READ_MARGIN = 20;
 /** The static light-table panel's width (04 §12.2: optional, right). */
 const LIGHT_TABLE_WIDTH = 200;
+/** The element list panel's width (04 §12.2: optional, left). */
+const ELEMENT_LIST_WIDTH = 160;
 const PLATFORM = platformOf(typeof navigator === 'undefined' ? '' : navigator.userAgent);
 
 /** The arrow keys' steps of the current cell (04 §12.5): up and down a frame, left and right a shown column. */
@@ -715,6 +718,13 @@ export function ExposureSheetPanel() {
     >
       {view?.toolbar !== false ? <SheetToolbar view={view} sceneName={app?.scene?.name ?? null} /> : null}
       <div style={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
+        {view?.elementList === true ? (
+          <ElementListPanel
+            columns={sheet?.columns ?? []}
+            selectedIds={current.elementId ? [current.elementId] : []}
+            width={ELEMENT_LIST_WIDTH}
+          />
+        ) : null}
         <div
           ref={boxRef}
           className="xsheet"

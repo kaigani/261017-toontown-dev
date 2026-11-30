@@ -3548,7 +3548,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                 "bank": sorted((d.get("name"), d.get("locked"), d.get("empty")) for d in bank.get("drawings") or []),
                 "clip": json.dumps(clip, sort_keys=True)[:3000],
                 "lt": [(i.get("itemId"), i.get("visible"), i.get("placement")) for i in lt.get("items") or []],
-                "display": await cmd("xsheet.display.set", {}), "panels": await cmd("xsheet.panel.set", {})}
+                "display": await cmd("xsheet.display.set", {}), "panels": await cmd("xsheet.panel.set", {}),
+                "sel": sorted(i for i in (await cmd("edit.selection.get", {"context": "xsheet"})).get("ids") or []
+                              if str(i).startswith("el_"))}
 
     def el(s, key):
         return next((e for e in s["els"] if e["id"] == ctx.get(key)), None)
@@ -3775,6 +3777,24 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         rows[-1]["setup"] = setup("light", wait=lt_wait)
         rows[-1]["label"] = None
         rows[-1].pop("undoOf", None)
+
+    # ----- the element list panel (04 §12.6) ---------------------------------------------------------------------------
+    async def list_shown():
+        await cmd("xsheet.panel.set", {"elementList": True})
+    list_wait = lambda c: f"xsheet.elementList.{c['a']}"  # noqa: E731
+    rows.append({"name": "Exposure Sheet element list › visibility", "spec": f"{spec_line('element.visibility.set')}; 04 §12.6",
+                 "action": lambda: ("dom", f"xsheet.elementList.{ctx['a']}.visible"),
+                 "expect": lambda b: ("element.visibility.set", {"elementIds": [ctx["a"]], "scope": "xsheet",
+                                                                 "visible": not el(b, "a")["visibleInXsheet"]}),
+                 "undoOf": "element.visibility.set", "setup": setup("a", list_shown, wait=list_wait), "state": state,
+                 "toggle": True,
+                 "effect": lambda b, a, k: el(a, "a")["visibleInXsheet"] == (not el(b, "a")["visibleInXsheet"]),
+                 "disabled": None})
+    rows.append({"name": "Exposure Sheet element list › select", "spec": f"{spec_line('element.select')}; 04 §12.6",
+                 "action": lambda: ("dom", f"xsheet.elementList.{ctx['a']}"),
+                 "expect": lambda b: ("element.select", {"elementIds": [ctx["a"]]}), "label": None,
+                 "setup": setup("a", list_shown, wait=list_wait), "state": state,
+                 "effect": lambda b, a, k: a["sel"] == [ctx["a"]], "disabled": None})
 
     # ----- typed input and the Properties page: the OS form (the person types; the page is chosen by a tab) ---------
     def screen_of(x, y):

@@ -549,3 +549,55 @@ describe('the Exposure Sheet context menus', () => {
     });
   });
 });
+
+describe('the Exposure Sheet element list (04 §12.6)', () => {
+  const view = (elementList: boolean) => ({
+    thumbnails: false,
+    exposureText: false,
+    elementNames: false,
+    notes: true,
+    elementList,
+    lightTable: false,
+    toolbar: true,
+    columnWidths: {},
+  });
+  const item = (id: string) => {
+    const e = document.querySelector(`[data-tt-id="xsheet.elementList.${id}"]`);
+    if (!(e instanceof HTMLElement)) throw new Error(`no item ${id}`);
+    return e;
+  };
+
+  it('lists every cell-based element in sheet order, hidden ones with their state; selects; sets visibility; reorders', async () => {
+    const h = await mounted(() => [BOB, NOTES, ANN], { xsheet_view_read: () => view(true) });
+    await waitFor(() => {
+      expect(item('el_ann')).toBeTruthy();
+    });
+    // The hidden column is listed, unchecked.
+    const notesBox = document.querySelector('[data-tt-id="xsheet.elementList.el_notes.visible"]');
+    if (!(notesBox instanceof HTMLInputElement)) throw new Error('no visibility box');
+    expect(notesBox.checked).toBe(false);
+    fireEvent.click(notesBox);
+    fireEvent.pointerDown(item('el_bob'), { button: 0, buttons: 1, clientY: 10, pointerId: 1 });
+    fireEvent.pointerUp(item('el_bob'), { button: 0, clientY: 10, pointerId: 1 });
+    fireEvent.pointerDown(item('el_bob'), { button: 0, buttons: 1, clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(item('el_bob'), { buttons: 1, clientY: 54, pointerId: 1 });
+    fireEvent.pointerUp(item('el_bob'), { button: 0, clientY: 54, pointerId: 1 });
+    await waitFor(() => {
+      expect(sentOf(h, 'element.order.set').map((x) => x.params)).toEqual([
+        { order: 'xsheet', elementIds: ['el_notes', 'el_ann', 'el_bob'] },
+      ]);
+    });
+    expect(sentOf(h, 'element.visibility.set').map((x) => x.params)).toEqual([
+      { elementIds: ['el_notes'], scope: 'xsheet', visible: true },
+    ]);
+    expect(sentOf(h, 'element.select').map((x) => x.params)).toEqual([{ elementIds: ['el_bob'] }]);
+  });
+
+  it('is not shown while the view state hides it', async () => {
+    await mounted(() => [BOB], { xsheet_view_read: () => view(false) });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.grid"]')).not.toBeNull();
+    });
+    expect(document.querySelector('[data-tt-id="xsheet.elementListPanel"]')).toBeNull();
+  });
+});

@@ -377,6 +377,8 @@ COVERAGE: dict[str, dict] = {
     **{f"xsheet.lightTableItemMenu.xsheet.lightTable.{i}": {"rows": [f"Exposure Sheet lightTableItem menu › {label}"]}
        for i, label in {**XS_LIGHT_PANEL, **XS_LIGHT_ITEM}.items()},
     "xsheet.cellEditor": {"rows": ["Exposure Sheet cell › in-cell editor (typing, Enter)"]},
+    "xsheet.elementList.*.visible": {"rows": ["Exposure Sheet element list › visibility"]},
+    "xsheet.elementList.el_*": {"rows": ["Exposure Sheet element list › select"]},
     "cells.drawing": {"rows": ["Cells panel › drawing name (typed, Enter)"]},
     "cells.slider": {"rows": ["Cells panel › slider (to the last drawing)"]},
     "properties.element.type*": {"rows": ["Properties › Element page Type"]},

@@ -2410,7 +2410,111 @@
         "xsheet.panel.set"
       ],
       "params": {
-        "elementList": true
+        "elementList": false
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_bob",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.select"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_bob.visible",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "scope": "xsheet",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_img",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.select"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_img.visible",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_img"
+        ],
+        "scope": "xsheet",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_med",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.select"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_med.visible",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_med"
+        ],
+        "scope": "xsheet",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_snd",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.select"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snd"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.elementList.el_snd.visible",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_snd"
+        ],
+        "scope": "xsheet",
+        "visible": false
       }
     },
     {
@@ -23608,6 +23712,13 @@
       "commands": [
         "xsheet.lightTable.move"
       ]
+    },
+    {
+      "id": "xsheet:elementListMove",
+      "surface": "xsheet",
+      "commands": [
+        "element.order.set"
+      ]
     }
   ],
   "callSites": [
@@ -23864,6 +23975,10 @@
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
+      "command": "element.order.set",
+      "file": "desktop/src/xsheet/ElementListPanel.tsx"
+    },
+    {
       "command": "element.parentPeg.create",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
@@ -23880,12 +23995,20 @@
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
+      "command": "element.select",
+      "file": "desktop/src/xsheet/ElementListPanel.tsx"
+    },
+    {
       "command": "element.solo.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
       "command": "element.visibility.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
+      "command": "element.visibility.set",
+      "file": "desktop/src/xsheet/ElementListPanel.tsx"
     },
     {
       "command": "job.cancel",
@@ -27290,6 +27413,12 @@
       ]
     },
     {
+      "command": "element.order.set",
+      "files": [
+        "desktop/src/xsheet/ElementListPanel.tsx"
+      ]
+    },
+    {
       "command": "element.parent.remove",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -27326,6 +27455,12 @@
       ]
     },
     {
+      "command": "element.select",
+      "files": [
+        "desktop/src/xsheet/ElementListPanel.tsx"
+      ]
+    },
+    {
       "command": "element.solo.set",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx"
@@ -27351,6 +27486,7 @@
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/ElementListPanel.tsx",
         "desktop/src/xsheet/menus.ts"
       ]
     },
@@ -30226,6 +30362,12 @@
       "files": [
         "desktop/src/xsheet/SheetToolbar.tsx",
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.elementListPanel",
+      "files": [
+        "desktop/src/xsheet/ElementListPanel.tsx"
       ]
     },
     {
