@@ -27,9 +27,16 @@ export interface GridModel {
   readonly currentElementId: string | null;
   readonly currentFrame: number;
   readonly background: string;
+  /** With thumbnails on: the decoded thumbnail of each drawing the window exposes (E-56), by drawing id. */
+  readonly thumbs?: ReadonlyMap<string, CanvasImageSource>;
   /** A gesture in progress (until its release is drawn, D-53). */
   readonly preview?: SheetPreview | null;
 }
+
+/** A context that can draw images (a canvas's; the recording context of the tests may leave it out). */
+type SheetCtx = Ctx2D & {
+  drawImage?: (img: CanvasImageSource, x: number, y: number, w: number, h: number) => void;
+};
 
 /** Where the grid is drawn. */
 export interface GridGeometry {
@@ -150,8 +157,18 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
       }
       const t = cellText(col, f, m.display);
       if (t.kind === 'label') {
+        // With thumbnails on (04 §12.3), a run's first cell shows its drawing's thumbnail with the label beside it.
+        const run = m.display.thumbnails ? col.runs.find((r) => f >= r.from && f <= r.to) : undefined;
+        const img = run ? m.thumbs?.get(run.drawingId) : undefined;
+        const draw = (ctx as SheetCtx).drawImage;
+        let textX = left + 4;
+        if (img && draw) {
+          const side = rh - 4;
+          draw.call(ctx, img, left + 2, y + 2, side, side);
+          textX = left + side + 6;
+        }
         ctx.fillStyle = GREY.text;
-        ctx.fillText(t.text, left + 4, y + rh / 2);
+        ctx.fillText(t.text, textX, y + rh / 2);
       } else if (t.kind === 'hold') {
         // A held cell: a vertical line down its middle (04 §12.3).
         ctx.fillStyle = GREY.hold;

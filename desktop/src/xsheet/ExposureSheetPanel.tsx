@@ -103,6 +103,10 @@ export function ExposureSheetPanel() {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [preview, setPreview] = useState<Preview | null>(null);
   const [facts, setFacts] = useState<ReadonlyMap<string, HeaderFacts>>(new Map());
+  /** Thumbnails decoded for the drawings the window exposes (E-56), and how many are still being made. */
+  const [thumbs, setThumbs] = useState<ReadonlyMap<string, CanvasImageSource>>(new Map());
+  const [thumbsPending, setThumbsPending] = useState(0);
+  const [thumbsTick, setThumbsTick] = useState(0);
   const [factsTick, setFactsTick] = useState(0);
   /** The revision a committed gesture's preview holds until (D-53: until a read at that revision is drawn). */
   const [committed, setCommitted] = useState<number | null>(null);
@@ -243,6 +247,7 @@ export function ExposureSheetPanel() {
         }
         if (REREAD.has(e.name)) readers.current.readSheet();
         if (FACTS.has(e.name)) setFactsTick((n) => n + 1);
+        if (e.name === 'shell.thumbnailsReady') setThumbsTick((n) => n + 1);
         if (SELECTION.has(e.name)) readers.current.readSelection();
         if (e.name === 'timeline.currentFrame.changed') {
           const f = obj(e.payload)['frame'];
@@ -332,6 +337,53 @@ export function ExposureSheetPanel() {
       setFacts(m);
     });
   }, [open, engine, factsGate, inViewKey, factsTick]);
+
+  // ----- thumbnails in the cells (04 §12.3; E-56: the window's host read, never the document thread) ------------------
+  const thumbsGate = useReadGate();
+  const drawnWindow = sheetWindow(
+    { width: size.width, height: size.height, scrollTop: scroll.top, scrollLeft: scroll.left },
+    widths,
+    thumbnails,
+    2,
+  );
+  const exposedIds = thumbnails
+    ? Array.from(
+        new Set(
+          shown
+            .slice(drawnWindow.firstColumn, Math.max(drawnWindow.firstColumn, drawnWindow.lastColumn + 1))
+            .flatMap((c) => c.runs.filter((r) => r.to >= drawnWindow.from && r.from <= drawnWindow.to))
+            .map((r) => r.drawingId),
+        ),
+      )
+    : [];
+  // The effect's key: the drawings in view, as JSON (a read only when the set changes).
+  const exposedKey = JSON.stringify(exposedIds);
+  useEffect(() => {
+    const ids = JSON.parse(exposedKey) as string[];
+    if (!open || ids.length === 0) return;
+    const live = thumbsGate();
+    const side = LAYOUT.rowHeightThumbnails - 4;
+    void engine
+      .thumbnailsRead(ids.map((drawingId) => ({ drawingId, size: side })))
+      .then((t) => {
+        if (!live() || t.stale === true) return;
+        setThumbsPending(t.pending.length);
+        setThumbs((prev) => {
+          const next = new Map(prev);
+          for (const r of t.ready) {
+            const img = new Image();
+            img.src = `data:image/png;base64,${r.png}`;
+            // Drawn once decoded: a new map makes the grid draw again.
+            img.onload = () => {
+              setThumbs((m) => new Map(m));
+            };
+            next.set(r.drawingId, img);
+          }
+          return next;
+        });
+      })
+      .catch(() => undefined);
+  }, [open, engine, thumbsGate, exposedKey, thumbsTick]);
 
   // ----- gestures -------------------------------------------------------------------------------------------------------
 
@@ -725,8 +777,9 @@ export function ExposureSheetPanel() {
       currentFrame: current.frame,
       background: '#2b2b2b',
       preview: sheetPreview,
+      thumbs,
     }),
-    [shown, widths, thumbnails, view, cells, current, sheetPreview],
+    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs],
   );
 
   useEffect(() => {
@@ -871,6 +924,18 @@ export function ExposureSheetPanel() {
                 endEditing(true);
               }}
             />
+          ) : null}
+          {thumbnails && thumbsPending > 0 ? (
+            <div
+              className="xsheet-thumbnails-progress"
+              role="status"
+              data-tt-role="text"
+              data-tt-id="xsheet.thumbnailsProgress"
+              data-tt-value={String(thumbsPending)}
+              style={{ position: 'absolute', right: 8, bottom: 4 }}
+            >
+              {`Computing thumbnails: ${String(thumbsPending)} left`}
+            </div>
           ) : null}
           {menu && (
             <ContextMenu

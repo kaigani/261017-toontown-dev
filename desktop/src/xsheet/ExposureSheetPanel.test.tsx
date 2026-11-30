@@ -626,3 +626,42 @@ describe('the Exposure Sheet element list (04 §12.6)', () => {
     expect(document.querySelector('[data-tt-id="xsheet.elementListPanel"]')).toBeNull();
   });
 });
+
+describe('the Exposure Sheet thumbnails (04 §12.3; E-56)', () => {
+  it('with the option on, asks the host for the drawings in view, shows the work left, reads again when more are ready', async () => {
+    let pending = 1;
+    const h = await mounted(() => [BOB], {
+      xsheet_view_read: () => ({
+        thumbnails: true,
+        exposureText: false,
+        elementNames: false,
+        notes: true,
+        elementList: false,
+        lightTable: false,
+        toolbar: true,
+        columnWidths: {},
+      }),
+      thumbnails_read: () =>
+        pending > 0
+          ? { ready: [], pending: [{ drawingId: 'dr_1', rev: 1, size: 48 }], missing: [], failed: [] }
+          : {
+              ready: [{ drawingId: 'dr_1', rev: 1, size: 48, png: 'cG5n' }],
+              pending: [],
+              missing: [],
+              failed: [],
+            },
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.thumbnailsProgress"]')?.textContent).toBe(
+        'Computing thumbnails: 1 left',
+      );
+    });
+    const asked = h.sent.filter((x) => x.command === 'thumbnails_read');
+    expect(asked[0]?.params).toEqual({ items: [{ drawingId: 'dr_1', size: 48 }] });
+    pending = 0;
+    h.event('shell.thumbnailsReady', { drawingId: 'dr_1', rev: 1, size: 48 });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.thumbnailsProgress"]')).toBeNull();
+    });
+  });
+});
