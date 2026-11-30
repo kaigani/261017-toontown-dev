@@ -126,11 +126,6 @@
       "section": "04 §17.4 (Command table)",
       "location": "Exposure Sheet and Timeline cell context: Extend Exposure"
     },
-    "cell.label.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §17.4 (Command table)",
-      "location": "Exposure Sheet: type in a cell; Cells panel: drawing name field and slider"
-    },
     "cell.note.set": {
       "owner": "M5 C5.2",
       "section": "04 §17.4 (Command table)",
@@ -271,11 +266,6 @@
       "section": "04 §12.2 (Column headers), §12.4 (Reset column width)",
       "location": "Exposure Sheet: drag a column header's border; grid context Reset Column Width"
     },
-    "xsheet.display.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §12.4 (Display options)",
-      "location": "Exposure Sheet: toolbar thumbnails toggle; grid context display options"
-    },
     "xsheet.lightTable.add": {
       "owner": "M5 C5.2",
       "section": "04 §13.18, §15.2",
@@ -295,11 +285,6 @@
       "owner": "M5 C5.2",
       "section": "04 §15.3, §15.4",
       "location": "Exposure Sheet static light table panel: visibility and over/under controls; item and panel contexts"
-    },
-    "xsheet.panel.set": {
-      "owner": "M5 C5.2",
-      "section": "04 §12.2 (Components)",
-      "location": "Exposure Sheet toolbar: element list and static light table panel toggles"
     }
   }
 }

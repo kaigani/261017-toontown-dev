@@ -726,6 +726,43 @@
       "reads": {
         "timeline.transferOptions.get": ["desktop/src/timeline/TimelinePanel.tsx"]
       }
+    },
+    "float:xsheet": {
+      "description": "the Exposure Sheet in a floating window (M5 C5.2b): its toolbar, headers and grid, the cells and the selection read, and the store’s slices (04 §12.2)",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      }
+    },
+    "float:xsheet:editor": {
+      "description": "the Exposure Sheet’s in-cell editor, opened by typing in the current cell (04 §12.5, ruling E-54): no read of its own",
+      "reads": {}
     }
   },
   "plumbing": {

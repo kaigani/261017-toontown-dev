@@ -18,6 +18,7 @@ import { TimelineGesture, type Preview } from '../timeline/gesture';
 import { drawFrameNumbers, drawGrid, drawHeaders, type GridModel } from './draw';
 import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from './geometry';
 import { NO_TRAVEL, previewOf } from './gesture';
+import { SheetToolbar } from './SheetToolbar';
 import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
 
 type Obj = Record<string, unknown>;
@@ -507,90 +508,96 @@ export function ExposureSheetPanel() {
   }
   return (
     <div
-      ref={boxRef}
-      className="xsheet"
-      data-tt-id="xsheet"
-      tabIndex={0}
-      onWheel={onWheel}
-      onKeyDown={onKeyDown}
-      style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
+      className="xsheet-panel"
+      style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflow: 'hidden' }}
     >
-      <canvas
-        ref={headersRef}
-        data-tt-id="xsheet.headers"
-        width={size.width}
-        height={HEADER_HEIGHT}
-        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: 0, touchAction: 'none' }}
-        {...pointerHandlers('xsheetHeaders')}
-      />
-      <canvas
-        ref={numbersRef}
-        data-tt-id="xsheet.frames"
-        width={NUMBERS_WIDTH}
-        height={size.height}
-        style={{ position: 'absolute', left: 0, top: HEADER_HEIGHT }}
-      />
-      <canvas
-        ref={gridRef}
-        data-tt-id="xsheet.grid"
-        data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
-        data-tt-thumbnails={String(thumbnails)}
-        data-tt-window={JSON.stringify({ from, to })}
-        data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
-        data-tt-cells={cells ? JSON.stringify(cells) : ''}
-        data-tt-current={JSON.stringify(current)}
-        width={size.width}
-        height={size.height}
-        style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
-        onDoubleClick={onDoubleClick}
-        {...pointerHandlers('xsheetGrid')}
-      />
-      {editing ? (
-        <input
-          ref={editorRef}
-          className="xsheet-cell-editor"
-          value={editing.text}
-          aria-label="Drawing name"
-          {...(editing.refusal !== undefined
-            ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
-            : {})}
-          data-tt-role="textField"
-          data-tt-id="xsheet.cellEditor"
-          data-tt-command="cell.label.set"
-          data-tt-params={JSON.stringify({
-            elementIds: [editing.elementId],
-            from: editing.frame,
-            to: editing.frame,
-            createMissing: true,
-          })}
-          style={{
-            position: 'absolute',
-            left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,
-            top: HEADER_HEIGHT + (editing.frame - 1) * rowHeight(thumbnails) - scroll.top,
-            width: editorWidth(editing.elementId),
-            height: rowHeight(thumbnails),
-            boxSizing: 'border-box',
-            userSelect: 'text',
-            WebkitUserSelect: 'text',
-          }}
-          onPointerDown={(e) => {
-            e.stopPropagation();
-          }}
-          onChange={(e) => {
-            const text = e.currentTarget.value;
-            const now = editNow.current;
-            if (now) putEditing({ ...now, text });
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') endEditing(true);
-            if (e.key === 'Escape') endEditing(false);
-            e.stopPropagation();
-          }}
-          onBlur={() => {
-            endEditing(true);
-          }}
+      {view?.toolbar !== false ? <SheetToolbar view={view} sceneName={app?.scene?.name ?? null} /> : null}
+      <div
+        ref={boxRef}
+        className="xsheet"
+        data-tt-id="xsheet"
+        tabIndex={0}
+        onWheel={onWheel}
+        onKeyDown={onKeyDown}
+        style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}
+      >
+        <canvas
+          ref={headersRef}
+          data-tt-id="xsheet.headers"
+          width={size.width}
+          height={HEADER_HEIGHT}
+          style={{ position: 'absolute', left: NUMBERS_WIDTH, top: 0, touchAction: 'none' }}
+          {...pointerHandlers('xsheetHeaders')}
         />
-      ) : null}
+        <canvas
+          ref={numbersRef}
+          data-tt-id="xsheet.frames"
+          width={NUMBERS_WIDTH}
+          height={size.height}
+          style={{ position: 'absolute', left: 0, top: HEADER_HEIGHT }}
+        />
+        <canvas
+          ref={gridRef}
+          data-tt-id="xsheet.grid"
+          data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
+          data-tt-thumbnails={String(thumbnails)}
+          data-tt-window={JSON.stringify({ from, to })}
+          data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
+          data-tt-cells={cells ? JSON.stringify(cells) : ''}
+          data-tt-current={JSON.stringify(current)}
+          width={size.width}
+          height={size.height}
+          style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
+          onDoubleClick={onDoubleClick}
+          {...pointerHandlers('xsheetGrid')}
+        />
+        {editing ? (
+          <input
+            ref={editorRef}
+            className="xsheet-cell-editor"
+            value={editing.text}
+            aria-label="Drawing name"
+            {...(editing.refusal !== undefined
+              ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
+              : {})}
+            data-tt-role="textField"
+            data-tt-id="xsheet.cellEditor"
+            data-tt-command="cell.label.set"
+            data-tt-params={JSON.stringify({
+              elementIds: [editing.elementId],
+              from: editing.frame,
+              to: editing.frame,
+              createMissing: true,
+            })}
+            style={{
+              position: 'absolute',
+              left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,
+              top: HEADER_HEIGHT + (editing.frame - 1) * rowHeight(thumbnails) - scroll.top,
+              width: editorWidth(editing.elementId),
+              height: rowHeight(thumbnails),
+              boxSizing: 'border-box',
+              userSelect: 'text',
+              WebkitUserSelect: 'text',
+            }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+            }}
+            onChange={(e) => {
+              const text = e.currentTarget.value;
+              const now = editNow.current;
+              if (now) putEditing({ ...now, text });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') endEditing(true);
+              if (e.key === 'Escape') endEditing(false);
+              e.stopPropagation();
+            }}
+            onBlur={() => {
+              endEditing(true);
+            }}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

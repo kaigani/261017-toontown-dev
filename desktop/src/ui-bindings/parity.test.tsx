@@ -810,6 +810,37 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:text:selection', document.body));
   cleanup();
 
+  // The Exposure Sheet in a floating window (M5 C5.2b): its toolbar and grid; then the in-cell editor that typing in
+  // the current cell opens (E-54).
+  const sheet = host(true);
+  sheet.handlers['xsheet.exposures.get'] = () =>
+    ok({
+      sceneId: 'sc_1',
+      rev: 1,
+      sceneLength: 24,
+      from: 1,
+      to: 60,
+      columns: [
+        {
+          elementId: 'el_bob',
+          name: 'Bob',
+          elementType: 'drawing',
+          visible: true,
+          exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }],
+        },
+      ],
+    });
+  mark(sheet);
+  mount(sheet, 'xsheet');
+  await screen.findByRole('toolbar', { name: 'Exposure Sheet toolbar' });
+  out.push(await settled('float:xsheet', document.body));
+  mark(sheet);
+  const sheetBox = document.querySelector('[data-tt-id="xsheet"]');
+  if (sheetBox) fireEvent.keyDown(sheetBox, { key: '2' });
+  await screen.findByRole('textbox', { name: 'Drawing name' });
+  out.push(await settled('float:xsheet:editor', document.body));
+  cleanup();
+
   // The Properties panel's Drawing page, the drawing inspector (M4 C4.4a): the current element's drawing at frame 1.
   const inspector = host(true);
   inspector.handlers['app.state.get'] = () =>

@@ -69,6 +69,8 @@
     "float:properties:contourEditor",
     "float:text",
     "float:text:selection",
+    "float:xsheet",
+    "float:xsheet:editor",
     "float:properties:drawing"
   ],
   "dom": [
@@ -1993,6 +1995,181 @@
         "start": 0,
         "length": 3,
         "size": 36
+      }
+    },
+    {
+      "id": "xsheet.add.annotation",
+      "surface": "float:xsheet",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation"
+      }
+    },
+    {
+      "id": "xsheet.add.drawing",
+      "surface": "float:xsheet",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing"
+      }
+    },
+    {
+      "id": "xsheet.add.image",
+      "surface": "float:xsheet",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image"
+      }
+    },
+    {
+      "id": "xsheet.add.media",
+      "surface": "float:xsheet",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media"
+      }
+    },
+    {
+      "id": "xsheet.add.sound",
+      "surface": "float:xsheet",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound"
+      }
+    },
+    {
+      "id": "xsheet.elementList",
+      "surface": "float:xsheet",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "elementList": true
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanel",
+      "surface": "float:xsheet",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "lightTable": true
+      }
+    },
+    {
+      "id": "xsheet.thumbnails",
+      "surface": "float:xsheet",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "thumbnails": true
+      }
+    },
+    {
+      "id": "xsheet.add.annotation",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation"
+      }
+    },
+    {
+      "id": "xsheet.add.drawing",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing"
+      }
+    },
+    {
+      "id": "xsheet.add.image",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image"
+      }
+    },
+    {
+      "id": "xsheet.add.media",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media"
+      }
+    },
+    {
+      "id": "xsheet.add.sound",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound"
+      }
+    },
+    {
+      "id": "xsheet.cellEditor",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "cell.label.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bob"
+        ],
+        "from": 1,
+        "to": 1,
+        "createMissing": true
+      }
+    },
+    {
+      "id": "xsheet.elementList",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "elementList": true
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanel",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "lightTable": true
+      }
+    },
+    {
+      "id": "xsheet.thumbnails",
+      "surface": "float:xsheet:editor",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "thumbnails": true
       }
     },
     {
@@ -6362,6 +6539,16 @@
       "id": "properties.page.toolOptions",
       "surface": "float:properties:select",
       "reason": "navigate"
+    },
+    {
+      "id": "xsheet.scene",
+      "surface": "float:xsheet",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.scene",
+      "surface": "float:xsheet:editor",
+      "reason": "placeholder"
     },
     {
       "id": "jobsWindow.close",
@@ -22751,6 +22938,74 @@
       "query": "workspace.list"
     },
     {
+      "surface": "float:xsheet",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:xsheet",
+      "query": "xsheet.exposures.get"
+    },
+    {
       "surface": "jobsWindow",
       "query": "job.list"
     },
@@ -24401,7 +24656,8 @@
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx",
         "desktop/src/timeline/dialogs.tsx",
-        "desktop/src/timeline/menus.ts"
+        "desktop/src/timeline/menus.ts",
+        "desktop/src/xsheet/SheetToolbar.tsx"
       ]
     },
     {
@@ -27044,6 +27300,12 @@
       ]
     },
     {
+      "command": "xsheet.display.set",
+      "files": [
+        "desktop/src/xsheet/SheetToolbar.tsx"
+      ]
+    },
+    {
       "command": "xsheet.empty",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -27078,6 +27340,24 @@
       "command": "xsheet.headers",
       "files": [
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.panel.set",
+      "files": [
+        "desktop/src/xsheet/SheetToolbar.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.scene",
+      "files": [
+        "desktop/src/xsheet/SheetToolbar.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.toolbar",
+      "files": [
+        "desktop/src/xsheet/SheetToolbar.tsx"
       ]
     }
   ]

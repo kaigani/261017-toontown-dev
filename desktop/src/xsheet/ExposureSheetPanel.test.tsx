@@ -303,3 +303,93 @@ describe('the Exposure Sheet panel: gestures, keys and the in-cell editor', () =
     expect(sentOf(h, 'cell.label.set')).toHaveLength(0);
   });
 });
+
+describe('the Exposure Sheet toolbar', () => {
+  const button = (id: string) => {
+    const e = document.querySelector(`[data-tt-id="xsheet.${id}"]`);
+    if (!(e instanceof HTMLButtonElement)) throw new Error(`no ${id}`);
+    return e;
+  };
+
+  it('quick-adds the five cell-based types and toggles the display and panels to their next state', async () => {
+    const h = await mounted(() => [BOB]);
+    await waitFor(() => {
+      expect(button('thumbnails').disabled).toBe(false);
+    });
+    for (const type of ['drawing', 'image', 'sound', 'media', 'annotation']) {
+      fireEvent.click(button(`add.${type}`));
+    }
+    expect(button('thumbnails').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button('thumbnails'));
+    fireEvent.click(button('lightTablePanel'));
+    fireEvent.click(button('elementList'));
+    await waitFor(() => {
+      expect(sentOf(h, 'xsheet.panel.set')).toHaveLength(2);
+    });
+    expect(sentOf(h, 'element.create').map((x) => x.params['type'])).toEqual([
+      'drawing',
+      'image',
+      'sound',
+      'media',
+      'annotation',
+    ]);
+    expect(sentOf(h, 'xsheet.display.set').map((x) => x.params)).toEqual([{ thumbnails: true }]);
+    expect(sentOf(h, 'xsheet.panel.set').map((x) => x.params)).toEqual([
+      { lightTable: true },
+      { elementList: true },
+    ]);
+    // An agent's change arrives as the notice alone (E-6): the toggle shows it and sends the next state from it.
+    h.event('shell.xsheetView', {
+      thumbnails: true,
+      exposureText: false,
+      elementNames: false,
+      notes: true,
+      elementList: false,
+      lightTable: false,
+      toolbar: true,
+      columnWidths: {},
+    });
+    await waitFor(() => {
+      expect(button('thumbnails').getAttribute('aria-pressed')).toBe('true');
+    });
+    expect(JSON.parse(button('thumbnails').dataset['ttParams'] ?? '{}')).toEqual({ thumbnails: false });
+  });
+
+  it('a refused item stays disabled with its reason; the scene selector waits for its owner', async () => {
+    const h = await mounted(() => [BOB]);
+    h.available = (ref) =>
+      ref.commandId === 'element.create' && ref.params['type'] === 'sound'
+        ? { enabled: false, reason: 'sound elements arrive with M8' }
+        : { enabled: true };
+    h.event('app.state.changed', {});
+    await waitFor(() => {
+      expect(button('add.sound').disabled).toBe(true);
+    });
+    expect(button('add.sound').title).toContain('sound elements arrive with M8');
+    const scene = document.querySelector('[data-tt-id="xsheet.scene"]');
+    if (!(scene instanceof HTMLSelectElement)) throw new Error('no scene selector');
+    expect(scene.disabled).toBe(true);
+    expect(scene.title).toContain('M9 C9.2');
+    expect(scene.value).toBe('Scene 1');
+  });
+
+  it('the toolbar hides when the view state says so', async () => {
+    const h = await mounted(() => [BOB]);
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.toolbar"]')).not.toBeNull();
+    });
+    h.event('shell.xsheetView', {
+      thumbnails: false,
+      exposureText: false,
+      elementNames: false,
+      notes: true,
+      elementList: false,
+      lightTable: false,
+      toolbar: false,
+      columnWidths: {},
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.toolbar"]')).toBeNull();
+    });
+  });
+});
