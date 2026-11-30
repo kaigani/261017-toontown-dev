@@ -456,7 +456,6 @@ fn run_error(code: &str, message: String, column: usize, run: Option<usize>) -> 
     needs_project,
     example(title = "Rewrite Bob's frames 1-24", params = r#"{"sceneId": "scene:\"Intro\"", "columns": [{"elementId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 24, "exposures": [{"drawing": "1", "from": 1, "to": 6}, {"drawing": "10", "from": 7, "to": 12}, {"drawing": "4", "from": 13, "to": 24}]}], "createMissingDrawings": true}"#),
     example(title = "Preview a change without applying it", params = r#"{"columns": [{"elementId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 4, "exposures": [{"drawing": "1", "from": 1, "to": 4}]}], "dryRun": true}"#),
-    gui = "Exposure Sheet: type labels into cells (M5 C5.2); agents write whole windows atomically",
 )]
 pub(crate) fn xsheet_exposures_set(cx: &mut Cx, p: SetParams) -> Result<SetResult, CommandError> {
     let doc = cx.document()?.clone();

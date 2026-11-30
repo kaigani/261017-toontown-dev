@@ -29,6 +29,8 @@ export interface GridModel {
   readonly background: string;
   /** With thumbnails on: the decoded thumbnail of each drawing the window exposes (E-56), by drawing id. */
   readonly thumbs?: ReadonlyMap<string, CanvasImageSource>;
+  /** The locked drawings (04 §12.3: a lock indicator in their cells), by drawing id. */
+  readonly locked?: ReadonlySet<string>;
   /** A gesture in progress (until its release is drawn, D-53). */
   readonly preview?: SheetPreview | null;
 }
@@ -55,6 +57,7 @@ const GREY = {
   current: 'rgba(80, 140, 255, 0.95)',
   currentRow: 'rgba(220, 60, 60, 0.18)',
   note: 'rgba(255, 200, 60, 0.95)',
+  lock: 'rgba(230, 120, 120, 0.95)',
   preview: 'rgba(255, 255, 255, 0.9)',
 };
 
@@ -173,6 +176,14 @@ export function drawGrid(ctx: Ctx2D, m: GridModel, g: GridGeometry): SheetWindow
         // A held cell: a vertical line down its middle (04 §12.3).
         ctx.fillStyle = GREY.hold;
         ctx.fillRect(left + box.width / 2 - 0.5, y, 1, rh);
+      }
+      // A locked drawing's cells: a lock mark at the cell's top right, left of the note mark (04 §12.3).
+      if (m.locked && m.locked.size > 0) {
+        const at = col.runs.find((r) => f >= r.from && f <= r.to);
+        if (at && m.locked.has(at.drawingId)) {
+          ctx.fillStyle = GREY.lock;
+          ctx.fillRect(left + box.width - 12, y + 1, 4, 5);
+        }
       }
       if (m.display.notes && col.notes.has(f)) {
         ctx.fillStyle = GREY.note;

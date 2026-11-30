@@ -748,6 +748,7 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
         "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
         "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "prefs.list": ["desktop/src/state/store.ts"],

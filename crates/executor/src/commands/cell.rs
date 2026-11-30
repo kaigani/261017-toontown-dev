@@ -715,7 +715,6 @@ pub(crate) struct RangeDeleteParams {
     needs_project,
     example(title = "Clear frames 1-3 of Bob", params = r#"{"elementIds": ["scene:\"Intro\"/element:\"Bob\""], "from": 1, "to": 3}"#),
     example(title = "Remove frames 1-3 of Bob and close the gap", params = r#"{"elementIds": ["scene:\"Intro\"/element:\"Bob\""], "from": 1, "to": 3, "shift": true}"#),
-    gui = "Edit > Delete with cells selected in the Exposure Sheet or Timeline (M5 C5.2)",
 )]
 pub(crate) fn cell_range_delete(cx: &mut Cx, p: RangeDeleteParams) -> Result<ChangedResult, CommandError> {
     let t = cell_target(cx, p.element_ids.as_deref(), p.from, p.to)?;
@@ -1723,7 +1722,6 @@ pub(crate) struct ClipboardSetResult {
     needs_project,
     example(title = "Copy Bob's frames 1-8", params = r#"{"elementIds": ["scene:\"Intro\"/element:\"Bob\""], "from": 1, "to": 8}"#),
     example(title = "Cut frames 1-6 and close the gap", params = r#"{"elementIds": ["scene:\"Intro\"/element:\"Bob\""], "from": 1, "to": 6, "cut": true}"#),
-    gui = "Edit > Cut / Copy with cells selected in the Exposure Sheet or Timeline (M5 C5.2)",
 )]
 pub(crate) fn cell_clipboard_set(cx: &mut Cx, p: ClipboardSetParams) -> Result<ClipboardSetResult, CommandError> {
     let opts = super::transfer_options::cell_options(cx, super::transfer_options::Operation::Cut, p.options.as_ref())?;
@@ -1850,7 +1848,6 @@ pub(crate) struct ClipboardApplyResult {
     needs_project,
     example(title = "Paste the copied cells at Bob's frame 45", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 45}"#),
     example(title = "Paste as new drawings at frame 45", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 45, "mode": "newDrawings"}"#),
-    gui = "Edit > Paste / Paste Special with cells selected (M5 C5.2)",
 )]
 pub(crate) fn cell_clipboard_apply(cx: &mut Cx, p: ClipboardApplyParams) -> Result<ClipboardApplyResult, CommandError> {
     let opts =

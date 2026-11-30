@@ -357,7 +357,6 @@ fn unique_drawing_name(
     needs_project,
     example(title = "A new empty drawing in Bob's bank", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\""}"#),
     example(title = "Drawing A exposed at frames 45-48", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "name": "A", "exposeFrom": 45, "exposeTo": 48}"#),
-    gui = "Exposure Sheet: type a new name in a cell; Drawing view: draw in a blank cell (M5 C5.2, M4 C4.2)",
 )]
 pub(crate) fn element_drawing_create(cx: &mut Cx, p: CreateParams) -> Result<DrawingResult, CommandError> {
     let id = element_id(cx, &p.element_id, "/elementId")?;

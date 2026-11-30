@@ -98,6 +98,15 @@ describe('the Exposure Sheet drawing', () => {
     expect(numbers.texts.length).toBe(32);
   });
 
+  it('marks a locked drawing’s cells with the lock indicator (04 §12.3), one mark per cell it exposes', () => {
+    const plain = recorder();
+    drawGrid(plain, model(3, 48), view);
+    // Column 0's drawing on frames 1-12 is locked: twelve cells, one mark (one rectangle) each.
+    const marked = recorder();
+    drawGrid(marked, { ...model(3, 48), locked: new Set(['dr_0_1']) }, view);
+    expect(marked.calls - plain.calls).toBe(12);
+  });
+
   it('draws what the window shows, not the scene: 1,000 columns of 9,999 frames cost what 40 columns cost', () => {
     const small = recorder();
     drawGrid(small, model(40, 9_999), view);

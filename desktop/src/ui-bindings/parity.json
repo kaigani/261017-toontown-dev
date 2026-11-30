@@ -25474,6 +25474,10 @@
     },
     {
       "surface": "float:xsheet",
+      "query": "element.drawing.list"
+    },
+    {
+      "surface": "float:xsheet",
       "query": "element.get"
     },
     {

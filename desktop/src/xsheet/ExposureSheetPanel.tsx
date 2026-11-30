@@ -52,7 +52,7 @@ const REREAD = new Set([
   'project.closed',
 ]);
 /** Events after which the headers' facts are read again. */
-const FACTS = new Set(['element.state.changed', 'doc.changed', 'project.opened']);
+const FACTS = new Set(['element.state.changed', 'element.drawing.changed', 'doc.changed', 'project.opened']);
 /** Events after which the selection is read again. */
 const SELECTION = new Set(['cell.selection.changed', 'app.state.changed']);
 
@@ -107,6 +107,8 @@ export function ExposureSheetPanel() {
   const [thumbs, setThumbs] = useState<ReadonlyMap<string, CanvasImageSource>>(new Map());
   const [thumbsPending, setThumbsPending] = useState(0);
   const [thumbsTick, setThumbsTick] = useState(0);
+  /** The locked drawings of the columns in view (04 §12.3's lock indicator), from their banks. */
+  const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   /** The frame column's labels (04 §11.4) and the preference changes they follow (E-6). */
   const [labels, setLabels] = useState<ReadonlyMap<number, string>>(new Map());
   const [prefsTick, setPrefsTick] = useState(0);
@@ -341,6 +343,28 @@ export function ExposureSheetPanel() {
       setFacts(m);
     });
   }, [open, engine, factsGate, inViewKey, factsTick]);
+  const lockGate = useReadGate();
+  useEffect(() => {
+    if (!open || inViewKey === '') return;
+    const live = lockGate();
+    void Promise.all(
+      inViewKey.split('|').map((elementId) =>
+        engine
+          .run('element.drawing.list', { elementId })
+          .done.then((env) => {
+            const list = env.status === 'ok' ? obj(env.result)['drawings'] : null;
+            return Array.isArray(list)
+              ? list
+                  .map(obj)
+                  .flatMap((d) => (d['locked'] === true && typeof d['id'] === 'string' ? [d['id']] : []))
+              : [];
+          })
+          .catch(() => [] as string[]),
+      ),
+    ).then((lists) => {
+      if (live()) setLocked(new Set(lists.flat()));
+    });
+  }, [open, engine, lockGate, inViewKey, factsTick]);
 
   // ----- thumbnails in the cells (04 §12.3; E-56: the window's host read, never the document thread) ------------------
   const thumbsGate = useReadGate();
@@ -858,8 +882,9 @@ export function ExposureSheetPanel() {
       background: '#2b2b2b',
       preview: sheetPreview,
       thumbs,
+      locked,
     }),
-    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs],
+    [shown, widths, thumbnails, view, cells, current, sheetPreview, thumbs, locked],
   );
 
   useEffect(() => {
