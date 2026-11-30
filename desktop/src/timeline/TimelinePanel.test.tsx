@@ -705,7 +705,11 @@ describe('rename in place', () => {
       });
       const refusal = await waitFor(() => el('timelineMarkerColour.refusal').textContent);
       expect(refusal).toMatch(/^Set element colour: .*\/marker/);
-      expect(lines).toContain(refusal);
+      // The status line is published from an effect after the commit (StatusLineSink): a wait for that state, as the
+      // rename case's (a loaded runner saw the dialog's text first, run 46521018119).
+      await waitFor(() => {
+        expect(lines).toContain(refusal);
+      });
       expect(field.value).toBe('green-ish');
       expect(document.querySelector('[role="alertdialog"]')).toBeNull();
       expect(h.actions().filter((x) => x.command === 'element.colour.set')).toEqual([]);
