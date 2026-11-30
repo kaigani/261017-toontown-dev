@@ -546,7 +546,19 @@ class Table:
             r = self.rect(action[1])
             if not r or r.get("hidden"):
                 raise RuntimeError(f"control absent or hidden: {action[1]}")
-            if len(action) > 3 and action[3]:
+            if len(action) > 3 and action[3] and "frame" in action[3]:
+                # M5 C5.2b: an Exposure Sheet cell: its column's header gives x, the frame's row of the grid gives y
+                # (`xsheet-layout.json`'s row height, the thumbnails off).
+                at = self.cdp.js(
+                    "(() => { const box = id => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']')"
+                    "?.getBoundingClientRect(); const a = box(%s), b = box('xsheet.grid'); if (!a || !b) return null;"
+                    " return {x: a.x + Math.min(20, a.width / 2), y: b.y + %d}; })()"
+                    % (json.dumps(f"xsheet.header.{action[3]['elementId']}"),
+                       (int(action[3]["frame"]) - 1) * XS_LAYOUT["rowHeight"] + XS_LAYOUT["rowHeight"] // 2))
+                if not at:
+                    raise RuntimeError(f"the sheet's grid or the column's header is absent: {action[3]}")
+                r = {**r, **at}
+            elif len(action) > 3 and action[3]:
                 # M5 C5.1b: a point in a canvas, where the item depends on what lies under the click (the Timeline's
                 # cells and ruler): `x` pixels in from the left of `x_of`, at the vertical centre of `y_of`.
                 at = self.cdp.js(
@@ -582,7 +594,7 @@ class Table:
                         "[...document.querySelectorAll('[data-tt-id=' + JSON.stringify(%s) + ']')].map(e => {"
                         " const b = e.getBoundingClientRect(); return [e.tagName, Math.round(b.x), Math.round(b.y),"
                         " Math.round(b.width), Math.round(b.height), e.closest('[data-tt-id=timeline]') ? 'timeline' : 'other']; })"
-                        % json.dumps(action[3]["y_of"]))
+                        % json.dumps(action[3].get("y_of", "xsheet.grid")))
                 raise RuntimeError(f"menu item absent or disabled after the secondary click at {r.get('x')}, "
                                    f"{r.get('y')}: {action[2]} ({state}); the menu shown: {shown_menu}; the point's "
                                    f"row: {where}")
@@ -1002,7 +1014,7 @@ class McpTable(Table):
                 raise RuntimeError(f"option {action[2]!r} absent from the list's node: {action[1]}")
             ref = o.get("command") or {}
             self.declared = {"command": ref.get("commandId"), "params": ref.get("params") or {}}
-        elif kind == "context" and action[2].startswith("timeline."):
+        elif kind == "context" and action[2].startswith(("timeline.", "xsheet.")):
             # M5 ruling E-48: the Timeline's context menus through the keyboard path an agent has, the `key` tool's
             # Shift+F10 on the surface (11 §7.6; D-66 item 3). A keyboard-opened menu acts on the current cell, so the
             # current cell is set to the row and frame the OS form clicks, then put back once the menu's item has been
@@ -1011,7 +1023,15 @@ class McpTable(Table):
             app = await e2e.run_cmd(self.s, "app.state.get", {})
             was = (app.get("result") or {}) if isinstance(app, dict) else {}
             where = action[3] if len(action) > 3 else None
-            if where:
+            sheet = action[2].startswith("xsheet.")
+            if where and sheet and "elementId" in where:
+                # The Exposure Sheet (M5 C5.2b): the current cell is the clicked cell (its element and frame).
+                await e2e.run_cmd(self.s, "xsheet.currentCell.set", {"elementId": where["elementId"],
+                                                                       "frame": where["frame"]})
+            elif where and sheet:
+                # The sheet's empty area: an element with no column made current (the keyboard opens the area's menu).
+                await e2e.run_cmd(self.s, "app.context.set", {"elementId": where["current"], "frame": 1})
+            elif where:
                 view = (await e2e.run_cmd(self.s, "timeline.view.set", {})).get("result") or {}
                 z = TL_LAYOUT["zoomLevels"][min(int(view.get("zoomLevel", 6)), len(TL_LAYOUT["zoomLevels"]) - 1)]
                 frame = int(view.get("firstFrame", 1)) + int(where["x"] // max(1, z["cellWidth"])) * max(
@@ -1028,7 +1048,8 @@ class McpTable(Table):
             rev = (await e2e.run_cmd(self.s, "doc.state.get", {})).get("documentRev") or 0
             start = time.monotonic()
             while time.monotonic() - start < 20.0:
-                shown_rev = (self.node(await self.tree(), "timeline.tracks") or {}).get("value")
+                shown_rev = (self.node(await self.tree(), "xsheet.grid" if sheet else "timeline.tracks") or {}).get(
+                    "value")
                 if str(shown_rev).isdigit() and int(shown_rev) >= int(rev):
                     break
                 await asyncio.sleep(0.2)
@@ -3345,6 +3366,8 @@ async def build_and_run(t: Table, only: set) -> None:
 
     # M5 C5.1b: the Timeline panel and the main toolbar's playback items, last (each row makes its own elements).
     rows.extend(await timeline_rows(t, bob))
+    # M5 C5.2b: the Exposure Sheet, the static light table panel and the Element page.
+    rows.extend(await xsheet_rows(t, bob))
 
     for r in rows:
         if r.get("skip"):
@@ -3425,6 +3448,544 @@ async def build_and_run(t: Table, only: set) -> None:
 TL_SLIDER = ("a slider's value is chosen by the person's drag or key; the MCP form has no input to move it (its declared "
              "reference is the current value)")
 TL_LAYOUT = json.loads((ROOT / "desktop/src/timeline/timeline-layout.json").read_text(encoding="utf-8"))
+XS_LAYOUT = json.loads((ROOT / "desktop/src/xsheet/xsheet-layout.json").read_text(encoding="utf-8"))
+
+
+async def xsheet_rows(t: Table, bob: str) -> list:
+    """Every commanded control of the Exposure Sheet (M5 C5.2b): the toolbar, the cell context of a drawing column, the
+    column-header context, the grid's empty area, the static light table panel with its contexts, the in-cell editor
+    and the Properties panel's Element page. The menus are opened as the Timeline's are (the OS form: a real secondary
+    click on the cell, the header or the panel; the MCP form: the `key` tool's Shift+F10 on the surface with the current
+    cell set to the clicked one, E-48). The dialog items are the D-44 rows' (scripts/c43-d44-flows.py `xsheet_rows`).
+    Each row starts from Bob alone with the row's own elements (XsA, XsB, XsP), and the last row leaves Bob alone."""
+    rows: list = []
+    cmd = t.cmd
+    ctx: dict = {}
+
+    async def run(n, p):  # a step tolerated when it has nothing to do
+        return await e2e.run_cmd(t.s, n, p)
+
+    async def elements():
+        return (await cmd("element.list", {})).get("elements") or []
+
+    async def create(type_, name, **extra):
+        res = await cmd("element.create", {"type": type_, "name": name, **extra})
+        return (res.get("elementIds") or [None])[0]
+
+    async def bob_alone():
+        for _ in range(6):
+            top = [e["id"] for e in await elements() if e["id"] != bob and not e.get("parentId")
+                   and e.get("type") != "camera"]
+            if not top:
+                break
+            for i in top:
+                await run("element.delete", {"elementIds": [i]})
+        await run("xsheet.lightTable.remove", {"all": True})
+        await run("xsheet.columnWidth.set", {"reset": True})
+        await run("xsheet.display.set", {"thumbnails": False, "exposureText": False, "elementNames": False,
+                                         "notes": True})
+        await run("xsheet.panel.set", {"elementList": False, "lightTable": False, "toolbar": True})
+        await run("element.visibility.set", {"scope": "xsheet", "visible": True, "apply": "all"})
+        await run("edit.selection.set", {"context": "xsheet", "ids": []})
+        await cmd("app.context.set", {"elementId": bob, "frame": 1})
+
+    async def shown(ident, timeout=20.0):
+        start = time.monotonic()
+        while time.monotonic() - start < timeout:
+            if isinstance(t, McpTable):
+                if McpTable.node(await t.tree(), ident) is not None:
+                    return True
+            elif t.cdp.js("!!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')" % json.dumps(ident)):
+                return True
+            await asyncio.sleep(0.2)
+        raise RuntimeError(f"the Exposure Sheet does not show {ident}")
+
+    async def fixture(kind):
+        """`a`: XsA, a drawing exposing 1 on frames 1-6 and 2 on 7-12 (drawing 1 holds a rectangle); `three`: XsA
+        between Bob and XsB; `peg`: XsA and a peg XsP (no column: the current element outside the sheet); `light`: XsA
+        with two light-table items."""
+        await bob_alone()
+        ctx.clear()
+        ctx["a"] = await create("drawing", "XsA")
+        for name, a, b in (("1", 1, 6), ("2", 7, 12)):
+            await cmd("element.drawing.create", {"elementId": ctx["a"], "name": name, "exposeFrom": a, "exposeTo": b})
+        await cmd("app.context.set", {"elementId": ctx["a"], "frame": 2})
+        await cmd("draw.rectangle.add", {"from": {"x": -20, "y": -20}, "to": {"x": 20, "y": 20}})
+        if kind == "three":
+            ctx["b"] = await create("drawing", "XsB")
+        if kind == "peg":
+            ctx["p"] = await create("peg", "XsP")
+        if kind == "light":
+            await cmd("xsheet.panel.set", {"lightTable": True})
+            got = await cmd("xsheet.lightTable.add", {"items": [{"elementId": ctx["a"], "frame": 2},
+                                                               {"elementId": ctx["a"], "frame": 8}]})
+            ctx["lt1"], ctx["lt2"] = (got.get("itemIds") or [None, None])[:2]
+        await cmd("window.panel.set", {"panelId": "xsheet", "visible": True, "focus": True})
+
+    def setup(kind, *steps, wait=None):
+        async def go():
+            await fixture(kind)
+            for st in steps:
+                await st()
+            await shown(wait(ctx) if wait else f"xsheet.header.{ctx['a']}")
+            await asyncio.sleep(0.5)
+        return go
+
+    async def state():
+        sheet = (await run("xsheet.exposures.get", {"elementIds": [ctx["a"]], "include": ["notes"]})).get(
+            "result") or {}
+        col = next(iter(sheet.get("columns") or []), {})
+        els = []
+        for e in await elements():
+            g = await cmd("element.get", {"elementId": e["id"]})
+            els.append({k: g.get(k) for k in ("id", "name", "elementType", "timelineIndex", "xsheetIndex",
+                                               "visibleInXsheet", "markerColour", "columnWidth")})
+        bank = (await run("element.drawing.list", {"elementId": ctx["a"]})).get("result") or {}
+        clip = (await run("edit.clipboard.get", {})).get("result") or {}
+        lt = (await run("xsheet.lightTable.list", {})).get("result") or {}
+        return {"runs": [(r.get("drawing"), r.get("from"), r.get("to")) for r in col.get("exposures") or []],
+                "els": els,
+                "bank": sorted((d.get("name"), d.get("locked"), d.get("empty")) for d in bank.get("drawings") or []),
+                "clip": json.dumps(clip, sort_keys=True)[:3000],
+                "lt": [(i.get("itemId"), i.get("visible"), i.get("placement")) for i in lt.get("items") or []],
+                "display": await cmd("xsheet.display.set", {}), "panels": await cmd("xsheet.panel.set", {})}
+
+    def el(s, key):
+        return next((e for e in s["els"] if e["id"] == ctx.get(key)), None)
+
+    def new_of(b, a, type_=None):
+        old = {e["id"] for e in b["els"]}
+        return [e for e in a["els"] if e["id"] not in old and (type_ is None or e["elementType"] == type_)]
+
+    def last(s):
+        return max((r[2] for r in s["runs"]), default=0)
+
+    runs_changed = lambda b, a, k: a["runs"] != b["runs"]  # noqa: E731
+
+    def menu_row(menu, item, label, command, params, kind, effect, *steps, where=None, view=None, point=None,
+                 spec="04 §12.8"):
+        """A context menu's item: `menu` is cell, header, grid, lightTableItem or lightTablePanel."""
+        menu_id = {"cell": "xsheet.cellMenu", "header": "xsheet.headerMenu", "grid": "xsheet.gridMenu",
+                   "lightTableItem": "xsheet.lightTableItemMenu", "lightTablePanel": "xsheet.lightTablePanelMenu"}[menu]
+        surface = view or (lambda: {"cell": "xsheet.grid", "grid": "xsheet.grid",
+                                    "header": f"xsheet.header.{ctx['a']}",
+                                    "lightTableItem": f"xsheet.lightTable.{ctx.get('lt1')}",
+                                    "lightTablePanel": "xsheet.lightTable"}[menu])
+        target = where or (lambda: {"elementId": ctx["a"], "frame": 2} if menu == "cell" else None)
+        rows.append({"name": f"Exposure Sheet {menu} menu › {label}", "spec": f"{spec_line(command)}; {spec}",
+                     "action": lambda: ("context", surface(), f"{menu_id}.{item}", target()),
+                     "expect": lambda b: (command, params() if callable(params) else params),
+                     "undoOf": command, "setup": setup(kind, *steps), "state": state, "effect": effect,
+                     "disabled": None, **({"match": point} if point else {})})
+
+    ids = lambda key: (lambda: {"elementIds": [ctx[key]]})  # noqa: E731
+    at2 = lambda: {"elementIds": [ctx["a"]], "from": 2, "to": 2}  # noqa: E731
+
+    # ----- the toolbar (04 §12.2) ------------------------------------------------------------------------------------
+    for type_, label in (("drawing", "Drawing"), ("image", "Image"), ("sound", "Sound"), ("media", "Media"),
+                         ("annotation", "Annotation")):
+        rows.append({"name": f"Exposure Sheet toolbar › Add {label} Element",
+                     "spec": f"{spec_line('element.create')}; 04 §12.2",
+                     "action": ("dom", f"xsheet.add.{type_}"), "expect": ("element.create", {"type": type_}),
+                     "undoOf": "element.create", "setup": setup("a"), "state": state,
+                     "effect": (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_),
+                     "disabled": ("dom", f"xsheet.add.{type_}")})
+    for item, command, field, group in (("thumbnails", "xsheet.display.set", "thumbnails", "display"),
+                                        ("lightTablePanel", "xsheet.panel.set", "lightTable", "panels"),
+                                        ("elementList", "xsheet.panel.set", "elementList", "panels")):
+        rows.append({"name": f"Exposure Sheet toolbar › {item}", "spec": f"{spec_line(command)}; 04 §12.2, §12.4",
+                     "action": ("dom", f"xsheet.{item}"),
+                     "expect": (lambda c, f, g: lambda b: (c, {f: not b[g][f]}))(command, field, group),
+                     "label": None, "setup": setup("a"), "state": state, "toggle": True,
+                     "effect": (lambda f, g: lambda b, a, k: a[g][f] == (not b[g][f]))(field, group),
+                     "disabled": ("dom", f"xsheet.{item}")})
+
+    # ----- the cell context of a drawing column (04 §12.8 line 892; 13.1 to 13.18) ---------------------------------
+    menu_row("cell", "addExposure", "Add Exposure", "cell.exposure.add", at2, "a",
+             lambda b, a, k: last(a) == last(b) + 1)
+    menu_row("cell", "removeExposure", "Remove Exposure", "cell.exposure.remove", at2, "a",
+             lambda b, a, k: last(a) == last(b) - 1)
+    for n in (1, 2, 3):
+        menu_row("cell", f"exposure{n}", f"Set Exposure to {n}", "cell.exposure.set",
+                 (lambda m: lambda: {**at2(), "length": m})(n), "a", (lambda m: lambda b, a, k: last(a) == 6 + m)(n))
+
+    async def blank_at_two():
+        await cmd("cell.blank.add", {"elementIds": [ctx["a"]], "frame": 2, "count": 1})
+    at_frame = lambda: {"elementIds": [ctx["a"]], "frame": 2}  # noqa: E731
+    menu_row("cell", "insertBlank", "Insert Blank Cell", "cell.blank.add", at_frame, "a",
+             lambda b, a, k: last(a) == last(b) + 1)
+    menu_row("cell", "deleteBlank", "Delete Blank Cell", "cell.blank.remove", at_frame, "a",
+             lambda b, a, k: last(a) == last(b) - 1, blank_at_two)
+    menu_row("cell", "duplicateDrawing", "Duplicate Drawing", "cell.drawing.duplicate",
+             lambda: {"elementId": ctx["a"], "from": 2, "to": 2}, "a", lambda b, a, k: len(a["bank"]) == len(b["bank"]) + 1)
+
+    async def drawing_id(name):
+        bank = await cmd("element.drawing.list", {"elementId": ctx["a"]})
+        return next((d.get("id") for d in bank.get("drawings") or [] if d.get("name") == name), None)
+
+    async def remember_one():
+        ctx["d1"] = await drawing_id("1")
+    menu_row("cell", "clearDrawing", "Clear Drawing", "element.drawingContent.delete",
+             lambda: {"drawingIds": [ctx["d1"]]}, "a",
+             lambda b, a, k: ("1", False, True) in a["bank"] and ("1", False, False) in b["bank"], remember_one)
+    menu_row("cell", "lock", "Lock Drawing", "element.drawingLock.set",
+             lambda: {"drawingIds": [ctx["d1"]], "locked": True}, "a",
+             lambda b, a, k: any(n == "1" and lk for n, lk, _ in a["bank"]), remember_one)
+    menu_row("cell", "lightTable", "Send to Static Light Table", "xsheet.lightTable.add",
+             lambda: {"items": [{"elementId": ctx["a"], "frame": 2}]}, "a", lambda b, a, k: len(a["lt"]) == len(b["lt"]) + 1)
+
+    async def cells_selected():
+        await cmd("cell.select", {"elementIds": [ctx["a"]], "from": 2, "to": 3})
+        await cmd("xsheet.currentCell.set", {"elementId": ctx["a"], "frame": 2})
+
+    async def cells_copied():
+        await cells_selected()
+        await cmd("edit.copy", {"context": "xsheet"})
+        await cmd("cell.select", {"elementIds": [ctx["a"]], "from": 15, "to": 15})
+        await cmd("xsheet.currentCell.set", {"elementId": ctx["a"], "frame": 15})
+    xs = {"context": "xsheet"}
+    menu_row("cell", "cut", "Cut", "edit.cut", xs, "a", lambda b, a, k: runs_changed(b, a, k) and a["clip"] != b["clip"],
+             cells_selected)
+    menu_row("cell", "copy", "Copy", "edit.copy", xs, "a", lambda b, a, k: a["clip"] != b["clip"], cells_selected)
+    menu_row("cell", "paste", "Paste", "edit.paste", xs, "a", runs_changed, cells_copied,
+             where=lambda: {"elementId": ctx["a"], "frame": 15})
+    menu_row("cell", "delete", "Delete", "edit.delete", xs, "a", runs_changed, cells_selected)
+
+    # ----- the column-header context (04 §12.8 lines 882-885) --------------------------------------------------------
+    for to, label in (("front", "Bring to Front"), ("forward", "Bring Forward"), ("backward", "Send Backward"),
+                      ("back", "Send to Back")):
+        menu_row("header", f"arrange.{to}", label, "element.order.move",
+                 (lambda to_: lambda: {"elementIds": [ctx["a"]], "to": to_, "order": "timeline"})(to), "three",
+                 lambda b, a, k: el(a, "a")["timelineIndex"] != el(b, "a")["timelineIndex"],
+                 spec="04 §12.8; 04 §9.1")
+
+    async def hide_b():
+        await cmd("element.visibility.set", {"elementIds": [ctx["b"]], "scope": "xsheet", "visible": False})
+    menu_row("header", "hide", "Hide", "element.visibility.set",
+             lambda: {"elementIds": [ctx["a"]], "scope": "xsheet", "visible": False}, "a",
+             lambda b, a, k: el(a, "a")["visibleInXsheet"] is False, spec="04 §12.8; 04 §10.2")
+    menu_row("header", "showAll", "Show All", "element.visibility.set",
+             {"scope": "xsheet", "visible": True, "apply": "all"}, "three",
+             lambda b, a, k: el(a, "b")["visibleInXsheet"] is True and el(b, "b")["visibleInXsheet"] is False, hide_b,
+             spec="04 §12.8; 04 §10.2")
+    menu_row("header", "hideOthers", "Hide All Others", "element.visibility.set",
+             lambda: {"elementIds": [ctx["a"]], "scope": "xsheet", "visible": False, "apply": "others"}, "three",
+             lambda b, a, k: el(a, "b")["visibleInXsheet"] is False, spec="04 §12.8; 04 §10.2")
+
+    async def red_marker():
+        await cmd("element.colour.set", {"elementIds": [ctx["a"]], "marker": "#FF0000"})
+    menu_row("header", "defaultColour", "Default Colour", "element.colour.set",
+             lambda: {"elementIds": [ctx["a"]], "marker": ""}, "a",
+             lambda b, a, k: el(b, "a")["markerColour"] and not el(a, "a")["markerColour"], red_marker)
+
+    async def a_selected():
+        await cmd("element.select", {"elementIds": [ctx["a"]]})
+    menu_row("header", "cut", "Cut", "edit.cut", xs, "a",
+             lambda b, a, k: el(a, "a") is None and a["clip"] != b["clip"], a_selected)
+    menu_row("header", "copy", "Copy", "edit.copy", xs, "a",
+             lambda b, a, k: el(a, "a") is not None and a["clip"] != b["clip"], a_selected)
+    menu_row("header", "clone", "Clone", "element.clone", lambda: {"elementId": ctx["a"]}, "a",
+             lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
+    menu_row("header", "duplicate", "Duplicate", "element.duplicate", ids("a"), "a",
+             lambda b, a, k: len(new_of(b, a, "drawing")) == 1)
+    menu_row("header", "delete", "Delete", "element.delete", ids("a"), "a", lambda b, a, k: el(a, "a") is None)
+    menu_row("header", "lightTable", "Send to Static Light Table", "xsheet.lightTable.add",
+             lambda: {"items": [{"elementId": ctx["a"], "frame": 2}]}, "a",
+             lambda b, a, k: len(a["lt"]) == len(b["lt"]) + 1, spec="04 §12.8; 04 §13.18")
+
+    # ----- the grid's empty area (04 §12.8 line 887): the current element outside the sheet (a peg) -------------------
+    # The OS form: a real secondary click right of the last column; the MCP form: the peg made current (no column), so
+    # the keyboard-opened menu is the empty area's.
+    peg_cell = lambda: {"x_of": "xsheet.grid", "x": 400, "y_of": "xsheet.grid", "current": ctx["p"]}  # noqa: E731
+    for type_, label in (("drawing", "Drawing"), ("image", "Image"), ("sound", "Sound"), ("media", "Media"),
+                         ("annotation", "Annotation")):
+        menu_row("grid", f"add.{type_}", f"Add {label} Element", "element.create", {"type": type_}, "peg",
+                 (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_), where=peg_cell)
+    for field, label in (("thumbnails", "Thumbnails"), ("exposureText", "Exposure"), ("elementNames", "Element Name"),
+                         ("notes", "Notes")):
+        menu_row("grid", field, label, "xsheet.display.set",
+                 (lambda f: lambda: {f: not ctx["display0"][f]})(field), "peg",
+                 (lambda f: lambda b, a, k: a["display"][f] == (not b["display"][f]))(field),
+                 where=peg_cell, spec="04 §12.4")
+
+    async def remember_display():
+        ctx["display0"] = await cmd("xsheet.display.set", {})
+    for r in rows[-4:]:
+        r["setup"] = setup("peg", remember_display)
+        r["label"] = None
+        r.pop("undoOf", None)
+
+    async def wide_a():
+        await cmd("xsheet.columnWidth.set", {"elementId": ctx["a"], "width": 160})
+    menu_row("grid", "resetWidths", "Reset Column Width", "xsheet.columnWidth.set", {"reset": True}, "peg",
+             lambda b, a, k: el(b, "a")["columnWidth"] == 160 and el(a, "a")["columnWidth"] != 160, wide_a,
+             where=peg_cell, spec="04 §12.4")
+    rows[-1]["label"] = None
+    rows[-1].pop("undoOf", None)
+
+    # ----- the static light table panel (04 §15.3, §15.4) --------------------------------------------------------------
+    lt_wait = lambda c: f"xsheet.lightTable.{c['lt1']}"  # noqa: E731
+    rows.append({"name": "Exposure Sheet light table › item visibility", "spec": f"{spec_line('xsheet.lightTable.set')}; 04 §15.3",
+                 "action": lambda: ("dom", f"xsheet.lightTable.{ctx['lt1']}.visible"),
+                 "expect": lambda b: ("xsheet.lightTable.set", {"itemIds": [ctx["lt1"]], "visible": not b["lt"][0][1]}),
+                 "label": None, "setup": setup("light", wait=lt_wait), "state": state, "toggle": True,
+                 "effect": lambda b, a, k: a["lt"][0][1] == (not b["lt"][0][1]), "disabled": None})
+    rows.append({"name": "Exposure Sheet light table › item over/under", "spec": f"{spec_line('xsheet.lightTable.set')}; 04 §15.3",
+                 "action": lambda: ("dom", f"xsheet.lightTable.{ctx['lt1']}.placement"),
+                 "expect": lambda b: ("xsheet.lightTable.set", {"itemIds": [ctx["lt1"]],
+                                                                "placement": "under" if b["lt"][0][2] == "over" else "over"}),
+                 "label": None, "setup": setup("light", wait=lt_wait), "state": state, "toggle": True,
+                 "effect": lambda b, a, k: a["lt"][0][2] != b["lt"][0][2], "disabled": None})
+    panel_items = (("showAll", "Show All", "xsheet.lightTable.set", {"apply": "all", "visible": True},
+                    lambda b, a, k: all(v for _, v, _ in a["lt"])),
+                   ("hideAll", "Hide All", "xsheet.lightTable.set", {"apply": "all", "visible": False},
+                    lambda b, a, k: not any(v for _, v, _ in a["lt"])),
+                   ("overlayAll", "Overlay All", "xsheet.lightTable.set", {"apply": "all", "placement": "over"},
+                    lambda b, a, k: all(pl == "over" for _, _, pl in a["lt"])),
+                   ("underlayAll", "Underlay All", "xsheet.lightTable.set", {"apply": "all", "placement": "under"},
+                    lambda b, a, k: all(pl == "under" for _, _, pl in a["lt"])),
+                   ("deleteAll", "Delete All", "xsheet.lightTable.remove", {"all": True}, lambda b, a, k: a["lt"] == []))
+
+    async def all_hidden_over():
+        await cmd("xsheet.lightTable.set", {"apply": "all", "visible": False, "placement": "over"})
+
+    async def nothing():
+        return None
+    for menu in ("lightTableItem", "lightTablePanel"):
+        for item, label, command, prm, eff in panel_items:
+            before = all_hidden_over if item in ("showAll", "underlayAll") else nothing
+            menu_row(menu, item, label, command, prm, "light", eff, before, spec="04 §15.4")
+            rows[-1]["action"] = (lambda m, it: lambda: (
+                "context", f"xsheet.lightTable.{ctx['lt1']}" if m == "lightTableItem" else "xsheet.lightTable",
+                f"xsheet.{m}Menu.xsheet.lightTable.{it}", None))(menu, item)
+            rows[-1]["setup"] = setup("light", before, wait=lt_wait)
+            rows[-1]["label"] = None
+            rows[-1].pop("undoOf", None)
+    for item, label, prm, eff in (
+        ("item.showHide", "Hide", lambda: {"itemIds": [ctx["lt1"]], "visible": False},
+         lambda b, a, k: a["lt"][0][1] is False),
+        ("item.hideOthers", "Hide All Others", lambda: {"itemIds": [ctx["lt1"]], "apply": "others", "visible": False},
+         lambda b, a, k: a["lt"][1][1] is False and a["lt"][0][1] is True),
+        ("item.delete", "Delete", lambda: {"itemIds": [ctx["lt1"]]}, lambda b, a, k: len(a["lt"]) == 1),
+    ):
+        command = "xsheet.lightTable.remove" if item == "item.delete" else "xsheet.lightTable.set"
+        menu_row("lightTableItem", item, label, command, prm, "light", eff, spec="04 §15.4")
+        rows[-1]["action"] = (lambda it: lambda: ("context", f"xsheet.lightTable.{ctx['lt1']}",
+                                                  f"xsheet.lightTableItemMenu.xsheet.lightTable.{it}", None))(item)
+        rows[-1]["setup"] = setup("light", wait=lt_wait)
+        rows[-1]["label"] = None
+        rows[-1].pop("undoOf", None)
+
+    # ----- typed input and the Properties page: the OS form (the person types; the page is chosen by a tab) ---------
+    def screen_of(x, y):
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        dpr = t.cdp.js("window.devicePixelRatio || 1")
+        return int(origin.x + x * dpr), int(origin.y + y * dpr)
+
+    def cell_point(frame):
+        at = t.cdp.js("(() => { const h = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                      " const g = document.querySelector('[data-tt-id=\"xsheet.grid\"]'); if (!h || !g) return null;"
+                      " const a = h.getBoundingClientRect(), b = g.getBoundingClientRect();"
+                      " return [a.x + Math.min(20, a.width / 2), b.y + %d]; })()"
+                      % (json.dumps(f"xsheet.header.{ctx['a']}"),
+                         (frame - 1) * XS_LAYOUT["rowHeight"] + XS_LAYOUT["rowHeight"] // 2))
+        if not at:
+            raise RuntimeError("the sheet's grid or XsA's header is absent")
+        return at
+
+    async def wait_focused(ident, what):
+        end = time.monotonic() + 5.0
+        while time.monotonic() < end:
+            if t.cdp.js("document.activeElement?.dataset?.ttId === %s" % json.dumps(ident)):
+                return
+            await asyncio.sleep(0.1)
+        raise RuntimeError(f"{what} did not open the editor {ident}")
+
+    async def wait_closed(ident):
+        end = time.monotonic() + 5.0
+        while time.monotonic() < end and t.cdp.js("!!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                                                  % json.dumps(ident)):
+            await asyncio.sleep(0.1)
+
+    async def menu_item(item):
+        end = time.monotonic() + 10.0
+        while time.monotonic() < end and t.cdp.js(
+                "document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.getAttribute('aria-disabled') ?? null"
+                % json.dumps(item)) != "false":
+            await asyncio.sleep(0.1)
+        t.click(item)
+
+    async def typed_in_cell():
+        """A real click on XsA's cell at frame 2, the name 3 typed (the editor opens with it), Enter."""
+        click_screen(*screen_of(*cell_point(2)))
+        await asyncio.sleep(0.4)
+        t.clear()
+        type_text("3")
+        await wait_focused("xsheet.cellEditor", "typing in the cell")
+        key(0x0D)
+        await wait_closed("xsheet.cellEditor")
+        return "a real click on the cell, a name typed, Enter"
+
+    async def change_label():
+        """A real secondary click on the cell, a real click on Change Label, the name typed over the label, Enter."""
+        right_click_screen(*screen_of(*cell_point(2)))
+        await menu_item("xsheet.cellMenu.xsheet.cell.changeLabel")
+        await wait_focused("xsheet.cellEditor", "Change Label")
+        t.clear()
+        key(0x41, 0x11)
+        type_text("3")
+        key(0x0D)
+        await wait_closed("xsheet.cellEditor")
+        return "a real secondary click, Change Label, a name typed, Enter"
+
+    async def header_double_click():
+        """A real double click on XsA's header, the name typed, Enter."""
+        r = t.rect(f"xsheet.header.{ctx['a']}.label")
+        if not r or r.get("hidden"):
+            raise RuntimeError("XsA's header is not shown")
+        x, y = screen_of(r["x"], r["y"])
+        u32.SetCursorPos(x, y)
+        time.sleep(0.15)
+        for _ in range(2):
+            e6._send_button(True)
+            time.sleep(0.02)
+            e6._send_button(False)
+            time.sleep(0.05)
+        ident = f"xsheet.header.{ctx['a']}.name"
+        await wait_focused(ident, "a double click on the header")
+        t.clear()
+        key(0x41, 0x11)
+        type_text("XsRenamed")
+        key(0x0D)
+        await wait_closed(ident)
+        return "a real double click on the header, the name typed, Enter"
+
+    async def header_menu_rename():
+        """A real secondary click on XsA's header, a real click on Rename, the name typed, Enter."""
+        r = t.rect(f"xsheet.header.{ctx['a']}.label")
+        right_click_screen(*screen_of(r["x"], r["y"]))
+        await menu_item("xsheet.headerMenu.xsheet.header.rename")
+        ident = f"xsheet.header.{ctx['a']}.name"
+        await wait_focused(ident, "the header context's Rename")
+        t.clear()
+        key(0x41, 0x11)
+        type_text("XsRenamed")
+        key(0x0D)
+        await wait_closed(ident)
+        return "a real secondary click on the header, Rename, the name typed, Enter"
+
+    label_3 = lambda b: ("cell.label.set", {"elementIds": [ctx["a"]], "from": 2, "to": 2, "drawing": "3",  # noqa: E731
+                                            "createMissing": True})
+    shows_3 = lambda b, a, k: ("3", 2, 2) in a["runs"] and "3" not in [r[0] for r in b["runs"]]  # noqa: E731
+    renamed = lambda b, a, k: (el(a, "a") or {}).get("name") == "XsRenamed"  # noqa: E731
+    rename_x = lambda b: ("element.rename", {"elementId": ctx["a"], "name": "XsRenamed"})  # noqa: E731
+    typing = "the text is typed by the person into the editor the action opens"
+    for name, flow, expect, label, effect, spec in (
+        (("cell", "in-cell editor (typing, Enter)"), typed_in_cell, label_3, "Change Label", shows_3,
+         "04 §12.5, §13.13; ruling E-54"),
+        (("cell menu", "Change Label (in-cell editor)"), change_label, label_3, "Change Label", shows_3,
+         "04 §12.8, §13.13; ruling E-54"),
+        (("header", "rename (double click, Enter)"), header_double_click, rename_x,
+         "Rename Drawing Element", renamed, "04 §12.2; ruling E-50"),
+        (("header menu", "Rename (in place)"), header_menu_rename, rename_x, "Rename Drawing Element",
+         renamed, "04 §12.8; ruling E-50"),
+    ):
+        command = expect(None)[0]
+        where_, what = name
+        rows.append({"name": f"Exposure Sheet {where_} › {what}", "spec": f"{spec_line(command)}; {spec}",
+                     "action": ("none",), "custom": flow,
+                     "expect": expect, "undoOf": command, "setup": setup("a"), "state": state, "effect": effect,
+                     "disabled": None, "osOnly": True, "mcpReason": typing})
+
+    # The Properties panel's Element page (E-59): the page chosen by a real click on its tab, then the control.
+    def element_page(key_):
+        async def go():
+            await fixture("peg")
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+            await cmd("app.context.set", {"elementId": ctx[key_], "frame": 5})
+            await cmd("xsheet.currentCell.set", {"elementId": ctx[key_], "frame": 5})
+            if key_ == "p":
+                await cmd("anim.key.add", {"nodeIds": [ctx["p"]], "frame": 1})
+            await asyncio.sleep(0.6)
+            t.click("properties.page.element")
+            await asyncio.sleep(0.8)
+        return go
+
+    async def props(key_):
+        g = await cmd("element.get", {"elementId": ctx[key_]})
+        return {k: g.get(k) for k in ("role", "deformable", "loops")}
+
+    async def a_props():
+        return await props("a")
+
+    async def p_props():
+        out = await props("p")
+        path = (await run("anim.path.get", {"nodeId": ctx["p"]})).get("result") or {}
+        out["path"] = json.dumps(path, sort_keys=True)[:2000]
+        return out
+
+    def choose(ident, value):
+        async def flow():
+            t.click(ident)
+            await asyncio.sleep(0.3)
+            t.cdp.js("(() => { const s = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                     " s.focus(); })()" % json.dumps(ident))
+            # The list opened by the click: Down to the next role, Enter (real keys).
+            key(0x28)
+            key(0x0D)
+            return f"a real click on the list, Down, Enter ({value})"
+        return flow
+
+    def clicked_only(ident):
+        async def flow():
+            t.click(ident)
+            return f"a real click on {ident}"
+        return flow
+
+    def typed_value(ident, text):
+        async def flow():
+            t.click(ident)
+            key(0x41, 0x11)
+            type_text(text)
+            key(0x0D)
+            return f"a real click on {ident}, {text} typed, Enter"
+        return flow
+
+    tab = "the Element page is chosen by a tab, which only real input reaches"
+    page_rows = (
+        (("Element", "Type"), choose("properties.element.type", "foreground"), "a",
+         lambda b: ("element.properties.set", {"elementId": ctx["a"], "role": "foreground"}), a_props,
+         lambda b, a, k: a["role"] == "foreground", "Change Element Properties"),
+        (("Element", "Deformable"), clicked_only("properties.element.deformable"), "a",
+         lambda b: ("element.properties.set", {"elementId": ctx["a"], "deformable": True}), a_props,
+         lambda b, a, k: a["deformable"] is True, "Change Element Properties"),
+        (("Peg", "loops"), typed_value("properties.peg.loops", "3"), "p",
+         lambda b: ("anim.loop.set", {"nodeId": ctx["p"], "loops": 3}), p_props,
+         lambda b, a, k: a["loops"] == 3, None),
+        (("Peg", "loops (invalid)"), typed_value("properties.peg.loops", "x"), "p", None, p_props,
+         lambda b, a, k: a == b, None),
+        (("Peg", "loops (out of range)"), typed_value("properties.peg.loops", "20000"), "p", None, p_props,
+         lambda b, a, k: a == b, None),
+        (("Peg", "Constant Z"), clicked_only("properties.peg.constantZ"), "p",
+         lambda b: ("anim.path.lockDepth.set", {"nodeId": ctx["p"], "frame": 1, "enabled": True}), p_props,
+         lambda b, a, k: a["path"] != b["path"], None),
+    )
+    for name, flow, key_, expect, st, effect, label in page_rows:
+        command = expect(None)[0] if expect else "anim.loop.set"
+        page, what = name
+        rows.append({"name": f"Properties › {page} page {what}", "spec": f"{spec_line(command)}; 04 §6.1, §6.3; ruling E-59",
+                     "action": ("none",),
+                     "custom": flow, "expect": expect, **({"label": label} if label else {"undoOf": command} if expect
+                                                          else {"label": None}),
+                     "setup": element_page(key_), "state": st, "effect": effect, "disabled": None, "osOnly": True,
+                     "mcpReason": tab})
+
+    async def last_row_cleanup():
+        await bob_alone()
+    rows[-1]["after"] = last_row_cleanup
+    return rows
 
 
 async def timeline_rows(t: Table, bob: str) -> list:
@@ -3733,6 +4294,40 @@ async def timeline_rows(t: Table, bob: str) -> list:
     menu_row("cell", "paste", "Paste", "edit.paste", {"context": "timeline"}, "a", "a", cells_changed, cells_copied)
     menu_row("cell", "delete", "Delete", "edit.delete", {"context": "timeline"}, "a", "a", cells_changed,
              cells_selected)
+
+    # M5 C5.2b (ruling E-2 a): the C5.2 cell commands, enabled in the Timeline's cell context, on TlA at the clicked
+    # frame (40 pixels in; the frame is the window's, so the parameters are a predicate). The dialog items are the D-44
+    # rows' (scripts/c43-d44-flows.py `xsheet_rows`: one dialog component in both views).
+    def at_cells(extra):
+        return lambda prm, b: (prm.get("elementIds") == [ctx["a"]] and isinstance(prm.get("from"), int)
+                               and prm.get("from") == prm.get("to") and 1 <= prm["from"] <= 12
+                               and all(prm.get(k) == v for k, v in extra.items()))
+
+    def at_frame(prm, b):
+        return prm.get("elementIds") == [ctx["a"]] and isinstance(prm.get("frame"), int) and 1 <= prm["frame"] <= 24
+
+    async def blank_first_twelve():
+        # TlA's exposure moved to frames 13-24: the clicked cell is blank (13.8: Delete Blank Cell on a blank cell).
+        await cmd("cell.blank.add", {"elementIds": [ctx["a"]], "frame": 1, "count": 12})
+
+    for item, label, command, extra in (
+        ("addExposure", "Add Exposure", "cell.exposure.add", {}),
+        ("removeExposure", "Remove Exposure", "cell.exposure.remove", {}),
+        ("exposure1", "Set Exposure to 1", "cell.exposure.set", {"length": 1}),
+        ("exposure2", "Set Exposure to 2", "cell.exposure.set", {"length": 2}),
+        ("exposure3", "Set Exposure to 3", "cell.exposure.set", {"length": 3}),
+    ):
+        menu_row("cell", item, label, command, {"elementIds": ["TlA"], "from": "the clicked frame", **extra}, "a",
+                 "a", cells_changed, point=at_cells(extra))
+    menu_row("cell", "insertBlank", "Insert Blank Cell", "cell.blank.add",
+             {"elementIds": ["TlA"], "frame": "the clicked frame"}, "a", "a", cells_changed, point=at_frame)
+    menu_row("cell", "deleteBlank", "Delete Blank Cell", "cell.blank.remove",
+             {"elementIds": ["TlA"], "frame": "the clicked frame"}, "a", "a", cells_changed, blank_first_twelve,
+             point=at_frame)
+    menu_row("cell", "duplicateDrawing", "Duplicate Drawing", "cell.drawing.duplicate",
+             {"elementId": "TlA", "from": "the clicked frame"}, "a", "a", cells_changed,
+             point=lambda prm, b: (prm.get("elementId") == ctx["a"] and isinstance(prm.get("from"), int)
+                                   and prm.get("from") == prm.get("to")))
 
     # Rulings E-2 (b), E-47: the cell menu's keyframe items (05 §10) on TlA at the clicked frame (40 pixels in: the
     # frame is the window's, so the parameters are a predicate), and the row menu's Remove All Keyframes and Toggle

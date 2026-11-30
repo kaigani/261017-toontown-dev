@@ -79,6 +79,12 @@ COVERAGE: dict[str, dict] = {
     "dialog:Change Duration": {"rows": ["Change Duration › OK", "Change Duration › Cancel"]},
     "dialog:Change Loops": {"rows": ["Change Loops › OK", "Change Loops › Cancel"]},
     "dialog:Extend Children Exposure": {"rows": ["Extend Children Exposure › OK", "Extend Children Exposure › Cancel"]},
+    # M5 C5.2b: the cell dialogs of both views (scripts/c43-d44-flows.py `xsheet_rows`).
+    **{f"dialog:{n}": {"rows": [f"{n} › OK", f"{n} › Cancel"]} for n in (
+        "Set Exposure", "Extend Exposure", "Insert Cells", "Create Cycle", "Columnate", "Rename Drawing",
+        "Set Cell Note", "Update Cell Note")},
+    "dialog:Rename Image": {"reason": "Rename Drawing's dialog with the image wording, opened on an image column "
+                                      "(04 §13.14): one component, one command; its choices are Rename Drawing's rows"},
     "dialog:Change Current Frame": {"rows": ["Change Current Frame › OK", "Change Current Frame › Cancel"]},
     "dialog:Set Current Frame": {"rows": ["Set Current Frame (Timeline ruler) › OK", "Set Current Frame (Timeline ruler) › Cancel"]},
     "dialog:Change Playback Start Frame": {"rows": ["Change Playback Start Frame › OK", "Change Playback Start Frame › Cancel"]},

@@ -212,42 +212,53 @@ export async function openCellDialog(
       const drawing = ctx.drawing;
       if (!drawing) return null;
       const image = ctx.elementType === 'image';
-      const title = image ? 'Rename Image' : 'Rename Drawing';
-      return dialogs.open<CompletedRef>(title, (close) => (
-        <TextDialog
-          id="cellRenameDrawing"
-          title={title}
-          label={image ? 'Image name' : 'Drawing name'}
-          initial={drawing.name}
-          command="element.drawing.rename"
-          submit={(name) =>
-            submit({ command: 'element.drawing.rename', params: { drawingId: drawing.id, name } })
-          }
-          onDone={() => {
-            close(null);
-          }}
-        />
-      ));
+      const render = (title: string) =>
+        function Rendered(close: (v: CompletedRef | null) => void) {
+          return (
+            <TextDialog
+              id="cellRenameDrawing"
+              title={title}
+              label={image ? 'Image name' : 'Drawing name'}
+              initial={drawing.name}
+              command="element.drawing.rename"
+              submit={(name) =>
+                submit({ command: 'element.drawing.rename', params: { drawingId: drawing.id, name } })
+              }
+              onDone={() => {
+                close(null);
+              }}
+            />
+          );
+        };
+      // 13.14: for image elements the dialog says "image". Each title is written where its dialog opens (D-44).
+      return image
+        ? dialogs.open<CompletedRef>('Rename Image', render('Rename Image'))
+        : dialogs.open<CompletedRef>('Rename Drawing', render('Rename Drawing'));
     }
     case 'cellNote': {
       // With a note, the action is Update Cell Note and the editor opens with its text (R1S-05, as the element note).
-      const title = ctx.note !== '' ? 'Update Cell Note' : 'Set Cell Note';
-      return dialogs.open<CompletedRef>(title, (close) => (
-        <TextDialog
-          id="cellNote"
-          title={title}
-          label="Note (empty removes it)"
-          initial={ctx.note}
-          command="cell.note.set"
-          multiline
-          submit={(text) =>
-            submit({ command: 'cell.note.set', params: { elementId: first, frame: item.from, text } })
-          }
-          onDone={() => {
-            close(null);
-          }}
-        />
-      ));
+      const render = (title: string) =>
+        function Rendered(close: (v: CompletedRef | null) => void) {
+          return (
+            <TextDialog
+              id="cellNote"
+              title={title}
+              label="Note (empty removes it)"
+              initial={ctx.note}
+              command="cell.note.set"
+              multiline
+              submit={(text) =>
+                submit({ command: 'cell.note.set', params: { elementId: first, frame: item.from, text } })
+              }
+              onDone={() => {
+                close(null);
+              }}
+            />
+          );
+        };
+      return ctx.note !== ''
+        ? dialogs.open<CompletedRef>('Update Cell Note', render('Update Cell Note'))
+        : dialogs.open<CompletedRef>('Set Cell Note', render('Set Cell Note'));
     }
   }
 }

@@ -75,6 +75,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.set` | `anim.channelUnsupported` | parameter | a value the caller gives does not apply to the camera |  |
 | `anim.camera.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.camera.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
+| `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
@@ -217,30 +218,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.blank.remove` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `cell.blank.remove` | `cell.notBlank` | precheck | the cells to remove are not blank | refuse: element · pass: blank-cell |
 | `cell.blank.remove` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
-| `cell.clipboard.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `cell.clipboard.apply` | `cell.clipboardEmpty` | precheck | the clipboard holds no cells | refuse: clipboard-empty · pass: clipboard-cells |
-| `cell.clipboard.apply` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `cell.clipboard.apply` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
-| `cell.clipboard.apply` | `cell.notApplicable` | precheck | the target element is not of a kind the command edits | refuse: clipboard-cells+sound-current · pass: clipboard-cells |
-| `cell.clipboard.apply` | `cell.typeMismatch` | parameter | the copied cells do not fit the target columns (the copied items) |  |
-| `cell.clipboard.apply` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
-| `cell.clipboard.apply` | `command.notImplemented` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
-| `cell.clipboard.apply` | `drawing.locked` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
-| `cell.clipboard.apply` | `edit.clipboardEmpty` | unreachable | `paste_elements` runs only when the clipboard holds elements |  |
-| `cell.clipboard.apply` | `edit.pasteNotAllowed` | parameter | clipboard content an agent set (`edit.clipboard.set`) naming an element that is not in the project; a copy carries the elements themselves |  |
-| `cell.clipboard.apply` | `edit.wrongElementType` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
-| `cell.clipboard.apply` | `element.notCellBased` | unreachable | `applicable` admits only cell-based kinds before the column lookup, and every cell-based element is a column of its scene (04 §13.20: a peg reports `cell.notApplicable`, E-67) |  |
-| `cell.clipboard.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
-| `cell.clipboard.set` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-current {"wholeElements": true, "cut": true} · pass: element {"wholeElements": true, "cut": true} |
-| `cell.clipboard.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `cell.clipboard.set` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `cell.clipboard.set` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
-| `cell.clipboard.set` | `cell.notApplicable` | precheck | the target element is not of a kind the command edits | refuse: sound-current · pass: element |
-| `cell.clipboard.set` | `command.disabled` | unreachable | the targets are never empty (`cell_target` refuses first with `cell.noTarget`) |  |
-| `cell.clipboard.set` | `drawing.locked` | unreachable | whole elements are cut as elements: the drawing-object branch of the deletion refusals does not apply |  |
-| `cell.clipboard.set` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
-| `cell.clipboard.set` | `element.locked` | precheck | a selected element is locked | refuse: locked-element {"wholeElements": true, "cut": true} · pass: element {"wholeElements": true, "cut": true} |
-| `cell.clipboard.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `cell.columnate.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.columnate.apply` | `cell.drawingNotFound` | parameter | the drawing name the caller gives is not in the column's bank |  |
 | `cell.columnate.apply` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
@@ -297,10 +274,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.range.add` | `cell.notBlank` | unreachable | `sound_shift` reports it only for deleting blank cells (`SoundEdit::RemoveBlank`); insert cells moves a sound column with `SoundEdit::Insert` (E-67) |  |
 | `cell.range.add` | `element.notCellBased` | unreachable | `applicable` admits only element kinds with a drawing bank, before `bank_of_element` |  |
 | `cell.range.add` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
-| `cell.range.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `cell.range.delete` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `cell.range.delete` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
-| `cell.range.delete` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `cell.range.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.range.move` | `cell.clipboardEmpty` | parameter | the source cells the caller names hold a drawing without content to move |  |
 | `cell.range.move` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
@@ -725,14 +698,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `drawAid.background.set` | `arg.invalid` | parameter | the colour the caller gives is not `#RRGGBB` or `#RRGGBBAA` |  |
 | `drawAid.onionSkin.set` | `tool.valueOutOfRange` | parameter | an onion-skin count the caller gives is outside 0-3 |  |
 | `drawAid.onionSkinStyle.set` | `arg.invalid` | parameter | a colour the caller gives is not `#RRGGBB` or `#RRGGBBAA` |  |
-| `drawAid.staticLightTable.add` | `drawing.noTarget` | precheck | no current drawing (the current element's cell at the frame is empty) | refuse: no-drawing · pass: drawing |
-| `drawAid.staticLightTable.add` | `drawing.notFound` | parameter | the drawing the caller names is not used by any element |  |
-| `drawAid.staticLightTable.add` | `element.notFound` | parameter | the element the caller names does not exist or has no scene |  |
-| `drawAid.staticLightTable.list` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
-| `drawAid.staticLightTable.remove` | `arg.invalid` | parameter | neither `entryIds` nor `all` is given |  |
-| `drawAid.staticLightTable.remove` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
-| `drawAid.staticLightTable.set` | `arg.invalid` | parameter | neither `entryIds`, `all` nor `onlyVisibleEntryId` is given |  |
-| `drawAid.staticLightTable.set` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `edit.copy` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.copy` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.copy` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
@@ -808,12 +773,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `element.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `element.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `element.delete` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
-| `element.drawing.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `element.drawing.create` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `element.drawing.create` | `cell.notApplicable` | parameter | the element the caller names is not a drawing element |  |
-| `element.drawing.create` | `drawing.nameDuplicate` | parameter | the name the caller gives is taken |  |
-| `element.drawing.create` | `element.notCellBased` | unreachable | `applicable` admits only element kinds with a drawing bank, before `bank_of_element` |  |
-| `element.drawing.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `element.drawing.delete` | `drawing.inUse` | parameter | a drawing the caller names is exposed in a cell |  |
 | `element.drawing.delete` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
 | `element.drawing.delete` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
@@ -974,16 +933,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `xsheet.exposures.get` | `drawing.noTarget` | parameter | only with `include: ["thumbnails"]`: the thumbnail's drawing render refuses a drawing it cannot target |  |
 | `xsheet.exposures.get` | `drawing.notVectorElement` | parameter | only with `include: ["thumbnails"]`: the thumbnail's drawing render refuses a drawing of an element that is not a drawing or annotation element |  |
 | `xsheet.exposures.get` | `element.notFound` | parameter | an element the caller names in `elementIds` does not exist |  |
-| `xsheet.exposures.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `xsheet.exposures.set` | `cell.drawingNotFound` | parameter | the drawing name the caller gives is not in the column's bank |  |
-| `xsheet.exposures.set` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
-| `xsheet.exposures.set` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
-| `xsheet.exposures.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
-| `xsheet.exposures.set` | `xsheet.columnReadOnly` | parameter | the column the caller names is read-only |  |
-| `xsheet.exposures.set` | `xsheet.revisionMismatch` | parameter | the caller's revision is older than the column |  |
-| `xsheet.exposures.set` | `xsheet.runInvalid` | parameter | a run the caller gives is invalid |  |
-| `xsheet.exposures.set` | `xsheet.runOutOfRange` | parameter | a run the caller gives is out of range |  |
-| `xsheet.exposures.set` | `xsheet.runOverlap` | parameter | runs the caller gives overlap |  |
 | `xsheet.columnWidth.set` | `arg.invalid` | parameter | neither `width` nor `reset`, both, a width out of 20-1000, or an element that is not an Exposure Sheet column |  |
 | `xsheet.columnWidth.set` | `element.noCurrent` | precheck | no `elementId` and no current element | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `xsheet.columnWidth.set` | `element.notFound` | parameter | the element the caller names does not exist |  |

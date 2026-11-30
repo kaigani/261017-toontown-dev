@@ -757,6 +757,8 @@ export function ExposureSheetPanel() {
           <canvas
             ref={gridRef}
             data-tt-id="xsheet.grid"
+            data-tt-role="canvas"
+            data-tt-value={sheet ? String(sheet.rev) : ''}
             data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
             data-tt-thumbnails={String(thumbnails)}
             data-tt-window={JSON.stringify({ from, to })}

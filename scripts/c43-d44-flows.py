@@ -1749,6 +1749,172 @@ def timeline_rows(t: Flows) -> list:
     return rows
 
 
+def xsheet_rows(t: Flows) -> list:
+    """The cell dialogs (M5 C5.2b; 04 §13.4 to §13.14; reviews/M5-design-xsheet-view.md section 6), each choice of each:
+    opened from the Exposure Sheet's cell context (a real secondary click on Bob's cell at frame 2, then a real click on
+    the item), a typed value or a chosen option, then a real click on OK or Cancel. OK sends exactly the command the
+    dialog completes; Cancel sends nothing and changes nothing. The Timeline's cell context opens the same dialogs
+    (one component; its items are its D-39 rows')."""
+    rows = []
+    cmd = t.cmd
+    XS_LAYOUT = json.loads((ROOT / "desktop" / "src" / "xsheet" / "xsheet-layout.json").read_text(encoding="utf-8"))
+
+    async def find(name):
+        f = await cmd("doc.object.find", {"type": "element", "name": name})
+        items = f.get("items") or f.get("matches") or []
+        return items[0].get("id") if items else None
+
+    async def base(ctx):
+        await t.prepare_dirty()
+        ctx["bob"] = await find("Bob")
+        bank = (await cmd("element.drawing.list", {"elementId": ctx["bob"]})).get("drawings") or []
+        ctx["drawing"] = next((d.get("id") for d in bank if d.get("name") == "1"), None)
+        await cmd("app.context.set", {"elementId": ctx["bob"], "frame": 1})
+        await cmd("window.panel.set", {"panelId": "xsheet", "visible": True, "focus": True})
+        if not await t.wait_for(f"xsheet.header.{ctx['bob']}"):
+            raise RuntimeError("the Exposure Sheet does not show Bob's column")
+        await asyncio.sleep(0.6)
+
+    def right_click_at(x, y):
+        h = d39.front()
+        origin = d39.wintypes.POINT(0, 0)
+        d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+        dpr = t.cdp.js("window.devicePixelRatio || 1")
+        d39.right_click_screen(origin.x + x * dpr, origin.y + y * dpr)
+
+    def bob_at(frame):
+        """A point in Bob's column of the grid at `frame` (rows from the grid's top, `xsheet-layout.json`)."""
+        def at(ctx):
+            r = t.cdp.js("(() => { const h = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                         " const g = document.querySelector('[data-tt-id=\"xsheet.grid\"]');"
+                         " if (!h || !g) return null; const a = h.getBoundingClientRect();"
+                         " const b = g.getBoundingClientRect(); return [a.x + Math.min(20, a.width / 2), b.y + %d]; })()"
+                         % (json.dumps(f"xsheet.header.{ctx['bob']}"), (frame - 1) * XS_LAYOUT["rowHeight"] + 5))
+            if not r:
+                raise RuntimeError("the Exposure Sheet's grid or Bob's header is absent")
+            return r
+        return at
+
+    def context(item_id):
+        async def open_(ctx):
+            x, y = bob_at(2)(ctx)
+            right_click_at(x, y)
+            ident = f"xsheet.cellMenu.{item_id}"
+            if not await t.wait_for(ident, 5):
+                raise RuntimeError(f"the context menu has no {ident}")
+            await asyncio.sleep(0.3)
+            t.click(ident)
+            return f"a real secondary click in the Exposure Sheet, a real click on {item_id}"
+        return open_
+
+    def row(name, spec, item, dialog, set_value, expect, state, effect, setup=base, cleanup=None):
+        for choice, button in (("submit", "OK"), ("cancel", "Cancel")):
+            async def flow(ctx, choice=choice, button=button):
+                how = await context(item)(ctx)
+                if not await t.wait_for(dialog, 8):
+                    raise RuntimeError(f"the dialog {dialog} did not open")
+                await asyncio.sleep(0.4)
+                await set_value(ctx)
+                await asyncio.sleep(0.4)
+                t.click(f"{dialog}.{choice}")
+                await asyncio.sleep(1.0)
+                return f"{how}, a real click on {button}"
+
+            rows.append({"name": f"{name} › {button}", "spec": spec, "path": ["Exposure Sheet", "cells", name],
+                         "choice": button, "setup": setup, "state": state, "flow": flow,
+                         "expect": (lambda c: (lambda ctx: expect(ctx)) if c == "submit" else (lambda ctx: []))(choice),
+                         "effect": (lambda c: lambda b, a, ctx: effect(b, a, ctx, c == "submit"))(choice),
+                         "cleanup": cleanup})
+
+    def typed(field, value):
+        async def set_(ctx):
+            t.click(field)
+            select_field()
+            type_text(value)
+        return set_
+
+    def clicked(box):
+        async def set_(ctx):
+            if not await t.wait_for(box, 8):
+                raise RuntimeError(f"the dialog's field is absent ({box})")
+            t.click(box)
+        return set_
+
+    async def runs(ctx):
+        sheet = await cmd("xsheet.exposures.get", {"elementIds": [ctx["bob"]], "include": ["notes"]})
+        col = next(iter(sheet.get("columns") or []), {})
+        return {"runs": [(r.get("drawing"), r.get("from"), r.get("to")) for r in col.get("exposures") or []],
+                "notes": [(n.get("frame"), n.get("text")) for n in col.get("notes") or []]}
+
+    def last(s):
+        return max((r[2] for r in s["runs"]), default=0)
+
+    async def undo_back():
+        # The OK rows made one undo step; the Cancel rows none (nothing to undo leaves the document as it was).
+        with contextlib.suppress(Exception):
+            await cmd("edit.undo", {})
+
+    async def bank_names(ctx):
+        bank = (await cmd("element.drawing.list", {"elementId": ctx["bob"]})).get("drawings") or []
+        return {"names": sorted(d.get("name") for d in bank)}
+
+    async def rename_back():
+        bob = await find("Bob")
+        bank = (await cmd("element.drawing.list", {"elementId": bob})).get("drawings") or []
+        for d in bank:
+            if d.get("name") == "R1":
+                await cmd("element.drawing.rename", {"drawingId": d.get("id"), "name": "1"})
+
+    row("Set Exposure", f"04 §13.4; {spec_line('cell.exposure.set')}", "xsheet.cell.exposureN", "cellExposureN",
+        typed("cellExposureN.value", "30"),
+        lambda ctx: [("cell.exposure.set", {"elementIds": [ctx["bob"]], "from": 2, "to": 2, "length": 30}, [])],
+        runs, lambda b, a, ctx, ok: (last(a) == 30) == ok and (ok or a == b), cleanup=undo_back)
+    row("Extend Exposure", f"04 §13.5; {spec_line('cell.fill.apply')}", "xsheet.cell.extend", "cellExtend",
+        typed("cellExtend.value", "30"),
+        lambda ctx: [("cell.fill.apply", {"elementIds": [ctx["bob"]], "frame": 2, "toFrame": 30}, [])],
+        runs, lambda b, a, ctx, ok: (last(a) == 30) == ok and (ok or a == b), cleanup=undo_back)
+    row("Insert Cells", f"04 §13.6; {spec_line('cell.range.add')}", "xsheet.cell.insertCells", "cellInsert",
+        typed("cellInsert.count", "2"),
+        lambda ctx: [("cell.range.add", {"elementIds": [ctx["bob"]], "frame": 2, "count": 2, "position": "after",
+                                         "named": False}, [])],
+        runs, lambda b, a, ctx, ok: (last(a) == last(b) + 2) == ok and (ok or a == b), cleanup=undo_back)
+    row("Create Cycle", f"04 §13.9; {spec_line('cell.cycle.create')}", "xsheet.cell.cycle", "cellCycle",
+        typed("cellCycle.value", "3"),
+        lambda ctx: [("cell.cycle.create", {"elementId": ctx["bob"], "from": 2, "to": 2, "cycles": 3}, [])],
+        runs, lambda b, a, ctx, ok: (last(a) == last(b) + 2) == ok and (ok or a == b), cleanup=undo_back)
+    row("Columnate", f"04 §13.10; {spec_line('cell.columnate.apply')}", "xsheet.cell.columnate", "cellColumnate",
+        clicked("cellColumnate.insert"),
+        lambda ctx: [("cell.columnate.apply", {"elementId": ctx["bob"], "frame": 2, "firstDrawing": "1",
+                                               "lastDrawing": "1", "exposeEach": 24, "exposeLast": 24,
+                                               "loopMode": "none", "placement": "insert"}, [])],
+        runs, lambda b, a, ctx, ok: (last(a) == last(b) + 24) == ok and (ok or a == b), cleanup=undo_back)
+    row("Rename Drawing", f"04 §13.14; {spec_line('element.drawing.rename')}", "xsheet.cell.renameDrawing",
+        "cellRenameDrawing", typed("cellRenameDrawing.value", "R1"),
+        lambda ctx: [("element.drawing.rename", {"drawingId": ctx["drawing"], "name": "R1"}, [])],
+        bank_names, lambda b, a, ctx, ok: ("R1" in a["names"]) == ok and (ok or a == b), cleanup=rename_back)
+
+    async def note_back():
+        bob = await find("Bob")
+        with contextlib.suppress(Exception):
+            await cmd("cell.note.set", {"elementId": bob, "frame": 2, "text": ""})
+
+    async def with_note(ctx):
+        await base(ctx)
+        await cmd("cell.note.set", {"elementId": ctx["bob"], "frame": 2, "text": "old"})
+        await asyncio.sleep(0.6)
+
+    row("Set Cell Note", f"04 §7.2; {spec_line('cell.note.set')}", "xsheet.cell.note", "cellNote",
+        typed("cellNote.value", "redraw"),
+        lambda ctx: [("cell.note.set", {"elementId": ctx["bob"], "frame": 2, "text": "redraw"}, [])],
+        runs, lambda b, a, ctx, ok: ((2, "redraw") in a["notes"]) == ok and (ok or a == b), cleanup=note_back)
+    row("Update Cell Note", f"04 §7.2; {spec_line('cell.note.set')}", "xsheet.cell.note", "cellNote",
+        typed("cellNote.value", "new"),
+        lambda ctx: [("cell.note.set", {"elementId": ctx["bob"], "frame": 2, "text": "new"}, [])],
+        runs, lambda b, a, ctx, ok: ((2, "new") in a["notes"]) == ok and (ok or a == b), setup=with_note,
+        cleanup=note_back)
+    return rows
+
+
 async def fixture(t: Flows) -> None:
     cmd = t.cmd
     flow, other = t.work / "Flow.animpkg", t.work / "Other.animpkg"
@@ -1807,7 +1973,7 @@ async def session(app: str, run, out: Path, work: Path, group: str, only: set, s
             await fixture(t)
             if group == "main":
                 rows = [*unsaved_rows(t, None), *save_as_rows(t), *keymap_rows(t), *workspace_rows(t), *toolbar_rows(t), *undo_back_rows(t), *preferences_rows(t),
-                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), jobs_row(t)]
+                        *form_rows(t), *dismiss_rows(t), *default_rows(t), *modal_kind_rows(t), *timeline_rows(t), *xsheet_rows(t), jobs_row(t)]
             elif group == "token":
                 rows = token_rows(t)
             elif group == "confirm":

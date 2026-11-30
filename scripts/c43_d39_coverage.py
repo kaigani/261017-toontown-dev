@@ -105,10 +105,48 @@ TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
 TL_CELL_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
                 # Rulings E-2 (b), E-47.
                 "addKey": "Add Keyframe", "removeKey": "Remove Keyframe", "constant": "Set Constant Segment",
-                "nonConstant": "Set Non-Constant Segment", "uniformLeft": "Uniform Left", "uniformRight": "Uniform Right"}
+                "nonConstant": "Set Non-Constant Segment", "uniformLeft": "Uniform Left", "uniformRight": "Uniform Right",
+                # M5 C5.2b (ruling E-2 a): the C5.2 cell commands.
+                "addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
+                "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",
+                "deleteBlank": "Delete Blank Cell", "duplicateDrawing": "Duplicate Drawing"}
 TL_RULER_MENU = {"rangeAuto": "Automatic Fit", "rangeFree": "Free", "startHere": "Set Playback Start Here",
                  "endHere": "Set Playback End Here"}
 
+
+# M5 C5.2b: the Exposure Sheet (scripts/c43-d39-bindings.py `xsheet_rows`).
+XS_CELL_MENU = {"addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
+                "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",
+                "deleteBlank": "Delete Blank Cell", "duplicateDrawing": "Duplicate Drawing",
+                "clearDrawing": "Clear Drawing", "lock": "Lock Drawing", "lightTable": "Send to Static Light Table",
+                "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete"}
+XS_HEADER_MENU = {"arrange.front": "Bring to Front", "arrange.forward": "Bring Forward",
+                  "arrange.backward": "Send Backward", "arrange.back": "Send to Back", "hide": "Hide",
+                  "showAll": "Show All", "hideOthers": "Hide All Others", "defaultColour": "Default Colour",
+                  "cut": "Cut", "copy": "Copy", "clone": "Clone", "duplicate": "Duplicate", "delete": "Delete",
+                  "lightTable": "Send to Static Light Table"}
+XS_GRID_MENU = {"add.drawing": "Add Drawing Element", "add.image": "Add Image Element",
+                "add.sound": "Add Sound Element", "add.media": "Add Media Element",
+                "add.annotation": "Add Annotation Element", "thumbnails": "Thumbnails", "exposureText": "Exposure",
+                "elementNames": "Element Name", "notes": "Notes", "resetWidths": "Reset Column Width"}
+XS_LIGHT_PANEL = {"showAll": "Show All", "hideAll": "Hide All", "overlayAll": "Overlay All",
+                  "underlayAll": "Underlay All", "deleteAll": "Delete All"}
+XS_LIGHT_ITEM = {"item.showHide": "Hide", "item.hideOthers": "Hide All Others", "item.delete": "Delete"}
+#: The cell dialogs both views open (scripts/c43-d44-flows.py `xsheet_rows`), by the item that opens each.
+XS_DIALOGS = {"exposureN": "Set Exposure", "extend": "Extend Exposure", "insertCells": "Insert Cells",
+              "cycle": "Create Cycle", "columnate": "Columnate", "renameDrawing": "Rename Drawing",
+              "note": "Set Cell Note"}
+TL_CELL_DIALOGS = {"exposureN": "Set Exposure", "fill": "Extend Exposure", "insertCells": "Insert Cells",
+                   "cycle": "Create Cycle", "columnate": "Columnate"}
+LATER = "arrives with a later checkpoint (registered, not implemented): the item is disabled with that reason"
+XS_LATER = {"importArtwork": "import.file.run", "importImages": "import.file.run", "importMovie": "import.movie.run",
+            "importSound": "sound.import", "play": "sound.play", "stop": "sound.stop",
+            "deleteSound": "sound.placement.remove", "lipSync": "lipsync.display.set",
+            "recomputeLipSync": "lipsync.detect"}
+XS_SUBMITS = {"cellExposureN.submit": "Set Exposure", "cellExtend.submit": "Extend Exposure",
+              "cellInsert.submit": "Insert Cells", "cellCycle.submit": "Create Cycle",
+              "cellColumnate.submit": "Columnate", "cellRenameDrawing.submit": "Rename Drawing",
+              "cellNote.submit": "Set Cell Note"}
 
 def d44_both(name: str) -> list[str]:
     """A dialog's two D-44 rows (OK and Cancel)."""
@@ -311,6 +349,39 @@ COVERAGE: dict[str, dict] = {
        for i, c in (("soundPlayback", "sound.playback.set"), ("soundScrubbing", "sound.scrubbing.set"))},
     **{c: {"d44": names} for c, names in TL_DIALOG_ITEMS.items()},
     **{c: {"d44": names} for c, names in TL_SUBMITS.items()},
+    # M5 C5.2b: the Exposure Sheet, its contexts, the static light table panel and the Element page.
+    **{f"xsheet.add.{t}": {"rows": [f"Exposure Sheet toolbar › Add {t.title()} Element"]}
+       for t in ("drawing", "image", "sound", "media", "annotation")},
+    **{f"xsheet.{i}": {"rows": [f"Exposure Sheet toolbar › {i}"]} for i in ("thumbnails", "lightTablePanel", "elementList")},
+    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"rows": [f"Exposure Sheet cell menu › {label}"]}
+       for i, label in XS_CELL_MENU.items()},
+    "xsheet.cellMenu.xsheet.cell.changeLabel": {"rows": ["Exposure Sheet cell menu › Change Label (in-cell editor)"]},
+    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"d44": d44_both(n)} for i, n in XS_DIALOGS.items()},
+    **{f"timeline.cellMenu.timeline.cell.{i}": {"d44": d44_both(n)} for i, n in TL_CELL_DIALOGS.items()},
+    **{f"xsheet.cellMenu.xsheet.cell.{i}": {"reason": f"{c} {LATER}"} for i, c in XS_LATER.items()},
+    "xsheet.cellMenu.xsheet.cell.resetMedia": {"reason": "element.mediaLength.set without a length is refused while the "
+                                                         "media's natural length is unknown (command.disabled, owner M8 "
+                                                         "C8.3, ruling E-75): the item is disabled with that reason"},
+    **{f"xsheet.headerMenu.xsheet.header.{i}": {"rows": [f"Exposure Sheet header menu › {label}"]}
+       for i, label in XS_HEADER_MENU.items()},
+    "xsheet.headerMenu.xsheet.header.rename": {"rows": ["Exposure Sheet header menu › Rename (in place)"]},
+    "xsheet.headerMenu.xsheet.header.markerColour": {"d44": d44_both("Marker Colour (Timeline row)")},
+    "xsheet.headerMenu.xsheet.header.note": {"d44": d44_both("Element Note (Timeline row)")},
+    **{f"xsheet.gridMenu.xsheet.grid.{i}": {"rows": [f"Exposure Sheet grid menu › {label}"]}
+       for i, label in XS_GRID_MENU.items()},
+    "xsheet.gridMenu.xsheet.grid.import": {"reason": f"import.file.run {LATER}"},
+    "xsheet.lightTable.*.visible": {"rows": ["Exposure Sheet light table › item visibility"]},
+    "xsheet.lightTable.*.placement": {"rows": ["Exposure Sheet light table › item over/under"]},
+    **{f"xsheet.lightTablePanelMenu.xsheet.lightTable.{i}": {"rows": [f"Exposure Sheet lightTablePanel menu › {label}"]}
+       for i, label in XS_LIGHT_PANEL.items()},
+    **{f"xsheet.lightTableItemMenu.xsheet.lightTable.{i}": {"rows": [f"Exposure Sheet lightTableItem menu › {label}"]}
+       for i, label in {**XS_LIGHT_PANEL, **XS_LIGHT_ITEM}.items()},
+    "xsheet.cellEditor": {"rows": ["Exposure Sheet cell › in-cell editor (typing, Enter)"]},
+    "properties.element.type*": {"rows": ["Properties › Element page Type"]},
+    "properties.element.deformable": {"rows": ["Properties › Element page Deformable"]},
+    "properties.peg.loops": {"rows": ["Properties › Peg page loops"]},
+    "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
+    **{c: {"d44": d44_both(n)} for c, n in XS_SUBMITS.items()},
 }
 
 
@@ -322,6 +393,7 @@ NUMERIC: dict[str, str] = {
     **{f"text.{k}": f"Text panel › {k}" for k in ("size", "kerning", "leftMargin", "rightMargin", "indent", "lineSpacing")},
     "toolOptions.thickness": "Tool options › Pencil: fixed thickness",
     "toolOptions.snapRadius": "Tool options › Polyline: snap radius",
+    "properties.peg.loops": "Properties › Peg page loops",
     **{f"agentAccess.{k}": f"Preferences › Agent access › {k}"
        for k in ("port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes")},
 }
