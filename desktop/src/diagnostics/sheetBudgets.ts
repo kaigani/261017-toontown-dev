@@ -140,11 +140,17 @@ export async function runSheetBudgets(host: HostApi, workDir: string | null): Pr
   }
 
   await run('window.panel.set', { panelId: 'xsheet', visible: true, focus: true });
-  for (let i = 0; i < 200 && !el(`xsheet.header.${columns[0] ?? ''}`); i++) await sleep(50);
+  // The sheet shows once its first read (1,000 columns) is drawn: its grid reports the revision (bounded at 60 s).
+  for (let i = 0; i < 1200 && !(el('xsheet.grid')?.dataset['ttValue'] ?? ''); i++) await sleep(50);
   await sleep(500);
   const box = el('xsheet');
   const grid = el('xsheet.grid');
-  if (!box || !grid) throw new Error('the Exposure Sheet is not shown');
+  if (!box || !grid) {
+    const shown = [...document.querySelectorAll('[data-tt-id^="xsheet"]')]
+      .slice(0, 8)
+      .map((e) => e.getAttribute('data-tt-id'));
+    throw new Error(`the Exposure Sheet is not shown (shown: ${JSON.stringify(shown)})`);
+  }
 
   const control = await intervals(120, () => undefined);
   const controlMedian = quantile(control, 0.5);
@@ -283,7 +289,8 @@ export async function runSheetBudgets(host: HostApi, workDir: string | null): Pr
     await frame();
     fire('pointerup', x, 8.5 * LAYOUT.rowHeight, 0);
     for (let k = 0; k < 200 && commits.length <= i; k++) await frame();
-    await run('edit.undo', {});
+    // Undone when it committed (a drag that committed nothing leaves nothing to undo; the row counts the commits).
+    await engine.run('edit.undo', {}).done.catch(() => undefined);
   }
   (engine as { timingGesture: typeof engine.timingGesture }).timingGesture = original;
   await phaseEnd('cell drag', mark);
