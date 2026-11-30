@@ -3574,8 +3574,11 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                     "lightTableItem": f"xsheet.lightTable.{ctx.get('lt1')}",
                                     "lightTablePanel": "xsheet.lightTable"}[menu])
         target = where or (lambda: {"elementId": ctx["a"], "frame": 2} if menu == "cell" else None)
+        item_prefix = {"cell": "xsheet.cell", "header": "xsheet.header", "grid": "xsheet.grid",
+                       "lightTableItem": "xsheet.lightTable", "lightTablePanel": "xsheet.lightTable"}[menu]
         rows.append({"name": f"Exposure Sheet {menu} menu › {label}", "spec": f"{spec_line(command)}; {spec}",
-                     "action": lambda: ("context", surface(), f"{menu_id}.{item}", target()),
+                     # The item's DOM id is the menu's id and the item's own (`xsheet.cell.addExposure`).
+                     "action": lambda: ("context", surface(), f"{menu_id}.{item_prefix}.{item}", target()),
                      "expect": lambda b: (command, params() if callable(params) else params),
                      "undoOf": command, "setup": setup(kind, *steps), "state": state, "effect": effect,
                      "disabled": None, **({"match": point} if point else {})})
@@ -3589,7 +3592,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         rows.append({"name": f"Exposure Sheet toolbar › Add {label} Element",
                      "spec": f"{spec_line('element.create')}; 04 §12.2",
                      "action": ("dom", f"xsheet.add.{type_}"), "expect": ("element.create", {"type": type_}),
-                     "undoOf": "element.create", "setup": setup("a"), "state": state,
+                     # The registry's undo label of an element's creation (04 §3.1).
+                     "label": "New Elements", "setup": setup("a"), "state": state,
                      "effect": (lambda ty: lambda b, a, k: len(new_of(b, a, ty)) == 1)(type_),
                      "disabled": ("dom", f"xsheet.add.{type_}")})
     for item, command, field, group in (("thumbnails", "xsheet.display.set", "thumbnails", "display"),
@@ -3912,7 +3916,7 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         (("header menu", "Rename (in place)"), header_menu_rename, rename_x, "Rename Drawing Element",
          renamed, "04 §12.8; ruling E-50"),
     ):
-        command = expect(None)[0]
+        command = "element.rename" if expect is rename_x else "cell.label.set"
         where_, what = name
         rows.append({"name": f"Exposure Sheet {where_} › {what}", "spec": f"{spec_line(command)}; {spec}",
                      "action": ("none",), "custom": flow,
@@ -4030,8 +4034,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
          lambda b, a, k: a["path"] != b["path"], None),
     )
     for name, flow, key_, expect, st, effect, label in page_rows:
-        command = expect(None)[0] if expect else "anim.loop.set"
         page, what = name
+        command = {"Type": "element.properties.set", "Deformable": "element.properties.set",
+                   "Constant Z": "anim.path.lockDepth.set"}.get(what, "anim.loop.set")
         rows.append({"name": f"Properties › {page} page {what}", "spec": f"{spec_line(command)}; 04 §6.1, §6.3; ruling E-59",
                      "action": ("none",),
                      "custom": flow, "expect": expect, **({"label": label} if label else {"undoOf": command} if expect
@@ -4042,6 +4047,16 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     async def last_row_cleanup():
         await bob_alone()
     rows[-1]["after"] = last_row_cleanup
+
+    # The undo step each command makes: its label as the kernel declares it (as the Timeline's rows).
+    labels: dict = {}
+    for r in rows:
+        command = r.pop("undoOf", None)
+        if command is not None:
+            if command not in labels:
+                d = await e2e.call(t.s, "describe_command", {"id": command})
+                labels[command] = (d.get("result") or d).get("undoLabel")
+            r["label"] = labels[command]
     return rows
 
 

@@ -176,7 +176,8 @@ def main() -> int:
     ok = (bool(rows) or a.budgets) and not failed and frontend.get("ok") is True and error is None
     if a.budgets:
         print(json.dumps(frontend.get("budgets"), indent=1))
-    manifest = {"kind": "toontown.c51b.timeline-budgets" if a.budgets else "toontown.c51b.timing-three-way",
+    budgets_kind = "toontown.c52b.sheet-budgets" if a.only == "xsheet" else "toontown.c51b.timeline-budgets"
+    manifest = {"kind": budgets_kind if a.budgets else "toontown.c51b.timing-three-way",
                 "external": a.external, "exitCode": proc.returncode,
                 "seconds": round(time.monotonic() - started, 1), "rows": len(rows), "failed": failed,
                 "error": error or frontend.get("error"), "platform": frontend.get("platform"), "input": done, "ok": ok}

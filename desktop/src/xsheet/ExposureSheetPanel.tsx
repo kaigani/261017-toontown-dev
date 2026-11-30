@@ -719,22 +719,46 @@ export function ExposureSheetPanel() {
     if (!open) return;
     const at = menuAt(e);
     const r = e.currentTarget.getBoundingClientRect();
+    const pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
     const keyboard = byKeyboard(e);
-    const c = keyboard
-      ? shown.findIndex((x) => x.elementId === current.elementId)
-      : (columnAt(widths, scroll.left, e.clientX - r.left) ?? -1);
-    const col = c >= 0 ? shown[c] : undefined;
-    if (!col) {
-      setMenu({ at, id: 'xsheet.gridMenu', label: 'Exposure Sheet', groups: sheetGridMenu(view) });
-      return;
-    }
-    const frame = keyboard ? current.frame : frameAt(thumbnails, scroll.top, e.clientY - r.top);
-    const inSel =
-      cells?.elementIds.includes(col.elementId) === true && frame >= cells.from && frame <= cells.to;
-    const target = inSel
-      ? { elementIds: cells.elementIds, from: cells.from, to: cells.to, elementId: col.elementId, frame }
-      : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
-    void drawingAt(col.elementId, frame).then((drawing) => {
+    // The keyboard's menu acts on the current cell (E-48), read as the key is pressed: the panel's last read can be a
+    // notice behind (an agent's move of the current cell just before the key).
+    const where: Promise<{ elementId: string | null; frame: number; cells: GridModel['cells'] }> = keyboard
+      ? engine
+          .run('cell.selection.get', {})
+          .done.then((env) => {
+            const sel = obj(env.result);
+            const ids = Array.isArray(sel['elementIds'])
+              ? sel['elementIds'].filter((x): x is string => typeof x === 'string')
+              : [];
+            const f = typeof sel['from'] === 'number' ? sel['from'] : 1;
+            return {
+              elementId: typeof sel['currentElementId'] === 'string' ? sel['currentElementId'] : null,
+              frame: typeof sel['currentFrame'] === 'number' ? sel['currentFrame'] : 1,
+              cells:
+                ids.length > 0
+                  ? { elementIds: ids, from: f, to: typeof sel['to'] === 'number' ? sel['to'] : f }
+                  : null,
+            };
+          })
+          .catch(() => ({ elementId: current.elementId, frame: current.frame, cells }))
+      : Promise.resolve({ elementId: null, frame: 1, cells });
+    void where.then(async (w) => {
+      const c = keyboard
+        ? shown.findIndex((x) => x.elementId === w.elementId)
+        : (columnAt(widths, scroll.left, pointer.x) ?? -1);
+      const col = c >= 0 ? shown[c] : undefined;
+      if (!col) {
+        setMenu({ at, id: 'xsheet.gridMenu', label: 'Exposure Sheet', groups: sheetGridMenu(view) });
+        return;
+      }
+      const frame = keyboard ? w.frame : frameAt(thumbnails, scroll.top, pointer.y);
+      const sel = w.cells;
+      const inSel = sel?.elementIds.includes(col.elementId) === true && frame >= sel.from && frame <= sel.to;
+      const target = inSel
+        ? { elementIds: sel.elementIds, from: sel.from, to: sel.to, elementId: col.elementId, frame }
+        : { elementIds: [col.elementId], from: frame, to: frame, elementId: col.elementId, frame };
+      const drawing = await drawingAt(col.elementId, frame);
       setMenu({
         at,
         id: 'xsheet.cellMenu',
@@ -783,6 +807,7 @@ export function ExposureSheetPanel() {
   );
 
   useEffect(() => {
+    const began = performance.now();
     const ctx = gridRef.current?.getContext('2d');
     if (ctx)
       drawGrid(ctx, model, {
@@ -793,6 +818,21 @@ export function ExposureSheetPanel() {
       });
     const n = numbersRef.current?.getContext('2d');
     if (n) drawFrameNumbers(n, model, { width: NUMBERS_WIDTH, height: size.height, scrollTop: scroll.top });
+    // M0 diagnostics only (plan §11's window budgets, desktop/src/diagnostics/sheetBudgets.ts): each draw's work and
+    // what it showed. Absent from the default build.
+    if (__TT_M0_DIAGNOSTICS__) {
+      const probe = (window as { __ttSheetDraws?: unknown[] }).__ttSheetDraws;
+      probe?.push({
+        at: began,
+        ms: performance.now() - began,
+        scrollTop: scroll.top,
+        scrollLeft: scroll.left,
+        cells: model.cells
+          ? `${model.cells.elementIds.join(',')}:${String(model.cells.from)}-${String(model.cells.to)}`
+          : '',
+        thumbs: model.thumbs?.size ?? 0,
+      });
+    }
   }, [model, size, scroll]);
 
   const boxes = columnBoxes(widths);

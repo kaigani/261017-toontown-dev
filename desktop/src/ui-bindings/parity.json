@@ -28579,7 +28579,8 @@
     {
       "command": "shell.thumbnailsReady",
       "files": [
-        "desktop/src/panels/CellsPage.tsx"
+        "desktop/src/panels/CellsPage.tsx",
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {
@@ -30660,6 +30661,12 @@
       "command": "xsheet.scene",
       "files": [
         "desktop/src/xsheet/SheetToolbar.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.thumbnailsProgress",
+      "files": [
+        "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
     },
     {

@@ -527,6 +527,25 @@ describe('the Exposure Sheet context menus', () => {
     });
   });
 
+  it('the menu key acts on the current cell as the kernel has it when pressed (E-48), not the last one read', async () => {
+    let current = { currentElementId: 'el_bob', currentFrame: 1 };
+    const h = await mounted(() => [BOB, ANN], {
+      'cell.selection.get': () => ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, ...current }),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob', 'Ann']));
+    });
+    // An agent moves the current cell; no notice has reached the panel yet.
+    current = { currentElementId: 'el_ann', currentFrame: 5 };
+    fireEvent.contextMenu(grid(), { clientX: 0, clientY: 0 });
+    fireEvent.click(await item('xsheet.cellMenu', 'xsheet.cell.insertBlank'));
+    await waitFor(() => {
+      expect(sentOf(h, 'cell.blank.add').map((x) => x.params)).toEqual([
+        { elementIds: ['el_ann'], frame: 5 },
+      ]);
+    });
+  });
+
   it('Set Exposure to N opens prefilled with the exposure’s length and sends it at OK', async () => {
     const h = await mounted(() => [BOB]);
     await waitFor(() => {
