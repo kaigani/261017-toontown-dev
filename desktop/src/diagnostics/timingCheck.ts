@@ -579,7 +579,15 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
     return {
       rows: await run('timeline.rows.list', {}),
       sheet: await run('xsheet.exposures.get', {}),
-      lightTable: await run('xsheet.lightTable.list', {}),
+      // The light table's items by what they show (an item's id is new at each add).
+      lightTable: (((await run('xsheet.lightTable.list', {}))['items'] as Json[] | undefined) ?? []).map(
+        (i) => ({
+          elementId: i['elementId'],
+          drawingId: i['drawingId'],
+          visible: i['visible'],
+          placement: i['placement'],
+        }),
+      ),
       cells: await run('cell.selection.get', {}),
       ui,
       history: { position: history['position'], labels: entries.map((e) => e['label']) },
@@ -799,10 +807,17 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         if (changedDocument) {
           await run('edit.undo', {});
         } else if (r.before) {
+          // A UI change to the light table (no undo step): the window's new items are removed before the direct run.
+          const items = ((await run('xsheet.lightTable.list', {}))['items'] as Json[] | undefined) ?? [];
+          const added = items.slice(before.lightTable.length).map((i) => i['itemId']);
+          if (added.length > 0) await run('xsheet.lightTable.remove', { itemIds: added });
           const cells = before.cells;
           const ids = Array.isArray(cells['elementIds']) ? (cells['elementIds'] as string[]) : [];
-          if (ids.length > 0)
-            await run('cell.select', { elementIds: ids, from: cells['from'], to: cells['to'] });
+          // A cell range only (rows selected answer frame 0; the Timeline's selection below restores rows).
+          const from = typeof cells['from'] === 'number' ? cells['from'] : 0;
+          const rowsSelected = typeof cells['rowsSelected'] === 'number' ? cells['rowsSelected'] : 0;
+          if (ids.length > 0 && from >= 1 && rowsSelected === 0)
+            await run('cell.select', { elementIds: ids, from, to: cells['to'] });
           await run('edit.selection.set', { context: 'timeline', ids: r.before.timelineIds });
           if (r.before.element)
             await run('app.context.set', { elementId: r.before.element, frame: r.before.frame });
