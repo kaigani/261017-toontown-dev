@@ -1399,24 +1399,8 @@ async def build_and_run(t: Table, only: set) -> None:
                          "effect": (lambda f: lambda b, a, k: a["onionSkin"][f] != b["onionSkin"][f])(direction),
                          "disabled": ("dom", f"{view}.aid.{aid}")})
 
-        async def panels():
-            return await cmd("window.panel.list", {})
-        rows.append({"name": f"{view} chrome › staticLightTablePanel", "spec": f"{spec_line('drawAid.staticLightTablePanel.set')}; 02 §10",
-                     "action": ("dom", f"{view}.aid.staticLightTablePanel"), "expect": ("drawAid.staticLightTablePanel.set", {"visible": True}),
-                     "label": None, "setup": into, "state": aids, "effect": lambda b, a, k: True,
-                     "disabled": ("dom", f"{view}.aid.staticLightTablePanel")})
-        for aid, command, params, eff in (
-            ("staticLightTableAdd", "drawAid.staticLightTable.add", {}, lambda b, a, k: len(a["staticLightTable"]) == len(b["staticLightTable"]) + 1),
-            ("staticLightTableShowAll", "drawAid.staticLightTable.set", {"all": True, "visible": True},
-             lambda b, a, k: all(e.get("visible") for e in a["staticLightTable"])),
-            ("staticLightTableClear", "drawAid.staticLightTable.remove", {"all": True}, lambda b, a, k: a["staticLightTable"] == []),
-        ):
-            rows.append({"name": f"{view} chrome › {aid}", "spec": f"{spec_line(command)}; 02 §10.3",
-                         "action": ("dom", f"{view}.aid.{aid}"), "expect": (command, params), "label": None,
-                         "setup": (lambda v: (lambda: focus_view(v)))(view) if aid != "staticLightTableAdd" else
-                         (lambda v: setup(lambda: rect(0, 0), lambda: focus_view(v)))(view),
-                         "state": aids, "effect": eff, "disabled": ("dom", f"{view}.aid.{aid}")})
-
+        # The static light table's interim controls left the Drawing view (M5 ruling E-57): the panel is the
+        # Exposure Sheet's, and its rows are the sheet's.
         async def symmetry():
             s = await cmd("tool.settings.get", {})
             return (s.get("symmetry") or {}).get("mode")

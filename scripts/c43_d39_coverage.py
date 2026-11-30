@@ -69,7 +69,7 @@ def both(aid: str) -> list[str]:
 
 AIDS = ["autoLightTable", "boxHighlighting", "currentOnTop", "grid", "keepSelectionVisible", "lightTableShade",
         "onionNext", "onionOutline", "onionPrevious", "onionSkin", "outlineOnSelection", "sceneBackground",
-        "staticLightTableAdd", "staticLightTableClear", "staticLightTablePanel", "staticLightTableShowAll", "strokes"]
+        "strokes"]  # the static light table's interim controls left the Drawing view (M5 ruling E-57)
 DRAWING_MENU = {"flatten": "Flatten", "optimize": "Optimize", "smooth": "Smooth", "linesToBrush": "Convert Lines to Brush",
                 "breakApart": "Break Text Apart", "centreLine": "Extract Centre Line", "arrange.front": "Bring to Front",
                 "arrange.forward": "Bring Forward", "arrange.backward": "Send Backward", "arrange.back": "Send to Back",

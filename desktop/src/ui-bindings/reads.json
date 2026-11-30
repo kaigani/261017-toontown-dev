@@ -21,7 +21,6 @@
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
         "element.get": ["desktop/src/timeline/TimelinePanel.tsx"],
@@ -89,7 +88,6 @@
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
@@ -573,7 +571,6 @@
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "element.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
@@ -816,6 +813,12 @@
         "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
         "element.get": ["desktop/src/panels/ElementPage.tsx"]
+      }
+    },
+    "float:xsheet:lightTable": {
+      "description": "the Exposure Sheet with its static light table panel shown (04 §15; ruling E-57): the panel's items read",
+      "reads": {
+        "xsheet.lightTable.list": ["desktop/src/xsheet/LightTablePanel.tsx"]
       }
     }
   },

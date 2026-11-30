@@ -411,7 +411,7 @@ pub(crate) fn draw_aid_light_table_shade_set(
     scopes = [ui],
     needs_project,
     example(title = "Show the panel", params = r#"{"visible": true}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_panel_set(cx: &mut Cx, p: Visible) -> Result<Visible, CommandError> {
     change(cx, "staticLightTablePanel", |a| a.static_light_table_panel = p.visible);
@@ -729,7 +729,7 @@ pub(crate) fn precheck_entries(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     needs_project,
     example(title = "Bob's frame 1 under the work", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 1}"#),
     example(title = "Bob's frame 3 over the work, hidden", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 3, "placement": "overlay", "visible": false}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_add(cx: &mut Cx, p: AddParams) -> Result<EntryIdResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -836,7 +836,7 @@ pub(crate) struct Removed {
     scopes = [ui],
     needs_project,
     example(title = "Delete every entry", params = r#"{"all": true}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_remove(cx: &mut Cx, p: RemoveParams) -> Result<Removed, CommandError> {
     let scene = current_scene(cx)?;
@@ -887,7 +887,7 @@ pub(crate) struct EntriesResult {
     needs_project,
     example(title = "Overlay all", params = r#"{"all": true, "placement": "overlay"}"#),
     example(title = "Hide all", params = r#"{"all": true, "visible": false}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_set(cx: &mut Cx, p: SetParams) -> Result<EntriesResult, CommandError> {
     let scene = current_scene(cx)?;
@@ -940,7 +940,7 @@ pub(crate) struct ListParams {
     scopes = [read],
     needs_project,
     example(title = "The current scene's entries", params = "{}"),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_list(cx: &mut Cx, p: ListParams) -> Result<EntriesResult, CommandError> {
     let scene = super::timing::scene_id(cx, p.scene_id.as_deref())?;

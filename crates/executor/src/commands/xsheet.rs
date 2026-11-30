@@ -681,7 +681,7 @@ pub(crate) struct LightTableResult {
     scopes = [read],
     needs_project,
     example(title = "The current scene's static light table", params = "{}"),
-    agent_only = "the static light table panel shows its items directly",
+    gui = "the Exposure Sheet's static light table panel: its items (M5 C5.2b)",
 )]
 pub(crate) fn xsheet_light_table_list(cx: &mut Cx, _p: NoParams) -> Result<LightTableResult, CommandError> {
     let doc = cx.document()?;

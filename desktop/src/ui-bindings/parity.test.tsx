@@ -813,6 +813,19 @@ async function surfaces(): Promise<Surface[]> {
   // The Exposure Sheet in a floating window (M5 C5.2b): its toolbar and grid; then the in-cell editor that typing in
   // the current cell opens (E-54).
   const sheet = host(true);
+  sheet.handlers['xsheet.lightTable.list'] = () =>
+    ok({
+      items: [
+        {
+          itemId: 'lt_1',
+          elementId: 'el_bob',
+          drawingId: 'dr_1',
+          label: '1 in Bob',
+          visible: true,
+          placement: 'under',
+        },
+      ],
+    });
   sheet.handlers['xsheet.exposures.get'] = () =>
     ok({
       sceneId: 'sc_1',
@@ -969,6 +982,50 @@ async function surfaces(): Promise<Surface[]> {
         expect(screen.queryByRole('dialog')).toBeNull();
       });
     }
+  }
+
+  // The static light table panel (04 §15; E-57) shown in the sheet with one item: the panel, its item context and its
+  // empty-panel context.
+  mark(sheet);
+  act(() => {
+    sheet.event('shell.xsheetView', {
+      thumbnails: false,
+      exposureText: false,
+      elementNames: false,
+      notes: true,
+      elementList: false,
+      lightTable: true,
+      toolbar: true,
+      columnWidths: {},
+    });
+  });
+  const ltItem = await waitFor(() => {
+    const i = document.querySelector('[data-tt-id="xsheet.lightTable.lt_1"]');
+    if (!i) throw new Error('no light-table item rendered');
+    return i;
+  });
+  out.push(await settled('float:xsheet:lightTable', document.body));
+  for (const [name, menuId, target] of [
+    ['item', 'xsheet.lightTableItemMenu', () => ltItem],
+    [
+      'panel',
+      'xsheet.lightTablePanelMenu',
+      () => document.querySelector('[data-tt-id="xsheet.lightTable"]') ?? ltItem,
+    ],
+  ] as const) {
+    mark(sheet);
+    act(() => {
+      fireEvent.contextMenu(target(), { clientX: 10, clientY: 5 });
+    });
+    const m = await waitFor(() => {
+      const x = document.querySelector(`[data-tt-id="${menuId}"]`);
+      if (!x) throw new Error(`no light-table ${name} menu`);
+      return x;
+    });
+    out.push(await settled(`xsheetLightTableMenu:${name}`, m));
+    act(() => {
+      fireEvent.keyDown(m, { key: 'Escape' });
+    });
   }
   cleanup();
 

@@ -86,6 +86,9 @@
     "dialog:Update Element Note",
     "dialog:Marker Colour",
     "xsheetContextMenu:emptyArea",
+    "float:xsheet:lightTable",
+    "xsheetLightTableMenu:item",
+    "xsheetLightTableMenu:panel",
     "float:properties:drawing",
     "float:properties:element",
     "float:properties:peg"
@@ -2322,6 +2325,112 @@
       }
     },
     {
+      "id": "xsheet.add.annotation",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation"
+      }
+    },
+    {
+      "id": "xsheet.add.drawing",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing"
+      }
+    },
+    {
+      "id": "xsheet.add.image",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image"
+      }
+    },
+    {
+      "id": "xsheet.add.media",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media"
+      }
+    },
+    {
+      "id": "xsheet.add.sound",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound"
+      }
+    },
+    {
+      "id": "xsheet.elementList",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "elementList": true
+      }
+    },
+    {
+      "id": "xsheet.lightTable.lt_1.placement",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "itemIds": [
+          "lt_1"
+        ],
+        "placement": "over"
+      }
+    },
+    {
+      "id": "xsheet.lightTable.lt_1.visible",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "itemIds": [
+          "lt_1"
+        ],
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanel",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "xsheet.panel.set"
+      ],
+      "params": {
+        "lightTable": false
+      }
+    },
+    {
+      "id": "xsheet.thumbnails",
+      "surface": "float:xsheet:lightTable",
+      "commands": [
+        "xsheet.display.set"
+      ],
+      "params": {
+        "thumbnails": true
+      }
+    },
+    {
       "id": "jobsWindow.cancel.job-7",
       "surface": "jobsWindow",
       "commands": [
@@ -2450,45 +2559,6 @@
       ],
       "params": {
         "useSceneColour": true
-      }
-    },
-    {
-      "id": "cameraView.aid.staticLightTableAdd",
-      "surface": "main",
-      "commands": [
-        "drawAid.staticLightTable.add"
-      ],
-      "params": {}
-    },
-    {
-      "id": "cameraView.aid.staticLightTableClear",
-      "surface": "main",
-      "commands": [
-        "drawAid.staticLightTable.remove"
-      ],
-      "params": {
-        "all": true
-      }
-    },
-    {
-      "id": "cameraView.aid.staticLightTablePanel",
-      "surface": "main",
-      "commands": [
-        "drawAid.staticLightTablePanel.set"
-      ],
-      "params": {
-        "visible": true
-      }
-    },
-    {
-      "id": "cameraView.aid.staticLightTableShowAll",
-      "surface": "main",
-      "commands": [
-        "drawAid.staticLightTable.set"
-      ],
-      "params": {
-        "all": true,
-        "visible": true
       }
     },
     {
@@ -7427,6 +7497,153 @@
         "sound.stop"
       ],
       "params": {}
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.deleteAll",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.remove"
+      ],
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.hideAll",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.item.delete",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.remove"
+      ],
+      "params": {
+        "itemIds": [
+          "lt_1"
+        ]
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.item.hideOthers",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "itemIds": [
+          "lt_1"
+        ],
+        "apply": "others",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.item.showHide",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "itemIds": [
+          "lt_1"
+        ],
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.overlayAll",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "placement": "over"
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.showAll",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "visible": true
+      }
+    },
+    {
+      "id": "xsheet.lightTableItemMenu.xsheet.lightTable.underlayAll",
+      "surface": "xsheetLightTableMenu:item",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "placement": "under"
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanelMenu.xsheet.lightTable.deleteAll",
+      "surface": "xsheetLightTableMenu:panel",
+      "commands": [
+        "xsheet.lightTable.remove"
+      ],
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanelMenu.xsheet.lightTable.hideAll",
+      "surface": "xsheetLightTableMenu:panel",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "visible": false
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanelMenu.xsheet.lightTable.overlayAll",
+      "surface": "xsheetLightTableMenu:panel",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "placement": "over"
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanelMenu.xsheet.lightTable.showAll",
+      "surface": "xsheetLightTableMenu:panel",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "visible": true
+      }
+    },
+    {
+      "id": "xsheet.lightTablePanelMenu.xsheet.lightTable.underlayAll",
+      "surface": "xsheetLightTableMenu:panel",
+      "commands": [
+        "xsheet.lightTable.set"
+      ],
+      "params": {
+        "apply": "all",
+        "placement": "under"
+      }
     }
   ],
   "guiOnly": [
@@ -8438,6 +8655,11 @@
     {
       "id": "xsheet.scene",
       "surface": "float:xsheet:editor",
+      "reason": "placeholder"
+    },
+    {
+      "id": "xsheet.scene",
+      "surface": "float:xsheet:lightTable",
       "reason": "placeholder"
     },
     {
@@ -23295,6 +23517,13 @@
       "commands": [
         "xsheet.columnWidth.set"
       ]
+    },
+    {
+      "id": "xsheet:lightTableMove",
+      "surface": "xsheet",
+      "commands": [
+        "xsheet.lightTable.move"
+      ]
     }
   ],
   "callSites": [
@@ -23481,10 +23710,6 @@
     {
       "command": "drawAid.state.get",
       "file": "desktop/src/shell/toolbarGroups.tsx"
-    },
-    {
-      "command": "drawAid.staticLightTable.list",
-      "file": "desktop/src/panels/ViewChrome.tsx"
     },
     {
       "command": "edit.history.get",
@@ -23985,6 +24210,18 @@
     {
       "command": "xsheet.exposures.get",
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
+    },
+    {
+      "command": "xsheet.lightTable.list",
+      "file": "desktop/src/xsheet/LightTablePanel.tsx"
+    },
+    {
+      "command": "xsheet.lightTable.move",
+      "file": "desktop/src/xsheet/LightTablePanel.tsx"
+    },
+    {
+      "command": "xsheet.lightTable.set",
+      "file": "desktop/src/xsheet/LightTablePanel.tsx"
     }
   ],
   "surfaceReads": [
@@ -24981,6 +25218,10 @@
       "query": "xsheet.exposures.get"
     },
     {
+      "surface": "float:xsheet:lightTable",
+      "query": "xsheet.lightTable.list"
+    },
+    {
       "surface": "jobsWindow",
       "query": "job.list"
     },
@@ -25015,10 +25256,6 @@
     {
       "surface": "loadReport",
       "query": "drawAid.state.get"
-    },
-    {
-      "surface": "loadReport",
-      "query": "drawAid.staticLightTable.list"
     },
     {
       "surface": "loadReport",
@@ -25123,10 +25360,6 @@
     {
       "surface": "main",
       "query": "drawAid.state.get"
-    },
-    {
-      "surface": "main",
-      "query": "drawAid.staticLightTable.list"
     },
     {
       "surface": "main",
@@ -25283,10 +25516,6 @@
     {
       "surface": "startScreen",
       "query": "drawAid.state.get"
-    },
-    {
-      "surface": "startScreen",
-      "query": "drawAid.staticLightTable.list"
     },
     {
       "surface": "startScreen",
@@ -26279,7 +26508,8 @@
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/LightTablePanel.tsx"
       ]
     },
     {
@@ -26543,36 +26773,6 @@
       "files": [
         "desktop/src/panels/ViewChrome.tsx",
         "desktop/src/shell/toolbarGroups.tsx"
-      ]
-    },
-    {
-      "command": "drawAid.staticLightTable.add",
-      "files": [
-        "desktop/src/panels/ViewChrome.tsx"
-      ]
-    },
-    {
-      "command": "drawAid.staticLightTable.list",
-      "files": [
-        "desktop/src/panels/ViewChrome.tsx"
-      ]
-    },
-    {
-      "command": "drawAid.staticLightTable.remove",
-      "files": [
-        "desktop/src/panels/ViewChrome.tsx"
-      ]
-    },
-    {
-      "command": "drawAid.staticLightTable.set",
-      "files": [
-        "desktop/src/panels/ViewChrome.tsx"
-      ]
-    },
-    {
-      "command": "drawAid.staticLightTablePanel.set",
-      "files": [
-        "desktop/src/panels/ViewChrome.tsx"
       ]
     },
     {
@@ -27681,7 +27881,8 @@
         "desktop/src/shell/toolbarGroups.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/LightTablePanel.tsx"
       ]
     },
     {
@@ -27753,7 +27954,8 @@
         "desktop/src/shell/toolbarGroups.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
-        "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        "desktop/src/xsheet/ExposureSheetPanel.tsx",
+        "desktop/src/xsheet/LightTablePanel.tsx"
       ]
     },
     {
@@ -29968,9 +30170,118 @@
       ]
     },
     {
+      "command": "xsheet.lightTable",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
       "command": "xsheet.lightTable.add",
       "files": [
         "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.changed",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.deleteAll",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.dropAt",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.empty",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.hideAll",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.item.delete",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.item.hideOthers",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.item.showHide",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.list",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.move",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.overlayAll",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.remove",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.set",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx",
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.showAll",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTable.underlayAll",
+      "files": [
+        "desktop/src/xsheet/lightTableModel.ts"
+      ]
+    },
+    {
+      "command": "xsheet.lightTableItemMenu",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
+      ]
+    },
+    {
+      "command": "xsheet.lightTablePanelMenu",
+      "files": [
+        "desktop/src/xsheet/LightTablePanel.tsx"
       ]
     },
     {

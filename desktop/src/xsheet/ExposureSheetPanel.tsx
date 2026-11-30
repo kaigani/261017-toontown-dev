@@ -25,6 +25,7 @@ import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from '
 import { NO_TRAVEL, previewOf } from './gesture';
 import { openCellDialog, type CellDialogItem } from './cellDialogs';
 import { sheetCellMenu, sheetGridMenu, sheetHeaderMenu, type CellDrawing, type SheetGroup } from './menus';
+import { LightTablePanel } from './LightTablePanel';
 import { SheetHeaders, type SheetHeadersApi } from './SheetHeaders';
 import { SheetToolbar } from './SheetToolbar';
 import { cellText, parseSheet, parseXsheetView, type SheetAnswer, type XsheetView } from './model';
@@ -48,6 +49,8 @@ const HEADER_HEIGHT = 24;
 const NUMBERS_WIDTH = 48;
 /** Rows and columns read beyond the window in view, so a short scroll draws without waiting. */
 const READ_MARGIN = 20;
+/** The static light-table panel's width (04 §12.2: optional, right). */
+const LIGHT_TABLE_WIDTH = 200;
 const PLATFORM = platformOf(typeof navigator === 'undefined' ? '' : navigator.userAgent);
 
 /** The arrow keys' steps of the current cell (04 §12.5): up and down a frame, left and right a shown column. */
@@ -107,6 +110,7 @@ export function ExposureSheetPanel() {
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   const thumbnails = view?.thumbnails ?? false;
+  const lightTableShown = view?.lightTable === true;
   const shown = useMemo(() => (sheet?.columns ?? []).filter((c) => c.visible), [sheet]);
   // A header border dragged: its width while the drag lasts, then the committed width until the view notice carries
   // it (the override holds only under the view it was set with; a refusal drops it).
@@ -358,6 +362,18 @@ export function ExposureSheetPanel() {
     firstFrame: 1,
     scrollTop: surface === 'xsheetHeaders' ? 0 : scroll.top,
     scrollLeft: scroll.left,
+    // The static light-table panel right of the grid, in the grid's own pixels (cells dragged onto it are sent to it,
+    // 04 §12.9, §15.2): only the grid's gestures drop there.
+    ...(lightTableShown && surface === 'xsheetGrid'
+      ? {
+          lightTable: {
+            x: size.width,
+            y: -HEADER_HEIGHT,
+            width: LIGHT_TABLE_WIDTH,
+            height: size.height + HEADER_HEIGHT,
+          },
+        }
+      : {}),
     platform: PLATFORM,
   });
   const sampleOf = (e: React.PointerEvent, el: Element): TimingSample => {
@@ -698,118 +714,121 @@ export function ExposureSheetPanel() {
       style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflow: 'hidden' }}
     >
       {view?.toolbar !== false ? <SheetToolbar view={view} sceneName={app?.scene?.name ?? null} /> : null}
-      <div
-        ref={boxRef}
-        className="xsheet"
-        data-tt-id="xsheet"
-        tabIndex={0}
-        onWheel={onWheel}
-        onKeyDown={onKeyDown}
-        style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}
-      >
-        <SheetHeaders
-          columns={shown}
-          widths={widths}
-          scrollLeft={scroll.left}
-          width={size.width}
-          height={HEADER_HEIGHT}
-          left={NUMBERS_WIDTH}
-          currentElementId={current.elementId}
-          dropIndex={sheetPreview?.kind === 'drop' ? sheetPreview.index : null}
-          pointer={pointerHandlers('xsheetHeaders')}
-          apiRef={headersApi}
-          onHeaderMenu={openHeaderMenu}
-          rename={(elementId, name) => actions.submitTyped('element.rename', { elementId, name })}
-          previewWidth={(d) => {
-            setWidthDrag(d ? { ...d, view } : null);
-          }}
-          commitWidth={(elementId, width) => {
-            setWidthDrag({ elementId, width, view });
-            void actions.run('xsheet.columnWidth.set', { elementId, width }).then((env) => {
-              if (env.status !== 'ok') setWidthDrag(null);
-            });
-          }}
-        />
-        <canvas
-          ref={numbersRef}
-          data-tt-id="xsheet.frames"
-          width={NUMBERS_WIDTH}
-          height={size.height}
-          style={{ position: 'absolute', left: 0, top: HEADER_HEIGHT }}
-        />
-        <canvas
-          ref={gridRef}
-          data-tt-id="xsheet.grid"
-          data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
-          data-tt-thumbnails={String(thumbnails)}
-          data-tt-window={JSON.stringify({ from, to })}
-          data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
-          data-tt-cells={cells ? JSON.stringify(cells) : ''}
-          data-tt-current={JSON.stringify(current)}
-          width={size.width}
-          height={size.height}
-          style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
-          onDoubleClick={onDoubleClick}
-          onContextMenu={openGridMenu}
-          {...pointerHandlers('xsheetGrid')}
-        />
-        {editing ? (
-          <input
-            ref={editorRef}
-            className="xsheet-cell-editor"
-            value={editing.text}
-            aria-label="Drawing name"
-            {...(editing.refusal !== undefined
-              ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
-              : {})}
-            data-tt-role="textField"
-            data-tt-id="xsheet.cellEditor"
-            data-tt-command="cell.label.set"
-            data-tt-params={JSON.stringify({
-              elementIds: [editing.elementId],
-              from: editing.frame,
-              to: editing.frame,
-              createMissing: true,
-            })}
-            style={{
-              position: 'absolute',
-              left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,
-              top: HEADER_HEIGHT + (editing.frame - 1) * rowHeight(thumbnails) - scroll.top,
-              width: editorWidth(editing.elementId),
-              height: rowHeight(thumbnails),
-              boxSizing: 'border-box',
-              userSelect: 'text',
-              WebkitUserSelect: 'text',
+      <div style={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
+        <div
+          ref={boxRef}
+          className="xsheet"
+          data-tt-id="xsheet"
+          tabIndex={0}
+          onWheel={onWheel}
+          onKeyDown={onKeyDown}
+          style={{ position: 'relative', flex: '1 1 auto', minWidth: 0, minHeight: 0, overflow: 'hidden' }}
+        >
+          <SheetHeaders
+            columns={shown}
+            widths={widths}
+            scrollLeft={scroll.left}
+            width={size.width}
+            height={HEADER_HEIGHT}
+            left={NUMBERS_WIDTH}
+            currentElementId={current.elementId}
+            dropIndex={sheetPreview?.kind === 'drop' ? sheetPreview.index : null}
+            pointer={pointerHandlers('xsheetHeaders')}
+            apiRef={headersApi}
+            onHeaderMenu={openHeaderMenu}
+            rename={(elementId, name) => actions.submitTyped('element.rename', { elementId, name })}
+            previewWidth={(d) => {
+              setWidthDrag(d ? { ...d, view } : null);
             }}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-            }}
-            onChange={(e) => {
-              const text = e.currentTarget.value;
-              const now = editNow.current;
-              if (now) putEditing({ ...now, text });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') endEditing(true);
-              if (e.key === 'Escape') endEditing(false);
-              e.stopPropagation();
-            }}
-            onBlur={() => {
-              endEditing(true);
+            commitWidth={(elementId, width) => {
+              setWidthDrag({ elementId, width, view });
+              void actions.run('xsheet.columnWidth.set', { elementId, width }).then((env) => {
+                if (env.status !== 'ok') setWidthDrag(null);
+              });
             }}
           />
-        ) : null}
-        {menu && (
-          <ContextMenu
-            id={menu.id}
-            label={menu.label}
-            at={menu.at}
-            groups={menu.groups}
-            onClose={() => {
-              setMenu(null);
-            }}
+          <canvas
+            ref={numbersRef}
+            data-tt-id="xsheet.frames"
+            width={NUMBERS_WIDTH}
+            height={size.height}
+            style={{ position: 'absolute', left: 0, top: HEADER_HEIGHT }}
           />
-        )}
+          <canvas
+            ref={gridRef}
+            data-tt-id="xsheet.grid"
+            data-tt-columns={JSON.stringify(shown.map((c) => c.name))}
+            data-tt-thumbnails={String(thumbnails)}
+            data-tt-window={JSON.stringify({ from, to })}
+            data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
+            data-tt-cells={cells ? JSON.stringify(cells) : ''}
+            data-tt-current={JSON.stringify(current)}
+            width={size.width}
+            height={size.height}
+            style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}
+            onDoubleClick={onDoubleClick}
+            onContextMenu={openGridMenu}
+            {...pointerHandlers('xsheetGrid')}
+          />
+          {editing ? (
+            <input
+              ref={editorRef}
+              className="xsheet-cell-editor"
+              value={editing.text}
+              aria-label="Drawing name"
+              {...(editing.refusal !== undefined
+                ? { 'aria-invalid': true, title: editing.refusal, 'data-tt-problem': editing.refusal }
+                : {})}
+              data-tt-role="textField"
+              data-tt-id="xsheet.cellEditor"
+              data-tt-command="cell.label.set"
+              data-tt-params={JSON.stringify({
+                elementIds: [editing.elementId],
+                from: editing.frame,
+                to: editing.frame,
+                createMissing: true,
+              })}
+              style={{
+                position: 'absolute',
+                left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,
+                top: HEADER_HEIGHT + (editing.frame - 1) * rowHeight(thumbnails) - scroll.top,
+                width: editorWidth(editing.elementId),
+                height: rowHeight(thumbnails),
+                boxSizing: 'border-box',
+                userSelect: 'text',
+                WebkitUserSelect: 'text',
+              }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+              }}
+              onChange={(e) => {
+                const text = e.currentTarget.value;
+                const now = editNow.current;
+                if (now) putEditing({ ...now, text });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') endEditing(true);
+                if (e.key === 'Escape') endEditing(false);
+                e.stopPropagation();
+              }}
+              onBlur={() => {
+                endEditing(true);
+              }}
+            />
+          ) : null}
+          {menu && (
+            <ContextMenu
+              id={menu.id}
+              label={menu.label}
+              at={menu.at}
+              groups={menu.groups}
+              onClose={() => {
+                setMenu(null);
+              }}
+            />
+          )}
+        </div>
+        {lightTableShown ? <LightTablePanel width={LIGHT_TABLE_WIDTH} /> : null}
       </div>
     </div>
   );
