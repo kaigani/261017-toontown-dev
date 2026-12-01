@@ -717,10 +717,22 @@ class Table:
     async def row(self, r: dict) -> None:
         name = r["name"]
         rec = {"name": name, "spec": r["spec"], "action": [] if callable(r["action"]) else list(r["action"])}
+        # Each phase's duration (seconds), recorded with the row: a row that passes only after a long wait names the
+        # phase that waited (M5 C5.2b round 1: the Windows `desktop gui` job's playStop row took 507 s in CI).
+        phases: list = []
+        rec["phases"] = phases
+        began = time.monotonic()
+
+        def phase(what: str, since: float) -> float:
+            now = time.monotonic()
+            phases.append([what, round(now - since, 2)])
+            return now
         try:
             await self.settle_dialogs()
+            at = phase("settleDialogs", began)
             if r.get("setup"):
                 await r["setup"]()
+            at = phase("setup", at)
             # An action known only after the setup (C4.4a: a pen's id) is resolved here.
             if callable(r["action"]):
                 r = {**r, "action": r["action"]()}
@@ -730,17 +742,25 @@ class Table:
             rec["clicks"] = []
             ok_all = True
             for k in range(clicks):
+                at = time.monotonic()
                 before = await r["state"]()
+                at = phase(f"{k}.stateBefore", at)
                 want = r["expect"](before) if callable(r["expect"]) else r["expect"]
                 pos = await self.position()
+                at = phase(f"{k}.position", at)
                 await self.mark()
+                at = phase(f"{k}.mark", at)
                 self.want = want
                 self.gesture_record = None
                 how = await self.do(r["action"])
+                at = phase(f"{k}.do", at)
                 await asyncio.sleep(r.get("wait", 0.8))
                 sent = await self.observed(want)
+                at = phase(f"{k}.observed", at)
                 after = await r["state"]()
+                at = phase(f"{k}.stateAfter", at)
                 steps = await self.steps_since(pos)
+                at = phase(f"{k}.steps", at)
                 label = r.get("label")
                 expect_steps = [] if label is None else [[label, self.WHO]]
                 got_steps = [list(s) for s in steps]
@@ -771,6 +791,12 @@ class Table:
                 rec["clicks"].append(click)
                 ok_all = ok_all and ok
             rec["ok"] = ok_all
+            total = time.monotonic() - began
+            if total > 30.0:
+                t0 = time.monotonic()
+                await e2e.run_cmd(self.s, "app.info.get", {})
+                print(f"note D-39 {name}: {total:.1f} s; phases {phases}; a trivial read now answers in "
+                      f"{time.monotonic() - t0:.2f} s", flush=True)
             self.run.check(ok_all, f"D-39 {name}: {self.CLAIM} ({r['spec']})",
                            [{k: c[k] for k in ("expected", "sent", "effect", "steps", "expectedSteps")} for c in rec["clicks"]])
             if r.get("after"):
