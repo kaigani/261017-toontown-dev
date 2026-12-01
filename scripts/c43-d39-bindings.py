@@ -1,6 +1,7 @@
 """M4 C4.3b ruling D-39: every GUI binding added in C4.3b exercised once through the real window (Windows).
 
 Usage: python scripts/c43-d39-bindings.py <toontown binary> <out dir> [--mode os|mcp] [--only NAME[,NAME...]]
+       [--share all|xsheet|rest]  (M5 ruling E-81: CI runs the sheet's rows, by their family, in their own job)
 
 Two forms of the same table (rulings D-39, D-40). `--mode os` (Windows workstation): real OS input, the page's IPC
 requests observed through the webview's debugging port. `--mode mcp` (CI, both OSes): the attached MCP interface, see
@@ -470,14 +471,22 @@ class Table:
             raise RuntimeError(f"setup {n} {p}: {json.dumps(env)[:600]}")
         return env.get("result") if env.get("result") is not None else {}
 
-    async def position(self) -> int:
-        return (await self.cmd("edit.history.get", {"limit": 1000})).get("position", 0)
+    async def _done_steps(self) -> list:
+        """The last 200 steps up to the history's position (the steps an undo would undo), oldest first."""
+        p = (await self.cmd("edit.history.get", {"limit": 1})).get("position", 0)
+        h = await self.cmd("edit.history.get", {"offset": max(0, p - 200), "limit": 200})
+        return [e for e in (h.get("entries") or []) if e.get("index", 0) <= p]
 
-    async def steps_since(self, pos: int) -> list:
-        # Read from `pos`: `edit.history.get` answers `limit` entries from `offset`, so a table whose shared history has
-        # passed 1,000 steps read nothing past them from offset 0 (run 46521018119, a late row's step not seen).
-        h = await self.cmd("edit.history.get", {"offset": pos, "limit": 1000})
-        return [(e.get("label"), e.get("source")) for e in (h.get("entries") or [])[: max(0, h.get("position", 0) - pos)]]
+    async def position(self) -> list:
+        """The step ids done before an action. Positions do not identify steps: past 1,000 steps a read from offset 0
+        sees none of the newest (run 46521018119), and at the history's memory bound (E-51) each new step drops the
+        oldest, so the position stays where it was (run 46538607187)."""
+        return [e.get("stepId") for e in await self._done_steps()]
+
+    async def steps_since(self, before: list) -> list:
+        """The steps an action made: those done now that were not done before it."""
+        old = set(before)
+        return [(e.get("label"), e.get("source")) for e in await self._done_steps() if e.get("stepId") not in old]
 
     def recorded(self) -> list:
         """The page's commands since `clear`, without the canvas's own record of its back-end measurement (a
@@ -1159,7 +1168,7 @@ class McpTable(Table):
 
 # ----- the rows --------------------------------------------------------------------------------------------------------
 
-async def build_and_run(t: Table, only: set) -> None:
+async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     cmd = t.cmd
     await cmd("prefs.set", {"values": {"files.backups.count": 5}})
     await cmd("project.create", {"name": "D39", "onUnsaved": "fail"})
@@ -3378,7 +3387,14 @@ async def build_and_run(t: Table, only: set) -> None:
     # M5 C5.2b: the Exposure Sheet, the static light table panel and the Element page.
     rows.extend(await xsheet_rows(t, bob))
 
+    def in_share(r: dict) -> bool:
+        """M5 ruling E-81: a row's family decides its job (a new sheet row lands in the sheet's job unedited)."""
+        sheet = r.get("family") == "xsheet"
+        return share == "all" or (share == "xsheet") == sheet
+
     for r in rows:
+        if not in_share(r):
+            continue
         if r.get("skip"):
             await r["setup"]()
             continue
@@ -3416,19 +3432,24 @@ async def build_and_run(t: Table, only: set) -> None:
         # it. Tolerated when it has nothing to do (a row that replaced the project).
         await e2e.run_cmd(t.s, "app.context.set", {"elementId": bob, "frame": 1})
 
-    if not only or any("context menus" in o for o in only):
+    # M5 ruling E-81: the rows outside the table's list (the menus' bounds, the layout, the browser chrome, the jobs, the
+    # recent hint, the load report) are the rest's; the sheet's job closes the project and judges its own rows' disabled
+    # states as the rest's does.
+    rest_share = share != "xsheet"
+    if rest_share and (not only or any("context menus" in o for o in only)):
         await menu_bounds_row(t, bob)
-    if not only or any("Timeline" in o for o in only):
+    if rest_share and (not only or any("Timeline" in o for o in only)):
         await e2e.run_cmd(t.s, "window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
         await timeline_layout_row(t)
-    if not only or any("browser" in o for o in only):
+    if rest_share and (not only or any("browser" in o for o in only)):
         await browser_chrome_row(t)
-    await jobs_row(t)
-    await recent_hint_row(t)
+    if rest_share:
+        await jobs_row(t)
+        await recent_hint_row(t)
     # Saved first: the agent's session may not discard (its policy), and the close must not ask.
     await e2e.run_cmd(t.s, "project.saveAs", {"path": str(t.work / "D39-final.animpkg"), "onExists": "overwrite"})
     await asyncio.sleep(1.0)
-    if not only or any("load report" in o for o in only):
+    if rest_share and (not only or any("load report" in o for o in only)):
         await load_report_row(t, t.work / "D39-final.animpkg")
     await cmd("project.close", {"onUnsaved": "fail"})
     await t.disabled_checks()
@@ -3439,12 +3460,7 @@ async def build_and_run(t: Table, only: set) -> None:
         # A probe replaced the row runners (the reviewer's c43b-r2-live.py a3 runs its own subset of the rows).
         print("note D-39 coverage: not checked, the row runners were replaced (a probe's subset of the rows)", flush=True)
     if not only and own:
-        cov39 = _load("c43d39coverage", "c43_d39_coverage.py")
-        ran = {r.get("name") for r in t.rows}
-        missing = sorted(cov39.named_rows() - ran)
-        t.run.check(not missing and not cov39.problems(),
-                    "D-39 coverage: every commanded control has its rows or a reason, and every row named ran",
-                    {"missing": missing, "problems": cov39.problems()})
+        await share_check(t, rows, share, only)
     # A test-only session a failed row left open is closed here, in the task that opened it (left open, it ends the
     # table's own session with an error at its exit).
     await close_second()
@@ -3671,6 +3687,14 @@ async def xsheet_rows(t: Table, bob: str) -> list:
              element_on_clipboard_then_cells)
     menu_row("cell", "paste", "Paste", "edit.paste", xs, "a", runs_changed, cells_copied,
              where=lambda: {"elementId": ctx["a"], "frame": 15})
+
+    # Ruling E-80: Paste as New Drawings, the copied cells (frames 2-3) as new drawings at the clicked cell (13.16).
+    async def cells_on_clipboard():
+        await cells_selected()
+        await cmd("edit.copy", {"context": "xsheet"})
+    menu_row("cell", "pasteNewDrawings", "Paste as New Drawings", "cell.clipboard.apply",
+             lambda: {"elementId": ctx["a"], "frame": 2, "mode": "newDrawings"}, "a",
+             lambda b, a, k: len(a["bank"]) > len(b["bank"]), cells_on_clipboard, spec="04 §12.8; 04 §13.16; ruling E-80")
     menu_row("cell", "delete", "Delete", "edit.delete", xs, "a", runs_changed, cells_selected)
 
     # ----- the column-header context (04 §12.8 lines 882-885) --------------------------------------------------------
@@ -4071,6 +4095,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         await bob_alone()
     rows[-1]["after"] = last_row_cleanup
 
+    # M5 ruling E-81: every row defined here is the sheet's family, so it runs in the sheet's CI job.
+    for r in rows:
+        r["family"] = "xsheet"
     # The undo step each command makes: its label as the kernel declares it (as the Timeline's rows).
     labels: dict = {}
     for r in rows:
@@ -4387,6 +4414,15 @@ async def timeline_rows(t: Table, bob: str) -> list:
     menu_row("cell", "copy", "Copy", "edit.copy", {"context": "timeline"}, "a", "a",
              lambda b, a, k: a["clip"] != b["clip"] and a["cells"] == b["cells"], element_on_clipboard_then_cells)
     menu_row("cell", "paste", "Paste", "edit.paste", {"context": "timeline"}, "a", "a", cells_changed, cells_copied)
+    # Ruling E-80: Paste as New Drawings at the clicked cell (the window's frame: a predicate on the parameters).
+    async def cells_on_clipboard():
+        await cmd("cell.select", {"elementIds": [ctx["a"]], "from": 2, "to": 3})
+        await cmd("edit.copy", {"context": "timeline"})
+    menu_row("cell", "pasteNewDrawings", "Paste as New Drawings", "cell.clipboard.apply",
+             {"elementId": "TlA", "frame": "the clicked frame", "mode": "newDrawings"}, "a", "a", cells_changed,
+             cells_on_clipboard,
+             point=lambda prm, b: (prm.get("elementId") == ctx["a"] and isinstance(prm.get("frame"), int)
+                                   and prm.get("mode") == "newDrawings"))
     menu_row("cell", "delete", "Delete", "edit.delete", {"context": "timeline"}, "a", "a", cells_changed,
              cells_selected)
 
@@ -5385,7 +5421,30 @@ async def recent_hint_row(t: Table) -> None:
     t.run.save("rows.json", t.rows)
 
 
-async def session_all(app: str, run, out: Path, work: Path, only: set, mode: str = "os") -> list:
+async def share_check(t: Table, rows: list, share: str, only: set) -> None:
+    """D-59 item 2 with M5 ruling E-81: every row the control coverage names ran in exactly one of the two CI jobs. Both
+    jobs compute the same partition of the table by the rows' family: a name in both shares fails (none in both), and
+    each job fails unless every coverage-named row of its share ran (with the other job's check, none in neither: the
+    rest's share is every named row outside the sheet's family). The share is written to `share.json`."""
+    if only:
+        return
+    cov39 = _load("c43d39coverage", "c43_d39_coverage.py")
+    sheet = {r["name"] for r in rows if r.get("family") == "xsheet" and not r.get("skip")}
+    rest = {r["name"] for r in rows if r.get("family") != "xsheet" and not r.get("skip")}
+    both = sorted(sheet & rest)
+    named = cov39.named_rows()
+    mine = named if share == "all" else (named & sheet if share == "xsheet" else named - sheet)
+    ran = {r.get("name") for r in t.rows}
+    missing = sorted(mine - ran)
+    strays = sorted(ran & sheet) if share == "rest" else sorted(ran - sheet) if share == "xsheet" else []
+    t.run.save("share.json", {"share": share, "assigned": sorted(mine), "ran": sorted(ran), "inBoth": both})
+    t.run.check(not missing and not both and not strays and not cov39.problems(),
+                f"D-39 coverage ({share}): every commanded control has its rows or a reason, every row named in this "
+                "job's share ran, no row is in both shares and none ran outside its share",
+                {"missing": missing, "inBoth": both, "outsideShare": strays, "problems": cov39.problems()})
+
+
+async def session_all(app: str, run, out: Path, work: Path, only: set, mode: str = "os", share: str = "all") -> list:
     user = work / "user"
     (user / "Settings").mkdir(parents=True)
     seed = {"agent.policy.defaults": {"policy": "autonomous", "maxJobs": 2, "maxBatchSteps": 1000, "maxInlineImagePx": 2048,
@@ -5413,7 +5472,7 @@ async def session_all(app: str, run, out: Path, work: Path, only: set, mode: str
             await s.initialize()
             await e2e.gui_tree(s, run, lambda r: e2e.by_id(r, "startScreen") is not None, "the GUI is up")
             t = (McpTable if mode == "mcp" else Table)(s, run, out, work)
-            await build_and_run(t, only)
+            await build_and_run(t, only, share)
             return t.rows
     finally:
         e2e.stop(proc)
@@ -5425,6 +5484,9 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--only", default="")
+    ap.add_argument("--share", choices=["all", "xsheet", "rest"], default="all",
+                    help="M5 ruling E-81: one CI job's share of the table: the rows whose family is the Exposure Sheet's "
+                         "(xsheet), or every other row (rest); all (default) runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")
     a = ap.parse_args()
@@ -5438,14 +5500,15 @@ def main() -> int:
     started = time.monotonic()
     rows: list = []
     try:
-        rows = asyncio.run(session_all(a.app, run, out, work, {x for x in a.only.split(",") if x}, a.mode))
+        rows = asyncio.run(session_all(a.app, run, out, work, {x for x in a.only.split(",") if x}, a.mode,
+                                       a.share))
     except Exception as ex:  # noqa: BLE001 - reported as a failure with its text
         import traceback
         traceback.print_exception(ex)
         run.check(False, "the table ran", repr(ex))
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    manifest = {"kind": "toontown.c43b.d39-bindings", "mode": a.mode, "seconds": round(time.monotonic() - started, 1), "rows": len(rows),
+    manifest = {"kind": "toontown.c43b.d39-bindings", "mode": a.mode, "share": a.share, "seconds": round(time.monotonic() - started, 1), "rows": len(rows),
                 "failed": [r.get("name") for r in rows if not r.get("ok")], "failures": run.failures}
     run.save("rows.json", rows)
     run.save("transcript.json", run.transcript)

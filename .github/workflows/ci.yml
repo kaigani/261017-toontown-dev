@@ -1096,7 +1096,7 @@ jobs:
           else
             app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
           fi
-          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "desktop-gui/c43-d39" --mode mcp
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "desktop-gui/c43-d39" --mode mcp --share rest
       # M4 C4.2b (ruling D-5): the canvas's GPU and webview quantities, recorded on the runners with loose sanity bounds
       # (no GPU); the plan's numbers are asserted on the workstation with committed receipts.
       - name: Canvas measurements (C4.2b; loose bounds on CI)
@@ -1194,6 +1194,45 @@ jobs:
         with:
           name: desktop-gui-${{ runner.os }}
           path: desktop-gui/
+
+  # M5 ruling E-81: the D-39 table's Exposure Sheet rows (the rows whose family is the sheet's) in a job of their own, on
+  # the product build the bundle job made; `desktop gui` runs every other row (--share rest). Each job's end-of-table
+  # check computes the same split by the rows' family: a row in both shares fails, and each fails unless every row of
+  # its share ran, so every row runs in exactly one of the two jobs.
+  sheet-gui:
+    name: sheet gui (${{ matrix.os }})
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: desktop-artifact
+      - name: Python with the official MCP SDK
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; else PY=python3; fi
+          $PY -m venv .venv-gui
+          if [ "$RUNNER_OS" = "Windows" ]; then .venv-gui/Scripts/python -m pip install --quiet "mcp==2.0.0"; else .venv-gui/bin/python -m pip install --quiet "mcp==2.0.0"; fi
+      - name: GUI bindings table, the Exposure Sheet's rows (M5 ruling E-81, D-39, MCP form)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            tar -xzf desktop-artifact/default-build/Toontown-macos-arm64.app.tar.gz -C desktop-artifact
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "sheet-gui/c43-d39" --mode mcp --share xsheet
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sheet-gui-${{ runner.os }}
+          path: sheet-gui/
 
   # M5 C5.1b (plan §9, ruling E-12): the Timeline's three-way rows in the running window, on the diagnostics build the
   # bundle job made: each gesture of the plan's §6.3 made through the window's event path on the kernel's sample
