@@ -17,7 +17,7 @@ async def test(t,n):
  await c('element.timing.set',{'elementIds':[els['Peg-B']],'duration':100})
  await c('element.parent.set',{'elementIds':[els['Bob']],'parentId':els['Peg-A']})
  await c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True})
- await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'drawingView','corners':'sides','docks':{'bottom':[{'tabs':['xsheet'],'current':'xsheet','size':(190 if n in (6,7) else 350)}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
+ await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'drawingView','corners':'sides','docks':{'bottom':[{'tabs':['xsheet'],'current':'xsheet','size':(190 if n in (6,7) else 350)}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':['playStop']}}})
  await asyncio.sleep(1)
  t.cdp=D.Cdp(D.CDP_PORT);D.front()
  async def state(label):
@@ -84,17 +84,30 @@ async def test(t,n):
    t.cdp.record();t.clear();move(a);D.e6._send_button(True);await asyncio.sleep(.3);out['pressed']=t.cdp.js("[...document.querySelectorAll('[data-tt-role=listitem]')].map(e=>({id:e.dataset.ttId,capture:e.hasPointerCapture(1)}))");await c('element.order.set',{'order':'xsheet','elementIds':[els['Alice'],els['Bob']]});await asyncio.sleep(.5);move(b);D.e6._send_button(False);await asyncio.sleep(.5);out['refusal']=ui();out['dragCommands']=[{'command':x.get('command'),'params':x.get('params')} for x in t.recorded()];await state('conflict')
    drag(rect('xsheet.elementList.'+els['Alice']+'.name'),rect('xsheet.elementList.'+els['Bob']+'.name'));await state('plainDrag')
   if n==10:
-   t.click('xsheet.thumbnails');await asyncio.sleep(3)
-   def pixels():return t.cdp.js("(()=>{let g=document.querySelector('[data-tt-id=\"xsheet.grid\"]'),c=g.tagName==='CANVAS'?g:g.querySelector('canvas');if(!c)return {html:g.outerHTML.slice(0,500)};let a=c.getContext('2d').getImageData(48,0,80,52).data,h=2166136261,n=0;for(let v of a){h=Math.imul(h^v,16777619);if(v)n++}return {hash:h>>>0,nonzero:n,bytes:a.length,width:c.width,height:c.height,scroll:g.dataset.ttScroll,window:g.dataset.ttWindow}})()")
+   t.cdp.js('window.__ttSheetDraws=[]');t.click('xsheet.thumbnails');await asyncio.sleep(3)
+   def pixels():return t.cdp.js("(()=>{let g=document.querySelector('[data-tt-id=\"xsheet.grid\"]'),c=g.tagName==='CANVAS'?g:g.querySelector('canvas');if(!c)return {html:g.outerHTML.slice(0,500)};let a=c.getContext('2d').getImageData(0,0,80,52).data,h=2166136261,n=0;for(let v of a){h=Math.imul(h^v,16777619);if(v)n++}return {hash:h>>>0,nonzero:n,bytes:a.length,width:c.width,height:c.height,scroll:g.dataset.ttScroll,window:g.dataset.ttWindow}})()")
    out['beforePixels']=pixels();await state('thumbnailsBefore')
-   out['stroke']=await c('draw.stroke.add',{'elementId':els['Bob'],'frame':1,'kind':'brush','points':[{'x':10,'y':10},{'x':300,'y':300},{'x':600,'y':10}],'thickness':50})
-   out['pixelSamples']=[]
+   pal=await c('doc.object.get',{'ref':'palette:"Default"','depth':-1});out['paletteRead']='Default palette inspected through doc.object.get; opaque black selected'
+   def black(v):
+    if isinstance(v,dict):
+     if v.get('colourId') and '#000000FF' in json.dumps(v).upper():return v['colourId']
+     for val in v.values():
+      found=black(val)
+      if found:return found
+    if isinstance(v,list):
+     for val in v:
+      found=black(val)
+      if found:return found
+   colour=black(pal);assert colour,'black swatch not found'
+   await c('colour.current.set',{'colourId':colour})
+   out['stroke']=await c('draw.stroke.add',{'elementId':els['Bob'],'frame':1,'kind':'brush','points':[{'x':-100,'y':-100},{'x':0,'y':100},{'x':100,'y':-100}],'pen':{'tipShape':'round','minSize':100,'maxSize':100,'tipAngle':0}})
+   out['content']=await c('draw.drawing.get',{'drawingId':out['stroke']['drawingId']});out['colourObject']=await c('doc.object.get',{'ref':out['content']['nodes'][0]['strokes'][0]['colourId'],'depth':-1});out['pixelSamples']=[]
    for _ in range(5):await asyncio.sleep(1);out['pixelSamples'].append(pixels())
-   await state('thumbnailsAfter');t.click('mainToolbar.playStop');out['playback']=[]
+   out['draws']=t.cdp.js('window.__ttSheetDraws');await state('thumbnailsAfter');await c('playback.loop.set',{'enabled':True});t.click('mainToolbar.playStop');out['startedState']=await c('playback.state.get',{});out['playback']=[]
    for _ in range(10):
     start=time.perf_counter();answer=await c('app.state.get',{});elapsed=time.perf_counter()-start
     out['playback'].append({'ms':round(elapsed*1000,2),'frame':answer['frame'],'playing':answer['playback'],'sheet':t.cdp.js("document.querySelector('[data-tt-id=\"xsheet.grid\"]').dataset.ttCurrent")});await asyncio.sleep(max(0,1-elapsed))
-   t.click('mainToolbar.playStop');await asyncio.sleep(.5);await state('stopped')
+   t.click('mainToolbar.playStop');await asyncio.sleep(.5);out['stoppedState']=await c('playback.state.get',{});await state('stopped')
   out['finalUI']=ui()
  except Exception as ex:out['error']=str(ex);raise
  finally:
