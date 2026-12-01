@@ -124,7 +124,8 @@ async def test(t,n):
    right_at([r['x']+r['width']/2,r['bottom']-20]);await asyncio.sleep(.3);t.click('xsheet.lightTablePanelMenu.xsheet.lightTable.'+action);await asyncio.sleep(.3);await lt(action)
  if n==8:
   t.click('xsheet.elementList');await asyncio.sleep(.5);t.click('xsheet.elementList.'+els['Bob']+'.name');await state('listSelect')
-  t.click('xsheet.elementList.'+els['Bob']+'.visible');await state('hidden');result['elementHidden']=await c('element.get',{'elementId':els['Bob']})
+  t.click('xsheet.elementList.'+els['Bob']+'.visible');await state('hidden');result['hiddenHeaders']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"xsheet.header.\"]')].map(e=>e.textContent)")
+  result['elementHidden']=await c('element.get',{'elementId':els['Bob']})
   t.click('xsheet.elementList.'+els['Bob']+'.visible')
   drag(at_control('xsheet.elementList.'+els['Alice']+'.name'),at_control('xsheet.elementList.'+els['Bob']+'.name'));await asyncio.sleep(.5);await state('reordered')
  if n==9:
