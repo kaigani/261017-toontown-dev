@@ -1,8 +1,9 @@
 // The cell dialogs of both views (04 §13; reviews/M5-C5.2-plan.md §10; reviews/M5-design-xsheet-view.md section 5), on
 // the shared modal manager (D-44, D-49): Set Exposure to N, Extend Exposure, Insert Cells, Create Cycle, Columnate,
 // Rename Drawing and the cell note. Each collects what its command needs and answers the completed reference; Cancel
-// answers nothing and nothing is sent. A typed name or note goes through `submit` (ruling E-53: the kernel decides; a
-// refusal keeps the dialog open). Every number is the window's one numeric field (D-61). Each title is written where
+// answers nothing and nothing is sent. Every dialog sends its command through `submit` while it is open (ruling E-53 for
+// a typed name or note; ruling E-82 item 5 for the numbers and choices): the kernel decides, a refusal keeps the dialog
+// open with what was entered and says why, and the dialog closes only when the command was taken. Every number is the window's one numeric field (D-61). Each title is written where
 // the dialog opens, so the D-44 inventory finds every dialog.
 import type { DialogsApi } from '../shell/dialogsApi';
 import type { CompletedRef, SubmitTyped } from '../timeline/dialogOpen';
@@ -70,8 +71,8 @@ export function cellDialogCommand(d: CellDialogItem): { command: string; params:
   }
 }
 
-/** Opens a cell dialog; resolves with the reference to send, or null when cancelled or when the dialog sent its typed
- *  value itself through `submit` (E-53). */
+/** Opens a cell dialog; resolves with null when cancelled or when the dialog sent its command itself through `submit`
+ *  (every dialog now does: E-53, E-82 item 5). */
 export async function openCellDialog(
   dialogs: DialogsApi,
   item: CellDialogItem,
@@ -100,15 +101,14 @@ export async function openCellDialog(
           min={1}
           max={9999}
           command="cell.exposure.set"
-          onDone={(n) => {
-            close(
-              n === null
-                ? null
-                : {
-                    command: 'cell.exposure.set',
-                    params: { elementIds: ids, from: item.from, to: item.to, length: n },
-                  },
-            );
+          submit={(n) =>
+            submit({
+              command: 'cell.exposure.set',
+              params: { elementIds: ids, from: item.from, to: item.to, length: n },
+            })
+          }
+          onDone={() => {
+            close(null);
           }}
         />
       ));
@@ -122,33 +122,31 @@ export async function openCellDialog(
           min={1}
           max={9999}
           command="cell.fill.apply"
-          onDone={(n) => {
-            close(
-              n === null
-                ? null
-                : { command: 'cell.fill.apply', params: { elementIds: ids, frame: item.from, toFrame: n } },
-            );
+          submit={(n) =>
+            submit({ command: 'cell.fill.apply', params: { elementIds: ids, frame: item.from, toFrame: n } })
+          }
+          onDone={() => {
+            close(null);
           }}
         />
       ));
     case 'insertCells':
       return dialogs.open<CompletedRef>('Insert Cells', (close) => (
         <InsertCellsDialog
-          onDone={(v) => {
-            close(
-              v === null
-                ? null
-                : {
-                    command: 'cell.range.add',
-                    params: {
-                      ...(v.all ? { allElements: true } : { elementIds: ids }),
-                      frame: item.from,
-                      count: v.count,
-                      position: v.before ? 'before' : 'after',
-                      named: v.named,
-                    },
-                  },
-            );
+          submit={(v) =>
+            submit({
+              command: 'cell.range.add',
+              params: {
+                ...(v.all ? { allElements: true } : { elementIds: ids }),
+                frame: item.from,
+                count: v.count,
+                position: v.before ? 'before' : 'after',
+                named: v.named,
+              },
+            })
+          }
+          onDone={() => {
+            close(null);
           }}
         />
       ));
@@ -162,15 +160,14 @@ export async function openCellDialog(
           min={1}
           max={999}
           command="cell.cycle.create"
-          onDone={(n) => {
-            close(
-              n === null
-                ? null
-                : {
-                    command: 'cell.cycle.create',
-                    params: { elementId: first, from: item.from, to: item.to, cycles: n },
-                  },
-            );
+          submit={(n) =>
+            submit({
+              command: 'cell.cycle.create',
+              params: { elementId: first, from: item.from, to: item.to, cycles: n },
+            })
+          }
+          onDone={() => {
+            close(null);
           }}
         />
       ));
@@ -184,12 +181,8 @@ export async function openCellDialog(
           first={firstName}
           last={lastName}
           each={ctx.exposureLength ?? 1}
-          onDone={(v) => {
-            if (v === null) {
-              close(null);
-              return;
-            }
-            close({
+          submit={(v) =>
+            submit({
               command: 'cell.columnate.apply',
               params: {
                 elementId: first,
@@ -203,7 +196,10 @@ export async function openCellDialog(
                 ...(v.totalFrames === null ? {} : { totalFrames: v.totalFrames }),
                 placement: v.placement,
               },
-            });
+            })
+          }
+          onDone={() => {
+            close(null);
           }}
         />
       ));

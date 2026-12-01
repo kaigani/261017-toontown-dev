@@ -59,6 +59,9 @@ export interface ShellReport {
   textFocus?: boolean;
   /** The focused text field's kind (SI-193): the canvas's text editor gives undo and redo to the document. */
   textFieldKind?: 'canvasText' | 'ordinary';
+  /** The view holding the keyboard focus: `timeline`, `xsheet`, or empty (Previous / Next Element follows it; M5
+   *  ruling E-82 item 7). */
+  focusedView?: 'timeline' | 'xsheet' | '';
   description?: string;
   pointer?: string;
   viewSizes?: Record<string, { width: number; height: number }>;
@@ -208,6 +211,10 @@ export interface TimingSample {
   readonly x: number;
   readonly y: number;
   readonly modifiers: readonly string[];
+  /** The Exposure Sheet's scroll when the sample was taken, when the window scrolled it during the drag (its edge
+   *  auto-scroll, 04 line 818; ruling E-82 item 3); absent, the press layout's. */
+  readonly scrollTop?: number;
+  readonly scrollLeft?: number;
 }
 
 /** A timing gesture's layout, captured at the press (the kernel's `GestureLayout`): the Timeline's surfaces, or the

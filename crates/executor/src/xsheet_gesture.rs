@@ -177,6 +177,10 @@ pub(crate) fn plan(
     let (Some(first), Some(last)) = (samples.first(), samples.last()) else { return Plan::Nothing };
     let Some(scene) = &state.scene else { return Plan::Nothing };
     let cols = columns(doc, scene, state);
+    // The destination is read at the sheet's scroll when the last sample was taken (the window's edge auto-scroll
+    // during the drag, 04 line 818; ruling E-82 item 3); what the press grabbed is `target`, fixed at the press.
+    let at_last = scrolled(g, last);
+    let g = &at_last;
     let held = |role: &[String], s: &Sample| {
         !role.is_empty() && role.iter().all(|m| s.modifiers.iter().any(|x| x.eq_ignore_ascii_case(m)))
     };
@@ -294,6 +298,19 @@ pub(crate) fn plan(
         }
         _ => Plan::Nothing,
     }
+}
+
+/// The press layout with the scroll a sample carries (the window scrolled the sheet during the drag), else as it is.
+/// The light-table panel's rectangle is in unscrolled pixels and stays.
+fn scrolled(g: &GestureLayout, s: &Sample) -> GestureLayout {
+    let mut out = g.clone();
+    if let Some(v) = s.scroll_top {
+        out.scroll_top = v;
+    }
+    if let Some(v) = s.scroll_left {
+        out.scroll_left = v;
+    }
+    out
 }
 
 /// A click on a cell (04 §12.5): the cell, made current; extend: the rectangle from the current cell.

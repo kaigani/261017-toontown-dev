@@ -239,6 +239,16 @@ describe('the Exposure Sheet panel: gestures, keys and the in-cell editor', () =
   it('typing opens the in-cell editor; Enter sends one cell.label.set with createMissing; a refusal keeps it open', async () => {
     let refuse = true;
     const h = await mounted(() => [BOB], {
+      // The current cell is the selected cell (typing opens the editor only while cells are selected, E-82 item 9).
+      'cell.selection.get': () =>
+        ok({
+          elementIds: ['el_bob'],
+          from: 1,
+          to: 1,
+          rowsSelected: 0,
+          currentElementId: 'el_bob',
+          currentFrame: 1,
+        }),
       'cell.label.set': () =>
         refuse
           ? fail('arg.invalid', 'the name has a forbidden character')
@@ -707,5 +717,270 @@ describe('the Exposure Sheet frame column (04 §11.4; E-6)', () => {
     await waitFor(() => {
       expect(sentOf(h, 'timeline.frameLabel.get').length).toBe(n + 1);
     });
+  });
+});
+
+// ----- M5 C5.2b round 1, ruling E-82 ------------------------------------------------------------------------------
+
+const box = () => {
+  const e = document.querySelector('[data-tt-id="xsheet"]');
+  if (!(e instanceof HTMLElement)) throw new Error('no sheet');
+  return e;
+};
+const editorNow = () => document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+const openEditor = async () =>
+  waitFor(() => {
+    const e = editorNow();
+    if (!(e instanceof HTMLInputElement)) throw new Error('no editor');
+    return e;
+  });
+const selection = (cells: { elementIds: string[]; from: number; to: number } | null, frame: number) => () =>
+  ok({
+    ...(cells ?? { elementIds: ['el_bob'], from: 0, to: 0 }),
+    rowsSelected: cells ? 0 : 1,
+    currentElementId: 'el_bob',
+    currentFrame: frame,
+  });
+
+describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
+  it('item 1: a typed name changes the selected cells when the edited cell is in the selection, else that cell', async () => {
+    let frame = 3;
+    const h = await mounted(() => [BOB, ANN], {
+      'cell.selection.get': () => selection({ elementIds: ['el_bob', 'el_ann'], from: 1, to: 5 }, frame)(),
+      'cell.label.set': () => ok({ drawingId: 'dr_1', name: '1', changed: [] }),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_bob', frame: 3 }));
+    });
+    fireEvent.keyDown(box(), { key: '7', code: 'Digit7' });
+    const editor = await openEditor();
+    expect(JSON.parse(editor.dataset['ttParams'] ?? '{}')).toMatchObject({
+      elementIds: ['el_bob', 'el_ann'],
+      from: 1,
+      to: 5,
+    });
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sentOf(h, 'cell.label.set')).toHaveLength(1);
+    });
+    expect(sentOf(h, 'cell.label.set')[0]?.params).toEqual({
+      elementIds: ['el_bob', 'el_ann'],
+      from: 1,
+      to: 5,
+      drawing: '7',
+      createMissing: true,
+    });
+    // The current cell outside the selection: that cell alone.
+    frame = 8;
+    h.event('cell.selection.changed', {});
+    await waitFor(() => {
+      expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_bob', frame: 8 }));
+    });
+    fireEvent.keyDown(box(), { key: '7', code: 'Digit7' });
+    fireEvent.keyDown(await openEditor(), { key: 'Enter' });
+    await waitFor(() => {
+      expect(sentOf(h, 'cell.label.set')).toHaveLength(2);
+    });
+    expect(sentOf(h, 'cell.label.set')[1]?.params).toMatchObject({ elementIds: ['el_bob'], from: 8, to: 8 });
+  });
+
+  it('item 8: an empty name refused (drawing.nameEmpty) keeps the editor open, marked invalid, with no message box', async () => {
+    const h = await mounted(() => [BOB], {
+      'cell.selection.get': selection({ elementIds: ['el_bob'], from: 1, to: 1 }, 1),
+      'cell.label.set': () => fail('drawing.nameEmpty', 'name must not be empty'),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttCells']).not.toBe('');
+    });
+    fireEvent.doubleClick(grid(), { clientX: 10, clientY: 5 });
+    const editor = await openEditor();
+    fireEvent.change(editor, { target: { value: '' } });
+    fireEvent.keyDown(editor, { key: 'Enter' });
+    await waitFor(() => {
+      expect(editor.getAttribute('aria-invalid')).toBe('true');
+    });
+    expect(sentOf(h, 'cell.label.set')).toHaveLength(1);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(editorNow()).not.toBeNull();
+  });
+
+  it("item 9: after a header click, or with no cell selected, typing changes no cell; a bound key is the keymap's", async () => {
+    const h = await mounted(() => [BOB], {
+      'cell.selection.get': selection(null, 1),
+      'keymap.list': () => ok([]),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttCurrent']).toBe(JSON.stringify({ elementId: 'el_bob', frame: 1 }));
+    });
+    fireEvent.keyDown(box(), { key: 'A', code: 'KeyA' });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(editorNow()).toBeNull();
+    expect(sentOf(h, 'cell.label.set')).toHaveLength(0);
+  });
+
+  it('item 5: a refused Extend Exposure keeps the dialog open with its value and the refusal; no message box', async () => {
+    let refuse = true;
+    const h = await mounted(() => [BOB], {
+      'cell.fill.apply': () =>
+        refuse
+          ? fail('cell.frameBeforeSelection', 'the target frame 1 is before the selection')
+          : ok({ changed: [] }),
+    });
+    await waitFor(() => {
+      expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob']));
+    });
+    // Bob, frame 2.
+    fireEvent.contextMenu(grid(), { clientX: 10, clientY: 25 });
+    const extend = await waitFor(() => {
+      const b = document.querySelector<HTMLElement>('[data-tt-id="xsheet.cellMenu.xsheet.cell.extend"]');
+      if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error('Extend not enabled');
+      return b;
+    });
+    fireEvent.click(extend);
+    const ok_ = await waitFor(() => {
+      const b = document.querySelector<HTMLElement>('[data-tt-id="cellExtend.submit"]');
+      if (!b) throw new Error('no dialog');
+      return b;
+    });
+    const field = document.querySelector<HTMLInputElement>('[data-tt-id="cellExtend.value"]');
+    const typed = field?.value;
+    fireEvent.click(ok_);
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="cellExtend.refusal"]')?.textContent).toContain(
+        'before the selection',
+      );
+    });
+    expect(document.querySelector('[data-tt-id="cellExtend"]')).not.toBeNull();
+    expect(document.querySelector<HTMLInputElement>('[data-tt-id="cellExtend.value"]')?.value).toBe(typed);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    // Taken, the dialog closes (one command per OK).
+    refuse = false;
+    fireEvent.click(ok_);
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="cellExtend"]')).toBeNull();
+    });
+    expect(sentOf(h, 'cell.fill.apply')).toHaveLength(2);
+  });
+
+  it('item 2: an image belongs to its drawing revision: a drawing queued at a new revision drops its old image', async () => {
+    let answer: unknown = {
+      ready: [{ drawingId: 'dr_1', rev: 1, size: 48, png: 'cG5n' }],
+      pending: [],
+      missing: [],
+      failed: [],
+    };
+    const h = await mounted(() => [BOB], {
+      xsheet_view_read: () => ({
+        thumbnails: true,
+        exposureText: false,
+        elementNames: false,
+        notes: true,
+        elementList: false,
+        lightTable: false,
+        toolbar: true,
+        columnWidths: {},
+      }),
+      thumbnails_read: () => answer,
+    });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'thumbnails_read').length).toBeGreaterThan(0);
+    });
+    const asked = h.sent.filter((x) => x.command === 'thumbnails_read').length;
+    // The drawing is edited: a document change asks again, and the kernel queues the new revision.
+    answer = { ready: [], pending: [{ drawingId: 'dr_1', rev: 2, size: 48 }], missing: [], failed: [] };
+    h.event('doc.changed', { rev: 9 });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'thumbnails_read').length).toBeGreaterThan(asked);
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.thumbnailsProgress"]')?.textContent).toBe(
+        'Computing thumbnails: 1 left',
+      );
+    });
+  });
+
+  it('item 4: an element-list drag whose order changed meanwhile is refused and sends nothing', async () => {
+    let columns: unknown[] = [BOB, ANN];
+    const h = await mounted(() => columns, {
+      xsheet_view_read: () => ({
+        thumbnails: false,
+        exposureText: false,
+        elementNames: false,
+        notes: true,
+        elementList: true,
+        lightTable: false,
+        toolbar: true,
+        columnWidths: {},
+      }),
+    });
+    const item = (id: string) => {
+      const e = document.querySelector(`[data-tt-id="xsheet.elementList.${id}"]`);
+      if (!(e instanceof HTMLElement)) throw new Error(`no item ${id}`);
+      return e;
+    };
+    await waitFor(() => {
+      expect(item('el_ann')).toBeTruthy();
+    });
+    fireEvent.pointerDown(item('el_bob'), { button: 0, buttons: 1, clientY: 10, pointerId: 1 });
+    // An agent reorders while the person holds the item.
+    columns = [ANN, BOB];
+    fireEvent.pointerMove(item('el_bob'), { buttons: 1, clientY: 40, pointerId: 1 });
+    fireEvent.pointerUp(item('el_bob'), { button: 0, clientY: 40, pointerId: 1 });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'xsheet.exposures.get' && x.params['to'] === 1).length).toBe(
+        1,
+      );
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(sentOf(h, 'element.order.set')).toHaveLength(0);
+  });
+
+  it('item 3: every sample after the press carries the scroll it was taken at', async () => {
+    const h = await mounted(() => [BOB, ANN], {
+      timing_gesture: (p) =>
+        p['phase'] === 'press'
+          ? {
+              grabId: 4,
+              target: { kind: 'sheetCell', column: 0, element: 'el_bob', frame: 1, selected: false },
+            }
+          : { cancelled: true, error: { code: 'timeline.targetChanged', message: 'changed' } },
+    });
+    fireEvent.pointerDown(grid(), { button: 0, buttons: 1, clientX: 10, clientY: 5, pointerId: 1 });
+    fireEvent.pointerMove(grid(), { buttons: 1, clientX: 30, clientY: 40, pointerId: 1 });
+    fireEvent.pointerUp(grid(), { button: 0, clientX: 30, clientY: 40, pointerId: 1 });
+    await waitFor(() => {
+      expect(gestures(h).some((g) => g['phase'] === 'release')).toBe(true);
+    });
+    const release = gestures(h).find((g) => g['phase'] === 'release');
+    const samples = release?.['samples'] as Record<string, unknown>[];
+    expect(samples[0]).not.toHaveProperty('scrollTop');
+    for (const s of samples.slice(1)) {
+      expect(typeof s['scrollTop']).toBe('number');
+      expect(typeof s['scrollLeft']).toBe('number');
+    }
+  });
+});
+
+describe('the Exposure Sheet headers after round 1 (ruling E-82 item 9)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', SizedObserver);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('a double click on the header strip (which holds the pointer capture) renames the header under the pointer', async () => {
+    await mounted(() => [BOB, ANN]);
+    const strip = await waitFor(() => {
+      const e = document.querySelector<HTMLElement>('[data-tt-id="xsheet.headers"]');
+      if (!e?.querySelector('[data-tt-id="xsheet.header.el_ann"]')) throw new Error('no headers');
+      return e;
+    });
+    // The event reaches the strip itself (as with a captured pointer): Ann's column is x 80 to 159.
+    fireEvent.doubleClick(strip, { clientX: 100, clientY: 10 });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="xsheet.header.el_ann.name"]')).not.toBeNull();
+    });
+    expect(document.querySelector('[data-tt-id="xsheet.header.el_bob.name"]')).toBeNull();
   });
 });

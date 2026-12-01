@@ -152,6 +152,21 @@ describe('the Cells panel', () => {
     expect(labels(h)).toHaveLength(1);
   });
 
+  it('a slider drag whose bank order changed meanwhile is refused and substitutes nothing (ruling E-82 item 4)', async () => {
+    const h = await mounted();
+    await waitFor(() => {
+      expect(el('cells.slider', HTMLInputElement).disabled).toBe(false);
+    });
+    const slider = el('cells.slider', HTMLInputElement);
+    fireEvent.pointerDown(slider);
+    fireEvent.change(slider, { target: { value: '2' } });
+    // An agent reorders the bank while the person drags.
+    h.handlers['element.drawing.list'] = () => ok({ drawings: [BANK[2], BANK[0], BANK[1]] });
+    fireEvent.pointerUp(slider);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(labels(h)).toEqual([]);
+  });
+
   it('is disabled when the cells are not of a drawing, image, media or annotation element', async () => {
     await mounted('sound');
     await waitFor(() => {

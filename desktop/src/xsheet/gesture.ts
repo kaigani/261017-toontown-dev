@@ -31,6 +31,15 @@ function columnClamped(widths: readonly number[], scrollLeft: number, x: number)
   return x + scrollLeft < 0 ? 0 : Math.max(0, widths.length - 1);
 }
 
+/** The scroll a sample was taken at: its own when the window scrolled the sheet during the drag (ruling E-82 item 3),
+ *  else the press layout's (the kernel's rule, `xsheet_gesture::scrolled`). */
+export function scrollAt(
+  layout: TimingLayout,
+  s: TimingSample,
+): { readonly top: number; readonly left: number } {
+  return { top: s.scrollTop ?? layout.scrollTop, left: s.scrollLeft ?? layout.scrollLeft ?? 0 };
+}
+
 /** The sheet's travel between two samples: frames down, and columns across as `rows`. */
 export function sheetTravel(
   view: { readonly thumbnails: boolean; readonly widths: readonly number[] },
@@ -38,12 +47,11 @@ export function sheetTravel(
   press: TimingSample,
   last: TimingSample,
 ): { readonly frames: number; readonly rows: number } {
-  const sl = layout.scrollLeft ?? 0;
+  const p = scrollAt(layout, press);
+  const l = scrollAt(layout, last);
   return {
-    frames:
-      frameAt(view.thumbnails, layout.scrollTop, last.y) -
-      frameAt(view.thumbnails, layout.scrollTop, press.y),
-    rows: columnClamped(view.widths, sl, last.x) - columnClamped(view.widths, sl, press.x),
+    frames: frameAt(view.thumbnails, l.top, last.y) - frameAt(view.thumbnails, p.top, press.y),
+    rows: columnClamped(view.widths, l.left, last.x) - columnClamped(view.widths, p.left, press.x),
   };
 }
 
@@ -61,7 +69,7 @@ export function previewOf(
   if (!p.dragged) return null;
   const column = int(p.target['column']);
   const frame = int(p.target['frame']);
-  const sl = p.layout.scrollLeft ?? 0;
+  const at = scrollAt(p.layout, p.last);
   switch (p.target.kind) {
     case 'sheetCell': {
       if (column === null || frame === null) return null;
@@ -69,8 +77,8 @@ export function previewOf(
         const t = sheetTravel(view, p.layout, p.press, p.last);
         return { kind: 'move', frames: t.frames, columns: t.rows };
       }
-      const c1 = columnClamped(view.widths, sl, p.last.x);
-      const f1 = frameAt(view.thumbnails, p.layout.scrollTop, p.last.y);
+      const c1 = columnClamped(view.widths, at.left, p.last.x);
+      const f1 = frameAt(view.thumbnails, at.top, p.last.y);
       return {
         kind: 'select',
         first: Math.min(column, c1),
@@ -87,8 +95,39 @@ export function previewOf(
         frame: Math.max(1, frame + sheetTravel(view, p.layout, p.press, p.last).frames),
       };
     case 'header':
-      return { kind: 'drop', index: dropIndex(view.widths, sl, p.last.x) };
+      return { kind: 'drop', index: dropIndex(view.widths, at.left, p.last.x) };
     default:
       return null;
   }
+}
+
+/** The edge auto-scroll during a drag (04 line 818; ruling E-82 item 3): the band inside each edge where a held pointer
+ *  scrolls the sheet, and the scroll per animation frame with the pointer at the edge (up to twice that past it). */
+export const EDGE_BAND = 24;
+export const EDGE_STEP = 12;
+
+/** The scroll per frame for a pointer `d` pixels inside an edge (0 outside the band; more the further past the edge). */
+function ramp(d: number): number {
+  return d >= EDGE_BAND ? 0 : Math.ceil(EDGE_STEP * Math.min(2, (EDGE_BAND - d) / EDGE_BAND));
+}
+
+/** How far a drag held at `p` (the surface's pixels) scrolls the sheet this frame. The headers scroll only across
+ *  (`vertical` false). A pointer right of the grid over the static light-table panel (`panelRight`) is over a drop
+ *  target, not an edge: it does not scroll. */
+export function edgeScrollStep(
+  p: { readonly x: number; readonly y: number },
+  view: { readonly width: number; readonly height: number },
+  opts: { readonly vertical: boolean; readonly panelRight: boolean },
+): { readonly dx: number; readonly dy: number } {
+  const dy = !opts.vertical
+    ? 0
+    : p.y < EDGE_BAND
+      ? -ramp(p.y)
+      : p.y > view.height - EDGE_BAND
+        ? ramp(view.height - p.y)
+        : 0;
+  const overPanel = opts.panelRight && p.x > view.width;
+  const dx =
+    p.x < EDGE_BAND ? -ramp(p.x) : p.x > view.width - EDGE_BAND && !overPanel ? ramp(view.width - p.x) : 0;
+  return { dx, dy };
 }

@@ -795,7 +795,7 @@ pub(crate) struct CurrentMoveParams {
     scopes = [ui],
     needs_project,
     example(title = "Next Exposure Sheet column", params = r#"{"direction": "next"}"#),
-    gui = "Keyboard: Previous / Next Element (in the Exposure Sheet) (M5)",
+    gui = "Keyboard: Previous / Next Element ([ and ], the order of the focused Timeline or Exposure Sheet) and Previous / Next Element in Exposure Sheet (Alt+Shift+, and Alt+Shift+.) (M5 C5.2b, ruling E-82)",
 )]
 pub(crate) fn element_current_move(cx: &mut Cx, p: CurrentMoveParams) -> Result<CurrentResult, CommandError> {
     let doc = cx.document()?.clone();

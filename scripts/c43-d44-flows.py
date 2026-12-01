@@ -72,6 +72,9 @@ FLOW_COMMANDS = {
     "element.create", "element.rename", "element.note.set", "element.colour.set", "element.timing.set",
     "element.childExposure.apply", "app.frame.set", "playback.range.set", "timeline.currentFrame.set",
     "timeline.playbackRange.set", "timeline.transferOptions.set", "edit.pasteSpecial", "edit.cutSpecial",
+    # M5 C5.2b: the cell dialogs of both views (found in round 1: without them the rows' sends were not recorded).
+    "cell.exposure.set", "cell.fill.apply", "cell.range.add", "cell.cycle.create", "cell.columnate.apply",
+    "element.drawing.rename", "cell.note.set",
 }
 
 
@@ -1912,6 +1915,40 @@ def xsheet_rows(t: Flows) -> list:
         lambda ctx: [("cell.note.set", {"elementId": ctx["bob"], "frame": 2, "text": "new"}, [])],
         runs, lambda b, a, ctx, ok: ((2, "new") in a["notes"]) == ok and (ok or a == b), setup=with_note,
         cleanup=note_back)
+
+    # Ruling E-82 item 5 (C52B-R1S-05; 04 lines 961 to 962): a refused submission keeps the dialog open with the value
+    # entered. Extend Exposure from frame 2 to frame 1 is before the selection: the kernel refuses it
+    # (`cell.frameBeforeSelection`), the dialog stays open with 1 in its field and the refusal under it, no message box
+    # opens, and nothing changes; Cancel then closes it.
+    async def refused_flow(ctx):
+        how = await context("xsheet.cell.extend")(ctx)
+        if not await t.wait_for("cellExtend", 8):
+            raise RuntimeError("the dialog cellExtend did not open")
+        await asyncio.sleep(0.4)
+        await typed("cellExtend.value", "1")(ctx)
+        await asyncio.sleep(0.4)
+        t.click("cellExtend.submit")
+        await asyncio.sleep(1.0)
+        ctx["answers"] = t.cdp.js(
+            "(() => { const q = (id) => document.querySelector('[data-tt-id=' + JSON.stringify(id) + ']');"
+            " const f = q('cellExtend.value'); const r = q('cellExtend.refusal');"
+            " return {open: !!q('cellExtend'), value: f ? f.value : null, refusal: r ? r.textContent : null,"
+            " boxes: Array.from(document.querySelectorAll('[role=alertdialog]')).length}; })()")
+        t.click("cellExtend.cancel")
+        await asyncio.sleep(0.6)
+        return f"{how}, 1 typed, a real click on OK (refused), then Cancel"
+
+    def refused_kept(b, a, ctx):
+        o = ctx.get("answers") or {}
+        return (a == b and o.get("open") is True and o.get("value") == "1" and bool(o.get("refusal"))
+                and o.get("boxes") == 0)
+
+    rows.append({"name": "Extend Exposure › OK refused (stays open)",
+                 "spec": f"04 §13.5, lines 961-962; {spec_line('cell.fill.apply')}; ruling E-82 item 5",
+                 "path": ["Exposure Sheet", "cells", "Extend Exposure"], "choice": "OK (refused)", "setup": base,
+                 "state": runs, "flow": refused_flow,
+                 "expect": lambda ctx: [("cell.fill.apply", {"elementIds": [ctx["bob"]], "frame": 2, "toFrame": 1}, [])],
+                 "effect": refused_kept, "cleanup": None})
     return rows
 
 

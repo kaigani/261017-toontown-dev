@@ -16,13 +16,15 @@ import { openTimelineDialog } from '../timeline/dialogOpen';
 import { parseDisplay } from '../timeline/model';
 import { useMessages } from '../shell/messagesApi';
 import { useShell, useSlice } from '../state/context';
-import type { AppState } from '../state/types';
+import type { AppState, Binding } from '../state/types';
+import { isMac, sequenceOf } from '../keys/sequence';
 import { useReadGate } from '../state/readGate';
 import { modifiersOf, platformOf } from '../timeline/geometry';
 import { TimelineGesture, type Preview } from '../timeline/gesture';
 import { drawFrameNumbers, drawGrid, type GridModel } from './draw';
 import { columnAt, columnBoxes, frameAt, LAYOUT, rowHeight, sheetWindow } from './geometry';
 import { NO_TRAVEL, previewOf } from './gesture';
+import { EdgeScroller } from './edgeScroll';
 import { openCellDialog, type CellDialogItem } from './cellDialogs';
 import { sheetCellMenu, sheetGridMenu, sheetHeaderMenu, type CellDrawing, type SheetGroup } from './menus';
 import { ElementListPanel } from './ElementListPanel';
@@ -91,6 +93,7 @@ export function ExposureSheetPanel() {
   const dialogs = useDialogs();
   const app = useSlice('appState') as AppState | null | undefined;
   const open = Boolean(app?.project);
+  const keymap = (useSlice('keymap') as readonly Binding[] | undefined) ?? [];
 
   const [sheet, setSheet] = useState<SheetAnswer | null>(null);
   const [view, setView] = useState<XsheetView | null>(null);
@@ -107,6 +110,8 @@ export function ExposureSheetPanel() {
   const [thumbs, setThumbs] = useState<ReadonlyMap<string, CanvasImageSource>>(new Map());
   const [thumbsPending, setThumbsPending] = useState(0);
   const [thumbsTick, setThumbsTick] = useState(0);
+  /** The revision of each drawing's image held (E-56: an image belongs to its drawing's revision; ruling E-82 item 2). */
+  const thumbRev = useRef(new Map<string, number>());
   /** The locked drawings of the columns in view (04 §12.3's lock indicator), from their banks. */
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   /** The frame column's labels (04 §11.4) and the preference changes they follow (E-6). */
@@ -213,9 +218,11 @@ export function ExposureSheetPanel() {
         const ids = Array.isArray(r['elementIds'])
           ? r['elementIds'].filter((x): x is string => typeof x === 'string')
           : [];
-        const f = typeof r['from'] === 'number' ? r['from'] : 1;
+        const f = typeof r['from'] === 'number' ? r['from'] : 0;
         const t = typeof r['to'] === 'number' ? r['to'] : f;
-        setCells(ids.length > 0 ? { elementIds: ids, from: f, to: t } : null);
+        // No cells selected (`from` 0: the selection is the rows a header click selected, or nothing): typing then
+        // changes no cell (ruling E-82 item 9).
+        setCells(ids.length > 0 && f >= 1 ? { elementIds: ids, from: f, to: t } : null);
         setCurrent({
           elementId: typeof r['currentElementId'] === 'string' ? r['currentElementId'] : null,
           frame: typeof r['currentFrame'] === 'number' ? r['currentFrame'] : 1,
@@ -252,7 +259,9 @@ export function ExposureSheetPanel() {
         }
         if (REREAD.has(e.name)) readers.current.readSheet();
         if (FACTS.has(e.name)) setFactsTick((n) => n + 1);
-        if (e.name === 'shell.thumbnailsReady') setThumbsTick((n) => n + 1);
+        // A ready notice, or any document change (a drawing edited has a new revision, its image is made again: E-56,
+        // ruling E-82 item 2): the drawings in view are asked again; the kernel answers what it holds at their revisions.
+        if (e.name === 'shell.thumbnailsReady' || e.name === 'doc.changed') setThumbsTick((n) => n + 1);
         if (e.name === 'prefs.changed') setPrefsTick((n) => n + 1);
         if (SELECTION.has(e.name)) readers.current.readSelection();
         if (e.name === 'timeline.currentFrame.changed') {
@@ -396,9 +405,20 @@ export function ExposureSheetPanel() {
       .then((t) => {
         if (!live() || t.stale === true) return;
         setThumbsPending(t.pending.length);
+        const held = thumbRev.current;
         setThumbs((prev) => {
           const next = new Map(prev);
+          // A drawing queued at another revision than its image's: the image is of an older drawing and goes now.
+          for (const q of [...t.pending, ...t.failed]) {
+            if (held.get(q.drawingId) !== q.rev) {
+              next.delete(q.drawingId);
+              held.delete(q.drawingId);
+            }
+          }
           for (const r of t.ready) {
+            // The same revision already held: nothing to decode again.
+            if (held.get(r.drawingId) === r.rev && next.has(r.drawingId)) continue;
+            held.set(r.drawingId, r.rev);
             const img = new Image();
             img.src = `data:image/png;base64,${r.png}`;
             // Drawn once decoded: a new map makes the grid draw again.
@@ -465,6 +485,11 @@ export function ExposureSheetPanel() {
           // A click's selection is drawn from the release's own answer (the Timeline's rule, plan §11: a click to the
           // selection drawn within two frames); the reads the change's events make confirm it.
           applied: (commands, envelopes) => {
+            // A header click selects the element, not cells (E-82 item 9: typing then changes no cell).
+            if (commands.some(([name]) => name === 'element.select')) {
+              selGate();
+              setCells(null);
+            }
             const at = commands.findIndex(([name]) => name === 'cell.select');
             const env = envelopes[at];
             if (at < 0 || env?.['status'] !== 'ok') return;
@@ -531,6 +556,29 @@ export function ExposureSheetPanel() {
     const r = el.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top, modifiers: modifiersOf(e) };
   };
+
+  // ----- the edge auto-scroll during a drag (04 line 818; ruling E-82 item 3; `edgeScroll.ts`) ---------------------
+  const edge = useMemo(
+    () =>
+      new EdgeScroller({
+        active: () => gesture.active,
+        move: (sample) => {
+          gesture.move(sample);
+        },
+        setScroll,
+      }),
+    [gesture],
+  );
+  useEffect(() => {
+    edge.update({ size, widths, thumbnails, lightTableShown }, scroll);
+  });
+  useEffect(
+    () => () => {
+      edge.stop();
+    },
+    [edge],
+  );
+
   const pointerHandlers = (surface: 'xsheetGrid' | 'xsheetHeaders') => ({
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
       if (e.button !== 0 || !open) return;
@@ -543,15 +591,22 @@ export function ExposureSheetPanel() {
       // The sheet (the canvas's box) takes the keyboard focus: the arrows then move the current cell, typing opens the
       // editor.
       el.parentElement?.focus({ preventScroll: true });
-      gesture.press(layoutFor(surface), sampleOf(e, el));
+      const sample = sampleOf(e, el);
+      edge.press(surface, sample);
+      gesture.press(layoutFor(surface), sample);
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-      if (gesture.active) gesture.move(sampleOf(e, e.currentTarget));
+      if (!gesture.active) return;
+      const raw = sampleOf(e, e.currentTarget);
+      gesture.move(edge.move(raw) ?? edge.sample(surface, raw.x, raw.y, raw.modifiers));
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
-      if (gesture.active) void gesture.release(sampleOf(e, e.currentTarget));
+      const raw = sampleOf(e, e.currentTarget);
+      edge.stop();
+      if (gesture.active) void gesture.release(edge.sample(surface, raw.x, raw.y, raw.modifiers));
     },
     onLostPointerCapture: () => {
+      edge.stop();
       if (gesture.active) gesture.abort();
     },
   });
@@ -589,8 +644,14 @@ export function ExposureSheetPanel() {
       });
       return;
     }
-    // Typing a character in the current cell opens the editor with it (04 §12.5, 13.13).
-    if (e.key.length === 1 && e.key !== ' ' && current.elementId !== null) {
+    // A key the keymap binds in this mode is the keymap's (the frame keys, Previous / Next Element: E-82 item 7), not
+    // the first character of a name.
+    const seq = sequenceOf(e.nativeEvent, isMac());
+    if (seq && keymap.some((b) => b.keys === seq && (b.context === 'global' || b.context === app?.mode)))
+      return;
+    // Typing a character in the current cell opens the editor with it (04 §12.5, 13.13), only while cells are the
+    // selection (04 line 864, "typing in a cell"; ruling E-82 item 9): after a header click typing changes no cell.
+    if (e.key.length === 1 && e.key !== ' ' && current.elementId !== null && cells !== null) {
       e.preventDefault();
       openEditor(current.elementId, current.frame, e.key);
     }
@@ -605,9 +666,24 @@ export function ExposureSheetPanel() {
     openEditor(col.elementId, frameAt(thumbnails, scroll.top, e.clientY - r.top), null);
   };
 
+  /** The cells a typed name changes (04 lines 1038 to 1041; ruling E-82 item 1): the selected cells when the edited
+   *  cell lies inside the selection, else that cell alone. One rule for the menu's Change Label, typing and a double
+   *  click, read when the name is committed. */
+  const cellsNow = useRef(cells);
+  useEffect(() => {
+    cellsNow.current = cells;
+  });
+  const labelTarget = (
+    ed: { readonly elementId: string; readonly frame: number },
+    sel: GridModel['cells'],
+  ): { readonly elementIds: readonly string[]; readonly from: number; readonly to: number } =>
+    sel && sel.elementIds.includes(ed.elementId) && ed.frame >= sel.from && ed.frame <= sel.to
+      ? { elementIds: sel.elementIds, from: sel.from, to: sel.to }
+      : { elementIds: [ed.elementId], from: ed.frame, to: ed.frame };
+
   /** Ruling E-53's editor rule with E-54's command: Escape and unchanged text close it; every other text goes to the
    *  kernel, which decides (a new name creates the drawing, `createMissing`); refused, the editor stays open with the
-   *  text and the status line says why. One submission at a time. */
+   *  text, marked invalid, and the status line says why (no message box). One submission at a time. */
   const endEditing = (commit: boolean) => {
     const ed = editNow.current;
     if (!ed) return;
@@ -619,9 +695,7 @@ export function ExposureSheetPanel() {
     editSending.current = true;
     void actions
       .submitTyped('cell.label.set', {
-        elementIds: [ed.elementId],
-        from: ed.frame,
-        to: ed.frame,
+        ...labelTarget(ed, cellsNow.current),
         drawing: ed.text,
         createMissing: true,
       })
@@ -1020,12 +1094,7 @@ export function ExposureSheetPanel() {
               data-tt-role="textField"
               data-tt-id="xsheet.cellEditor"
               data-tt-command="cell.label.set"
-              data-tt-params={JSON.stringify({
-                elementIds: [editing.elementId],
-                from: editing.frame,
-                to: editing.frame,
-                createMissing: true,
-              })}
+              data-tt-params={JSON.stringify({ ...labelTarget(editing, cells), createMissing: true })}
               style={{
                 position: 'absolute',
                 left: NUMBERS_WIDTH + editorLeft(editing.elementId) - scroll.left,

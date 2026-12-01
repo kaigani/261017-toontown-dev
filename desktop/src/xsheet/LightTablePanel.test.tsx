@@ -105,6 +105,21 @@ describe('the static light table panel', () => {
     });
   });
 
+  it('a drag whose order changed meanwhile is refused and sends nothing (ruling E-82 item 4)', async () => {
+    const h = await mounted();
+    const item = el('xsheet.lightTable.lt_1');
+    fireEvent.pointerDown(item, { button: 0, buttons: 1, clientX: 5, clientY: 10, pointerId: 1 });
+    // An agent reorders the items while the person holds one.
+    h.handlers['xsheet.lightTable.list'] = () => ok({ items: [ITEMS[1], ITEMS[0]] });
+    fireEvent.pointerMove(item, { buttons: 1, clientX: 5, clientY: 36, pointerId: 1 });
+    fireEvent.pointerUp(item, { button: 0, clientX: 5, clientY: 36, pointerId: 1 });
+    await waitFor(() => {
+      expect(h.sent.filter((x) => x.command === 'xsheet.lightTable.list').length).toBeGreaterThan(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(sent(h, 'xsheet.lightTable.move')).toEqual([]);
+  });
+
   it("an item's context deletes it; the panel commands are on it too", async () => {
     const h = await mounted();
     fireEvent.contextMenu(el('xsheet.lightTable.lt_2'), { clientX: 10, clientY: 10 });

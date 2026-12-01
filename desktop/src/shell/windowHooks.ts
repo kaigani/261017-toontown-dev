@@ -3,8 +3,9 @@
 // rendered UI tree with the event number it reflects. Each window reports its own facts; the host combines them.
 import { useEffect } from 'react';
 
-import { GENERATION_EVENT, toHostError } from '../ipc';
+import { GENERATION_EVENT, toHostError, type ShellReport } from '../ipc';
 import { isUnmodified, sequenceOf } from '../keys/sequence';
+import { focusedView } from '../keys/focusOrder';
 import TEXT_FIELD_KEYS from '../keys/text-field-keys.json';
 import type { ShellServices } from '../state/context';
 import type { Binding } from '../state/types';
@@ -433,8 +434,13 @@ export function useTextFocusReport(services: ShellServices): void {
     let last: string | null = null;
     const report = (always: boolean) => {
       const el = document.activeElement;
-      // The field's kind goes with the fact, so the kernel's key resolution applies the same rule (SI-193).
-      const fact = { textFocus: isTextField(el), textFieldKind: fieldKindOf(el) };
+      // The field's kind goes with the fact, so the kernel's key resolution applies the same rule (SI-193); so does the
+      // view the focus is in (Previous / Next Element follows it: 04 lines 862 to 863, M5 ruling E-82 item 7).
+      const fact: ShellReport = {
+        textFocus: isTextField(el),
+        textFieldKind: fieldKindOf(el),
+        focusedView: focusedView(el) ?? '',
+      };
       const key = JSON.stringify(fact);
       if (!always && key === last) return;
       last = key;

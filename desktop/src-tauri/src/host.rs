@@ -78,6 +78,9 @@ struct WindowFacts {
     /// The kind of that field (`ordinary`, `canvasText`): the window's own, taken with its boolean from the active
     /// window (M5 ruling E-63, the C51B-R4S-02 observation).
     text_field_kind: Option<Value>,
+    /// The view of it that holds the keyboard focus (`timeline`, `xsheet`, empty), taken from the active window as the
+    /// text focus is (M5 ruling E-82 item 7).
+    focused_view: Option<Value>,
     /// Its rendered UI tree and the engine event number it vouches for.
     tree: Option<(Value, Option<u64>)>,
     /// The order of the newest report applied for each member (`modal`, `focus`, `tree`): the page's id and its
@@ -132,6 +135,8 @@ impl Windows {
         if let Some(kind) = facts.and_then(|f| f.text_field_kind.clone()) {
             m.insert("textFieldKind".into(), kind);
         }
+        // The active window's focused view (E-82 item 7), empty when it reported none.
+        m.insert("focusedView".into(), facts.and_then(|f| f.focused_view.clone()).unwrap_or_else(|| json!("")));
         let trees: Vec<(&String, &(Value, Option<u64>))> =
             self.facts.iter().filter_map(|(l, f)| f.tree.as_ref().map(|t| (l, t))).collect();
         if !trees.is_empty() {
@@ -402,11 +407,12 @@ impl Host {
                 m.remove("uiTree"),
                 m.remove("renderedSeq"),
             );
+            let view = m.remove("focusedView");
             // The report's place in its window's order (E-63): `{page, seq}`, absent from callers that do not number.
             let at = m
                 .remove("reportOrder")
                 .and_then(|o| Some((o.get("page")?.as_str()?.to_owned(), o.get("seq")?.as_u64()?)));
-            if modal.is_some() || focus.is_some() || kind.is_some() || tree.is_some() {
+            if modal.is_some() || focus.is_some() || kind.is_some() || view.is_some() || tree.is_some() {
                 let mut w = self.windows.lock().unwrap_or_else(PoisonError::into_inner);
                 w.order += 1;
                 let order = w.order;
@@ -416,12 +422,15 @@ impl Host {
                 {
                     f.modal = if v.is_null() { None } else { Some((order, v)) };
                 }
-                if (focus.is_some() || kind.is_some()) && f.newer("focus", at.as_ref()) {
+                if (focus.is_some() || kind.is_some() || view.is_some()) && f.newer("focus", at.as_ref()) {
                     if let Some(v) = &focus {
                         f.text_focus = v.as_bool().unwrap_or(false);
                     }
                     if let Some(k) = kind {
                         f.text_field_kind = Some(k);
+                    }
+                    if let Some(v) = view {
+                        f.focused_view = Some(v);
                     }
                 }
                 if let Some(t) = tree

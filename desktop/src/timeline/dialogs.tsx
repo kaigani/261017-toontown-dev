@@ -5,50 +5,17 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Dialog } from '../shell/dialogs';
 import { NumericField } from '../shell/NumericField';
+import { FieldRefusal as Refusal } from '../shell/FieldRefusal';
+import { useTypedSubmit } from '../shell/typedSubmit';
 import { ADD_TYPES } from './menus';
 import type { CompletedRef } from './dialogOpen';
 import type { TransferOptions } from './model';
 
-/** What a dialog that sends a typed value does at OK (ruling E-53): the kernel decides. `send` answers null when the
- *  value was taken (the dialog closes) or the refusal, which the dialog shows under its fields while it stays open with
- *  what was typed, the focus back in `focus`; a second OK while one is out is ignored. Typing clears the refusal. */
-function useTypedSubmit(focus: { current: HTMLElement | null }) {
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const sending = useRef(false);
-  const submit = (send: () => Promise<string | null>, done: () => void) => {
-    if (sending.current) return;
-    sending.current = true;
-    void send().then((refused) => {
-      sending.current = false;
-      if (refused === null) {
-        done();
-        return;
-      }
-      setRefusal(refused);
-      focus.current?.focus();
-    });
-  };
-  return {
-    refusal,
-    submit,
-    clear: () => {
-      setRefusal(null);
-    },
-  };
-}
-
-/** The refusal of a typed value, under the dialog's fields (ruling E-53; the status line shows it too). */
-function Refusal(props: { id: string; text: string | null }) {
-  return props.text === null ? null : (
-    <p className="field-problem" role="alert" data-tt-role="text" data-tt-id={`${props.id}.refusal`}>
-      {props.text}
-    </p>
-  );
-}
-
 /** One whole-number field: the window's one numeric field (ruling D-61 item 3; C51B-R1S-06), with its commit rule. An
  *  empty, non-numeric or out-of-range entry is never a value: the field returns to the value it holds and says why, and
- *  OK sends the value held. Enter on an unchanged value is OK (01 §2). */
+ *  OK sends the value held. Enter on an unchanged value is OK (01 §2). With `submit`, OK sends the command while the
+ *  dialog is open (ruling E-82 item 5, as the text dialogs, E-53): taken, it closes; refused, it stays open with the
+ *  value and says why. */
 export function NumberDialog(props: {
   id: string;
   title: string;
@@ -57,14 +24,29 @@ export function NumberDialog(props: {
   min: number;
   max: number;
   command: string;
+  submit?: (n: number) => Promise<string | null>;
   onDone: (n: number | null) => void;
 }) {
   const [value, setValue] = useState(props.initial);
   const input = useRef<HTMLInputElement | null>(null);
+  const typed = useTypedSubmit(input);
   useEffect(() => {
     input.current?.focus();
     input.current?.select();
   }, []);
+  const ok = () => {
+    const send = props.submit;
+    if (!send) {
+      props.onDone(value);
+      return;
+    }
+    typed.submit(
+      () => send(value),
+      () => {
+        props.onDone(value);
+      },
+    );
+  };
   return (
     <Dialog
       id={props.id}
@@ -72,9 +54,7 @@ export function NumberDialog(props: {
       onCancel={() => {
         props.onDone(null);
       }}
-      onSubmit={() => {
-        props.onDone(value);
-      }}
+      onSubmit={ok}
       submitLabel="OK"
       command={props.command}
     >
@@ -88,14 +68,14 @@ export function NumberDialog(props: {
           value={value}
           range={{ min: props.min, max: props.max, integer: true }}
           inputRef={input}
-          onSubmit={() => {
-            props.onDone(value);
-          }}
+          onSubmit={ok}
           onCommit={(v) => {
             setValue(v);
+            typed.clear();
           }}
         />
       </label>
+      <Refusal id={props.id} text={typed.refusal} />
     </Dialog>
   );
 }

@@ -2,10 +2,10 @@
 // header, its name editor and its border are in the window tree with their references. Only the headers in view (with
 // a margin of one) are rendered. A press on a header goes to the kernel's timing-gesture interpreter (the panel's
 // handlers on the strip: click selects the element, a drag reorders); a double click renames in place (E-50, with E-53's
-// rule); the border is a window-only drag that previews the width and sends one `xsheet.columnWidth.set` at release.
+// rule; read on the strip, which holds the pointer capture, E-82 item 9); the border is a window-only drag that previews the width and sends one `xsheet.columnWidth.set` at release.
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
-import { columnBoxes, sheetWindow } from './geometry';
+import { columnAt, columnBoxes, sheetWindow } from './geometry';
 import { TYPE_LETTER, type HeaderFacts, type SheetColumn } from './model';
 
 /** `#RRGGBBAA` as CSS (the kernel's colours carry alpha); transparent when unknown. */
@@ -151,6 +151,24 @@ export function SheetHeaders(p: SheetHeadersProps) {
     p.previewWidth(null);
   };
 
+  // Rename in place by a double click (04 lines 817, 1251; E-50; ruling E-82 item 9). The strip's pointer handler
+  // captures the pointer at each press, so the browser sends the click and the double click to the strip, not to the
+  // header under the pointer (the Timeline's layer list met the same in C5.1b, E-50): the header is the one under the
+  // pointer, or the one the event came from when it reached a header itself.
+  const onStripDoubleClick = (e: React.MouseEvent<HTMLElement>) => {
+    const t = e.target;
+    if (t instanceof HTMLElement && t.closest('input, .xsheet-header-border')) return;
+    const own = t instanceof HTMLElement ? t.closest<HTMLElement>('.xsheet-header') : null;
+    const fromHeader = own?.dataset['elementId'];
+    const col =
+      fromHeader !== undefined
+        ? p.columns.find((c) => c.elementId === fromHeader)
+        : p.columns[
+            columnAt(p.widths, p.scrollLeft, e.clientX - e.currentTarget.getBoundingClientRect().left) ?? -1
+          ];
+    if (col) putRenaming({ elementId: col.elementId, text: col.name });
+  };
+
   const dropBox = p.dropIndex === null ? null : (boxes[p.dropIndex] ?? null);
   const end = boxes[boxes.length - 1];
   const dropX =
@@ -167,6 +185,7 @@ export function SheetHeaders(p: SheetHeadersProps) {
       <div
         key={col.elementId}
         className={`xsheet-header${p.currentElementId === col.elementId ? ' current' : ''}`}
+        data-element-id={col.elementId}
         data-tt-role="group"
         data-tt-id={`xsheet.header.${col.elementId}`}
         data-tt-label={col.name}
@@ -178,9 +197,6 @@ export function SheetHeaders(p: SheetHeadersProps) {
           width: box.width,
           height: p.height,
           boxSizing: 'border-box',
-        }}
-        onDoubleClick={() => {
-          putRenaming({ elementId: col.elementId, text: col.name });
         }}
         onContextMenu={(e) => {
           p.onHeaderMenu(e, col.elementId);
@@ -311,6 +327,7 @@ export function SheetHeaders(p: SheetHeadersProps) {
         touchAction: 'none',
       }}
       {...p.pointer}
+      onDoubleClick={onStripDoubleClick}
     >
       {shown}
       {dropX !== null ? (

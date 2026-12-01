@@ -74,7 +74,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+          "desktop/src/xsheet/ExposureSheetPanel.tsx",
+          "desktop/src/xsheet/ElementListPanel.tsx"
         ]
       }
     },
@@ -765,7 +766,8 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
-          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+          "desktop/src/xsheet/ExposureSheetPanel.tsx",
+          "desktop/src/xsheet/ElementListPanel.tsx"
         ]
       }
     },

@@ -238,5 +238,44 @@ commit for a cell drag 50 ms (E-44: on the keyed 1,000-row scene this misses unt
 - **Show preview** in the Cells panel is the panel's own disclosure: no command or preference exists for it (§8).
 - **One state for a column's width:** `element.get`'s `columnWidth` reports the session's width
   (`xsheet.columnWidth.set`) where one is set, else the element's own (`c52b_sheet.rs`).
-- **Paste as New Drawings** (04 §12.8, drawing and image cells): its only command, `cell.clipboard.apply {mode:
-  "newDrawings"}`, is agent-only by E-55; the item is left out pending a ruling (asked with the C5.2a handoff report).
+- **Paste as New Drawings** (04 §12.8, drawing and image cells): ruled by E-80, the item is in both views' cell menus
+  and sends `cell.clipboard.apply {mode: "newDrawings"}` at the selected cell; the other explicit clipboard forms stay
+  agent-only (E-55).
+
+## 15. Round 1 (ruling E-82): what changed and what was decided
+
+- **Blur commits the in-cell editor** (decided without a finding): clicking another cell, or anything else that takes the
+  focus, commits the typed name in one step, as Enter does; Escape is the only way to leave without a change.
+- **The cells a typed name changes** (item 1; 04 lines 1038 to 1041): the menu's Change Label, typing and a double
+  click commit to the selected cells when the edited cell lies inside the selection, in one `cell.label.set`; outside
+  it, that cell alone. Read when the name is committed.
+- **Typing needs a cell selection** (item 9; 04 line 864): typing opens the editor only while cells are the selection;
+  after a header click (the element is selected) it changes nothing. A key the keymap binds in the current mode is the
+  keymap's, never the first character of a name.
+- **The header's double click** (item 9) is read on the header strip, which holds the pointer capture (the browser
+  sends the click and the double click to it, not to the header under the pointer: the Timeline's layer list met the
+  same in C5.1b), and renames the header under the pointer.
+- **Thumbnails by revision** (item 2; §2): an image is held with its drawing's revision; every document change asks
+  again, and a drawing queued at another revision drops its old image at once.
+- **Edge auto-scroll** (item 3; 04 line 818): a drag held near an edge of the grid (cells, a range, an exposure's edge)
+  or of the headers (a column) scrolls the sheet each frame (`edgeScroll.ts`). Each sample after the press carries the
+  scroll it was taken at (`scrollTop`, `scrollLeft`); the interpreter reads the destination at that scroll while the
+  press's target stays fixed by id. The light-table panel's rectangle is in unscrolled pixels and is no edge.
+- **Window-only drags** (item 4; E-23, E-28, E-32): the element list's reorder, the light-table panel's reorder and
+  the Cells slider fix their item by id at the press with the order shown then, read the order again at the release,
+  and refuse a drag whose order changed meanwhile (the `timeline.targetChanged` line; nothing sent). The header
+  border's width drag names its element by id and does not depend on an order.
+- **Dialogs submit while open** (item 5; §6): every cell dialog sends its command at OK; a refusal keeps the dialog, its
+  values and the refusal under its fields. Every refusal of what the person typed goes to the status line and the open
+  editor or dialog, never to a message box (item 8); only the engine's own failures keep the failure path.
+- **The title** (item 6; 04 line 805): the sheet's tab and floating window read `Exposure sheet: <scene>`.
+- **Previous / Next Element** (item 7; 04 lines 862 to 863, 1250 to 1256): two references of `element.current.move`.
+  Previous / Next Element (`[` and `]`) leaves `order` open, and the key dispatch completes it from the view holding
+  the keyboard focus, which the window reports with its text focus (`focusedView`): the Timeline's order there, the
+  sheet's columns there, the command's default (`xsheet`) elsewhere. Previous / Next Element in Exposure Sheet
+  (`Alt+Shift+,`, `Alt+Shift+.`) states `order: "xsheet"`. A person's key and an agent's `key` take the same completion;
+  a direct call is not completed.
+- **The arrows and the selection** (decided point, not built): the Timeline's arrows (C5.1b, `TimelinePanel.tsx`)
+  move the current cell with `xsheet.currentCell.set` and leave the selection as it is, as the sheet's do; per E-82 the
+  rule "a plain arrow makes the new current cell the selection" is not built and the Timeline's behaviour goes to the
+  orchestrator for a ruling.

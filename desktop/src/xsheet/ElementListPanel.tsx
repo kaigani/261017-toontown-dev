@@ -2,21 +2,18 @@
 // (the hidden ones included) with name and a visibility control (`element.visibility.set {scope: "xsheet"}`, 10.2).
 // Selecting an item selects the element (`element.select`); dragging an item to another place reorders the columns, a
 // window-only drag that sends one `element.order.set {order: "xsheet"}` with the complete order at release (one undo
-// step). It shows what the sheet read (`xsheet.exposures.get`'s columns), so it reads nothing of its own.
+// step). The item is fixed by id at the press, with the order shown then; the order is read again at the release and a
+// drag whose order changed meanwhile is refused (ruling E-82 item 4, `windowDrag.ts`). It shows what the sheet read
+// (`xsheet.exposures.get`'s columns), so it reads nothing else of its own.
 import { useRef, useState } from 'react';
 
 import { useActions } from '../shell/actionsApi';
-import type { SheetColumn } from './model';
+import { useMessages } from '../shell/messagesApi';
+import { useShell } from '../state/context';
+import { parseSheet, type SheetColumn } from './model';
+import { changedMeanwhile, moved, sameOrder } from './windowDrag';
 
 const ITEM_HEIGHT = 22;
-
-/** The order after moving `from` to `to` (indices in `ids`). */
-function moved(ids: readonly string[], from: number, to: number): string[] {
-  const out = [...ids];
-  const [x] = out.splice(from, 1);
-  if (x !== undefined) out.splice(Math.max(0, Math.min(out.length, to)), 0, x);
-  return out;
-}
 
 export function ElementListPanel(props: {
   readonly columns: readonly SheetColumn[];
@@ -24,7 +21,10 @@ export function ElementListPanel(props: {
   readonly width: number;
 }) {
   const actions = useActions();
-  const press = useRef<{ index: number; y: number } | null>(null);
+  const messages = useMessages();
+  const { engine } = useShell();
+  /** The press: the item by id, its place and the order shown then (E-82 item 4). */
+  const press = useRef<{ id: string; index: number; y: number; order: readonly string[] } | null>(null);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const ids = props.columns.map((c) => c.elementId);
   const at = (p: { index: number; y: number }, y: number) =>
@@ -65,7 +65,10 @@ export function ElementListPanel(props: {
             } catch {
               // A synthetic event has no capturable pointer.
             }
-            press.current = { index: Number(e.currentTarget.dataset['index']), y: e.clientY };
+            const index = Number(e.currentTarget.dataset['index']);
+            const id = ids[index];
+            if (id === undefined) return;
+            press.current = { id, index, y: e.clientY, order: ids };
           }}
           onPointerMove={(e) => {
             const p = press.current;
@@ -77,12 +80,28 @@ export function ElementListPanel(props: {
             setDrag(null);
             if (!p) return;
             const to = at(p, e.clientY);
-            const id = ids[p.index];
-            if (to !== p.index) {
-              void actions.run('element.order.set', { order: 'xsheet', elementIds: moved(ids, p.index, to) });
-            } else if (id) {
-              void actions.run('element.select', { elementIds: [id] });
+            if (to === p.index) {
+              void actions.run('element.select', { elementIds: [p.id] });
+              return;
             }
+            // The order as the kernel has it now: changed since the press (an agent reordered, an element went), the
+            // drag is refused and nothing is sent; else the complete order with the pressed item moved.
+            void engine
+              .run('xsheet.exposures.get', { from: 1, to: 1 })
+              .done.then((env) => {
+                const now = (env.status === 'ok' ? parseSheet(env.result)?.columns : undefined)?.map(
+                  (c) => c.elementId,
+                );
+                if (!now || !sameOrder(now, p.order) || now[p.index] !== p.id) {
+                  changedMeanwhile(messages, 'element.order.set');
+                  return;
+                }
+                void actions.run('element.order.set', {
+                  order: 'xsheet',
+                  elementIds: moved(now, p.index, to),
+                });
+              })
+              .catch(() => undefined);
           }}
           onLostPointerCapture={() => {
             press.current = null;

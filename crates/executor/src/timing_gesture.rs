@@ -101,6 +101,15 @@ pub struct Sample {
     /// `shift`, `alt`, `ctrl`, `meta`.
     #[serde(default)]
     pub modifiers: Vec<String>,
+    /// The Exposure Sheet's vertical scroll when the sample was taken, when the window scrolled the sheet during the
+    /// drag (its edge auto-scroll, 04 line 818; ruling E-82 item 3); absent, the press layout's. Only the sheet's
+    /// destinations read it: what the press grabbed stays fixed by id, and the light-table panel's rectangle is in
+    /// unscrolled pixels.
+    #[serde(default, rename = "scrollTop", skip_serializing_if = "Option::is_none")]
+    pub scroll_top: Option<f64>,
+    /// The Exposure Sheet's horizontal scroll when the sample was taken (as `scroll_top`).
+    #[serde(default, rename = "scrollLeft", skip_serializing_if = "Option::is_none")]
+    pub scroll_left: Option<f64>,
 }
 
 /// The selection state a gesture reads (from the session at the press and at the release).
@@ -947,6 +956,12 @@ pub(crate) fn check_input(layout: Option<&GestureLayout>, samples: &[Sample], at
     for (i, s) in samples.iter().enumerate() {
         bounded(s.x, &format!("{at}/{i}/x"))?;
         bounded(s.y, &format!("{at}/{i}/y"))?;
+        if let Some(v) = s.scroll_top {
+            bounded(v, &format!("{at}/{i}/scrollTop"))?;
+        }
+        if let Some(v) = s.scroll_left {
+            bounded(v, &format!("{at}/{i}/scrollLeft"))?;
+        }
     }
     Ok(())
 }

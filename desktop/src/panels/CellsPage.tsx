@@ -2,17 +2,21 @@
 // the selected cells expose. The element and frame label, the preview (the window's thumbnail read, E-56) with its
 // toggle, the drawing name (Enter: `cell.label.set {drawing}`; an unknown name answers `cell.drawingNotFound` and the
 // field keeps the text, E-53) and the drawing slider over the bank in bank order: during a drag the name field and the
-// preview follow each step, and the release sends one `cell.label.set` (one undo step); Escape cancels. The views follow
+// preview follow each step, and the release sends one `cell.label.set` (one undo step); Escape cancels. The slider's
+// drag fixes the cells and the bank's order at the press; at the release the bank is read again, and a drag whose cells
+// or bank order changed meanwhile is refused (ruling E-82 item 4, `../xsheet/windowDrag.ts`). The views follow
 // at the release: the kernel's scene is what they draw, and no path draws a substituted drawing without a commit (the
 // design note's §8, SI-223). Disabled when the cells are not of a drawing, image, media or annotation element; read
 // again when the selection, the current frame, the cells or the bank change.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useActions } from '../shell/actionsApi';
+import { useMessages } from '../shell/messagesApi';
 import { useShell, useSlice } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import type { AppState } from '../state/types';
 import { parseSheet } from '../xsheet/model';
+import { changedMeanwhile, sameOrder } from '../xsheet/windowDrag';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -46,6 +50,7 @@ interface Subject {
 export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }) {
   const { engine } = useShell();
   const actions = useActions();
+  const messages = useMessages();
   const app = useSlice('appState') as AppState | null | undefined;
   const open = Boolean(app?.project);
   const [subject, setSubject] = useState<Subject | null>(null);
@@ -57,6 +62,9 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
   const gate = useReadGate();
   const thumbGate = useReadGate();
   const sending = useRef(false);
+  /** The slider's press: the cells and the bank's order then (E-82 item 4). */
+  const slid = useRef<{ cells: string; bank: readonly string[] } | null>(null);
+  const cellsKey = (x: Subject) => `${x.elementIds.join(',')}:${String(x.from)}-${String(x.to)}`;
 
   const read = useCallback(() => {
     if (!open) return;
@@ -279,6 +287,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           to: subject.to,
         })}
         onPointerDown={() => {
+          slid.current = { cells: cellsKey(subject), bank: subject.bank.map((d) => d.id) };
           setDragAt(Math.max(0, index));
         }}
         onChange={(e) => {
@@ -293,10 +302,41 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
         }}
         onPointerUp={() => {
           const at = dragAt;
+          const pressed = slid.current;
+          slid.current = null;
           setDragAt(null);
-          const d = at === null ? undefined : subject.bank[at];
+          // The drawing at the slider's place in the bank as it was at the press.
+          const id = at === null || !pressed ? undefined : pressed.bank[at];
           // One substitution at the release, none when it ends where it began (E-58).
-          if (d && d.id !== subject.drawing?.id) substitute(d.name);
+          if (!pressed || id === undefined || id === subject.drawing?.id) return;
+          const first = subject.elementIds[0];
+          if (first === undefined) return;
+          // The cells and the bank as the kernel has them now: changed since the press, nothing is sent.
+          void engine
+            .run('element.drawing.list', { elementId: first })
+            .done.then((env) => {
+              const list = env.status === 'ok' ? obj(env.result)['drawings'] : null;
+              const now = Array.isArray(list)
+                ? list
+                    .map(obj)
+                    .flatMap((d) => (typeof d['id'] === 'string' ? [{ id: d['id'], name: d['name'] }] : []))
+                : null;
+              const name = now?.find((d) => d.id === id)?.name;
+              if (
+                !now ||
+                !sameOrder(
+                  now.map((d) => d.id),
+                  pressed.bank,
+                ) ||
+                cellsKey(subject) !== pressed.cells ||
+                typeof name !== 'string'
+              ) {
+                changedMeanwhile(messages, 'cell.label.set');
+                return;
+              }
+              substitute(name);
+            })
+            .catch(() => undefined);
         }}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && dragAt !== null) {
@@ -305,6 +345,7 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           }
         }}
         onLostPointerCapture={() => {
+          slid.current = null;
           setDragAt(null);
         }}
       />

@@ -252,6 +252,10 @@ pub struct ShellReport {
     /// The focused text field's kind: `canvasText` for the canvas's text editor, `ordinary` otherwise (SI-193).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_field_kind: Option<String>,
+    /// The view that holds the keyboard focus in the active window: `timeline`, `xsheet`, or empty for neither. A key
+    /// bound to Previous / Next Element follows it (04 lines 862 to 863; M5 ruling E-82 item 7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focused_view: Option<String>,
     /// The status bar's description segment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -659,6 +663,14 @@ fn complete(
     {
         params.insert(name.to_owned(), json!(next));
     }
+    // Previous / Next Element follows the focus (04 lines 862 to 863; M5 ruling E-82 item 7): a reference that leaves
+    // the order open moves in the order of the view the person's keyboard is in (the Timeline's or the sheet's); with
+    // neither focused it stays open and the command's own default applies (spec A: `"xsheet"`). A direct call is not
+    // completed: this is the GUI's and the key dispatch's completion.
+    let focused_view = &s.ui.shell().sensors.focused_view;
+    if command_id == "element.current.move" && !params.contains_key("order") && !focused_view.is_empty() {
+        params.insert("order".to_owned(), json!(focused_view));
+    }
     let schema = entry.map(tt_registry::Entry::params_schema).unwrap_or(Value::Null);
     let dialog = schema
         .get("required")
@@ -762,6 +774,9 @@ impl ExecutorHandle {
             }
             if let Some(k) = report.text_field_kind {
                 sh.sensors.text_field_kind = crate::keymap::FieldKind::from_report(&k);
+            }
+            if let Some(v) = report.focused_view {
+                sh.sensors.focused_view = if v == "timeline" || v == "xsheet" { v } else { String::new() };
             }
             if let Some(d) = report.description {
                 sh.sensors.description = d;

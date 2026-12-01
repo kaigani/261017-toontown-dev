@@ -692,12 +692,14 @@ class Table:
         return f"a real drag through {len(pts)} points" + (f" with {'+'.join(mods)} held" if mods else "")
 
     async def press_key(self, action) -> str:
-        # ("key", vk, keys) or ("key", vk, keys, view): the canvas focused before the key (D-83 item 3: the Camera view).
+        # ("key", vk, keys) or ("key", vk, keys, view) or ("key", vk, keys, view, mods): the canvas focused before the
+        # key (D-83 item 3: the Camera view), and the modifier keys held (M5 E-82 item 7: Alt+Shift+.).
         vk, keys = action[1], action[2]
         view = action[3] if len(action) > 3 else "drawingView"
+        mods = tuple(action[4]) if len(action) > 4 else ()
         front()
         self.cdp.js("document.querySelector('[data-tt-id=\"%s.canvas\"]')?.focus()" % view)
-        key(vk)
+        key(vk, *mods)
         return f"the real key {keys}"
 
     async def row(self, r: dict) -> None:
@@ -4090,6 +4092,69 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                                           else {"label": None}),
                      "setup": element_page(key_), "state": st, "effect": effect, "disabled": None, "osOnly": True,
                      "mcpReason": tab})
+
+    # M5 ruling E-82 item 7 (C52B-R1-02; 04 lines 862 to 863, 1250 to 1256): Previous / Next Element in Exposure Sheet
+    # (Alt+Shift+, and Alt+Shift+.: `order: "xsheet"` whatever has the focus) and Previous / Next Element ([ and ]: the
+    # order of the view the keyboard is in, completed by the key dispatch from the window's `focusedView` fact). The
+    # sheet's columns are put in another order than the Timeline's rows, so the two orders give different neighbours.
+    async def orders():
+        cols = ((await run("xsheet.exposures.get", {"from": 1, "to": 1})).get("result") or {}).get("columns") or []
+        rows_ = ((await run("timeline.rows.list", {"from": 1, "to": 24})).get("result") or {}).get("rows") or []
+        return ([c.get("elementId") for c in cols if c.get("visible") is not False],
+                [r.get("elementId") for r in rows_ if r.get("elementId")])
+
+    async def apart():
+        await cmd("element.order.set", {"order": "xsheet", "elementIds": [ctx["b"], bob, ctx["a"]]})
+        await cmd("app.context.set", {"elementId": bob, "frame": 1})
+        xs, tl = await orders()
+        for name, order in (("xsheet", xs), ("timeline", tl)):
+            i = order.index(bob) if bob in order else -1
+            ctx[f"{name}.next"] = order[i + 1] if 0 <= i < len(order) - 1 else bob
+            ctx[f"{name}.previous"] = order[i - 1] if i > 0 else bob
+        await asyncio.sleep(0.4)
+
+    async def current_el():
+        return (await cmd("cell.selection.get", {})).get("currentElementId")
+
+    VK = {",": 0xBC, ".": 0xBE, "[": 0xDB, "]": 0xDD}
+    for direction, mark in (("previous", ","), ("next", ".")):
+        rows.append({"name": f"Exposure Sheet › {direction.title()} Element in Exposure Sheet (Alt+Shift+{mark})",
+                     "spec": f"{spec_line('element.current.move')}; 04 line 863; ruling E-82 item 7",
+                     "action": ("key", VK[mark], f"Alt+Shift+{mark}", "drawingView", (0x12, 0x10)),
+                     "expect": ("element.current.move", {"direction": direction, "order": "xsheet"}), "label": None,
+                     "setup": setup("three", apart), "state": current_el,
+                     "effect": (lambda d: lambda b, a, k: a == ctx[f"xsheet.{d}"] and a != b)(direction),
+                     "disabled": None})
+
+    def focused_key(view_id, mark):
+        async def flow():
+            # The view shown (the Timeline beside the sheet), the focus put in it (the window reports it,
+            # `focusedView`), then the real key.
+            if view_id.startswith("timeline"):
+                await cmd("window.panel.set", {"panelId": "timeline", "visible": True})
+            await shown(view_id)
+            await asyncio.sleep(0.6)
+            t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.focus()" % json.dumps(view_id))
+            await asyncio.sleep(0.4)
+            front()
+            key(VK[mark])
+            await asyncio.sleep(0.6)
+            return f"the focus in {view_id}, the real key {mark}"
+        return flow
+
+    focus_reason = ("the keyboard focus inside the Timeline or the Exposure Sheet is the window's own and no MCP input "
+                    "moves it; the key dispatch's completion from the reported focus is crates/executor/tests/"
+                    "c52b_focus_order.rs, run by CI")
+    for view_name, view_id in (("Timeline", "timeline.tracks"), ("Exposure Sheet", "xsheet")):
+        order = "timeline" if view_name == "Timeline" else "xsheet"
+        for direction, mark in (("previous", "["), ("next", "]")):
+            rows.append({"name": f"{view_name} focused › {direction.title()} Element ({mark})",
+                         "spec": f"{spec_line('element.current.move')}; 04 line 862; ruling E-82 item 7",
+                         "action": ("none",), "custom": focused_key(view_id, mark),
+                         "expect": ("element.current.move", {"direction": direction, "order": order}), "label": None,
+                         "setup": setup("three", apart), "state": current_el,
+                         "effect": (lambda o, d: lambda b, a, k: a == ctx[f"{o}.{d}"])(order, direction),
+                         "disabled": None, "osOnly": True, "mcpReason": focus_reason})
 
     async def last_row_cleanup():
         await bob_alone()

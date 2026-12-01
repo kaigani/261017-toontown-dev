@@ -11,6 +11,7 @@ import { BUSY_AFTER_MS, DISCARDING, isQuery, type ActionsApi, type Busy } from '
 import { NamePrompt } from './dialogs';
 import type { DialogsApi } from './dialogsApi';
 import type { MessagesApi } from './messagesApi';
+import { commandLabel } from './commandLabel';
 import { refusalLine } from './refusals';
 import { AboutDialog, BackupsDialog, CheckProjectDialog, ProjectInfoDialog } from './infoDialogs';
 import { JobProgress, NewProjectDialog, ProjectPropertiesDialog } from './projectForms';
@@ -24,6 +25,9 @@ import {
 } from '../timeline/dialogs';
 import { parseTransferOptions, type TransferOptions } from '../timeline/model';
 import type { CompletedRef } from '../timeline/dialogOpen';
+
+/** The engine's own failures, which a typed value's submission leaves to the failure path (E-82 items 5 and 8). */
+const ENGINE_FAILURES: ReadonlySet<string> = new Set(['internal', 'command.timeout']);
 
 /** The file a refusal names when a program outside the lock protocol keeps a lock file open (ruling D-86 item 1;
  *  SI-200: `fs.ioError`, `reason: "lockFileInUse"`), or null for any other answer. */
@@ -54,14 +58,15 @@ export function makeActions(
   setBusy: (b: Busy | null) => void,
   onQuit?: () => void,
 ): ActionsApi {
-  /** Runs a command; a failure is surfaced, except the refusals in `handled`, which the caller answers itself (D-44:
-   *  Save As asks Replace / Cancel on `project.exists`, Save turns `project.readOnly` into Save As; surfacing them too
-   *  showed an error box before the question). */
+  /** Runs a command; a failure is surfaced, except the refusals in `handled` (a list of codes, or a rule over them),
+   *  which the caller answers itself (D-44: Save As asks Replace / Cancel on `project.exists`, Save turns
+   *  `project.readOnly` into Save As; surfacing them too showed an error box before the question). */
   const run = async (
     command: string,
     params: Record<string, unknown> = {},
-    handled: readonly string[] = [],
+    handled: readonly string[] | ((code: string) => boolean) = [],
   ): Promise<Envelope> => {
+    const isHandled = typeof handled === 'function' ? handled : (code: string) => handled.includes(code);
     const query = isQuery(command);
     const running = services.engine.run(command, params, { cancellable: !query });
     const busy = { shown: false };
@@ -75,7 +80,7 @@ export function makeActions(
     if (timer) clearTimeout(timer);
     if (busy.shown) setBusy(null);
     const answered =
-      (env.status === 'error' && env.error !== undefined && handled.includes(env.error.code)) ||
+      (env.status === 'error' && env.error !== undefined && isHandled(env.error.code)) ||
       // The open flows ask the person about a lock file in use themselves (D-86 item 1).
       lockFileInUse(env) !== null;
     if (env.status !== 'ok' && env.status !== 'needs_confirmation' && !answered)
@@ -83,20 +88,26 @@ export function makeActions(
     return env;
   };
 
-  /** Sends a value the person typed (ruling E-53): the envelope, and the refusal's line when the kernel refused it (the
-   *  status line shows it: `run` puts a listed refusal there, and the kernel's `arg.invalid` for the value is put there
-   *  here), else null. */
+  /** Sends a value the person typed (ruling E-53): the envelope, and the refusal's line when the kernel refused it,
+   *  else null. Every refusal of what was typed (a name, a note, a dialog's numbers: ruling E-82 items 5 and 8) goes to
+   *  the status line and to the editor or dialog that stays open with it, never to a message box; only the engine's own
+   *  failures (`internal`, `command.timeout`) take the failure path, which knows their lines. */
   const sendTyped = async (
     command: string,
     params: Record<string, unknown>,
   ): Promise<{ env: Envelope; refusal: string | null }> => {
-    const env = await run(command, params, ['arg.invalid']);
-    if (env.status !== 'error') return { env, refusal: null };
-    if (env.error?.code === 'arg.invalid') messages.refused(env.error, command, true);
-    return {
-      env,
-      refusal: refusalLine(env.error, command, true) ?? env.error?.message ?? 'The value was not accepted.',
-    };
+    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code));
+    if (env.status !== 'error' || ENGINE_FAILURES.has(env.error?.code ?? '')) {
+      return {
+        env,
+        refusal: env.status === 'error' ? (env.error?.message ?? 'The value was not accepted.') : null,
+      };
+    }
+    const line = refusalLine(env.error, command, true);
+    if (!messages.refused(env.error, command, true)) {
+      messages.status(`${commandLabel(command)}: ${env.error?.message ?? 'not possible here'}`, 'warning');
+    }
+    return { env, refusal: line ?? env.error?.message ?? 'The value was not accepted.' };
   };
 
   const waitJob = async (env: Envelope, title: string, cancellable: boolean): Promise<Envelope> => {

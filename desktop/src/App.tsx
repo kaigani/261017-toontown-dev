@@ -12,7 +12,7 @@ import { useEngineStatusMirror } from './shell/engineStatus';
 import { isMac } from './keys/sequence';
 import { LoadReportWindow } from './shell/LoadReportWindow';
 import { ConfirmationSheet } from './shell/ConfirmationSheet';
-import { panelInfo } from './panels/catalogue';
+import { panelTitle } from './panels/catalogue';
 import { PanelBody } from './panels/PanelBody';
 import { PreferencesDialog } from './prefs/PreferencesDialog';
 import { ActionsProvider } from './shell/actions';
@@ -149,7 +149,8 @@ function FloatWindow({ panelId }: { panelId: string }) {
     () => (state.slices.keymap as readonly Binding[] | undefined) ?? [],
     [state.slices.keymap],
   );
-  const title = panelInfo(panelId)?.title ?? panelId;
+  // The window's title: the panel's, with the current scene for the Exposure Sheet (04 line 805; E-82 item 6).
+  const title = panelTitle(panelId, (state.slices.appState as AppState | undefined)?.scene?.name);
   useEngineMirror(services, false);
   useEngineStatusMirror(host);
   useShortcuts(services, actions, keymap, isMac());

@@ -1,25 +1,45 @@
 // The cell dialogs' views (04 §13.6, §13.10): Insert Cells and Columnate, opened by `openCellDialog` (cellDialogs.tsx).
+// OK sends the command while the dialog is open (ruling E-82 item 5): taken, it closes; refused, it stays open with
+// every value entered and says why.
 import { useEffect, useRef, useState } from 'react';
 
 import { Dialog } from '../shell/dialogs';
+import { FieldRefusal } from '../shell/FieldRefusal';
 import { NumericField } from '../shell/NumericField';
+import { useTypedSubmit } from '../shell/typedSubmit';
 import { columnateTotal, drawingsBetween, loopsForTotal, type LoopMode } from './columnate';
 
 /** The Insert Cells dialog (13.6): number, named cells, in all elements (named unavailable), before or after. */
+export interface InsertCellsValues {
+  readonly count: number;
+  readonly named: boolean;
+  readonly all: boolean;
+  readonly before: boolean;
+}
+
 export function InsertCellsDialog(props: {
-  onDone: (v: { count: number; named: boolean; all: boolean; before: boolean } | null) => void;
+  /** Sends the values (null: taken; else the refusal, and the dialog stays open). */
+  submit: (v: InsertCellsValues) => Promise<string | null>;
+  onDone: (v: InsertCellsValues | null) => void;
 }) {
   const [count, setCount] = useState(1);
   const [named, setNamed] = useState(false);
   const [all, setAll] = useState(false);
   const [before, setBefore] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
+  const typed = useTypedSubmit(input);
   useEffect(() => {
     input.current?.focus();
     input.current?.select();
   }, []);
   const done = () => {
-    props.onDone({ count, named: named && !all, all, before });
+    const v = { count, named: named && !all, all, before };
+    typed.submit(
+      () => props.submit(v),
+      () => {
+        props.onDone(v);
+      },
+    );
   };
   return (
     <Dialog
@@ -43,7 +63,10 @@ export function InsertCellsDialog(props: {
           range={{ min: 1, max: 9999, integer: true }}
           inputRef={input}
           onSubmit={done}
-          onCommit={setCount}
+          onCommit={(v) => {
+            setCount(v);
+            typed.clear();
+          }}
         />
       </label>
       <label>
@@ -97,6 +120,7 @@ export function InsertCellsDialog(props: {
           </label>
         ))}
       </fieldset>
+      <FieldRefusal id="cellInsert" text={typed.refusal} />
     </Dialog>
   );
 }
@@ -120,8 +144,12 @@ export function ColumnateDialog(props: {
   readonly first: string;
   readonly last: string;
   readonly each: number;
+  /** Sends the values (null: taken; else the refusal, and the dialog stays open). */
+  readonly submit: (v: ColumnateValues) => Promise<string | null>;
   readonly onDone: (v: ColumnateValues | null) => void;
 }) {
+  const focus = useRef<HTMLElement | null>(null);
+  const typed = useTypedSubmit(focus);
   const [first, setFirst] = useState(props.first);
   const [last, setLast] = useState(props.last);
   const [each, setEach] = useState(props.each);
@@ -134,7 +162,7 @@ export function ColumnateDialog(props: {
   const l = lastFor ?? each;
   const total = typedTotal ?? columnateTotal({ n, each, last: l, mode, loops });
   const done = () => {
-    props.onDone({
+    const v: ColumnateValues = {
       firstDrawing: first,
       lastDrawing: last,
       exposeEach: each,
@@ -143,7 +171,13 @@ export function ColumnateDialog(props: {
       loops: mode === 'none' ? 1 : loops,
       totalFrames: mode === 'none' ? null : typedTotal,
       placement,
-    });
+    };
+    typed.submit(
+      () => props.submit(v),
+      () => {
+        props.onDone(v);
+      },
+    );
   };
   const picker = (id: 'first' | 'last', label: string, value: string, set: (v: string) => void) => (
     <label>
@@ -151,12 +185,20 @@ export function ColumnateDialog(props: {
       <select
         value={value}
         aria-label={label}
+        {...(id === 'first'
+          ? {
+              ref: (el: HTMLSelectElement | null) => {
+                focus.current = el;
+              },
+            }
+          : {})}
         data-tt-role="field"
         data-tt-id={`cellColumnate.${id}`}
         data-tt-gui-only="typing"
         onChange={(e) => {
           set(e.target.value);
           setTypedTotal(null);
+          typed.clear();
         }}
       >
         {props.bank.map((name) => (
@@ -191,7 +233,10 @@ export function ColumnateDialog(props: {
         range={{ min: 1, max, integer: true }}
         {...(disabled ? { disabled: true } : {})}
         onSubmit={done}
-        onCommit={set}
+        onCommit={(v) => {
+          set(v);
+          typed.clear();
+        }}
       />
     </label>
   );
@@ -295,6 +340,7 @@ export function ColumnateDialog(props: {
           </label>
         ))}
       </fieldset>
+      <FieldRefusal id="cellColumnate" text={typed.refusal} />
     </Dialog>
   );
 }
