@@ -197,6 +197,21 @@ describe('the Cells panel', () => {
     }
   });
 
+  it('the release substitutes the drawing at the slider as it stands, even when no change event came (round 3)', async () => {
+    const h = await mounted();
+    await waitFor(() => {
+      expect(el('cells.slider', HTMLInputElement).disabled).toBe(false);
+    });
+    const slider = el('cells.slider', HTMLInputElement);
+    fireEvent.pointerDown(slider);
+    // The slider moved under the pointer and React skipped its change event (the OS-form run's case).
+    slider.value = '2';
+    fireEvent.pointerUp(slider);
+    await waitFor(() => {
+      expect(labels(h)).toEqual([{ elementIds: ['el_bob'], from: 2, to: 3, drawing: '3' }]);
+    });
+  });
+
   it('is disabled when the cells are not of a drawing, image, media or annotation element', async () => {
     await mounted('sound');
     await waitFor(() => {

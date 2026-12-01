@@ -302,6 +302,15 @@ select:focus-visible {
 }
 
 .panel-placeholder,
+/* A panel whose content is taller than its dock area scrolls (M5 C5.2b round 3: in a short area the Cells panel's slider
+   lay past the bottom, clipped, and a click there reached the panel below). */
+.cells-page,
+.properties-panel {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
 .history-panel {
   padding: 12px 16px;
   color: var(--tt-textMuted);

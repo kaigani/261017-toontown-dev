@@ -3593,6 +3593,13 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                                                {"elementId": ctx["a"], "frame": 8}]})
             ctx["lt1"], ctx["lt2"] = (got.get("itemIds") or [None, None])[:2]
         await cmd("window.panel.set", {"panelId": "xsheet", "visible": True, "focus": True})
+        # The sheet's dock area given a known height (the same-place move that records an area's size), so the rows'
+        # cells are on screen in both forms (round 3: on a short sheet the Paste row's cell lay below the grid).
+        panels = await cmd("window.panel.list", {})
+        area = next((p.get("area") for p in (panels if isinstance(panels, list) else []) if p.get("panelId") == "xsheet"), None)
+        if area in ("bottom", "top", "left", "right"):
+            await run("window.panel.move", {"panelId": "xsheet", "area": area, "relativeTo": "xsheet", "position": "tab",
+                                            "size": 420})
 
     def setup(kind, *steps, wait=None):
         async def go():
@@ -4033,7 +4040,15 @@ async def xsheet_rows(t: Table, bob: str) -> list:
             await asyncio.sleep(0.6)
         return go
 
+    def into_view(ident):
+        # As a person would, the control is scrolled into view in its panel first (the panel scrolls when its area is
+        # shorter than its content: round 3).
+        t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')?.scrollIntoView({block: 'center'})"
+                 % json.dumps(ident))
+        time.sleep(0.3)
+
     async def cells_name():
+        into_view("cells.drawing")
         t.click("cells.drawing")
         key(0x41, 0x11)
         type_text("2")
@@ -4042,12 +4057,20 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         return "a real click on the drawing name, 2 typed, Enter"
 
     async def cells_slider_end():
+        into_view("cells.slider")
         r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"cells.slider\"]'); if (!e) return null;"
                      " const b = e.getBoundingClientRect(); return [b.x + b.width - 3, b.y + b.height / 2]; })()")
         if not r:
             raise RuntimeError("the Cells slider is absent")
         click_screen(*screen_of(*r))
-        await asyncio.sleep(0.5)
+        # A wait for the state (D-45): the release reads the bank again before it sends (ruling E-82 item 4), so the
+        # substitution comes a read later; bounded, it only guards a hang.
+        for _ in range(50):
+            sheet = (await run("xsheet.exposures.get", {"elementIds": [ctx["a"]], "from": 2, "to": 2})).get("result") or {}
+            col = next(iter(sheet.get("columns") or []), {})
+            if any(x.get("drawing") == "2" and x.get("from") <= 2 <= x.get("to") for x in col.get("exposures") or []):
+                break
+            await asyncio.sleep(0.1)
         return "a real click at the slider's right end"
 
     sub_2 = lambda b: ("cell.label.set", {"elementIds": [ctx["a"]], "from": 2, "to": 2, "drawing": "2"})  # noqa: E731
@@ -4116,10 +4139,10 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     page_rows = (
         (("Element", "Type"), choose("properties.element.type", "foreground"), "a",
          lambda b: ("element.properties.set", {"elementId": ctx["a"], "role": "foreground"}), a_props,
-         lambda b, a, k: a["role"] == "foreground", "Change Element Properties"),
+         lambda b, a, k: a["role"] == "foreground", None),
         (("Element", "Deformable"), clicked_only("properties.element.deformable"), "a",
          lambda b: ("element.properties.set", {"elementId": ctx["a"], "deformable": True}), a_props,
-         lambda b, a, k: a["deformable"] is True, "Change Element Properties"),
+         lambda b, a, k: a["deformable"] is True, None),
         (("Peg", "loops"), typed_value("properties.peg.loops", "3"), "p",
          lambda b: ("anim.loop.set", {"nodeId": ctx["p"], "loops": 3}), p_props,
          lambda b, a, k: a["loops"] == 3, None),

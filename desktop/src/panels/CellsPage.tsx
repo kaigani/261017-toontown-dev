@@ -64,7 +64,9 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
   const thumbGate = useReadGate();
   const sending = useRef(false);
   /** The slider's press: the cells and the bank's order then (E-82 item 4). */
-  const slid = useRef<{ cells: string; bank: readonly string[] } | null>(null);
+  /** The slider's drag: the cells and the bank's order at the press, and the slider's place while it is dragged. The
+   *  release reads the place from the slider itself (M5 C5.2b round 3, the OS-form run). */
+  const slid = useRef<{ cells: string; bank: readonly string[]; at: number } | null>(null);
   const cellsKey = (x: Subject) => `${x.elementIds.join(',')}:${String(x.from)}-${String(x.to)}`;
 
   const read = useCallback(() => {
@@ -289,12 +291,18 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           to: subject.to,
         })}
         onPointerDown={() => {
-          slid.current = { cells: cellsKey(subject), bank: subject.bank.map((d) => d.id) };
+          slid.current = {
+            cells: cellsKey(subject),
+            bank: subject.bank.map((d) => d.id),
+            at: Math.max(0, index),
+          };
           setDragAt(Math.max(0, index));
         }}
         onChange={(e) => {
           const at = Number(e.currentTarget.value);
-          if (dragAt !== null) {
+          const pressed = slid.current;
+          if (pressed) {
+            pressed.at = at;
             setDragAt(at);
             return;
           }
@@ -302,13 +310,14 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           const d = subject.bank[at];
           if (d && d.id !== subject.drawing?.id) substitute(d.name);
         }}
-        onPointerUp={() => {
-          const at = dragAt;
+        onPointerUp={(e) => {
           const pressed = slid.current;
           slid.current = null;
           setDragAt(null);
-          // The drawing at the slider's place in the bank as it was at the press.
-          const id = at === null || !pressed ? undefined : pressed.bank[at];
+          // The drawing at the slider's place, read from the slider itself (React's change event can be skipped for a
+          // range input whose value it set back meanwhile: the OS-form run, round 3), in the bank as it was at the press.
+          const at = Number(e.currentTarget.value);
+          const id = pressed ? pressed.bank[Number.isInteger(at) ? at : pressed.at] : undefined;
           // One substitution at the release, none when it ends where it began (E-58).
           if (!pressed || id === undefined || id === subject.drawing?.id) return;
           const first = subject.elementIds[0];
@@ -341,8 +350,9 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
             .catch(() => undefined);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && dragAt !== null) {
+          if (e.key === 'Escape' && slid.current) {
             e.preventDefault();
+            slid.current = null;
             setDragAt(null);
           }
         }}
