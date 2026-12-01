@@ -137,7 +137,9 @@ async def test(t,n):
   await state('sliderHeld');d.e6._send_button(False);await asyncio.sleep(.5);await state('sliderReleased')
   t.click('cells.drawing');key(0x24);key(0x23,0x10);text('2');key(0x0d);await asyncio.sleep(.5);await state('typed2')
   await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await asyncio.sleep(.5)
-  result['propertyTabs']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties.*(tab|element)/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,disabled:e.disabled,title:e.title}))")
+  t.click('properties.page.element');await asyncio.sleep(.5)
+  result['elementProperties']=await c('element.get',{'elementId':els['Bob']})
+  result['propertyTabs']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties.*(tab|element)/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,disabled:e.disabled,title:e.title,tag:e.tagName,role:e.getAttribute('data-tt-role')}))")
   print(result['propertyTabs'],flush=True)
  if n==10:
   await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await c('app.context.set',{'elementId':els['Bob'],'frame':3});await asyncio.sleep(.5)
