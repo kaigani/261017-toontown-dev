@@ -102,15 +102,16 @@ async def test(t,n):
   if n==4:
    cell('Bob',1)
    h=D.front();D.u32.ShowWindow(h,9);D.u32.SetWindowPos(h,0,50,50,1100,650,0);await asyncio.sleep(.3)
-   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'drawingView','corners':'sides','docks':{'bottom':[{'tabs':['xsheet'],'current':'xsheet','size':350}],'right':[{'tabs':['cells'],'current':'cells','size':280}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':['playStop']}}})
+   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'drawingView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'drawingView','corners':'sides','docks':{'left':[{'tabs':['xsheet'],'current':'xsheet','size':500}],'bottom':[{'tabs':['cells'],'current':'cells','size':150}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':['playStop']}}})
    await asyncio.sleep(.7)
    # Reduce the Cells dock height with its real splitter if required, recorded below.
    out['cellsGeometry']=t.cdp.js("(()=>{let e=document.querySelector('[data-tt-id=\"cells.slider\"]');return {slider:e.getBoundingClientRect().toJSON(),ancestors:[e.parentElement,e.parentElement.parentElement].map(a=>({tag:a.tagName,cls:a.className,rect:a.getBoundingClientRect().toJSON(),height:a.scrollHeight}))}})()")
    for run in range(2):
     if run:cell('Bob',3)
     r=t.cdp.js("document.querySelector('[data-tt-id=\"cells.slider\"]').getBoundingClientRect().toJSON()")
-    move([r['x']+30,min(r['y'],400)]);D._send_mouse(0x0800,-120*8);await asyncio.sleep(.4)
+    q=t.cdp.js("document.querySelector('[data-tt-id=\"cells.panel\"]').getBoundingClientRect().toJSON()");move([q['x']+30,q['y']+30]);D._send_mouse(0x0800,-120*20);await asyncio.sleep(.6);D._send_mouse(0x0800,-120*20);await asyncio.sleep(.6)
     r=t.cdp.js("document.querySelector('[data-tt-id=\"cells.slider\"]').getBoundingClientRect().toJSON()")
+    out['scrolledGeometry'+str(run)]=t.cdp.js("(()=>{let e=document.querySelector('[data-tt-id=\"cells.panel\"]');return {scroll:e.scrollTop,height:e.clientHeight,content:e.scrollHeight}})()")
     a=[r['x']+8,r['y']+r['height']/2];b=[r['right']-8,a[1]]
     move(a);D.e6._send_button(True);move(b);await asyncio.sleep(.3);out['sliderValue'+str(run)]=t.cdp.js("document.querySelector('[data-tt-id=\"cells.slider\"]').value");await state('held'+str(run));D.e6._send_button(False);await asyncio.sleep(.6);await state('released'+str(run))
   if n==5:
