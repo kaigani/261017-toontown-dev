@@ -107,8 +107,9 @@ through the view, not through a command.
   (E-50), sending `element.rename` with E-53's rules.
 - **Keys (12.5, §16)**: the arrows move the current cell (frame up and down, element left and right among the sheet's
   columns); previous / next drawing; previous / next element in the Exposure Sheet (`element.current.move`, regardless
-  of focus); the high-frequency timing commands have single-key defaults (§16's design decision; the key map is a UX
-  task, recorded in the keymap with their spec lines). Deselect-all clears the cell selection (12.5).
+  of focus). The high-frequency timing commands were to have single-key defaults (§16's design decision; the key map
+  is a UX task): the cell commands have none yet, a printable key being typing in a cell (E-54); the merge note's §5a
+  lists the keys chosen and proposes the rest for a ruling. Deselect-all clears the cell selection (12.5).
 - `xsheet.exposures.set` and `element.drawing.create` are agent-only (E-54: the latter's only place in 04 §14.3 is
   "Create drawing (command)", line 1161).
 

@@ -2,7 +2,7 @@
 
 Branch `m5-timeline-xsheet` off `main` at `7f93687e` (tag `m4`). Builder: Claude Opus 5.5. Plans:
 `reviews/M5-C5.1-plan.md` (rulings E-1 to E-20 and their successors in its §15) and `reviews/M5-C5.2-plan.md` (§17,
-rulings E-51 to E-81). Design notes: `reviews/M5-design-timeline-kernel.md`, `reviews/M5-design-timeline-view.md`,
+rulings E-51 to E-87). Design notes: `reviews/M5-design-timeline-kernel.md`, `reviews/M5-design-timeline-view.md`,
 `reviews/M5-design-xsheet-view.md`, `reviews/M5-design-font-scan.md`, `reviews/M5-design-handler-panics.md`.
 
 ## 1. Checkpoints and closures
@@ -12,7 +12,7 @@ rulings E-51 to E-81). Design notes: `reviews/M5-design-timeline-kernel.md`, `re
 | C5.1a | Timeline kernel: `timeline.*`, interactive playback, the timing-gesture interpreter, the `xsheet` composition | handed off on `ba8e1946` (run 45100267389, 36 of 36); round 2 on `908088c3` (run 45124085313, 36 of 36), `reviews/M5-C5.1a-handoff-r2.md`; round 3 on `658cc6ed` (run 45163891820, 36 of 36), `reviews/M5-C5.1a-handoff-r3.md`; closure check clean (`291bb3bd`); rulings E-36 to E-39 on `08f66f1c` (run 45206466211 attempt 2, 36 of 36), the handoff's §8; **passed (ruling E-42)** |
 | C5.1b | the Timeline view | **passed (E-65)**: head `376583ed`, run 45531678228 (38 of 38), addendum `1f183ecd`; two full rounds, a closure check in two parts and a second reading, all findings closed; reviewer file edited under ruling: `c31_r1_selection_budget.rs` (E-46) |
 | C5.2a | the Exposure Sheet's kernel: the undo history's memory bound (E-51), the seven `xsheet.*` commands, thumbnails, the light table saved with the scene, the cell commands' gaps A to F of 04 §13.20, sounds and media in cell commands (E-67) | **passed (E-79)**: head `a003f66f`, run 46455474591 (38 of 38, attempt 5; only jobs the service never gave a runner were rerun), `reviews/M5-C5.2a-handoff-r3.md` at `dcbc9a4d`; round 1 seven P2, round 2 two P2, the closure reading one P2 (E-77), all closed; reviewer files edited under ruling: E-64, E-72, E-75, E-76, E-78 (diffs in `reviews/proposals/`) |
-| C5.2b | the Exposure Sheet window, the cell contexts and dialogs in both views, the light-table panel (E-57), the Properties Element and Peg page (E-59), the Cells panel (E-58), the inspector's selected cell (SI-168), Paste as New Drawings (E-80) | handed off: `reviews/M5-C5.2b-handoff.md` at `edd2d4d1`, product head `7af0c88d`, run 46557338648 (40 of 40, attempt 2; two runner faults rerun, §6); review round 1 (one static, two live sessions) opened under the GUI hold. This row records the closure when it is ruled |
+| C5.2b | the Exposure Sheet window, the cell contexts and dialogs in both views, the light-table panel (E-57), the Properties Element and Peg page (E-59), the Cells panel (E-58), the inspector's selected cell (SI-168), Paste as New Drawings (E-80) | handed off on `7af0c88d` (run 46557338648, 40 of 40), `reviews/M5-C5.2b-handoff.md`; round 1 (one static reading, two live sessions) answered on `21d04fc3`/`d7283c3d` (run 46634312739, 40 of 40), `reviews/M5-C5.2b-handoff-r2.md`; round 2 (static reading, live closure) answered on `6a3dd214` (run 46665710398, 40 of 40 at attempt 3; only jobs no runner took were rerun, §6), `reviews/M5-C5.2b-handoff-r3.md` at `ecf752dd`; every finding closed in the builder's response, the orchestrator's diff reading of `d7283c3d..6a3dd214` done; **the last live closure check (`review/m5-c52b-r3`, five steps) and E-87's three reviewer files decide the pass**; reviewer files edited under ruling: E-87 (diffs in `reviews/proposals/`, run when the hold lifts) |
 
 CI grew from 36 jobs (M4) to 40: `timing gui` on both systems (C5.1b, E-12) and `sheet gui` on both systems (C5.2b,
 E-81: the D-39 table's Exposure Sheet rows, split from `desktop gui` by the rows' family).
@@ -40,9 +40,17 @@ E-81: the D-39 table's Exposure Sheet rows, split from `desktop gui` by the rows
   04 §12.8 and every dialog of the cell commands, in both views (16 D-44 flows); the light-table panel in the sheet
   (E-57); the Properties panel's Element page, with the peg's Loops and Constant Z (E-59); the Cells panel and its
   slider (E-58, SI-223); the drawing inspector following the selected cell (SI-168); Paste as New Drawings (E-80).
+  The sheet scrolls itself while a drag nears its edge (E-82); a dialog waits while its submission is out and keeps a
+  refusal's line until the next answer (E-85, E-86); a drag whose subject changed meanwhile says so, also when the
+  change takes the pointer away (E-86); the arrows move the current cell and leave the selection, in both views
+  (E-84).
+- **Playback costs nothing outside what shows the frame.** The window's components read narrow parts of the store; a
+  test plays thirty frames through the whole shell and allows only the components that show the frame, each with its
+  reason (E-84 item 3; `desktop/src/test/playbackRenders.test.tsx`); `app.state.get` reads the playback clock (E-86).
 - **Parity and coverage.** Every implemented command bound, agent-only with its reason, or deferred with its owner
   (PA3); the 62 deferred entries M5 found at its start are 31, none owned by M5 (§3). The D-39 table covers every
-  commanded control (541) with rows or a reason; D-44 every dialog.
+  commanded control with rows or a reason (CI: 395 rows in `desktop gui`, 83 in `sheet gui`, run 46665710398); D-44
+  every dialog (the sheet's eight dialogs: 18 flows with real input before each handoff).
 
 ## 3. The deferred list by owner (D-31): none owned by M5
 
@@ -74,31 +82,31 @@ Other work M5 leaves to a later milestone:
 
 Each in `plan/spec-issues.md` with its sections, the interim decision built and the question for the user.
 
-| SI | One line |
-|---|---|
-| SI-201 | Transfer options had two vocabularies and three stores: one store per operation in the 01 §7.3 key, kept field by field (E-13, E-19) |
-| SI-202 | One state reached by two or three commands (current frame, element, range, loops): one kernel state each, the same events |
-| SI-203 | 04's Timeline settings against the 01 §7.3 keys: the 01 keys and defaults, 04's categories mapped onto them (E-6, E-16) |
-| SI-204 | Where the playback range is saved: per scene in `session.json`, outside revisions and undo; question: a scene field instead |
-| SI-205 | Timeline and sheet gestures have no `pointer` form: agents send the structured commands; the window's gestures go through one kernel interpreter, replayed exactly |
-| SI-206 | `timeline.view.set` has no vertical position: the window's own; `revealElementId` scrolls a row into view |
-| SI-207 | Playback frames for the window's views: a host-only notice per played frame; agents get the throttled event |
-| SI-208 | Undo labels of the Timeline's drags: each step carries its command's registered label |
-| SI-209 | The playback rate has no preference key: kept per user in the settings store |
-| SI-210 | No query reads the Timeline view: `timeline.view.set` with no parameters answers it; question: add `timeline.view.get` |
-| SI-211 | The Timeline's modifier roles: one table (`timeline-layout.json`) read by the kernel and the window |
-| SI-212 | Delete on cells, 01 against 04: superseded by SI-213 |
-| SI-213 | Plain Cut, Paste and the Timeline's Delete, 04 against 01: the plain commands stay as built since M3 (E-17); a question for the user |
-| SI-214 | `timeline.playbackRange.changed` names no scene: both events raised as spec A defines; the Timeline reads the range again (E-24) |
-| SI-215 | A command that needs the system fonts before they are read: it waits at most 20 s, then `command.timeout` with reason `fontsLoading` (E-43) |
-| SI-216 | Show Timeline Selection: `revealElementId: null` reveals the current element's row, one reference for the menu, the key and an agent |
-| SI-217 | The undo history's memory bound has no value in the specification: a fixed 1 GiB, never below 200 steps (E-51, E-60) |
-| SI-218 | The static light table has two command families: one panel in the sheet sending `xsheet.lightTable.*`; `drawAid.staticLightTable.*` agent-only (E-57) |
-| SI-219 | Inserting cells inside a sound placement: refused (`splitsSound`); placements after it move; deferred to M8 C8.1 (E-67 B) |
-| SI-220 | A media column's cells, 04's drawing bank against 10's sequences: a cell holds a source frame, stored as sequences (E-67 A) |
-| SI-221 | The dialog rule for an agent's `ui` commands: kept as M4 built it (E-70, D-12); question: what "agent mutations" covers |
-| SI-222 | The revision log's retention against its memory: bounded at 256 MiB, kept documents released first, then the oldest records (E-73, E-77) |
-| SI-223 | The Cells panel's slider: the panel follows each step, the views follow at the release (E-58's alternative); a preview path in the views is a known limit for the user |
+| SI | What was built | What the user is asked |
+|---|---|---|
+| SI-201 | Transfer options had two vocabularies and three stores: one store per operation in the 01 §7.3 key, kept field by field (E-13, E-19) | Which defaults hold, 01 §6.3's or 04 §11.14's? |
+| SI-202 | One state reached by two or three commands (current frame, element, range, loops): one kernel state each, the same events | Confirm, or name one canonical command per state (and whether `app.frame.set` clamps too). |
+| SI-203 | 04's Timeline settings against the 01 §7.3 keys: the 01 keys and defaults, 04's categories mapped onto them (E-6, E-16) | Which defaults hold, 04 §5.1's or 01 §7.3's; is bone its own category? |
+| SI-204 | The playback range is saved per scene in `session.json`, outside revisions and undo | Add a field to the scene (10 §4.3) and accept undo, or confirm session state. |
+| SI-205 | Timeline and sheet gestures have no `pointer` form: agents send the structured commands; the window's gestures go through one kernel interpreter, replayed exactly | Should `pointer` accept `view: "timeline"` and `"xsheet"`? |
+| SI-206 | `timeline.view.set` has no vertical position: the window's own; `revealElementId` scrolls a row into view | Add a first-row parameter, or confirm. |
+| SI-207 | Playback frames for the window's views: a host-only notice per played frame; agents get the throttled event | Confirm. |
+| SI-208 | Undo labels of the Timeline's drags: each step carries its command's registered label | State labels in 04 if others are wanted. |
+| SI-209 | The playback rate has no preference key: kept per user in the settings store | Add a key to 01 §7.3, or confirm. |
+| SI-210 | No query reads the Timeline view: `timeline.view.set` with no parameters answers it | Add `timeline.view.get`, or confirm. |
+| SI-211 | The Timeline's modifier roles: one table (`timeline-layout.json`) read by the kernel and the window | Confirm, or specify the roles. |
+| SI-212 | Delete on cells, 01 against 04: superseded by SI-213 | Nothing (see SI-213). |
+| SI-213 | Plain Cut, Paste and the Timeline's Delete, 04 against 01: the plain commands stay as built since M3 (E-17) | Should the plain commands follow 04's options, or does 01 §6.2's fixed behaviour stand (and 04 §13.16 to §13.17 change)? |
+| SI-214 | `timeline.playbackRange.changed` names no scene: both events raised as spec A defines; the Timeline reads the range again (E-24) | A spec A addition: should the event carry `sceneId`, or be raised for the current scene only? |
+| SI-215 | A command that needs the system fonts before they are read waits at most 20 s, then `command.timeout` with reason `fontsLoading` (E-43) | Confirm, or define a dedicated code (for example `fonts.notReady`) in 11 §10. |
+| SI-216 | Show Timeline Selection: `revealElementId: null` reveals the current element's row, one reference for the menu, the key and an agent | Confirm `null`, or add an explicit form to the `timeline.view.set` row; and confirm the key (`/`). |
+| SI-217 | The undo history's memory bound has no value in the specification: a fixed 1 GiB, never below 200 steps (E-51, E-60) | Confirm 1 GiB, or name a preference for it in 01 §7.3 (a size, or a share of memory). |
+| SI-218 | The static light table has two command families: one panel in the sheet sending `xsheet.lightTable.*`; `drawAid.staticLightTable.*` agent-only (E-57) | Keep both families as equivalents, or retire one from spec A. |
+| SI-219 | Inserting cells inside a sound placement: refused (`splitsSound`); placements after it move; deferred to M8 C8.1 (E-67 B) | What inserting cells inside a sound does (split it, move all of it, or refuse), for M8. |
+| SI-220 | A media column's cells, 04's drawing bank against 10's sequences: a cell holds a source frame, stored as sequences (E-67 A) | Does a media element own a bank (04 §14.1) or play sources (10 §4.15), and what do its cells name? |
+| SI-221 | The dialog rule for an agent's `ui` commands: kept as M4 built it (E-70, D-12) | Does "agent mutations" (11 §6.4 line 237) include `ui`-kind commands that change no focus? |
+| SI-222 | The revision log's retention against its memory: bounded at 256 MiB, kept documents released first, then the oldest records (E-73, E-77) | Does 10 AG-09's retention yield to a memory bound for records that keep whole documents, or do the records keep a lighter form? |
+| SI-223 | The Cells panel's slider: the panel follows each step, the views follow at the release (E-58's alternative) | Is a preview path wanted, so the views show the substitution live (a scene drawn with one cell's drawing replaced, not committed)? |
 
 ## 5. Spec A additions proposed to the user (none built, ruling D-57)
 
@@ -109,6 +117,26 @@ From `plan/spec-issues.md`, "Spec A additions proposed by M5, for the user":
 | `doc.state.get` result member `caughtPanics: int` | how many handler panics the engine contained since it started (E-29), so an agent or a test can tell a call failed unexpectedly without reading stderr | stderr, the host-only `shell.handlerPanicked` notice (window only), `ExecutorHandle::caught_panics` for embedding code and tests |
 | `timeline.rows.list` row member `shownInTimeline: bool`, or a read of the effect-parameter setting | the window cannot read the effect-parameter setting (04 §2.9); under E-40 the rows the setting hides are left out of `timeline.rows.list` | the window draws what it is given; until effect elements exist (M7) no such row exists, and M7 is asked the question |
 | `engine.degraded` event (`{message}`) | an MCP client learns of a degraded engine from an event, not from its next call's `internal` (E-29) | the host-only `shell.engineDegraded` notice (window only); an agent sees `internal` with reason `engineStopped` and the hint |
+
+## 5a. The default keys chosen (04 line 1256: "the concrete key map is a UX task")
+
+04 §16's design decision asks for single-key defaults for the high-frequency timing commands. In the default key map
+(`crates/executor/src/keymap-default.json`):
+
+| Command | Key | Since |
+|---|---|---|
+| Previous / Next Frame (`app.frame.move`) | `,` / `.` | before M5 |
+| Previous / Next Drawing (`app.frame.move {unit: "drawing"}`) | `Shift+,` / `Shift+.` | before M5 |
+| Play / Stop (`playback.start`, `playback.stop`) | `Enter` / `Shift+Enter` | before M5 |
+| Previous / Next Element (`element.current.move`) | `[` / `]` | M5 C5.2b round 1 (accepted for now, ruling E-84 item 4) |
+| Previous / Next Element in Exposure Sheet (`{order: "xsheet"}`) | `Alt+Shift+,` / `Alt+Shift+.` | M5 C5.2b |
+| Show Timeline Selection (`timeline.view.set {revealElementId: null}`) | `/` | M5 C5.1b (SI-216) |
+
+**Not chosen: the cell commands' defaults.** Add / Remove Exposure, Insert / Delete Blank Cell, Set Exposure 1 / 2 / 3
+/ N and Extend Exposure have no default key. The C5.1 plan's §6.5 placed them in C5.2 and the sheet's design note said
+they have them (corrected); neither checkpoint added them. Each is bindable (01 §8.4) and in both views' cell menus. A printable
+single key cannot serve while a cell takes typing (E-54: a digit or letter starts a name in the current cell), so a
+default needs a chord or a ruling on where single keys apply; proposed for a ruling with the closure.
 
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 
@@ -144,6 +172,9 @@ passes; reruns only for runner faults, named).
 | the builder's three-way sheet cases (`timing gui`, both systems: the plans were not the cases' gestures; the three ways agreed) | 46587159372 (on `21d04fc3`) | **a harness fault from E-82's auto-scroll:** on the runner's six-row sheet a case pressed on a sheet an earlier case had scrolled, and its drag sat in the new edge band and scrolled it. The harness gives the sheet's dock area a known height, scrolls the sheet to its top before each case and refuses a case whose points are in the edge band (`985a9002`). No product change |
 | `desktop gui (windows-latest)` cancelled at its 60-minute limit (every step passed): the D-39 row `main toolbar › playStop` took 384.6 s and 507.2 s against 18.5 s before E-82 | 46587159372 (`21d04fc3`, 58 min), 46597023242 (`985a9002`, 61 min); measured in 46617298264 (`756a547a`) | **a product regression of E-82 item 6, fixed:** every dock tab read the whole store and rendered at every playback frame; with the runner's playback (no GPU) every engine call then answered late (a state read 191 s, a trivial read 6.4 s after Stop). The tab and its title read only what they show (`d7283c3d`): the row takes 19.1 s and the job 45 min 8 s (run 46634312739). A test counts a tab title's renders across playback frames (none); the D-39 playback rows fail past 60 s. Did not reproduce on the workstation |
 | four macOS jobs cancelled with no step run | 46617298264 (on `756a547a`) | **runner capacity:** not rerun; the next head superseded the run |
+| `sheet gui (macos-latest)` cancelled with no step run ("The job was not acquired by Runner of type hosted even after multiple attempts") | 46649305550 (on `9463a851`, handoff r2, documents only; the product head green in 46634312739) | **runner capacity:** not rerun (documents only) |
+| eight macOS jobs and their dependants, then two (no step run: the same message) | 46665710398, attempts 1 and 2 (on `6a3dd214`) | **runner capacity:** only the jobs never given a runner were rerun; 40 of 40 at attempt 3; no test failed in any attempt |
+| the builder's D-39 rows in the OS form (real input, workstation): "Cells panel › slider" (the click reached the Drawing view's toolbar), then the slider's end row (nothing sent), "Exposure Sheet cell menu › Paste", "Element page › Type" and "› Deformable" | local, on `357f4cf6` before handoff r3 | **two product defects of C5.2b, fixed in `6a3dd214`:** the Cells page (and the Properties panel, §7) did not scroll in a dock area shorter than its content; the slider's release read the place of its last change event, which React does not send for a range input the panel had set (the release reads the slider's own value; Vitest test). **Two harness faults:** the Paste row aimed below a four-row sheet (the fixture sizes the sheet's area); the Type and Deformable rows stated the wrong step label (taken from the kernel's declaration). Then 83 of 83 |
 
 ## 7. M4 defects found by M5
 
@@ -158,6 +189,9 @@ passes; reruns only for runner faults, named).
 | **A frame command waits without bound for the system font list** (from M2 C2.1, `crates/vector/src/fonts.rs`): the first command that needs it (in the reproduction, `render.frame.run` and `inspect.hitTest` on the sample fixture with Bob hidden) blocks until the background scan of every system font file finishes; when the scan is slow (a cold machine, many fonts, an antivirus scanning each file on first open) the command fails with `command.timeout` and the hint to retry | C5.1a CI, run 45206466211 (§6) | ruling E-43 (C5.1b, `25c145c9`, `b40b9750`, `0498023e`): a command that needs the list waits for it at most 20 s, then answers `command.timeout` with `details.reason: "fontsLoading"` (SI-215); a command without text never waits; the scan's duration goes to stderr. The §6 row for `c33_bitmap` leaves with it (green since) |
 | **The window's text-focus sensor stayed set after the focused field left the page, on macOS** (from M4 C4.1, `windowHooks.ts` `useTextFocusReport`): it reported only on `focusin` and `focusout`, and WebKit fires no `focusout` for a focused element that is removed (the start screen's field when a project opens, an editor that closes), so the kernel kept `textFocus: true` and refused an agent's plain keys and Shift+F10 with `ui.busy` until the next focus change; Primary chords were unaffected. Shown by E-52 (the agent's Shift+F10 now meets the text-field rule): every D-39 context row of the MCP form on macOS failed | run 45471231219, `desktop gui (macos-latest)` | the report also follows a change of the page (a `MutationObserver`) and sends only a changed fact; `desktop/src/shell/textFocusReport.test.tsx` (a focused field removed with no `focusout`, which jsdom follows as WebKit does; fails without the fix); `3c675534` |
 | **The static light table is not saved with the scene** (from M4, the interim panel of SI-126, `commands/timing.rs` `TimelineState.light_tables`, whose comment says "stored per scene with the session state"): 04 §15.3 says the panel contents are saved with the scene; `persistence.rs` writes no light table, so the entries are lost when the project closes. Found while planning C5.2 | `reviews/M5-C5.2-plan.md` §1, §5 | C5.2a (§5 of the plan): saved and restored with the scene, entries whose drawing, element or scene is gone dropped on read; the one-state test with `drawAid.staticLightTable.*` (E-57). **Done in C5.2a** (`56090b66`; `c52a_xsheet_commands.rs`) |
+
+| **`app.state.get` answered `playback.playing: false` during playback** (from M1, `9c4d2445`: a placeholder of the state's shape, never connected when M5 C5.1a made playback); `timeline.playback.get` answered `true` at the same moment | C5.2b round 2's live closure (ruling E-86 item 3) | `app.state.get` reads the playback clock (`crates/executor/src/commands/app.rs`); `c52b_playback_one_state.rs` reads both while playing, after ticks and after stop (`357f4cf6`) |
+| **The Properties panel did not scroll** (from M4 C4.4a, `f325f598`): in a dock area shorter than its content the lower fields lay past the bottom, clipped and unreachable; M4's pages fit, M5's Element and Cells pages do not | C5.2b, the OS-form D-39 run before handoff r3 (a real click on the Cells slider reached the view below) | the Cells page and the Properties panel scroll as the History panel does (`styles.css`, `6a3dd214`) |
 
 ## 8. Known limits, in plain words (tickets for M11 C11.1, ruling E-44)
 
@@ -203,13 +237,22 @@ passes; reruns only for runner faults, named).
   step's size grows with the keys already on the curve, so fewer steps fit on a heavily keyed scene. The fix, a key-list
   diff by frame, is M11 C11.1's ticket (E-44).
 
+Known limits that are the user's decisions, not M11 tickets:
+
+- **The Cells slider changes the views at the release, not while it moves** (SI-223; the Cells panel's own preview
+  follows each step).
+- **A thumbnail may stay on screen while its refresh is pending**, with the progress line on (04 line 830; E-85 item 4);
+  a refresh that fails or answers for another state removes every image not confirmed since the latest change.
+- **The cell commands have no default keys** (§5a).
+
 ## 8a. For the user, in one place
 
-- The questions of the spec issues (§4: SI-204, SI-205, SI-206, SI-207, SI-208, SI-209, SI-210, SI-211, SI-213, SI-221,
-  SI-223) and the Spec A additions (§5).
+- The questions of the spec issues, one per issue (§4, the last column; SI-212 has none) and the three Spec A additions
+  (§5).
 - **The default keys of Previous and Next Element are `[` and `]`** (accepted for now, ruling E-84 item 4); 04 line 1256
   leaves the concrete key map to a UX task. Previous and Next Element in Exposure Sheet keep `Alt+Shift+,` and
-  `Alt+Shift+.`.
+  `Alt+Shift+.`; the cell commands have none yet (§5a).
+- The checks only a person can make (§9), about 1 h 20 min in all.
 
 ## 9. Checks only a person can make
 
@@ -231,7 +274,8 @@ Workstation receipts that need real input or a GPU, run by the builder and repea
 
 - the D-39 table's OS form (`scripts/c43-d39-bindings.py --mode os`): the rows CI's MCP form names with a reason
   (typed input, tabs, native menus, the Activity panel's sessions);
-- the D-44 dialog flows (`scripts/c43-d44-flows.py`), opened by a real secondary click;
+- the D-44 dialog flows (`scripts/c43-d44-flows.py`), opened by a real secondary click (the sheet's, among them OK
+  after a corrected refusal without Tab, before every C5.2b handoff: E-86);
 - the three-way rows with real OS input (`scripts/c51b-timing-three-way.py --external`);
 - the window budgets against the plan's bounds, in debug and release, after idle, several runs (the Timeline's on the
   1,003-row scene; the sheet's on 1,001 columns by 9,999 frames: `reviews/M5-C5.2b-handoff.md` §5).
