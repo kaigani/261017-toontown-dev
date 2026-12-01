@@ -148,7 +148,16 @@ function drawingGroup(col: SheetColumn, t: CellTarget, d: CellDrawing | null): S
         id: 'xsheet.cell.changeLabel',
         label: 'Change Label',
         command: 'cell.label.set',
-        params: { elementIds: [t.elementId], from: t.frame, to: t.frame },
+        // The item opens the in-cell editor, which sends the typed name (to the selection, E-82 item 1). Its
+        // availability is asked of a reference the kernel can judge: the clicked cell keeping the drawing it shows (the
+        // same locks and prechecks, no change), or for a blank cell a name with `createMissing` (a dry run creates
+        // nothing). Without a name the kernel refused the reference and the item was never enabled (M5 C5.2b round 1).
+        params: {
+          elementIds: [t.elementId],
+          from: t.frame,
+          to: t.frame,
+          ...(d ? { drawingId: d.id } : { drawing: '1', createMissing: true }),
+        },
         editor: { elementId: t.elementId, frame: t.frame },
       },
       dialogItem(

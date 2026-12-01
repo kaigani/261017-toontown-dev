@@ -360,12 +360,24 @@ PARITY_DOM = {r["id"].split(".", 1)[1]: r for r in json.loads(
     if ".drawingMenu." in r["id"] or ".sceneMenu." in r["id"]}
 
 
+# The keys a keyboard sends with the extended flag (the arrows, Insert, Delete, Home, End, Page Up and Page Down).
+EXTENDED_VK = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E}
+
+
 def key(vk: int, *mods: int) -> None:
+    """A key pressed through the operating system as a keyboard sends it: with its scan code (M5 C5.2b round 1: without
+    one the page reads an empty `code`, and a punctuation key such as `]` or `.`, which the window names by its code,
+    reached no binding), and the extended flag where a keyboard sets it."""
+    def press(k: int, up: bool) -> None:
+        flags = (2 if up else 0) | (1 if k in EXTENDED_VK else 0)
+        u32.keybd_event(k, u32.MapVirtualKeyW(k, 0), flags, 0)
     for m in mods:
-        u32.keybd_event(m, 0, 0, 0)
-    c42.os_key(vk)
+        press(m, False)
+    press(vk, False)
+    time.sleep(0.03)
+    press(vk, True)
     for m in reversed(mods):
-        u32.keybd_event(m, 0, 2, 0)
+        press(m, True)
     time.sleep(0.1)
 
 
@@ -3874,7 +3886,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
             if t.cdp.js("document.activeElement?.dataset?.ttId === %s" % json.dumps(ident)):
                 return
             await asyncio.sleep(0.1)
-        raise RuntimeError(f"{what} did not open the editor {ident}")
+        seen = t.cdp.js("({active: document.activeElement?.dataset?.ttId || document.activeElement?.tagName || null,"
+                        " editor: !!document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')})" % json.dumps(ident))
+        raise RuntimeError(f"{what} did not open the editor {ident} (the focus and the editor then: {seen})")
 
     async def wait_closed(ident):
         end = time.monotonic() + 5.0
@@ -3969,7 +3983,9 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         where_, what = name
         rows.append({"name": f"Exposure Sheet {where_} › {what}", "spec": f"{spec_line(command)}; {spec}",
                      "action": ("none",), "custom": flow,
-                     "expect": expect, "undoOf": command, "setup": setup("a"), "state": state, "effect": effect,
+                     # The step's label as the kernel names it (a rename names the element's type: "Rename Drawing
+                     # Element"), stated in the tuple above.
+                     "expect": expect, "label": label, "setup": setup("a"), "state": state, "effect": effect,
                      "disabled": None, "osOnly": True, "mcpReason": typing})
 
     # The Cells window (E-58): the drawing name typed, and the slider (a real click at its right end: one press and

@@ -232,3 +232,22 @@ describe("the Exposure Sheet's header and empty-area contexts (04 §12.8)", () =
     expect(thumbnails).toMatchObject({ check: true, params: { thumbnails: true } });
   });
 });
+
+describe('Change Label (M5 C5.2b round 1)', () => {
+  const item = (d: typeof D | null) =>
+    sheetCellMenu(column('drawing'), T, d)
+      .flatMap((g) => g.items)
+      .find((i) => i.id === 'xsheet.cell.changeLabel');
+
+  it("asks its availability of a reference the kernel can judge: the cell's own drawing, or a new name for a blank cell", () => {
+    expect(item(D)?.params).toEqual({ elementIds: ['el_a'], from: 2, to: 2, drawingId: 'dr_1' });
+    expect(item(null)?.params).toEqual({
+      elementIds: ['el_a'],
+      from: 2,
+      to: 2,
+      drawing: '1',
+      createMissing: true,
+    });
+    expect(item(D)?.editor).toEqual({ elementId: 'el_a', frame: 2 });
+  });
+});

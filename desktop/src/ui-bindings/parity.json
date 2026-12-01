@@ -6426,7 +6426,8 @@
           "el_bob"
         ],
         "from": 1,
-        "to": 1
+        "to": 1,
+        "drawingId": "dr_1"
       }
     },
     {
@@ -7045,7 +7046,8 @@
           "el_img"
         ],
         "from": 1,
-        "to": 1
+        "to": 1,
+        "drawingId": "dr_img"
       }
     },
     {
