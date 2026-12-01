@@ -898,6 +898,8 @@ describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
       await waitFor(() => {
         expect(dialog()?.getAttribute('aria-busy')).toBe('true');
       });
+      // The dialog's modal rules are in force (the sheet behind it is inert), so the Escape below meets them.
+      expect(grid().closest('[inert]')).not.toBeNull();
       // Escape and Cancel while the answer is out: the dialog stays.
       fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
       const cancel = document.querySelector<HTMLButtonElement>('[data-tt-id="cellExtend.cancel"]');
