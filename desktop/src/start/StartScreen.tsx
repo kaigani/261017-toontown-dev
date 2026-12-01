@@ -5,8 +5,10 @@ import { useActions } from '../shell/actionsApi';
 import { NewProjectForm } from '../shell/projectForms';
 import { useSlice } from '../state/context';
 import type { PrefEntry, Preset, RecentEntry, RecoveryEntry } from '../state/types';
+import { useRenderProbe } from '../state/renderProbe';
 
 export function StartScreen() {
+  useRenderProbe('StartScreen');
   const actions = useActions();
   const presets = (useSlice('presets') as readonly Preset[] | undefined) ?? [];
   const recent = (useSlice('recent') as readonly RecentEntry[] | undefined) ?? [];

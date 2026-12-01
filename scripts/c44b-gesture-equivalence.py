@@ -174,14 +174,27 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
     saved = work / "tool-equivalence.animpkg"
     env = await eq.job(app, await rc("project.saveAs", {"path": str(saved), "onExists": "overwrite"}))
     run.check(env.get("status") == "ok", "the application saves the fixture project", env.get("error"))
-    sizes = {}
     for view in VIEWS:
         await rc("window.panel.set", {"panelId": view, "visible": True})
-    await asyncio.sleep(1.0)
-    listed = await app.result("view.list", {})
-    views = listed.get("views") or [] if isinstance(listed, dict) else listed
-    for view in VIEWS:
-        sizes[view] = next((v.get("size") for v in views if v.get("viewId") == view), None) or {}
+
+    async def window_sizes() -> dict:
+        listed = await app.result("view.list", {})
+        views = listed.get("views") or [] if isinstance(listed, dict) else listed
+        return {view: next((v.get("size") for v in views if v.get("viewId") == view), None) or {} for view in VIEWS}
+
+    # The canvases report their sizes after they mount, asynchronously: wait (bounded) until every view has a reported
+    # size, not the headless virtual default (SI-069), that two reads 0.5 s apart agree on. A fixed 1 s sleep raced on
+    # macOS (run 45114345189: the Drawing view was still 1920 x 1080, so engine 2 replayed on another mapping).
+    virtual = {"width": 1920.0, "height": 1080.0}
+    t0, prev, sizes = time.monotonic(), None, {}
+    while True:
+        sizes = await window_sizes()
+        ready = all(s.get("width") and s != virtual for s in sizes.values())
+        if (ready and sizes == prev) or time.monotonic() - t0 > 30.0:
+            break
+        prev = sizes
+        await asyncio.sleep(0.5)
+    run.check(ready and sizes == prev, "the window reports its views' sizes", sizes)
     h2, h3 = await start_heads(sizes)
     for engine, copy in ((h2, work / "engine2.animpkg"), (h3, work / "engine3.animpkg")):
         shutil.copyfile(saved, copy)
@@ -322,9 +335,16 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
                 run.check(False, f"three-way {label}: the window committed and recorded the gesture", row)
                 results.append(row)
                 continue
+            # D-32 per gesture (`c43.geometry_at_gesture`): exact view-space replay only when engine 2's view maps as the
+            # window's did at this gesture; otherwise through the recorded mapping, named in the receipt.
+            m2 = (await h2.result("draw.viewMapping.get", {"view": view})).get("drawingToView")
+            geometry = c43.geometry_at_gesture(same[view], rec, m2)
+            if same[view] and not geometry:
+                row["geometryChanged"] = {"recorded": rec.get("drawingToView"), "engine2": m2,
+                                          "windowSize": (await window_sizes()).get(view), "engine2Size": sizes[view]}
             events = [dict(ev) for ev in rec["events"]]
             req2 = {"view": view, "tool": tool, "space": "view", "pointerType": rec.get("pointerType", "mouse"), "events": events}
-            if not same[view]:
+            if not geometry:
                 to_d = eq.inverse(rec["drawingToView"])
                 for ev in events:
                     ev["x"], ev["y"] = c42.apply(to_d, ev["x"], ev["y"])
@@ -338,7 +358,7 @@ async def main(app: Engine, start_heads, run, out: Path, work: Path, os_input: b
             statuses = [rec.get("status"), env2.get("status"), "ok" if all(d.get("status") == "ok" for d in direct) else "error"]
             cmds_ok, cmds_exact, cmds_diff = c43.replay_agrees(win_cmds, h2_cmds)
             content_ok, content_exact, content_diff = c43.replay_agrees(contents[0], contents[1])
-            if same[view]:
+            if geometry:
                 cmds_ok, content_ok = cmds_exact, content_exact
             same_content = content_ok and contents[0] == contents[2]
             same_labels = labels[0] == labels[1] == labels[2]
@@ -470,7 +490,8 @@ def run_main() -> int:
         shutil.rmtree(work, ignore_errors=True)
     manifest = {"kind": "toontown.c44b.gesture-equivalence", "platform": sys.platform, "seconds": round(time.monotonic() - started, 1),
                 "rows": len(rows), "input": sorted({r.get("input") for r in rows if r.get("input")}),
-                "replayNotExact": [r["name"] for r in rows if r.get("replayExact") is False], "failures": run.failures}
+                "replayNotExact": [r["name"] for r in rows if r.get("replayExact") is False],
+                "geometryChanged": [r["name"] for r in rows if r.get("geometryChanged")], "failures": run.failures}
     if rows:
         run.save("rows.json", rows)
     run.save("transcript.json", run.transcript)

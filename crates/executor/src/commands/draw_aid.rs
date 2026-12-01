@@ -25,7 +25,7 @@ fn aid_json(a: &Aids, aid: &str) -> Value {
 }
 
 /// Applies `f` to the aids and announces `drawAid.changed` for `aid` when it changed something.
-fn change(cx: &mut Cx, aid: &str, f: impl FnOnce(&mut Aids)) -> Value {
+pub(crate) fn change(cx: &mut Cx, aid: &str, f: impl FnOnce(&mut Aids)) -> Value {
     let before = cx.ui().drawing().aids.clone();
     f(&mut cx.ui_mut().drawing_mut().aids);
     let after = cx.ui().drawing().aids.clone();
@@ -411,7 +411,7 @@ pub(crate) fn draw_aid_light_table_shade_set(
     scopes = [ui],
     needs_project,
     example(title = "Show the panel", params = r#"{"visible": true}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_panel_set(cx: &mut Cx, p: Visible) -> Result<Visible, CommandError> {
     change(cx, "staticLightTablePanel", |a| a.static_light_table_panel = p.visible);
@@ -577,7 +577,7 @@ pub(crate) struct Entry {
 }
 
 /// A scene's entries whose sources still exist (02 §10.4: a deleted source removes its entry).
-fn entries(cx: &Cx, scene: &Id) -> Vec<Entry> {
+pub(crate) fn entries(cx: &Cx, scene: &Id) -> Vec<Entry> {
     let Ok(doc) = cx.document() else { return Vec::new() };
     cx.session()
         .timeline
@@ -605,13 +605,28 @@ fn entries(cx: &Cx, scene: &Id) -> Vec<Entry> {
 
 /// Drops entries whose sources are gone, then announces the scene's light table when it differs from `before` (an
 /// event only for an effective change, the C4.1 change-event rule).
-fn announce(cx: &mut Cx, scene: &Id, before: &[Entry]) -> Vec<Entry> {
+pub(crate) fn announce(cx: &mut Cx, scene: &Id, before: &[Entry]) -> Vec<Entry> {
     let live = entries(cx, scene);
     if let Some(items) = cx.session_mut().timeline.light_tables.get_mut(scene.as_str()) {
         items.retain(|it| live.iter().any(|e| e.entry_id == it.item_id));
     }
     if live != before {
         cx.emit("drawAid.changed", json!({ "aid": "staticLightTable", "state": live }));
+        // One state, one set of events (M5 ruling E-70, C52A-R1S-01; spec A line 504): whichever family changed the
+        // table, the sheet's event names the items added, removed, changed in state or moved in the stacking order.
+        let mut ids: Vec<String> = Vec::new();
+        for (i, e) in live.iter().enumerate() {
+            let was = before.iter().position(|b| b.entry_id == e.entry_id);
+            if was != Some(i) || was.and_then(|w| before.get(w)) != Some(e) {
+                ids.push(e.entry_id.clone());
+            }
+        }
+        ids.extend(
+            before.iter().filter(|b| !live.iter().any(|e| e.entry_id == b.entry_id)).map(|b| b.entry_id.clone()),
+        );
+        if !ids.is_empty() {
+            cx.emit("xsheet.lightTable.changed", json!({ "itemIds": ids }));
+        }
     }
     live
 }
@@ -651,6 +666,19 @@ fn yes() -> bool {
 pub(crate) struct EntryIdResult {
     /// The new entry.
     entry_id: String,
+}
+
+/// The entry's id (the Exposure Sheet calls it the item's id: one state, ruling E-57).
+impl Entry {
+    pub(crate) fn id(&self) -> &str {
+        &self.entry_id
+    }
+}
+
+/// The next free entry id of a scene's table (`lt<n>`).
+pub(crate) fn next_entry_id(table: &[LightItem]) -> String {
+    let n = table.iter().filter_map(|it| it.item_id.strip_prefix("lt")?.parse::<u64>().ok()).max().unwrap_or(0) + 1;
+    format!("lt{n}")
 }
 
 /// The upper bound on entries per scene (SI-131).
@@ -701,7 +729,7 @@ pub(crate) fn precheck_entries(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     needs_project,
     example(title = "Bob's frame 1 under the work", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 1}"#),
     example(title = "Bob's frame 3 over the work, hidden", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 3, "placement": "overlay", "visible": false}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_add(cx: &mut Cx, p: AddParams) -> Result<EntryIdResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -741,8 +769,7 @@ pub(crate) fn draw_aid_static_light_table_add(cx: &mut Cx, p: AddParams) -> Resu
             json!({ "limit": "staticLightTableEntries", "max": MAX_ENTRIES }),
         ));
     }
-    let n = table.iter().filter_map(|it| it.item_id.strip_prefix("lt")?.parse::<u64>().ok()).max().unwrap_or(0) + 1;
-    let entry_id = format!("lt{n}");
+    let entry_id = next_entry_id(table);
     table.push(LightItem {
         item_id: entry_id.clone(),
         element_id: element.as_str().to_owned(),
@@ -809,7 +836,7 @@ pub(crate) struct Removed {
     scopes = [ui],
     needs_project,
     example(title = "Delete every entry", params = r#"{"all": true}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_remove(cx: &mut Cx, p: RemoveParams) -> Result<Removed, CommandError> {
     let scene = current_scene(cx)?;
@@ -860,7 +887,7 @@ pub(crate) struct EntriesResult {
     needs_project,
     example(title = "Overlay all", params = r#"{"all": true, "placement": "overlay"}"#),
     example(title = "Hide all", params = r#"{"all": true, "visible": false}"#),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_set(cx: &mut Cx, p: SetParams) -> Result<EntriesResult, CommandError> {
     let scene = current_scene(cx)?;
@@ -913,7 +940,7 @@ pub(crate) struct ListParams {
     scopes = [read],
     needs_project,
     example(title = "The current scene's entries", params = "{}"),
-    gui = "the Drawing view's aid controls (02 §10); wired in M4 C4.2",
+    agent_only = "ruling E-57: the structured equivalent of the Exposure Sheet's static light table panel (xsheet.lightTable.*, one state; c52a_xsheet_commands.rs)",
 )]
 pub(crate) fn draw_aid_static_light_table_list(cx: &mut Cx, p: ListParams) -> Result<EntriesResult, CommandError> {
     let scene = super::timing::scene_id(cx, p.scene_id.as_deref())?;

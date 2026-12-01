@@ -186,7 +186,7 @@ fn continues(before: bool, after: bool) -> Option<String> {
     needs_project,
     example(title = "The Intro scene's exposure sheet, frames 1-24", params = r#"{"sceneId": "scene:\"Intro\"", "from": 1, "to": 24}"#),
     example(title = "Bob's column with notes", params = r#"{"elementIds": ["scene:\"Intro\"/element:\"Bob\""], "include": ["notes"]}"#),
-    agent_only = "the Exposure Sheet shows the cells directly",
+    gui = "Timeline: the visible cell-based rows' exposures (M5 C5.1)",
 )]
 pub(crate) fn xsheet_exposures_get(cx: &mut Cx, p: GetParams) -> Result<Sheet, CommandError> {
     let picked = match &p.element_ids {
@@ -450,12 +450,12 @@ fn run_error(code: &str, message: String, column: usize, run: Option<usize>) -> 
     precheck = crate::prechecks::xsheet_exposures_set,
     kind = action,
     label = "Set exposure sheet",
+    agent_only = "04 line 1175 (ruling E-54): the agents' whole-window write; the GUI types into cells with cell.label.set, one state with it",
     scopes = [edit],
     undo = "Set Exposures",
     needs_project,
     example(title = "Rewrite Bob's frames 1-24", params = r#"{"sceneId": "scene:\"Intro\"", "columns": [{"elementId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 24, "exposures": [{"drawing": "1", "from": 1, "to": 6}, {"drawing": "10", "from": 7, "to": 12}, {"drawing": "4", "from": 13, "to": 24}]}], "createMissingDrawings": true}"#),
     example(title = "Preview a change without applying it", params = r#"{"columns": [{"elementId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 4, "exposures": [{"drawing": "1", "from": 1, "to": 4}]}], "dryRun": true}"#),
-    gui = "Exposure Sheet: type labels into cells (M5 C5.2); agents write whole windows atomically",
 )]
 pub(crate) fn xsheet_exposures_set(cx: &mut Cx, p: SetParams) -> Result<SetResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -680,7 +680,7 @@ pub(crate) struct LightTableResult {
     scopes = [read],
     needs_project,
     example(title = "The current scene's static light table", params = "{}"),
-    agent_only = "the static light table panel shows its items directly",
+    gui = "the Exposure Sheet's static light table panel: its items (M5 C5.2b)",
 )]
 pub(crate) fn xsheet_light_table_list(cx: &mut Cx, _p: NoParams) -> Result<LightTableResult, CommandError> {
     let doc = cx.document()?;

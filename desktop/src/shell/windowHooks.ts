@@ -3,12 +3,14 @@
 // rendered UI tree with the event number it reflects. Each window reports its own facts; the host combines them.
 import { useEffect } from 'react';
 
-import { GENERATION_EVENT, toHostError } from '../ipc';
+import { GENERATION_EVENT, toHostError, type ShellReport } from '../ipc';
 import { isUnmodified, sequenceOf } from '../keys/sequence';
+import { focusedView } from '../keys/focusOrder';
 import TEXT_FIELD_KEYS from '../keys/text-field-keys.json';
 import type { ShellServices } from '../state/context';
 import type { Binding } from '../state/types';
 import type { ActionsApi } from './actionsApi';
+import { lastOpening, retireOpeningsAfter } from './contextMenuModel';
 import { anyModalOpen } from './modalFocus';
 import { collectUiTree, type UiNode } from './uiTree';
 
@@ -123,6 +125,112 @@ export function isTextEntry(el: EventTarget | null): boolean {
   if (editable !== null && editable !== 'false') return true;
   if (el instanceof HTMLTextAreaElement) return true;
   return el instanceof HTMLInputElement && TEXT_INPUTS.has((el.getAttribute('type') ?? '').toLowerCase());
+}
+
+/** An agent's Shift+F10, once the kernel's key checks have passed (11 §6.4, §7.6; M5 rulings E-48, E-52): the
+ *  platform's keyboard `contextmenu` (no pointer position) to the control `target` names by its window id, or to the
+ *  focused control, as the window's own Shift+F10 sends it (D-66 item 3). The answer is what happened: `notFound` (no
+ *  such control), `noMenu` (the control did not take the event: the focus goes back where it was), `opened`. A control
+ *  that opens a menu takes the event (`preventDefault` in its handler); the window's own guard against the browser's
+ *  menu also prevents it, but later, at the window: the probe on the document reads the event before that guard. */
+export async function openContextMenuFor(
+  target: string | null,
+  frameBoundMs: number = FRAME_BOUND_MS,
+): Promise<{ outcome: 'opened' | 'noMenu' | 'notFound' | 'notRendered'; menuId: string | null }> {
+  const at =
+    target !== null
+      ? document.querySelector(`[data-tt-id=${JSON.stringify(target)}]`)
+      : document.activeElement;
+  if (!(at instanceof HTMLElement) || (target === null && at === document.body)) {
+    return { outcome: 'notFound', menuId: null };
+  }
+  const before = document.activeElement;
+  // The openings before the event (a person's menu, or one an earlier request opened): the answer names the menu this
+  // event opened, by its opening number, not one of those (C51B-R3S-01; E-66).
+  const mark = lastOpening();
+  const seen = { taken: false };
+  const probe = (e: Event) => {
+    seen.taken = e.defaultPrevented;
+  };
+  document.addEventListener('contextmenu', probe);
+  at.focus({ preventScroll: true });
+  at.dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 0, clientY: 0 }),
+  );
+  document.removeEventListener('contextmenu', probe);
+  if (!seen.taken) {
+    if (before instanceof HTMLElement && before !== at) before.focus({ preventScroll: true });
+    return { outcome: 'noMenu', menuId: null };
+  }
+  // The menu the control opened, once rendered: the next frame, or the timer when no frame comes (a minimised window
+  // runs none; M5 ruling E-63, C51B-R4S-01).
+  await new Promise<void>((r) => {
+    const timer = setTimeout(r, Math.max(0, frameBoundMs));
+    requestAnimationFrame(() => {
+      clearTimeout(timer);
+      r();
+    });
+  });
+  const menu = [...document.querySelectorAll('[data-tt-role="menu"]')].find(
+    (m): m is HTMLElement => m instanceof HTMLElement && Number(m.dataset['ttOpening'] ?? '0') > mark,
+  );
+  if (menu) return { outcome: 'opened', menuId: menu.dataset['ttId'] ?? null };
+  // Nothing rendered within the bound (a minimised window draws nothing, E-66): the answer says so, and the menu the
+  // event asked for is retired, so it never appears later for a caller told it did not open.
+  retireOpeningsAfter(mark);
+  return { outcome: 'notRendered', menuId: null };
+}
+
+/** How long a context-menu turn waits for the frame that renders its menu before it reads what is there (E-63). */
+export const FRAME_BOUND_MS = 250;
+
+/** The share of a request's budget kept for the answer's way back: a turn that starts later than its budget less this
+ *  margin is retired, its caller having timed out at the host or about to (E-63). */
+const ANSWER_MARGIN_MS = 100;
+
+/** The main window's side of an agent's Shift+F10 (M5 rulings E-48, E-52, E-62, E-63): each routed request is played here
+ *  and answered with what happened. One request is served at a time, in arrival order: a request waits until the one
+ *  before it has opened its menu and answered, so the menu each answer names is the one that request opened
+ *  (C51B-R3S-01: two requests in one frame both read the second's menu). Each turn carries its request's deadline (the
+ *  host's budget from the moment it arrived): a turn whose deadline has passed when it comes is retired without opening
+ *  anything, its caller gone (C51B-R4S-01: a minimised window ran no frame, its turn held the queue, and the expired
+ *  requests opened stale menus when it was restored); the frame a turn waits for is bounded by a timer and by the
+ *  deadline; a failure inside a turn releases the queue. A request sent on an earlier engine generation opens nothing
+ *  (D-7b: the restart drained its caller; the answer is not awaited). */
+export function useAgentContextMenu(services: ShellServices): void {
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    let turn: Promise<void> = Promise.resolve();
+    void services.engine
+      .onAgentContextMenu((request) => {
+        const deadline =
+          performance.now() + (request.budgetMs ?? Number.POSITIVE_INFINITY) - ANSWER_MARGIN_MS;
+        turn = turn
+          .then(async () => {
+            if (disposed || request.generation !== services.engine.generation()) return;
+            const left = deadline - performance.now();
+            if (left <= 0) return;
+            const { outcome, menuId } = await openContextMenuFor(
+              request.target,
+              Math.min(FRAME_BOUND_MS, left),
+            );
+            await services.engine
+              .contextMenuAnswer({ agentRequest: request.requestId, outcome, target: request.target, menuId })
+              .catch(() => undefined);
+          })
+          .catch(() => undefined);
+      })
+      .then((u) => {
+        if (disposed) u();
+        else unlisten = u;
+      })
+      .catch(() => undefined);
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [services]);
 }
 
 /** Engine events applied in order; a resync at start and after a gap (IPC freshness). */
@@ -316,24 +424,45 @@ export function usePageReady(services: ShellServices): void {
   }, [services]);
 }
 
-/** Text focus is a sensor fact (the kernel's key dispatch and the `key` tool respect it). */
+/** Text focus is a sensor fact (the kernel's key dispatch and the `key` tool respect it). It is reported when the focus
+ *  moves, and also when the focused field leaves the page: WebKit (macOS) fires no `focusout` for a focused element that
+ *  is removed (the start screen's field when a project opens, an editor that closes), so the kernel kept `textFocus:
+ *  true` and refused an agent's plain keys and Shift+F10 with `ui.busy` (run 45471231219, macOS: every D-39 context
+ *  row). A change of the page re-reads the fact; only a changed fact is sent. */
 export function useTextFocusReport(services: ShellServices): void {
   useEffect(() => {
-    const report = () => {
+    let last: string | null = null;
+    const report = (always: boolean) => {
       const el = document.activeElement;
-      // The field's kind goes with the fact, so the kernel's key resolution applies the same rule (SI-193).
-      void services.engine
-        .report({ textFocus: isTextField(el), textFieldKind: fieldKindOf(el) })
-        .catch(() => undefined);
+      // The field's kind goes with the fact, so the kernel's key resolution applies the same rule (SI-193); so does the
+      // view the focus is in (Previous / Next Element follows it: 04 lines 862 to 863, M5 ruling E-82 item 7).
+      const fact: ShellReport = {
+        textFocus: isTextField(el),
+        textFieldKind: fieldKindOf(el),
+        focusedView: focusedView(el) ?? '',
+      };
+      const key = JSON.stringify(fact);
+      if (!always && key === last) return;
+      last = key;
+      void services.engine.report(fact).catch(() => undefined);
     };
-    window.addEventListener('focusin', report);
-    window.addEventListener('focusout', report);
+    const moved = () => {
+      report(false);
+    };
     // A new engine generation starts without this window's facts (ruling O-9, O-14).
-    window.addEventListener(GENERATION_EVENT, report);
+    const restarted = () => {
+      report(true);
+    };
+    window.addEventListener('focusin', moved);
+    window.addEventListener('focusout', moved);
+    window.addEventListener(GENERATION_EVENT, restarted);
+    const removed = new MutationObserver(moved);
+    removed.observe(document.body, { childList: true, subtree: true });
     return () => {
-      window.removeEventListener('focusin', report);
-      window.removeEventListener('focusout', report);
-      window.removeEventListener(GENERATION_EVENT, report);
+      window.removeEventListener('focusin', moved);
+      window.removeEventListener('focusout', moved);
+      window.removeEventListener(GENERATION_EVENT, restarted);
+      removed.disconnect();
     };
   }, [services]);
 }

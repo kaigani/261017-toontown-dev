@@ -35,7 +35,9 @@ mod contour_gesture;
 mod cx;
 mod drawing;
 mod envelope_gesture;
+mod fonts_gate;
 pub mod gesture;
+mod heap;
 mod help;
 mod history;
 pub mod host;
@@ -44,6 +46,8 @@ pub mod keymap;
 mod load_repair;
 mod maintenance;
 mod memo;
+#[cfg(test)]
+mod panic_tests;
 mod persistence;
 /// The interactive-target rule for a person's contextual edits from keys, panels and menus (ruling D-83 item 3).
 pub(crate) mod person;
@@ -57,10 +61,17 @@ mod session;
 pub mod shell;
 mod store;
 pub mod text_edit;
+pub mod thumbnails;
+
 mod themes;
 mod time;
+pub mod timeline_layout;
+mod timing_gesture;
+/// The largest coordinate a Timeline gesture's sample may have (ruling E-31).
+pub use timing_gesture::COORDINATE_BOUND as TIMING_COORDINATE_BOUND;
 mod types;
 mod ui;
+pub mod xsheet_gesture;
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
@@ -154,6 +165,8 @@ enum Request {
     Tick,
     /// Maintenance now (forcing autosave or not), answered after its events are delivered.
     Maintenance(bool, Sender<maintenance::Timings>),
+    /// A tick of the playback clock: the run's generation and its time in milliseconds (M5 C5.1a).
+    PlaybackTick(u64, f64),
     /// The last handle was dropped.
     Shutdown,
 }
@@ -260,6 +273,8 @@ pub struct ExecutorHandle {
     cancel: Arc<tt_vector::work::CancelState>,
     /// This engine's recovery ownership token and its fence (C41-R1-15), reachable without the document thread.
     recovery: Arc<host::RecoveryFence>,
+    /// The window's thumbnails, off the document thread (M5 ruling E-56).
+    thumbs: Arc<thumbnails::Service>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -278,9 +293,21 @@ fn timeout(what: &str, budget: Duration) -> CommandError {
     .hint("the call was cancelled: unless it had already committed, it changed nothing; read doc.state.get before retrying")
 }
 
+/// The answer of every call once the document thread has ended: it died, or it stopped itself after a panic outside an
+/// invocation left its session in a state it cannot vouch for (degraded; ruling E-29). The hint names the way out.
 fn stopped() -> CommandError {
-    CommandError::internal("the document thread has stopped")
+    CommandError::with_details(codes::INTERNAL, "the document thread has stopped", json!({ "reason": ENGINE_STOPPED }))
+        .hint(STOPPED_HINT)
 }
+
+/// What to do about a stopped engine (ruling E-29 item 4: an agent can act on it).
+const STOPPED_HINT: &str = concat!(
+    "The engine must be restarted: in the desktop application, Restart the engine; with the headless engine or an MCP ",
+    "client, restart the engine process. Then `project.recovery.list` offers the work of the last autosave.",
+);
+
+/// The `details.reason` of a call answered by an engine whose document thread has ended (ruling E-29).
+pub const ENGINE_STOPPED: &str = "engineStopped";
 
 impl ExecutorHandle {
     /// Starts the document thread.
@@ -318,12 +345,31 @@ impl ExecutorHandle {
         tt_vector::fonts::warm();
         let (tx, rx) = mpsc::channel::<Request>();
         let subscribers: Arc<host::Bus> = Arc::new(host::Bus::default());
+        // While a call waits for the font list the window says so on its status line (ruling E-43; host-only).
+        let font_subs = Arc::downgrade(&subscribers);
+        tt_vector::fonts::add_wait_observer(move |waiting| {
+            if let Some(bus) = font_subs.upgrade() {
+                broadcast(
+                    &bus,
+                    &[Event {
+                        name: "shell.fontsLoading".to_owned(),
+                        payload: serde_json::json!({ "waiting": waiting }),
+                    }],
+                );
+            }
+        });
         let job_subs = subscribers.clone();
         let jobs = Arc::new(JobTable::with_notifier(Box::new(move |e| broadcast(&job_subs, std::slice::from_ref(&e)))));
         let mut env = store::Env::new(&persist);
         let recovery = Arc::new(host::RecoveryFence { engine: env.engine.clone(), fence: env.fence.clone() });
         env.poster = Some(Poster(tx.clone()));
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
+        // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
+        let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
+        session.timeline.playback.clock = Some(clock_tx);
+        // The playback rate chosen at the last run (09 line 161; SI-209).
+        session.timeline.playback.rate =
+            commands::playback::rate_of(session.env.settings.last_used.get(commands::playback::RATE_SETTING));
         // The saved agent policy defaults and limits (`agent.policy.defaults.set`; C14-R1-06).
         if let Some(saved) = session.env.pref("agent.policy.defaults")
             && let Ok(limits) = serde_json::from_value::<agents::Limits>(saved)
@@ -346,6 +392,8 @@ impl ExecutorHandle {
             session.ui.shell_mut().window = clamped;
         }
         maintenance::start(&mut session);
+        let thumbs = thumbnails::Service::new(Arc::clone(&subscribers), thumbnails::CACHE_BOUND);
+        session.thumbs = Some(Arc::clone(&thumbs));
         let subs = subscribers.clone();
         let budget = config.budget;
         let cancel = Arc::new(tt_vector::work::CancelState::default());
@@ -376,8 +424,33 @@ impl ExecutorHandle {
                 })
                 .map_err(|e| CommandError::internal(format!("cannot start the maintenance thread: {e}")))?;
         }
+        let clock_poster = tx.clone();
+        std::thread::Builder::new()
+            .name("tt-playback".to_owned())
+            .spawn(move || {
+                commands::playback::clock_thread(&clock_rx, &|generation, ms| {
+                    clock_poster.send(Request::PlaybackTick(generation, ms)).is_ok()
+                });
+            })
+            .map_err(|e| CommandError::internal(format!("cannot start the playback clock: {e}")))?;
         let guard = Arc::new(ShutdownGuard(tx.clone(), Mutex::new(Some(done_rx))));
-        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, _guard: guard })
+        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, _guard: guard })
+    }
+
+    /// Handler panics contained so far (ruling E-29; reported on stderr and by the host-only `shell.handlerPanicked`
+    /// notice, never in a spec A result).
+    ///
+    /// # Errors
+    /// `internal` (`engineStopped`) once the document thread has ended; `command.timeout`.
+    pub fn caught_panics(&self) -> Result<u64, CommandError> {
+        Poster(self.tx.clone()).run(self.config.budget, |core| core.caught_panics())
+    }
+
+    /// Whether the engine stopped itself after a panic outside an invocation (ruling E-29): every call then answers
+    /// `internal` with reason `engineStopped` and the hint that names the way out.
+    #[must_use]
+    pub fn degraded(&self) -> bool {
+        self.shell.degraded.load(std::sync::atomic::Ordering::Acquire)
     }
 
     /// The never-block budget of every call (D-68 item 4: the MCP host bounds its own waits by it).
@@ -1010,10 +1083,15 @@ fn document_thread(
     let flush = |core: &mut run::Core| {
         if let Some(s) = core.session() {
             shell.publish_floats(s);
+            // The thumbnails follow the open project's generation (rulings E-70, E-71).
+            if let Some(t) = &s.thumbs {
+                t.follow(s.project.as_ref().map_or(0, |p| p.generation));
+            }
         }
         broadcast(subscribers, &core.take_events());
     };
     tt_vector::work::set_cancel_state(Some(cancel.clone()));
+    let mut degraded = false;
     while let Ok(req) = rx.recv() {
         let (token, link, queued, req) = match req {
             Request::Tagged(t, link, at, r) => (t, link, Some(at), *r),
@@ -1041,7 +1119,11 @@ fn document_thread(
         cancel.current.store(token, std::sync::atomic::Ordering::Release);
         core.set_call_start(queued);
         let shutdown = matches!(req, Request::Shutdown);
-        match req {
+        // Ruling E-29: a panic while serving a request, outside the invocation boundary that contains handler panics
+        // (`run::run_step`), leaves the session in a state the engine cannot vouch for. The engine is degraded: it
+        // raises the host-only notice once, stops serving (every later call answers `stopped()`, which names the way
+        // out) and writes no snapshot of that session.
+        let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match req {
             Request::Invoke(inv, reply) => {
                 host::acting(subscribers, &inv.origin, &inv.command, true);
                 let env = core.invoke(&inv);
@@ -1085,12 +1167,31 @@ fn document_thread(
             Request::Tick => {
                 let _ = maintenance::tick(&mut core, false);
             }
+            Request::PlaybackTick(generation, ms) => core.playback_tick(generation, ms),
             Request::Maintenance(force, reply) => {
                 let timings = maintenance::tick(&mut core, force);
                 flush(&mut core);
                 let _ = reply.send(timings);
             }
             Request::Shutdown | Request::Tagged(..) => {}
+        }));
+        if let Err(payload) = served {
+            let message = payload
+                .downcast_ref::<&str>()
+                .map(|m| (*m).to_owned())
+                .or_else(|| payload.downcast_ref::<String>().cloned())
+                .unwrap_or_default();
+            use std::io::Write as _;
+            let _ = writeln!(
+                std::io::stderr(),
+                "toontown: the engine is degraded after a panic outside an invocation: {message}; it stops serving"
+            );
+            shell.degraded.store(true, std::sync::atomic::Ordering::Release);
+            broadcast(
+                subscribers,
+                &[Event { name: "shell.engineDegraded".to_owned(), payload: json!({ "message": message }) }],
+            );
+            degraded = true;
         }
         // The link is released only after the reply was sent, so a caller woken by its release finds the reply.
         caller::set(None, bound);
@@ -1100,7 +1201,7 @@ fn document_thread(
         if token != 0 {
             cancel.forget(token);
         }
-        if shutdown {
+        if shutdown || degraded {
             break;
         }
         flush(&mut core);
@@ -1108,6 +1209,11 @@ fn document_thread(
     maintenance::stop(&mut core);
     // The project (lock, recovery files) is released before the dropper is told the thread is done.
     drop(core);
+}
+
+/// Delivers one event from outside the document thread (the thumbnails' worker, M5 ruling E-56).
+pub(crate) fn broadcast_one(bus: &host::Bus, event: Event) {
+    broadcast(bus, &[event]);
 }
 
 /// Delivers events to every live subscriber (dropping closed ones).
@@ -1165,7 +1271,8 @@ fn list(core: &mut run::Core, origin: Origin) -> Vec<Value> {
 }
 
 /// Measurement hooks (dev-only feature `test-hooks`; never in a product build): lift Flatten's work budget so the
-/// C22-T2 measurement can time a 100 000-stroke merge to completion (M2 C2.4).
+/// C22-T2 measurement can time a 100 000-stroke merge to completion (M2 C2.4); set the undo history's memory bound
+/// (M5 ruling E-51).
 #[cfg(feature = "test-hooks")]
 pub mod hooks {
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -1180,6 +1287,173 @@ pub mod hooks {
     pub(crate) fn merge_work_budget() -> Option<u64> {
         let b = MERGE_BUDGET.load(Ordering::Acquire);
         (b > 0).then_some(b)
+    }
+
+    static HISTORY_BOUND: AtomicU64 = AtomicU64::new(0);
+
+    /// The undo history's memory bound in bytes from now on (0: the product's 1 GiB; M5 ruling E-51): the tests of the
+    /// bound run with steps of a known size against a small bound.
+    pub fn set_history_bound(bytes: u64) {
+        HISTORY_BOUND.store(bytes, Ordering::Release);
+    }
+
+    static THUMBNAIL_DELAY_MS: AtomicU64 = AtomicU64::new(0);
+
+    /// A delay before each of the window's thumbnails renders, from now on (0: none; M5 ruling E-56's test: thumbnails
+    /// pending while ordinary commands answer at their normal speed).
+    pub fn set_thumbnail_delay_ms(ms: u64) {
+        THUMBNAIL_DELAY_MS.store(ms, Ordering::Release);
+    }
+
+    static THUMBNAIL_BOUND: AtomicU64 = AtomicU64::new(0);
+
+    /// The thumbnail cache's bound in bytes from now on (0: the product's; E-56's test of the bound).
+    pub fn set_thumbnail_cache_bound(bytes: u64) {
+        THUMBNAIL_BOUND.store(bytes, Ordering::Release);
+    }
+
+    pub(crate) fn thumbnail_cache_bound() -> Option<usize> {
+        let b = THUMBNAIL_BOUND.load(Ordering::Acquire);
+        (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
+    }
+
+    /// The open project's undo history as its memory bound counts it: `(steps, bytes)` (ruling E-70's measurement of
+    /// the counted size against the memory really held).
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn history_counted(h: &crate::ExecutorHandle) -> Result<(usize, usize), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+            Ok::<_, crate::CommandError>((p.history.len(), p.history.bytes()))
+        })?
+    }
+
+    /// Takes the open project's undo history out, leaving an empty one, and gives it to the caller (ruling E-73's
+    /// check: a counting allocator measures what dropping it frees, the memory the steps really hold, against the
+    /// history's count). The project's undo is gone afterwards; for that test only.
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn history_take(h: &crate::ExecutorHandle) -> Result<Box<dyn std::any::Any + Send>, crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_mut().ok_or_else(crate::cx::no_project)?;
+            let taken: Box<dyn std::any::Any + Send> =
+                Box::new(std::mem::replace(&mut p.history, crate::history::History::clean()));
+            Ok::<_, crate::CommandError>(taken)
+        })?
+    }
+
+    static SNAPSHOT_BUDGET: AtomicU64 = AtomicU64::new(0);
+
+    /// The revision log's snapshot budget in bytes from now on (0: the product's 256 MiB; ruling E-73's test with a
+    /// small budget).
+    pub fn set_snapshot_budget(bytes: u64) {
+        SNAPSHOT_BUDGET.store(bytes, Ordering::Release);
+    }
+
+    pub(crate) fn snapshot_budget() -> Option<usize> {
+        let b = SNAPSHOT_BUDGET.load(Ordering::Acquire);
+        (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
+    }
+
+    /// The open project's revision log: `(records, kept snapshots, the memory they hold alone by the estimate)`.
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn log_counted(h: &crate::ExecutorHandle) -> Result<(usize, usize, usize), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+            let (kept, bytes) = crate::session::kept_snapshots(&p.log);
+            Ok::<_, crate::CommandError>((p.log.len(), kept, bytes))
+        })?
+    }
+
+    /// Pause points (ruling E-74's forced interleavings): a point armed by [`arm`] stops the next thread that reaches
+    /// it until [`release`]; [`wait_reached`] waits (bounded) until a thread has reached a point. A point never armed
+    /// passes at once.
+    #[derive(Default)]
+    struct Points {
+        armed: std::collections::BTreeSet<String>,
+        reached: std::collections::BTreeSet<String>,
+    }
+
+    static POINTS: std::sync::Mutex<Option<Points>> = std::sync::Mutex::new(None);
+    static POINTS_CHANGED: std::sync::Condvar = std::sync::Condvar::new();
+
+    fn points() -> std::sync::MutexGuard<'static, Option<Points>> {
+        POINTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Arms a pause point: the next thread reaching it waits until [`release`].
+    pub fn arm(point: &str) {
+        points().get_or_insert_with(Points::default).armed.insert(point.to_owned());
+    }
+
+    /// Releases a pause point (and forgets that it was reached).
+    pub fn release(point: &str) {
+        let mut g = points();
+        let p = g.get_or_insert_with(Points::default);
+        p.armed.remove(point);
+        p.reached.remove(point);
+        POINTS_CHANGED.notify_all();
+    }
+
+    /// Waits, at most `bound`, until a thread has reached `point`; whether it has.
+    pub fn wait_reached(point: &str, bound: std::time::Duration) -> bool {
+        let start = std::time::Instant::now();
+        let mut g = points();
+        loop {
+            if g.as_ref().is_some_and(|p| p.reached.contains(point)) {
+                return true;
+            }
+            let left = bound.saturating_sub(start.elapsed());
+            if left.is_zero() {
+                return false;
+            }
+            g = POINTS_CHANGED.wait_timeout(g, left).unwrap_or_else(std::sync::PoisonError::into_inner).0;
+        }
+    }
+
+    /// Marks `point` reached without stopping (an observation point).
+    pub(crate) fn reached(point: &str) {
+        points().get_or_insert_with(Points::default).reached.insert(point.to_owned());
+        POINTS_CHANGED.notify_all();
+    }
+
+    /// A pause point in product code: stops while armed (bounded at 30 s, so a test that forgets to release does not
+    /// hang the engine).
+    pub(crate) fn pause(point: &str) {
+        let start = std::time::Instant::now();
+        let mut g = points();
+        if !g.as_ref().is_some_and(|p| p.armed.contains(point)) {
+            return;
+        }
+        g.get_or_insert_with(Points::default).reached.insert(point.to_owned());
+        POINTS_CHANGED.notify_all();
+        while g.as_ref().is_some_and(|p| p.armed.contains(point))
+            && start.elapsed() < std::time::Duration::from_secs(30)
+        {
+            g = POINTS_CHANGED
+                .wait_timeout(g, std::time::Duration::from_millis(50))
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .0;
+        }
+    }
+
+    pub(crate) fn thumbnail_delay() {
+        let ms = THUMBNAIL_DELAY_MS.load(Ordering::Acquire);
+        if ms > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+        }
+    }
+
+    pub(crate) fn history_bound() -> Option<usize> {
+        let b = HISTORY_BOUND.load(Ordering::Acquire);
+        (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
     }
 }
 

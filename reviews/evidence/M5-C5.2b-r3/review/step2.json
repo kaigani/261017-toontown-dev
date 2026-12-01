@@ -1,0 +1,578 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "label": "fixture",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SDA14C4MPNFG1E98S7E9SD",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800G45GY1S1T17AE7E0",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS9FSW21ZPA58Q9H",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800W0101J6WQ5AMX5CR",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800ZJD5MGX3JD44YRJB",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800DEKSPV9EZS6G225Y",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+        "currentFrame": 1
+      },
+      "history": {
+        "position": 12,
+        "total": 12,
+        "last": {
+          "index": 12,
+          "stepId": "u-12",
+          "label": "Attach",
+          "source": "agent",
+          "agentSessionId": "s1-7e6eda",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:19:11.215Z",
+          "objectCount": 1
+        }
+      }
+    },
+    {
+      "label": "conflict",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SDA14C4MPNFG1E98S7E9SD",
+        "rev": 14,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800ZJD5MGX3JD44YRJB",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800DEKSPV9EZS6G225Y",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800G45GY1S1T17AE7E0",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS9FSW21ZPA58Q9H",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800W0101J6WQ5AMX5CR",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+        "currentFrame": 1
+      },
+      "history": {
+        "position": 13,
+        "total": 13,
+        "last": {
+          "index": 13,
+          "stepId": "u-13",
+          "label": "Reorder Elements",
+          "source": "agent",
+          "agentSessionId": "s1-7e6eda",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:19:14.557Z",
+          "objectCount": 1
+        }
+      }
+    },
+    {
+      "label": "lightConflict",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SDA14C4MPNFG1E98S7E9SD",
+        "rev": 14,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800ZJD5MGX3JD44YRJB",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800DEKSPV9EZS6G225Y",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800G45GY1S1T17AE7E0",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS9FSW21ZPA58Q9H",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800W0101J6WQ5AMX5CR",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+        "currentFrame": 1
+      },
+      "history": {
+        "position": 13,
+        "total": 13,
+        "last": {
+          "index": 13,
+          "stepId": "u-13",
+          "label": "Reorder Elements",
+          "source": "agent",
+          "agentSessionId": "s1-7e6eda",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:19:14.557Z",
+          "objectCount": 1
+        }
+      }
+    }
+  ],
+  "pressed": [
+    {
+      "id": "xsheet.elementList.el_01K7JJN800FESC3TM9Q8A9QX3V",
+      "capture": true
+    },
+    {
+      "id": "xsheet.elementList.el_01K7JJN800Y2ESQJA1A0T62RTQ",
+      "capture": false
+    }
+  ],
+  "refusal": {
+    "text": "Play\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nAlice\nBob\nD Alice\nD Bob\nExposure sheet opened\nSet order: what you dragged changed meanwhile; nothing was changed\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp",
+    "inputs": [
+      {
+        "id": "xsheet.elementList.el_01K7JJN800Y2ESQJA1A0T62RTQ.visible",
+        "value": "on",
+        "invalid": null
+      },
+      {
+        "id": "xsheet.elementList.el_01K7JJN800FESC3TM9Q8A9QX3V.visible",
+        "value": "on",
+        "invalid": null
+      }
+    ]
+  },
+  "dragCommands": [
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    },
+    {
+      "command": "xsheet.exposures.get",
+      "params": {
+        "from": 1,
+        "to": 35,
+        "include": [
+          "notes"
+        ]
+      }
+    },
+    {
+      "command": "element.get",
+      "params": {
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V"
+      }
+    },
+    {
+      "command": "element.get",
+      "params": {
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+      }
+    },
+    {
+      "command": "element.drawing.list",
+      "params": {
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V"
+      }
+    },
+    {
+      "command": "element.drawing.list",
+      "params": {
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+      }
+    },
+    {
+      "command": "xsheet.exposures.get",
+      "params": {
+        "from": 1,
+        "to": 35,
+        "include": [
+          "notes"
+        ]
+      }
+    },
+    {
+      "command": "edit.history.get",
+      "params": {
+        "limit": 1000
+      }
+    },
+    {
+      "command": "app.state.get",
+      "params": {}
+    },
+    {
+      "command": "element.get",
+      "params": {
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+      }
+    },
+    {
+      "command": "element.get",
+      "params": {
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V"
+      }
+    },
+    {
+      "command": "element.drawing.list",
+      "params": {
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ"
+      }
+    },
+    {
+      "command": "element.drawing.list",
+      "params": {
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V"
+      }
+    },
+    {
+      "command": "edit.history.get",
+      "params": {
+        "limit": 1000
+      }
+    },
+    {
+      "command": "app.state.get",
+      "params": {}
+    },
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    }
+  ],
+  "elementStatus": {
+    "visible": true,
+    "description": "",
+    "context": "Scene-1 \u00b7 frame 1",
+    "pointer": "1 selected",
+    "playback": "",
+    "agentIndicator": "Agent: mcp"
+  },
+  "orderAfter": {
+    "sceneId": "sc_01M8SDA14C4MPNFG1E98S7E9SD",
+    "rev": 14,
+    "sceneLength": 100,
+    "from": 1,
+    "to": 100,
+    "columns": [
+      {
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+        "name": "Alice",
+        "elementType": "drawing",
+        "visible": true,
+        "exposures": [
+          {
+            "drawing": "1",
+            "drawingId": "dr_01K7JJN800ZJD5MGX3JD44YRJB",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "drawing": "2",
+            "drawingId": "dr_01K7JJN800DEKSPV9EZS6G225Y",
+            "from": 3,
+            "to": 4
+          }
+        ]
+      },
+      {
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V",
+        "name": "Bob",
+        "elementType": "drawing",
+        "visible": true,
+        "exposures": [
+          {
+            "drawing": "1",
+            "drawingId": "dr_01K7JJN800G45GY1S1T17AE7E0",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "drawing": "2",
+            "drawingId": "dr_01K7JJN800FS9FSW21ZPA58Q9H",
+            "from": 3,
+            "to": 4
+          },
+          {
+            "drawing": "3",
+            "drawingId": "dr_01K7JJN800W0101J6WQ5AMX5CR",
+            "from": 5,
+            "to": 6
+          }
+        ]
+      }
+    ]
+  },
+  "lightPressed": [
+    {
+      "id": "xsheet.elementList.el_01K7JJN800Y2ESQJA1A0T62RTQ",
+      "capture": false
+    },
+    {
+      "id": "xsheet.elementList.el_01K7JJN800FESC3TM9Q8A9QX3V",
+      "capture": false
+    }
+  ],
+  "lightMove": {
+    "order": [
+      "lt2",
+      "lt1"
+    ]
+  },
+  "lightStatus": {
+    "visible": true,
+    "description": "",
+    "context": "Scene-1 \u00b7 frame 1",
+    "pointer": "1 selected",
+    "playback": "",
+    "agentIndicator": "Agent: mcp"
+  },
+  "lightRefusal": {
+    "text": "Play\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nAlice\nBob\nD Alice\nD Bob\nUnder\n1 in Alice\nUnder\n1 in Bob\nExposure sheet opened\nReorder light-table item: what you dragged changed meanwhile; nothing was changed\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Read the status bar)",
+    "inputs": [
+      {
+        "id": "xsheet.elementList.el_01K7JJN800Y2ESQJA1A0T62RTQ.visible",
+        "value": "on",
+        "invalid": null
+      },
+      {
+        "id": "xsheet.elementList.el_01K7JJN800FESC3TM9Q8A9QX3V.visible",
+        "value": "on",
+        "invalid": null
+      },
+      {
+        "id": "xsheet.lightTable.lt2.visible",
+        "value": "on",
+        "invalid": null
+      },
+      {
+        "id": "xsheet.lightTable.lt1.visible",
+        "value": "on",
+        "invalid": null
+      }
+    ]
+  },
+  "lightCommands": [
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    },
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    },
+    {
+      "command": "tool.settings.get",
+      "params": {}
+    },
+    {
+      "command": "drawAid.state.get",
+      "params": {}
+    },
+    {
+      "command": "view.transform.get",
+      "params": {
+        "viewId": "drawingView"
+      }
+    },
+    {
+      "command": "xsheet.lightTable.list",
+      "params": {}
+    },
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    },
+    {
+      "command": "xsheet.lightTable.list",
+      "params": {}
+    },
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    },
+    {
+      "command": "agent.server.status",
+      "params": {}
+    },
+    {
+      "command": "ui.statusBar.get",
+      "params": {}
+    }
+  ],
+  "lightAfter": {
+    "items": [
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800Y2ESQJA1A0T62RTQ",
+        "drawingId": "dr_01K7JJN800ZJD5MGX3JD44YRJB",
+        "label": "1 in Alice",
+        "visible": true,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN800FESC3TM9Q8A9QX3V",
+        "drawingId": "dr_01K7JJN800G45GY1S1T17AE7E0",
+        "label": "1 in Bob",
+        "visible": true,
+        "placement": "under"
+      }
+    ]
+  }
+}

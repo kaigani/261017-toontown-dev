@@ -85,6 +85,8 @@ export interface ScriptedHost extends HostTransport {
   generation: number;
   /** How many restarts were asked. */
   restarts: number;
+  /** The window's answers to routed Shift+F10 requests (`context_menu_answer`; M5 ruling E-52). */
+  contextMenuAnswers: Record<string, unknown>[];
   /** Answers to `dispatch_key` (`{error}`: the host's refusal). */
   keys: Record<string, unknown>;
   /** Answers to `availability` (ruling O-10): the kernel's facts for one reference. */
@@ -315,6 +317,48 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'token_rect':
           host.tokenRectAnswers.push({ request: Number(json['request']), rect: json['rect'] ?? null });
           return Promise.resolve({});
+        case 'context_menu_answer':
+          host.contextMenuAnswers.push(json);
+          return Promise.resolve({});
+        case 'thumbnails_read': {
+          // The window's thumbnail read (E-56): a test's handler, else nothing ready.
+          const items = (json['items'] ?? []) as unknown;
+          const sent: Sent = { command: 'thumbnails_read', params: { items }, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers['thumbnails_read'];
+          return Promise.resolve(
+            h ? h({ items }, sent) : { ready: [], pending: [], missing: [], failed: [] },
+          );
+        }
+        case 'timing_gesture': {
+          // The timing-gesture interpreter (M5 C5.2b): each phase recorded in `sent` as `timing_gesture`, answered by
+          // a test's handler (else a press grabs nothing and a release cancels).
+          const sent: Sent = { command: 'timing_gesture', params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers['timing_gesture'];
+          if (h) return Promise.resolve(h(json, sent));
+          return Promise.resolve(
+            json['phase'] === 'press' ? { grabId: 1, target: { kind: 'nothing' } } : { cancelled: true },
+          );
+        }
+        case 'xsheet_view_read': {
+          // The Exposure Sheet's view state (M5 C5.2b): a test's handler, else the defaults.
+          host.sent.push({ command: 'xsheet_view_read', params: {}, dryRun: false, token: null });
+          const h = host.handlers['xsheet_view_read'];
+          const answer = h
+            ? h({}, { command: 'xsheet_view_read', params: {}, dryRun: false, token: null })
+            : {
+                thumbnails: false,
+                exposureText: false,
+                elementNames: false,
+                notes: true,
+                elementList: false,
+                lightTable: false,
+                toolbar: true,
+                columnWidths: {},
+              };
+          return Promise.resolve(answer);
+        }
         case 'restart_engine':
           host.restarts += 1;
           host.generation += 1;
@@ -354,6 +398,7 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
     },
     generation: 0,
     restarts: 0,
+    contextMenuAnswers: [],
     skip() {
       seq += 1;
     },

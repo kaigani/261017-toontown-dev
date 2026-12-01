@@ -174,8 +174,75 @@ function host(project: boolean): ScriptedHost {
     'tool.settings.get': () =>
       ok({ placeBehind: false, drawTopLayer: false, snapToContour: false, symmetry: { mode: 'none' } }),
     'colour.gapClosing.get': () => ok({ mode: 'off', tolerancesPx: { small: 3, medium: 8, large: 16 } }),
+    // The Timeline (M5 C5.1b): a parent peg with a child, a collapsed parent, a clipping effect, a cell selection.
+    'timeline.view.set': () => ok({ zoomLevel: 6, firstFrame: 1, lastFrame: 60 }),
+    'timeline.rows.list': () => ok(TIMELINE_ROWS),
+    'cell.selection.get': () =>
+      ok({
+        elementIds: ['el_bob'],
+        from: 1,
+        to: 4,
+        rowsSelected: 0,
+        currentElementId: 'el_bob',
+        currentFrame: 1,
+      }),
+    'xsheet.exposures.get': () =>
+      ok({
+        columns: [{ elementId: 'el_bob', exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }] }],
+      }),
+    'element.get': () =>
+      ok({ effectiveMarkerColour: '#FF8800FF', backgroundColour: null, note: 'redraw the hands' }),
+    'timeline.transferOptions.get': () =>
+      ok({
+        options: {
+          overwriteDrawings: false,
+          exposure: true,
+          autoExtend: false,
+          updateColours: false,
+          keyframeSubstitution: false,
+          boundaryKeys: false,
+          pegKeys: { motion: true, rotation: true, scale: true, pivot: true, velocity: true, skew: true },
+        },
+      }),
+    'timeline.frameLabel.get': (p) =>
+      ok({ labels: (Array.isArray(p['frames']) ? (p['frames'] as unknown[]) : []).map(String) }),
   });
 }
+
+/** The Timeline's rows as `timeline.rows.list` answers them (the parity host's scene). */
+const TIMELINE_ROWS = (() => {
+  const row = (r: Record<string, unknown>) => ({
+    parentId: null,
+    depth: 0,
+    collapsed: false,
+    visibleInScene: true,
+    hiddenByParent: false,
+    locked: false,
+    bar: { start: 1, end: 24, loops: 1 },
+    keyframes: [],
+    childKeyframeFrames: [],
+    ...r,
+  });
+  return {
+    sceneId: 'sc_1',
+    sceneLength: 24,
+    currentFrame: 1,
+    playbackRange: { mode: 'free', start: 1, end: 24 },
+    rows: [
+      row({
+        elementId: 'el_peg',
+        name: 'Bob-P',
+        type: 'peg',
+        keyframes: [{ frame: 1, channels: ['position'], segmentAfter: 'interpolated' }],
+        childKeyframeFrames: [1],
+      }),
+      row({ elementId: 'el_bob', name: 'Bob', type: 'drawing', depth: 1, parentId: 'el_peg' }),
+      row({ elementId: 'el_grp', name: 'Group', type: 'peg', collapsed: true, childKeyframeFrames: [5] }),
+      row({ elementId: 'el_arm', name: 'Arm', type: 'drawing', depth: 1, parentId: 'el_grp' }),
+      row({ elementId: 'el_clip', name: 'Clip', type: 'clipping', locked: true }),
+    ],
+  };
+})();
 
 /** The tools' options as the kernel's defaults give them (`drawing.rs` `default_options`). */
 const TOOL_OPTIONS: Record<string, Record<string, unknown>> = {
@@ -338,6 +405,130 @@ async function surfaces(): Promise<Surface[]> {
     out.push(await settled(`viewContextMenu:${family}`, menu));
     act(() => {
       fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+  }
+
+  // The Timeline's context menus (M5 C5.1b; view note §5): a row's, the cells' and the ruler's, each with the dialogs
+  // its items open (view note §7).
+  const timelineMenus: [string, string, () => void, string[]][] = [
+    [
+      'row',
+      'timeline.rowMenu',
+      () => {
+        const r = document.querySelector('[data-tt-id="timeline.row.el_peg"]');
+        if (!r) throw new Error('no Timeline row rendered');
+        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+      },
+      [
+        'timeline.row.markerColour',
+        'timeline.row.backgroundColour',
+        // Rename opens the in-place editor, not a dialog (ruling E-50 item 1).
+        'timeline.row.note',
+        'timeline.row.changeStart',
+        'timeline.row.changeDuration',
+        'timeline.row.changeLoops',
+      ],
+    ],
+    [
+      'row:drawing',
+      'timeline.rowMenu',
+      () => {
+        const r = document.querySelector('[data-tt-id="timeline.row.el_bob"]');
+        if (!r) throw new Error('no Timeline row rendered');
+        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+      },
+      [],
+    ],
+    [
+      'cells',
+      'timeline.cellMenu',
+      () => {
+        const t = document.querySelector('[data-tt-id="timeline.tracks"]');
+        if (!t) throw new Error('no Timeline tracks rendered');
+        fireEvent.contextMenu(t, { clientX: 40, clientY: 5 });
+      },
+      ['timeline.cell.extendChildren'],
+    ],
+    [
+      'ruler',
+      'timeline.rulerMenu',
+      () => {
+        const t = document.querySelector('[data-tt-id="timeline.ruler"]');
+        if (!t) throw new Error('no Timeline ruler rendered');
+        fireEvent.contextMenu(t, { clientX: 40, clientY: 5 });
+      },
+      ['timeline.ruler.currentFrame', 'timeline.ruler.rangeStart', 'timeline.ruler.rangeEnd'],
+    ],
+  ];
+  for (const [name, menuId, open, dialogItems] of timelineMenus) {
+    mark(h);
+    act(open);
+    const menu = await waitFor(() => {
+      const m = document.querySelector(`[data-tt-id="${menuId}"]`);
+      if (!m) throw new Error(`no Timeline ${name} menu`);
+      return m;
+    });
+    out.push(await settled(`timelineContextMenu:${name}`, menu));
+    act(() => {
+      fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+    for (const item of dialogItems) {
+      act(open);
+      const button = await waitFor(() => {
+        const b = document.querySelector<HTMLElement>(`[data-tt-id="${menuId}.${item}"]`);
+        if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error(`${item} not enabled`);
+        return b;
+      });
+      mark(h);
+      act(() => {
+        button.click();
+      });
+      const d = await screen.findByRole('dialog');
+      out.push(await settled(`dialog:${d.getAttribute('aria-label') ?? item}`, d));
+      act(() => {
+        d.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+    }
+  }
+
+  // The transfer-options dialogs (04 §11.14): Paste Special and Cut Special in a cell context, the Timeline's Drag
+  // Options.
+  const transfer: [string, () => void][] = [
+    [
+      'Paste Special',
+      () => {
+        h.menu('edit.pasteSpecial', { context: 'timeline' });
+      },
+    ],
+    [
+      'Cut Special',
+      () => {
+        h.menu('edit.cutSpecial', { context: 'timeline' });
+      },
+    ],
+    [
+      'Drag and Drop Options',
+      () => {
+        document.querySelector<HTMLElement>('[data-tt-id="timeline.dragOptions"]')?.click();
+      },
+    ],
+  ];
+  for (const [title, open] of transfer) {
+    mark(h);
+    act(open);
+    const d = await screen.findByRole('dialog', { name: title });
+    await waitFor(() => {
+      expect(d.querySelector('[data-tt-id="timelineTransfer.boundaryKeys"]')).not.toBeNull();
+    });
+    out.push(await settled(`dialog:${title}`, d));
+    act(() => {
+      d.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
   }
 
@@ -619,6 +810,225 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:text:selection', document.body));
   cleanup();
 
+  // The Exposure Sheet in a floating window (M5 C5.2b): its toolbar and grid; then the in-cell editor that typing in
+  // the current cell opens (E-54).
+  const sheet = host(true);
+  sheet.handlers['xsheet.lightTable.list'] = () =>
+    ok({
+      items: [
+        {
+          itemId: 'lt_1',
+          elementId: 'el_bob',
+          drawingId: 'dr_1',
+          label: '1 in Bob',
+          visible: true,
+          placement: 'under',
+        },
+      ],
+    });
+  sheet.handlers['xsheet.exposures.get'] = () =>
+    ok({
+      sceneId: 'sc_1',
+      rev: 1,
+      sceneLength: 24,
+      from: 1,
+      to: 60,
+      columns: [
+        {
+          elementId: 'el_bob',
+          name: 'Bob',
+          elementType: 'drawing',
+          visible: true,
+          exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }],
+        },
+        {
+          elementId: 'el_img',
+          name: 'Plate',
+          elementType: 'image',
+          visible: true,
+          exposures: [{ drawing: 'bg', drawingId: 'dr_img', from: 1, to: 12 }],
+        },
+        {
+          elementId: 'el_med',
+          name: 'Clip',
+          elementType: 'media',
+          visible: true,
+          exposures: [{ drawing: 'clip', drawingId: 'dr_med', from: 1, to: 12 }],
+        },
+        {
+          elementId: 'el_snd',
+          name: 'Voice',
+          elementType: 'sound',
+          visible: true,
+          clips: [{ clipId: 'pl_1', file: 'voice.wav', from: 1, to: 12 }],
+        },
+      ],
+    });
+  mark(sheet);
+  mount(sheet, 'xsheet');
+  await screen.findByRole('toolbar', { name: 'Exposure Sheet toolbar' });
+  out.push(await settled('float:xsheet', document.body));
+  mark(sheet);
+  const sheetBox = document.querySelector('[data-tt-id="xsheet"]');
+  if (sheetBox) fireEvent.keyDown(sheetBox, { key: '2' });
+  await screen.findByRole('textbox', { name: 'Drawing name' });
+  out.push(await settled('float:xsheet:editor', document.body));
+  act(() => {
+    const ed = document.querySelector('[data-tt-id="xsheet.cellEditor"]');
+    if (ed) fireEvent.keyDown(ed, { key: 'Escape' });
+  });
+  // The sheet's context menus (04 §12.8; M5 C5.2b): the cells of each column type (the columns are 80 px wide from
+  // x = 0), a column header, the grid's empty area; then the dialogs their items open.
+  const grid = () => {
+    const g = document.querySelector('[data-tt-id="xsheet.grid"]');
+    if (!g) throw new Error('no sheet grid rendered');
+    return g;
+  };
+  const header = () => {
+    const g = document.querySelector('[data-tt-id="xsheet.header.el_bob"]');
+    if (!g) throw new Error('no sheet header rendered');
+    return g;
+  };
+  const sheetMenus: [string, string, () => void, string[]][] = [
+    [
+      'drawingCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 10, clientY: 5 });
+      },
+      [
+        'xsheet.cell.exposureN',
+        'xsheet.cell.extend',
+        'xsheet.cell.insertCells',
+        'xsheet.cell.cycle',
+        'xsheet.cell.columnate',
+        'xsheet.cell.renameDrawing',
+        'xsheet.cell.note',
+      ],
+    ],
+    [
+      'imageCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 90, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'mediaCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 170, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'soundCells',
+      'xsheet.cellMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 250, clientY: 5 });
+      },
+      [],
+    ],
+    [
+      'header',
+      'xsheet.headerMenu',
+      () => {
+        fireEvent.contextMenu(header(), { clientX: 10, clientY: 5 });
+      },
+      ['xsheet.header.note', 'xsheet.header.markerColour'],
+    ],
+    [
+      'emptyArea',
+      'xsheet.gridMenu',
+      () => {
+        fireEvent.contextMenu(grid(), { clientX: 600, clientY: 5 });
+      },
+      [],
+    ],
+  ];
+  for (const [name, menuId, open, dialogItems] of sheetMenus) {
+    mark(sheet);
+    act(open);
+    const menu = await waitFor(() => {
+      const m = document.querySelector(`[data-tt-id="${menuId}"]`);
+      if (!m) throw new Error(`no sheet ${name} menu`);
+      return m;
+    });
+    out.push(await settled(`xsheetContextMenu:${name}`, menu));
+    act(() => {
+      fireEvent.keyDown(menu, { key: 'Escape' });
+    });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-tt-id="${menuId}"]`)).toBeNull();
+    });
+    for (const item of dialogItems) {
+      act(open);
+      const button = await waitFor(() => {
+        const b = document.querySelector<HTMLElement>(`[data-tt-id="${menuId}.${item}"]`);
+        if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error(`${item} not enabled`);
+        return b;
+      });
+      mark(sheet);
+      act(() => {
+        button.click();
+      });
+      const d = await screen.findByRole('dialog');
+      out.push(await settled(`dialog:${d.getAttribute('aria-label') ?? item}`, d));
+      act(() => {
+        d.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+    }
+  }
+
+  // The static light table panel (04 §15; E-57) shown in the sheet with one item: the panel, its item context and its
+  // empty-panel context.
+  mark(sheet);
+  act(() => {
+    sheet.event('shell.xsheetView', {
+      thumbnails: false,
+      exposureText: false,
+      elementNames: false,
+      notes: true,
+      elementList: true,
+      lightTable: true,
+      toolbar: true,
+      columnWidths: {},
+    });
+  });
+  const ltItem = await waitFor(() => {
+    const i = document.querySelector('[data-tt-id="xsheet.lightTable.lt_1"]');
+    if (!i) throw new Error('no light-table item rendered');
+    return i;
+  });
+  out.push(await settled('float:xsheet:lightTable', document.body));
+  for (const [name, menuId, target] of [
+    ['item', 'xsheet.lightTableItemMenu', () => ltItem],
+    [
+      'panel',
+      'xsheet.lightTablePanelMenu',
+      () => document.querySelector('[data-tt-id="xsheet.lightTable"]') ?? ltItem,
+    ],
+  ] as const) {
+    mark(sheet);
+    act(() => {
+      fireEvent.contextMenu(target(), { clientX: 10, clientY: 5 });
+    });
+    const m = await waitFor(() => {
+      const x = document.querySelector(`[data-tt-id="${menuId}"]`);
+      if (!x) throw new Error(`no light-table ${name} menu`);
+      return x;
+    });
+    out.push(await settled(`xsheetLightTableMenu:${name}`, m));
+    act(() => {
+      fireEvent.keyDown(m, { key: 'Escape' });
+    });
+  }
+  cleanup();
+
   // The Properties panel's Drawing page, the drawing inspector (M4 C4.4a): the current element's drawing at frame 1.
   const inspector = host(true);
   inspector.handlers['app.state.get'] = () =>
@@ -642,6 +1052,92 @@ async function surfaces(): Promise<Surface[]> {
   await screen.findByText('Show preview');
   out.push(await settled('float:properties:drawing', document.body));
   cleanup();
+
+  // The Cells window (M5 C5.2b; 04 §6.2; E-58): the selected cells of Bob, its bank of three drawings.
+  const cellsHost = host(true);
+  cellsHost.handlers['element.get'] = () => ok({ id: 'el_bob', name: 'Bob', elementType: 'drawing' });
+  cellsHost.handlers['element.drawing.list'] = () =>
+    ok({
+      drawings: [
+        { id: 'dr_1', name: '1' },
+        { id: 'dr_2', name: '2' },
+        { id: 'dr_3', name: '3' },
+      ],
+    });
+  cellsHost.handlers['xsheet.exposures.get'] = () =>
+    ok({
+      sceneId: 'sc_1',
+      rev: 1,
+      sceneLength: 24,
+      from: 1,
+      to: 1,
+      columns: [
+        {
+          elementId: 'el_bob',
+          name: 'Bob',
+          elementType: 'drawing',
+          visible: true,
+          exposures: [{ drawing: '1', drawingId: 'dr_1', from: 1, to: 12 }],
+        },
+      ],
+    });
+  mark(cellsHost);
+  mount(cellsHost, 'cells');
+  await waitFor(() => {
+    const s = document.querySelector('[data-tt-id="cells.slider"]');
+    if (!(s instanceof HTMLInputElement) || s.disabled) throw new Error('the Cells slider is not enabled');
+  });
+  out.push(await settled('float:cells', document.body));
+  cleanup();
+
+  // The Properties panel's Element page (M5 C5.2b; 04 §6.1, §6.3; E-59): the Element panel on a drawing element, then
+  // the Peg panel on a peg with motion keys.
+  for (const [surface, elementId, facts] of [
+    [
+      'float:properties:element',
+      'el_bob',
+      {
+        id: 'el_bob',
+        name: 'Bob',
+        elementType: 'drawing',
+        start: 1,
+        duration: 12,
+        loops: 1,
+        role: 'normal',
+        deformable: false,
+      },
+    ],
+    [
+      'float:properties:peg',
+      'el_peg',
+      {
+        id: 'el_peg',
+        name: 'Bob-P',
+        elementType: 'peg',
+        start: 1,
+        duration: 48,
+        loops: 1,
+        role: 'normal',
+        deformable: false,
+      },
+    ],
+  ] as const) {
+    const props = host(true);
+    props.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: elementId, currentFrame: 5 });
+    props.handlers['element.get'] = () => ok(facts);
+    props.handlers['anim.key.list'] = () =>
+      ok({ keys: [{ frame: 1, channels: ['position'], constant: [] }] });
+    mount(props, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(props);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await screen.findByText('Duration');
+    out.push(await settled(surface, document.body));
+    cleanup();
+  }
   return out;
 }
 

@@ -365,13 +365,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 - **Resolved:** no placeholder remains in `view.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
-## SI-043 — `xsheet.*`: shapes the owning section leaves undefined (found in C1.2 r2; decided)
+## SI-043 — `xsheet.*`: shapes the owning section leaves undefined (found in C1.2 r2; resolved)
 
-- **Section:** 04 and spec A (`xsheet.*` command rows).
-- **Positions** (in `crates/registry/src/declared.json`, `placeholders`):
-  - `xsheet.lightTable.add` `/params/items/*`: an object whose fields are not listed
-- **Decision taken (ADR-0013 §1, C12-R2-02):** each position is a strict placeholder: an object accepts only `{}`, a member accepts only a scalar (never an object or a list), so nothing undefined is accepted silently. The implementing checkpoint replaces it with the shape the section gives.
-- **Question:** define these shapes in the owning section (field names and types).
+- **Resolved:** no placeholder remains in `xsheet.*`. Its positions are typed from the owning section or the sibling commands (C1.2 r3, C12-R3-01), or by the hand-written declarations of the checkpoint that implemented the commands (for example `ui.*` in M4 C4.1).
 
 <!-- end of generated placeholder issues -->
 
@@ -993,6 +989,11 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 
 ## SI-088 — media and sound cells before M8 (found in M3 C3.1; interim decided, declared deferral)
 
+- **Superseded in part (M5 ruling E-67):** media columns take the exposure commands of 04 §13.20 through their sequences
+  (SI-220); sound columns take insert cells, insert blank and delete blank through their placements, an insertion inside
+  a sound staying refused with owner M8 C8.1 (SI-219). `element.mediaLength.set` without `length` still waits for the
+  natural length (M8 C8.3).
+
 - **Sections:** 04 §13.20 (media and sound columns accept several cell commands), §12.8; 10 §4.14–§4.15 (their cells
   derive from sound placements and media sequences, M8's model).
 - **Interim decision (builder, C3.1):** cell commands that 13.20 allows on media or sound columns refuse them with
@@ -1253,6 +1254,12 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   frames, only when every frame is published: publication is a transaction (ruling C33-R1-03; ADR-0020).
 - **Question:** none.
 
+- **M5 C5.1a:** the `xsheet` composition renders, for `render.frame.run` and `render.range.run`: the drawings the
+  scene's drawing and image columns expose at the frame, in Exposure Sheet order (left is back, 04 line 56), columns
+  hidden in the Exposure Sheet and annotation columns left out (04 §1.3, §2.6), each drawing in drawing space without
+  camera or peg transformation, 1200 drawing units across the output width, centred (the `element` composition's
+  table-plane scale). `include`/`exclude` do not apply to it (a `render.optionNotApplied` warning says so: the camera's visibility rules are not the Exposure
+  Sheet's).
 ## SI-108 — contact-sheet layout and labels (found in M3 C3.3; decided by the builder)
 
 - **Sections:** 11 §7.5 `render_contact_sheet`, §15.2 `inspect.contactSheet.render`.
@@ -2182,6 +2189,10 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   equivalent. `element.drawing.list` is the inspector's declared read and leaves agent-only (D-40 answer 5).
   `draw.drawing.get` stays agent-only: the inspector does not need it.
 - **Built:** `desktop/src/panels/DrawingInspectorPage.tsx`; `DrawingInspectorPage.test.tsx`; D-39 rows (OS form).
+- **M5 C5.2b:** a click on a cell in the Exposure Sheet selects it and makes its element and frame current (04 §12.5),
+  and the Cells panel shows those same selected cells; the inspector follows the current cell, so its subject is the
+  drawing selected in the sheet or the Cells panel with no further change (`DrawingInspectorPage.test.tsx`, the SI-168
+  test). The library's selection is M9's.
 
 ## SI-171 — the camera list's undo label (found in M4 C4.4a; decided by the builder)
 
@@ -2505,6 +2516,339 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   *Question:* should 11 §10 have a dedicated code (for example `project.lockFileInUse`) instead of `fs.ioError` with a
   reason? D-57 keeps the existing code until the user says.
 
+## SI-201 — transfer options: two vocabularies, conflicting defaults, three stores (found in M5 C5.1 planning; interim)
+
+- **Sections:** 01 §6.3 lines 534-552 and §7.3 (`edit.pasteSpecial.timeline`, `edit.cutSpecial.timeline`,
+  `edit.dragDrop.timeline`); 04 §11.14 lines 756-785, §17.3 lines 1363-1372, §17.4 (`timeline.transferOptions.set`,
+  `.get`, `cell.range.move`, `cell.clipboard.*`).
+- **Problem:** one option set per operation (paste special, cut special, drag and drop) is described twice, with
+  different names (`createDeleteExposure` / `exposure`, `extendExposures` / `autoExtend`, flat peg keys / `pegKeys`)
+  and different defaults: 01 has *Overwrite existing drawings* and *Update colours* on, 04 has both off. The kernel
+  holds three stores: the 01 preference keys, the session memory of `edit.cutSpecial` / `edit.pasteSpecial`
+  (`edit_options`), and the defaults of `cell.range.move` / `cell.clipboard.*` (04's).
+- **Interim decision (rulings E-13 and E-19):** one store per operation, the 01 §7.3 preference key (persisted per
+  user, as 04 line 759 requires), kept **field by field**: the members that were set (by `prefs.set`,
+  `timeline.transferOptions.set`, or a special command with `remember`; confirming the dialog sets every member it
+  shows). `timeline.transferOptions.*` and `edit.*Special` read and write it, each in its own names (a fixed mapping).
+  A member never set is read from its family's default, two named tables side by side in
+  `crates/executor/src/commands/transfer_options.rs`:
+
+  | Member | `EDIT_DEFAULTS`: 01 §6.3, read by `edit.cutSpecial`, `edit.pasteSpecial`, paste special again, `prefs.get` | `CELL_DEFAULTS`: 04 §11.14 / §17.3, read by `cell.clipboard.set`, `cell.clipboard.apply`, `cell.range.move`, `timeline.transferOptions.get`, the drag-and-drop set |
+  |---|---|---|
+  | overwrite existing drawings | on | off |
+  | update colours | on | off |
+  | the other ten members | as 04 | as 01 (the two tables agree) |
+
+  A member set by either family governs both (setting *overwrite existing drawings* on through `prefs.set` turns it
+  on for `cell.clipboard.apply` too); `prefs.reset` sets no member, so each family returns to its own default. With
+  nothing stored the two families differ in exactly those two members (`c51_timeline`
+  `e5_with_nothing_stored_the_two_family_default_members_are_the_stated_difference`); with every member stored the
+  special and structured commands are equal (`e5_with_every_member_stored_the_special_commands_equal_the_cell_forms`).
+  The plain commands do not read the store (ruling E-17, SI-213). `cell.clipboard.set {cut: true}` records the set it
+  applied on the clipboard, as `edit.cutSpecial` does (ruling E-20).
+- **Reviewer tests on each side (unchanged; none edited):** 01's defaults are pinned by
+  `c12_r3_contracts` (the fresh `edit.pasteSpecial` pass: overwrite on), `c41/settings.rs`
+  `a_partial_object_is_merged_over_the_present_value` (reset returns *overwrite existing drawings* to on) and
+  `c41_r3_review` `composites_atomic_roundtrip_and_stale_members` (the `prefs.json` defaults). 04's are pinned by the
+  `cell.*` tests that paste without options and expect new drawings: `c31_r2_persistence` r04, `c31_r3_binary`
+  `three_distinct_blobs…`, `c31_r4_closure` `colliding_projects…`, and the builder's `c31_round2` r06 and
+  `c31_round3` r02. The user's answer changes one of the two constants (and, for 04's, `prefs.json`'s defaults with
+  it); the test `the_two_default_tables_differ_in_two_members_and_the_fallbacks_follow_them` prints the two members.
+- **Question:** which defaults hold, 01 §6.3's or 04 §11.14's?
+
+## SI-202 — one state reached by two or three commands (found in M5 C5.1 planning; interim)
+
+- **Sections:** 01 §12.2 lines 1063-1067 (`app.frame.set`, `app.frame.move`, `app.currentElement.set`,
+  `app.currentElement.move`); 04 §17.4 (`timeline.currentFrame.set`, `.move`, `xsheet.currentCell.set`,
+  `element.current.set`, `.move`, `timeline.playbackRange.set`, `element.timing.set {loops}`); 09 §2.8 lines 173-188 and
+  §11 (`playback.range.set`, `playback.range.mode.set`); 05 §19.3 (`anim.loop.set`).
+- **Problem:** the current frame, the current element, frame and element stepping, the playback range and an element's
+  loops each have two or three commands. The playback-range rules differ: 04 line 669 clamps out-of-range values; 09
+  lines 185-188 move the other end when a start passes the end (or an end the start) and remember the last free values.
+- **Interim decision:** one kernel state each; every command reads and writes it and raises the same events. For the
+  range both rules apply where they do not conflict: a start past the end moves the end (and the reverse), then values
+  are clamped to 1..scene length, and the clamped values are returned. Which command each surface sends:
+  `reviews/M5-C5.1-plan.md` §3 and §6.3 (the Timeline sends the 04 commands; the keymap and toolbar keep `app.frame.*`).
+- **One difference the pair keeps (rulings E-27, E-30):** out of range, `timeline.currentFrame.set {frame}` clamps any
+  integer to 1..scene length and answers `clamped: true` (09 line 139; spec A line 478: "clamped to 1..scene length"),
+  while `app.frame.set {frame}` refuses with `arg.invalid` (spec A line 57 states its range, `frame: int (1–scene
+  length)`; M1's builder tests `c12_policy` and `c12_kernel_state` pin the refusal). In range the two write the same
+  state and raise the same events.
+- **Question:** confirm, or name one canonical command per state (and whether `app.frame.set` should clamp too).
+
+## SI-203 — the 04 Timeline settings and the 01 §7.3 preference keys (found in M5 C5.1 planning; interim)
+
+- **Sections:** 04 §5.1 lines 298-317 (nine colour categories and their defaults), §11.4, §11.8, §17.4
+  (`element.typeColour.set`, `.get`, `timeline.timeDisplay.set`, `timeline.backgroundColour.set`,
+  `timeline.singleCellSelection.set`); 01 §7.3 (`interface.elementColours.*`: ten keys, bone separate from skeleton,
+  other default colours; `interface.timeMeasurement`; `interface.background.timeline`;
+  `timing.timeline.singleCellSelection`).
+- **Problem:** each setting has a preference key and a 04 command; the category colours differ in categories and in
+  default values, and `element.typeColour.set` writes its own session map today (`TimelineState.type_colours`).
+- **Interim decision (rulings E-6, E-16):** one home, the 01 §7.3 keys with 01's defaults (01 states defaults, 04 §5.1
+  "recommended" values); 04's categories map onto them (drawings → drawing, also annotation; images, sounds, pegs,
+  media, cameras, effects, effect parameters one to one; **skeletons → the skeleton and bone keys together**, and
+  `element.typeColour.get` reports the skeleton key; a bone element's colour is the bone key). `element.get`'s
+  `effectiveMarkerColour` and `element.typeColour.get` report the effective preference value. The Preferences dialog
+  edits the keys with `prefs.set` (ruling D-40 answer 1); the 04 commands are agent-only structured equivalents of
+  the same keys. Both default tables stay here for the user: 04 §5.1 (drawings `#9DC3E6`, images `#A9D18E`, sounds
+  `#F4B183`, pegs `#C9A0DC`, skeletons and bones `#E6B9B8`, media `#FFE699`, cameras `#BFBFBF`, effects `#F8CBAD`,
+  effect parameters `#FBE5D6`) and 01 §7.3 (in `prefs.json`).
+- **Question:** which defaults hold (04 §5.1's or 01 §7.3's), and is bone its own category?
+
+## SI-204 — where the playback range is saved (found in M5 C5.1 planning; interim)
+
+- **Sections:** 09 §2.8 line 175 ("saved in the project"); 10 §4.3 (the scene object has no playback-range field),
+  §6.12 (session state).
+- **Problem:** as SI-085 for the light table: a document property would be undoable, but playback commands are not
+  undo steps (04 §17.4, 09 §11).
+- **Interim decision:** per scene in the project's `session.json` (mode, start, end, the last free values), written on
+  save and close, outside revisions and undo.
+- **Question:** add a field to the scene (10 §4.3) and accept undo, or confirm session state.
+
+## SI-205 — Timeline and Exposure Sheet gestures have no `pointer` form (found in M5 C5.1 planning; interim)
+
+- **Sections:** 11 §6.4 line 354 (`pointer` addresses a view), §7.6; 04 §17.1 item 5 (gestures become commands).
+- **Problem:** ruling D-32's headless replay of a window gesture has no MCP form for the Timeline.
+- **Interim decision:** agents send the structured commands; the window's Timeline gestures are interpreted by one
+  kernel function given the window's layout at the press, and the headless replay calls the same function with the
+  window's recorded samples and layout (exact, no tolerance).
+- **Question:** should `pointer` accept `view: "timeline"` and `"xsheet"`?
+
+## SI-206 — `timeline.view.set` has no vertical position (found in M5 C5.1 planning; interim)
+
+- **Sections:** 04 §11.5, §17.4 (`timeline.view.set {zoomLevel, firstFrame, revealElementId}`).
+- **Interim decision:** the vertical scroll position is the window's own; `revealElementId` scrolls that row into view
+  in every open Timeline.
+- **Question:** add a first-row parameter, or confirm.
+
+## SI-207 — playback frames for the window's views (found in M5 C5.1 planning; interim)
+
+- **Sections:** 04 §17.4 line 1466 (`timeline.currentFrame.changed` throttled to at most 10 per second during
+  playback); 09 §2.1 (every working view plays).
+- **Interim decision:** the window's views follow every played frame through a host-only notice (ruling D-57: never sent
+  to an MCP client, carrying only what `playback.state.get` answers); agents get the throttled event.
+- **Question:** confirm.
+
+## SI-208 — undo labels of the Timeline's drags (found in M5 C5.1 planning; interim)
+
+- **Sections:** 04 §11.10 lines 723-724 (each drag one step), §17.4 (no labels).
+- **Interim decision:** a drag's step carries its command's registered label; the D-23 rows assert it.
+- **Question:** state labels in 04 if others are wanted.
+
+## SI-209 — the playback rate is a user preference without a key (found in M5 C5.1a design; interim)
+
+- **Sections:** 09 §2.6 line 161 ("persisted as a user preference"); 01 §7.3 (no playback key).
+- **Interim decision:** `playback.rate.set`'s setting is kept per user in the settings store, as the tools' settings
+  are (ADR-0021 decision 13), not as a 01 §7.3 key.
+- **Question:** add a key to 01 §7.3, or confirm.
+
+## SI-210 — no query reads the Timeline view (found in M5 C5.1a design; interim)
+
+- **Sections:** 04 §17.4 (`timeline.view.set` only), §17.1 item 1 (everything a user can see is readable).
+- **Interim decision:** `timeline.view.set` with no parameters changes nothing and answers `{zoomLevel, firstFrame,
+  lastFrame}`; the window follows an agent's change through a host-only notice carrying the same values.
+- **Question:** add `timeline.view.get`, or confirm.
+
+## SI-211 — the Timeline's modifier roles (found in M5 C5.1a design; interim)
+
+- **Sections:** 04 §11.8, §11.13 line 751, §16, §18 #7 ("copy modifier", "link modifier", "single-cell modifier",
+  "extend / toggle modifier", left to design).
+- **Interim decision:** extend Shift; toggle Primary; single cell Alt (Option); copy Primary on Windows and Linux, Alt
+  (Option) on macOS; link Shift+Primary on Windows and Linux, Alt+Primary (Option+Command) on macOS; one table in
+  `crates/executor/src/timeline-layout.json`, read by the kernel and the window.
+- **Question:** confirm or specify.
+
+## SI-212 — Delete on cells: 01 §6.2 against 04 §13.17 for the Timeline (found in M5 C5.1a; superseded)
+
+- **Superseded by SI-213** (ruling E-17 withdrew ruling E-14: the plain commands stay as built since M3).
+
+## SI-213 — plain Cut, Paste and the Timeline's Delete: 04 against 01 (found in M5 C5.1a; ruling E-17; a question for the user)
+
+- **Sections:** 04 §13.16 (Cut removes the cells and shifts the following ones earlier when the cut-special
+  "create/delete exposure" option is on; Paste inserts per the paste-special options and overwrites same-named drawings
+  only with "overwrite existing drawings"), §13.17 and §18 #8 (the Timeline's Delete follows the cut-special option),
+  §11.14; 01 §6.2 lines 519-523 (Cut removes the selection and places it on the clipboard; Delete in cell context clears
+  the cells).
+- **As built since M3 (ruling E-17):** the plain commands follow 01 with fixed behaviour: `edit.cut` clears the cut
+  cells, `edit.paste` writes over the destination cells and overwrites same-named drawings, `edit.delete` on cells
+  clears them in both views; none reads the option sets. The drawing lock applies to them all the same (ruling E-36,
+  04 lines 1074 and 1123, ruling D-80): `edit.paste` refuses with `drawing.locked` when a destination cell exposes a
+  locked drawing, as the special form with the exposure option off does; Cut and Delete remove exposures, for which the
+  spec states no lock rule. The special and structured commands follow 04's option sets
+  (`edit.cutSpecial`, `edit.pasteSpecial`, paste special again, `cell.clipboard.set`, `cell.clipboard.apply`,
+  `cell.range.move`, `cell.range.delete {shift}`), with the 04 family's default table of SI-201 (ruling E-19).
+- **Pinned by reviewer tests:** `c12_r2_contracts::cross_bank_cell_paste_cannot_overwrite_a_locked_drawing`,
+  `c31_r1_contract::generic_paste_bridge_overwrites_opaque_drawing_properties`,
+  `c31_r2_variants::r13_generic_overwrite_clone_group_preserves_full_drawing_and_locked_refusal`,
+  `c31_r2_variants::r05_generic_cut_clears_notes_and_retimes_remaining_notes`,
+  `c12_r3_contracts::fresh_cell_paste_checks_target_type_and_locked_drawing_before_commit`; and the builder's
+  `crates/executor/tests/c51_timeline.rs::e5_with_every_member_stored_the_special_commands_equal_the_cell_forms` and
+  `::e5_with_nothing_stored_the_two_family_default_members_are_the_stated_difference` state the differences.
+- **What a person does today for 04's behaviour:** Edit › Cut Special and Paste Special (their options dialog), whose
+  results equal the structured commands'.
+- **Question:** should the plain commands follow 04's options, or does 01 §6.2's fixed behaviour stand (and 04 §13.16-
+  §13.17 change)?
+
+## SI-214 — `timeline.playbackRange.changed` names no scene (found in M5 C5.1a round 1; ruling E-24; interim)
+
+- **Sections:** spec A line 481 and 04 line 1467 (`timeline.playbackRange.changed` payload `{mode, start, end}`);
+  spec A line 886 and 09 §11 (`playback.range.changed` payload `{sceneId, mode, start, end}`); 09 lines 175, 185-188
+  (a range per scene); SI-202 (one state, the same events).
+- **Problem:** ruling E-24 raises both range events when `playback.range.set` or `.mode.set` changes a scene that is
+  not the current one. `playback.range.changed` names that scene; `timeline.playbackRange.changed` cannot, so a
+  subscriber reading it alone takes another scene's range for the current scene's.
+- **Interim decision:** both events are raised with the payloads spec A defines; the Timeline (which shows the current
+  scene) reads `timeline.playbackRange.get` again on the Timeline event, which answers the current scene's range, so it
+  draws nothing wrong; agents are pointed at `playback.range.changed` for the scene.
+- **Question (a spec A addition, D-57):** should `timeline.playbackRange.changed` carry `sceneId`, or be raised for the
+  current scene only?
+
+## SI-215 — a command that needs the system fonts before they are read (found in M5 C5.1a CI; ruling E-43; interim)
+
+- **Sections:** 11 §10 (generic codes), 11 P5 (never block), 02 §3.7 lines 215-216 (a missing font displays with a
+  fallback and keeps its name), SI-020 (`command.timeout`), SI-111 and SI-120 (reasons on it),
+  `reviews/M5-design-font-scan.md`.
+- **Problem:** text layout needs the list of the machine's fonts, read once per process from the font folders. On a
+  slow disk the read can outlast a command's budget; a command that lays out text then waited without bound and was
+  cancelled by the watchdog with an answer that named no cause.
+- **Interim decision (ruling E-43):** a command that needs the font list waits for it at most 20 s, then answers
+  `command.timeout` with `details.reason: "fontsLoading"` and a hint to retry in a few seconds, before it changes
+  anything; a retry after the read succeeds. A command never lays out text with a partial list, and a command that
+  involves no text never waits. The window shows that the system fonts are being read on its status line.
+- **Question:** confirm, or define a dedicated code (for example `fonts.notReady`) in 11 §10.
+
+## SI-216 — Show Timeline Selection as one reference for the menu, the key and an agent (M5 C5.1b; interim)
+
+- **Sections:** 04 line 581 and line 655 (Show Timeline selection scrolls so the selected element is visible), 04 §16
+  line 1256 (a single-key default for it), the `timeline.view.set` row (`revealElementId?: id`), 01 §8.4 (keys), 11
+  §7.6 (an agent's `key` dispatches as a person's key does).
+- **Problem:** the item reveals "the element selected in any view", which a fixed key binding or menu reference cannot
+  name. The window filled in the current element before sending, so the menu declared one reference and sent another
+  (D-38), and an agent's `key` (the kernel runs the binding) revealed nothing.
+- **Interim decision:** `revealElementId: null` reveals the current element's row; absent still only reads the view.
+  The Element menu item and the default key `/` (global) both send `{revealElementId: null}`, and the window sends what
+  it declares. No new member: `null` was already accepted (the parameter is optional) and meant "absent".
+- **Question:** confirm `null`, or add an explicit form to the `timeline.view.set` row (for example
+  `reveal: enum "selection"`); and confirm the key.
+
+## SI-217 — The undo history's memory bound has no value in the specification (M5 C5.2a; interim)
+
+- **Sections:** 01 §6.1 ("at least 200 steps; beyond that, unlimited subject to a memory bound, the oldest steps
+  discarded first"), 01 §7.3 (the preferences: none names the bound; `display.cacheMemoryPercent` is the display
+  caches').
+- **Problem:** the bound is required but has no value or preference, so the history was bounded by its step count
+  alone (1,000 steps), whatever their size.
+- **Interim decision (rulings E-51, E-60):** a fixed 1 GiB. Each step's size is measured from its patch when it is
+  recorded (the serialised length of its values and pointers; for a snapshot step, the entries before and after do not
+  share); while the total passes the bound the oldest steps are discarded, never below 200; the 1,000-step limit stays;
+  when 200 steps alone pass the bound they are kept and stderr says so once per history.
+- **Question:** confirm 1 GiB, or name a preference for it in 01 §7.3 (an absolute size, or a share of memory as
+  `display.cacheMemoryPercent` is).
+
+## SI-218 — The static light table has two command families for one panel (M5 C5.2; interim)
+
+- **Sections:** 04 §15 (the static light table, a panel of the Exposure Sheet; `xsheet.lightTable.*`, `xsheet.panel.set
+  {lightTable}`), 02 line 1188 (the same panel by `drawAid.staticLightTable.*` and `drawAid.staticLightTablePanel.set`),
+  02 §10.4 (how the Drawing view draws the entries; the shade toggle), SI-126 (the interim panel of M4).
+- **Problem:** two families name the same panel and the same entries.
+- **Interim decision (ruling E-57):** one panel, in the Exposure Sheet, whose window sends the `xsheet.lightTable.*`
+  family; the M4 interim controls leave the Drawing view's aid section; `drawAid.staticLightTable.*` and
+  `drawAid.staticLightTablePanel.set` stay as agent-only structured equivalents of the same state, with a one-state test
+  per pair.
+- **Question:** keep both families as equivalents, or retire one of them from spec A.
+
+## SI-219 — Splitting a sound placement by inserting cells inside it (M5 C5.2a; deferred to M8 C8.1)
+
+- **Sections:** 04 §13.20 (insert cells, insert blank and delete blank are available on sound columns), 10 §4.14 (a sound
+  column's cells derive from its placements: `startFrame`, `stopFrame`, `inPoint` / `outPoint` in seconds, `loops`, the
+  mouth track), 07 §1.2.
+- **Problem:** inserting cells strictly inside a placement means splitting the sound in two: the second part needs its
+  own placement with an in point in seconds (the frame rate and the loops), and a lip-sync track split in two. 04 says
+  nothing of how; the placement model is 07's, built in M8.
+- **Interim decision (ruling E-67 B):** insert cells and insert blank move the placements that start at or after the
+  insertion later, delete blank moves the following ones earlier (the mouth track's `producedFor.stopFrame` with them);
+  an insertion strictly inside a placement is refused with `cell.notApplicable` (`reason: splitsSound`, `owner: M8
+  C8.1`), and its precheck agrees (it is not offered).
+- **Question:** what inserting cells inside a sound does (split it, move all of it, or refuse), for M8.
+
+## SI-220 — A media column's cells: 04's drawing bank and 10's sequences (M5 C5.2a; interim)
+
+- **Sections:** 04 §14.1 (each drawing, image, annotation and media element owns a drawing bank), 04 §2.5, §13.20 (media
+  takes the exposure commands of an image column), 04 line 43 (a cell's label references a drawing, image or media
+  item), 10 §4.15 (a media element has `sequences`, each `{assetId, startFrame, stopFrame, linkOffset}`: no bank, no
+  exposure runs, no cell notes), SI-088.
+- **Problem:** 04 describes media like image columns with a bank of items; 10 stores linked sources played over frame
+  ranges. The exposure commands need a cell identity: what a media cell "holds".
+- **Interim decision (ruling E-67 A):** a media cell holds a frame of a linked source (the asset and its source frame,
+  from the sequence covering it). The exposure commands work on those cells as on an image column's, a source frame
+  standing for a drawing, and the result is stored as sequences, one per run of consecutive source frames (a frame held
+  two frames is two one-frame sequences); a run keeps the ID of the stored sequence it continues. Columnate lays out the
+  frames of the column's source, named by their number (`firstDrawing: "5"`); its last frame is not checked against the
+  source's length, which is unknown until M10 (`sourceLength`). The commands 04 §13.20 does not give media (change label,
+  rename, duplicate, clear, lock, paste as new drawings, notes, the light table) refuse it with `cell.notApplicable`.
+- **Question:** whether a media element owns a bank (04 §14.1) or plays sources (10 §4.15), and what its cells name.
+
+## SI-221 — The dialog rule for an agent's `ui` commands (11 §6.4, lines 237 to 241)
+
+- **Sections:** 11 §6.4 lines 237-238 (while the user is mid-gesture, a text field being edited or a modal dialog open,
+  agent mutations wait then fail with `ui.busy`) and lines 240-241 (with a dialog the user opened, agent `ui`-kind
+  commands that would change focus fail with `ui.modalOpen`; document commands that do not conflict still run).
+- **Problem:** the two statements overlap for a `ui` command that changes no focus (the seven `xsheet.*` commands,
+  which set display options, panels, widths and light-table items) under a dialog: "agent mutations wait" would hold it,
+  the focus rule would let it run. The C5.2 plan said the seven follow the dialog rule; the C5.2a handoff said they run.
+- **Interim decision (ruling E-70, kept as M4 built it, ruling D-12):** under a dialog the user opened, an agent's
+  focus-changing `ui` command is refused (`ui.modalOpen`), its actions and jobs wait, and a `ui` command that changes no
+  focus runs; mid-gesture, every agent command that writes state waits then answers `ui.busy`.
+- **Question:** whether "agent mutations" in line 237 includes `ui`-kind commands that change no focus.
+
+## SI-222 — The revision log's retention against its memory (M5 C5.2a; interim decided by ruling E-77)
+
+- **Sections:** 10 AG-09 (line 1117: `doc.diff` from any base back to the last save and at least the last 10 000
+  transactions; older bases fail with `doc.diffUnavailable`), D11 (line 1252), line 1060 (`doc.diffUnavailable` with
+  `details.oldestRev`).
+- **Problem:** every commit rebuilds the document's derived data (M11 C11.1's ticket, E-44), so a record that keeps a
+  whole earlier document (a checkpoint restore, its undo and redo: the document in `back`) holds megabytes on a large
+  drawing; 10,000 such records would hold tens of gigabytes.
+- **Interim decision (rulings E-73 item 3, E-77):** the log is bounded by memory (256 MiB of what its records hold alone,
+  by the estimate of `crates/executor/src/heap.rs`): kept `before` documents are released first (only speed is lost),
+  then the oldest records whole, never the newest. A base older than the oldest kept record answers
+  `doc.diffUnavailable` with `oldestRev`, the spec's error for an older base; in a session of large whole-document
+  records that can come before the last save or the last 10 000 transactions. Ordinary changes (patches) are small: the
+  bound is reached by them only after far more than 10 000 transactions.
+- **Question:** whether the retention of 10 AG-09 yields to a memory bound for records that keep whole documents, or the
+  records keep a lighter form (until M11 shares the derived data, the cost cannot otherwise be lower).
+
+
+## SI-223 — The Cells panel's slider: the views follow at the release (M5 C5.2b; decided by ruling E-58's alternative)
+
+- **Sections:** 04 §6.2 (the drawing slider: "moving it substitutes the drawing in the selected cell(s) live, and the
+  name field and preview follow"), line 383; ruling E-58 (one `cell.label.set` at the release, one undo step).
+- **Problem:** "live" in the views needs the views to draw a substituted drawing before the substitution is committed.
+  The views draw the kernel's scene (`canvas_scene`), and no path draws a cell with another drawing than the one the
+  document exposes; a commit per step would make one undo step per step, against E-58.
+- **Decided (E-58's alternative):** during the drag the Cells panel's name field and preview follow each step; the
+  release sends one `cell.label.set` and the views follow it; Escape cancels. A known limit, for the user: a preview
+  path in the views (a scene drawn with one cell's drawing replaced, not committed) would make the substitution live.
+- **Built:** `desktop/src/panels/CellsPage.tsx`; `CellsPage.test.tsx`; the D-39 row "Cells panel › slider".
+## SI-224 — A refusal shown to a person on the status line cannot be read by an agent (M5 C5.2b round 3; ruling E-88; interim)
+
+- **Sections:** 01 §9.1 (the status bar's five segments: description, context, pointer, playback, agent indicator;
+  "other panels may have their own status lines"); 01 line 1162 (`ui.statusBar.get`: `{visible, description, context,
+  pointer, playback, agentIndicator}`); 01 §9.5 (message conventions); ruling D-87 (a refused person's action is
+  reported on the status line); ruling E-32 and E-82 item 4 (a window drag whose target changed meanwhile is refused
+  with the `timeline.targetChanged` line, and nothing is sent).
+- **Problem:** the window shows a refusal of a person's action (a refused command, a window drag refused because what
+  it dragged changed meanwhile) on the status line at the left end of the status bar. That line is not one of 01
+  §9.1's segments and not a member of `ui.statusBar.get`, so an agent cannot read a refusal shown to the person; a
+  refused window drag sends nothing, so the kernel holds no trace of it either. Found by the C5.2b round 3 live check:
+  `ui.statusBar.get` answered `description: ""` while the refusal was visible (`description` is the long description
+  of the item under the pointer, correctly empty).
+- **Interim decision (ruling E-88):** as built since M4 C4.1: the status line is the window's own, outside the six
+  members; `description` keeps 01 §9.1's meaning; no code change.
+- **Question (a spec A addition, D-57):** should the status line be a segment of 01 §9.1 and a member of
+  `ui.statusBar.get` (for example `message: {text, kind, code}`), so an agent can read what the person was told?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -2521,3 +2865,13 @@ below is written as it would appear in spec A, with what the window does without
 | `ActivityEntry` members `batchId?: string; changedIds?: [id]; changedIdsTruncated?: bool` | grouping a script's calls; highlighting what an entry changed (SI-175) | the panel groups by entry; selecting an entry highlights nothing |
 | `agent.session.changed` \| event \| A session's grant, pause or resume changed \| — \| `{sessionId}` \| n/a | the sessions strip and the indicator (SI-176) | `agent.paused` and `agent.resumed` exist; a grant is the host-only `shell.agentSession` |
 | `agent.confirmation.resolved` \| event \| A pending confirmation was decided, expired or used \| — \| `{confirmationId, outcome: accepted \| declined \| expired \| used}` \| n/a | the confirmation sheet drops a request decided elsewhere (SI-177) | the host-only `shell.agentConfirmation` and a re-read of `agent.server.status` |
+
+## Spec A additions proposed by M5, for the user
+
+Ruling D-57 as above: none is built.
+
+| Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
+|---|---|---|
+| `doc.state.get` result member `caughtPanics: int` | how many handler panics the engine contained since it started (ruling E-29): an agent or a test can tell that a call failed unexpectedly without reading stderr | stderr (`toontown: contained handler panic #n ...`), the host-only `shell.handlerPanicked` notice (window only), and `ExecutorHandle::caught_panics` for embedding code and tests |
+| `timeline.rows.list` row member `shownInTimeline: bool`, or a read of the effect-parameter setting | the window cannot read the effect-parameter setting (04 §2.9; `timeline.effectParameterRows.set` answers only what it was given). Ruling E-40: the rows the setting hides are left out of `timeline.rows.list` (and of the rows the interpreter hit-tests), so the window draws what it is given by the depth-and-collapsed rule and needs neither; `shownInTimeline` was removed (E-37, E-39) | without a read of the setting the window cannot show the menu's check marks from the kernel alone; it follows `shell.timelineView` (host-only), and an agent sees the setting only by the rows it hides |
+| `engine.degraded` \| event \| The engine stopped serving after an unexpected failure \| — \| `{message}` \| n/a | an MCP client learns of a degraded engine from an event rather than from its next call's `internal` (ruling E-29) | the host-only `shell.engineDegraded` notice (window only); an agent sees `internal` with reason `engineStopped` and the hint on its next call |

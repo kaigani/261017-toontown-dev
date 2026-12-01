@@ -15,6 +15,7 @@ import { declaredRange } from '../shell/numeric';
 import { NumericField } from '../shell/NumericField';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
+import { useRenderProbe } from '../state/renderProbe';
 
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json => (typeof v === 'object' && v !== null ? (v as Json) : {});
@@ -78,6 +79,7 @@ function editingOf(v: unknown): Editing | null {
 }
 
 export function TextPanel() {
+  useRenderProbe('TextPanel');
   const { engine } = useShell();
   const actions = useActions();
   const [options, setOptions] = useState<Json | null>(null);

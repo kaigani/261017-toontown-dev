@@ -14,6 +14,7 @@
 pub mod attached;
 pub mod bindings;
 pub mod capture;
+pub mod degrade_hook;
 pub mod delay_hooks;
 pub mod diagnostics;
 pub mod floats;
@@ -29,6 +30,8 @@ pub mod watchdog;
 // Spike code is compiled into a build only with the feature; unit tests always compile it so its tests keep running.
 #[cfg(any(test, feature = "m0-diagnostics"))]
 pub mod spikes;
+#[cfg(feature = "m0-diagnostics")]
+pub mod timing_check;
 
 use std::sync::Arc;
 
@@ -63,6 +66,9 @@ command_registry![
     ipc::canvas_load,
     ipc::gesture_commit,
     ipc::gesture_abort,
+    ipc::context_menu_answer,
+    ipc::thumbnails_read,
+    ipc::xsheet_view_read,
     ipc::canvas_presence,
     ipc::agent_token,
     ipc::token_hidden,
@@ -70,6 +76,7 @@ command_registry![
     ipc::token_field,
     ipc::token_rect,
     ipc::text_input,
+    ipc::timing_gesture,
     ipc::agent_acting,
 ];
 
@@ -89,6 +96,9 @@ command_registry![
     ipc::canvas_load,
     ipc::gesture_commit,
     ipc::gesture_abort,
+    ipc::context_menu_answer,
+    ipc::thumbnails_read,
+    ipc::xsheet_view_read,
     ipc::canvas_presence,
     ipc::agent_token,
     ipc::token_hidden,
@@ -96,9 +106,14 @@ command_registry![
     ipc::token_field,
     ipc::token_rect,
     ipc::text_input,
+    ipc::timing_gesture,
     ipc::agent_acting,
     diagnostics::bench_plan,
     diagnostics::bench_report,
+    timing_check::timing_check_plan,
+    timing_check::timing_replay,
+    timing_check::timing_check_reset,
+    timing_check::timing_check_report,
     spikes::tablet::spike_mode,
     spikes::tablet::spike_tablet_native_start,
     spikes::tablet::spike_tablet_native_stop,
@@ -156,6 +171,8 @@ pub fn run() -> Result<(), DesktopError> {
         discovery: launch.mcp_discovery.clone(),
         open: launch.open.clone(),
     };
+    // Dev-only (`test-hooks`; ruling E-29 item 3): the watchdog's live check stops the engine on a trigger file.
+    degrade_hook::install();
     let host = host::Host::start(options).map_err(DesktopError::Executor)?;
     // 01 §1.1 rule 1: one instance per user session; a second one forwards its documents and exits.
     let settings = host.settings_dir.clone();
@@ -239,7 +256,7 @@ fn with_m0_diagnostics(
     launch: &diagnostics::LaunchOptions,
 ) -> tauri::Builder<tauri::Wry> {
     builder
-        .manage(diagnostics::Diagnostics { bench: launch.bench.clone() })
+        .manage(diagnostics::Diagnostics { bench: launch.bench.clone(), timing_check: launch.timing_check.clone() })
         .manage(spikes::tablet::TabletSpike::new(launch.spike.clone()))
         .manage(spikes::canvas::CanvasSpike::new(launch.spike.clone()))
 }
@@ -249,6 +266,9 @@ fn with_m0_diagnostics(
 fn m0_setup(app: &tauri::AppHandle, launch: &diagnostics::LaunchOptions) {
     if let Some(settings) = &launch.bench {
         diagnostics::arm_timeout(app, settings);
+    }
+    if let Some(settings) = &launch.timing_check {
+        timing_check::start(app, settings);
     }
     if let Some(settings) = &launch.spike {
         spikes::tablet::arm_auto_timeout(app, settings);
@@ -301,6 +321,12 @@ mod tests {
                 "canvas_load",
                 "gesture_commit",
                 "gesture_abort",
+                // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
+                "context_menu_answer",
+                // M5 ruling E-56: the window's thumbnails, read off the document thread.
+                "thumbnails_read",
+                // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+                "xsheet_view_read",
                 "canvas_presence",
                 // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
                 "agent_token",
@@ -311,6 +337,8 @@ mod tests {
                 "token_rect",
                 // M4 C4.4b (design note 5 §4): the Text tool's editor feeds the kernel's input path.
                 "text_input",
+                // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
+                "timing_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
                 "agent_acting"
             ]
@@ -326,7 +354,7 @@ mod tests {
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
         assert_eq!(
-            &names[..22],
+            &names[..26],
             [
                 "ping",
                 "app_info",
@@ -342,6 +370,12 @@ mod tests {
                 "canvas_load",
                 "gesture_commit",
                 "gesture_abort",
+                // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
+                "context_menu_answer",
+                // M5 ruling E-56: the window's thumbnails, read off the document thread.
+                "thumbnails_read",
+                // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+                "xsheet_view_read",
                 "canvas_presence",
                 // D-62 item 2: Preferences › Agent access shows the agent token (never a registry command).
                 "agent_token",
@@ -352,6 +386,8 @@ mod tests {
                 "token_rect",
                 // M4 C4.4b (design note 5 §4): the Text tool's editor feeds the kernel's input path.
                 "text_input",
+                // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
+                "timing_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
                 "agent_acting"
             ]

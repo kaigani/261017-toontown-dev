@@ -1,0 +1,1050 @@
+{
+  "step": 8,
+  "checks": [
+    {
+      "label": "fixture",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+          "name": "1"
+        },
+        "focusedPanel": "xsheet",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800JX4NY6P1MQ08M31B"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "currentFrame": 1
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "sheetNext",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+          "name": "1"
+        },
+        "focusedPanel": "xsheet",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "sheetPrevious",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800VA1P94N81WMCAARC",
+          "name": "Bob",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+          "name": "1"
+        },
+        "focusedPanel": "xsheet",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800VA1P94N81WMCAARC",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "timelineNext",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01M8RTTB6PH0S3T56E4EAMTY8R",
+          "name": "Camera Peg",
+          "type": "peg"
+        },
+        "drawing": null,
+        "focusedPanel": "timeline",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01M8RTTB6PH0S3T56E4EAMTY8R",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "timelinePrevious",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800VA1P94N81WMCAARC",
+          "name": "Bob",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+          "name": "1"
+        },
+        "focusedPanel": "timeline",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800VA1P94N81WMCAARC",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "explicitNext",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+          "name": "1"
+        },
+        "focusedPanel": "timeline",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "explicitPrevious",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800VA1P94N81WMCAARC",
+          "name": "Bob",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+          "name": "1"
+        },
+        "focusedPanel": "timeline",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800VA1P94N81WMCAARC",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    },
+    {
+      "label": "editorBracket",
+      "app.state.get": {
+        "scene": {
+          "id": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+          "name": "Scene-1",
+          "frameCount": 100
+        },
+        "frame": 2,
+        "element": {
+          "id": "el_01K7JJN800VA1P94N81WMCAARC",
+          "name": "Bob",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+          "name": "1"
+        },
+        "focusedPanel": "xsheet",
+        "playback": {
+          "playing": false
+        },
+        "modal": null
+      },
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8RTTB6PH0S3T56E4EAMTY8Q",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800VA1P94N81WMCAARC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800PD1C55J6WXCQQM7F",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800ZV6DTY0W7YN87D72",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8000SGVRVP5ANGYA9BT",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800JX4NY6P1MQ08M31B",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800S253JRF3QRJ2RFYX",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8008WNBV573NGCND5V2",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "edit.history.get": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Change Timing",
+          "Attach"
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800VA1P94N81WMCAARC"
+        ],
+        "from": 2,
+        "to": 2,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800VA1P94N81WMCAARC",
+        "currentFrame": 2
+      },
+      "element.get": {
+        "id": "el_01K7JJN800VA1P94N81WMCAARC",
+        "name": "Bob",
+        "parentId": "el_01K7JJN800YGCTMQYFKHSQ8QP4",
+        "columnWidth": 80
+      },
+      "element.getAlice": {
+        "id": "el_01K7JJN800JX4NY6P1MQ08M31B",
+        "name": "Alice",
+        "parentId": null,
+        "columnWidth": 80
+      }
+    }
+  ],
+  "fixtureUI": {
+    "active": "<body>\n    <div id=\"root\"><div class=\"app\" data-tt-role=\"group\" data-tt-id=\"app\" data-tt-value=\"light\"><div class=\"main-toolbar\" role=\"toolbar\" aria-label=\"Main toolbar\" data-tt-role=\"toolbar\" data-tt-id=\"mainToolbar\"></div><div class=\"workspace-row\"><main class=\"dock-main\"><div class=\"dock-host\" data-tt-role=\"dock\" data-tt-id=\"dock\"><div style=\"height: 100%; width: 100%;\"><div class=\"dv-shell dockview-theme-light\" style=\"height: 100%; width: 100%; position: relative;\"><div class=\"dv-popover-anchor\" style=\"position: relative;\"></div><div class=\"dv-split-view-container dv-horizontal dv-separator-border\"><div class=\"dv-sash-container\"></div><div class=\"dv-view-container\"><div class=\"dv-view visible\" style=\"width: 1280px; left: 0px;\"><div class=\"dv-shell-middle-column\" style=\"height: 100%; width: 100%;\"><div class=\"dv-split-view-container dv-vertical dv-separator-border\"><div class=\"dv-sash-container\"></div><div class=\"dv-view-container\"><div class=\"dv-view visible\" style=\"height: 762px; top: 0px;\"><div class=\"tt-dockview\" style=\"height: 100%; width: 100%;\"><div class=\"dv-grid-view dv-dockview\" style=\"height: 762px; width: 1280px;\"><div class=\"dv-branch-node\"><div class=\"dv-split-view-container dv-vertical dv-separator-border\"><div class=\"dv-sash-container\"><div class=\"dv-sash dv-enabled\" style=\"left: 0px; top: 383px;\"></div></div><div class=\"dv-view-container\"><div class=\"dv-view visible\" style=\"height: 385px; top: 0px;\"><div tabindex=\"-1\" class=\"dv-groupview dv-groupview-header-top dv-inactive-group\" role=\"region\" aria-label=\"Drawing view\" style=\"outline: none; height: 100%; width: 100%; overflow: hidden;\"><div class=\"dv-tabs-and-actions-container dv-single-tab\"><div class=\"dv-pre-actions-container\"></div><div class=\"dv-scrollable\"><div class=\"dv-tabs-container\" role=\"tablist\" aria-orientation=\"horizontal\"><div class=\"dv-tab dv-active-tab\" tabindex=\"0\" draggable=\"true\" id=\"dv-tab-11\" role=\"tab\" aria-selected=\"true\" aria-label=\"Drawing view\" data-tab-panel-id=\"drawingView\" aria-controls=\"dv-tabpanel-4\"><div class=\"dv-react-part\" style=\"height: 100%; width: 100%;\"><div class=\"dock-tab\" role=\"tab\" tabindex=\"0\" aria-selected=\"true\" data-tt-role=\"tab\" data-tt-id=\"tab.drawingView\" data-tt-command=\"window.panel.set\" data-tt-label=\"Drawing view\"><span data-tt-role=\"text\" data-tt-id=\"tab.drawingView.title\" data-tt-value=\"Drawing view\">Drawing view</span><button type=\"button\" class=\"dock-tab-close\" aria-label=\"Hide Drawing view\" data-tt-role=\"button\" data-tt-id=\"tab.drawingView.hide\" data-tt-command=\"window.panel.set\" data-tt-params=\"{&quot;panelId&quot;:&quot;drawingView&quot;,&quot;visible&quot;:false}\">\u00d7</button></div></div></div></div><div class=\"dv-scrollbar dv-scrollbar-horizontal\" style=\"width: 0px; left: 0px;\"></div></div><div class=\"dv-left-actions-container\"></div><div class=\"dv-void-container dv-draggable\" draggable=\"true\"></div><div class=\"dv-right-actions-container\"></div></div><div class=\"dv-content-container\" tabindex=\"-1\" id=\"dv-tabpanel-4\" role=\"tabpanel\" aria-labelledby=\"dv-tab-11\"><div class=\"dv-react-part\" style=\"height: 100%; width: 100%;\"><div class=\"view-panel\" data-tt-role=\"panel\" data-tt-id=\"drawingView\" data-tt-label=\"Drawing view\"><div class=\"view-toolbar\" role=\"toolbar\" data-tt-role=\"toolbar\" data-tt-id=\"drawingView.toolbar\"><button type=\"button\" aria-pressed=\"true\" title=\"Show the Drawing view in this window (view.type.set)\" data-tt-role=\"button\" data-tt-id=\"drawingView.type.drawing\" data-tt-command=\"view.type.set\" data-tt-params=\"{&quot;viewId&quot;:&quot;drawingView&quot;,&quot;type&quot;:&quot;drawing&quot;}\">Drawing</button><button type=\"button\" aria-pressed=\"false\" title=\"Show the Camera view in this window (view.type.set)\" data-tt-role=\"button\" data-tt-id=\"drawingView.type.camera\" data-tt-command=\"view.type.set\" data-tt-params=\"{&quot;viewId&quot;:&quot;drawingView&quot;,&quot;type&quot;:&quot;camera&quot;}\">Camera</button><button type=\"button\" aria-pressed=\"false\" title=\"Show the Side view in this window (view.type.set)\" data-tt-role=\"button\" data-tt-id=\"drawingView.type.side\" data-tt-command=\"view.type.set\" data-tt-params=\"{&quot;viewId&quot;:&quot;drawingView&quot;,&quot;type&quot;:&quot;side&quot;}\">Side</button><button type=\"button\" aria-pressed=\"false\" title=\"Show the Top view in this window (view.type.set)\" data-tt-role=\"button\" data-tt-id=\"drawingView.type.top\" data-tt-command=\"view.type.set\" data-tt-params=\"{&quot;viewId&quot;:&quot;drawingView&quot;,&quot;type&quot;:&quot;top&quot;}\">Top</button><div class=\"view-chrome\" role=\"group\" data-tt-role=\"group\" data-tt-id=\"drawingView.aids\"><span class=\"view-zoom\" data-tt-role=\"text\" data-tt-id=\"drawingView.zoom\">100%</span><button type=\"button\" aria-pressed=\"false\" title=\"Grid\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.grid\" data-tt-command=\"drawAid.grid.set\" data-tt-params=\"{&quot;visible&quot;:true}\">Grid</button><button type=\"button\" aria-pressed=\"false\" title=\"Onion skin\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.onionSkin\" data-tt-command=\"drawAid.onionSkin.set\" data-tt-params=\"{&quot;enabled&quot;:true}\">Onion skin</button><button type=\"button\" title=\"Previous drawings\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.onionPrevious\" data-tt-command=\"drawAid.onionSkinCycle.run\" data-tt-params=\"{&quot;direction&quot;:&quot;previous&quot;}\">Previous drawings</button><button type=\"button\" title=\"Next drawings\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.onionNext\" data-tt-command=\"drawAid.onionSkinCycle.run\" data-tt-params=\"{&quot;direction&quot;:&quot;next&quot;}\">Next drawings</button><button type=\"button\" aria-pressed=\"false\" title=\"Onion skin outlines\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.onionOutline\" data-tt-command=\"drawAid.onionSkinStyle.set\" data-tt-params=\"{&quot;outline&quot;:true}\">Onion skin outlines</button><button type=\"button\" aria-pressed=\"false\" title=\"Auto light table\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.autoLightTable\" data-tt-command=\"drawAid.autoLightTable.set\" data-tt-params=\"{&quot;enabled&quot;:true}\">Auto light table</button><button type=\"button\" aria-pressed=\"true\" title=\"Shade light tables\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.lightTableShade\" data-tt-command=\"drawAid.lightTableShade.set\" data-tt-params=\"{&quot;auto&quot;:false,&quot;static&quot;:false}\">Shade light tables</button><button type=\"button\" aria-pressed=\"false\" title=\"Show strokes\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.strokes\" data-tt-command=\"drawAid.strokes.set\" data-tt-params=\"{&quot;visible&quot;:true}\">Show strokes</button><button type=\"button\" aria-pressed=\"false\" title=\"Current drawing on top\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.currentOnTop\" data-tt-command=\"drawAid.currentOnTop.set\" data-tt-params=\"{&quot;enabled&quot;:true}\">Current drawing on top</button><button type=\"button\" aria-pressed=\"true\" title=\"Box highlighting\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.boxHighlighting\" data-tt-command=\"drawAid.selectionDisplay.set\" data-tt-params=\"{&quot;boxHighlighting&quot;:false}\">Box highlighting</button><button type=\"button\" aria-pressed=\"false\" title=\"Outline on selection\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.outlineOnSelection\" data-tt-command=\"drawAid.selectionDisplay.set\" data-tt-params=\"{&quot;outlineOnSelection&quot;:true}\">Outline on selection</button><button type=\"button\" aria-pressed=\"false\" title=\"Selection always visible\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.keepSelectionVisible\" data-tt-command=\"drawAid.selectionDisplay.set\" data-tt-params=\"{&quot;keepSelectionVisible&quot;:true}\">Selection always visible</button><button type=\"button\" aria-pressed=\"false\" title=\"Use the scene background colour\" data-tt-role=\"button\" data-tt-id=\"drawingView.aid.sceneBackground\" data-tt-command=\"drawAid.background.set\" data-tt-params=\"{&quot;useSceneColour&quot;:true}\">Use the scene background colour</button><button type=\"button\" aria-pressed=\"false\" title=\"Mirror symmetry\" data-tt-role=\"button\" data-tt-id=\"drawingView.symmetry\" data-tt-command=\"tool.symmetry.set\" data-tt-params=\"{&quot;mode&quot;:&quot;mirror&quot;}\">Symmetry</button></div><button type=\"button\" data-tt-role=\"button\" data-tt-id=\"drawingView.focus\" data-tt-command=\"window.panel.set\">Focus</button></div><div class=\"view-canvas\" tabindex=\"0\" aria-label=\"Canvas\" data-tt-role=\"canvas\" data-tt-id=\"drawingView.canvas\" data-tt-value=\"{&quot;backend&quot;:&quot;webgl2&quot;,&quot;generation&quot;:0,&quot;drawings&quot;:[{&quot;id&quot;:&quot;dr_01K7JJN800S253JRF3QRJ2RFYX&quot;,&quot;rev&quot;:10,&quot;bucket&quot;:0}],&quot;failures&quot;:[],&quot;gesture&quot;:null,&quot;selection&quot;:{&quot;objects&quot;:0,&quot;handles&quot;:0,&quot;points&quot;:0,&quot;pivot&quot;:true},&quot;viewType&quot;:&quot;drawing&quot;,&quot;overlay&quot;:false,&quot;drawn&quot;:1,&quot;residentDrawings&quot;:1,&quot;residentBytes&quot;:23808004,&quot;lastError&quot;:null}\"><canvas class=\"view-canvas-surface\" width=\"1280\" height=\"310\"></canvas></div></div></div></div></div></div><div class=\"dv-view visible\" style=\"height: 377px; top: 385px;\"><div tabindex=\"-1\" class=\"dv-groupview dv-groupview-header-top dv-active-group\" role=\"region\" aria-label=\"Exposure sheet\" style=\"outline: none; height: 100%; width: 100%; overflow: hidden;\"><div class=\"dv-tabs-and-actions-container dv-single-tab\"><div class=\"dv-pre-actions-container\"></div><div class=\"dv-scrollable\"><div class=\"dv-tabs-container\" role=\"tablist\" aria-orientation=\"horizontal\"><div class=\"dv-tab dv-active-tab\" tabindex=\"0\" draggable=\"true\" id=\"dv-tab-12\" role=\"tab\" aria-selected=\"true\" aria-label=\"Exposure sheet\" data-tab-panel-id=\"xsheet\" aria-controls=\"dv-tabpanel-5\"><div class=\"dv-react-part\" style=\"height: 100%; width: 100%;\"><div class=\"dock-tab\" role=\"tab\" tabindex=\"0\" aria-selected=\"true\" data-tt-role=\"tab\" data-tt-id=\"tab.xsheet\" data-tt-command=\"window.panel.set\" data-tt-label=\"Exposure sheet\"><span data-tt-role=\"text\" data-tt-id=\"tab.xsheet.title\" data-tt-value=\"Exposure sheet: Scene-1\">Exposure sheet: Scene-1</span><button type=\"button\" class=\"dock-tab-close\" aria-label=\"Hide Exposure sheet\" data-tt-role=\"button\" data-tt-id=\"tab.xsheet.hide\" data-tt-command=\"window.panel.set\" data-tt-params=\"{&quot;panelId&quot;:&quot;xsheet&quot;,&quot;visible&quot;:false}\">\u00d7</button></div></div></div></div><div class=\"dv-scrollbar dv-scrollbar-horizontal\" style=\"width: 0px; left: 0px;\"></div></div><div class=\"dv-left-actions-container\"></div><div class=\"dv-void-container dv-draggable\" draggable=\"true\"></div><div class=\"dv-right-actions-container\"></div></div><div class=\"dv-content-container\" tabindex=\"-1\" id=\"dv-tabpanel-5\" role=\"tabpanel\" aria-labelledby=\"dv-tab-12\"><div class=\"dv-react-part\" style=\"height: 100%; width: 100%;\"><div class=\"xsheet-panel\" style=\"display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden;\"><div class=\"xsheet-toolbar\" role=\"toolbar\" aria-label=\"Exposure Sheet toolbar\" data-tt-role=\"toolbar\" data-tt-id=\"xsheet.toolbar\"><button type=\"button\" aria-label=\"Add Drawing Element\" title=\"Add Drawing Element\" data-tt-role=\"button\" data-tt-id=\"xsheet.add.drawing\" data-tt-label=\"Add Drawing Element\" data-tt-command=\"element.create\" data-tt-params=\"{&quot;type&quot;:&quot;drawing&quot;}\">Add Drawing Element</button><button type=\"button\" aria-label=\"Add Image Element\" title=\"Add Image Element\" data-tt-role=\"button\" data-tt-id=\"xsheet.add.image\" data-tt-label=\"Add Image Element\" data-tt-command=\"element.create\" data-tt-params=\"{&quot;type&quot;:&quot;image&quot;}\">Add Image Element</button><button type=\"button\" aria-label=\"Add Sound Element\" title=\"Add Sound Element\" data-tt-role=\"button\" data-tt-id=\"xsheet.add.sound\" data-tt-label=\"Add Sound Element\" data-tt-command=\"element.create\" data-tt-params=\"{&quot;type&quot;:&quot;sound&quot;}\">Add Sound Element</button><button type=\"button\" aria-label=\"Add Media Element\" title=\"Add Media Element\" data-tt-role=\"button\" data-tt-id=\"xsheet.add.media\" data-tt-label=\"Add Media Element\" data-tt-command=\"element.create\" data-tt-params=\"{&quot;type&quot;:&quot;media&quot;}\">Add Media Element</button><button type=\"button\" aria-label=\"Add Annotation Element\" title=\"Add Annotation Element\" data-tt-role=\"button\" data-tt-id=\"xsheet.add.annotation\" data-tt-label=\"Add Annotation Element\" data-tt-command=\"element.create\" data-tt-params=\"{&quot;type&quot;:&quot;annotation&quot;}\">Add Annotation Element</button><button type=\"button\" aria-label=\"Thumbnails\" aria-pressed=\"false\" title=\"Thumbnails\" data-tt-role=\"button\" data-tt-id=\"xsheet.thumbnails\" data-tt-label=\"Thumbnails\" data-tt-command=\"xsheet.display.set\" data-tt-params=\"{&quot;thumbnails&quot;:true}\">Thumbnails</button><button type=\"button\" aria-label=\"Static Light Table\" aria-pressed=\"false\" title=\"Static Light Table\" data-tt-role=\"button\" data-tt-id=\"xsheet.lightTablePanel\" data-tt-label=\"Static Light Table\" data-tt-command=\"xsheet.panel.set\" data-tt-params=\"{&quot;lightTable&quot;:true}\">Static Light Table</button><button type=\"button\" aria-label=\"Element List\" aria-pressed=\"false\" title=\"Element List\" data-tt-role=\"button\" data-tt-id=\"xsheet.elementList\" data-tt-label=\"Element List\" data-tt-command=\"xsheet.panel.set\" data-tt-params=\"{&quot;elementList&quot;:true}\">Element List</button><select disabled=\"\" aria-label=\"Scene\" title=\"Scene \u2014 arrives with M9 C9.2\" data-tt-role=\"field\" data-tt-id=\"xsheet.scene\" data-tt-gui-only=\"placeholder\"><option value=\"Scene-1\">Scene-1</option></select></div><div style=\"display: flex; flex: 1 1 auto; min-height: 0px;\"><div class=\"xsheet\" data-tt-id=\"xsheet\" tabindex=\"0\" style=\"position: relative; flex: 1 1 auto; min-width: 0px; min-height: 0px; overflow: hidden;\"><div class=\"xsheet-headers\" data-tt-role=\"list\" data-tt-id=\"xsheet.headers\" style=\"position: absolute; left: 48px; top: 0px; width: 1232px; height: 24px; overflow: hidden; touch-action: none;\"><div class=\"xsheet-header\" data-element-id=\"el_01K7JJN800VA1P94N81WMCAARC\" data-tt-role=\"group\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC\" data-tt-label=\"Bob\" data-tt-value=\"drawing\" style=\"position: absolute; left: 0px; top: 0px; width: 80px; height: 24px; box-sizing: border-box;\"><span class=\"xsheet-header-marker\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.marker\" data-tt-value=\"#8FD98FFF\" style=\"position: absolute; left: 0px; top: 0px; width: 3px; height: 100%; background: rgb(143, 217, 143);\"></span><span class=\"xsheet-header-type\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.type\" data-tt-value=\"drawing\" title=\"drawing\">D</span> <span class=\"xsheet-header-name\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.label\">Bob</span><div class=\"xsheet-header-border\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.border\" data-element-id=\"el_01K7JJN800VA1P94N81WMCAARC\" data-width=\"80\" style=\"position: absolute; top: 0px; right: -3px; width: 6px; height: 100%; cursor: col-resize; touch-action: none; z-index: 1;\"></div></div><div class=\"xsheet-header current\" data-element-id=\"el_01K7JJN800JX4NY6P1MQ08M31B\" data-tt-role=\"group\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B\" data-tt-label=\"Alice\" data-tt-value=\"drawing\" style=\"position: absolute; left: 80px; top: 0px; width: 80px; height: 24px; box-sizing: border-box;\"><span class=\"xsheet-header-marker\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.marker\" data-tt-value=\"#8FD98FFF\" style=\"position: absolute; left: 0px; top: 0px; width: 3px; height: 100%; background: rgb(143, 217, 143);\"></span><span class=\"xsheet-header-type\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.type\" data-tt-value=\"drawing\" title=\"drawing\">D</span> <span class=\"xsheet-header-name\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.label\">Alice</span><div class=\"xsheet-header-border\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.border\" data-element-id=\"el_01K7JJN800JX4NY6P1MQ08M31B\" data-width=\"80\" style=\"position: absolute; top: 0px; right: -3px; width: 6px; height: 100%; cursor: col-resize; touch-action: none; z-index: 1;\"></div></div></div><canvas data-tt-id=\"xsheet.frames\" data-tt-role=\"canvas\" data-tt-label=\"Frame numbers\" data-tt-value=\"el_01K7JJN800JX4NY6P1MQ08M31B@1\" width=\"48\" height=\"293\" style=\"position: absolute; left: 0px; top: 24px;\"></canvas><canvas data-tt-id=\"xsheet.grid\" data-tt-role=\"canvas\" data-tt-value=\"13\" data-tt-columns=\"[&quot;Bob&quot;,&quot;Alice&quot;]\" data-tt-thumbnails=\"false\" data-tt-window=\"{&quot;from&quot;:1,&quot;to&quot;:35}\" data-tt-preview=\"\" data-tt-cells=\"\" data-tt-current=\"{&quot;elementId&quot;:&quot;el_01K7JJN800JX4NY6P1MQ08M31B&quot;,&quot;frame&quot;:1}\" data-tt-scroll=\"{&quot;top&quot;:0,&quot;left&quot;:0}\" width=\"1232\" height=\"293\" style=\"position: absolute; left: 48px; top: 24px; touch-action: none;\"></canvas></div></div></div></div></div></div></div></div></div></div></div><div class=\"dv-live-region\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" style=\"position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); white-space: nowrap; border: 0px;\">Exposure sheet opened</div><div class=\"dv-live-region-assertive\" role=\"alert\" aria-live=\"assertive\" aria-atomic=\"true\" style=\"position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); clip-path: inset(50%); white-space: nowrap; border: 0px;\"></div></div></div></div></div></div></div></div></div><div class=\"dv-floating-overlay-host\" style=\"left: 0px; top: 0px; width: 1280px; height: 762px;\"></div></div></div><span hidden=\"\" data-tt-role=\"area\" data-tt-id=\"area.bottom\" data-tt-value=\"350\"></span></div></main></div><footer class=\"status-bar\" role=\"status\" data-tt-role=\"statusBar\" data-tt-id=\"statusBar\"><span class=\"status-message status-info\" data-tt-role=\"text\" data-tt-id=\"status.line\"></span><span class=\"status-description\" data-tt-role=\"text\" data-tt-id=\"status.description\"></span><span class=\"status-context\" data-tt-role=\"text\" data-tt-id=\"status.context\">Scene-1 \u00b7 frame 1</span><span class=\"status-pointer\" data-tt-role=\"text\" data-tt-id=\"status.pointer\">1 selected</span><span class=\"status-playback\" data-tt-role=\"text\" data-tt-id=\"status.playback\"></span><span class=\"status-jobs-area\"><button type=\"button\" class=\"status-jobs\" disabled=\"\" aria-expanded=\"false\" aria-hidden=\"true\" data-tt-role=\"button\" data-tt-id=\"status.jobs\" data-tt-gui-only=\"disclose\"></button></span><span class=\"agent-indicator connected\" data-tt-role=\"agentIndicator\" data-tt-id=\"agent\" data-tt-value=\"connected\" data-tt-label=\"mcp\"><button type=\"button\" aria-expanded=\"false\" data-tt-role=\"button\" data-tt-id=\"agent.toggle\" data-tt-gui-only=\"disclose\">Agent: mcp</button></span></footer><div class=\"top-notices\"></div></div><div class=\"notifications\" role=\"log\" aria-label=\"Notifications\" data-tt-role=\"notifications\"></div></div>\n  \n\n</body>",
+    "text": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nExposure sheet opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp",
+    "inputs": [],
+    "titles": [
+      "Drawing view\u00d7",
+      "Drawing view\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Exposure sheet: Scene-1\u00d7"
+    ]
+  },
+  "timelineFocus": {
+    "active": "<canvas class=\"timeline-tracks\" data-tt-role=\"canvas\" data-tt-id=\"timeline.tracks\" tabindex=\"0\" data-tt-first-frame=\"1\" data-tt-zoom=\"6\" data-tt-rows=\"6\" data-tt-background=\"#ffffff\" data-tt-current-frame=\"2\" data-tt-value=\"13\" width=\"420\" height=\"647\" style=\"position: absolute; inset: 0px; width: 100%; height: 100%; display: block; touch-action: none;\"></canvas>",
+    "text": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\nAlice\no\nPeg-B\n-\no\nPeg-A\no\nBob\n-\no\nCamera Peg\no\nCamera\nTimeline opened\nScene-1 \u00b7 frame 2\n1 selected\nAgent: mcp",
+    "inputs": [
+      {
+        "id": "timeline.zoom",
+        "value": "6",
+        "invalid": null
+      },
+      {
+        "id": "timeline.scroll",
+        "value": "1",
+        "invalid": null
+      }
+    ],
+    "titles": [
+      "Drawing view\u00d7",
+      "Drawing view\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Timeline\u00d7",
+      "Timeline\u00d7"
+    ]
+  },
+  "editorBracket": {
+    "active": "<input class=\"xsheet-cell-editor\" aria-label=\"Drawing name\" data-tt-role=\"textField\" data-tt-id=\"xsheet.cellEditor\" data-tt-command=\"cell.label.set\" data-tt-params=\"{&quot;elementIds&quot;:[&quot;el_01K7JJN800VA1P94N81WMCAARC&quot;],&quot;from&quot;:2,&quot;to&quot;:2,&quot;createMissing&quot;:true}\" value=\"1]\" style=\"position: absolute; left: 48px; top: 44px; width: 80px; height: 20px; box-sizing: border-box; user-select: text;\">",
+    "text": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\nAlice\no\nPeg-B\n-\no\nPeg-A\no\nBob\n-\no\nCamera Peg\no\nCamera\nTimeline opened\nScene-1 \u00b7 frame 2\n1 selected\nAgent: mcp",
+    "inputs": [
+      {
+        "id": "xsheet.cellEditor",
+        "value": "1]",
+        "invalid": null
+      },
+      {
+        "id": "timeline.zoom",
+        "value": "6",
+        "invalid": null
+      },
+      {
+        "id": "timeline.scroll",
+        "value": "1",
+        "invalid": null
+      }
+    ],
+    "titles": [
+      "Drawing view\u00d7",
+      "Drawing view\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Timeline\u00d7",
+      "Timeline\u00d7"
+    ]
+  },
+  "finalUI": {
+    "active": "<div class=\"xsheet\" data-tt-id=\"xsheet\" tabindex=\"0\" style=\"position: relative; flex: 1 1 auto; min-width: 0px; min-height: 0px; overflow: hidden;\"><div class=\"xsheet-headers\" data-tt-role=\"list\" data-tt-id=\"xsheet.headers\" style=\"position: absolute; left: 48px; top: 0px; width: 592px; height: 24px; overflow: hidden; touch-action: none;\"><div class=\"xsheet-header current\" data-element-id=\"el_01K7JJN800VA1P94N81WMCAARC\" data-tt-role=\"group\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC\" data-tt-label=\"Bob\" data-tt-value=\"drawing\" style=\"position: absolute; left: 0px; top: 0px; width: 80px; height: 24px; box-sizing: border-box;\"><span class=\"xsheet-header-marker\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.marker\" data-tt-value=\"#8FD98FFF\" style=\"position: absolute; left: 0px; top: 0px; width: 3px; height: 100%; background: rgb(143, 217, 143);\"></span><span class=\"xsheet-header-type\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.type\" data-tt-value=\"drawing\" title=\"drawing\">D</span> <span class=\"xsheet-header-name\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.label\">Bob</span><div class=\"xsheet-header-border\" data-tt-id=\"xsheet.header.el_01K7JJN800VA1P94N81WMCAARC.border\" data-element-id=\"el_01K7JJN800VA1P94N81WMCAARC\" data-width=\"80\" style=\"position: absolute; top: 0px; right: -3px; width: 6px; height: 100%; cursor: col-resize; touch-action: none; z-index: 1;\"></div></div><div class=\"xsheet-header\" data-element-id=\"el_01K7JJN800JX4NY6P1MQ08M31B\" data-tt-role=\"group\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B\" data-tt-label=\"Alice\" data-tt-value=\"drawing\" style=\"position: absolute; left: 80px; top: 0px; width: 80px; height: 24px; box-sizing: border-box;\"><span class=\"xsheet-header-marker\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.marker\" data-tt-value=\"#8FD98FFF\" style=\"position: absolute; left: 0px; top: 0px; width: 3px; height: 100%; background: rgb(143, 217, 143);\"></span><span class=\"xsheet-header-type\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.type\" data-tt-value=\"drawing\" title=\"drawing\">D</span> <span class=\"xsheet-header-name\" data-tt-role=\"text\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.label\">Alice</span><div class=\"xsheet-header-border\" data-tt-id=\"xsheet.header.el_01K7JJN800JX4NY6P1MQ08M31B.border\" data-element-id=\"el_01K7JJN800JX4NY6P1MQ08M31B\" data-width=\"80\" style=\"position: absolute; top: 0px; right: -3px; width: 6px; height: 100%; cursor: col-resize; touch-action: none; z-index: 1;\"></div></div></div><canvas data-tt-id=\"xsheet.frames\" data-tt-role=\"canvas\" data-tt-label=\"Frame numbers\" data-tt-value=\"el_01K7JJN800VA1P94N81WMCAARC@2\" width=\"48\" height=\"243\" style=\"position: absolute; left: 0px; top: 24px;\"></canvas><canvas data-tt-id=\"xsheet.grid\" data-tt-role=\"canvas\" data-tt-value=\"13\" data-tt-columns=\"[&quot;Bob&quot;,&quot;Alice&quot;]\" data-tt-thumbnails=\"false\" data-tt-window=\"{&quot;from&quot;:1,&quot;to&quot;:33}\" data-tt-preview=\"\" data-tt-cells=\"{&quot;elementIds&quot;:[&quot;el_01K7JJN800VA1P94N81WMCAARC&quot;],&quot;from&quot;:2,&quot;to&quot;:2}\" data-tt-current=\"{&quot;elementId&quot;:&quot;el_01K7JJN800VA1P94N81WMCAARC&quot;,&quot;frame&quot;:2}\" data-tt-scroll=\"{&quot;top&quot;:0,&quot;left&quot;:0}\" width=\"592\" height=\"243\" style=\"position: absolute; left: 48px; top: 24px; touch-action: none;\"></canvas></div>",
+    "text": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\nAlice\no\nPeg-B\n-\no\nPeg-A\no\nBob\n-\no\nCamera Peg\no\nCamera\nTimeline opened\nScene-1 \u00b7 frame 2\n1 selected\nAgent: mcp",
+    "inputs": [
+      {
+        "id": "timeline.zoom",
+        "value": "6",
+        "invalid": null
+      },
+      {
+        "id": "timeline.scroll",
+        "value": "1",
+        "invalid": null
+      }
+    ],
+    "titles": [
+      "Drawing view\u00d7",
+      "Drawing view\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Exposure sheet: Scene-1\u00d7",
+      "Timeline\u00d7",
+      "Timeline\u00d7"
+    ]
+  }
+}

@@ -37,6 +37,8 @@ pub(crate) struct ShellShared {
     wait_for_user_ms: AtomicU64,
     /// A host window renders the UI (attached mode).
     attached: std::sync::atomic::AtomicBool,
+    /// The document thread stopped itself after a panic outside an invocation (ruling E-29): set once, never cleared.
+    pub(crate) degraded: std::sync::atomic::AtomicBool,
     /// The panels the kernel shows as floating windows, published by the document thread after every request and
     /// before its reply (round 3, C41-R3-06): a tree reported after a command was answered is judged against the
     /// arrangement that command left.
@@ -56,6 +58,15 @@ pub trait AttachedIo: Send + Sync + std::fmt::Debug {
     /// headless path runs), else the envelope of the window's commit, or its refusal (a user press: `ui.busy` with
     /// `reason: "userInput"`, SI-135), within `budget`.
     fn route_pointer(&self, view: &str, origin: &Origin, request: &Value, budget: Duration) -> Option<Envelope>;
+    /// Opens the context menu of a window control for an agent's Shift+F10 (11 §7.6: simulated input takes the real
+    /// input's path; M5 rulings E-48, E-52): `target` names the control by its window id (`None`: the focused control).
+    /// `None` when no window is attached (the headless path); else what the window did, within `budget`: `{handled:
+    /// true, contextMenu, menuId}` when a menu opened, `{handled: false, reason: "noContextMenu"}` when the control
+    /// offers none, `view.notFound` (`reason: "noControl"`) when no control has that id.
+    fn route_context_menu(&self, target: Option<&str>, origin: &Origin, budget: Duration) -> Option<Envelope> {
+        let _ = (target, origin, budget);
+        None
+    }
     /// Captures what the user sees for `target` (`window`, a view id or a float's panel id), cropped to `region` (`x, y,
     /// w, h` in the target's view pixels), refused before capturing when the result's long side would exceed
     /// `max_side` (`render.inlineTooLarge`), within `budget`.
@@ -169,6 +180,7 @@ impl Default for ShellShared {
             rendered: Mutex::new(None),
             wait_for_user_ms: AtomicU64::new(10_000),
             attached: std::sync::atomic::AtomicBool::new(false),
+            degraded: std::sync::atomic::AtomicBool::new(false),
             floats: Mutex::new(Vec::new()),
             captures: Mutex::new((0, 0)),
             attached_io: Mutex::new(None),
@@ -240,6 +252,10 @@ pub struct ShellReport {
     /// The focused text field's kind: `canvasText` for the canvas's text editor, `ordinary` otherwise (SI-193).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_field_kind: Option<String>,
+    /// The view that holds the keyboard focus in the active window: `timeline`, `xsheet`, or empty for neither. A key
+    /// bound to Previous / Next Element follows it (04 lines 862 to 863; M5 ruling E-82 item 7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focused_view: Option<String>,
     /// The status bar's description segment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -249,6 +265,12 @@ pub struct ShellReport {
     /// View canvas sizes by view id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub view_sizes: Option<std::collections::BTreeMap<String, Size>>,
+    /// The Timeline's track viewport width in pixels (`timeline.view.set`'s `lastFrame`; M5 C5.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeline_viewport: Option<u32>,
+    /// The last frame the window presented during playback (frame-based playback waits for it, 09 line 170).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presented_frame: Option<u32>,
     /// The screens.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub screens: Option<Vec<Screen>>,
@@ -370,6 +392,25 @@ fn toggle_fill(
             ("enabled", !ui.drawing().aids.onion_skin.enabled)
         }
         "drawAid.autoLightTable.set" => ("enabled", !ui.drawing().aids.auto_light_table),
+        // The Play menu's toggles (09 §2.2; M5 C5.1b).
+        "playback.loop.set" => ("enabled", !s.timeline.playback.loop_on),
+        "playback.forceRate.set" => ("enabled", !s.timeline.playback.force_rate),
+        // The Timeline toolbar's solo mode, a toggle (04 line 604; M5 C5.1b): on when off, off when on.
+        "element.solo.set" => ("enabled", s.timeline.solo.is_none()),
+        // The Timeline contexts' toggles (04 line 708; M5 ruling E-49): one effect's parameter rows, the sound
+        // waveforms, and Constant Z of the segment a motion keyframe starts.
+        "timeline.effectParameterRows.set" if params.contains_key("elementId") => {
+            let id = params.get("elementId").and_then(Value::as_str)?;
+            let t = &s.timeline;
+            ("visible", !t.parameter_rows.get(id).copied().unwrap_or(!t.parameter_rows_hidden))
+        }
+        "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
+        "anim.path.lockDepth.set" => {
+            let doc = &s.project.as_ref()?.doc;
+            let id = tt_model::Id::parse(params.get("nodeId").and_then(Value::as_str)?).ok()?;
+            let frame = params.get("frame").and_then(Value::as_i64)?;
+            ("enabled", !crate::commands::anim_path::lock_depth_at(doc, &id, frame)?)
+        }
         "window.toolbar.set" => {
             let id = params.get("toolbarId").and_then(Value::as_str)?;
             let l = ui.layout();
@@ -537,6 +578,31 @@ fn checked_of(s: &crate::session::Session, command_id: &str, params: &Map<String
         let now = crate::commands::colour::GapMode::of(s.env.pref(crate::commands::colour::GAP_PREF).as_ref());
         return Some(serde_json::to_value(now).ok()?.as_str() == Some(mode));
     }
+    // The Play menu's radio items (09 §2.2; M5 C5.1b): the playback rate the item names, the current scene's range mode.
+    if command_id == "playback.rate.set" {
+        let want = params.get("fps")?;
+        let now = s.timeline.playback.rate;
+        return Some(match (want.as_str(), want.as_f64(), now) {
+            (Some("project"), _, crate::commands::playback::Rate::Project) => true,
+            (_, Some(f), crate::commands::playback::Rate::Fps(r)) => (f - r).abs() < 1e-9,
+            _ => false,
+        });
+    }
+    // The Timeline ruler's Automatic Fit and Free (04 line 706; M5 ruling E-49): checked when it names the current mode.
+    if command_id == "timeline.playbackRange.set" && params.len() == 1 {
+        let want = params.get("mode").and_then(Value::as_str)?;
+        let scene = s.app.scene.as_ref()?;
+        let mode = crate::commands::timeline::range_mode(&s.timeline.ranges, scene);
+        let name = serde_json::to_value(mode).ok()?;
+        return Some(name.as_str() == Some(want));
+    }
+    if command_id == "playback.range.mode.set" {
+        let want = params.get("mode").and_then(Value::as_str)?;
+        let scene = s.app.scene.as_ref()?;
+        let mode = crate::commands::timeline::range_mode(&s.timeline.ranges, scene);
+        let name = serde_json::to_value(mode).ok()?;
+        return Some(name.as_str() == Some(want));
+    }
     toggle_fill(s, command_id, params).map(|(_, next)| !next)
 }
 
@@ -596,6 +662,14 @@ fn complete(
         && !params.contains_key(name)
     {
         params.insert(name.to_owned(), json!(next));
+    }
+    // Previous / Next Element follows the focus (04 lines 862 to 863; M5 ruling E-82 item 7): a reference that leaves
+    // the order open moves in the order of the view the person's keyboard is in (the Timeline's or the sheet's); with
+    // neither focused it stays open and the command's own default applies (spec A: `"xsheet"`). A direct call is not
+    // completed: this is the GUI's and the key dispatch's completion.
+    let focused_view = &s.ui.shell().sensors.focused_view;
+    if command_id == "element.current.move" && !params.contains_key("order") && !focused_view.is_empty() {
+        params.insert("order".to_owned(), json!(focused_view));
     }
     let schema = entry.map(tt_registry::Entry::params_schema).unwrap_or(Value::Null);
     let dialog = schema
@@ -701,6 +775,9 @@ impl ExecutorHandle {
             if let Some(k) = report.text_field_kind {
                 sh.sensors.text_field_kind = crate::keymap::FieldKind::from_report(&k);
             }
+            if let Some(v) = report.focused_view {
+                sh.sensors.focused_view = if v == "timeline" || v == "xsheet" { v } else { String::new() };
+            }
             if let Some(d) = report.description {
                 sh.sensors.description = d;
             }
@@ -713,6 +790,15 @@ impl ExecutorHandle {
             if let Some(m) = report.menu_bar.filter(Value::is_array) {
                 sh.sensors.menu_bar = Some(m);
             }
+            if let Some(w) = report.timeline_viewport.filter(|w| (1..=100_000).contains(w)) {
+                s.timeline.viewport = Some(w);
+            }
+            if let Some(f) = report.presented_frame
+                && s.timeline.playback.playing
+            {
+                s.timeline.playback.presented = Some(f);
+            }
+            let sh = s.ui.shell_mut();
             if let Some(sizes) = report.view_sizes {
                 for (id, size) in sizes {
                     if let Ok(v) = sh.view_mut(&id)
@@ -762,6 +848,94 @@ impl ExecutorHandle {
             }
             crate::run::Core::settle(s, &before);
         })));
+    }
+
+    /// An agent's Shift+F10 through the `key` tool, once the key's coexistence checks have passed (11 §6.4, §7.6; M5
+    /// rulings E-48, E-52): the window opens the context menu of the control `target` names, or of its focused control,
+    /// and the answer is what it did ([`AttachedIo::route_context_menu`]). Without a window nothing has a context menu:
+    /// a named control is `view.notFound`, the focused one `{handled: false}`.
+    #[must_use]
+    pub fn context_menu(&self, origin: &crate::types::Origin, target: Option<String>) -> crate::types::Envelope {
+        if let Some(io) = self.shell.attached_io()
+            && let Some(env) = io.route_context_menu(target.as_deref(), origin, self.config.budget)
+        {
+            return env;
+        }
+        match target {
+            Some(t) => crate::types::Envelope::error(
+                CommandError::with_details(
+                    "view.notFound",
+                    format!("no window shows a control `{t}`"),
+                    json!({ "view": t, "reason": "noControl", "pointer": "/view" }),
+                ),
+                None,
+            ),
+            None => crate::types::Envelope::ok(json!({ "handled": false, "reason": "noWindow" }), None),
+        }
+    }
+
+    /// The window's thumbnails (04 §12.3; M5 ruling E-56): one short call on the document thread takes each drawing's
+    /// current revision and an immutable snapshot (the document, the planar-map cache, the blobs); the answer is what
+    /// the cache holds for those revisions and sizes, the rest queued for the worker, announced by the host-only notice
+    /// `shell.thumbnailsReady` as each finishes. A read replaces the queue (work out of view is dropped). Not a command:
+    /// agents keep the synchronous queries.
+    ///
+    /// # Errors
+    /// `no.project`-like `command.disabled` when no project is open; `command.timeout` when the document thread does
+    /// not answer within the budget.
+    pub fn thumbnails_read(
+        &self,
+        items: Vec<crate::thumbnails::ThumbnailRequest>,
+    ) -> Result<crate::thumbnails::ThumbnailRead, CommandError> {
+        if items.len() > crate::thumbnails::MAX_READ_ITEMS {
+            return Err(CommandError::with_details(
+                tt_registry::codes::ARG_INVALID,
+                format!(
+                    "a thumbnail read asks for at most {} drawings (a screenful with margin); it asked for {}",
+                    crate::thumbnails::MAX_READ_ITEMS,
+                    items.len()
+                ),
+                json!({ "pointer": "/items", "allowed": { "maximum": crate::thumbnails::MAX_READ_ITEMS } }),
+            ));
+        }
+        let snapshot = crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let s = core.session().ok_or_else(|| CommandError::internal("the session is unavailable"))?;
+            let p = s.project.as_ref().ok_or_else(|| {
+                CommandError::with_details(
+                    tt_registry::codes::COMMAND_DISABLED,
+                    "no project is open",
+                    json!({ "reason": "noProject" }),
+                )
+            })?;
+            Ok::<_, CommandError>(crate::thumbnails::Snapshot {
+                doc: std::sync::Arc::new(p.doc.clone()),
+                planar: s.planar.clone(),
+                blobs: Some(std::sync::Arc::new(p.store.blobs.clone())),
+                generation: p.generation,
+            })
+        })??;
+        #[cfg(feature = "test-hooks")]
+        crate::hooks::pause("thumbnails.afterSnapshot");
+        Ok(self.thumbs.read(&items, &snapshot))
+    }
+
+    /// The Exposure Sheet's view state for the window (M5 C5.2b): the display options, the panels' shown state and the
+    /// column widths, as the host-only notice `shell.xsheetView` carries them on a change. A host read, not a command:
+    /// agents read each part through the command that sets it.
+    ///
+    /// # Errors
+    /// `command.timeout` when the document thread does not answer within the budget.
+    pub fn xsheet_view(&self) -> Result<Value, CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let s = core.session().ok_or_else(|| CommandError::internal("the session is unavailable"))?;
+            Ok::<_, CommandError>(crate::commands::xsheet_view::view_state_of(s))
+        })?
+    }
+
+    /// The thumbnail cache's size in bytes and its number of thumbnails (tests of its bound).
+    #[must_use]
+    pub fn thumbnails_usage(&self) -> (usize, usize) {
+        self.thumbs.usage()
     }
 
     /// The `pointer` tool (11 §7.6; M4 C4.2, design note 4): the events are grouped into gestures, each gesture's
@@ -848,6 +1022,43 @@ impl ExecutorHandle {
     #[must_use]
     pub fn pointer_in_window(&self, origin: crate::types::Origin, request: Value) -> crate::types::Envelope {
         self.pointer_routed(origin, request, false)
+    }
+
+    /// A Timeline gesture of the window (M5 C5.1; the timing-gesture interpreter, rulings E-7 and E-10): `{phase:
+    /// "press", layout, sample}` answers the grab and what is under it; `{phase: "release", grabId, samples}` runs the
+    /// gesture's commands as `origin` and answers them with their envelopes, or its cancellation
+    /// (`timeline.targetChanged`) when what it acts on changed since the press; `{phase: "abort", grabId}` drops the
+    /// grab. Never blocks past the budget.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed request; `project.none`; `command.timeout`.
+    pub fn timing_gesture(&self, origin: crate::types::Origin, request: Value) -> Result<Value, CommandError> {
+        let req: crate::timing_gesture::Request = serde_json::from_value(request).map_err(|e| {
+            CommandError::with_details(tt_registry::codes::ARG_INVALID, e.to_string(), json!({ "pointer": "" }))
+        })?;
+        crate::Poster(self.tx.clone())
+            .run(self.config.budget, move |core| crate::timing_gesture::run(core, &origin, req))?
+    }
+
+    /// The headless replay of a Timeline gesture (ruling E-7): the plan the interpreter makes for `samples` with
+    /// `layout` against the present state, run as `origin` when `execute`.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed layout or sample; `project.none`; `command.timeout`.
+    pub fn timing_replay(
+        &self,
+        origin: crate::types::Origin,
+        layout: Value,
+        samples: Value,
+        execute: bool,
+    ) -> Result<Value, CommandError> {
+        let bad = |e: serde_json::Error| {
+            CommandError::with_details(tt_registry::codes::ARG_INVALID, e.to_string(), json!({ "pointer": "" }))
+        };
+        let g: crate::timing_gesture::GestureLayout = serde_json::from_value(layout).map_err(bad)?;
+        let s: Vec<crate::timing_gesture::Sample> = serde_json::from_value(samples).map_err(bad)?;
+        crate::Poster(self.tx.clone())
+            .run(self.config.budget, move |core| crate::timing_gesture::replay(core, &origin, &g, &s, execute))?
     }
 
     /// Installs (or removes) attached mode's routes (M4 C4.2b): only the desktop host calls this.

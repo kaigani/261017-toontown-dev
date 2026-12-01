@@ -276,6 +276,12 @@ pub(crate) struct Observed {
     selection: crate::app::Ids,
     /// The Timeline/Exposure Sheet position and cell/row selection (`cell.selection.changed`, 04 §17.4).
     cells: (Option<crate::app::Ids>, Option<crate::app::Ids>, Option<tt_model::Id>, u32),
+    /// The current scene (`timeline.currentFrame.changed`, playback's stop on a scene change; M5 C5.1a).
+    scene: Option<tt_model::Id>,
+    /// The current scene's effective playback range (`timeline.playbackRange.changed`, `playback.range.changed`).
+    range: Option<(crate::commands::timeline::RangeMode, u32, u32)>,
+    /// The Timeline's view state as the host-only notice `shell.timelineView` carries it (SI-210).
+    view: Value,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -297,6 +303,15 @@ pub(crate) fn observe(s: &Session) -> Observed {
             s.app.element.clone(),
             s.app.frame,
         ),
+        scene: s.app.scene.clone(),
+        range: match (&s.project, &s.app.scene) {
+            (Some(p), Some(scene)) => {
+                let len = crate::commands::timeline::length_of(&p.doc, scene);
+                Some(crate::commands::timeline::effective_range(&s.timeline.ranges, scene, len))
+            }
+            _ => None,
+        },
+        view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
     }
 }
 
@@ -350,6 +365,9 @@ pub(crate) struct Core {
     /// The text object the next staged invocation types into (design note 5 §3): set by the Text tool's input path
     /// around one keystroke's commands, copied onto the invocation's step transaction, taken by [`Core::run_staged`].
     typing: Option<String>,
+    /// Handler panics contained since the executor started (ruling E-29): stderr, the host-only `shell.handlerPanicked`
+    /// notice and [`crate::ExecutorHandle::caught_panics`] report it; never a member of a spec A result (D-57).
+    caught_panics: u64,
 }
 
 fn unknown(id: &str, registry: &Registry) -> CommandError {
@@ -436,11 +454,43 @@ pub(crate) fn run_step(cx: &mut Cx, entry: &Entry, params: Value, opts: &InvokeO
             Err(_) => return Err(CommandError::internal(format!("the precheck of `{id}` failed unexpectedly"))),
         }
     }
-    let result = (command.handler)(cx, params)?;
-    // 02 §3.12 item 1: the layers the call changed are settled (re-noded, zones and fills updated) before the next
-    // step of a batch reads them; handlers that report stroke or zone IDs settle earlier themselves.
-    cx.settle()?;
-    Ok(result)
+    // Ruling E-29: a panicking handler (or its settle) is contained here: the call fails with `internal` naming the
+    // command, and the caller's failure path discards the staged commit and restores the `Rollback`
+    // ([`Core::contained`] counts it and cancels the jobs the call started).
+    let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<Value, CommandError> {
+        let result = (command.handler)(cx, params)?;
+        // 02 §3.12 item 1: the layers the call changed are settled (re-noded, zones and fills updated) before the next
+        // step of a batch reads them; handlers that report stroke or zone IDs settle earlier themselves.
+        cx.settle()?;
+        Ok(result)
+    }));
+    match out {
+        Ok(r) => r,
+        Err(payload) => Err(caught_panic(id, payload.as_ref())),
+    }
+}
+
+/// The `details.reason` of a contained handler panic (ruling E-29).
+pub(crate) const HANDLER_PANICKED: &str = "handlerPanicked";
+
+/// The failure a contained panic of `id`'s handler answers (ruling E-29): `internal`, naming the command.
+fn caught_panic(id: &str, payload: &(dyn std::any::Any + Send)) -> CommandError {
+    let message = payload
+        .downcast_ref::<&str>()
+        .map(|m| (*m).to_owned())
+        .or_else(|| payload.downcast_ref::<String>().cloned())
+        .unwrap_or_default();
+    CommandError::with_details(
+        codes::INTERNAL,
+        format!("`{id}` failed unexpectedly; nothing was changed"),
+        json!({ "commandId": id, "reason": HANDLER_PANICKED, "panic": message }),
+    )
+    .hint("This is a defect in the engine, not in the request; the engine keeps serving. Report the command and the message.")
+}
+
+/// Whether a failure is a contained handler panic.
+pub(crate) fn is_caught_panic(e: &CommandError) -> bool {
+    e.code == codes::INTERNAL && e.details.get("reason").and_then(Value::as_str) == Some(HANDLER_PANICKED)
 }
 
 /// REV-05 (C12-R1-07): every listed object must still have the expected `rev`; a mismatch is `rev.conflict` with
@@ -718,6 +768,9 @@ fn commit(
                 events.push(("anim.changed", a));
             }
         }
+        // The memory bound once every transaction of the call is in: an undo or redo measured its replayed steps again
+        // (ruling E-70); the replays carry step indices fixed before the call, so none is discarded under them.
+        p.history.apply_bound();
     }
     for (name, e) in events {
         s.emit(name, e);
@@ -884,10 +937,23 @@ fn apply_effects(
                 }
             }
             Effect::Settings(change) => s.env.apply(change),
+            Effect::Playback(control) => {
+                if let Some(clock) = &s.timeline.playback.clock {
+                    let _ = clock.send(control);
+                }
+            }
             Effect::Prefs(values) => {
-                // Only values that differ from the defaults are stored (01 §11; C13-R1-15).
+                // Only values that differ from the defaults are stored (01 §11; C13-R1-15). A transfer-option key stores
+                // the members that were set, even at the `edit.*` family's values, since they also govern the 04 family
+                // (ruling E-19); its empty set is "nothing stored".
                 for (k, v) in values {
-                    if crate::store::pref_default(&k).is_some_and(|d| same_value(&d, &v)) {
+                    let transfer = crate::commands::transfer_options::operation_of_key(&k).is_some();
+                    let unset = if transfer {
+                        v.as_object().is_some_and(serde_json::Map::is_empty)
+                    } else {
+                        crate::store::pref_default(&k).is_some_and(|d| same_value(&d, &v))
+                    };
+                    if unset {
                         s.env.settings.prefs.shift_remove(&k);
                     } else {
                         s.env.settings.prefs.insert(k, v);
@@ -974,8 +1040,10 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
     }
     let Install { project, repairs, restore } = inst;
     s.app = AppContext::for_document(&project.doc);
+    s.timeline.ranges.clear();
+    s.timeline.views.clear();
     if let Some(v) = &restore {
-        crate::persistence::restore_session(&mut s.app, &project.doc, v);
+        crate::persistence::restore_session(&mut s.app, &mut s.timeline, &project.doc, v);
     }
     let rev = project.doc.document_rev();
     let id = project.doc.project().id().as_str().to_owned();
@@ -1036,7 +1104,33 @@ impl Core {
             call_start: None,
             label_override: None,
             typing: None,
+            caught_panics: 0,
         }
+    }
+
+    /// Handler panics contained so far (ruling E-29).
+    pub(crate) fn caught_panics(&self) -> u64 {
+        self.caught_panics
+    }
+
+    /// After a contained handler panic and the restored `Rollback` (ruling E-29): counts it, cancels the jobs the call
+    /// started (submitted after `jobs_mark`), reports it on stderr and raises the host-only notice, which the person
+    /// sees as the call's failure on the status line (D-87).
+    fn contained(&mut self, session: &mut Session, e: &CommandError, jobs_mark: u64) {
+        self.caught_panics = self.caught_panics.saturating_add(1);
+        let cancelled = session.jobs.cancel_since(jobs_mark);
+        let command = e.details.get("commandId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let panic = e.details.get("panic").and_then(Value::as_str).unwrap_or_default().to_owned();
+        use std::io::Write as _;
+        let _ = writeln!(
+            std::io::stderr(),
+            "toontown: contained handler panic #{n} in `{command}`: {panic}; the call failed and nothing was changed",
+            n = self.caught_panics
+        );
+        session.emit(
+            "shell.handlerPanicked",
+            json!({ "commandId": command, "count": self.caught_panics, "cancelledJobIds": cancelled }),
+        );
     }
 
     /// The enqueue instant of the caller's request about to run (none for internal work).
@@ -1262,6 +1356,13 @@ impl Core {
             let payload = crate::commands::timing::cell_selection_state(&s.app);
             s.emit("cell.selection.changed", payload);
         }
+        crate::commands::playback::settle_timeline(
+            s,
+            before.scene.as_ref(),
+            before.cells.3,
+            before.range,
+            &before.view,
+        );
         if after.history != before.history
             && let Some(p) = &s.project
         {
@@ -1461,6 +1562,7 @@ impl Core {
         let session = self.take_session();
         let before = observe(&session);
         let rollback = Rollback::take(&session);
+        let jobs_mark = session.jobs.watermark();
         let mut cx = Cx::new(session, origin.clone(), id, dry);
         let outcome = step(&mut cx).and_then(|result| {
             let label = forced
@@ -1486,6 +1588,9 @@ impl Core {
         let env = match outcome {
             Err(e) => {
                 rollback.apply(&mut session);
+                if is_caught_panic(&e) {
+                    self.contained(&mut session, &e, jobs_mark);
+                }
                 let mut env = needs_confirmation(&mut session, e, rev_before);
                 env.warnings = warnings;
                 env
@@ -1776,6 +1881,7 @@ impl Core {
         let session = self.take_session();
         let before = observe(&session);
         let rollback = Rollback::take(&session);
+        let jobs_mark = session.jobs.watermark();
         let rev_before = session.project.as_ref().map(|p| p.doc.document_rev());
         let mut cx = Cx::new(session, origin.clone(), "batch", req.dry_run);
         cx.set_atomic_batch(true);
@@ -1843,6 +1949,7 @@ impl Core {
         {
             failed = Some((req.steps.len().saturating_sub(1), e));
         }
+        let panicked = failed.as_ref().and_then(|(_, e)| is_caught_panic(e).then(|| e.clone()));
         let committed = match (precondition, failed) {
             (Err(e), _) => Err(e),
             (Ok(()), Some((i, e))) => Err(step_failed(i, &req.steps[i].id, e)),
@@ -1861,6 +1968,9 @@ impl Core {
         let env = match committed {
             Err(e) => {
                 rollback.apply(&mut session);
+                if let Some(p) = &panicked {
+                    self.contained(&mut session, p, jobs_mark);
+                }
                 let mut env = Envelope::error(e, rev_before);
                 env.steps = Some(steps);
                 env.dry_run = req.dry_run;
@@ -2141,6 +2251,27 @@ impl Core {
     }
 
     /// Drains pending events.
+    /// A tick of the playback clock (M5 C5.1a): applied when it is the running generation's, else that generation's
+    /// clock is told to stop and nothing changes.
+    pub(crate) fn playback_tick(&mut self, generation: u64, ms: f64) {
+        let Some(s) = self.session.as_mut() else { return };
+        let pb = &s.timeline.playback;
+        if !pb.playing || pb.generation != generation {
+            if let Some(clock) = &pb.clock {
+                let _ = clock.send(crate::commands::playback::ClockControl::Stop { generation });
+            }
+            return;
+        }
+        let before = observe(s);
+        crate::commands::playback::on_tick(s, ms);
+        if !s.timeline.playback.playing
+            && let Some(clock) = &s.timeline.playback.clock
+        {
+            let _ = clock.send(crate::commands::playback::ClockControl::Stop { generation });
+        }
+        Self::settle(s, &before);
+    }
+
     pub(crate) fn take_events(&mut self) -> Vec<Event> {
         self.session.as_mut().map(|s| std::mem::take(&mut s.events)).unwrap_or_default()
     }

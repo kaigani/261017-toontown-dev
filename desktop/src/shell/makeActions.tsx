@@ -11,9 +11,23 @@ import { BUSY_AFTER_MS, DISCARDING, isQuery, type ActionsApi, type Busy } from '
 import { NamePrompt } from './dialogs';
 import type { DialogsApi } from './dialogsApi';
 import type { MessagesApi } from './messagesApi';
+import { commandLabel } from './commandLabel';
+import { refusalLine } from './refusals';
 import { AboutDialog, BackupsDialog, CheckProjectDialog, ProjectInfoDialog } from './infoDialogs';
 import { JobProgress, NewProjectDialog, ProjectPropertiesDialog } from './projectForms';
 import { ToolbarSheet } from './toolbarSheet';
+import {
+  ColoursDialog,
+  NewElementsDialog,
+  NumberDialog,
+  TextDialog,
+  TransferOptionsDialog,
+} from '../timeline/dialogs';
+import { parseTransferOptions, type TransferOptions } from '../timeline/model';
+import type { CompletedRef } from '../timeline/dialogOpen';
+
+/** The engine's own failures, which a typed value's submission leaves to the failure path (E-82 items 5 and 8). */
+const ENGINE_FAILURES: ReadonlySet<string> = new Set(['internal', 'command.timeout']);
 
 /** The file a refusal names when a program outside the lock protocol keeps a lock file open (ruling D-86 item 1;
  *  SI-200: `fs.ioError`, `reason: "lockFileInUse"`), or null for any other answer. */
@@ -44,14 +58,15 @@ export function makeActions(
   setBusy: (b: Busy | null) => void,
   onQuit?: () => void,
 ): ActionsApi {
-  /** Runs a command; a failure is surfaced, except the refusals in `handled`, which the caller answers itself (D-44:
-   *  Save As asks Replace / Cancel on `project.exists`, Save turns `project.readOnly` into Save As; surfacing them too
-   *  showed an error box before the question). */
+  /** Runs a command; a failure is surfaced, except the refusals in `handled` (a list of codes, or a rule over them),
+   *  which the caller answers itself (D-44: Save As asks Replace / Cancel on `project.exists`, Save turns
+   *  `project.readOnly` into Save As; surfacing them too showed an error box before the question). */
   const run = async (
     command: string,
     params: Record<string, unknown> = {},
-    handled: readonly string[] = [],
+    handled: readonly string[] | ((code: string) => boolean) = [],
   ): Promise<Envelope> => {
+    const isHandled = typeof handled === 'function' ? handled : (code: string) => handled.includes(code);
     const query = isQuery(command);
     const running = services.engine.run(command, params, { cancellable: !query });
     const busy = { shown: false };
@@ -65,12 +80,34 @@ export function makeActions(
     if (timer) clearTimeout(timer);
     if (busy.shown) setBusy(null);
     const answered =
-      (env.status === 'error' && env.error !== undefined && handled.includes(env.error.code)) ||
+      (env.status === 'error' && env.error !== undefined && isHandled(env.error.code)) ||
       // The open flows ask the person about a lock file in use themselves (D-86 item 1).
       lockFileInUse(env) !== null;
     if (env.status !== 'ok' && env.status !== 'needs_confirmation' && !answered)
       await messages.failure(env, command);
     return env;
+  };
+
+  /** Sends a value the person typed (ruling E-53): the envelope, and the refusal's line when the kernel refused it,
+   *  else null. Every refusal of what was typed (a name, a note, a dialog's numbers: ruling E-82 items 5 and 8) goes to
+   *  the status line and to the editor or dialog that stays open with it, never to a message box; only the engine's own
+   *  failures (`internal`, `command.timeout`) take the failure path, which knows their lines. */
+  const sendTyped = async (
+    command: string,
+    params: Record<string, unknown>,
+  ): Promise<{ env: Envelope; refusal: string | null }> => {
+    const env = await run(command, params, (code) => !ENGINE_FAILURES.has(code));
+    if (env.status !== 'error' || ENGINE_FAILURES.has(env.error?.code ?? '')) {
+      return {
+        env,
+        refusal: env.status === 'error' ? (env.error?.message ?? 'The value was not accepted.') : null,
+      };
+    }
+    const line = refusalLine(env.error, command, true);
+    if (!messages.refused(env.error, command, true)) {
+      messages.status(`${commandLabel(command)}: ${env.error?.message ?? 'not possible here'}`, 'warning');
+    }
+    return { env, refusal: line ?? env.error?.message ?? 'The value was not accepted.' };
   };
 
   const waitJob = async (env: Envelope, title: string, cancellable: boolean): Promise<Envelope> => {
@@ -102,6 +139,16 @@ export function makeActions(
 
   const pick = (kind: 'open' | 'save' | 'folder', title: string, filters = PACKAGE_FILTERS) =>
     services.engine.pickPath({ kind, title, filters }).catch(() => null);
+  /** An element's fields (`element.get`), or none when the read fails: what a dialog that edits them starts from. */
+  const readElement = async (elementId: string): Promise<Record<string, unknown>> => {
+    try {
+      const env = await services.engine.run('element.get', { elementId }).done;
+      const r: unknown = env.status === 'ok' ? env.result : null;
+      return typeof r === 'object' && r !== null ? (r as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  };
 
   /** Save As with the native location choice; null when the user cancels the choice. */
   const saveAs = async (): Promise<Envelope | null> => {
@@ -256,6 +303,179 @@ export function makeActions(
         }
         return run(command, p);
       }
+      // The Element and Play menus' items that collect a value first (M5 C5.1b; view note section 7): the Timeline's
+      // dialogs, for the current element where the item names none.
+      case 'element.create': {
+        if (p['type'] === undefined) {
+          // The dialog sends its own reference (ruling E-53: a refused name keeps it open with the text).
+          let sent: Envelope | null = null;
+          const ref = await dialogs.open<CompletedRef>('New Elements', (close) => (
+            <NewElementsDialog
+              submit={async (r) => {
+                const answer = await sendTyped(r.command, { ...p, ...r.params });
+                sent = answer.env;
+                return answer.refusal;
+              }}
+              onDone={close}
+            />
+          ));
+          return ref ? sent : null;
+        }
+        return run(command, p);
+      }
+      case 'element.rename':
+      case 'element.note.set': {
+        const key = command === 'element.rename' ? 'name' : 'text';
+        if (p[key] === undefined) {
+          const el = state()?.element;
+          const id = typeof p['elementId'] === 'string' ? p['elementId'] : el?.id;
+          if (!id) return run(command, p);
+          const rename = command === 'element.rename';
+          // The value the dialog edits (C51B-R1S-05; 04 lines 405-408): the element's name, or its note, read now.
+          const current = await readElement(id);
+          const note = typeof current['note'] === 'string' ? current['note'] : '';
+          const name = typeof current['name'] === 'string' ? current['name'] : el?.id === id ? el.name : '';
+          const update = !rename && note !== '';
+          // The dialog sends the text itself (ruling E-53: the kernel decides; a refusal keeps it open).
+          let sent: Envelope | null = null;
+          const render = (close: (t: string | null) => void) => (
+            <TextDialog
+              id={rename ? 'timelineRename' : 'timelineNote'}
+              title={rename ? 'Rename Element' : update ? 'Update Element Note' : 'Element Note'}
+              label={rename ? 'Name' : 'Note (empty removes it)'}
+              initial={rename ? name : note}
+              command={command}
+              multiline={!rename}
+              submit={async (t) => {
+                const answer = await sendTyped(command, { ...p, elementId: id, [key]: t });
+                sent = answer.env;
+                return answer.refusal;
+              }}
+              onDone={close}
+            />
+          );
+          // Each title written where the dialog opens (the D-44 inventory, scripts/c43_d44_coverage.py).
+          const text = rename
+            ? await dialogs.open<string>('Rename Element', render)
+            : update
+              ? await dialogs.open<string>('Update Element Note', render)
+              : await dialogs.open<string>('Element Note', render);
+          return text === null ? null : sent;
+        }
+        return run(command, p);
+      }
+      case 'element.clone': {
+        if (p['elementId'] === undefined) {
+          const id = state()?.element?.id;
+          if (id) p['elementId'] = id;
+        }
+        return run(command, p);
+      }
+      case 'element.colour.set': {
+        if (!('marker' in p) && !('background' in p)) {
+          // The element's own colours, read now (C51B-R1S-05): the dialog opens with them.
+          const id = typeof p['elementId'] === 'string' ? p['elementId'] : state()?.element?.id;
+          const current = id ? await readElement(id) : {};
+          const own = (k: string): string => {
+            const v = current[k];
+            return typeof v === 'string' ? v : '';
+          };
+          let sent: Envelope | null = null;
+          const chosen = await dialogs.open<Record<string, unknown>>('Element Colours', (close) => (
+            <ColoursDialog
+              marker={own('markerColour')}
+              background={own('backgroundColour')}
+              submit={async (colours) => {
+                const answer = await sendTyped(command, { ...p, ...colours });
+                sent = answer.env;
+                return answer.refusal;
+              }}
+              onDone={close}
+            />
+          ));
+          return chosen ? sent : null;
+        }
+        return run(command, p);
+      }
+      case 'app.frame.set':
+      case 'timeline.currentFrame.set':
+      case 'playback.range.set': {
+        const field =
+          command !== 'playback.range.set'
+            ? p['frame'] === undefined
+              ? 'frame'
+              : null
+            : 'start' in p && p['start'] === null
+              ? 'start'
+              : 'end' in p && p['end'] === null
+                ? 'end'
+                : null;
+        if (field) {
+          const title =
+            field === 'frame'
+              ? 'Change Current Frame'
+              : field === 'start'
+                ? 'Change Playback Start Frame'
+                : 'Change Playback End Frame';
+          const render = (close: (n: number | null) => void) => (
+            <NumberDialog
+              id={
+                field === 'frame'
+                  ? 'timelineCurrentFrame'
+                  : field === 'start'
+                    ? 'timelineRangeStart'
+                    : 'timelineRangeEnd'
+              }
+              title={title}
+              label={field === 'frame' ? 'Frame' : field === 'start' ? 'Start frame' : 'End frame'}
+              initial={1}
+              min={1}
+              max={100_000}
+              command={command}
+              onDone={close}
+            />
+          );
+          const n =
+            field === 'frame'
+              ? await dialogs.open<number>('Change Current Frame', render)
+              : field === 'start'
+                ? await dialogs.open<number>('Change Playback Start Frame', render)
+                : await dialogs.open<number>('Change Playback End Frame', render);
+          if (n === null) return null;
+          p[field] = n;
+        }
+        return run(command, p);
+      }
+      // Paste Special and Cut Special in a cell context open the transfer-options dialog (04 §11.14; view note section 7):
+      // OK stores the set for the operation (`timeline.transferOptions.set`) and runs it; Paste Special Again (`useLast`)
+      // and an explicit set skip the dialog.
+      case 'edit.pasteSpecial':
+      case 'edit.cutSpecial': {
+        const ctx = typeof p['context'] === 'string' ? p['context'] : state()?.focusedPanel;
+        if (p['options'] === undefined && p['useLast'] !== true && (ctx === 'timeline' || ctx === 'xsheet')) {
+          const operation = command === 'edit.pasteSpecial' ? 'paste' : 'cut';
+          const title = command === 'edit.pasteSpecial' ? 'Paste Special' : 'Cut Special';
+          const render = (close: (o: TransferOptions | null) => void) => (
+            <TransferOptionsDialog
+              title={title}
+              load={() =>
+                services.engine
+                  .run('timeline.transferOptions.get', { operation })
+                  .done.then((env) => (env.status === 'ok' ? parseTransferOptions(env.result) : null))
+              }
+              onDone={close}
+            />
+          );
+          const options =
+            operation === 'paste'
+              ? await dialogs.open<TransferOptions>('Paste Special', render)
+              : await dialogs.open<TransferOptions>('Cut Special', render);
+          if (!options) return null;
+          const stored = await run('timeline.transferOptions.set', { operation, options });
+          if (stored.status !== 'ok') return stored;
+        }
+        return run(command, p);
+      }
       case 'workspace.delete': {
         if (p['name'] === undefined) p['name'] = state()?.workspace.name ?? '';
         return run(command, p);
@@ -360,5 +580,10 @@ export function makeActions(
     }
   };
 
-  return { perform, run, refused: (error, commandId) => messages.refused(error, commandId) };
+  return {
+    perform,
+    run,
+    refused: (error, commandId) => messages.refused(error, commandId),
+    submitTyped: async (command, params) => (await sendTyped(command, params)).refusal,
+  };
 }

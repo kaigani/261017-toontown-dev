@@ -30,6 +30,7 @@ import { createPortal } from 'react-dom';
 import { useActions } from './actionsApi';
 import type { CommandRef } from './availability';
 import {
+  isRetired,
   MENU_MARGIN,
   placeMenu,
   type MenuAt,
@@ -38,6 +39,12 @@ import {
   type MenuPlacement,
 } from './contextMenuModel';
 import { enabledIn, useAvailability } from './useAvailability';
+import { ENGINE_DOWN_REASON, useEngineNotResponding } from './engineStatus';
+import deferredTable from '../ui-bindings/deferred.json';
+
+/** The GUI bindings a later checkpoint owns (D-31): an item whose command is still deferred is shown disabled with its
+ *  owner, as a placeholder that sends nothing (SI-155), until its entry leaves the table. */
+const DEFERRED = (deferredTable as { deferred: Record<string, { owner: string }> }).deferred;
 
 const refOf = (i: MenuCommand): CommandRef => ({ commandId: i.command, params: i.params ?? {} });
 
@@ -64,7 +71,26 @@ function reveal(list: HTMLElement, item: HTMLElement): void {
   else if (r.bottom > l.bottom) list.scrollTop += Math.min(r.bottom - l.bottom, r.top - l.top);
 }
 
-export function ContextMenu({
+/** A context menu. An opening an agent's request retired (it answered that no menu opened, the window drawing nothing
+ *  within its bound: M5 ruling E-66) closes as it mounts and draws nothing. */
+export function ContextMenu(props: {
+  id: string;
+  label: string;
+  at: MenuAt;
+  groups: readonly MenuGroup[];
+  onClose: () => void;
+}) {
+  return isRetired(props.at) ? <RetiredMenu onClose={props.onClose} /> : <OpenMenu {...props} />;
+}
+
+function RetiredMenu({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    onClose();
+  }, [onClose]);
+  return null;
+}
+
+function OpenMenu({
   id,
   label,
   at,
@@ -78,8 +104,12 @@ export function ContextMenu({
   onClose: () => void;
 }) {
   const actions = useActions();
-  const refs = useMemo(() => groups.flatMap((g) => g.items.map(refOf)), [groups]);
+  // An owner-only item (no command yet) is never asked of the kernel.
+  const refs = useMemo(() => groups.flatMap((g) => g.items.filter((i) => !i.owner).map(refOf)), [groups]);
   const availability = useAvailability(refs);
+  // While the engine is not responding every item is disabled and says so (ruling E-50 item 3): its availability cannot
+  // be read, and a command would be refused.
+  const engineDown = useEngineNotResponding();
   const root = useRef<HTMLDivElement | null>(null);
   const opener = useRef<Element | null>(null);
   const close = useRef(onClose);
@@ -272,6 +302,7 @@ export function ContextMenu({
       }
       data-tt-role="menu"
       data-tt-id={id}
+      {...(at.opening !== undefined ? { 'data-tt-opening': at.opening } : {})}
       onKeyDown={onKeyDown}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -302,8 +333,12 @@ export function ContextMenu({
               </div>
             )}
             {g.items.map((item) => {
-              const facts = availability(refOf(item));
-              const enabled = enabledIn(facts);
+              const facts = item.owner ? undefined : availability(refOf(item));
+              const reason = engineDown ? ENGINE_DOWN_REASON : facts?.reason;
+              const owner = item.owner ?? DEFERRED[item.command]?.owner;
+              const enabled = !owner && !engineDown && enabledIn(facts);
+              // While the engine is not responding every item gives that reason, a later owner's too (E-52).
+              const ownerShown = engineDown ? undefined : owner;
               // The parameters as the kernel completes them now (a toggle's next state; O-10).
               const params =
                 facts && facts.params !== null && typeof facts.params === 'object'
@@ -318,17 +353,25 @@ export function ContextMenu({
                   role={item.check ? 'menuitemcheckbox' : 'menuitem'}
                   {...(checked !== undefined ? { 'aria-checked': checked } : {})}
                   aria-disabled={!enabled}
-                  title={!enabled && facts?.reason ? `${text} — ${facts.reason}` : undefined}
+                  title={
+                    ownerShown
+                      ? `${text} — arrives with ${ownerShown}`
+                      : !enabled && reason
+                        ? `${text} — ${reason}`
+                        : undefined
+                  }
                   tabIndex={-1}
                   data-tt-role="menuitem"
                   data-tt-id={`${id}.${item.id}`}
                   data-tt-label={text}
-                  data-tt-command={item.command}
-                  data-tt-params={JSON.stringify(params)}
+                  {...(owner
+                    ? { 'data-tt-gui-only': 'placeholder' }
+                    : { 'data-tt-command': item.command, 'data-tt-params': JSON.stringify(params) })}
                   onClick={() => {
                     if (!enabled) return;
                     onClose();
-                    void actions.perform(item.command, params);
+                    if (item.onSelect) item.onSelect();
+                    else void actions.perform(item.command, params);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -341,7 +384,11 @@ export function ContextMenu({
                     {checked ? '✓' : ''}
                   </span>
                   {text}
-                  {!enabled && facts?.reason && <span className="context-menu-reason">{facts.reason}</span>}
+                  {ownerShown ? (
+                    <span className="context-menu-reason">{`arrives with ${ownerShown}`}</span>
+                  ) : (
+                    !enabled && reason && <span className="context-menu-reason">{reason}</span>
+                  )}
                 </button>
               );
             })}

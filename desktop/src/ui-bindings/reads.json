@@ -14,23 +14,38 @@
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
         "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "element.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
         "prefs.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/DrawingInspectorPage.tsx",
-          "desktop/src/prefs/AgentAccessPage.tsx"
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx"
         ],
         "prefs.list": ["desktop/src/state/store.ts"],
         "project.presets.list": ["desktop/src/state/store.ts"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.frameLabel.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "timeline.playbackRange.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "timeline.rows.list": ["desktop/src/timeline/TimelinePanel.tsx"],
         "tool.active.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -56,7 +71,12 @@
         "window.panel.list": ["desktop/src/state/store.ts"],
         "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
         "workspace.get": ["desktop/src/state/store.ts"],
-        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx",
+          "desktop/src/xsheet/ElementListPanel.tsx"
+        ]
       }
     },
     "startScreen": {
@@ -75,7 +95,6 @@
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "edit.selection.get": ["desktop/src/canvas/CanvasView.tsx"],
         "job.list": ["desktop/src/shell/StatusBar.tsx"],
@@ -552,13 +571,24 @@
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
-        "drawAid.staticLightTable.list": ["desktop/src/panels/ViewChrome.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "playback.state.get": ["desktop/src/shell/Toolbars.tsx"],
+        "prefs.get": ["desktop/src/timeline/TimelinePanel.tsx"],
         "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.playbackRange.get": ["desktop/src/timeline/TimelinePanel.tsx"],
+        "timeline.rows.list": ["desktop/src/timeline/TimelinePanel.tsx"],
         "tool.active.get": [
           "desktop/src/canvas/CanvasView.tsx",
           "desktop/src/panels/PenPanel.tsx",
@@ -578,7 +608,11 @@
         ],
         "ui.statusBar.get": ["desktop/src/state/store.ts"],
         "view.list": ["desktop/src/panels/PanelBody.tsx"],
-        "view.transform.get": ["desktop/src/panels/ViewChrome.tsx"]
+        "view.transform.get": ["desktop/src/panels/ViewChrome.tsx"],
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
       }
     },
     "preferences:agent": {
@@ -681,6 +715,154 @@
     "float:text:selection": {
       "description": "the Text panel in a floating window formatting the text the Text tool highlights (02 §7.6.1; design note 5 §6)",
       "reads": {}
+    },
+    "dialog:Paste Special": {
+      "description": "the Paste Special options dialog (04 §11.14; M5 C5.1b)",
+      "reads": {
+        "timeline.transferOptions.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Cut Special": {
+      "description": "the Cut Special options dialog (04 §11.14; M5 C5.1b)",
+      "reads": {
+        "timeline.transferOptions.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Drag and Drop Options": {
+      "description": "the Drag and Drop Options options dialog (04 §11.14; M5 C5.1b)",
+      "reads": {
+        "timeline.transferOptions.get": ["desktop/src/timeline/TimelinePanel.tsx"]
+      }
+    },
+    "float:xsheet": {
+      "description": "the Exposure Sheet in a floating window (M5 C5.2b): its toolbar, headers and grid, the cells and the selection read, and the store’s slices (04 §12.2)",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "cell.selection.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "timeline.frameLabel.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "xsheet.exposures.get": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx",
+          "desktop/src/xsheet/ElementListPanel.tsx"
+        ]
+      }
+    },
+    "float:xsheet:editor": {
+      "description": "the Exposure Sheet’s in-cell editor, opened by typing in the current cell (04 §12.5, ruling E-54): no read of its own",
+      "reads": {}
+    },
+    "dialog:Columnate": {
+      "description": "the Columnate dialog (04 §13.10; M5 C5.2b), from either view's cell context: the element's drawing bank read for its pickers",
+      "reads": {
+        "element.drawing.list": [
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      }
+    },
+    "xsheetContextMenu:drawingCells": {
+      "description": "the Exposure Sheet's cell context on a drawing column (04 §12.8): the bank read for the drawing's lock (Lock / Unlock, 13.12)",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "xsheetContextMenu:imageCells": {
+      "description": "the Exposure Sheet's cell context on an image column (04 §12.8): the bank read for the image's lock",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "xsheetContextMenu:mediaCells": {
+      "description": "the Exposure Sheet's cell context on a media column (04 §12.8): the bank read for the cell's media item",
+      "reads": {
+        "element.drawing.list": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "dialog:Marker Colour": {
+      "description": "the Marker Colour dialog: from the Exposure Sheet's column header, the element's own colour read when it opens (the Timeline's reads it with its rows)",
+      "reads": {
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "dialog:Update Element Note": {
+      "description": "the Update Element Note dialog: from the Exposure Sheet's column header, the element's note read when it opens (the Timeline's reads it with its rows)",
+      "reads": {
+        "element.get": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+      }
+    },
+    "float:properties:element": {
+      "description": "the Properties panel's Element page on a drawing element (04 §6.1; M5 C5.2b): the current element and its facts",
+      "reads": {
+        "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
+        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+      }
+    },
+    "float:properties:peg": {
+      "description": "the Properties panel's Element page on a peg (04 §6.3; M5 C5.2b): the current element, its facts and its motion keys (Constant Z's segment)",
+      "reads": {
+        "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
+        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+      }
+    },
+    "float:xsheet:lightTable": {
+      "description": "the Exposure Sheet with its static light table panel shown (04 §15; ruling E-57): the panel's items read",
+      "reads": {
+        "xsheet.lightTable.list": ["desktop/src/xsheet/LightTablePanel.tsx"]
+      }
+    },
+    "float:cells": {
+      "description": "the Cells window (04 §6.2; M5 C5.2b; E-58): the selected cells, their element, the drawing they expose and the element's bank, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "cell.selection.get": ["desktop/src/panels/CellsPage.tsx"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "element.drawing.list": ["desktop/src/panels/CellsPage.tsx"],
+        "element.get": ["desktop/src/panels/CellsPage.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "xsheet.exposures.get": ["desktop/src/panels/CellsPage.tsx"]
+      }
     }
   },
   "plumbing": {
@@ -707,6 +889,10 @@
     "job.wait": {
       "files": ["desktop/src/shell/projectForms.tsx"],
       "reason": "the New Project form waits for its own creation job; the progress it shows is job.list's"
+    },
+    "element.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
     }
   }
 }

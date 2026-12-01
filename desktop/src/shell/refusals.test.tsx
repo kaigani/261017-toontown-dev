@@ -9,7 +9,7 @@ import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { createScriptedHost, fail, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
 import { commandLabel } from './commandLabel';
-import { refusalLine } from './refusals';
+import { FONTS_READING_LINE, fontsNoticeLine, refusalLine } from './refusals';
 
 afterEach(cleanup);
 
@@ -97,5 +97,70 @@ describe('a refused person action is reported on the status line (D-87)', () => 
       expect(statusLine()).toBe(`${commandLabel('edit.delete')}: ${LOCKED}`);
     });
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('a contained handler panic (E-29): the status line says the command failed unexpectedly, once, no message box', async () => {
+    const panicked = {
+      code: 'internal',
+      message: '`edit.delete` failed unexpectedly; nothing was changed',
+      details: { commandId: 'edit.delete', reason: 'handlerPanicked', panic: 'index out of range' },
+    };
+    expect(refusalLine(panicked, 'Delete')).toBe(
+      `${commandLabel('edit.delete')}: failed unexpectedly; nothing was changed`,
+    );
+    const host = createScriptedHost({
+      'app.state.get': () => ok(PROJECT),
+      'edit.delete': () => fail(panicked.code, panicked.message, panicked.details),
+    });
+    render(
+      <HostProvider api={createHostApi(host)}>
+        <App />
+      </HostProvider>,
+    );
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    act(() => {
+      host.menu('edit.delete', {});
+    });
+    await waitFor(() => {
+      expect(statusLine()).toBe(`${commandLabel('edit.delete')}: failed unexpectedly; nothing was changed`);
+    });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+});
+
+describe('the system fonts still being read (ruling E-43)', () => {
+  it('a call refused past the bound says so on the status line, naming the command', () => {
+    const refused = {
+      code: 'command.timeout',
+      message: 'the system fonts are still being read',
+      details: { reason: 'fontsLoading', boundMs: 20000 },
+    };
+    expect(refusalLine(refused, 'draw.text.add')).toBe(
+      `${commandLabel('draw.text.add')}: the system fonts are still being read; nothing was changed, try again in a moment`,
+    );
+    // Another timeout reason is not this line (a cancelled call is the person's choice, SI-111).
+    expect(
+      refusalLine({ code: 'command.timeout', details: { reason: 'cancelled' } }, 'draw.text.add'),
+    ).toBeNull();
+  });
+
+  it('the notice shows the line while a call waits and nothing once the list is read', () => {
+    expect(fontsNoticeLine({ waiting: true })).toBe(FONTS_READING_LINE);
+    expect(fontsNoticeLine({ waiting: false })).toBeNull();
+    expect(fontsNoticeLine(null)).toBeNull();
+  });
+});
+
+describe('a Timeline gesture cancelled at its release (rulings E-10, E-28)', () => {
+  it('says what happened on the status line, and that nothing was changed', () => {
+    expect(
+      refusalLine({ code: 'timeline.targetChanged', message: 'changed', details: {} }, 'timeline.gesture'),
+    ).toBe('Timeline: what you dragged changed meanwhile; nothing was changed');
+    expect(
+      refusalLine(
+        { code: 'timeline.targetChanged', details: { commandId: 'element.timing.set' } },
+        'timeline.gesture',
+      ),
+    ).toBe(`${commandLabel('element.timing.set')}: what you dragged changed meanwhile; nothing was changed`);
   });
 });

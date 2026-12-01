@@ -47,37 +47,83 @@ pub(crate) struct RevRecord {
     /// The revisions the objects the transaction stamped had at `rev - 1` (back-patches restore content, these
     /// restore the revisions; C12-R1-08).
     pub earlier_revs: Vec<(String, u64)>,
-    /// Objects held only by `before` (the entries the transaction replaced): what keeping the snapshot costs.
+    /// The memory the earlier document holds alone, in bytes ([`snapshot_weight`]): what keeping `before`, or a
+    /// snapshot in `back` (the same document: checkpoint restores and their undo and redo), costs.
     pub weight: usize,
+    /// The memory the record's other owned values hold: the back patches' values and `earlier_revs` (E-77).
+    pub extra: usize,
+}
+
+impl RevRecord {
+    /// Whether the record holds its earlier document (in `before` or as a snapshot in `back`; one document either way).
+    fn holds_document(&self) -> bool {
+        self.before.is_some() || matches!(self.back, Back::Snapshot(_))
+    }
+
+    /// Everything the record holds alone (M5 ruling E-77).
+    fn held(&self) -> usize {
+        std::mem::size_of::<RevRecord>() + self.extra + if self.holds_document() { self.weight } else { 0 }
+    }
+}
+
+/// The memory a record's back patches and earlier revisions hold (E-77; [`crate::heap`]).
+fn record_extra(back: &Back, earlier_revs: &[(String, u64)], revs_capacity: usize) -> usize {
+    let patches = match back {
+        Back::Patches(list) => {
+            list.capacity() * std::mem::size_of::<(EntryKey, Vec<PatchOp>)>()
+                + list.iter().map(|(_, ops)| crate::heap::ops(ops, ops.capacity())).sum::<usize>()
+        }
+        Back::Snapshot(_) => 0,
+    };
+    patches
+        + revs_capacity * std::mem::size_of::<(String, u64)>()
+        + earlier_revs.iter().map(|(k, _)| k.capacity()).sum::<usize>()
 }
 
 /// Transactions kept for `doc.diff` (10 AG-09 / D11: at least the last 10 000, and back to the last save).
 pub const REV_LOG_LEN: usize = 10_000;
 /// Records that keep their previous snapshot for fast diffs.
 pub const SNAPSHOT_WINDOW: usize = 256;
-/// The most objects the kept snapshots may hold beyond the current document (M2 C2.1 obligations 4 and 11): a commit
-/// replaces whole entries, so each snapshot of a 100 000-stroke drawing holds a full copy of it; older records fall
-/// back to their back-patches (`doc.diff` stays exact, only slower). The newest snapshot is always kept.
-pub const SNAPSHOT_OBJECT_BUDGET: usize = 400_000;
+/// The most memory the kept snapshots may hold alone, in bytes (M5 ruling E-73 item 3, by the estimate of
+/// [`snapshot_weight`]): each commit rebuilds the document's derived data, its object index included, so every kept
+/// `before` holds its own index besides the entries the transaction replaced (on a 20,000-stroke drawing about 10 MB per
+/// revision: the merge note's known limits, M11 C11.1). The oldest snapshots are dropped first and fall back to their
+/// back-patches: `doc.diff` stays exact, only slower; no revision becomes unavailable (the records themselves are kept
+/// as 10 AG-09 asks). The newest snapshot is always kept.
+pub const SNAPSHOT_MEMORY_BUDGET: usize = 256 << 20;
 
-/// The objects of the entries `before` holds that `after` does not share (copy-on-write): nodes and strokes count
-/// one each for drawings, every other entry one.
-pub(crate) fn snapshot_weight(before: &Document, after: &Document) -> usize {
-    fn count(nodes: &[tt_model::entities::drawing::DrawingNode]) -> usize {
-        nodes
-            .iter()
-            .map(|n| 1 + n.strokes().as_ref().map_or(0, Vec::len) + n.children().as_ref().map_or(0, |c| count(c)))
-            .sum()
+/// The snapshot budget in force: [`SNAPSHOT_MEMORY_BUDGET`], or the dev-only hook's (`test-hooks`).
+fn snapshot_budget() -> usize {
+    #[cfg(feature = "test-hooks")]
+    if let Some(b) = crate::hooks::snapshot_budget() {
+        return b;
     }
-    before
+    SNAPSHOT_MEMORY_BUDGET
+}
+
+/// The kept earlier documents of a log (in `before` or as a snapshot in `back`): how many, and everything the log's
+/// records hold alone by the estimate (E-77).
+#[cfg(feature = "test-hooks")]
+pub(crate) fn kept_snapshots(log: &VecDeque<RevRecord>) -> (usize, usize) {
+    (log.iter().filter(|r| r.holds_document()).count(), log.iter().map(RevRecord::held).sum())
+}
+
+/// The memory one indexed object costs in a document's derived data (the index's map entry with its location, the
+/// copies of its key, the local-ID map), estimated from the measurement of `crates/executor/tests/c52a_history_size.rs`
+/// (about 500 bytes per object on a crowded drawing).
+pub const INDEX_BYTES_PER_OBJECT: usize = 512;
+
+/// What keeping `before` costs beside `after`, in bytes: the entries `before` holds that `after` does not share
+/// (copy-on-write; [`crate::heap::entry`]), and its own derived data, rebuilt by every commit and so never shared
+/// ([`INDEX_BYTES_PER_OBJECT`] per indexed object).
+pub(crate) fn snapshot_weight(before: &Document, after: &Document) -> usize {
+    let replaced: usize = before
         .entry_keys()
         .iter()
         .filter(|k| !before.same_entry(after, k))
-        .map(|k| match k {
-            tt_model::document::EntryKey::Drawing(id) => before.drawing(id).map_or(1, |d| 1 + count(d.nodes())),
-            _ => 1,
-        })
-        .sum()
+        .map(|k| crate::heap::entry(before, k))
+        .sum();
+    std::mem::size_of::<Document>() + replaced + before.object_count() * INDEX_BYTES_PER_OBJECT
 }
 
 /// The open project.
@@ -97,11 +143,16 @@ pub(crate) struct OpenProject {
     pub permanent_dirty: bool,
     /// Persistence state (C1.3).
     pub store: crate::store::Store,
+    /// This opening's number, new for every project opened, created or reverted (never reused in the process): what
+    /// the drawing thumbnails' cache belongs to (M5 rulings E-70, E-71).
+    pub generation: u64,
 }
 
 impl OpenProject {
     pub fn new(doc: Document, path: Option<String>, read_only: bool) -> Self {
+        static GENERATIONS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         Self {
+            generation: GENERATIONS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             saved_rev: path.as_ref().map(|_| doc.document_rev()),
             form: path.as_ref().map(|_| "package".to_owned()),
             doc,
@@ -136,25 +187,46 @@ impl OpenProject {
         earlier_revs: Vec<(String, u64)>,
     ) {
         let weight = snapshot_weight(&before, after);
-        self.log.push_back(RevRecord { rev, back, before: Some(before), earlier_revs, weight });
+        let extra = record_extra(&back, &earlier_revs, earlier_revs.capacity());
+        self.log.push_back(RevRecord { rev, back, before: Some(before), earlier_revs, weight, extra });
         if self.log.len() > SNAPSHOT_WINDOW
             && let Some(old) = self.log.get_mut(self.log.len() - SNAPSHOT_WINDOW - 1)
         {
             old.before = None;
         }
-        // Bounded snapshot memory: newest first, keep snapshots while their objects fit the budget.
-        let mut held = 0usize;
-        let mut kept = 0usize;
+        // Bounded memory (E-73 item 3, E-77). What can only go with its record counts first: every record's owned values
+        // and a snapshot in `back` (its earlier document). The kept `before` documents beside back patches then fit in
+        // what remains, newest first (releasing one costs only speed: `doc.diff` rebuilds that revision from the
+        // patches). The newest record is always kept whole.
+        let budget = snapshot_budget();
+        let mut total: usize = self
+            .log
+            .iter()
+            .map(|r| {
+                std::mem::size_of::<RevRecord>()
+                    + r.extra
+                    + if matches!(r.back, Back::Snapshot(_)) { r.weight } else { 0 }
+            })
+            .sum();
+        let mut first = true;
         for r in self.log.iter_mut().rev() {
-            if r.before.is_none() {
-                continue;
+            if r.before.is_some() && !matches!(r.back, Back::Snapshot(_)) {
+                if !first && total.saturating_add(r.weight) > budget {
+                    r.before = None;
+                } else {
+                    total = total.saturating_add(r.weight);
+                }
             }
-            if kept > 0 && held.saturating_add(r.weight) > SNAPSHOT_OBJECT_BUDGET {
-                r.before = None;
-                continue;
+            first = false;
+        }
+        // Still over: the oldest records go whole, their snapshots in `back` included, never the newest. A `doc.diff`
+        // from a base older than the oldest kept record then answers `doc.diffUnavailable` with `oldestRev` (10 line 1060,
+        // AG-09 line 1117), as for any base outside the kept records.
+        while total > budget && self.log.len() > 1 {
+            match self.log.pop_front() {
+                Some(r) => total = total.saturating_sub(r.held()),
+                None => break,
             }
-            held = held.saturating_add(r.weight);
-            kept += 1;
         }
         while self.log.len() > REV_LOG_LEN
             && self.log.front().is_some_and(|r| self.saved_rev.is_none_or(|saved| r.rev.saturating_sub(1) < saved))
@@ -199,6 +271,9 @@ pub(crate) struct Session {
     pub agents: crate::agents::AgentHub,
     /// The derived planar-map cache (M2 C2.2), shared by the session's invocations.
     pub planar: crate::planar::SharedCache,
+    /// The drawing thumbnails' cache, shared with the window's background thumbnails (M5 ruling E-56); `None` in a
+    /// session made without an executor (unit tests), where the derived thumbnail is rendered and not kept.
+    pub thumbs: Option<std::sync::Arc<crate::thumbnails::Service>>,
     /// Timeline and Exposure Sheet view state that is not document content (M3 C3.1): solo mode, category colours,
     /// the static light tables (SI-085).
     pub timeline: crate::commands::timing::TimelineState,

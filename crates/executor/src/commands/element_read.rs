@@ -15,7 +15,7 @@ use tt_registry::{CommandError, command};
 
 use super::common::{Direction, NoParams};
 use super::timing::{
-    Budget, CATEGORY_COLOURS, as_u32, category, element, element_id, err, internal, scene_id, scene_of, to_json,
+    Budget, CATEGORY_KEYS, as_u32, colour_key, element, element_id, err, internal, scene_id, scene_of, to_json,
 };
 use crate::cx::Cx;
 
@@ -241,15 +241,9 @@ pub(crate) struct ElementInfo {
     media: Option<MediaInfo>,
 }
 
-/// The effective colour of a category (session preference, else 04 §5.1's recommended default).
-pub(crate) fn category_colour(cx: &Cx, cat: &str) -> String {
-    cx.session()
-        .timeline
-        .type_colours
-        .get(cat)
-        .cloned()
-        .or_else(|| CATEGORY_COLOURS.iter().find(|(c, _)| *c == cat).map(|(_, v)| (*v).to_owned()))
-        .unwrap_or_else(|| "#BFBFBFFF".to_owned())
+/// The effective value of a colour preference key (01 §7.3; SI-203, ruling E-16).
+pub(crate) fn key_colour(cx: &Cx, key: &str) -> String {
+    cx.pref(key).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_else(|| "#BFBFBFFF".to_owned())
 }
 
 fn colour_str(v: &Option<tt_model::value::Colour>) -> Option<String> {
@@ -257,7 +251,7 @@ fn colour_str(v: &Option<tt_model::value::Colour>) -> Option<String> {
 }
 
 /// The exposed extent of a cell-based element: `(first, last)` exposed frames.
-fn exposed_extent(e: &Element) -> Option<(usize, usize)> {
+pub(crate) fn exposed_extent(e: &Element) -> Option<(usize, usize)> {
     let f = x::expand(e.exposure().as_deref()?);
     let first = f.iter().position(Option::is_some)?;
     Some((first + 1, x::last_exposed(&f)))
@@ -331,9 +325,11 @@ pub(crate) fn info(cx: &Cx, doc: &Document, id: &Id) -> Result<ElementInfo, Comm
         marker_colour: colour_str(e.marker_colour()),
         background_colour: colour_str(e.background_colour()),
         effective_marker_colour: colour_str(e.marker_colour())
-            .unwrap_or_else(|| category_colour(cx, category(*e.element_type()))),
+            .unwrap_or_else(|| key_colour(cx, colour_key(*e.element_type()))),
         note: e.note().clone(),
-        column_width: *e.column_width(),
+        // The width the Exposure Sheet shows: the session's (`xsheet.columnWidth.set`, M5 C5.2b), else the element's
+        // own (one state: an agent that sets a width reads it back here).
+        column_width: cx.session().timeline.column_widths.get(id.as_str()).copied().unwrap_or(*e.column_width()),
         clone_group_id: bank.as_ref().filter(|_| users.len() > 1).map(|b| b.as_str().to_owned()),
         clone_ids: if users.len() > 1 {
             users.iter().filter(|u| *u != id).map(|u| u.as_str().to_owned()).collect()
@@ -352,7 +348,7 @@ pub(crate) fn info(cx: &Cx, doc: &Document, id: &Id) -> Result<ElementInfo, Comm
     scopes = [read],
     needs_project,
     example(title = "Bob's state", params = r#"{"elementId": "scene:\"Intro\"/element:\"Bob\""}"#),
-    agent_only = "the Timeline, Exposure Sheet and Properties view show an element's state directly",
+    gui = "Timeline: each visible row's colours and note (M5 C5.1)",
 )]
 pub(crate) fn element_get(cx: &mut Cx, p: ElementParams) -> Result<ElementInfo, CommandError> {
     let id = element_id(cx, &p.element_id, "/elementId")?;
@@ -424,12 +420,12 @@ pub(crate) struct TypeColoursResult {
     label = "Get category colours",
     scopes = [read],
     example(title = "Default colours of all element categories", params = "{}"),
-    agent_only = "the preferences dialog shows the category colours directly",
+    agent_only = "the structured form of the 01 §7.3 colour keys, which the Preferences dialog reads with prefs.list (ruling E-6)",
 )]
 pub(crate) fn element_type_colour_get(cx: &mut Cx, _p: NoParams) -> Result<TypeColoursResult, CommandError> {
     let mut colours = Map::new();
-    for (c, _) in CATEGORY_COLOURS {
-        colours.insert(c.to_owned(), json!(category_colour(cx, c)));
+    for (c, keys) in CATEGORY_KEYS {
+        colours.insert(c.to_owned(), json!(keys.first().map_or_else(String::new, |k| key_colour(cx, k))));
     }
     Ok(TypeColoursResult { colours })
 }
@@ -485,7 +481,7 @@ pub(crate) struct TypeColourSetResult {
     label = "Set category colour",
     scopes = [ui],
     example(title = "Pegs in purple", params = r##"{"category": "pegs", "colour": "#8064A2"}"##),
-    gui = "Preferences: Timeline category colours (M4 C4.1)",
+    agent_only = "the structured form of the 01 §7.3 colour keys, which the Preferences dialog edits with prefs.set (ruling E-6)",
 )]
 pub(crate) fn element_type_colour_set(
     cx: &mut Cx,
@@ -494,8 +490,21 @@ pub(crate) fn element_type_colour_set(
     let c = tt_model::value::Colour::parse(&p.colour)
         .map_err(|e| err(tt_registry::codes::ARG_INVALID, e.message().to_owned(), json!({ "pointer": "/colour" })))?
         .to_string();
-    let key = to_json(&p.category)?.as_str().unwrap_or_default().to_owned();
-    cx.session_mut().timeline.type_colours.insert(key, c.clone());
+    let name = to_json(&p.category)?.as_str().unwrap_or_default().to_owned();
+    // The 01 §7.3 keys, written as `prefs.set` writes them (SI-203, ruling E-16; "skeletons" writes skeleton and bone).
+    let keys = CATEGORY_KEYS.iter().find(|(n, _)| *n == name).map(|(_, k)| *k).unwrap_or(&[]);
+    let themes = cx.session().env.settings.theme_ids();
+    let mut values = serde_json::Map::new();
+    for k in keys {
+        let v = crate::prefs::validate(k, &json!(c), &themes).map_err(|mut e| {
+            if let Some(m) = e.details.as_object_mut() {
+                m.insert("pointer".into(), json!("/colour"));
+            }
+            e
+        })?;
+        values.insert((*k).to_owned(), v);
+    }
+    super::prefs::stage(cx, values)?;
     Ok(TypeColourSetResult { category: p.category, colour: c })
 }
 
@@ -609,7 +618,57 @@ pub(crate) struct HierarchySelectParams {
     element_id: Option<String>,
 }
 
-/// `element.hierarchy.select`: without `elementId`, a current element.
+/// The elements a hierarchy selection picks from `id` (04 §9.3): one rule for the precheck and the handler, so the
+/// Element menu's items are disabled exactly when they would refuse (rulings O-10, D-79: prechecks equal handlers).
+fn hierarchy_targets(doc: &tt_model::document::Document, id: &Id, relation: Relation) -> Result<Vec<Id>, CommandError> {
+    let sc = scene_of(doc, id)?;
+    // The element's own path, not a copy of the whole tree: the precheck runs in every availability pass (C41 budgets).
+    let path = h::path(sc.tree(), id).ok_or_else(|| internal("element not in the tree"))?;
+    let at = |k: usize| path.get(k).and_then(|(level, i)| level.get(*i));
+    let (level, index) = path.last().copied().ok_or_else(|| internal("element not in the tree"))?;
+    let node = level.get(index).ok_or_else(|| internal("element not in the tree"))?;
+    let none = || {
+        err(
+            tt_registry::codes::COMMAND_DISABLED,
+            format!(
+                "the element has no {}",
+                match relation {
+                    Relation::Parent => "parent",
+                    Relation::Children | Relation::FirstChild => "children",
+                    Relation::PreviousSibling => "previous sibling",
+                    Relation::NextSibling => "next sibling",
+                    Relation::SkeletonRoot => "skeleton",
+                }
+            ),
+            json!({ "elementId": id.as_str(), "reason": "noTarget" }),
+        )
+    };
+    let id_of = |n: &tt_model::entities::scene::TreeNode| n.id.clone();
+    Ok(match relation {
+        Relation::Parent => vec![path.len().checked_sub(2).and_then(at).map(id_of).ok_or_else(none)?],
+        Relation::Children => {
+            if node.children.is_empty() {
+                return Err(none());
+            }
+            std::iter::once(id.clone()).chain(h::placed(&node.children).into_iter().map(|p| p.id)).collect()
+        }
+        Relation::FirstChild => vec![node.children.first().map(id_of).ok_or_else(none)?],
+        Relation::PreviousSibling => vec![index.checked_sub(1).and_then(|i| level.get(i)).map(id_of).ok_or_else(none)?],
+        Relation::NextSibling => vec![level.get(index + 1).map(id_of).ok_or_else(none)?],
+        // The nearest skeleton from the element up (the element itself first).
+        Relation::SkeletonRoot => vec![
+            (0..path.len())
+                .rev()
+                .filter_map(at)
+                .find(|n| doc.element(&n.id).is_some_and(|e| *e.element_type() == ElementType::Skeleton))
+                .map(id_of)
+                .ok_or_else(none)?,
+        ],
+    })
+}
+
+/// `element.hierarchy.select`: without `elementId`, a current element; and a target for the relation (the handler's
+/// rule, `hierarchy_targets`).
 pub(crate) fn precheck_hierarchy_select(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     if v.get("elementId").is_none_or(Value::is_null) && cx.app().element.is_none() {
         return Err(err(
@@ -618,7 +677,25 @@ pub(crate) fn precheck_hierarchy_select(cx: &Cx, v: &Value) -> Result<(), Comman
             json!({ "pointer": "/elementId" }),
         ));
     }
-    Ok(())
+    // An explicit element or a malformed relation is the handler's to refuse (`element.notFound`, `arg.invalid`).
+    let Ok(relation) = serde_json::from_value::<Relation>(v.get("relation").cloned().unwrap_or(Value::Null)) else {
+        return Ok(());
+    };
+    let id = match v.get("elementId").and_then(Value::as_str) {
+        Some(r) => match element_id(cx, r, "/elementId") {
+            Ok(id) => id,
+            Err(_) => return Ok(()),
+        },
+        None => match cx.app().element.clone() {
+            Some(id) => id,
+            None => return Ok(()),
+        },
+    };
+    let doc = cx.document()?;
+    match hierarchy_targets(doc, &id, relation) {
+        Err(e) if e.code == tt_registry::codes::COMMAND_DISABLED => Err(e),
+        _ => Ok(()),
+    }
 }
 
 #[command(
@@ -643,52 +720,7 @@ pub(crate) fn element_hierarchy_select(cx: &mut Cx, p: HierarchySelectParams) ->
         })?,
     };
     let doc = cx.document()?.clone();
-    let sc = scene_of(&doc, &id)?;
-    let placed = h::placed(sc.tree());
-    let q = placed.iter().find(|q| q.id == id).ok_or_else(|| internal("element not in the tree"))?;
-    let level = h::level_ids(sc.tree(), q.parent.as_ref());
-    let none = || {
-        err(
-            tt_registry::codes::COMMAND_DISABLED,
-            format!(
-                "the element has no {}",
-                match p.relation {
-                    Relation::Parent => "parent",
-                    Relation::Children | Relation::FirstChild => "children",
-                    Relation::PreviousSibling => "previous sibling",
-                    Relation::NextSibling => "next sibling",
-                    Relation::SkeletonRoot => "skeleton",
-                }
-            ),
-            json!({ "elementId": id.as_str(), "reason": "noTarget" }),
-        )
-    };
-    let picked: Vec<Id> = match p.relation {
-        Relation::Parent => vec![q.parent.clone().ok_or_else(none)?],
-        Relation::Children => {
-            let kids = h::descendants(sc.tree(), &id);
-            if kids.is_empty() {
-                return Err(none());
-            }
-            std::iter::once(id.clone()).chain(kids).collect()
-        }
-        Relation::FirstChild => vec![h::level_ids(sc.tree(), Some(&id)).first().cloned().ok_or_else(none)?],
-        Relation::PreviousSibling => vec![q.index.checked_sub(1).and_then(|i| level.get(i)).cloned().ok_or_else(none)?],
-        Relation::NextSibling => vec![level.get(q.index + 1).cloned().ok_or_else(none)?],
-        Relation::SkeletonRoot => {
-            let ps = h::parents(sc.tree());
-            let mut cur = Some(id.clone());
-            let mut root = None;
-            while let Some(c) = cur {
-                if doc.element(&c).is_some_and(|e| *e.element_type() == ElementType::Skeleton) {
-                    root = Some(c.clone());
-                    break;
-                }
-                cur = ps.get(&c).cloned().flatten();
-            }
-            vec![root.ok_or_else(none)?]
-        }
-    };
+    let picked = hierarchy_targets(&doc, &id, p.relation)?;
     let strs: Vec<String> = picked.iter().map(|i| i.as_str().to_owned()).collect();
     if let Some(first) = picked.first() {
         cx.app_mut().element = Some(first.clone());
@@ -717,14 +749,21 @@ pub(crate) struct CurrentResult {
 )]
 pub(crate) fn element_current_set(cx: &mut Cx, p: ElementParams) -> Result<CurrentResult, CommandError> {
     let id = element_id(cx, &p.element_id, "/elementId")?;
-    let scene = cx.document()?.scene_of(&id).cloned();
+    put_current_element(cx, &id)?;
+    Ok(CurrentResult { element_id: Some(id.as_str().to_owned()) })
+}
+
+/// Makes an element current (its scene too): the one state of `element.current.set`, `app.currentElement.set` and
+/// `xsheet.currentCell.set` (SI-202, ruling E-4).
+pub(crate) fn put_current_element(cx: &mut Cx, id: &Id) -> Result<(), CommandError> {
+    let scene = cx.document()?.scene_of(id).cloned();
     let app = cx.app_mut();
     app.scene = scene;
-    if app.element.as_ref() != Some(&id) {
+    if app.element.as_ref() != Some(id) {
         app.drawing = None;
     }
     app.element = Some(id.clone());
-    Ok(CurrentResult { element_id: Some(id.as_str().to_owned()) })
+    Ok(())
 }
 
 /// `element.current.move` order.
@@ -756,7 +795,7 @@ pub(crate) struct CurrentMoveParams {
     scopes = [ui],
     needs_project,
     example(title = "Next Exposure Sheet column", params = r#"{"direction": "next"}"#),
-    gui = "Keyboard: Previous / Next Element (in the Exposure Sheet) (M5)",
+    gui = "Keyboard: Previous / Next Element ([ and ], the order of the focused Timeline or Exposure Sheet) and Previous / Next Element in Exposure Sheet (Alt+Shift+, and Alt+Shift+.) (M5 C5.2b, ruling E-82)",
 )]
 pub(crate) fn element_current_move(cx: &mut Cx, p: CurrentMoveParams) -> Result<CurrentResult, CommandError> {
     let doc = cx.document()?.clone();

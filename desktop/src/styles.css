@@ -302,6 +302,15 @@ select:focus-visible {
 }
 
 .panel-placeholder,
+/* A panel whose content is taller than its dock area scrolls (M5 C5.2b round 3: in a short area the Cells panel's slider
+   lay past the bottom, clipped, and a click there reached the panel below). */
+.cells-page,
+.properties-panel {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
 .history-panel {
   padding: 12px 16px;
   color: var(--tt-textMuted);
@@ -618,13 +627,26 @@ select:focus-visible {
   border-left-color: var(--tt-warning);
 }
 
-.engine-banner,
-.refresh-errors {
+/* The engine banner and the reads that failed, stacked so neither hides the other (M5 C5.1b: when the engine stopped,
+   the failed reads were drawn over the banner and its Restart button). */
+.top-notices {
   position: fixed;
   left: 50%;
   top: 48px;
   transform: translateX(-50%);
   z-index: 59;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.top-notices > * {
+  pointer-events: auto;
+}
+
+.engine-banner,
+.refresh-errors {
   display: flex;
   gap: 10px;
   align-items: center;

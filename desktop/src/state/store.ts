@@ -39,13 +39,28 @@ export const AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([
   'draw.selection.changed',
   'edit.selection.changed',
   'shell.view',
+  // The system font list read or still being read (ruling E-43): a precheck that answered `fontsLoading` is asked again
+  // (C5.1b round 1 observation; a control disabled while the fonts loaded stayed disabled until another refresh).
+  'shell.fontsLoading',
 ]);
 
 /** Which slices an engine event makes stale (01 §12.3 events). */
-export function slicesFor(event: string): SliceName[] {
+export function slicesFor(event: string, payload?: unknown): SliceName[] {
   switch (event) {
-    case 'app.state.changed':
+    case 'app.state.changed': {
+      // A change of the frame or the playback alone (each playback frame, M5 C5.1b round 1: plan §6.2's playback
+      // budget): the state comes with the notice and only the status bar shows it; the panels, the layout and the
+      // workspaces do not depend on it (re-reading them at 24 frames a second delayed the frames on a debug build).
+      const p = payload as { changed?: unknown; state?: unknown } | null | undefined;
+      const changed = Array.isArray(p?.changed) ? p.changed : [];
+      if (
+        p?.state !== undefined &&
+        changed.length > 0 &&
+        changed.every((c) => c === 'frame' || c === 'playback')
+      )
+        return ['statusBar'];
       return ['appState', 'statusBar', 'panels', 'layout', 'workspaces'];
+    }
     case 'workspace.changed':
       return ['layout', 'workspaces', 'panels', 'toolbars'];
     case 'prefs.changed':
@@ -129,6 +144,17 @@ function activityOf(p: Record<string, unknown>): AgentActivity {
   };
 }
 
+/** The previous value when the new one has the same content (a re-read that changed nothing keeps the reference, so a
+ *  component reading that slice renders nothing for it; ruling E-84 item 3). */
+function kept<T>(old: T, next: T): T {
+  if (old === next) return old;
+  try {
+    return JSON.stringify(old) === JSON.stringify(next) ? old : next;
+  } catch {
+    return next;
+  }
+}
+
 export function createStore(engine: EngineApi): Store {
   resetToolFamily();
   let state: StoreState = { slices: {}, errors: {}, seq: 0, generation: 0, acting: [], actingSeq: 0 };
@@ -153,13 +179,15 @@ export function createStore(engine: EngineApi): Store {
         const ref = asked[i];
         if (ref) map[refKey(ref)] = a;
       });
-      set({ ...state, slices: { ...state.slices, availability: map } });
+      const before = state.slices.availability as Record<string, Availability> | undefined;
+      const next = before === undefined ? map : kept(before, map);
+      if (next !== before) set({ ...state, slices: { ...state.slices, availability: next } });
     } catch {
       // Without an answer every watched item stays disabled (the safe default).
     }
   };
 
-  const refresh = async (names: readonly SliceName[]) => {
+  const refresh = async (names: readonly SliceName[], availability = true) => {
     const unique = [...new Set(names)];
     const results = await Promise.all(
       unique.map(async (name): Promise<[SliceName, Envelope]> => {
@@ -173,7 +201,7 @@ export function createStore(engine: EngineApi): Store {
     for (const [name, env] of results) {
       fresh.add(name);
       if (env.status === 'ok') {
-        slices[name] = env.result;
+        slices[name] = kept(state.slices[name], env.result);
       } else if (env.error?.code === 'project.none' || env.error?.code === 'command.notImplemented') {
         slices[name] = null;
       } else {
@@ -181,9 +209,11 @@ export function createStore(engine: EngineApi): Store {
       }
     }
     // Errors of the slices refreshed now are replaced; the others keep theirs.
-    const kept = Object.fromEntries(Object.entries(state.errors).filter(([k]) => !fresh.has(k as SliceName)));
-    set({ ...state, slices, errors: { ...kept, ...failed } });
-    await readAvailability();
+    const keptErrors = Object.fromEntries(
+      Object.entries(state.errors).filter(([k]) => !fresh.has(k as SliceName)),
+    );
+    set({ ...state, slices, errors: kept(state.errors, { ...keptErrors, ...failed }) });
+    if (availability) await readAvailability();
   };
 
   // D-86 item 2 (finding C44B-R3S-02): the agents' requests running now, read after the subscription (the engine
@@ -234,12 +264,21 @@ export function createStore(engine: EngineApi): Store {
       if (gap) {
         await store.resync();
       } else {
-        const stale = slicesFor(event.name);
+        const stale = slicesFor(event.name, event.payload);
+        // A playback frame (the frame alone changed): no command's availability changes with it, so the references
+        // are not asked again at every frame (ruling E-84 item 3; playback's start and stop still ask, Play/Stop
+        // follows them).
+        const frameAlone =
+          event.name === 'app.state.changed' &&
+          (() => {
+            const changed = (event.payload as { changed?: unknown } | null)?.changed;
+            return Array.isArray(changed) && changed.length > 0 && changed.every((c) => c === 'frame');
+          })();
         if (event.name === 'app.state.changed') {
           const p = event.payload as { state?: unknown } | null;
           if (p?.state !== undefined) set({ ...state, slices: { ...state.slices, appState: p.state } });
         }
-        if (stale.length > 0) await refresh(stale);
+        if (stale.length > 0) await refresh(stale, !frameAlone);
         else if (AVAILABILITY_EVENTS.has(event.name)) await readAvailability();
       }
       set({ ...state, seq: Math.max(state.seq, event.seq) });

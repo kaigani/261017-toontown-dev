@@ -84,6 +84,8 @@ import {
 import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
+import { mappingReader } from './mappingRead';
+import { useRenderProbe } from '../state/renderProbe';
 
 export interface CanvasHandle {
   /** The overlay's triangles for the next frames (layer 9); `null` clears it. */
@@ -136,6 +138,7 @@ export function CanvasView({
   viewType?: string | null;
   onReady?: (h: CanvasHandle | null) => void;
 }) {
+  useRenderProbe('CanvasView');
   const host = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The view's context menu (design note 1 §9): the family the view runs when it opened.
@@ -454,20 +457,24 @@ export function CanvasView({
         })
         .catch(() => undefined);
     };
-    const refreshMapping = () => {
-      void engine
-        .run('draw.viewMapping.get', { view: viewId })
-        .done.then((env) => {
-          const m = asAffine((env.result as Record<string, unknown> | undefined)?.['drawingToView']);
-          if (m && !stopped) {
-            d2v = m;
-            viewVersion++;
-            model?.setBucket(bucketOf(scaleOf(m)));
-            refreshStyle();
-          }
-        })
-        .catch(() => undefined);
-    };
+    // Reads answered out of order (the D-89 rule; macOS byte gate, run 45082297045): the mapping read at mount can answer
+    // after the read that followed the canvas's size report, leaving the canvas on the old size's mapping until the next
+    // view change. Only the newest read's answer applies (`mappingReader`).
+    const refreshMapping = mappingReader(
+      () =>
+        engine
+          .run('draw.viewMapping.get', { view: viewId })
+          .done.then((env) =>
+            asAffine((env.result as Record<string, unknown> | undefined)?.['drawingToView']),
+          ),
+      (m) => {
+        d2v = m;
+        viewVersion++;
+        model?.setBucket(bucketOf(scaleOf(m)));
+        refreshStyle();
+      },
+      () => !stopped,
+    );
 
     // The back end (ADR-0007 rule set step 1; SI-136, SI-140): the launch flag, else the user's override
     // (`display.canvasBackend`), else this machine's measured selection, else WebGL2. Without an override or a
@@ -628,6 +635,13 @@ export function CanvasView({
           const ended = (event.payload as Record<string, unknown> | null)?.['ended'];
           if (typeof ended === 'object' && ended !== null)
             messagesRef.current?.refused(ended, 'draw.text.set');
+        }
+        // The system font list was read (ruling E-43): the text boxes and bounds the state reads left out until then.
+        if (
+          event.name === 'shell.fontsLoading' &&
+          (event.payload as Record<string, unknown> | null)?.['waiting'] === false
+        ) {
+          model?.markDirty();
         }
         if (event.name === 'colour.current.changed') {
           const c = (event.payload as Record<string, unknown> | null)?.['colourId'];

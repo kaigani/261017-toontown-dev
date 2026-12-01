@@ -1,0 +1,275 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "label": "fixture",
+      "selection": {
+        "elementIds": [
+          "Alice"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "Alice",
+        "currentFrame": 1
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "click Bob 3",
+      "selection": {
+        "elementIds": [
+          "Bob"
+        ],
+        "from": 3,
+        "to": 3,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 3
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "drag rectangle",
+      "selection": {
+        "elementIds": [
+          "Bob",
+          "Alice"
+        ],
+        "from": 2,
+        "to": 4,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 2
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "shift click",
+      "selection": {
+        "elementIds": [
+          "Bob",
+          "Alice"
+        ],
+        "from": 2,
+        "to": 4,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 2
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    }
+  ]
+}

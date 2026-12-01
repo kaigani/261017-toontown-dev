@@ -124,25 +124,107 @@ pub(crate) fn scene_of<'a>(doc: &'a Document, id: &Id) -> Result<&'a Scene, Comm
 // ----- frames -------------------------------------------------------------------------------------------------------
 
 /// The exposure of a cell-based element as a frame array of indices into `table` (the drawing IDs it exposes).
+///
+/// A media column (M5 ruling E-67: 04 §13.20 gives media the exposure commands of an image column) has no exposure
+/// runs: its cells derive from its sequences (10 §4.15), each showing consecutive frames of a linked source. Its frame
+/// array indexes `media` instead, one entry per (asset, source frame) a cell shows, and it is written back as
+/// sequences, one per run of consecutive source frames of one asset ([`write_cells`]).
 #[derive(Debug, Clone)]
 pub(crate) struct Column {
     pub id: Id,
     pub table: Vec<Id>,
     index: BTreeMap<Id, u32>,
     pub frames: Vec<Option<u32>>,
+    /// A media column's cells: what each index shows, and the sequences as read.
+    pub media: Option<MediaCells>,
+}
+
+/// What a media column's cells show (E-67).
+#[derive(Debug, Clone, Default)]
+pub(crate) struct MediaCells {
+    /// The (asset, source frame) of each index.
+    pub table: Vec<(Id, u32)>,
+    index: BTreeMap<(Id, u32), u32>,
+    /// The sequences as stored (JSON), whose IDs the written runs keep where they can.
+    old: Vec<Value>,
+}
+
+impl MediaCells {
+    /// The index of a source frame of an asset, adding it to the table.
+    pub(crate) fn intern(&mut self, asset: &Id, source_frame: u32) -> u32 {
+        let key = (asset.clone(), source_frame);
+        if let Some(i) = self.index.get(&key) {
+            return *i;
+        }
+        let i = u32::try_from(self.table.len()).unwrap_or(u32::MAX);
+        self.table.push(key.clone());
+        self.index.insert(key, i);
+        i
+    }
+
+    /// The source a columnate lays out (E-67): the asset of the cell at `frame`, else of the column's first exposed
+    /// cell, else of its first stored sequence.
+    pub(crate) fn asset_at(&self, frames: &[Option<u32>], at_frame: usize) -> Option<Id> {
+        let of = |i: u32| self.table.get(i as usize).map(|(a, _)| a.clone());
+        let at = at_frame.checked_sub(1).and_then(|i| frames.get(i)).copied().flatten();
+        at.and_then(of).or_else(|| frames.iter().flatten().next().and_then(|i| of(*i))).or_else(|| {
+            self.old.first().and_then(|v| v.get("assetId")).and_then(Value::as_str).and_then(|a| Id::parse(a).ok())
+        })
+    }
+}
+
+/// Whether an element type's cells are edited as a column of frames (exposure runs, or a media element's sequences).
+pub(crate) fn has_column(t: ElementType) -> bool {
+    t.has_exposure() || t == ElementType::Media
 }
 
 impl Column {
     /// Reads an element's exposure, charging its frame count.
     pub(crate) fn read(doc: &Document, id: &Id, budget: &mut Budget) -> Result<Column, CommandError> {
         let e = element(doc, id)?;
+        if *e.element_type() == ElementType::Media {
+            return Self::read_media(doc, id, budget);
+        }
         let runs = e.exposure().clone().unwrap_or_default();
         budget.spend(x::runs_len(&runs))?;
-        let mut c = Column { id: id.clone(), table: Vec::new(), index: BTreeMap::new(), frames: Vec::new() };
+        let mut c =
+            Column { id: id.clone(), table: Vec::new(), index: BTreeMap::new(), frames: Vec::new(), media: None };
         let interned: Vec<(Option<u32>, u32)> =
             runs.iter().map(|(d, n)| (d.as_ref().map(|d| c.intern(d)), *n)).collect();
         c.frames = x::expand(&interned);
         Ok(c)
+    }
+
+    /// A media column's cells from its sequences (each frame of a sequence shows the next frame of its source).
+    fn read_media(doc: &Document, id: &Id, budget: &mut Budget) -> Result<Column, CommandError> {
+        let j = doc.entry_raw_json(&EntryKey::Element(id.clone())).map_err(internal)?;
+        let old: Vec<Value> = j.get("sequences").and_then(Value::as_array).cloned().unwrap_or_default();
+        let mut media = MediaCells { old: old.clone(), ..MediaCells::default() };
+        let mut frames: Vec<Option<u32>> = Vec::new();
+        for s in &old {
+            let num = |k: &str| s.get(k).and_then(Value::as_u64).and_then(|v| usize::try_from(v).ok());
+            let (Some(start), Some(stop), Some(link)) = (num("startFrame"), num("stopFrame"), num("linkOffset")) else {
+                continue;
+            };
+            let Some(asset) = s.get("assetId").and_then(Value::as_str).and_then(|a| Id::parse(a).ok()) else {
+                continue;
+            };
+            if start == 0 || stop < start {
+                continue;
+            }
+            budget.spend(stop - start + 1)?;
+            check_length(stop, id)?;
+            if frames.len() < stop {
+                // The blank gap before the sequence is charged as the cells it pads (E-74).
+                budget.spend(stop.saturating_sub(frames.len()).saturating_sub(stop - start + 1))?;
+                frames.resize(stop, None);
+            }
+            for f in start..=stop {
+                let src = u32::try_from(link + (f - start)).unwrap_or(u32::MAX);
+                frames[f - 1] = Some(media.intern(&asset, src));
+            }
+        }
+        Ok(Column { id: id.clone(), table: Vec::new(), index: BTreeMap::new(), frames, media: Some(media) })
     }
 
     /// The index of a drawing, adding it to the table.
@@ -234,6 +316,89 @@ pub(crate) fn write_column(
     check_length(after.len(), &col.id)?;
     let Some((from, to)) = x::diff(&col.frames, after) else { return Ok(None) };
     changes.push(EntryKey::Element(col.id.clone()), vec![op("replace", "/exposure", Some(col.runs_json(after)))]);
+    out.push(CellChange { element_id: col.id.as_str().to_owned(), from: as_u32(from), to: as_u32(to) });
+    Ok(Some((from, to)))
+}
+
+/// [`write_column`] for every column form: a media column's frames are written back as its sequences (E-67), one
+/// per run of consecutive source frames of one asset. A run keeps the ID (and metadata) of the stored sequence that
+/// started at the same frame with the same source frame, else of one showing the same first source frame (a shifted
+/// sequence), else it is a new sequence.
+pub(crate) fn write_cells(
+    cx: &mut Cx,
+    col: &Column,
+    after: &[Option<u32>],
+    changes: &mut Changes,
+    out: &mut Vec<CellChange>,
+) -> Result<Option<x::Window>, CommandError> {
+    let Some(media) = &col.media else { return write_column(col, after, changes, out) };
+    check_length(after.len(), &col.id)?;
+    let Some((from, to)) = x::diff(&col.frames, after) else { return Ok(None) };
+    // The runs: (asset, first frame, last frame, first source frame).
+    let mut runs: Vec<(Id, usize, usize, u32)> = Vec::new();
+    for (i, cell) in after.iter().enumerate() {
+        let f = i + 1;
+        let Some((asset, src)) = cell.and_then(|k| media.table.get(k as usize)) else { continue };
+        if let Some(last) = runs.last_mut()
+            && last.0 == *asset
+            && last.2 + 1 == f
+            && u64::from(last.3) + (last.2 - last.1) as u64 + 1 == u64::from(*src)
+        {
+            last.2 = f;
+            continue;
+        }
+        runs.push((asset.clone(), f, f, *src));
+    }
+    let field = |v: &Value, k: &str| v.get(k).and_then(Value::as_u64);
+    let asset_of = |v: &Value| v.get("assetId").and_then(Value::as_str).map(str::to_owned).unwrap_or_default();
+    // The stored sequences by (asset, start, source frame) and by (asset, source frame), each a list in stored order:
+    // matching is linear in the runs and the stored sequences (E-74: no scan of every pair).
+    let mut exact: BTreeMap<(String, u64, u64), Vec<usize>> = BTreeMap::new();
+    let mut loose: BTreeMap<(String, u64), Vec<usize>> = BTreeMap::new();
+    for (k, v) in media.old.iter().enumerate().rev() {
+        let (a, start, link) = (asset_of(v), field(v, "startFrame").unwrap_or(0), field(v, "linkOffset").unwrap_or(0));
+        exact.entry((a.clone(), start, link)).or_default().push(k);
+        loose.entry((a, link)).or_default().push(k);
+    }
+    let mut used = vec![false; media.old.len()];
+    let mut chosen: Vec<Option<usize>> = vec![None; runs.len()];
+    for (r, (asset, start, _, src)) in runs.iter().enumerate() {
+        let key = (asset.as_str().to_owned(), *start as u64, u64::from(*src));
+        if let Some(k) = exact.get_mut(&key).and_then(Vec::pop) {
+            used[k] = true;
+            chosen[r] = Some(k);
+        }
+    }
+    for (r, (asset, _, _, src)) in runs.iter().enumerate() {
+        if chosen[r].is_some() {
+            continue;
+        }
+        // Each stored index leaves its list once: linear in all.
+        if let Some(list) = loose.get_mut(&(asset.as_str().to_owned(), u64::from(*src))) {
+            while let Some(k) = list.pop() {
+                if !used[k] {
+                    used[k] = true;
+                    chosen[r] = Some(k);
+                    break;
+                }
+            }
+        }
+    }
+    let mut seqs = Vec::with_capacity(runs.len());
+    for (r, (asset, start, stop, src)) in runs.iter().enumerate() {
+        let mut v = match chosen[r].and_then(|k| media.old.get(k)) {
+            Some(old) => old.clone(),
+            None => json!({ "id": cx.new_id(ObjectType::MediaSequence)?.as_str(), "type": "mediaSequence", "rev": 0 }),
+        };
+        if let Value::Object(m) = &mut v {
+            m.insert("assetId".into(), json!(asset.as_str()));
+            m.insert("startFrame".into(), json!(start));
+            m.insert("stopFrame".into(), json!(stop));
+            m.insert("linkOffset".into(), json!(src));
+        }
+        seqs.push(v);
+    }
+    changes.push(EntryKey::Element(col.id.clone()), vec![op("replace", "/sequences", Some(Value::Array(seqs)))]);
     out.push(CellChange { element_id: col.id.as_str().to_owned(), from: as_u32(from), to: as_u32(to) });
     Ok(Some((from, to)))
 }
@@ -381,16 +546,15 @@ pub(crate) fn no_target() -> CommandError {
 }
 
 /// The availability rule of 04 §13.20: the element must be one of the listed types, else `cell.notApplicable`.
-/// Media and sound columns (whose cells are sequences and placements, 10 §4.14–§4.15) are refused with their owner
-/// (SI-088).
+/// Media columns are edited through their sequences (E-67, [`Column`]); a sound column's placements are shifted only
+/// by the commands that take sound, and any other path refuses them with their owner (SI-088).
 pub(crate) fn applicable(doc: &Document, id: &Id, command: &str, allowed: &[ElementType]) -> Result<(), CommandError> {
     let e = element(doc, id)?;
     let t = *e.element_type();
-    if allowed.contains(&t) && t.has_exposure() {
+    if allowed.contains(&t) && has_column(t) {
         return Ok(());
     }
     let owner = match t {
-        ElementType::Media if allowed.contains(&t) => Some("M8 C8.3"),
         ElementType::Sound if allowed.contains(&t) => Some("M8 C8.1"),
         _ => None,
     };
@@ -404,7 +568,7 @@ pub(crate) fn applicable(doc: &Document, id: &Id, command: &str, allowed: &[Elem
     Err(err("cell.notApplicable", message, details))
 }
 
-/// Drawing, image and annotation elements (and media/sound, refused with their owner).
+/// Drawing, image, annotation and media elements (the exposure commands of 04 §13.20).
 pub(crate) const EXPOSED: &[ElementType] =
     &[ElementType::Drawing, ElementType::Image, ElementType::Annotation, ElementType::Media];
 /// Drawing and annotation elements (vector).
@@ -493,33 +657,36 @@ pub(crate) fn tree_json(t: &[TreeNode]) -> Result<Value, CommandError> {
     to_json(&t)
 }
 
-/// The category of an element type (04 §5.1).
-pub(crate) const fn category(t: ElementType) -> &'static str {
+/// The category colours' home (SI-203, ruling E-16): 04 §5.1's categories and the 01 §7.3 preference keys each writes
+/// (04's "skeletons" writes the skeleton and bone keys together; `element.typeColour.get` reports the first key). The
+/// defaults are 01 §7.3's (`prefs.json`); 04 §5.1's recommended values stay in SI-203 for the user.
+pub(crate) const CATEGORY_KEYS: [(&str, &[&str]); 9] = [
+    ("drawings", &["interface.elementColours.drawing"]),
+    ("images", &["interface.elementColours.image"]),
+    ("sounds", &["interface.elementColours.sound"]),
+    ("pegs", &["interface.elementColours.peg"]),
+    ("skeletons", &["interface.elementColours.skeleton", "interface.elementColours.bone"]),
+    ("media", &["interface.elementColours.media"]),
+    ("cameras", &["interface.elementColours.camera"]),
+    ("effects", &["interface.elementColours.effect"]),
+    ("effectParameters", &["interface.elementColours.effectParameter"]),
+];
+
+/// The 01 §7.3 colour key of an element type (a bone has its own key).
+pub(crate) const fn colour_key(t: ElementType) -> &'static str {
     match t {
-        ElementType::Drawing | ElementType::Annotation => "drawings",
-        ElementType::Image => "images",
-        ElementType::Sound => "sounds",
-        ElementType::Peg => "pegs",
-        ElementType::Skeleton | ElementType::Bone => "skeletons",
-        ElementType::Media => "media",
-        ElementType::Camera => "cameras",
-        ElementType::EffectParameter => "effectParameters",
-        _ => "effects",
+        ElementType::Drawing | ElementType::Annotation => "interface.elementColours.drawing",
+        ElementType::Image => "interface.elementColours.image",
+        ElementType::Sound => "interface.elementColours.sound",
+        ElementType::Peg => "interface.elementColours.peg",
+        ElementType::Skeleton => "interface.elementColours.skeleton",
+        ElementType::Bone => "interface.elementColours.bone",
+        ElementType::Media => "interface.elementColours.media",
+        ElementType::Camera => "interface.elementColours.camera",
+        ElementType::EffectParameter => "interface.elementColours.effectParameter",
+        _ => "interface.elementColours.effect",
     }
 }
-
-/// The recommended category colours (04 §5.1), opaque.
-pub(crate) const CATEGORY_COLOURS: [(&str, &str); 9] = [
-    ("drawings", "#9DC3E6FF"),
-    ("images", "#A9D18EFF"),
-    ("sounds", "#F4B183FF"),
-    ("pegs", "#C9A0DCFF"),
-    ("skeletons", "#E6B9B8FF"),
-    ("media", "#FFE699FF"),
-    ("cameras", "#BFBFBFFF"),
-    ("effects", "#F8CBADFF"),
-    ("effectParameters", "#FBE5D6FF"),
-];
 
 /// Whether an element type may parent others (04 §9.2: pegs, effects, skeletons and bones, cameras).
 pub(crate) const fn parentable(t: ElementType) -> bool {
@@ -660,10 +827,35 @@ pub(crate) struct LightItem {
 pub(crate) struct TimelineState {
     /// Solo mode: the soloed elements while on (04 §10.3).
     pub solo: Option<Vec<Id>>,
-    /// Category colours set by `element.typeColour.set` (preference; 04 §5.1), by category.
-    pub type_colours: BTreeMap<String, String>,
-    /// Static light tables by scene ID, in stacking order (04 §15; stored per scene with the session state, SI-085).
+    /// Static light tables by scene ID, in stacking order (04 §15; saved with the scene in `session.json`, 04 §15.3,
+    /// M5 C5.2a; never document content, never undoable; SI-085).
     pub light_tables: BTreeMap<String, Vec<LightItem>>,
+    /// The Exposure Sheet's column widths by element ID (`xsheet.columnWidth.set`; saved in `session.json`).
+    pub column_widths: BTreeMap<String, u32>,
+    /// Playback ranges by scene ID (09 §2.8; saved in `session.json`, SI-204).
+    pub ranges: BTreeMap<String, super::timeline::PlaybackRange>,
+    /// Timeline views by scene ID (04 §11.5; `timeline.view.set`).
+    pub views: BTreeMap<String, super::timeline::TimelineView>,
+    /// The Timeline's viewport width in pixels as the window reports it (`None`: no window has reported one).
+    pub viewport: Option<u32>,
+    /// The element the last Show Timeline Selection revealed, and how many reveals there were (SI-206).
+    pub reveal: Option<String>,
+    pub reveal_count: u64,
+    /// Sound rows drawn as solid bars (`timeline.soundWaveforms.set {enabled: false}`).
+    pub waveforms_off: bool,
+    /// Effect-parameter rows shown or hidden per effect element, and the default for the others.
+    pub parameter_rows: BTreeMap<String, bool>,
+    pub parameter_rows_hidden: bool,
+    /// How the current frame is about to change (`timeline.currentFrame.changed`'s `source`), taken by `settle`.
+    pub frame_source: Option<&'static str>,
+    /// A navigation command ran (09 line 138: it stops playback first, whether or not the frame moves; ruling E-22),
+    /// taken by `settle`.
+    pub navigated: bool,
+    /// Interactive playback (09 §2).
+    pub playback: super::playback::Playback,
+    /// The window's Timeline presses awaiting their release, by grab id (the timing-gesture interpreter, E-10).
+    pub grabs: BTreeMap<u64, crate::timing_gesture::Grab>,
+    pub grab_seq: u64,
 }
 
 // ----- cell notes (04 §7.2; SI-093) ------------------------------------------------------------------------------------

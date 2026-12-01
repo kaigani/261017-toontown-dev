@@ -22,6 +22,7 @@ import {
   type ActivityEntry,
   type HistoryStep,
 } from './activityModel';
+import { useRenderProbe } from '../state/renderProbe';
 
 type Json = Record<string, unknown>;
 
@@ -132,6 +133,7 @@ function useSessions(): Json[] {
 }
 
 export function ActivityPanel() {
+  useRenderProbe('ActivityPanel');
   const { engine } = useShell();
   const actions = useActions();
   const messages = useMessages();

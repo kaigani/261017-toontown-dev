@@ -213,6 +213,8 @@ pub struct Sensors {
     pub text_focus: bool,
     /// The focused text field's kind (SI-193): the canvas's text editor gives undo and redo to the document.
     pub text_field_kind: crate::keymap::FieldKind,
+    /// The view that holds the keyboard focus: `timeline`, `xsheet`, or empty (M5 ruling E-82 item 7).
+    pub focused_view: String,
     /// Status-bar description segment: the hovered item's long description (01 §9.1).
     pub description: String,
     /// Status-bar pointer segment text (pointer coordinates in the current unit).

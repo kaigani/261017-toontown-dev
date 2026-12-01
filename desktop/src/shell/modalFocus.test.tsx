@@ -52,6 +52,14 @@ async function preferences(): Promise<{ h: ScriptedHost; prefs: HTMLElement }> {
     h.event('shell.preferences', { category: 'general' });
   });
   const prefs = await screen.findByRole('dialog', { name: 'Preferences' });
+  // The dialog is on screen before its modal rules are in force (they are a passive effect, run after the commit that
+  // shows it; a real key press flushes them first, a test's synthetic event does not): wait for the background to be
+  // inert, the rules' visible sign, before acting (run 46714550056: Tab met no modal 3 times in 15 runs).
+  await waitFor(() => {
+    expect(
+      must(document.querySelector('[data-tt-id="mainToolbar"]'), 'toolbar').closest('[inert]'),
+    ).not.toBeNull();
+  });
   return { h, prefs };
 }
 

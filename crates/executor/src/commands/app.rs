@@ -7,7 +7,7 @@ use tt_model::{Id, ObjectType};
 use tt_registry::{CommandError, codes, command};
 
 use super::common::{Direction, NoParams, OnUnsaved, event_not_invocable, invalid};
-use crate::app::{AppContext, AppState, Mode, ProjectRef};
+use crate::app::{AppState, Mode, ProjectRef};
 use crate::cx::Cx;
 use crate::rules;
 use crate::session::Session;
@@ -25,7 +25,11 @@ pub(crate) fn app_state(s: &Session) -> AppState {
         };
         (&p.doc, info)
     });
-    s.app.state(project, &s.ui)
+    let mut st = s.app.state(project, &s.ui);
+    // One state, one answer (M5 C5.2b round 2, ruling E-86 item 3): the playback clock's state, as
+    // `playback.state.get` answers it (the member was a placeholder from M1, left behind when M5 C5.1a made playback).
+    st.playback.playing = s.timeline.playback.playing;
+    st
 }
 
 /// [`app_state`] without the selection's object IDs and kinds (the executor observes those by fingerprint).
@@ -42,7 +46,9 @@ pub(crate) fn app_state_without_selection_ids(s: &Session) -> serde_json::Value 
         };
         (&p.doc, info)
     });
-    serde_json::to_value(app.state(project, &s.ui)).unwrap_or(serde_json::Value::Null)
+    let mut st = app.state(project, &s.ui);
+    st.playback.playing = s.timeline.playback.playing;
+    serde_json::to_value(st).unwrap_or(serde_json::Value::Null)
 }
 
 #[command(
@@ -175,7 +181,7 @@ pub(crate) struct CurrentElementSetParams {
     scopes = [ui],
     needs_project,
     example(title = "Make the first element of the first scene current", params = r#"{"elementId": "scene:#1/element:#1"}"#),
-    gui = "Timeline and Exposure Sheet: click an element; camera view: select an element (M4)",
+    agent_only = "the generic form of 01 §12.2; the Timeline and Exposure Sheet send element.current.set and xsheet.currentCell.set, which write the same state (SI-202, ruling E-4)",
 )]
 pub(crate) fn app_current_element_set(
     cx: &mut Cx,
@@ -183,13 +189,8 @@ pub(crate) fn app_current_element_set(
 ) -> Result<ElementIdResult, CommandError> {
     let key = cx.resolve_as(&p.element_id, ObjectType::Element)?;
     let id = Id::parse(&key)?;
-    let scene = cx.document()?.scene_of(&id).cloned();
-    let app = cx.app_mut();
-    if app.scene != scene {
-        app.scene = scene;
-    }
-    app.element = Some(id);
-    app.drawing = None;
+    // One state with `element.current.set` (SI-202, ruling E-4).
+    crate::commands::element_read::put_current_element(cx, &id)?;
     Ok(ElementIdResult { element_id: Some(key) })
 }
 
@@ -296,6 +297,7 @@ pub(crate) fn app_frame_set(cx: &mut Cx, p: FrameSetParams) -> Result<FrameResul
             json!({ "pointer": "/frame", "allowed": { "minimum": 1, "maximum": len } }),
         ));
     }
+    crate::commands::timeline::navigated(cx);
     let app = cx.app_mut();
     app.frame = p.frame;
     app.drawing = None;
@@ -354,26 +356,15 @@ pub(crate) fn app_frame_move(cx: &mut Cx, p: FrameMoveParams) -> Result<FrameRes
             };
         }
         FrameUnit::Drawing => {
-            let doc = cx.document()?.clone();
-            if let Some(el) = cx.app().element.clone() {
-                for _ in 0..p.count {
-                    let cur = AppContext::exposed_drawing(&doc, &el, frame);
-                    let mut f = frame;
-                    loop {
-                        f = match p.direction {
-                            Direction::Next if f < len => f + 1,
-                            Direction::Previous if f > 1 => f - 1,
-                            _ => break,
-                        };
-                        if AppContext::exposed_drawing(&doc, &el, f) != cur {
-                            break;
-                        }
-                    }
-                    frame = f;
-                }
+            // One rule with `timeline.currentFrame.move` (SI-202, ruling E-4).
+            if let Some(scene) = cx.app().scene.clone() {
+                let next = matches!(p.direction, Direction::Next);
+                frame = crate::commands::timeline::drawing_step(cx, &scene, None, next, p.count, (1, len), frame)?;
             }
         }
     }
+    crate::commands::timeline::frame_source(cx, "navigation");
+    crate::commands::timeline::navigated(cx);
     let app = cx.app_mut();
     app.frame = frame;
     app.drawing = None;

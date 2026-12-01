@@ -67,6 +67,33 @@ NO_COMMAND = "no command: dismissing it sends nothing"
 
 #: Every inventory item: {"rows": [row names of scripts/c43-d44-flows.py]} or {"reason": why it has no row}.
 COVERAGE: dict[str, dict] = {
+    # M5 C5.1b: the Timeline's dialogs (scripts/c43-d44-flows.py `timeline_rows`).
+    "dialog:New Elements": {"rows": ["New Elements › OK", "New Elements › Cancel"]},
+    "dialog:Rename Element": {"rows": ["Rename Element › OK", "Rename Element › Cancel"]},
+    "dialog:Element Note": {"rows": ["Element Note › OK", "Element Note › Cancel", "Element Note (Timeline row) › OK", "Element Note (Timeline row) › Cancel"]},
+    "dialog:Update Element Note": {"rows": ["Update Element Note › OK", "Update Element Note › Cancel", "Update Element Note (Timeline row) › OK", "Update Element Note (Timeline row) › Cancel"]},
+    "dialog:Element Colours": {"rows": ["Element Colours › OK", "Element Colours › Cancel"]},
+    "dialog:Marker Colour": {"rows": ["Marker Colour (Timeline row) › OK", "Marker Colour (Timeline row) › Cancel"]},
+    "dialog:Background Colour": {"rows": ["Background Colour (Timeline row) › OK", "Background Colour (Timeline row) › Cancel"]},
+    "dialog:Change Start Frame": {"rows": ["Change Start Frame › OK", "Change Start Frame › Cancel"]},
+    "dialog:Change Duration": {"rows": ["Change Duration › OK", "Change Duration › Cancel"]},
+    "dialog:Change Loops": {"rows": ["Change Loops › OK", "Change Loops › Cancel"]},
+    "dialog:Extend Children Exposure": {"rows": ["Extend Children Exposure › OK", "Extend Children Exposure › Cancel"]},
+    # M5 C5.2b: the cell dialogs of both views (scripts/c43-d44-flows.py `xsheet_rows`).
+    **{f"dialog:{n}": {"rows": [f"{n} › OK", f"{n} › Cancel"]} for n in (
+        "Set Exposure", "Extend Exposure", "Insert Cells", "Create Cycle", "Columnate", "Rename Drawing",
+        "Set Cell Note", "Update Cell Note")},
+    "dialog:Rename Image": {"reason": "Rename Drawing's dialog with the image wording, opened on an image column "
+                                      "(04 §13.14): one component, one command; its choices are Rename Drawing's rows"},
+    "dialog:Change Current Frame": {"rows": ["Change Current Frame › OK", "Change Current Frame › Cancel"]},
+    "dialog:Set Current Frame": {"rows": ["Set Current Frame (Timeline ruler) › OK", "Set Current Frame (Timeline ruler) › Cancel"]},
+    "dialog:Change Playback Start Frame": {"rows": ["Change Playback Start Frame › OK", "Change Playback Start Frame › Cancel"]},
+    "dialog:Change Playback End Frame": {"rows": ["Change Playback End Frame › OK", "Change Playback End Frame › Cancel"]},
+    "dialog:Set Playback Start Frame": {"rows": ["Set Playback Start Frame (Timeline ruler) › OK", "Set Playback Start Frame (Timeline ruler) › Cancel"]},
+    "dialog:Set Playback End Frame": {"rows": ["Set Playback End Frame (Timeline ruler) › OK", "Set Playback End Frame (Timeline ruler) › Cancel"]},
+    "dialog:Paste Special": {"rows": ["Paste Special › OK", "Paste Special › Cancel"]},
+    "dialog:Cut Special": {"rows": ["Cut Special › OK", "Cut Special › Cancel"]},
+    "dialog:Drag and Drop Options": {"rows": ["Drag and Drop Options › OK", "Drag and Drop Options › Cancel"]},
     "dialog:Preferences": {"rows": ["Preferences › OK", "Preferences › Cancel"]},
     "kind:message box": {"rows": ["modal (message box) › Tab past the last control, Escape"]},
     "kind:form": {"rows": ["modal (form) › Tab past the last control, Escape"]},
@@ -113,8 +140,10 @@ COVERAGE: dict[str, dict] = {
     "message:agent.tokenRegenerate": {"rows": ["Agent access › Regenerate token › Regenerate",
                                                "Agent access › Regenerate token › Cancel",
                                                "Agent access › Regenerate token › Enter (default Cancel)"], "default": "Cancel"},
-    "message:engine.restartConfirm": {"reason": "needs an engine that stops answering; App.test.tsx covers the question "
-                                                "and both choices (named in the table)", "default": "Cancel"},
+    "message:engine.restartConfirm": {"reason": "needs an engine that stops answering: both choices through the real "
+                                                "window in scripts/c51b-engine-restart.py (a test-hooks build stops the "
+                                                "engine; ruling E-29 item 3), and App.test.tsx covers the question",
+                                      "default": "Cancel"},
     "inline:keymap.conflict": {"rows": ["shortcut editor › conflict › Override", "shortcut editor › conflict › Cancel"],
                                "default": "Cancel"},
     "popover:Jobs": {"rows": ["progress window › Cancel"]},

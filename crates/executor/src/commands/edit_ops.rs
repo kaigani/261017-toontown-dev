@@ -108,6 +108,8 @@ pub(crate) struct TimelineEditOptions {
     boundary_keys: bool,
 }
 
+/// The `edit.*` family's defaults: 01 §6.3's table (`transfer_options::EDIT_DEFAULTS`, the `prefs.json` defaults of
+/// `edit.*.timeline`; ruling E-19): a test keeps them equal.
 impl Default for TimelineEditOptions {
     fn default() -> Self {
         Self {
@@ -192,13 +194,64 @@ impl Default for MotionPointPasteOptions {
 }
 
 /// The options of one special operation: the remembered (or default) ones overlaid with the given fields.
+/// The preference key that stores an operation's remembered options (01 §7.3; SI-201).
+fn stored_key(operation: &str) -> Option<&'static str> {
+    match operation {
+        "cutSpecial" => Some("edit.cutSpecial.timeline"),
+        "pasteSpecial" => Some("edit.pasteSpecial.timeline"),
+        "pasteSpecialMotionPoint" => Some("edit.pasteSpecial.motionPoint"),
+        _ => None,
+    }
+}
+
+/// Remembers an operation's options (and that it ran this session, for paste special again): the members the caller
+/// gave are stored in the one store (ruling E-19: the dialog gives every member it shows, so confirming it stores them
+/// all); the motion-point set is stored whole.
+fn remember(
+    cx: &mut Cx,
+    operation: &str,
+    options: Map<String, Value>,
+    given: Option<&Map<String, Value>>,
+) -> Result<(), CommandError> {
+    match operation {
+        "cutSpecial" | "pasteSpecial" => {
+            let op = if operation == "cutSpecial" {
+                super::transfer_options::Operation::Cut
+            } else {
+                super::transfer_options::Operation::Paste
+            };
+            super::transfer_options::store_members(cx, op, given.cloned().unwrap_or_default(), "/options")?;
+        }
+        _ => {
+            if let Some(k) = stored_key(operation) {
+                let mut values = Map::new();
+                values.insert(k.to_owned(), Value::Object(options.clone()));
+                super::prefs::stage(cx, values)?;
+            }
+        }
+    }
+    cx.session_mut().edit_options.insert(operation.into(), options);
+    Ok(())
+}
+
 fn merged<T: Default + Serialize + for<'de> Deserialize<'de>>(
     cx: &Cx,
     operation: &str,
     given: Option<&Map<String, Value>>,
 ) -> Result<T, CommandError> {
-    let mut base = match cx.session().edit_options.get(operation) {
-        Some(m) => Value::Object(m.clone()),
+    // One store (SI-201, rulings E-8 and E-19): the members stored under the operation's 01 §7.3 key, else the `edit.*`
+    // family's defaults (01 §6.3).
+    let op = match operation {
+        "cutSpecial" => Some(super::transfer_options::Operation::Cut),
+        "pasteSpecial" => Some(super::transfer_options::Operation::Paste),
+        _ => None,
+    };
+    let stored = match op {
+        Some(op) => Some(Value::Object(super::transfer_options::edit_set(cx, op))),
+        None => stored_key(operation).and_then(|k| cx.pref(k)).filter(Value::is_object),
+    };
+    let mut base = match stored {
+        Some(v) => v,
         None => to_json(&T::default())?,
     };
     if let (Some(given), Some(b)) = (given, base.as_object_mut()) {
@@ -1038,6 +1091,7 @@ fn paste(
         Special::Timeline(o) => Some(o),
         _ => None,
     };
+
     if let Some(o) = topts {
         for name in o.not_applied() {
             out.warnings.push(Warning {
@@ -1264,6 +1318,11 @@ fn paste(
                 let policy = super::transfer::Policy {
                     reuse: true,
                     fresh: false,
+                    // A plain paste overwrites same-named drawings as built: three reviewer tests pin it
+                    // (`c12_r2_contracts::cross_bank_cell_paste_cannot_overwrite_a_locked_drawing`,
+                    // `c31_r1_contract::generic_paste_bridge_overwrites_opaque_drawing_properties`,
+                    // `c31_r2_variants::r13_generic_overwrite_clone_group_preserves_full_drawing_and_locked_refusal`),
+                    // brought to the orchestrator before E-13 reaches `edit.paste`.
                     overwrite: opts.overwrite_drawings || topts.is_none(),
                 };
                 let mut staged = super::timing::Changes::default();
@@ -1279,6 +1338,18 @@ fn paste(
                     })
                     .collect();
                 let width = block.iter().map(|(o, _)| *o + 1).max().unwrap_or(0) as usize;
+                // Rulings E-30 and E-36: a paste that writes over the destination cells (the plain paste, and a special
+                // paste with the exposure option off) refuses with `drawing.locked` when a destination cell exposes a
+                // locked drawing (04 lines 1074 and 1123, ruling D-80), as `cell.clipboard.apply` refuses. The check runs
+                // per column, before this column places anything; the local changes of the columns before it are then
+                // discarded with the refusal, and nothing reaches the document.
+                if !insert {
+                    let existing = frames_of(&doc, t.as_str());
+                    let lo = (start as usize).saturating_sub(1);
+                    for d in existing.iter().skip(lo).take(width).flatten() {
+                        check_drawing_unlocked(&doc, d)?;
+                    }
+                }
                 let mut placed: Vec<Option<String>> = vec![None; width];
                 for (offset, d) in &block {
                     let resolved = match d {
@@ -1666,8 +1737,18 @@ pub(crate) fn edit_delete(cx: &mut Cx, p: ObjectsParams) -> Result<DeleteResult,
     let context = resolve_edit_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
+    // Plain Delete clears cells in both views (01 §6.2, as built since M3; ruling E-17).
     let deleted_ids = delete(cx, &picked, false, false)?;
     Ok(DeleteResult { deleted_ids })
+}
+
+/// The cell context a selection-based cell command acts in: the focused panel's (`timeline` or `xsheet`), the
+/// Exposure Sheet's otherwise (ruling E-15).
+pub(crate) fn focused_cell_context(cx: &Cx) -> EditContext {
+    match resolve_edit_context(cx, EditContext::Auto) {
+        EditContext::Timeline => EditContext::Timeline,
+        _ => EditContext::Xsheet,
+    }
 }
 
 /// `edit.paste` parameters.
@@ -1714,7 +1795,8 @@ pub(crate) struct CutSpecialParams {
     /// Objects or cells (default: the selection).
     #[serde(default)]
     object_ids: Option<Vec<String>>,
-    /// `TimelineEditOptions` (01 §12.4); omitted fields take the remembered values.
+    /// `TimelineEditOptions` (01 §12.4). Omitted fields: those stored for cut special, else 01 §6.3's defaults
+    /// (overwrite existing drawings and update colours on; ruling E-19, SI-201).
     #[serde(default)]
     options: Option<Map<String, Value>>,
     /// Remember the options.
@@ -1756,7 +1838,7 @@ pub(crate) fn edit_cut_special(cx: &mut Cx, p: CutSpecialParams) -> Result<ClipR
         cx.warn("edit.optionNotApplied", format!("option {name} is not applied yet"), Vec::new());
     }
     if p.remember {
-        cx.session_mut().edit_options.insert("cutSpecial".into(), obj(to_json(&opts)?));
+        remember(cx, "cutSpecial", obj(to_json(&opts)?), p.options.as_ref())?;
     }
     let clipboard = store(cx, &clip)?;
     Ok(ClipResult { clipboard })
@@ -1772,7 +1854,9 @@ pub(crate) struct PasteSpecialParams {
     /// Where to paste (as `edit.paste`).
     #[serde(default)]
     destination: Option<Destination>,
-    /// `TimelineEditOptions` or `MotionPointPasteOptions` (01 §12.4), by clipboard content.
+    /// `TimelineEditOptions` or `MotionPointPasteOptions` (01 §12.4), by clipboard content. Omitted timeline fields:
+    /// those stored for paste special, else 01 §6.3's defaults (overwrite existing drawings and update colours on;
+    /// ruling E-19, SI-201).
     #[serde(default)]
     options: Option<Map<String, Value>>,
     /// Paste special again: the last options of this session.
@@ -1817,7 +1901,7 @@ pub(crate) fn edit_paste_special(cx: &mut Cx, p: PasteSpecialParams) -> Result<P
     };
     let out = paste(cx, context, &clip, &dest, special)?;
     if p.remember || p.use_last {
-        cx.session_mut().edit_options.insert(operation.into(), remembered);
+        remember(cx, operation, remembered, given)?;
     }
     Ok(out)
 }
@@ -2030,6 +2114,8 @@ pub(crate) fn store_cells(
     cx: &mut Cx,
     cells: &[(Id, usize, Option<Id>)],
     notes: &[(Id, usize, String)],
+    source: EditContext,
+    options: Option<Map<String, Value>>,
 ) -> Result<ClipboardSummary, CommandError> {
     let doc = cx.document()?.clone();
     let mut payload = super::transfer::ArtPayload::of(&doc);
@@ -2054,11 +2140,11 @@ pub(crate) fn store_cells(
         .collect();
     let clip = Clipboard {
         kind: ClipboardKind::Cells,
-        source_context: Some(EditContext::Xsheet.as_str().to_owned()),
+        source_context: Some(source.as_str().to_owned()),
         source_project_id: Some(doc.project().id().as_str().to_owned()),
         item_count: u32::try_from(items.len()).unwrap_or(u32::MAX),
         items: Some(items),
-        options: None,
+        options,
         payload: Some(payload),
     };
     store(cx, &clip)

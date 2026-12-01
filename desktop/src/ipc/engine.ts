@@ -59,9 +59,16 @@ export interface ShellReport {
   textFocus?: boolean;
   /** The focused text field's kind (SI-193): the canvas's text editor gives undo and redo to the document. */
   textFieldKind?: 'canvasText' | 'ordinary';
+  /** The view holding the keyboard focus: `timeline`, `xsheet`, or empty (Previous / Next Element follows it; M5
+   *  ruling E-82 item 7). */
+  focusedView?: 'timeline' | 'xsheet' | '';
   description?: string;
   pointer?: string;
   viewSizes?: Record<string, { width: number; height: number }>;
+  /** The Timeline's track viewport width in pixels (`timeline.view.set`'s `lastFrame`; M5 C5.1). */
+  timelineViewport?: number;
+  /** The last frame the window presented during playback (frame-based playback waits for it, 09 line 170). */
+  presentedFrame?: number;
   screens?: { x: number; y: number; width: number; height: number; scale: number }[];
   attached?: boolean;
   uiTree?: unknown;
@@ -139,6 +146,22 @@ export interface EngineApi {
   }): Promise<Envelope>;
   /** `gesture_abort` (P2; SI-135): a user press interrupted the agent gesture `agentRequest` the window was playing. */
   gestureAbort(agentRequest: number): Promise<void>;
+  /** An agent's Shift+F10 the host routes to this window (`agent-context-menu`; M5 rulings E-48, E-52). */
+  onAgentContextMenu(handler: (request: AgentContextMenu) => void): Promise<Unlisten>;
+  /** `context_menu_answer` (M5 ruling E-52): what the window did with a routed Shift+F10, which answers the agent's
+   *  `key` call: `opened` (a menu opened), `noMenu` (the control offers none), `notFound` (no such control). */
+  /** `thumbnails_read` (M5 ruling E-56): the drawings' thumbnails the cache holds now, the rest queued off the document
+   *  thread and announced by `shell.thumbnailsReady`; each read replaces the queue (ask for what is shown). */
+  thumbnailsRead(items: readonly { drawingId: string; size: number }[]): Promise<ThumbnailRead>;
+  /** `xsheet_view_read` (M5 C5.2b): the Exposure Sheet's view state (display options, panels, column widths), as
+   *  `shell.xsheetView` carries it on a change; the panel reads it when it mounts. */
+  xsheetViewRead(): Promise<unknown>;
+  contextMenuAnswer(answer: {
+    agentRequest: number;
+    outcome: 'opened' | 'noMenu' | 'notFound' | 'notRendered';
+    target: string | null;
+    menuId: string | null;
+  }): Promise<void>;
   /** `text_input` (M4 C4.4b, design note 5 §4): one input of the Text tool's editor into the kernel's input path (typed
    *  text, an editing key, a paste or a cut), on the generation the window follows (D-7b). */
   textInput(input: {
@@ -146,6 +169,11 @@ export interface EngineApi {
     text?: string;
     keys?: string;
   }): Promise<Envelope>;
+  /** `timing_gesture` (M5 C5.1b; reviews/M5-design-timeline-view.md section 3): a press, release or abort in the
+   *  Timeline, through the kernel's timing-gesture interpreter on the generation the window follows (D-7b). The press
+   *  answers `{grabId, target}`; the release `{plan, envelopes}` or `{cancelled: true, error}` (E-10, E-23, E-28); the
+   *  abort `{aborted: true}`. A refusal (no project, a stale generation, an unknown grab) is `{ok: false, error}`. */
+  timingGesture(request: TimingGestureRequest): Promise<TimingGestureAnswer>;
   /** `canvas_presence`: this window's canvas for `viewId` is at `rect` (view pixels), or (`null`) went away. */
   canvasPresence(
     viewId: string,
@@ -178,6 +206,44 @@ export interface EngineApi {
   onTokenRect(handler: (request: number) => void): Promise<Unlisten>;
 }
 
+/** One pointer sample of a Timeline gesture, in the surface's own pixels, with the modifiers held (kernel names). */
+export interface TimingSample {
+  readonly x: number;
+  readonly y: number;
+  readonly modifiers: readonly string[];
+  /** The Exposure Sheet's scroll when the sample was taken, when the window scrolled it during the drag (its edge
+   *  auto-scroll, 04 line 818; ruling E-82 item 3); absent, the press layout's. */
+  readonly scrollTop?: number;
+  readonly scrollLeft?: number;
+}
+
+/** A timing gesture's layout, captured at the press (the kernel's `GestureLayout`): the Timeline's surfaces, or the
+ *  Exposure Sheet's grid and headers (M5 C5.2b), which scroll their columns by `scrollLeft` and may show the static
+ *  light-table panel as a drop target (`lightTable`, in the surface's own pixels). */
+export interface TimingLayout {
+  readonly surface: 'layers' | 'tracks' | 'ruler' | 'xsheetGrid' | 'xsheetHeaders';
+  readonly zoomLevel: number;
+  readonly firstFrame: number;
+  readonly scrollTop: number;
+  readonly scrollLeft?: number;
+  readonly lightTable?: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly platform: 'windows' | 'macos' | 'linux';
+}
+
+export type TimingGestureRequest =
+  | { readonly phase: 'press'; readonly layout: TimingLayout; readonly sample: TimingSample }
+  | { readonly phase: 'release'; readonly grabId: number; readonly samples: readonly TimingSample[] }
+  | { readonly phase: 'abort'; readonly grabId: number };
+
+export type TimingGestureAnswer =
+  | { readonly ok: true; readonly value: Readonly<Record<string, unknown>> }
+  | { readonly ok: false; readonly error: CommandFailure };
+
 /** The token field's rectangle in the window's CSS pixels (D-69 item 1). */
 export interface TokenRect {
   x: number;
@@ -187,6 +253,34 @@ export interface TokenRect {
 }
 
 /** An agent's `pointer` request routed to this window (attached mode). */
+/** One thumbnail's identity: the drawing at a revision, at a size (E-56). */
+export interface ThumbnailKey {
+  drawingId: string;
+  rev: number;
+  size: number;
+}
+
+/** `thumbnails_read`'s answer: ready now (PNG, base64), queued, and drawings the document does not have. */
+export interface ThumbnailRead {
+  ready: (ThumbnailKey & { png: string })[];
+  pending: ThumbnailKey[];
+  missing: string[];
+  /** Renders that failed at that revision (not queued again until the drawing changes; M5 ruling E-70). */
+  failed: ThumbnailKey[];
+  /** The read's snapshot was of a project since replaced: nothing answered or queued; read again (ruling E-74). */
+  stale?: boolean;
+}
+
+/** An agent's Shift+F10 routed to this window: the control its `view` named (by window id), or `null` for the focused
+ *  one. */
+export interface AgentContextMenu {
+  requestId: number;
+  target: string | null;
+  generation: number;
+  /** The caller's budget at the host, in milliseconds (M5 ruling E-63): past it the caller has its timeout. */
+  budgetMs: number | null;
+}
+
 export interface AgentInput {
   requestId: number;
   viewId: string;
@@ -292,6 +386,10 @@ export function gestureJson(request: Record<string, unknown>): string {
   return plain(request, 1) ? JSON.stringify(request) : stringifyWireJson(request);
 }
 
+/** This page's id for the order of its sensor reports (E-63), and their count. */
+const REPORT_PAGE = `${String(Date.now())}-${Math.random().toString(36).slice(2)}`;
+let reportSeq = 0;
+
 export function createEngineApi(transport: HostTransport): EngineApi {
   const invoke = async (command: string, args: unknown): Promise<unknown> =>
     transport.invoke(command, { json: stringifyWireJson(args) });
@@ -337,7 +435,14 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return v as KeyOutcome;
     },
     async report(report) {
-      await invoke('report_shell', { ...report, generation });
+      // Numbered in this page's order (M5 ruling E-63): the host keeps the newest of a window's facts even when its
+      // reports arrive out of order; a reload is a new page with its own numbering.
+      reportSeq += 1;
+      await invoke('report_shell', {
+        ...report,
+        generation,
+        reportOrder: { page: REPORT_PAGE, seq: reportSeq },
+      });
     },
     async availability(refs) {
       const v = decode(await invoke('availability', { refs }));
@@ -411,6 +516,45 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     async gestureAbort(agentRequest) {
       await invoke('gesture_abort', { agentRequest });
     },
+    onAgentContextMenu(handler) {
+      return transport.listen('agent-context-menu', (payload) => {
+        try {
+          const v = decode(payload);
+          if (typeof v !== 'object' || v === null) return;
+          const o = v as Record<string, unknown>;
+          const target = o['target'];
+          if (typeof o['requestId'] !== 'number' || typeof o['generation'] !== 'number') return;
+          if (target !== null && typeof target !== 'string') return;
+          const budget = o['budgetMs'];
+          handler({
+            requestId: o['requestId'],
+            target,
+            generation: o['generation'],
+            budgetMs: typeof budget === 'number' ? budget : null,
+          });
+        } catch {
+          // A malformed message can only come from a version mismatch; it is dropped (the agent's call times out).
+        }
+      });
+    },
+    async thumbnailsRead(items) {
+      const v = decode(await invoke('thumbnails_read', { items }));
+      const o = (typeof v === 'object' && v !== null ? v : {}) as Record<string, unknown>;
+      const list = <T>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
+      return {
+        ready: list<ThumbnailKey & { png: string }>(o['ready']),
+        pending: list<ThumbnailKey>(o['pending']),
+        missing: list<string>(o['missing']),
+        failed: list<ThumbnailKey>(o['failed']),
+        ...(o['stale'] === true ? { stale: true } : {}),
+      };
+    },
+    async xsheetViewRead() {
+      return decode(await invoke('xsheet_view_read', {}));
+    },
+    async contextMenuAnswer(answer) {
+      await invoke('context_menu_answer', answer);
+    },
     async textInput(input) {
       try {
         const v = await transport.invoke('text_input', { json: JSON.stringify({ ...input, generation }) });
@@ -420,6 +564,26 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         );
       } catch (error) {
         return failureOf(error);
+      }
+    },
+    async timingGesture(request) {
+      try {
+        const v = decode(
+          await transport.invoke('timing_gesture', { json: gestureJson({ ...request, generation }) }),
+        );
+        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+          return { ok: true, value: v as Record<string, unknown> };
+        }
+        return {
+          ok: false,
+          error: {
+            code: 'ipc.invalidResponse',
+            message: 'the answer to a Timeline gesture is not an object',
+          },
+        };
+      } catch (error) {
+        const failure = failureOf(error).error;
+        return { ok: false, error: failure ?? { code: 'ipc.failed', message: String(error) } };
       }
     },
     async canvasPresence(viewId, rect, dpr) {

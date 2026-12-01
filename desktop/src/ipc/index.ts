@@ -12,6 +12,7 @@ export {
   isRestarted,
   localFailure,
   paramProblems,
+  type AgentContextMenu,
   type AgentInput,
   type CommandFailure,
   type EngineApi,
@@ -22,6 +23,10 @@ export {
   type RunOptions,
   type Running,
   type ShellReport,
+  type TimingGestureAnswer,
+  type TimingGestureRequest,
+  type TimingLayout,
+  type TimingSample,
   type TokenDelivery,
   type TokenRect,
 } from './engine';

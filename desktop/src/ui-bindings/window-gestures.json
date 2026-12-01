@@ -28,6 +28,27 @@
       "gesture": "a press in a view window that is not the active view activates it (views note V9; SI-142)",
       "commands": ["view.active.set"],
       "files": ["desktop/src/canvas/CanvasView.tsx"]
+    },
+    {
+      "id": "xsheet:columnWidth",
+      "surface": "xsheet",
+      "gesture": "drag a column header's border in the Exposure Sheet (04 §12.2): a window-only drag that previews the width and sends one command at release",
+      "commands": ["xsheet.columnWidth.set"],
+      "files": ["desktop/src/xsheet/ExposureSheetPanel.tsx"]
+    },
+    {
+      "id": "xsheet:lightTableMove",
+      "surface": "xsheet",
+      "gesture": "drag a static light table item to another place in the list (04 §15.3): a window-only drag, one command at release",
+      "commands": ["xsheet.lightTable.move"],
+      "files": ["desktop/src/xsheet/LightTablePanel.tsx"]
+    },
+    {
+      "id": "xsheet:elementListMove",
+      "surface": "xsheet",
+      "gesture": "drag an item of the Exposure Sheet's element list to another place (04 §12.6): a window-only drag, one command with the complete order at release",
+      "commands": ["element.order.set"],
+      "files": ["desktop/src/xsheet/ElementListPanel.tsx"]
     }
   ]
 }

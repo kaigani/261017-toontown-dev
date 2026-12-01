@@ -366,7 +366,7 @@ pub(crate) struct KeyListResult {
     needs_project,
     example(title = "Keyed frames of Bob", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob\""}"#),
     example(title = "With descendants, over frames 1-24", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob-P\"", "from": 1, "to": 24, "includeDescendants": true}"#),
-    agent_only = "agents read keyed frames (05 §19.1.5); the Timeline shows them (M5, M6)",
+    gui = "Properties: the Peg panel's Constant Z, the segment at the current frame (M5 C5.2b)",
 )]
 pub(crate) fn anim_key_list(cx: &mut Cx, p: KeyListParams) -> Result<KeyListResult, CommandError> {
     let doc = cx.document()?.clone();

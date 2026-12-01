@@ -1,0 +1,284 @@
+{
+  "step": 6,
+  "checks": [
+    {
+      "label": "fixture",
+      "selection": {
+        "elementIds": [
+          "Alice"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "Alice",
+        "currentFrame": 1
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "escape",
+      "selection": {
+        "elementIds": [
+          "Bob"
+        ],
+        "from": 5,
+        "to": 5,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 5
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "blur",
+      "selection": {
+        "elementIds": [
+          "Alice"
+        ],
+        "from": 3,
+        "to": 3,
+        "rowsSelected": 0,
+        "currentElementId": "Alice",
+        "currentFrame": 3
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              5
+            ],
+            [
+              "3",
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach",
+          "Change Label"
+        ]
+      }
+    },
+    {
+      "label": "empty refused",
+      "selection": {
+        "elementIds": [
+          "Bob"
+        ],
+        "from": 5,
+        "to": 5,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 5
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              5
+            ],
+            [
+              "3",
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach",
+          "Change Label"
+        ]
+      }
+    }
+  ],
+  "prefill": {
+    "value": "3",
+    "inlineError": false
+  },
+  "refusal": {
+    "value": "",
+    "inlineError": false
+  },
+  "status": "Grid\nSquare grid\n12-field grid\n16-field grid\nOverlay\nOnion skin\n0\n1\n2\n3\n0\n1\n2\n3\nAuto light table\nFirst frame\nPlay\nLast frame\nLoop\nOpen/raise the lip-sync panel\nCamera\nScene\nDefault *\nStaging\nDrawing\nFocused drawing\nD\nselect\ncontourEditor\nperspective\nrepositionAll\nbrush\npencil\nrectangle\nellipse\npolyline\nline\npaint\nunpaint\npaintUnpainted\ndropper\ncloseGap\nstroke\neditTexture\neraser\ncutter\nscissor\nzoom\ngrabber\ntext\nA\nB\nE\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nExposure sheet\n\u00d7\nFunction editor\n\u00d7\nStoryline\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nColour\n\u00d7\nProperties\n\u00d7\nLibrary\n\u00d7\nColour\n\nThis panel's content arrives with M7 C7.1.\n\nPen\n\u00d7\nText\n\u00d7\nCells\n\u00d7\nPen 1\nPen 2\nPen 3\nPen 4\nPen 5\nNew\nDelete\nTip shape\nRound\nOval\nSquare\nFlat\nMinimum size\nMaximum size\nSmoothness\nTip angle\nAdvanced options\nCells opened\nScene-1 \u00b7 frame 5\n1 selected\nAgent: mcp\nError cell.label.set\n\nname must not be empty: names must not be empty, contain any of \\ / : * ? < > \" | . or exceed 64 characters\n\nDetails\nOK"
+}

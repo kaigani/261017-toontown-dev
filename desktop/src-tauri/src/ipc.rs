@@ -450,6 +450,80 @@ pub async fn text_input(app: AppHandle, json: String) -> Result<Response, String
     respond(&env)
 }
 
+/// A Timeline press, release or abort (M5 C5.1b; `reviews/M5-design-timeline-view.md` §3) through the kernel's
+/// timing-gesture interpreter, with the user's origin, on the generation the window follows: a request of a replaced
+/// engine is refused and nothing runs (D-7b). The answer is the interpreter's value (`ExecutorHandle::timing_gesture`).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a request that is not JSON or lacks its generation, of the interpreter's refusal
+/// (`project.none`, `timeline.targetChanged` for an unknown grab), or of a stale generation.
+#[tauri::command]
+pub async fn timing_gesture(app: AppHandle, json: String) -> Result<Response, String> {
+    let mut request: Value = parse(&json)?;
+    let generation = generation_of(&mut request)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(tt_executor::CommandError::with_details(
+                "command.timeout",
+                "the engine was restarted while this gesture was made; nothing of it was committed",
+                json!({ "reason": "engineRestarted", "generation": generation, "currentGeneration": host.generation() }),
+            ));
+        }
+        host.exec().timing_gesture(tt_executor::Origin::User, request)
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
+/// `thumbnails_read` request.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ThumbnailsReadRequest {
+    items: Vec<tt_executor::thumbnails::ThumbnailRequest>,
+}
+
+/// The window's thumbnails (04 §12.3; M5 ruling E-56): a host read, not a command. The answer is what the cache holds
+/// for the drawings' current revisions, the rest queued off the document thread and announced by the host-only notice
+/// `shell.thumbnailsReady` (`ExecutorHandle::thumbnails_read`). Each read replaces the queue: the window asks for what it
+/// shows.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request, of `command.disabled` with no project, or of
+/// `command.timeout`.
+#[tauri::command]
+pub async fn thumbnails_read(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: ThumbnailsReadRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || app.state::<Host>().exec().thumbnails_read(req.items))
+        .await
+        .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
+/// The Exposure Sheet's view state (M5 C5.2b): the display options, the panels and the column widths, as
+/// `shell.xsheetView` carries them on a change (`ExecutorHandle::xsheet_view`). A host read the panel makes when it
+/// mounts, not a command.
+///
+/// # Errors
+/// The JSON text of `command.timeout`.
+#[tauri::command]
+pub async fn xsheet_view_read(app: AppHandle) -> Result<Response, String> {
+    let answer = tauri::async_runtime::spawn_blocking(move || app.state::<Host>().exec().xsheet_view())
+        .await
+        .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
 /// The window keeps a record of a gesture of more than this many events by count, its commands by id (SI-141 item 9);
 /// the canvas's `RECORD_EVENTS`.
 const RECORD_EVENTS: usize = 4096;
@@ -490,6 +564,32 @@ pub fn gesture_abort(host: State<'_, Host>, json: String) -> Result<Response, St
     let req: GestureAbortRequest = parse(&json)?;
     if let Some(io) = host.attached() {
         io.abort(req.agent_request);
+    }
+    respond(&json!({}))
+}
+
+/// `context_menu_answer` request.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ContextMenuAnswerRequest {
+    agent_request: u64,
+    outcome: String,
+    #[serde(default)]
+    target: Option<String>,
+    #[serde(default)]
+    menu_id: Option<String>,
+}
+
+/// The window's answer to an agent's Shift+F10 the host routed to it (M5 ruling E-52): what it did, which answers the
+/// waiting `key` call.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed request.
+#[tauri::command]
+pub fn context_menu_answer(host: State<'_, Host>, json: String) -> Result<Response, String> {
+    let req: ContextMenuAnswerRequest = parse(&json)?;
+    if let Some(io) = host.attached() {
+        io.context_menu_answer(req.agent_request, &req.outcome, req.target, req.menu_id);
     }
     respond(&json!({}))
 }

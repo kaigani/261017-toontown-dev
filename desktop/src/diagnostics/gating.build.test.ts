@@ -72,6 +72,12 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'canvas_load',
       'gesture_commit',
       'gesture_abort',
+      // M5 ruling E-52: the window's answer to an agent's Shift+F10 (what it did with the routed request).
+      'context_menu_answer',
+      // M5 ruling E-56: the window's thumbnails, read off the document thread.
+      'thumbnails_read',
+      // M5 C5.2b: the Exposure Sheet's view state when the panel mounts.
+      'xsheet_view_read',
       'canvas_presence',
       // D-62 item 2: Preferences › Agent access shows the agent token to the person (never a registry command).
       'agent_token',
@@ -81,12 +87,15 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'token_rect',
       // M4 C4.4b (design note 5 §4): the Text tool's editor feeds the kernel's input path.
       'text_input',
+      // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
+      'timing_gesture',
       // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
       'agent_acting',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');
-    expect(DIAGNOSTIC.length).toBe(12);
+    // 12 until M5 C5.1b, which added the Timeline three-way check's four (timing_check.rs).
+    expect(DIAGNOSTIC.length).toBe(16);
   });
 
   it(

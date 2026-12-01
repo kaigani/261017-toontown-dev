@@ -233,6 +233,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # The front-end gates (moved from `check` in M4 C4.1 round 1, ruling O-4).
+      # The front-end tests include reviewer suites that run cargo (`cargo tree --locked` in
+      # tests/adversarial/c03-r1-tooling.py) inside a 60 s limit; on this job's cold runner (no Rust cache, ruling O-4) the
+      # crate downloads raced that limit (run 45151994419). The crates the later steps need anyway are fetched first.
+      - name: Fetch the locked crates
+        run: cargo fetch --locked
+
       - name: Front end — lint, type-check, test, format, licences
         run: |
           pnpm lint
@@ -245,14 +251,14 @@ jobs:
         run: pnpm --dir desktop build
 
       # One `cargo fmt -p <package> --check` per workspace package (M3 C3.3 round 1): `--all` reaches the command-line
-      # length limit on Windows (os error 206) and is not used locally either.
+      # length limit on Windows (os error 206) and is not used locally either. The script fails on any file that differs
+      # except the reviewer-owned files it names, merged unchanged and not edited by the builder (M5 C5.1a round 1,
+      # declared CI edit; an entry is dropped once its file is formatted).
       - name: Formatting, per workspace package
         run: |
           PY=python3
           if [ "$RUNNER_OS" = "Windows" ]; then PY=python; fi
-          for p in $(cargo metadata --no-deps --format-version 1 --locked | $PY -c "import json, sys; print(' '.join(p['name'] for p in json.load(sys.stdin)['packages']))" | tr -d '\r'); do
-            cargo fmt -p "$p" --check
-          done
+          $PY -I scripts/check-rust-format.py
 
       # Ruling D-59 (C44A-R1S-03): product code gains no lint `allow` the inventory (`scripts/product-allows.json`) does not
       # name, loses none silently, and the total stays at or below 97; a NEW ALLOW fails this job.
@@ -291,11 +297,13 @@ jobs:
           $PY -I scripts/check-addressing-params.py
 
       # Product code (libraries, binaries, examples) is linted with every warning denied. All targets, tests included,
-      # likewise except one style lint: the reviewer-owned `c24_r4_closure.rs` has blank lines after doc comments, and
-      # reviewer-owned files are not edited (M2 merge candidate, declared CI edit; drop the `-A` once that file is fixed).
+      # likewise except three style lints of reviewer-owned files, which are not edited: blank lines after doc comments in
+      # `c24_r4_closure.rs` (M2 merge candidate, declared CI edit), collapsible `if`s in `c51a_r1_part2.rs` (M5 C5.1a
+      # round 1) and a useless `.into()` in `c51a_r2_panics.rs` (M5 C5.1a round 2), both declared CI edits. Drop each
+      # `-A` once its file is fixed; the first line keeps product code under every lint.
       - run: |
           cargo clippy --workspace --lib --bins --examples --locked -- -D warnings
-          cargo clippy --workspace --all-targets --locked -- -D warnings -A clippy::empty_line_after_doc_comments
+          cargo clippy --workspace --all-targets --locked -- -D warnings -A clippy::empty_line_after_doc_comments -A clippy::collapsible_if -A clippy::useless_conversion
 
   # The headless release binary on both product platforms (moved out of `check` in M2 C2.1: on a cold cache the
   # release build pushed `check` past its 60-minute budget, run 41105899189 on main). Its own budget, so neither job's
@@ -336,6 +344,12 @@ jobs:
         env:
           TT_TIMING_DIR: ${{ github.workspace }}/target/evidence/timing
         run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state
+
+      # M5 C5.2a, ruling E-51: the undo history's memory bound through the commands, with the dev-only hook that sets a
+      # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
+      # thread, with the hooks that delay the renderer and bound the cache.
+      - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -1082,7 +1096,7 @@ jobs:
           else
             app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
           fi
-          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "desktop-gui/c43-d39" --mode mcp
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "desktop-gui/c43-d39" --mode mcp --share rest
       # M4 C4.2b (ruling D-5): the canvas's GPU and webview quantities, recorded on the runners with loose sanity bounds
       # (no GPU); the plan's numbers are asserted on the workstation with committed receipts.
       - name: Canvas measurements (C4.2b; loose bounds on CI)
@@ -1113,6 +1127,19 @@ jobs:
           PYTHONIOENCODING=utf-8 $VPY -I tests/adversarial/c41-r1-http-lifecycle.py "$app" "desktop-gui/c41-r1-http-lifecycle.json"
       # The reviewer's round-2 desktop probes use the Win32 window APIs (ctypes) and run on Windows only; on macOS the
       # builder e2e above carries the float-window checks (open, move, resize, hide, global visibility, restore).
+      # M5 ruling E-52: the agent's Shift+F10 on a real MCP stream against the running application, in the script's MCP
+      # form (the window read through inspect_ui: a runner gives neither the webview's debugging port nor real OS input,
+      # run 45471231219). The OS form, with the person's rows, is the workstation receipt
+      # (reviews/evidence/M5-C5.1b-r3/context-menu-key).
+      - name: The agent's context-menu key (M5 ruling E-52; MCP form) against the running application
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY -I scripts/c51b-context-menu-key.py "$app" desktop-gui/c51b-context-menu-key --mode mcp
       - name: Reviewer float-window probe (C4.1 round 2; Windows only) against the running application
         if: always() && runner.os == 'Windows'
         run: PYTHONIOENCODING=utf-8 .venv-gui/Scripts/python -I tests/adversarial/c41-r2-desktop-floats.py desktop-artifact/default-build/toontown.exe desktop-gui/c41-r2-desktop-floats.json
@@ -1167,6 +1194,80 @@ jobs:
         with:
           name: desktop-gui-${{ runner.os }}
           path: desktop-gui/
+
+  # M5 ruling E-81: the D-39 table's Exposure Sheet rows (the rows whose family is the sheet's) in a job of their own, on
+  # the product build the bundle job made; `desktop gui` runs every other row (--share rest). Each job's end-of-table
+  # check computes the same split by the rows' family: a row in both shares fails, and each fails unless every row of
+  # its share ran, so every row runs in exactly one of the two jobs.
+  sheet-gui:
+    name: sheet gui (${{ matrix.os }})
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: desktop-artifact
+      - name: Python with the official MCP SDK
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; else PY=python3; fi
+          $PY -m venv .venv-gui
+          if [ "$RUNNER_OS" = "Windows" ]; then .venv-gui/Scripts/python -m pip install --quiet "mcp==2.0.0"; else .venv-gui/bin/python -m pip install --quiet "mcp==2.0.0"; fi
+      - name: GUI bindings table, the Exposure Sheet's rows (M5 ruling E-81, D-39, MCP form)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            tar -xzf desktop-artifact/default-build/Toontown-macos-arm64.app.tar.gz -C desktop-artifact
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "sheet-gui/c43-d39" --mode mcp --share xsheet
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sheet-gui-${{ runner.os }}
+          path: sheet-gui/
+
+  # M5 C5.1b (plan §9, ruling E-12): the Timeline's three-way rows in the running window, on the diagnostics build the
+  # bundle job made: each gesture of the plan's §6.3 made through the window's event path on the kernel's sample
+  # document; the window's commit, the interpreter's replay of the samples it sent and the plan's commands run directly
+  # compared exactly (scripts/c51b-timing-three-way.py; desktop/src/diagnostics/timingCheck.ts). A job of its own:
+  # `desktop gui` already takes most of its 60 minutes on Windows. Real OS input is the workstation receipt (--external).
+  timing-gui:
+    name: timing gui (${{ matrix.os }})
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: desktop-artifact
+      - name: The Timeline's three-way rows through the window's event path (diagnostics build)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/toontown.exe; PY=python
+          else
+            tar -xzf desktop-artifact/Toontown-macos-arm64.app.tar.gz -C desktop-artifact
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; PY=python3
+          fi
+          PYTHONIOENCODING=utf-8 $PY -I scripts/c51b-timing-three-way.py "$app" timing-gui/three-way
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: timing-gui-${{ runner.os }}
+          path: timing-gui/
 
   # M4 C4.2b part G (M3 merge note §8 item 2): the same saved fixture, revision and integer frames rendered through the
   # running application and headless; PNG bytes and metadata compared (volatile fields named); receipts retained.

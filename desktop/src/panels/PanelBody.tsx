@@ -13,14 +13,22 @@ import { panelInfo } from './catalogue';
 import { PenPanel } from './PenPanel';
 import { PropertiesPanel } from './PropertiesPanel';
 import { TextPanel } from './TextPanel';
+import { TimelinePanel } from '../timeline/TimelinePanel';
+import { CellsPage } from './CellsPage';
+import { ExposureSheetPanel } from '../xsheet/ExposureSheetPanel';
+import { useRenderProbe } from '../state/renderProbe';
 
 export function PanelBody({ panelId }: { panelId: string }) {
+  useRenderProbe('PanelBody');
   const info = panelInfo(panelId);
   if (panelId === 'history') return <HistoryPanel />;
   if (panelId === 'activity') return <ActivityPanel />;
   if (panelId === 'pen') return <PenPanel />;
   if (panelId === 'properties') return <PropertiesPanel />;
   if (panelId === 'text') return <TextPanel />;
+  if (panelId === 'timeline') return <TimelinePanel />;
+  if (panelId === 'xsheet') return <ExposureSheetPanel />;
+  if (panelId === 'cells') return <CellsPage />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (
     <div
@@ -40,6 +48,7 @@ export function PanelBody({ panelId }: { panelId: string }) {
 /** The History panel (01 §10): steps in order, the current position, the saved position, agent attribution; a click
  *  undoes or redoes to just after that step in one combined jump (`edit.history.move`). */
 export function HistoryPanel() {
+  useRenderProbe('HistoryPanel');
   const actions = useActions();
   const history = useSlice('history') as History | null | undefined;
   const entries = history?.entries ?? [];
@@ -108,6 +117,7 @@ const VIEW_TYPES = [
 /** A view window's chrome (01 §5.3): view-type controls and navigation; the canvas arrives with M4 C4.2. The canvas
  *  size is reported to the executor (`view.list` sizes). */
 export function ViewPanel({ panelId }: { panelId: string }) {
+  useRenderProbe('ViewPanel');
   const { engine } = useShell();
   const actions = useActions();
   const canvas = useRef<HTMLDivElement | null>(null);

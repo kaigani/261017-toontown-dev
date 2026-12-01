@@ -97,6 +97,8 @@ pub(crate) enum Effect {
     /// A file the call writes outside the project (`agent.activity.export`; C14-R1-03): staged next to its target
     /// only when every step succeeded, moved into place after the commit, discarded when the call rolls back.
     WriteFile(Box<FileWrite>),
+    /// Start or stop the playback clock (09 §2.3; M5 C5.1a): sent to the clock after the call is accepted.
+    Playback(crate::commands::playback::ClockControl),
 }
 
 /// A settings change a call makes (see [`Effect::Settings`]), accepted with the call or not at all.
@@ -112,6 +114,8 @@ pub(crate) enum SettingsChange {
     Suppressed(std::collections::BTreeSet<String>),
     /// `window.geometry.set` and friends (M4 C4.1): the main window geometry to restore at launch (01 §11).
     Window(Value),
+    /// A remembered value kept in `state.json` (`playback.rate.set`'s setting, SI-209).
+    LastUsed(String, Value),
 }
 
 /// A staged file write (see [`Effect::WriteFile`]).
@@ -371,6 +375,16 @@ impl Cx {
         staged.or_else(|| {
             self.session.project.as_ref().and_then(|p| p.store.blobs.read(name, 1 << 32).ok()).map(std::sync::Arc::new)
         })
+    }
+
+    /// A preference's stored value as this call sees it, before any default fills it (a value it set, else what the
+    /// settings file holds; `None` when nothing is stored): the transfer options' per-field store (ruling E-19).
+    pub(crate) fn pref_raw(&self, key: &str) -> Option<Value> {
+        let staged = self.effects.iter().rev().find_map(|e| match e {
+            Effect::Prefs(m) => m.get(key).cloned(),
+            _ => None,
+        });
+        staged.or_else(|| self.session.env.settings.prefs.get(key).cloned())
     }
 
     /// A preference as this call sees it (M4 C4.1): a value it set (pending `Effect::Prefs`), else the stored value,

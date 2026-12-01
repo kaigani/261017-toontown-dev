@@ -430,11 +430,13 @@ impl<'a> Builder<'a> {
             .then(|| n.width().unwrap_or(0.0));
         let t = n.transform().map_or(Affine::IDENTITY, Affine);
         let to_px = self.d2p.then_after(&t);
-        for g in tt_vector::ops::glyphs::shapes(&content, fixed) {
+        // Glyphs need the font list: waited for within the bound (ruling E-43).
+        let fonts = crate::fonts_gate::read()?;
+        for g in fonts.shapes(&content, fixed) {
             let Some(path) = tt_vector::ops::glyphs::bridge_paths(&g.contours) else { continue };
             self.spend(path.anchors.len())?;
             let Some(colour) = g.colour_id.clone() else { continue };
-            let b = vd::node_bounds(n, true);
+            let b = fonts.node_bounds(n, true);
             if let Some(paint) = self.paint(n.id().as_str(), &colour, None, b) {
                 self.push(Item::Fill { path: els(&path, &to_px), rule: Rule::NonZero, paint }, Tag::Colour(colour));
             }
@@ -525,7 +527,7 @@ fn default_unit(kind: SwatchKind, b: &Rect) -> Option<[f64; 6]> {
 fn region_rect(cx: &Cx, d: &Drawing, r: RegionIn) -> Result<Rect, CommandError> {
     let field12 = Rect { min_x: -600.0, min_y: -450.0, max_x: 600.0, max_y: 450.0 };
     Ok(match r {
-        RegionIn::Named(RegionName::Bounds) => vd::drawing_bounds(d, false).unwrap_or(field12),
+        RegionIn::Named(RegionName::Bounds) => crate::fonts_gate::drawing_bounds(d, false)?.unwrap_or(field12),
         RegionIn::Named(RegionName::Field12) => field12,
         RegionIn::Named(RegionName::Field16) => Rect { min_x: -800.0, min_y: -600.0, max_x: 800.0, max_y: 600.0 },
         RegionIn::Named(RegionName::Camera) => {
@@ -652,6 +654,39 @@ pub(crate) fn draw_drawing_render(cx: &mut Cx, p: RenderParams) -> Result<Render
         pixels_sha256,
         warnings,
     })
+}
+
+/// A drawing's thumbnail as `draw.drawing.render` makes it with its defaults (the drawing's bounds, no padding, a
+/// transparent background, each palette's first style), `side` pixels square, from shared sources: it runs off the
+/// document thread (the window's thumbnails, M5 ruling E-56). The PNG's bytes.
+///
+/// # Errors
+/// `render.failed`, `limit.exceeded` (the render's time limit), and the bounds' font wait (`command.timeout`).
+pub(crate) fn thumbnail_png(
+    src: &Sources<'_>,
+    doc: &Document,
+    d: &Drawing,
+    side: u32,
+) -> Result<Vec<u8>, CommandError> {
+    let started = std::time::Instant::now();
+    let side = side.clamp(1, tt_render::MAX_SIDE);
+    let field12 = Rect { min_x: -600.0, min_y: -450.0, max_x: 600.0, max_y: 450.0 };
+    let r = crate::fonts_gate::drawing_bounds(d, false)?.unwrap_or(field12);
+    let (rw, rh) = ((r.max_x - r.min_x).max(1e-9), (r.max_y - r.min_y).max(1e-9));
+    let s = (f64::from(side) / rw).min(f64::from(side) / rh);
+    let (cxm, cym) = ((r.min_x + r.max_x) / 2.0, (r.min_y + r.max_y) / 2.0);
+    let d2p = Affine([s, 0.0, 0.0, -s, f64::from(side) / 2.0 - s * cxm, f64::from(side) / 2.0 + s * cym]);
+    let raster = Raster {
+        d2p,
+        scale: s,
+        width: side,
+        height: side,
+        background: [0, 0, 0, 0],
+        show_strokes: false,
+        show_selection: false,
+    };
+    let (pixels, _warnings) = rasterise_with(src, doc, d, None, raster, started)?;
+    tt_render::encode_png(&pixels, side, side).map_err(|e| err("render.failed", e.to_string(), json!({})))
 }
 
 /// What [`rasterise`] draws besides the drawing.

@@ -14,6 +14,7 @@ import type { CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
+import { useRenderProbe } from '../state/renderProbe';
 
 type Json = Record<string, unknown>;
 
@@ -85,31 +86,6 @@ const AIDS: Aid[] = [
     },
   },
   {
-    id: 'staticLightTablePanel',
-    label: 'Static light table panel',
-    command: 'drawAid.staticLightTablePanel.set',
-    // The state names the entries, not the panel: the button shows the panel.
-    params: () => ({ visible: true }),
-  },
-  {
-    id: 'staticLightTableAdd',
-    label: 'Send to static light table',
-    command: 'drawAid.staticLightTable.add',
-    params: () => ({}),
-  },
-  {
-    id: 'staticLightTableShowAll',
-    label: 'Show all static light table entries',
-    command: 'drawAid.staticLightTable.set',
-    params: () => ({ all: true, visible: true }),
-  },
-  {
-    id: 'staticLightTableClear',
-    label: 'Clear the static light table',
-    command: 'drawAid.staticLightTable.remove',
-    params: () => ({ all: true }),
-  },
-  {
     id: 'strokes',
     label: 'Show strokes',
     command: 'drawAid.strokes.set',
@@ -160,12 +136,12 @@ const modeOf = (settings: Json): string | null => {
 };
 
 export function ViewChrome({ viewId }: { viewId: string }) {
+  useRenderProbe('ViewChrome');
   const { engine } = useShell();
   const actions = useActions();
   const [aids, setAids] = useState<Json>({});
   const [zoom, setZoom] = useState<{ zoom: number; rotation: number } | null>(null);
   const [symmetry, setSymmetry] = useState<string>('none');
-  const [lightTableEntries, setLightTableEntries] = useState(0);
   const gate = useReadGate();
   const refresh = useCallback(() => {
     const live = gate();
@@ -182,14 +158,6 @@ export function ViewChrome({ viewId }: { viewId: string }) {
       .done.then((env) => {
         if (!live()) return;
         if (env.status === 'ok') setAids(obj(env.result));
-      })
-      .catch(() => undefined);
-    void engine
-      .run('drawAid.staticLightTable.list', {})
-      .done.then((env) => {
-        if (!live()) return;
-        const entries = obj(env.result)['entries'];
-        if (Array.isArray(entries)) setLightTableEntries(entries.length);
       })
       .catch(() => undefined);
     void engine
@@ -273,9 +241,6 @@ export function ViewChrome({ viewId }: { viewId: string }) {
             }}
           >
             {a.label}
-            {a.id === 'staticLightTablePanel' && lightTableEntries > 0
-              ? ` (${String(lightTableEntries)})`
-              : ''}
           </button>
         );
       })}

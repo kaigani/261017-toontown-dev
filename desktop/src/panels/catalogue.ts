@@ -56,3 +56,10 @@ export const TOOL_PALETTES: readonly {
 export function panelInfo(id: string): PanelInfo | undefined {
   return PANEL_CATALOGUE.find((p) => p.id === id);
 }
+
+/** The title a panel shows (its tab, its floating window): the catalogue's, and for the Exposure Sheet the current
+ *  scene's name with it (04 line 805: "the title shows the current scene name"; ruling E-82 item 6). */
+export function panelTitle(id: string, sceneName: string | null | undefined): string {
+  const base = panelInfo(id)?.title ?? id;
+  return id === 'xsheet' && sceneName ? `${base}: ${sceneName}` : base;
+}
