@@ -1,0 +1,9 @@
+{
+  "productHead": "7af0c88d",
+  "reviewHead": "edd2d4d1",
+  "dependencyInstall": "pnpm install --frozen-lockfile succeeded",
+  "command": "pnpm --dir desktop tauri build --no-bundle --config src-tauri/tauri.diagnostics.conf.json",
+  "result": "release diagnostics succeeded in 1m 44s; target reused",
+  "freeDiskGB": 486,
+  "applicationClosed": true
+}
