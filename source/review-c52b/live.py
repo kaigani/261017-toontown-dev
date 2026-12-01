@@ -53,7 +53,39 @@ async def test(t,n):
   # Shift click selects the complete range.
   i=d.INPUT(type=1);i.ki=d.KEYBDINPUT(0,0x2a,8,0,None);d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i));mouse('Bob',6);i.ki.dwFlags=10;d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
   await state('range'); await menu('Bob',3,'exposure1'); await state('ones')
- out=ROOT/'reviews/evidence/M5-C5.2b-r1b/review'/('step%d.json'%n);out.write_text(json.dumps(result,indent=2,ensure_ascii=True)+'\n',encoding='utf-8')
+ if n==2:
+  await menu('Bob',3,'exposureN')
+  result['defaultN']=t.cdp.js("document.querySelector('[data-tt-id=\"cellExposureN.value\"]').value")
+  t.click('cellExposureN.value');key(0x24);key(0x23,0x10);text('4');t.click('cellExposureN.submit');await asyncio.sleep(.5);await state('set4')
+  await c('edit.undo',{})
+  mouse('Bob',5);await menu('Bob',5,'extend')
+  result['defaultExtend']=t.cdp.js("document.querySelector('[data-tt-id=\"cellExtend.value\"]').value")
+  t.click('cellExtend.value');key(0x24);key(0x23,0x10);text('10');t.click('cellExtend.submit');await asyncio.sleep(.5);await state('extended10')
+  await menu('Bob',5,'exposureN');t.click('cellExposureN.cancel');await state('cancel')
+ if n==3:
+  await menu('Bob',2,'insertCells')
+  result['fields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cellInsert\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled}))")
+  print(result['fields'],flush=True)
+  t.click('cellInsert.count');key(0x24);key(0x23,0x10);text('2')
+  t.click('cellInsert.allElements')
+  result['namedAfterAll']=t.rect('cellInsert.named')
+  t.click('cellInsert.submit');await asyncio.sleep(.5);await state('insert2all')
+ if n==4:
+  result['emptyMenu']=await menu('Bob',8);key(0x1b)
+  mouse('Bob',1)
+  i=d.INPUT(type=1);i.ki=d.KEYBDINPUT(0,0x2a,8,0,None);d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i));mouse('Bob',2);i.ki.dwFlags=10;d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
+  await menu('Bob',1,'copy');await menu('Bob',8,'pasteNewDrawings');await state('pasteNew')
+  result['bobBank']=await c('element.drawing.list',{'elementId':els['Bob']})
+  await menu('Alice',7,'paste');await state('pasteAlice');result['aliceBank']=await c('element.drawing.list',{'elementId':els['Alice']})
+ if n==5:
+  result['blankMenu']=await menu('Bob',9);key(0x1b)
+  result['drawingMenu']=await menu('Bob',1,'lock');await state('locked')
+  result['element']=await c('element.get',{'elementId':els['Bob']})
+  result['bank']=await c('element.drawing.list',{'elementId':els['Bob']})
+  result['indicators']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/lock/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,title:e.title}))")
+  await menu('Bob',1,'clearDrawing');await asyncio.sleep(.5);await state('clearLocked')
+  result['refusal']=t.cdp.js("document.body.innerText.slice(-2500)")
+ out=ROOT/'reviews/evidence/M5-C5.2b-r1b/review'/('step%d.json'%n);out.write_text(json.dumps(result,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline=chr(10))
  print('Saved step',n,flush=True)
 
 async def main(n):
