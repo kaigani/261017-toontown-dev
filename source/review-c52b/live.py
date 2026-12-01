@@ -19,11 +19,13 @@ def text(s):
 
 async def test(t,n):
  c=t.cmd
- await c('project.create',{'name':'R1B','onUnsaved':'fail'})
+ await c('project.open',{'path':sys.argv[2],'onUnsaved':'discard'}) if n==71 else await c('project.create',{'name':'R1B','onUnsaved':'fail'})
  els={}
  found=await c('doc.object.find',{'type':'element','name':'Drawing'})
- for it in found.get('items',found.get('matches',[])): await c('element.delete',{'elementIds':[it['id']]})
+ for it in ([] if n==71 else found.get('items',found.get('matches',[]))): await c('element.delete',{'elementIds':[it['id']]})
  for name,nums in [('Bob',3),('Alice',2)]:
+  if n==71:
+   found=await c('doc.object.find',{'type':'element','name':name});els[name]=found.get('items',found.get('matches',[]))[0]['id'];continue
   el=(await c('element.create',{'type':'drawing','name':name}))['elementIds'][0]; els[name]=el
   for num in range(1,nums+1): await c('element.drawing.create',{'elementId':el,'name':str(num),'exposeFrom':num*2-1,'exposeTo':num*2})
  await c('window.panel.set',{'panelId':'xsheet','visible':True,'focus':True})
@@ -97,7 +99,7 @@ async def test(t,n):
   result['element']=await c('element.get',{'elementId':els['Bob']})
   result['bank']=await c('element.drawing.list',{'elementId':els['Bob']})
   result['indicators']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/lock/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,title:e.title}))")
-  key(0x1b);shot=t.cdp.call('Page.captureScreenshot',{}) if False else None
+  key(0x1b);shot=t.cdp.call('Page.captureScreenshot',{});path=t.work/'lock.png';path.write_bytes(base64.b64decode(shot['result']['data']));print('LOCK_SHOT',str(path),flush=True)
   await menu('Bob',1,'clearDrawing');await asyncio.sleep(.5);await state('clearLocked')
   result['refusal']=t.cdp.js("document.body.innerText.slice(-2500)")
  if n in (6,7):
@@ -111,9 +113,15 @@ async def test(t,n):
    items=(await c('xsheet.lightTable.list',{}))['items'];item=next(x for x in items if x['elementId']==els['Bob']);right_at(at_control('xsheet.lightTable.'+item['itemId']+'.label'));await asyncio.sleep(.3);t.click('xsheet.lightTableItemMenu.xsheet.lightTable.item.delete');await lt('removed');result['bankAfterRemove']=await c('element.drawing.list',{'elementId':els['Bob']})
   else:
    items=(await c('xsheet.lightTable.list',{}))['items'];first=items[0]['itemId'];second=items[1]['itemId']
-   t.click('xsheet.lightTable.'+first+'.placement');await lt('under')
+   t.click('xsheet.lightTable.'+first+'.placement');t.click('xsheet.lightTable.'+second+'.placement');t.click('xsheet.lightTable.'+second+'.placement');await lt('under')
    drag(at_control('xsheet.lightTable.'+first+'.label'),at_control('xsheet.lightTable.'+second+'.label'));await asyncio.sleep(.5);await lt('reordered')
    await c('project.saveAs',{'path':str(t.work/'Saved.animpkg'),'onExists':'overwrite'});result['savedPath']=str(t.work/'Saved.animpkg')
+ if n==71:
+  t.click('xsheet.lightTablePanel') if not t.rect('xsheet.lightTable') else None
+  await lt('reopened')
+  for action in ('hideAll','showAll','deleteAll'):
+   r=t.cdp.js("document.querySelector('[data-tt-id=\"xsheet.lightTable\"]').getBoundingClientRect().toJSON()")
+   right_at([r['x']+r['width']/2,r['bottom']-20]);await asyncio.sleep(.3);t.click('xsheet.lightTablePanelMenu.xsheet.lightTable.'+action);await asyncio.sleep(.3);await lt(action)
  if n==8:
   t.click('xsheet.elementList');await asyncio.sleep(.5);t.click('xsheet.elementList.'+els['Bob']+'.name');await state('listSelect')
   t.click('xsheet.elementList.'+els['Bob']+'.visible');await state('hidden');result['elementHidden']=await c('element.get',{'elementId':els['Bob']})
@@ -141,6 +149,7 @@ async def test(t,n):
    t.click(dialog+'.value');key(0x24);key(0x23,0x10);text(value);t.click(dialog+'.submit');await asyncio.sleep(.5);await state(dialog)
  out=ROOT/'reviews/evidence/M5-C5.2b-r1b/review'/('step%d.json'%n);out.write_text(json.dumps(result,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline=chr(10))
  print('Saved step',n,flush=True)
+ if n==7:d.choose_menu(['File','Quit']);await asyncio.sleep(1)
 
 async def main(n):
  work=Path(tempfile.mkdtemp(prefix='c52b-r1b-')); user=work/'user';(user/'Settings').mkdir(parents=True)
@@ -153,7 +162,11 @@ async def main(n):
   async with contextlib.AsyncExitStack() as stack:
    client=await stack.enter_async_context(e.httpx2.AsyncClient(headers={'Authorization':'Bearer '+disc['token']},timeout=60))
    streams=await stack.enter_async_context(e.streamable_http_client(disc['endpoint'],http_client=client))
-   session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1]));await session.initialize();await asyncio.sleep(2)
+   from mcp import types
+   async def roots(ctx):
+    paths=[work]+([Path(sys.argv[2]).parent] if len(sys.argv)>2 else [])
+    return types.ListRootsResult(roots=[types.Root(uri=p.resolve().as_uri(),name='review') for p in paths])
+   session=await stack.enter_async_context(e.ClientSession(streams[0],streams[1],list_roots_callback=roots));await session.initialize();await asyncio.sleep(2)
    await test(d.Table(session,None,work,work),n)
  finally:e.stop(proc)
 if __name__=='__main__': asyncio.run(main(int(sys.argv[1])))
