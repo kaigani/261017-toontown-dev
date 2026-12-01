@@ -20,7 +20,7 @@ import { PanelBody } from '../panels/PanelBody';
 import { useActions } from '../shell/actionsApi';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt, type MenuGroup } from '../shell/contextMenuModel';
-import { useSlice } from '../state/context';
+import { useStoreValue } from '../state/context';
 import { useAppliedTheme } from '../theme/theme';
 import type { AppState, Arrangement, Layout, PanelEntry } from '../state/types';
 import { applyPlan } from './applyPlan';
@@ -34,14 +34,29 @@ function PanelComponent(props: IDockviewPanelProps<{ panelId: string }>) {
   return <PanelBody panelId={props.params.panelId} />;
 }
 
+/** A dock tab's title (04 line 805; E-82 item 6: the Exposure Sheet's names the current scene). It reads the scene's name
+ *  alone, so a playback frame (which changes the app state at every frame) renders no tab title. */
+export function TabTitle({ id }: { id: string }) {
+  const sceneName = useStoreValue(
+    (s) => (s.slices.appState as AppState | null | undefined)?.scene?.name ?? null,
+  );
+  const shownTitle = panelTitle(id, sceneName);
+  return (
+    <span data-tt-role="text" data-tt-id={`tab.${id}.title`} data-tt-value={shownTitle}>
+      {shownTitle}
+    </span>
+  );
+}
+
 function Tab(props: IDockviewPanelHeaderProps<{ panelId: string }>) {
   const actions = useActions();
   const id = props.params.panelId;
-  const panels = (useSlice('panels') as readonly PanelEntry[] | undefined) ?? [];
-  const floating = panels.find((p) => p.panelId === id)?.floating === true;
-  // The title shown: the Exposure Sheet's names the current scene (04 line 805; E-82 item 6).
-  const app = useSlice('appState') as AppState | null | undefined;
-  const shownTitle = panelTitle(id, app?.scene?.name);
+  // The panel's floating flag alone (a store change elsewhere, a playback frame, renders no tab).
+  const floating = useStoreValue(
+    (s) =>
+      ((s.slices.panels as readonly PanelEntry[] | undefined) ?? []).find((p) => p.panelId === id)
+        ?.floating === true,
+  );
   const [menu, setMenu] = useState<MenuAt | null>(null);
   // The shown tab of its group is reported as selected (the UI tree's `checked`; O-5).
   const [shown, setShown] = useState(props.api.isVisible);
@@ -73,9 +88,7 @@ function Tab(props: IDockviewPanelHeaderProps<{ panelId: string }>) {
         setMenu(menuAt(e));
       }}
     >
-      <span data-tt-role="text" data-tt-id={`tab.${id}.title`} data-tt-value={shownTitle}>
-        {shownTitle}
-      </span>
+      <TabTitle id={id} />
       <button
         type="button"
         className="dock-tab-close"

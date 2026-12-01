@@ -790,15 +790,22 @@ class Table:
                 click["ok"] = ok
                 rec["clicks"].append(click)
                 ok_all = ok_all and ok
-            rec["ok"] = ok_all
             total = time.monotonic() - began
+            # A row's own bound (seconds): a row that passes only after a long wait is a regression to see, not time
+            # to absorb (the playback rows: playStop took 18.5 s on Windows CI, then 385 s and 507 s after E-82).
+            bound = r.get("bound")
+            if bound is not None and total > bound:
+                ok_all = False
+                rec["boundExceeded"] = {"seconds": round(total, 1), "bound": bound}
+            rec["ok"] = ok_all
             if total > 30.0:
                 t0 = time.monotonic()
                 await e2e.run_cmd(self.s, "app.info.get", {})
                 print(f"note D-39 {name}: {total:.1f} s; phases {phases}; a trivial read now answers in "
                       f"{time.monotonic() - t0:.2f} s", flush=True)
             self.run.check(ok_all, f"D-39 {name}: {self.CLAIM} ({r['spec']})",
-                           [{k: c[k] for k in ("expected", "sent", "effect", "steps", "expectedSteps")} for c in rec["clicks"]])
+                           [{k: c[k] for k in ("expected", "sent", "effect", "steps", "expectedSteps")} for c in rec["clicks"]]
+                           + ([{"boundExceeded": rec["boundExceeded"], "phases": phases}] if "boundExceeded" in rec else []))
             if r.get("after"):
                 await r["after"]()
         except Exception as ex:  # noqa: BLE001 - the row fails with its text, the table goes on
@@ -4917,13 +4924,16 @@ async def timeline_rows(t: Table, bob: str) -> list:
                  "action": ("dom", "mainToolbar.playStop"),
                  "expect": lambda b: ("playback.stop" if b["playing"] else "playback.start", {}), "label": None,
                  "setup": setup("a", "a", looping), "state": state, "toggle": True,
+                 # The row fails past 60 s (18.5 s on the Windows runner before E-82; a regression of per-frame work in
+                 # the window shows here first, on a runner without a GPU).
+                 "bound": 60.0,
                  "effect": lambda b, a, k: a["playing"] is (not b["playing"]), "disabled": ("dom", "mainToolbar.playStop")})
     rows.append({"name": "main toolbar › lastFrame", "spec": f"{spec_line('timeline.currentFrame.move')}; 09 §2.2",
                  "action": ("dom", "mainToolbar.lastFrame"),
                  "expect": ("timeline.currentFrame.move", {"direction": "last", "withinRange": True}), "label": None,
                  "setup": setup("a", "a"), "state": state,
                  "effect": lambda b, a, k: a["frame"] == a["range"]["end"] and a["frame"] != b["frame"],
-                 "disabled": ("dom", "mainToolbar.lastFrame")})
+                 "bound": 60.0, "disabled": ("dom", "mainToolbar.lastFrame")})
 
     # The undo step each command makes: its label as the kernel declares it (`describe_command`'s `undoLabel`; none
     # for UI state, selections and view settings).
