@@ -59,7 +59,7 @@ async def test(t,n):
   if n==4:
    drag(pt('Bob',1),pt('Bob',4));await state('range');await menu(2,'changeLabel');replace('3');live.key(0x0d);await asyncio.sleep(.5);await state('label3');await c('edit.undo',{});await state('undo');cell('Bob',6);live.key(0x26);live.key(0x26);live.text('1');live.key(0x0d);await asyncio.sleep(.5);await state('arrowsTyped')
   if n==5:
-   drag(pt('Bob',5),pt('Bob',6));await menu(5,'extend');t.click('cellExtend.value');replace('2');t.click('cellExtend.submit');await asyncio.sleep(.5);out['refusal']=ui();await state('refused');t.click('cellExtend.value');replace('10');t.click('cellExtend.submit');await asyncio.sleep(.5);await state('accepted')
+   drag(pt('Bob',5),pt('Bob',6));await menu(5,'extend');t.click('cellExtend.value');replace('2');t.click('cellExtend.submit');await asyncio.sleep(.5);out['refusal']=ui();await state('refused');t.click('cellExtend.value');replace('10');live.key(0x09);out['committed10']=ui();t.click('cellExtend.submit');await asyncio.sleep(2);out['afterConfirm']=ui();await state('accepted')
   if n in (6,7):
    def grid():return t.cdp.js("document.querySelector('[data-tt-id=\"xsheet.grid\"]').getBoundingClientRect().toJSON()")
    def scroll():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/xsheet/.test(e.dataset.ttId)&&e.scrollTop).map(e=>({id:e.dataset.ttId,top:e.scrollTop,text:e.innerText?.slice(0,200)}))")
@@ -70,8 +70,8 @@ async def test(t,n):
     drag(pt('Bob',1),pt('Bob',2));await state('selected');move(pt('Bob',1));D.e6._send_button(True);time.sleep(.1);move(edge);time.sleep(2);out['heldScroll']=scroll();D.e6._send_button(False);await asyncio.sleep(.5);await state('moved');await c('edit.undo',{});await state('undo')
     # Wheel back to frame one using real input.
     move(edge)
-    D.e6.os_wheel(D.e.APP_PID['pid'],0,1200) if False else None
-    out['repeatStart']=scroll()
+    D._send_mouse(0x0800,120*100);time.sleep(.6)
+    out['repeatStart']=scroll();drag(pt('Bob',1),pt('Bob',2));await state('repeatSelected');move(pt('Bob',1));D.e6._send_button(True);time.sleep(.1);move(edge);time.sleep(2);out['escapeHeldScroll']=scroll();live.key(0x1b);D.e6._send_button(False);await asyncio.sleep(.5);await state('escaped')
   if n==8:
    cell('Bob',2)
    for vk,label in [(0xdd,'sheetNext'),(0xdb,'sheetPrevious')]:live.key(vk);await state(label)
