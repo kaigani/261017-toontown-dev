@@ -21,6 +21,8 @@ async def test(t,n):
  c=t.cmd
  await c('project.create',{'name':'R1B','onUnsaved':'fail'})
  els={}
+ found=await c('doc.object.find',{'type':'element','name':'Drawing'})
+ for it in found.get('items',found.get('matches',[])): await c('element.delete',{'elementIds':[it['id']]})
  for name,nums in [('Bob',3),('Alice',2)]:
   el=(await c('element.create',{'type':'drawing','name':name}))['elementIds'][0]; els[name]=el
   for num in range(1,nums+1): await c('element.drawing.create',{'elementId':el,'name':str(num),'exposeFrom':num*2-1,'exposeTo':num*2})
@@ -41,7 +43,7 @@ async def test(t,n):
   x,y=point(name,frame); h=d.front(); p=d.wintypes.POINT(0,0);d.u32.ClientToScreen(h,ctypes.byref(p)); ratio=t.cdp.js('devicePixelRatio'); (d.right_click_screen if right else d.click_screen)(p.x+x*ratio,p.y+y*ratio)
  async def menu(name,frame,item=None):
   mouse(name,frame,True); await asyncio.sleep(.5)
-  items=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"xsheet.cellMenu.\"]')].map(e=>({id:e.getAttribute('data-tt-id'),text:e.textContent,disabled:e.disabled}))")
+  items=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"xsheet.cellMenu.\"]')].map(e=>({id:e.getAttribute('data-tt-id'),text:e.textContent,disabled:e.disabled,ariaDisabled:e.getAttribute('aria-disabled')}))")
   if item:t.click('xsheet.cellMenu.xsheet.cell.'+item); await asyncio.sleep(.5)
   return items
  await state('fixture')
@@ -64,7 +66,7 @@ async def test(t,n):
   await menu('Bob',5,'exposureN');t.click('cellExposureN.cancel');await state('cancel')
  if n==3:
   await menu('Bob',2,'insertCells')
-  result['fields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cellInsert\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled}))")
+  result['fields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cellInsert\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,ariaDisabled:e.getAttribute('aria-disabled')}))")
   print(result['fields'],flush=True)
   t.click('cellInsert.count');key(0x24);key(0x23,0x10);text('2')
   t.click('cellInsert.all')
@@ -80,7 +82,7 @@ async def test(t,n):
   i=d.INPUT(type=1);i.ki=d.KEYBDINPUT(0,0x2a,8,0,None);d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i));mouse('Bob',2);i.ki.dwFlags=10;d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
   await menu('Bob',1,'copy');await menu('Bob',8,'pasteNewDrawings');await state('pasteNew')
   result['bobBank']=await c('element.drawing.list',{'elementId':els['Bob']})
-  await menu('Alice',7,'paste');await state('pasteAlice');result['aliceBank']=await c('element.drawing.list',{'elementId':els['Alice']})
+  mouse('Alice',7);await menu('Alice',7,'paste');await state('pasteAlice');result['aliceBank']=await c('element.drawing.list',{'elementId':els['Alice']})
  if n==5:
   result['blankMenu']=await menu('Bob',9);key(0x1b)
   result['drawingMenu']=await menu('Bob',1,'lock');await state('locked')
