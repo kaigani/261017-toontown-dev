@@ -1,0 +1,321 @@
+{
+  "step": 6,
+  "checks": [
+    {
+      "label": "fixture",
+      "sheet": {
+        "sceneId": "sc_01M8QYR1RXPJN5T953ES5RV8GB",
+        "rev": 9,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 6,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8007JB5DQJ3TM4M48A0",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8005728QTR6VA2ZBD8J",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800G9RA81GMANVFK5PN",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800HMDBQSECN1VP5BZG",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800A2FA094NR6K1S4WG",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800BF3XGEGXZK4Q211Z",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800AF5F56MGZ45XVN95",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.311Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.314Z",
+            "objectCount": 4
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.317Z",
+            "objectCount": 3
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.321Z",
+            "objectCount": 3
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.376Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.404Z",
+            "objectCount": 4
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.432Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-7eedc3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:45:27.454Z",
+            "objectCount": 3
+          }
+        ],
+        "position": 8,
+        "cleanPosition": 0,
+        "total": 8
+      },
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800A2FA094NR6K1S4WG"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800A2FA094NR6K1S4WG",
+        "currentFrame": 1
+      }
+    }
+  ],
+  "sentBob": {
+    "items": [
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN8007JB5DQJ3TM4M48A0",
+        "drawingId": "dr_01K7JJN8005728QTR6VA2ZBD8J",
+        "label": "1 in Bob",
+        "visible": true,
+        "placement": "under"
+      }
+    ]
+  },
+  "draggedAlice": {
+    "items": [
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN8007JB5DQJ3TM4M48A0",
+        "drawingId": "dr_01K7JJN8005728QTR6VA2ZBD8J",
+        "label": "1 in Bob",
+        "visible": true,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800A2FA094NR6K1S4WG",
+        "drawingId": "dr_01K7JJN800AF5F56MGZ45XVN95",
+        "label": "2 in Alice",
+        "visible": true,
+        "placement": "under"
+      }
+    ]
+  },
+  "controls": [
+    {
+      "id": "xsheet.lightTable.lt1",
+      "text": "Under1 in Bob",
+      "tag": "DIV"
+    },
+    {
+      "id": "xsheet.lightTable.lt1.visible",
+      "text": "",
+      "tag": "INPUT"
+    },
+    {
+      "id": "xsheet.lightTable.lt1.placement",
+      "text": "Under",
+      "tag": "BUTTON"
+    },
+    {
+      "id": "xsheet.lightTable.lt1.label",
+      "text": "1 in Bob",
+      "tag": "SPAN"
+    },
+    {
+      "id": "xsheet.lightTable.lt2",
+      "text": "Under2 in Alice",
+      "tag": "DIV"
+    },
+    {
+      "id": "xsheet.lightTable.lt2.visible",
+      "text": "",
+      "tag": "INPUT"
+    },
+    {
+      "id": "xsheet.lightTable.lt2.placement",
+      "text": "Under",
+      "tag": "BUTTON"
+    },
+    {
+      "id": "xsheet.lightTable.lt2.label",
+      "text": "2 in Alice",
+      "tag": "SPAN"
+    }
+  ],
+  "dialogFields": [
+    "cellRenameDrawing",
+    "cellRenameDrawing.value",
+    "cellRenameDrawing.cancel",
+    "cellRenameDrawing.submit"
+  ],
+  "renamed": {
+    "items": [
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN8007JB5DQJ3TM4M48A0",
+        "drawingId": "dr_01K7JJN8005728QTR6VA2ZBD8J",
+        "label": "Renamed in Bob",
+        "visible": true,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800A2FA094NR6K1S4WG",
+        "drawingId": "dr_01K7JJN800AF5F56MGZ45XVN95",
+        "label": "2 in Alice",
+        "visible": true,
+        "placement": "under"
+      }
+    ]
+  },
+  "removed": {
+    "items": [
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800A2FA094NR6K1S4WG",
+        "drawingId": "dr_01K7JJN800AF5F56MGZ45XVN95",
+        "label": "2 in Alice",
+        "visible": true,
+        "placement": "under"
+      }
+    ]
+  },
+  "bankAfterRemove": {
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800G9RA81GMANVFK5PN",
+        "name": "2",
+        "exposures": [
+          {
+            "from": 3,
+            "to": 4
+          }
+        ],
+        "useCount": 2,
+        "locked": false,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      },
+      {
+        "id": "dr_01K7JJN800HMDBQSECN1VP5BZG",
+        "name": "3",
+        "exposures": [
+          {
+            "from": 5,
+            "to": 6
+          }
+        ],
+        "useCount": 2,
+        "locked": false,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      },
+      {
+        "id": "dr_01K7JJN8005728QTR6VA2ZBD8J",
+        "name": "Renamed",
+        "exposures": [
+          {
+            "from": 1,
+            "to": 2
+          }
+        ],
+        "useCount": 2,
+        "locked": false,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      }
+    ]
+  }
+}
