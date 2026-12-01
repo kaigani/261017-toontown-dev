@@ -81,7 +81,7 @@ async def test(t,n):
   if n==9:
    t.click('xsheet.elementList');await asyncio.sleep(.5)
    a=rect('xsheet.elementList.'+els['Bob']+'.name');b=rect('xsheet.elementList.'+els['Alice']+'.name')
-   move(a);D.e6._send_button(True);await c('element.order.set',{'order':'xsheet','elementIds':[els['Alice'],els['Bob']]});await asyncio.sleep(.5);move(b);D.e6._send_button(False);await asyncio.sleep(.5);out['refusal']=ui();await state('conflict')
+   t.cdp.record();t.clear();move(a);D.e6._send_button(True);await asyncio.sleep(.3);out['pressed']=t.cdp.js("[...document.querySelectorAll('[data-tt-role=listitem]')].map(e=>({id:e.dataset.ttId,capture:e.hasPointerCapture(1)}))");await c('element.order.set',{'order':'xsheet','elementIds':[els['Alice'],els['Bob']]});await asyncio.sleep(.5);move(b);D.e6._send_button(False);await asyncio.sleep(.5);out['refusal']=ui();out['dragCommands']=[{'command':x.get('command'),'params':x.get('params')} for x in t.recorded()];await state('conflict')
    drag(rect('xsheet.elementList.'+els['Alice']+'.name'),rect('xsheet.elementList.'+els['Bob']+'.name'));await state('plainDrag')
   if n==10:
    t.click('xsheet.thumbnails');await asyncio.sleep(3)
