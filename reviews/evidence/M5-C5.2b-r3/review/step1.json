@@ -1,0 +1,263 @@
+{
+  "step": 1,
+  "checks": [
+    {
+      "label": "fixture",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SD1BEFYN3YS6BEYC0XCFN8",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8007XC202T4JV4BFYNE",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X4NVBN9EP4CH50EF",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800HARADT06N469F0M5",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800SSZN881ABWZ5Z7DF",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800591VDMRC1Q22VDSX",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TT92C8WR8ZK3SDF7",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8001GSW2ADM8JDZ77BQ",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800591VDMRC1Q22VDSX"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800591VDMRC1Q22VDSX",
+        "currentFrame": 1
+      },
+      "history": {
+        "position": 12,
+        "total": 12,
+        "last": {
+          "index": 12,
+          "stepId": "u-12",
+          "label": "Attach",
+          "source": "agent",
+          "agentSessionId": "s1-03f64c",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:14:27.046Z",
+          "objectCount": 1
+        }
+      }
+    },
+    {
+      "label": "refused",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SD1BEFYN3YS6BEYC0XCFN8",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8007XC202T4JV4BFYNE",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X4NVBN9EP4CH50EF",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800HARADT06N469F0M5",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800SSZN881ABWZ5Z7DF",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800591VDMRC1Q22VDSX",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TT92C8WR8ZK3SDF7",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8001GSW2ADM8JDZ77BQ",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN8007XC202T4JV4BFYNE"
+        ],
+        "from": 5,
+        "to": 6,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN8007XC202T4JV4BFYNE",
+        "currentFrame": 5
+      },
+      "history": {
+        "position": 12,
+        "total": 12,
+        "last": {
+          "index": 12,
+          "stepId": "u-12",
+          "label": "Attach",
+          "source": "agent",
+          "agentSessionId": "s1-03f64c",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:14:27.046Z",
+          "objectCount": 1
+        }
+      }
+    },
+    {
+      "label": "accepted",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SD1BEFYN3YS6BEYC0XCFN8",
+        "rev": 14,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8007XC202T4JV4BFYNE",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X4NVBN9EP4CH50EF",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800HARADT06N469F0M5",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800SSZN881ABWZ5Z7DF",
+                "from": 5,
+                "to": 10
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800591VDMRC1Q22VDSX",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TT92C8WR8ZK3SDF7",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8001GSW2ADM8JDZ77BQ",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN8007XC202T4JV4BFYNE"
+        ],
+        "from": 5,
+        "to": 6,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN8007XC202T4JV4BFYNE",
+        "currentFrame": 5
+      },
+      "history": {
+        "position": 13,
+        "total": 13,
+        "last": {
+          "index": 13,
+          "stepId": "u-13",
+          "label": "Extend Exposure",
+          "source": "user",
+          "time": "2026-12-01T18:14:39.931Z",
+          "objectCount": 1
+        }
+      }
+    }
+  ],
+  "refusal": {
+    "text": "Play\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nExposure sheet opened\nExtend exposure: the target frame 2 is before the selection; the minimum is 5\nScene-1 \u00b7 frame 5\n2 selected\nAgent: mcp\nExtend Exposure\nTo frame \n\nthe target frame 2 is before the selection; the minimum is 5\n\nCancel\nOK",
+    "inputs": [
+      {
+        "id": "cellExtend.value",
+        "value": "2",
+        "invalid": null
+      }
+    ]
+  },
+  "afterConfirm": {
+    "text": "Play\nDrawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet: Scene-1\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nExposure sheet opened\nExtend exposure: the target frame 2 is before the selection; the minimum is 5\nScene-1 \u00b7 frame 5\n2 selected\nAgent: mcp",
+    "inputs": []
+  }
+}

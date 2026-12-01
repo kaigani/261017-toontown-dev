@@ -1,0 +1,753 @@
+{
+  "step": 3,
+  "checks": [
+    {
+      "label": "fixture",
+      "xsheet.exposures.get": {
+        "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+        "rev": 13,
+        "sceneLength": 100,
+        "from": 1,
+        "to": 100,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800NRBSQKWY4EPT78XZ",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800ASR7ZD8TMDV51CFG",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8000ZRMPCPCG11ZRX85",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800DA4ADZA8W5SZN1KM",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800C59YH3DHY81K0WQZ",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800PG71WVV0BSECSV0Z",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "cell.selection.get": {
+        "elementIds": [
+          "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+        "currentFrame": 1
+      },
+      "history": {
+        "position": 12,
+        "total": 12,
+        "last": {
+          "index": 12,
+          "stepId": "u-12",
+          "label": "Attach",
+          "source": "agent",
+          "agentSessionId": "s1-a8379e",
+          "agentName": "mcp",
+          "time": "2026-12-01T18:16:11.280Z",
+          "objectCount": 1
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "app.state.get": {
+        "ms": 4.17,
+        "state": {
+          "project": {
+            "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+            "name": "R3",
+            "path": null,
+            "dirty": true,
+            "globalLibraryDirty": false,
+            "readOnly": false
+          },
+          "scene": {
+            "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+            "name": "Scene-1",
+            "frameCount": 100
+          },
+          "frame": 7,
+          "element": {
+            "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "type": "drawing"
+          },
+          "drawing": null,
+          "mode": "drawing",
+          "activeView": {
+            "viewId": "drawingView",
+            "panelId": "drawingView",
+            "type": "drawing"
+          },
+          "focusedPanel": "xsheet",
+          "activeTool": null,
+          "selection": {
+            "context": "timeline",
+            "ids": [
+              "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+            ],
+            "kinds": [
+              "element"
+            ]
+          },
+          "workspace": {
+            "name": "Default",
+            "modified": true
+          },
+          "playback": {
+            "playing": true
+          },
+          "startScreenVisible": false,
+          "modal": null,
+          "agentSessions": [
+            {
+              "sessionId": "s1-a8379e",
+              "name": "mcp",
+              "acting": false
+            }
+          ],
+          "fullScreen": false,
+          "agent": {
+            "sessionId": "s1-a8379e",
+            "client": "mcp",
+            "policy": "autonomous",
+            "scopes": [
+              "read",
+              "edit",
+              "ui",
+              "input",
+              "files.read",
+              "files.write",
+              "prefs",
+              "library.global"
+            ],
+            "paused": false,
+            "limits": {
+              "policy": "autonomous",
+              "maxJobs": 2,
+              "maxBatchSteps": 1000,
+              "maxInlineImagePx": 2048,
+              "maxInlineBytes": 52428800,
+              "askInApp": true,
+              "letAgentMoveView": true,
+              "highlightAgentChanges": true
+            }
+          }
+        }
+      },
+      "playback.state.get": {
+        "ms": 3.52,
+        "state": {
+          "playing": true,
+          "mode": "scene",
+          "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+          "frame": 8,
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 100,
+            "sceneLength": 100
+          },
+          "rate": {
+            "setting": "project",
+            "fps": 24.0
+          },
+          "loop": true,
+          "forceRate": false,
+          "sound": false,
+          "scrubbing": false,
+          "measuredFps": 23.5,
+          "droppedFrames": 0
+        }
+      }
+    },
+    {
+      "app.state.get": {
+        "ms": 3.24,
+        "state": {
+          "project": {
+            "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+            "name": "R3",
+            "path": null,
+            "dirty": true,
+            "globalLibraryDirty": false,
+            "readOnly": false
+          },
+          "scene": {
+            "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+            "name": "Scene-1",
+            "frameCount": 100
+          },
+          "frame": 32,
+          "element": {
+            "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "type": "drawing"
+          },
+          "drawing": null,
+          "mode": "drawing",
+          "activeView": {
+            "viewId": "drawingView",
+            "panelId": "drawingView",
+            "type": "drawing"
+          },
+          "focusedPanel": "xsheet",
+          "activeTool": null,
+          "selection": {
+            "context": "timeline",
+            "ids": [
+              "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+            ],
+            "kinds": [
+              "element"
+            ]
+          },
+          "workspace": {
+            "name": "Default",
+            "modified": true
+          },
+          "playback": {
+            "playing": true
+          },
+          "startScreenVisible": false,
+          "modal": null,
+          "agentSessions": [
+            {
+              "sessionId": "s1-a8379e",
+              "name": "mcp",
+              "acting": false
+            }
+          ],
+          "fullScreen": false,
+          "agent": {
+            "sessionId": "s1-a8379e",
+            "client": "mcp",
+            "policy": "autonomous",
+            "scopes": [
+              "read",
+              "edit",
+              "ui",
+              "input",
+              "files.read",
+              "files.write",
+              "prefs",
+              "library.global"
+            ],
+            "paused": false,
+            "limits": {
+              "policy": "autonomous",
+              "maxJobs": 2,
+              "maxBatchSteps": 1000,
+              "maxInlineImagePx": 2048,
+              "maxInlineBytes": 52428800,
+              "askInApp": true,
+              "letAgentMoveView": true,
+              "highlightAgentChanges": true
+            }
+          }
+        }
+      },
+      "playback.state.get": {
+        "ms": 2.39,
+        "state": {
+          "playing": true,
+          "mode": "scene",
+          "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+          "frame": 32,
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 100,
+            "sceneLength": 100
+          },
+          "rate": {
+            "setting": "project",
+            "fps": 24.0
+          },
+          "loop": true,
+          "forceRate": false,
+          "sound": false,
+          "scrubbing": false,
+          "measuredFps": 23.9,
+          "droppedFrames": 0
+        }
+      }
+    },
+    {
+      "app.state.get": {
+        "ms": 3.23,
+        "state": {
+          "project": {
+            "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+            "name": "R3",
+            "path": null,
+            "dirty": true,
+            "globalLibraryDirty": false,
+            "readOnly": false
+          },
+          "scene": {
+            "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+            "name": "Scene-1",
+            "frameCount": 100
+          },
+          "frame": 56,
+          "element": {
+            "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "type": "drawing"
+          },
+          "drawing": null,
+          "mode": "drawing",
+          "activeView": {
+            "viewId": "drawingView",
+            "panelId": "drawingView",
+            "type": "drawing"
+          },
+          "focusedPanel": "xsheet",
+          "activeTool": null,
+          "selection": {
+            "context": "timeline",
+            "ids": [
+              "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+            ],
+            "kinds": [
+              "element"
+            ]
+          },
+          "workspace": {
+            "name": "Default",
+            "modified": true
+          },
+          "playback": {
+            "playing": true
+          },
+          "startScreenVisible": false,
+          "modal": null,
+          "agentSessions": [
+            {
+              "sessionId": "s1-a8379e",
+              "name": "mcp",
+              "acting": false
+            }
+          ],
+          "fullScreen": false,
+          "agent": {
+            "sessionId": "s1-a8379e",
+            "client": "mcp",
+            "policy": "autonomous",
+            "scopes": [
+              "read",
+              "edit",
+              "ui",
+              "input",
+              "files.read",
+              "files.write",
+              "prefs",
+              "library.global"
+            ],
+            "paused": false,
+            "limits": {
+              "policy": "autonomous",
+              "maxJobs": 2,
+              "maxBatchSteps": 1000,
+              "maxInlineImagePx": 2048,
+              "maxInlineBytes": 52428800,
+              "askInApp": true,
+              "letAgentMoveView": true,
+              "highlightAgentChanges": true
+            }
+          }
+        }
+      },
+      "playback.state.get": {
+        "ms": 2.94,
+        "state": {
+          "playing": true,
+          "mode": "scene",
+          "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+          "frame": 56,
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 100,
+            "sceneLength": 100
+          },
+          "rate": {
+            "setting": "project",
+            "fps": 24.0
+          },
+          "loop": true,
+          "forceRate": false,
+          "sound": false,
+          "scrubbing": false,
+          "measuredFps": 23.9,
+          "droppedFrames": 0
+        }
+      }
+    },
+    {
+      "app.state.get": {
+        "ms": 3.15,
+        "state": {
+          "project": {
+            "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+            "name": "R3",
+            "path": null,
+            "dirty": true,
+            "globalLibraryDirty": false,
+            "readOnly": false
+          },
+          "scene": {
+            "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+            "name": "Scene-1",
+            "frameCount": 100
+          },
+          "frame": 80,
+          "element": {
+            "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "type": "drawing"
+          },
+          "drawing": null,
+          "mode": "drawing",
+          "activeView": {
+            "viewId": "drawingView",
+            "panelId": "drawingView",
+            "type": "drawing"
+          },
+          "focusedPanel": "xsheet",
+          "activeTool": null,
+          "selection": {
+            "context": "timeline",
+            "ids": [
+              "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+            ],
+            "kinds": [
+              "element"
+            ]
+          },
+          "workspace": {
+            "name": "Default",
+            "modified": true
+          },
+          "playback": {
+            "playing": true
+          },
+          "startScreenVisible": false,
+          "modal": null,
+          "agentSessions": [
+            {
+              "sessionId": "s1-a8379e",
+              "name": "mcp",
+              "acting": false
+            }
+          ],
+          "fullScreen": false,
+          "agent": {
+            "sessionId": "s1-a8379e",
+            "client": "mcp",
+            "policy": "autonomous",
+            "scopes": [
+              "read",
+              "edit",
+              "ui",
+              "input",
+              "files.read",
+              "files.write",
+              "prefs",
+              "library.global"
+            ],
+            "paused": false,
+            "limits": {
+              "policy": "autonomous",
+              "maxJobs": 2,
+              "maxBatchSteps": 1000,
+              "maxInlineImagePx": 2048,
+              "maxInlineBytes": 52428800,
+              "askInApp": true,
+              "letAgentMoveView": true,
+              "highlightAgentChanges": true
+            }
+          }
+        }
+      },
+      "playback.state.get": {
+        "ms": 2.46,
+        "state": {
+          "playing": true,
+          "mode": "scene",
+          "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+          "frame": 80,
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 100,
+            "sceneLength": 100
+          },
+          "rate": {
+            "setting": "project",
+            "fps": 24.0
+          },
+          "loop": true,
+          "forceRate": false,
+          "sound": false,
+          "scrubbing": false,
+          "measuredFps": 23.9,
+          "droppedFrames": 0
+        }
+      }
+    },
+    {
+      "app.state.get": {
+        "ms": 6.53,
+        "state": {
+          "project": {
+            "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+            "name": "R3",
+            "path": null,
+            "dirty": true,
+            "globalLibraryDirty": false,
+            "readOnly": false
+          },
+          "scene": {
+            "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+            "name": "Scene-1",
+            "frameCount": 100
+          },
+          "frame": 5,
+          "element": {
+            "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+            "name": "Alice",
+            "type": "drawing"
+          },
+          "drawing": null,
+          "mode": "drawing",
+          "activeView": {
+            "viewId": "drawingView",
+            "panelId": "drawingView",
+            "type": "drawing"
+          },
+          "focusedPanel": "xsheet",
+          "activeTool": null,
+          "selection": {
+            "context": "timeline",
+            "ids": [
+              "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+            ],
+            "kinds": [
+              "element"
+            ]
+          },
+          "workspace": {
+            "name": "Default",
+            "modified": true
+          },
+          "playback": {
+            "playing": true
+          },
+          "startScreenVisible": false,
+          "modal": null,
+          "agentSessions": [
+            {
+              "sessionId": "s1-a8379e",
+              "name": "mcp",
+              "acting": false
+            }
+          ],
+          "fullScreen": false,
+          "agent": {
+            "sessionId": "s1-a8379e",
+            "client": "mcp",
+            "policy": "autonomous",
+            "scopes": [
+              "read",
+              "edit",
+              "ui",
+              "input",
+              "files.read",
+              "files.write",
+              "prefs",
+              "library.global"
+            ],
+            "paused": false,
+            "limits": {
+              "policy": "autonomous",
+              "maxJobs": 2,
+              "maxBatchSteps": 1000,
+              "maxInlineImagePx": 2048,
+              "maxInlineBytes": 52428800,
+              "askInApp": true,
+              "letAgentMoveView": true,
+              "highlightAgentChanges": true
+            }
+          }
+        }
+      },
+      "playback.state.get": {
+        "ms": 2.98,
+        "state": {
+          "playing": true,
+          "mode": "scene",
+          "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+          "frame": 5,
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 100,
+            "sceneLength": 100
+          },
+          "rate": {
+            "setting": "project",
+            "fps": 24.0
+          },
+          "loop": true,
+          "forceRate": false,
+          "sound": false,
+          "scrubbing": false,
+          "measuredFps": 24.0,
+          "droppedFrames": 0
+        }
+      }
+    }
+  ],
+  "stopApp": {
+    "project": {
+      "id": "pr_01M8SD4HC1VFXE7N0BRBCFRK2V",
+      "name": "R3",
+      "path": null,
+      "dirty": true,
+      "globalLibraryDirty": false,
+      "readOnly": false
+    },
+    "scene": {
+      "id": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+      "name": "Scene-1",
+      "frameCount": 100
+    },
+    "frame": 41,
+    "element": {
+      "id": "el_01K7JJN800EW4TBTTBPVPS8Q4F",
+      "name": "Alice",
+      "type": "drawing"
+    },
+    "drawing": null,
+    "mode": "drawing",
+    "activeView": {
+      "viewId": "drawingView",
+      "panelId": "drawingView",
+      "type": "drawing"
+    },
+    "focusedPanel": "xsheet",
+    "activeTool": null,
+    "selection": {
+      "context": "timeline",
+      "ids": [
+        "el_01K7JJN800EW4TBTTBPVPS8Q4F"
+      ],
+      "kinds": [
+        "element"
+      ]
+    },
+    "workspace": {
+      "name": "Default",
+      "modified": true
+    },
+    "playback": {
+      "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+      {
+        "sessionId": "s1-a8379e",
+        "name": "mcp",
+        "acting": false
+      }
+    ],
+    "fullScreen": false,
+    "agent": {
+      "sessionId": "s1-a8379e",
+      "client": "mcp",
+      "policy": "autonomous",
+      "scopes": [
+        "read",
+        "edit",
+        "ui",
+        "input",
+        "files.read",
+        "files.write",
+        "prefs",
+        "library.global"
+      ],
+      "paused": false,
+      "limits": {
+        "policy": "autonomous",
+        "maxJobs": 2,
+        "maxBatchSteps": 1000,
+        "maxInlineImagePx": 2048,
+        "maxInlineBytes": 52428800,
+        "askInApp": true,
+        "letAgentMoveView": true,
+        "highlightAgentChanges": true
+      }
+    }
+  },
+  "stopPlayback": {
+    "playing": false,
+    "mode": "scene",
+    "sceneId": "sc_01M8SD4HC1VFXE7N0BRBCFRK6Z",
+    "frame": 41,
+    "range": {
+      "mode": "auto",
+      "start": 1,
+      "end": 100,
+      "sceneLength": 100
+    },
+    "rate": {
+      "setting": "project",
+      "fps": 24.0
+    },
+    "loop": true,
+    "forceRate": false,
+    "sound": false,
+    "scrubbing": false,
+    "measuredFps": 0.0,
+    "droppedFrames": 0
+  }
+}
