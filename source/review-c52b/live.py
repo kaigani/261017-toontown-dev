@@ -1,4 +1,4 @@
-import asyncio, contextlib, ctypes, importlib.util, json, os, sys, tempfile, time
+import base64, asyncio, contextlib, ctypes, importlib.util, json, os, sys, tempfile, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('d39',ROOT/'scripts/c43-d39-bindings.py'); d=importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
@@ -97,6 +97,7 @@ async def test(t,n):
   result['element']=await c('element.get',{'elementId':els['Bob']})
   result['bank']=await c('element.drawing.list',{'elementId':els['Bob']})
   result['indicators']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/lock/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,title:e.title}))")
+  key(0x1b);shot=t.cdp.call('Page.captureScreenshot',{}) if False else None
   await menu('Bob',1,'clearDrawing');await asyncio.sleep(.5);await state('clearLocked')
   result['refusal']=t.cdp.js("document.body.innerText.slice(-2500)")
  if n in (6,7):
@@ -106,7 +107,8 @@ async def test(t,n):
   result['controls']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"xsheet.lightTable.\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,tag:e.tagName}))")
   if n==6:
    mouse('Bob',1);await menu('Bob',1,'renameDrawing');result['dialogFields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/Rename/.test(e.dataset.ttId)).map(e=>e.dataset.ttId)")
-   print(result['dialogFields'],flush=True)
+   t.click('cellRenameDrawing.value');key(0x24);key(0x23,0x10);text('Renamed');t.click('cellRenameDrawing.submit');await asyncio.sleep(.5);await lt('renamed')
+   items=(await c('xsheet.lightTable.list',{}))['items'];item=next(x for x in items if x['elementId']==els['Bob']);right_at(at_control('xsheet.lightTable.'+item['itemId']+'.label'));await asyncio.sleep(.3);t.click('xsheet.lightTableItemMenu.xsheet.lightTable.item.delete');await lt('removed');result['bankAfterRemove']=await c('element.drawing.list',{'elementId':els['Bob']})
   else:
    items=(await c('xsheet.lightTable.list',{}))['items'];first=items[0]['itemId'];second=items[1]['itemId']
    t.click('xsheet.lightTable.'+first+'.placement');await lt('under')
@@ -120,11 +122,23 @@ async def test(t,n):
  if n==9:
   mouse('Bob',1);await c('window.panel.set',{'panelId':'cells','visible':True,'focus':True});await asyncio.sleep(.5)
   result['cellFields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cells.\"]')].map(e=>({id:e.dataset.ttId,value:e.value,text:e.textContent}))")
-  print(result['cellFields'],flush=True)
+  r=t.cdp.js("document.querySelector('[data-tt-id=\"cells.slider\"]').getBoundingClientRect().toJSON()")
+  d.front();o=d.wintypes.POINT(0,0);d.u32.ClientToScreen(d.window_handle(),ctypes.byref(o));ratio=t.cdp.js('devicePixelRatio')
+  d.u32.SetCursorPos(int(o.x+(r['x']+8)*ratio),int(o.y+(r['y']+r['height']/2)*ratio));d.e6._send_button(True)
+  for f in (.3,.8,.5,1):d.u32.SetCursorPos(int(o.x+(r['x']+8+(r['width']-16)*f)*ratio),int(o.y+(r['y']+r['height']/2)*ratio));time.sleep(.15)
+  await state('sliderHeld');d.e6._send_button(False);await asyncio.sleep(.5);await state('sliderReleased')
+  t.click('cells.drawing');key(0x24);key(0x23,0x10);text('2');key(0x0d);await asyncio.sleep(.5);await state('typed2')
+  await c('window.panel.set',{'panelId':'properties','visible':True,'focus':True});await asyncio.sleep(.5)
+  result['propertyTabs']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties.*(tab|element)/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,disabled:e.disabled,title:e.title}))")
+  print(result['propertyTabs'],flush=True)
  if n==10:
   await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await c('app.context.set',{'elementId':els['Bob'],'frame':3});await asyncio.sleep(.5)
   result['tracks']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/timeline.*(track|row)/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,rect:e.getBoundingClientRect().toJSON()}))")
-  print(result['tracks'],flush=True)
+  for menuId,dialog,value in [('exposureN','cellExposureN','4'),('cycle','cellCycle','3')]:
+   pt=t.cdp.js("(()=>{let a=document.querySelector('[data-tt-id=\"timeline.tracks\"]').getBoundingClientRect(),r=document.querySelector('[data-tt-id='+JSON.stringify(%s)+']').getBoundingClientRect();return [a.x+40,r.y+16]})()"%json.dumps('timeline.row.'+els['Bob']))
+   right_at(pt);await asyncio.sleep(.5);t.click('timeline.cellMenu.timeline.cell.'+menuId);await asyncio.sleep(.3)
+   result[dialog]=t.cdp.js("[...document.querySelectorAll('[data-tt-id^='+JSON.stringify(%s)+']')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value}))"%json.dumps(dialog))
+   t.click(dialog+'.value');key(0x24);key(0x23,0x10);text(value);t.click(dialog+'.submit');await asyncio.sleep(.5);await state(dialog)
  out=ROOT/'reviews/evidence/M5-C5.2b-r1b/review'/('step%d.json'%n);out.write_text(json.dumps(result,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline=chr(10))
  print('Saved step',n,flush=True)
 

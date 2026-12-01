@@ -1,0 +1,909 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "label": "fixture",
+      "sheet": {
+        "sceneId": "sc_01M8QYQ05R0YZN687BFF55E0EA",
+        "rev": 9,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 6,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FCJZTA10BX8G3W5H",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TTR98N12KPPTP45T",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800CR188MSHNSDAE0E7",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8008S3BCJN4TKMMMCTH",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800HAWR4HNPD45Z02E6",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN80010WHVRWHD3YZ946M",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.912Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.916Z",
+            "objectCount": 4
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.920Z",
+            "objectCount": 3
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.988Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.022Z",
+            "objectCount": 4
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.051Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.078Z",
+            "objectCount": 3
+          }
+        ],
+        "position": 8,
+        "cleanPosition": 0,
+        "total": 8
+      },
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800SK55CTXQPHEKRJ0V"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+        "currentFrame": 1
+      }
+    },
+    {
+      "label": "locked",
+      "sheet": {
+        "sceneId": "sc_01M8QYQ05R0YZN687BFF55E0EA",
+        "rev": 9,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 6,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FCJZTA10BX8G3W5H",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TTR98N12KPPTP45T",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800CR188MSHNSDAE0E7",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8008S3BCJN4TKMMMCTH",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800HAWR4HNPD45Z02E6",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN80010WHVRWHD3YZ946M",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.912Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.916Z",
+            "objectCount": 4
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.920Z",
+            "objectCount": 3
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.988Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.022Z",
+            "objectCount": 4
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.051Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.078Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Lock Drawing",
+            "source": "user",
+            "time": "2026-12-01T04:44:57.975Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800SK55CTXQPHEKRJ0V"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+        "currentFrame": 1
+      }
+    },
+    {
+      "label": "clearLocked",
+      "sheet": {
+        "sceneId": "sc_01M8QYQ05R0YZN687BFF55E0EA",
+        "rev": 9,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 6,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FCJZTA10BX8G3W5H",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800TTR98N12KPPTP45T",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800CR188MSHNSDAE0E7",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN8008S3BCJN4TKMMMCTH",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800HAWR4HNPD45Z02E6",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN80010WHVRWHD3YZ946M",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.912Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.916Z",
+            "objectCount": 4
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.920Z",
+            "objectCount": 3
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.923Z",
+            "objectCount": 3
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:52.988Z",
+            "objectCount": 3
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.022Z",
+            "objectCount": 4
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.051Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-761f96",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:44:53.078Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Lock Drawing",
+            "source": "user",
+            "time": "2026-12-01T04:44:57.975Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800SK55CTXQPHEKRJ0V"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800SK55CTXQPHEKRJ0V",
+        "currentFrame": 1
+      }
+    }
+  ],
+  "blankMenu": [
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importArtwork",
+      "text": "Import Artwork\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.vectorize",
+      "text": "Import and Vectorize\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.capture",
+      "text": "Capture from Device\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.scanner",
+      "text": "Import from Scanner\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.addExposure",
+      "text": "Add Exposure",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
+      "text": "Remove Exposure",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure1",
+      "text": "Set Exposure to 1",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure2",
+      "text": "Set Exposure to 2",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure3",
+      "text": "Set Exposure to 3",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposureN",
+      "text": "Set Exposure to N\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.extend",
+      "text": "Extend Exposure\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "text": "Insert Cells\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "text": "Insert Blank Cell",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "text": "Delete Blank Cell",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cycle",
+      "text": "Create Cycle\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.columnate",
+      "text": "Columnate\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.duplicateDrawing",
+      "text": "Duplicate Drawingthe cell at frame 9 is blank: there is no drawing to duplicate",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.clearDrawing",
+      "text": "Clear Drawing",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lock",
+      "text": "Lock Drawing",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.changeLabel",
+      "text": "Change Labelgive exactly one of drawing, drawingId, step",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.renameDrawing",
+      "text": "Rename Drawing\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.note",
+      "text": "Set Cell Note\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lightTable",
+      "text": "Send to Static Light Table",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "text": "Cutnothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "text": "Copynothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "text": "Pastethe clipboard is empty",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.pasteNewDrawings",
+      "text": "Paste as New Drawingsthe clipboard holds nothing to paste",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "text": "Deletenothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    }
+  ],
+  "drawingMenu": [
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.importArtwork",
+      "text": "Import Artwork\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.vectorize",
+      "text": "Import and Vectorize\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.capture",
+      "text": "Capture from Device\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.scanner",
+      "text": "Import from Scanner\u2026arrives with M10 C10.2",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.addExposure",
+      "text": "Add Exposure",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
+      "text": "Remove Exposure",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure1",
+      "text": "Set Exposure to 1",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure2",
+      "text": "Set Exposure to 2",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposure3",
+      "text": "Set Exposure to 3",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.exposureN",
+      "text": "Set Exposure to N\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.extend",
+      "text": "Extend Exposure\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertCells",
+      "text": "Insert Cells\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.insertBlank",
+      "text": "Insert Blank Cell",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.deleteBlank",
+      "text": "Delete Blank Cella cell of frames 1-1 of element `el_01K7JJN800FCJZTA10BX8G3W5H` is not blank",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cycle",
+      "text": "Create Cycle\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.columnate",
+      "text": "Columnate\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.duplicateDrawing",
+      "text": "Duplicate Drawing",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.clearDrawing",
+      "text": "Clear Drawing",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lock",
+      "text": "Lock Drawing",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.changeLabel",
+      "text": "Change Labelgive exactly one of drawing, drawingId, step",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.renameDrawing",
+      "text": "Rename Drawing\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.note",
+      "text": "Set Cell Note\u2026",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.lightTable",
+      "text": "Send to Static Light Table",
+      "disabled": false,
+      "ariaDisabled": "false"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.cut",
+      "text": "Cutnothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.copy",
+      "text": "Copynothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.paste",
+      "text": "Pastethe clipboard is empty",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.pasteNewDrawings",
+      "text": "Paste as New Drawingsthe clipboard holds nothing to paste",
+      "disabled": false,
+      "ariaDisabled": "true"
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.delete",
+      "text": "Deletenothing is selected in the xsheet context",
+      "disabled": false,
+      "ariaDisabled": "true"
+    }
+  ],
+  "element": {
+    "id": "el_01K7JJN800FCJZTA10BX8G3W5H",
+    "path": "scene:\"Scene-1\"/element:\"Bob\"",
+    "name": "Bob",
+    "elementType": "drawing",
+    "sceneId": "sc_01M8QYQ05R0YZN687BFF55E0EA",
+    "parentId": null,
+    "childIds": [],
+    "depth": 0,
+    "timelineIndex": 1,
+    "xsheetIndex": 0,
+    "start": 1,
+    "duration": 6,
+    "loops": 1,
+    "annotation": false,
+    "role": "normal",
+    "deformable": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "visibleInXsheet": true,
+    "locked": false,
+    "collapsed": false,
+    "markerColour": null,
+    "backgroundColour": null,
+    "effectiveMarkerColour": "#8FD98FFF",
+    "note": "",
+    "columnWidth": 80,
+    "cloneGroupId": null,
+    "cloneIds": [],
+    "drawingCount": 3,
+    "media": null
+  },
+  "bank": {
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800TTR98N12KPPTP45T",
+        "name": "1",
+        "exposures": [
+          {
+            "from": 1,
+            "to": 2
+          }
+        ],
+        "useCount": 2,
+        "locked": true,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      },
+      {
+        "id": "dr_01K7JJN800CR188MSHNSDAE0E7",
+        "name": "2",
+        "exposures": [
+          {
+            "from": 3,
+            "to": 4
+          }
+        ],
+        "useCount": 2,
+        "locked": false,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      },
+      {
+        "id": "dr_01K7JJN8008S3BCJN4TKMMMCTH",
+        "name": "3",
+        "exposures": [
+          {
+            "from": 5,
+            "to": 6
+          }
+        ],
+        "useCount": 2,
+        "locked": false,
+        "empty": true,
+        "missing": false,
+        "contentType": "empty"
+      }
+    ]
+  },
+  "indicators": [],
+  "refusal": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nExposure sheet\n\u00d7\nAdd Drawing ElementAdd Image ElementAdd Sound ElementAdd Media ElementAdd Annotation ElementThumbnailsStatic Light TableElement List\nScene-1\nD Bob\nD Alice\nExposure sheet opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp\nImport\nImport Artwork\u2026\narrives with M10 C10.2\nImport and Vectorize\u2026\narrives with M10 C10.2\nCapture from Device\u2026\narrives with M10 C10.2\nImport from Scanner\u2026\narrives with M10 C10.2\nExposure\nAdd Exposure\nRemove Exposure\nSet Exposure to 1\nSet Exposure to 2\nSet Exposure to 3\nSet Exposure to N\u2026\nExtend Exposure\u2026\nCells\nInsert Cells\u2026\nInsert Blank Cell\nDelete Blank Cell\na cell of frames 1-1 of element `el_01K7JJN800FCJZTA10BX8G3W5H` is not blank\nCreate Cycle\u2026\nColumnate\u2026\nDrawing\nDuplicate Drawing\nClear Drawing\ndrawing `1` is locked\nUnlock Drawing\nChange Label\ngive exactly one of drawing, drawingId, step\nRename Drawing\u2026\nSet Cell Note\u2026\nSend to Static Light Table\nCut\nnothing is selected in the xsheet context\nCopy\nnothing is selected in the xsheet context\nPaste\nthe clipboard is empty\nPaste as New Drawings\nthe clipboard holds nothing to paste\nDelete\nnothing is selected in the xsheet context"
+}
