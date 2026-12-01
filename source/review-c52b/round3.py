@@ -82,10 +82,10 @@ async def test(t,n):
    t.click('xsheet.elementList');await asyncio.sleep(.5)
    a=rect('xsheet.elementList.'+els['Bob']+'.name');b=rect('xsheet.elementList.'+els['Alice']+'.name')
    t.cdp.record();t.clear();move(a);D.e6._send_button(True);await asyncio.sleep(.3);out['pressed']=t.cdp.js("[...document.querySelectorAll('[data-tt-role=listitem]')].map(e=>({id:e.dataset.ttId,capture:e.hasPointerCapture(1)}))");await c('element.order.set',{'order':'xsheet','elementIds':[els['Alice'],els['Bob']]});await asyncio.sleep(.5);move(b);D.e6._send_button(False);await asyncio.sleep(.5);out['refusal']=ui();out['dragCommands']=[{'command':x.get('command'),'params':x.get('params')} for x in t.recorded()];await state('conflict')
-   out['orderAfter']=await c('element.order.get',{'order':'xsheet'})
+   out['orderAfter']=await c('xsheet.exposures.get',{})
    t.click('xsheet.lightTablePanel');await asyncio.sleep(.5)
    await c('xsheet.lightTable.add',{'items':[{'elementId':els['Bob'],'frame':1},{'elementId':els['Alice'],'frame':1}]})
-   items=(await c('xsheet.lightTable.list',{}))['items'];first=items[0]['itemId'];second=items[1]['itemId']
+   await asyncio.sleep(.7);items=(await c('xsheet.lightTable.list',{}))['items'];first=items[0]['itemId'];second=items[1]['itemId']
    a=rect('xsheet.lightTable.'+first+'.label');b=rect('xsheet.lightTable.'+second+'.label')
    t.clear();move(a);D.e6._send_button(True);await asyncio.sleep(.3)
    out['lightPressed']=t.cdp.js("[...document.querySelectorAll('[data-tt-role=listitem]')].map(e=>({id:e.dataset.ttId,capture:e.hasPointerCapture(1)}))")
