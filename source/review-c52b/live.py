@@ -67,9 +67,13 @@ async def test(t,n):
   result['fields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cellInsert\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled}))")
   print(result['fields'],flush=True)
   t.click('cellInsert.count');key(0x24);key(0x23,0x10);text('2')
-  t.click('cellInsert.allElements')
+  t.click('cellInsert.all')
   result['namedAfterAll']=t.rect('cellInsert.named')
   t.click('cellInsert.submit');await asyncio.sleep(.5);await state('insert2all')
+ if n==31:
+  mouse('Bob',1)
+  i=d.INPUT(type=1);i.ki=d.KEYBDINPUT(0,0x2a,8,0,None);d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i));mouse('Bob',6);i.ki.dwFlags=10;d.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
+  await state('range');await menu('Bob',3,'cycle');t.click('cellCycle.value');key(0x24);key(0x23,0x10);text('3');t.click('cellCycle.submit');await asyncio.sleep(.5);await state('cycle3')
  if n==4:
   result['emptyMenu']=await menu('Bob',8);key(0x1b)
   mouse('Bob',1)
