@@ -12,9 +12,10 @@ import { useActions } from '../shell/actionsApi';
 import type { CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useMessages } from '../shell/messagesApi';
-import { useShell, useSlice } from '../state/context';
+import { useShell, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import { projectOpen } from '../state/selectors';
 import { useReadGate } from '../state/readGate';
-import type { AppState } from '../state/types';
 import type { TimingLayout, TimingSample } from '../ipc';
 import { drawRuler, drawTracks, type Ctx2D } from './draw';
 import {
@@ -138,8 +139,8 @@ export function TimelinePanel() {
   const actions = useActions();
   const messages = useMessages();
   const dialogs = useDialogs();
-  const app = useSlice('appState') as AppState | null | undefined;
-  const open = Boolean(app?.project);
+  useRenderProbe('TimelinePanel');
+  const open = useStoreValue(projectOpen);
 
   const [rows, setRows] = useState<RowsAnswer | null>(null);
   const [view, setView] = useState<ViewAnswer | null>(null);

@@ -43,6 +43,7 @@ export function InsertCellsDialog(props: {
   };
   return (
     <Dialog
+      busy={typed.pending}
       id="cellInsert"
       title="Insert Cells"
       onCancel={() => {
@@ -65,7 +66,6 @@ export function InsertCellsDialog(props: {
           onSubmit={done}
           onCommit={(v) => {
             setCount(v);
-            typed.clear();
           }}
         />
       </label>
@@ -198,7 +198,6 @@ export function ColumnateDialog(props: {
         onChange={(e) => {
           set(e.target.value);
           setTypedTotal(null);
-          typed.clear();
         }}
       >
         {props.bank.map((name) => (
@@ -235,13 +234,13 @@ export function ColumnateDialog(props: {
         onSubmit={done}
         onCommit={(v) => {
           set(v);
-          typed.clear();
         }}
       />
     </label>
   );
   return (
     <Dialog
+      busy={typed.pending}
       id="cellColumnate"
       title="Columnate"
       wide

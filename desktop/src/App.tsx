@@ -36,7 +36,9 @@ import {
 import { toolbarRefs } from './shell/toolbarItems';
 import type { UiNode } from './shell/uiTree';
 import { StartScreen } from './start/StartScreen';
-import { useShell, useSlice, useStoreState, type ShellServices } from './state/context';
+import { useShell, useSlice, useStoreValue, type ShellServices } from './state/context';
+import { useRenderProbe } from './state/renderProbe';
+import { fullScreenOn, sceneName, startScreenShown, windowTitle } from './state/selectors';
 import { ShellProvider } from './state/react';
 import { createStore } from './state/store';
 import type { AppState, Binding, Layout, PrefEntry, Theme, Tip } from './state/types';
@@ -139,18 +141,16 @@ function FloatWindow({ panelId }: { panelId: string }) {
   const host = useHost();
   const services = useShell();
   const actions = useActions();
-  const state = useStoreState();
-  const prefs = (state.slices.prefs as readonly PrefEntry[] | undefined) ?? [];
-  const themes = useMemo(
-    () => (state.slices.themes as readonly Theme[] | undefined) ?? [],
-    [state.slices.themes],
-  );
-  const keymap = useMemo(
-    () => (state.slices.keymap as readonly Binding[] | undefined) ?? [],
-    [state.slices.keymap],
-  );
+  // Each slice read narrowly (ruling E-84 item 3): a playback frame renders nothing of the float's shell.
+  useRenderProbe('FloatWindow');
+  const prefsSlice = useSlice('prefs') as readonly PrefEntry[] | undefined;
+  const themesSlice = useSlice('themes') as readonly Theme[] | undefined;
+  const keymapSlice = useSlice('keymap') as readonly Binding[] | undefined;
+  const prefs = prefsSlice ?? [];
+  const themes = useMemo(() => themesSlice ?? [], [themesSlice]);
+  const keymap = useMemo(() => keymapSlice ?? [], [keymapSlice]);
   // The window's title: the panel's, with the current scene for the Exposure Sheet (04 line 805; E-82 item 6).
-  const title = panelTitle(panelId, (state.slices.appState as AppState | undefined)?.scene?.name);
+  const title = panelTitle(panelId, useStoreValue(sceneName));
   useEngineMirror(services, false);
   useEngineStatusMirror(host);
   useShortcuts(services, actions, keymap, isMac());
@@ -197,18 +197,20 @@ function Window() {
   const actions = useActions();
   const dialogs = useDialogs();
   const messages = useMessages();
-  const state = useStoreState();
-  const appState = state.slices.appState as AppState | undefined;
-  const layout = state.slices.layout as Layout | undefined;
-  const prefs = (state.slices.prefs as readonly PrefEntry[] | undefined) ?? [];
-  const themes = useMemo(
-    () => (state.slices.themes as readonly Theme[] | undefined) ?? [],
-    [state.slices.themes],
-  );
-  const keymap = useMemo(
-    () => (state.slices.keymap as readonly Binding[] | undefined) ?? [],
-    [state.slices.keymap],
-  );
+  // Each slice read narrowly (ruling E-84 item 3): the window renders for its layout, preferences, themes, keymap,
+  // full-screen and start-screen state and its refresh errors, not at every playback frame (the window title, which
+  // shows the frame, is `WindowTitle`'s).
+  useRenderProbe('Window');
+  const layout = useSlice('layout') as Layout | undefined;
+  const prefsSlice = useSlice('prefs') as readonly PrefEntry[] | undefined;
+  const themesSlice = useSlice('themes') as readonly Theme[] | undefined;
+  const keymapSlice = useSlice('keymap') as readonly Binding[] | undefined;
+  const prefs = prefsSlice ?? [];
+  const themes = useMemo(() => themesSlice ?? [], [themesSlice]);
+  const keymap = useMemo(() => keymapSlice ?? [], [keymapSlice]);
+  const fullScreen = useStoreValue(fullScreenOn);
+  const startScreen = useStoreValue(startScreenShown);
+  const errors = useStoreValue((st) => st.errors);
   const root = useRef<HTMLDivElement | null>(null);
   const mac = isMac();
 
@@ -397,20 +399,6 @@ function Window() {
   }, [services]);
   useTreeReporter(services, mainNode);
 
-  // The window title (01 §5.1): project, modified, read-only, scene, frame.
-  useEffect(() => {
-    const p = appState?.project;
-    if (!p) {
-      document.title = 'Toontown';
-      return;
-    }
-    const parts = [`${p.name}${p.dirty ? ' *' : ''}${p.readOnly ? ' [read-only]' : ''}`];
-    if (appState.scene) parts.push(appState.scene.name);
-    if (appState.frame !== null) parts.push(`frame ${String(appState.frame)}`);
-    document.title = `${parts.join(' — ')} — Toontown`;
-  }, [appState]);
-
-  const fullScreen = appState?.fullScreen === true;
   // The toolbar's command references: their availability is read from the kernel with every refresh (ruling O-10).
   const items = (fullScreen ? layout?.fullScreen : layout)?.mainToolbar.items;
   const itemsKey = (items ?? []).join('|');
@@ -429,17 +417,29 @@ function Window() {
         </main>
       </div>
       <StatusBar />
-      {appState?.startScreenVisible && <StartScreen />}
+      <WindowTitle />
+      {startScreen && <StartScreen />}
       {/* Stacked, so the reads that failed never hide the banner's Restart (they fail too while the engine is stopped). */}
       <div className="top-notices">
         <EngineBanner />
-        <RefreshErrors errors={state.errors} />
+        <RefreshErrors errors={errors} />
       </div>
       <LoadReportWindow />
       <ConfirmationSheet />
       <CadenceProbe enabled={measuring} />
     </div>
   );
+}
+
+/** The main window's title (01 §5.1): project, modified, read-only, scene and frame. It shows the frame, so it renders
+ *  at every playback frame; it renders nothing (ruling E-84 item 3: the rest of the window does not render for a frame). */
+function WindowTitle() {
+  useRenderProbe('WindowTitle');
+  const title = useStoreValue(windowTitle);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+  return null;
 }
 
 /** The engine stopped answering (reviews/M4-design-engine-restart.md): Wait or Restart, the user's choice. */

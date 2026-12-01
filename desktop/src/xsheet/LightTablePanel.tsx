@@ -15,12 +15,14 @@ import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { lightTableItemMenu, lightTablePanelMenu, parseLightTable, type LightItem } from './lightTableModel';
 import { changedMeanwhile, sameOrder } from './windowDrag';
+import { useRenderProbe } from '../state/renderProbe';
 
 const REREAD = new Set(['xsheet.lightTable.changed', 'doc.changed', 'project.opened', 'project.closed']);
 /** An item row's height (the drag's drop index). */
 const ITEM_HEIGHT = 24;
 
 export function LightTablePanel(props: { readonly width: number }) {
+  useRenderProbe('LightTablePanel');
   const { engine } = useShell();
   const actions = useActions();
   const messages = useMessages();
@@ -109,8 +111,19 @@ export function LightTablePanel(props: { readonly width: number }) {
       .catch(() => undefined);
   };
   const onItemLost = () => {
+    // The capture lost during the drag: an order changed under it reorders the keyed items before any release (ruling
+    // E-86 item 1): the refusal is said here too.
+    const p = press.current;
     press.current = null;
     setDrag(null);
+    if (
+      p &&
+      !sameOrder(
+        items.map((i) => i.itemId),
+        p.order,
+      )
+    )
+      changedMeanwhile(messages, 'xsheet.lightTable.move');
   };
 
   return (

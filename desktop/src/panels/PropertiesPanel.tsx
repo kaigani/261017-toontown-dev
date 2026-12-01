@@ -7,6 +7,7 @@ import { DrawingInspectorPage } from './DrawingInspectorPage';
 import { ElementPage } from './ElementPage';
 import { PenPanel } from './PenPanel';
 import { ToolOptionsPage } from './ToolOptionsPage';
+import { useRenderProbe } from '../state/renderProbe';
 
 const PAGES = [
   { id: 'toolOptions', label: 'Tool options' },
@@ -19,6 +20,7 @@ const PAGES = [
 type Page = (typeof PAGES)[number]['id'];
 
 export function PropertiesPanel() {
+  useRenderProbe('PropertiesPanel');
   const [page, setPage] = useState<Page>('toolOptions');
   return (
     <div className="properties-panel" data-tt-role="panel" data-tt-id="properties" data-tt-label="Properties">

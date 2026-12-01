@@ -1949,6 +1949,36 @@ def xsheet_rows(t: Flows) -> list:
                  "state": runs, "flow": refused_flow,
                  "expect": lambda ctx: [("cell.fill.apply", {"elementIds": [ctx["bob"]], "frame": 2, "toFrame": 1}, [])],
                  "effect": refused_kept, "cleanup": None})
+
+    # Ruling E-86 item 2 (the round 2 live closure's step 5): after a refusal the person corrects the value and clicks OK
+    # straight away, without Tab. The refusal's line stays until the next answer, so the buttons do not move under the
+    # click: the corrected value is sent and taken, and the dialog closes.
+    async def corrected_flow(ctx):
+        how = await context("xsheet.cell.extend")(ctx)
+        if not await t.wait_for("cellExtend", 8):
+            raise RuntimeError("the dialog cellExtend did not open")
+        await asyncio.sleep(0.4)
+        await typed("cellExtend.value", "1")(ctx)
+        await asyncio.sleep(0.4)
+        t.click("cellExtend.submit")
+        if not await t.wait_for("cellExtend.refusal", 8):
+            raise RuntimeError("the refusal did not show")
+        await typed("cellExtend.value", "30")(ctx)
+        t.click("cellExtend.submit")
+        await asyncio.sleep(1.0)
+        ctx["answers"] = {"open": bool(t.cdp.js("!!document.querySelector('[data-tt-id=\"cellExtend\"]')"))}
+        return f"{how}, 1 typed, OK (refused), 30 typed, OK clicked without Tab"
+
+    rows.append({"name": "Extend Exposure › OK refused, corrected, OK (taken)",
+                 "spec": f"04 §13.5; {spec_line('cell.fill.apply')}; ruling E-86 item 2",
+                 "path": ["Exposure Sheet", "cells", "Extend Exposure"], "choice": "OK (refused), OK", "setup": base,
+                 "state": runs, "flow": corrected_flow,
+                 "expect": lambda ctx: [
+                     ("cell.fill.apply", {"elementIds": [ctx["bob"]], "frame": 2, "toFrame": 1}, []),
+                     ("cell.fill.apply", {"elementIds": [ctx["bob"]], "frame": 2, "toFrame": 30}, []),
+                 ],
+                 "effect": lambda b, a, ctx: last(a) == 30 and (ctx.get("answers") or {}).get("open") is False,
+                 "cleanup": undo_back})
     return rows
 
 

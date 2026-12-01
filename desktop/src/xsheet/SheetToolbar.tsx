@@ -9,6 +9,7 @@ import type { CommandRef } from '../shell/availability';
 import { useActions } from '../shell/actionsApi';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import type { XsheetView } from './model';
+import { useRenderProbe } from '../state/renderProbe';
 
 /** The quick-add types (04 §12.2) with their labels. */
 const ADD: readonly (readonly [string, string])[] = [
@@ -30,6 +31,7 @@ interface Item {
 }
 
 export function SheetToolbar(props: { readonly view: XsheetView | null; readonly sceneName: string | null }) {
+  useRenderProbe('SheetToolbar');
   const actions = useActions();
   const { view } = props;
   const items = useMemo<readonly Item[]>(() => {

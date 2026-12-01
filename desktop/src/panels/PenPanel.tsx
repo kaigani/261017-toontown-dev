@@ -14,6 +14,7 @@ import { NumericField } from '../shell/NumericField';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
+import { useRenderProbe } from '../state/renderProbe';
 
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json => (typeof v === 'object' && v !== null ? (v as Json) : {});
@@ -55,6 +56,7 @@ function familyOf(toolId: unknown): 'brush' | 'eraser' {
 }
 
 export function PenPanel() {
+  useRenderProbe('PenPanel');
   const { engine } = useShell();
   const actions = useActions();
   const [pens, setPens] = useState<Pen[]>([]);

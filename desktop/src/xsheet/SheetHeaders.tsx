@@ -7,6 +7,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 
 import { columnAt, columnBoxes, sheetWindow } from './geometry';
 import { TYPE_LETTER, type HeaderFacts, type SheetColumn } from './model';
+import { useRenderProbe } from '../state/renderProbe';
 
 /** `#RRGGBBAA` as CSS (the kernel's colours carry alpha); transparent when unknown. */
 function cssColour(c: string | undefined): string {
@@ -65,6 +66,7 @@ export interface SheetHeadersProps {
 }
 
 export function SheetHeaders(p: SheetHeadersProps) {
+  useRenderProbe('SheetHeaders');
   const boxes = columnBoxes(p.widths);
   const win = sheetWindow(
     { width: p.width, height: 1, scrollTop: 0, scrollLeft: p.scrollLeft },

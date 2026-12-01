@@ -4,15 +4,21 @@ import { useRef, useState } from 'react';
 
 /** What a dialog that sends a typed value does at OK (ruling E-53): the kernel decides. `send` answers null when the
  *  value was taken (the dialog closes) or the refusal, which the dialog shows under its fields while it stays open with
- *  what was typed, the focus back in `focus`; a second OK while one is out is ignored. Typing clears the refusal. */
+ *  what was typed, the focus back in `focus`; a second OK while one is out is ignored. The refusal stays until the next
+ *  answer (ruling E-86 item 2): clearing it while the person corrected the value moved the buttons, and an OK clicked
+ *  straight after missed. */
 export function useTypedSubmit(focus: { current: HTMLElement | null }) {
   const [refusal, setRefusal] = useState<string | null>(null);
+  // A submission is out (ruling E-85 item 3): the dialog passes it as `busy`, so nothing dismisses it before the answer.
+  const [pending, setPending] = useState(false);
   const sending = useRef(false);
   const submit = (send: () => Promise<string | null>, done: () => void) => {
     if (sending.current) return;
     sending.current = true;
+    setPending(true);
     void send().then((refused) => {
       sending.current = false;
+      setPending(false);
       if (refused === null) {
         done();
         return;
@@ -23,9 +29,7 @@ export function useTypedSubmit(focus: { current: HTMLElement | null }) {
   };
   return {
     refusal,
+    pending,
     submit,
-    clear: () => {
-      setRefusal(null);
-    },
   };
 }

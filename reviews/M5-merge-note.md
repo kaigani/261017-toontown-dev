@@ -203,6 +203,14 @@ passes; reruns only for runner faults, named).
   step's size grows with the keys already on the curve, so fewer steps fit on a heavily keyed scene. The fix, a key-list
   diff by frame, is M11 C11.1's ticket (E-44).
 
+## 8a. For the user, in one place
+
+- The questions of the spec issues (§4: SI-204, SI-205, SI-206, SI-207, SI-208, SI-209, SI-210, SI-211, SI-213, SI-221,
+  SI-223) and the Spec A additions (§5).
+- **The default keys of Previous and Next Element are `[` and `]`** (accepted for now, ruling E-84 item 4); 04 line 1256
+  leaves the concrete key map to a UX task. Previous and Next Element in Exposure Sheet keep `Alt+Shift+,` and
+  `Alt+Shift+.`.
+
 ## 9. Checks only a person can make
 
 The manual scripts in `reviews/manual/M5/`, each with its steps and a result block for the person who runs it:

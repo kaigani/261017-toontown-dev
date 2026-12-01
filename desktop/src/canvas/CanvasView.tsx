@@ -85,6 +85,7 @@ import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
 import { mappingReader } from './mappingRead';
+import { useRenderProbe } from '../state/renderProbe';
 
 export interface CanvasHandle {
   /** The overlay's triangles for the next frames (layer 9); `null` clears it. */
@@ -137,6 +138,7 @@ export function CanvasView({
   viewType?: string | null;
   onReady?: (h: CanvasHandle | null) => void;
 }) {
+  useRenderProbe('CanvasView');
   const host = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The view's context menu (design note 1 §9): the family the view runs when it opened.

@@ -25,7 +25,11 @@ pub(crate) fn app_state(s: &Session) -> AppState {
         };
         (&p.doc, info)
     });
-    s.app.state(project, &s.ui)
+    let mut st = s.app.state(project, &s.ui);
+    // One state, one answer (M5 C5.2b round 2, ruling E-86 item 3): the playback clock's state, as
+    // `playback.state.get` answers it (the member was a placeholder from M1, left behind when M5 C5.1a made playback).
+    st.playback.playing = s.timeline.playback.playing;
+    st
 }
 
 /// [`app_state`] without the selection's object IDs and kinds (the executor observes those by fingerprint).
@@ -42,7 +46,9 @@ pub(crate) fn app_state_without_selection_ids(s: &Session) -> serde_json::Value 
         };
         (&p.doc, info)
     });
-    serde_json::to_value(app.state(project, &s.ui)).unwrap_or(serde_json::Value::Null)
+    let mut st = app.state(project, &s.ui);
+    st.playback.playing = s.timeline.playback.playing;
+    serde_json::to_value(st).unwrap_or(serde_json::Value::Null)
 }
 
 #[command(

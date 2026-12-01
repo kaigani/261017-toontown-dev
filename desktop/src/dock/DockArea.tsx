@@ -25,6 +25,7 @@ import { useAppliedTheme } from '../theme/theme';
 import type { AppState, Arrangement, Layout, PanelEntry } from '../state/types';
 import { applyPlan } from './applyPlan';
 import { dropToMove, fingerprint, samePlaceResize, type Area } from './layoutPlan';
+import { useRenderProbe } from '../state/renderProbe';
 
 function title(id: string): string {
   return panelInfo(id)?.title ?? id;
@@ -37,6 +38,7 @@ function PanelComponent(props: IDockviewPanelProps<{ panelId: string }>) {
 /** A dock tab's title (04 line 805; E-82 item 6: the Exposure Sheet's names the current scene). It reads the scene's name
  *  alone, so a playback frame (which changes the app state at every frame) renders no tab title. */
 export function TabTitle({ id }: { id: string }) {
+  useRenderProbe('TabTitle');
   const sceneName = useStoreValue(
     (s) => (s.slices.appState as AppState | null | undefined)?.scene?.name ?? null,
   );
@@ -49,6 +51,7 @@ export function TabTitle({ id }: { id: string }) {
 }
 
 function Tab(props: IDockviewPanelHeaderProps<{ panelId: string }>) {
+  useRenderProbe('Tab');
   const actions = useActions();
   const id = props.params.panelId;
   // The panel's floating flag alone (a store change elsewhere, a playback frame, renders no tab).
@@ -145,6 +148,7 @@ const components: Record<string, FunctionComponent<IDockviewPanelProps<{ panelId
 };
 
 export function DockArea({ layout, fullScreen }: { layout: Layout | undefined; fullScreen: boolean }) {
+  useRenderProbe('DockArea');
   const actions = useActions();
   const dark = useAppliedTheme() === 'dark';
   const apiRef = useRef<DockviewApi | null>(null);

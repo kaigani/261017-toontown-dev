@@ -865,6 +865,74 @@ describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
     expect(sentOf(h, 'cell.fill.apply')).toHaveLength(2);
   });
 
+  // Ruling E-85 item 3: while a submission is out the dialog cannot be dismissed; the answer closes it or keeps it.
+  for (const outcome of ['refused', 'taken'] as const) {
+    it(`E-85 item 3: Escape while Extend Exposure's submission is out does nothing; ${outcome}, the dialog ${outcome === 'taken' ? 'closes' : 'stays with the reason'}`, async () => {
+      let answer: (v: unknown) => void = () => undefined;
+      const h = await mounted(() => [BOB], {
+        'cell.fill.apply': () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      });
+      await waitFor(() => {
+        expect(grid().dataset['ttColumns']).toBe(JSON.stringify(['Bob']));
+      });
+      fireEvent.contextMenu(grid(), { clientX: 10, clientY: 25 });
+      const extend = await waitFor(() => {
+        const b = document.querySelector<HTMLElement>('[data-tt-id="xsheet.cellMenu.xsheet.cell.extend"]');
+        if (!b || b.getAttribute('aria-disabled') === 'true') throw new Error('Extend not enabled');
+        return b;
+      });
+      fireEvent.click(extend);
+      const okButton = await waitFor(() => {
+        const b = document.querySelector<HTMLElement>('[data-tt-id="cellExtend.submit"]');
+        if (!b) throw new Error('no dialog');
+        return b;
+      });
+      fireEvent.click(okButton);
+      await waitFor(() => {
+        expect(sentOf(h, 'cell.fill.apply')).toHaveLength(1);
+      });
+      const dialog = () => document.querySelector<HTMLElement>('[data-tt-id="cellExtend"]');
+      await waitFor(() => {
+        expect(dialog()?.getAttribute('aria-busy')).toBe('true');
+      });
+      // Escape and Cancel while the answer is out: the dialog stays.
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+      const cancel = document.querySelector<HTMLButtonElement>('[data-tt-id="cellExtend.cancel"]');
+      expect(cancel?.disabled).toBe(true);
+      if (cancel) fireEvent.click(cancel);
+      expect(dialog()).not.toBeNull();
+      await act(async () => {
+        answer(
+          outcome === 'taken'
+            ? ok({ changed: [] })
+            : fail('cell.frameBeforeSelection', 'before the selection'),
+        );
+        await Promise.resolve();
+      });
+      if (outcome === 'taken') {
+        await waitFor(() => {
+          expect(dialog()).toBeNull();
+        });
+      } else {
+        await waitFor(() => {
+          expect(document.querySelector('[data-tt-id="cellExtend.refusal"]')?.textContent).toContain(
+            'before',
+          );
+        });
+        expect(dialog()?.getAttribute('aria-busy')).toBe('false');
+        // Now Escape cancels as usual.
+        fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+        await waitFor(() => {
+          expect(dialog()).toBeNull();
+        });
+      }
+      expect(sentOf(h, 'cell.fill.apply')).toHaveLength(1);
+    });
+  }
+
   it('item 2: an image belongs to its drawing revision: a drawing queued at a new revision drops its old image', async () => {
     let answer: unknown = {
       ready: [{ drawingId: 'dr_1', rev: 1, size: 48, png: 'cG5n' }],
@@ -900,7 +968,62 @@ describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
         'Computing thumbnails: 1 left',
       );
     });
+    // The old image is gone once the new revision is known (E-85 item 4).
+    expect(grid().dataset['ttThumbs']).toBe('[]');
   });
+
+  const thumbsView = () => ({
+    thumbnails: true,
+    exposureText: false,
+    elementNames: false,
+    notes: true,
+    elementList: false,
+    lightTable: false,
+    toolbar: true,
+    columnWidths: {},
+  });
+  const READY_1 = {
+    ready: [{ drawingId: 'dr_1', rev: 1, size: 48, png: 'cG5n' }],
+    pending: [],
+    missing: [],
+    failed: [],
+  };
+
+  for (const [what, after, kept] of [
+    [
+      'a refresh for a project since replaced (stale) drops an image not confirmed since the change',
+      { ready: [], pending: [], missing: [], failed: [], stale: true },
+      false,
+    ],
+    [
+      'a drawing the document no longer has drops its image',
+      { ready: [], pending: [], missing: ['dr_1'], failed: [] },
+      false,
+    ],
+    [
+      'an image confirmed at its revision stays while it is made again (04 line 830)',
+      { ready: [], pending: [{ drawingId: 'dr_1', rev: 1, size: 48 }], missing: [], failed: [] },
+      true,
+    ],
+  ] as const) {
+    it(`E-85 item 4: ${what}`, async () => {
+      let answer: unknown = READY_1;
+      const h = await mounted(() => [BOB], { xsheet_view_read: thumbsView, thumbnails_read: () => answer });
+      await waitFor(() => {
+        expect(grid().dataset['ttThumbs']).toBe(JSON.stringify(['dr_1']));
+      });
+      const asked = h.sent.filter((x) => x.command === 'thumbnails_read').length;
+      answer = after;
+      h.event('doc.changed', { rev: 9 });
+      await waitFor(() => {
+        expect(h.sent.filter((x) => x.command === 'thumbnails_read').length).toBeGreaterThan(asked);
+      });
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 30));
+      });
+      expect(grid().dataset['ttThumbs']).toBe(kept ? JSON.stringify(['dr_1']) : '[]');
+    });
+  }
 
   it('item 4: an element-list drag whose order changed meanwhile is refused and sends nothing', async () => {
     let columns: unknown[] = [BOB, ANN];
@@ -936,6 +1059,54 @@ describe('the Exposure Sheet after round 1 (ruling E-82)', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(sentOf(h, 'element.order.set')).toHaveLength(0);
+  });
+
+  it('E-86 item 1: an order changed under a held element-list drag loses the capture; the refusal is said', async () => {
+    let columns: unknown[] = [BOB, ANN];
+    const lines: string[] = [];
+    const on = (e: Event) => {
+      lines.push((e as CustomEvent<{ text?: string } | null>).detail?.text ?? '');
+    };
+    window.addEventListener('tt-status-line', on);
+    try {
+      const h = await mounted(() => columns, {
+        xsheet_view_read: () => ({
+          thumbnails: false,
+          exposureText: false,
+          elementNames: false,
+          notes: true,
+          elementList: true,
+          lightTable: false,
+          toolbar: true,
+          columnWidths: {},
+        }),
+      });
+      const item = (id: string) => {
+        const e = document.querySelector(`[data-tt-id="xsheet.elementList.${id}"]`);
+        if (!(e instanceof HTMLElement)) throw new Error(`no item ${id}`);
+        return e;
+      };
+      await waitFor(() => {
+        expect(item('el_ann')).toBeTruthy();
+      });
+      fireEvent.pointerDown(item('el_bob'), { button: 0, buttons: 1, clientY: 10, pointerId: 1 });
+      // An agent reorders; the list reads again and its keyed items move, which loses the pointer capture.
+      columns = [ANN, BOB];
+      h.event('element.state.changed', { elementIds: ['el_ann'] });
+      await waitFor(() => {
+        const ids = [
+          ...document.querySelectorAll('[data-tt-id^="xsheet.elementList.el_"][role="option"]'),
+        ].map((e) => (e as HTMLElement).dataset['ttId']);
+        expect(ids).toEqual(['xsheet.elementList.el_ann', 'xsheet.elementList.el_bob']);
+      });
+      fireEvent.lostPointerCapture(item('el_bob'), { pointerId: 1 });
+      await waitFor(() => {
+        expect(lines.some((l) => l.includes('changed meanwhile'))).toBe(true);
+      });
+      expect(sentOf(h, 'element.order.set')).toHaveLength(0);
+    } finally {
+      window.removeEventListener('tt-status-line', on);
+    }
   });
 
   it('item 3: every sample after the press carries the scroll it was taken at', async () => {

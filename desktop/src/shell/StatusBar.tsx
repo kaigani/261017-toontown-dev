@@ -1,16 +1,18 @@
 // The status bar (01 §9.1; M4 C4.1): description, context, pointer and selection, playback, and the agent indicator
 // (01 §12.1 rule 9, 11 §6.4) with Pause, Stop and Activity. The segment texts come from `ui.statusBar.get`, so the
 // GUI and an agent read the same thing; the left end shows the last status line.
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { commandLabel } from './commandLabel';
-import { useShell, useSlice, useStoreState } from '../state/context';
+import { useShell, useSlice, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
 import type { AgentServerStatus, StatusBarTexts } from '../state/types';
 import { useActions } from './actionsApi';
 import type { StatusLine } from './messagesApi';
 
 export function StatusBar() {
+  useRenderProbe('StatusBar');
   const texts = useSlice('statusBar') as StatusBarTexts | undefined;
   const [line, setLine] = useState<StatusLine | null>(null);
   // A highlighted native menu item's hint (Open Recent's full path, 01 §3.3 line 190): shown instead of the status
@@ -79,7 +81,10 @@ const isRunning = (j: JobRow) => j.state === 'running' || j.state === 'queued';
  *  with its title, step and fraction, and a Cancel (`job.cancel {jobId}`) where the job is still cancellable, an agent
  *  session's jobs included (the user's priority, 11 §6.4; SI-160). The window opens by itself when a job of another
  *  session starts (the window's own jobs have their progress dialog) and closes when no job runs. */
-function JobsIndicator() {
+// Memoised (ruling E-84 item 3): the status bar renders at every playback frame (it shows the frame); the indicators
+// render for their own state only.
+const JobsIndicator = memo(function JobsIndicator() {
+  useRenderProbe('JobsIndicator');
   const { engine } = useShell();
   const actions = useActions();
   const agents = useSlice('agents') as AgentServerStatus | undefined;
@@ -215,12 +220,13 @@ function JobsIndicator() {
       )}
     </span>
   );
-}
+});
 
 /** Persistent while an agent is connected; a distinct acting state; Pause/Resume, Stop, Activity (11 §6.4). */
-export function AgentIndicator() {
+export const AgentIndicator = memo(function AgentIndicator() {
+  useRenderProbe('AgentIndicator');
   const status = useSlice('agents') as AgentServerStatus | undefined;
-  const { acting } = useStoreState();
+  const acting = useStoreValue((st) => st.acting);
   const actions = useActions();
   const { engine } = useShell();
   const [open, setOpen] = useState(false);
@@ -344,4 +350,4 @@ export function AgentIndicator() {
       )}
     </span>
   );
-}
+});

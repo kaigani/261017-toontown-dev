@@ -14,6 +14,7 @@ import type { CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
+import { useRenderProbe } from '../state/renderProbe';
 
 type Json = Record<string, unknown>;
 
@@ -135,6 +136,7 @@ const modeOf = (settings: Json): string | null => {
 };
 
 export function ViewChrome({ viewId }: { viewId: string }) {
+  useRenderProbe('ViewChrome');
   const { engine } = useShell();
   const actions = useActions();
   const [aids, setAids] = useState<Json>({});

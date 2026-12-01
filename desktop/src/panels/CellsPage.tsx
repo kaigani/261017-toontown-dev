@@ -12,9 +12,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useActions } from '../shell/actionsApi';
 import { useMessages } from '../shell/messagesApi';
-import { useShell, useSlice } from '../state/context';
+import { useShell, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate } from '../state/readGate';
-import type { AppState } from '../state/types';
 import { parseSheet } from '../xsheet/model';
 import { changedMeanwhile, sameOrder } from '../xsheet/windowDrag';
 
@@ -51,8 +52,8 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
   const { engine } = useShell();
   const actions = useActions();
   const messages = useMessages();
-  const app = useSlice('appState') as AppState | null | undefined;
-  const open = Boolean(app?.project);
+  useRenderProbe('CellsPage');
+  const open = useStoreValue(projectOpen);
   const [subject, setSubject] = useState<Subject | null>(null);
   const [text, setText] = useState<{ value: string; refusal?: string } | null>(null);
   /** The slider's index during a drag (`null`: not dragging). */
@@ -150,7 +151,8 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
     let stopped = false;
     void engine
       .onEvent((e) => {
-        if (REREAD.has(e.name)) reader.current();
+        // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
+        if (REREAD.has(e.name) && !frameOnlyNotice(e.name, e.payload)) reader.current();
         if (e.name === 'shell.thumbnailsReady') thumbReader.current();
       })
       .then((u) => {
@@ -345,8 +347,20 @@ export function CellsPage({ idPrefix = 'cells' }: { readonly idPrefix?: string }
           }
         }}
         onLostPointerCapture={() => {
+          // The capture lost during the drag with the cells or the bank changed under it (ruling E-86 item 1): the
+          // refusal is said here too.
+          const pressed = slid.current;
           slid.current = null;
           setDragAt(null);
+          if (
+            pressed &&
+            (cellsKey(subject) !== pressed.cells ||
+              !sameOrder(
+                subject.bank.map((d) => d.id),
+                pressed.bank,
+              ))
+          )
+            changedMeanwhile(messages, 'cell.label.set');
         }}
       />
     </div>

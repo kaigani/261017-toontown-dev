@@ -241,6 +241,9 @@ describe('a current-frame change', () => {
     });
     const reads = () =>
       h.sent.filter((x) => x.command === 'timeline.rows.list' || x.command === 'element.get').length;
+    // The mount's reads settled first (the tracks learn frame 1 before the last of them since the store's narrow reads,
+    // E-84 item 3): the count is of what the frame changes read.
+    await quiet(h);
     const before = reads();
     act(() => {
       h.event('timeline.currentFrame.changed', { sceneId: 'sc_1', frame: 9, source: 'playback' });

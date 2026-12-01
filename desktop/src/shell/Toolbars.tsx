@@ -7,7 +7,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { TOOL_PALETTES } from '../panels/catalogue';
-import { useShell, useSlice } from '../state/context';
+import { useShell, useSlice, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import { projectOpen } from '../state/selectors';
 import type { Arrangement, Layout, WorkspaceEntry } from '../state/types';
 import { useActions } from './actionsApi';
 import { refKey, type Availability } from './availability';
@@ -27,6 +29,7 @@ function commandLabel(id: string): string {
 }
 
 export function MainToolbar({ layout, fullScreen }: { layout: Layout | undefined; fullScreen: boolean }) {
+  useRenderProbe('MainToolbar');
   const actions = useActions();
   const availability = (useSlice('availability') as Readonly<Record<string, Availability>> | undefined) ?? {};
   const a: Arrangement | undefined = layout ? (fullScreen ? layout.fullScreen : layout) : undefined;
@@ -102,8 +105,8 @@ function PlayStopItem() {
   const actions = useActions();
   const gate = useReadGate();
   const [playing, setPlaying] = useState(false);
-  const app = useSlice('appState') as { project?: unknown } | undefined;
-  const open = Boolean(app?.project);
+  useRenderProbe('PlayStopItem');
+  const open = useStoreValue(projectOpen);
   useEffect(() => {
     let off: (() => void) | null = null;
     let stopped = false;
@@ -344,6 +347,7 @@ function DrawingToolButtons() {
 /** The tool palettes, docked vertically on the left (binding convention). The Drawing tools palette holds the drawing
  *  tools (M4 C4.3b); the other palettes' tools arrive with their owners. */
 export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undefined; fullScreen: boolean }) {
+  useRenderProbe('ToolPaletteRail');
   const a: Arrangement | undefined = layout ? (fullScreen ? layout.fullScreen : layout) : undefined;
   const visible = (a?.toolPalettes ?? []).filter((p) => p.visible && !p.floating);
   if (visible.length === 0) return null;

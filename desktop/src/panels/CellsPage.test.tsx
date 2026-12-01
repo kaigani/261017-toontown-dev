@@ -1,6 +1,6 @@
 // The Cells panel (04 §6.2; ruling E-58): the cells' drawing by name, the slider (one substitution at the release,
 // Escape cancels), the preview, disabled for a column that is not of cells.
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -165,6 +165,36 @@ describe('the Cells panel', () => {
     fireEvent.pointerUp(slider);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(labels(h)).toEqual([]);
+  });
+
+  it('a slider drag whose bank changed and that loses the capture says the refusal (ruling E-86 item 1)', async () => {
+    const lines: string[] = [];
+    const on = (e: Event) => {
+      lines.push((e as CustomEvent<{ text?: string } | null>).detail?.text ?? '');
+    };
+    window.addEventListener('tt-status-line', on);
+    try {
+      const h = await mounted();
+      await waitFor(() => {
+        expect(el('cells.slider', HTMLInputElement).disabled).toBe(false);
+      });
+      fireEvent.pointerDown(el('cells.slider', HTMLInputElement));
+      h.handlers['element.drawing.list'] = () => ok({ drawings: [BANK[2], BANK[0], BANK[1]] });
+      h.event('element.drawing.changed', {});
+      await waitFor(() => {
+        expect(h.sent.filter((x) => x.command === 'element.drawing.list').length).toBeGreaterThan(1);
+      });
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 30));
+      });
+      fireEvent.lostPointerCapture(el('cells.slider', HTMLInputElement));
+      await waitFor(() => {
+        expect(lines.some((l) => l.includes('changed meanwhile'))).toBe(true);
+      });
+      expect(labels(h)).toEqual([]);
+    } finally {
+      window.removeEventListener('tt-status-line', on);
+    }
   });
 
   it('is disabled when the cells are not of a drawing, image, media or annotation element', async () => {

@@ -4,11 +4,13 @@
 // (read only), the drawing's name (`draw.drawing.rename` on Enter or blur), Show preview (`draw.inspectorPreview.set`, a
 // preference), the thumbnail (`draw.drawing.render`) and the Browse slider over the element's drawings, which shows
 // another drawing's thumbnail without changing anything (`element.drawing.list` is its read).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useActions } from '../shell/actionsApi';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
-import { useShell, useSlice } from '../state/context';
+import { useShell, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import type { StoreState } from '../state/store';
 import type { AppState } from '../state/types';
 import { useReadGate } from '../state/readGate';
 
@@ -26,9 +28,22 @@ const PREVIEW_PREF = 'drawing.inspectorPreview';
 export function DrawingInspectorPage() {
   const { engine } = useShell();
   const actions = useActions();
-  const app = useSlice('appState') as AppState | null | undefined;
-  const element = app?.element ?? null;
-  const frame = app?.frame ?? null;
+  // The current element by its id and name, and the frame (the page shows the drawing exposed at the current frame, so
+  // it renders with the frame; it reads the bank again only when the element changes: E-84 item 3).
+  useRenderProbe('DrawingInspectorPage');
+  const elementId = useStoreValue(
+    (s: StoreState) => (s.slices.appState as AppState | null | undefined)?.element?.id ?? null,
+  );
+  const elementName = useStoreValue(
+    (s: StoreState) => (s.slices.appState as AppState | null | undefined)?.element?.name ?? null,
+  );
+  const element = useMemo(
+    () => (elementId === null ? null : { id: elementId, name: elementName ?? '' }),
+    [elementId, elementName],
+  );
+  const frame = useStoreValue(
+    (s: StoreState) => (s.slices.appState as AppState | null | undefined)?.frame ?? null,
+  );
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const [preview, setPreview] = useState(true);
   const [browse, setBrowse] = useState<number | null>(null);

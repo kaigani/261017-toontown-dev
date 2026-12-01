@@ -21,6 +21,28 @@ pub fn fixture_with(config: ExecutorConfig) -> ExecutorHandle {
     h
 }
 
+/// D-32's third way (ruling E-85 item 2): the interpreter's replay applied, not a dry run, on a fixture of its own
+/// prepared by `setup`. Returns that fixture and the replay's answer (`{plan, envelopes}`, as the window's release
+/// answers), for a three-way test to compare its state and envelopes with the window's commit and the direct commands.
+pub fn applied_replay(setup: &dyn Fn(&ExecutorHandle), layout: Value, samples: Value) -> (ExecutorHandle, Value) {
+    let h = fixture();
+    setup(&h);
+    let out = h.timing_replay(Origin::User, layout, samples, true).unwrap();
+    (h, out)
+}
+
+/// The parts of a gesture's envelopes the three ways must share: each one's status, error code, result and document
+/// revision.
+pub fn envelope_outcomes(answer: &Value) -> Vec<Value> {
+    answer["envelopes"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|e| json!({ "status": e["status"], "error": e["error"]["code"], "result": e["result"], "documentRev": e["documentRev"] }))
+        .collect()
+}
+
 pub fn run(h: &ExecutorHandle, id: &str, params: Value) -> Envelope {
     h.invoke(Invocation::user(id, params))
 }

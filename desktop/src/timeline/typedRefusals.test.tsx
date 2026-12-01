@@ -80,11 +80,12 @@ describe('a dialog with a typed field stays open on a refusal (E-53)', () => {
       expect(onDone).not.toHaveBeenCalled();
       expect(field.value).toBe('');
       expect(document.activeElement).toBe(field);
-      // Typing clears the refusal; a name the kernel takes closes the dialog with it.
+      // The refusal stays while the person corrects the name (ruling E-86 item 2: the buttons do not move under a
+      // click); a name the kernel takes closes the dialog with it.
       act(() => {
         fireEvent.change(field, { target: { value: 'Robert' } });
       });
-      expect(document.querySelector('[data-tt-id="timelineRename.refusal"]')).toBeNull();
+      expect(el('timelineRename.refusal').textContent).toBe(refusal);
       act(() => {
         el('timelineRename.submit').click();
       });

@@ -12,9 +12,10 @@ import type { CommandRef } from '../shell/availability';
 import { optionRef, runChosen } from '../shell/listControl';
 import { NumericField } from '../shell/NumericField';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
-import { useShell, useSlice } from '../state/context';
+import { useShell, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate } from '../state/readGate';
-import type { AppState } from '../state/types';
 import {
   parseElement,
   SOUND_OWNER,
@@ -114,8 +115,8 @@ const CAMERA_FIELDS: readonly (readonly [string, string])[] = [
 export function ElementPage() {
   const { engine } = useShell();
   const actions = useActions();
-  const app = useSlice('appState') as AppState | null | undefined;
-  const open = Boolean(app?.project);
+  useRenderProbe('ElementPage');
+  const open = useStoreValue(projectOpen);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [frame, setFrame] = useState(1);
   const [el, setEl] = useState<ElementFacts | null>(null);
@@ -181,7 +182,8 @@ export function ElementPage() {
     let stopped = false;
     void engine
       .onEvent((e) => {
-        if (CURRENT.has(e.name)) readers.current.readCurrent();
+        // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
+        if (CURRENT.has(e.name) && !frameOnlyNotice(e.name, e.payload)) readers.current.readCurrent();
         if (REREAD.has(e.name)) {
           readers.current.readElement();
           readers.current.readKeys();

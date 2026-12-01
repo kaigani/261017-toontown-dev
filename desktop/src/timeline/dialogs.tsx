@@ -49,6 +49,7 @@ export function NumberDialog(props: {
   };
   return (
     <Dialog
+      busy={typed.pending}
       id={props.id}
       title={props.title}
       onCancel={() => {
@@ -71,7 +72,6 @@ export function NumberDialog(props: {
           onSubmit={ok}
           onCommit={(v) => {
             setValue(v);
-            typed.clear();
           }}
         />
       </label>
@@ -106,6 +106,7 @@ export function TextDialog(props: {
   };
   return (
     <Dialog
+      busy={typed.pending}
       id={props.id}
       title={props.title}
       onCancel={() => {
@@ -130,7 +131,6 @@ export function TextDialog(props: {
             rows={4}
             onChange={(e) => {
               setText(e.target.value);
-              typed.clear();
             }}
           />
         ) : (
@@ -138,7 +138,6 @@ export function TextDialog(props: {
             {...field}
             onChange={(e) => {
               setText(e.target.value);
-              typed.clear();
             }}
           />
         )}
@@ -163,6 +162,7 @@ export function NewElementsDialog(props: {
   const typed = useTypedSubmit(focus);
   return (
     <Dialog
+      busy={typed.pending}
       id="timelineNewElements"
       title="New Elements"
       onCancel={() => {
@@ -212,7 +212,6 @@ export function NewElementsDialog(props: {
           data-tt-id="timelineNewElements.name"
           onChange={(e) => {
             setName(e.target.value);
-            typed.clear();
           }}
         />
       </label>
@@ -251,6 +250,7 @@ export function ColoursDialog(props: {
   const typed = useTypedSubmit(focus);
   return (
     <Dialog
+      busy={typed.pending}
       id="timelineColours"
       title="Element Colours"
       onCancel={() => {
@@ -286,7 +286,6 @@ export function ColoursDialog(props: {
           data-tt-id="timelineColours.marker"
           onChange={(e) => {
             setMarker(e.target.value);
-            typed.clear();
           }}
         />
       </label>
@@ -299,7 +298,6 @@ export function ColoursDialog(props: {
           data-tt-id="timelineColours.background"
           onChange={(e) => {
             setBackground(e.target.value);
-            typed.clear();
           }}
         />
       </label>

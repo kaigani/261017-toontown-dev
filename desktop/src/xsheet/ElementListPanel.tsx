@@ -12,6 +12,7 @@ import { useMessages } from '../shell/messagesApi';
 import { useShell } from '../state/context';
 import { parseSheet, type SheetColumn } from './model';
 import { changedMeanwhile, moved, sameOrder } from './windowDrag';
+import { useRenderProbe } from '../state/renderProbe';
 
 const ITEM_HEIGHT = 22;
 
@@ -20,6 +21,7 @@ export function ElementListPanel(props: {
   readonly selectedIds: readonly string[];
   readonly width: number;
 }) {
+  useRenderProbe('ElementListPanel');
   const actions = useActions();
   const messages = useMessages();
   const { engine } = useShell();
@@ -104,8 +106,12 @@ export function ElementListPanel(props: {
               .catch(() => undefined);
           }}
           onLostPointerCapture={() => {
+            // The pointer capture lost during the drag: an order changed under it reorders the keyed items, which
+            // loses the capture before any release (ruling E-86 item 1): the refusal is said here too.
+            const p = press.current;
             press.current = null;
             setDrag(null);
+            if (p && !sameOrder(ids, p.order)) changedMeanwhile(messages, 'element.order.set');
           }}
         >
           <input

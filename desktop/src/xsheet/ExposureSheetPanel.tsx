@@ -15,8 +15,10 @@ import { useDialogs } from '../shell/dialogsApi';
 import { openTimelineDialog } from '../timeline/dialogOpen';
 import { parseDisplay } from '../timeline/model';
 import { useMessages } from '../shell/messagesApi';
-import { useShell, useSlice } from '../state/context';
-import type { AppState, Binding } from '../state/types';
+import { useShell, useSlice, useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import { appMode, frameOnlyNotice, projectOpen, sceneName } from '../state/selectors';
+import type { Binding } from '../state/types';
 import { isMac, sequenceOf } from '../keys/sequence';
 import { useReadGate } from '../state/readGate';
 import { modifiersOf, platformOf } from '../timeline/geometry';
@@ -91,8 +93,10 @@ export function ExposureSheetPanel() {
   const actions = useActions();
   const messages = useMessages();
   const dialogs = useDialogs();
-  const app = useSlice('appState') as AppState | null | undefined;
-  const open = Boolean(app?.project);
+  useRenderProbe('ExposureSheetPanel');
+  const open = useStoreValue(projectOpen);
+  const mode = useStoreValue(appMode);
+  const scene = useStoreValue(sceneName);
   const keymap = (useSlice('keymap') as readonly Binding[] | undefined) ?? [];
 
   const [sheet, setSheet] = useState<SheetAnswer | null>(null);
@@ -110,8 +114,11 @@ export function ExposureSheetPanel() {
   const [thumbs, setThumbs] = useState<ReadonlyMap<string, CanvasImageSource>>(new Map());
   const [thumbsPending, setThumbsPending] = useState(0);
   const [thumbsTick, setThumbsTick] = useState(0);
-  /** The revision of each drawing's image held (E-56: an image belongs to its drawing's revision; ruling E-82 item 2). */
-  const thumbRev = useRef(new Map<string, number>());
+  /** Each image held: its drawing's revision and the document change it was last confirmed at (E-56: an image belongs to
+   *  its drawing's revision; rulings E-82 item 2, E-85 item 4). */
+  const thumbRev = useRef(new Map<string, { rev: number; change: number }>());
+  /** Document changes seen (an image not confirmed since the latest may be of an older drawing). */
+  const docChanges = useRef(0);
   /** The locked drawings of the columns in view (04 §12.3's lock indicator), from their banks. */
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   /** The frame column's labels (04 §11.4) and the preference changes they follow (E-6). */
@@ -261,9 +268,12 @@ export function ExposureSheetPanel() {
         if (FACTS.has(e.name)) setFactsTick((n) => n + 1);
         // A ready notice, or any document change (a drawing edited has a new revision, its image is made again: E-56,
         // ruling E-82 item 2): the drawings in view are asked again; the kernel answers what it holds at their revisions.
+        if (e.name === 'doc.changed') docChanges.current += 1;
         if (e.name === 'shell.thumbnailsReady' || e.name === 'doc.changed') setThumbsTick((n) => n + 1);
         if (e.name === 'prefs.changed') setPrefsTick((n) => n + 1);
-        if (SELECTION.has(e.name)) readers.current.readSelection();
+        // A playback frame's notice is not read for (E-84 item 3): the current frame comes with
+        // `timeline.currentFrame.changed` below.
+        if (SELECTION.has(e.name) && !frameOnlyNotice(e.name, e.payload)) readers.current.readSelection();
         if (e.name === 'timeline.currentFrame.changed') {
           const f = obj(e.payload)['frame'];
           if (typeof f === 'number') setCurrent((c) => ({ ...c, frame: f }));
@@ -400,25 +410,57 @@ export function ExposureSheetPanel() {
     if (!open || ids.length === 0) return;
     const live = thumbsGate();
     const side = LAYOUT.rowHeightThumbnails - 4;
+    const asked = docChanges.current;
+    const held = thumbRev.current;
+    // An answer that confirms no revision (the read failed, or it was of a project since replaced): every image not
+    // confirmed since the latest document change goes (ruling E-85 item 4); one confirmed since stays.
+    const dropUnconfirmed = () => {
+      const now = docChanges.current;
+      setThumbs((prev) => {
+        const next = new Map(prev);
+        for (const [id, h] of held) {
+          if (h.change < now) {
+            next.delete(id);
+            held.delete(id);
+          }
+        }
+        return next.size === prev.size ? prev : next;
+      });
+    };
     void engine
       .thumbnailsRead(ids.map((drawingId) => ({ drawingId, size: side })))
       .then((t) => {
-        if (!live() || t.stale === true) return;
+        if (!live()) return;
+        if (t.stale === true) {
+          dropUnconfirmed();
+          return;
+        }
         setThumbsPending(t.pending.length);
-        const held = thumbRev.current;
         setThumbs((prev) => {
           const next = new Map(prev);
-          // A drawing queued at another revision than its image's: the image is of an older drawing and goes now.
+          // A drawing queued (or failed) at its image's revision: the image is confirmed for the present drawing and
+          // stays while it is made again (04 line 830, E-85 item 4); at another revision it is of an older drawing and
+          // goes now; a drawing the document no longer has goes.
           for (const q of [...t.pending, ...t.failed]) {
-            if (held.get(q.drawingId) !== q.rev) {
+            const h = held.get(q.drawingId);
+            if (h?.rev === q.rev) h.change = asked;
+            else {
               next.delete(q.drawingId);
               held.delete(q.drawingId);
             }
           }
+          for (const id of t.missing) {
+            next.delete(id);
+            held.delete(id);
+          }
           for (const r of t.ready) {
-            // The same revision already held: nothing to decode again.
-            if (held.get(r.drawingId) === r.rev && next.has(r.drawingId)) continue;
-            held.set(r.drawingId, r.rev);
+            // The same revision already held: confirmed, nothing to decode again.
+            const h = held.get(r.drawingId);
+            if (h?.rev === r.rev && next.has(r.drawingId)) {
+              h.change = asked;
+              continue;
+            }
+            held.set(r.drawingId, { rev: r.rev, change: asked });
             const img = new Image();
             img.src = `data:image/png;base64,${r.png}`;
             // Drawn once decoded: a new map makes the grid draw again.
@@ -430,7 +472,9 @@ export function ExposureSheetPanel() {
           return next;
         });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (live()) dropUnconfirmed();
+      });
   }, [open, engine, thumbsGate, exposedKey, thumbsTick]);
 
   // ----- the frame column's labels (04 §11.4: frames, or feet and frames, by `interface.timeMeasurement`) --------------
@@ -647,8 +691,7 @@ export function ExposureSheetPanel() {
     // A key the keymap binds in this mode is the keymap's (the frame keys, Previous / Next Element: E-82 item 7), not
     // the first character of a name.
     const seq = sequenceOf(e.nativeEvent, isMac());
-    if (seq && keymap.some((b) => b.keys === seq && (b.context === 'global' || b.context === app?.mode)))
-      return;
+    if (seq && keymap.some((b) => b.keys === seq && (b.context === 'global' || b.context === mode))) return;
     // Typing a character in the current cell opens the editor with it (04 §12.5, 13.13), only while cells are the
     // selection (04 line 864, "typing in a cell"; ruling E-82 item 9): after a header click typing changes no cell.
     if (e.key.length === 1 && e.key !== ' ' && current.elementId !== null && cells !== null) {
@@ -1012,7 +1055,7 @@ export function ExposureSheetPanel() {
       className="xsheet-panel"
       style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflow: 'hidden' }}
     >
-      {view?.toolbar !== false ? <SheetToolbar view={view} sceneName={app?.scene?.name ?? null} /> : null}
+      {view?.toolbar !== false ? <SheetToolbar view={view} sceneName={scene} /> : null}
       <div style={{ display: 'flex', flex: '1 1 auto', minHeight: 0 }}>
         {view?.elementList === true ? (
           <ElementListPanel
@@ -1076,6 +1119,7 @@ export function ExposureSheetPanel() {
             data-tt-cells={cells ? JSON.stringify(cells) : ''}
             data-tt-current={JSON.stringify(current)}
             data-tt-scroll={JSON.stringify(scroll)}
+            data-tt-thumbs={JSON.stringify([...thumbs.keys()].sort())}
             width={size.width}
             height={size.height}
             style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}

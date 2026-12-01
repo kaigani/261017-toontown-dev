@@ -26454,6 +26454,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
+        "desktop/src/state/selectors.ts",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"

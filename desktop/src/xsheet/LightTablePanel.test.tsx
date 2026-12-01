@@ -120,6 +120,39 @@ describe('the static light table panel', () => {
     expect(sent(h, 'xsheet.lightTable.move')).toEqual([]);
   });
 
+  it('a changed order that loses the capture during a drag says the refusal (ruling E-86 item 1)', async () => {
+    const lines: string[] = [];
+    const on = (e: Event) => {
+      lines.push((e as CustomEvent<{ text?: string } | null>).detail?.text ?? '');
+    };
+    window.addEventListener('tt-status-line', on);
+    try {
+      const h = await mounted();
+      fireEvent.pointerDown(el('xsheet.lightTable.lt_1'), {
+        button: 0,
+        buttons: 1,
+        clientX: 5,
+        clientY: 10,
+        pointerId: 1,
+      });
+      h.handlers['xsheet.lightTable.list'] = () => ok({ items: [ITEMS[1], ITEMS[0]] });
+      h.event('xsheet.lightTable.changed', {});
+      await waitFor(() => {
+        const ids = [...document.querySelectorAll('[data-item-id]')].map(
+          (e) => (e as HTMLElement).dataset['itemId'],
+        );
+        expect(ids).toEqual(['lt_2', 'lt_1']);
+      });
+      fireEvent.lostPointerCapture(el('xsheet.lightTable.lt_1'), { pointerId: 1 });
+      await waitFor(() => {
+        expect(lines.some((l) => l.includes('changed meanwhile'))).toBe(true);
+      });
+      expect(sent(h, 'xsheet.lightTable.move')).toEqual([]);
+    } finally {
+      window.removeEventListener('tt-status-line', on);
+    }
+  });
+
   it("an item's context deletes it; the panel commands are on it too", async () => {
     const h = await mounted();
     fireEvent.contextMenu(el('xsheet.lightTable.lt_2'), { clientX: 10, clientY: 10 });

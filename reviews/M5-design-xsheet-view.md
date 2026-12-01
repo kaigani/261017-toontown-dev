@@ -43,8 +43,10 @@ is the kernel's `xsheet.panel.set` state, persisted across sessions (12.2).
   its revision into the cache (keyed by drawing id, revision and size, bounded by its share of
   `display.cacheMemoryPercent`), and a host-only notice (`shell.thumbnailsReady {items}`) says what became ready. While
   work is out, the toolbar shows a progress line ("Thumbnails 40 of 120"). A scroll drops the work for cells out of
-  view. A drawing edited meanwhile has a new revision: the stale image is never shown (the revision is part of the key
-  and of the answer). Agents keep the declared synchronous forms (`element.drawing.list {thumbnails}`,
+  view. A drawing edited meanwhile has a new revision (the revision is part of the key and of the answer). After a
+  document change an image may stay on screen while its refresh is pending, with the progress line on (04 line 830;
+  ruling E-85 item 4: blanking every image at every commit would flicker); when the refresh fails or answers for
+  another state, an image not confirmed for the drawing's present revision is dropped, not kept. Agents keep the declared synchronous forms (`element.drawing.list {thumbnails}`,
   `xsheet.exposures.get {include: ["thumbnails"]}`, the derived `thumbnail`), 04 §17.1 item 9.
 - **Thumbnails and the project (E-70, E-71, E-74).** The cache, the queue, the job in flight and the notices belong to
   the installed project's generation, which only project installation moves (the document thread, after every call). A
@@ -256,14 +258,17 @@ commit for a cell drag 50 ms (E-44: on the keyed 1,000-row scene this misses unt
   sends the click and the double click to it, not to the header under the pointer: the Timeline's layer list met the
   same in C5.1b), and renames the header under the pointer.
 - **Thumbnails by revision** (item 2; §2): an image is held with its drawing's revision; every document change asks
-  again, and a drawing queued at another revision drops its old image at once.
+  again; an image may stay while its refresh is pending (E-85 item 4); a refresh that fails or answers for another
+  state drops an image not confirmed for the present revision.
 - **Edge auto-scroll** (item 3; 04 line 818): a drag held near an edge of the grid (cells, a range, an exposure's edge)
   or of the headers (a column) scrolls the sheet each frame (`edgeScroll.ts`). Each sample after the press carries the
   scroll it was taken at (`scrollTop`, `scrollLeft`); the interpreter reads the destination at that scroll while the
   press's target stays fixed by id. The light-table panel's rectangle is in unscrolled pixels and is no edge.
 - **Window-only drags** (item 4; E-23, E-28, E-32): the element list's reorder, the light-table panel's reorder and
   the Cells slider fix their item by id at the press with the order shown then, read the order again at the release,
-  and refuse a drag whose order changed meanwhile (the `timeline.targetChanged` line; nothing sent). The header
+  and refuse a drag whose order at release differs from the one shown at press (the `timeline.targetChanged` line;
+  nothing sent; ruling E-85 item 1: E-32 compares outcomes, so an order changed and changed back acts on the order the
+  person saw). The header
   border's width drag names its element by id and does not depend on an order.
 - **Dialogs submit while open** (item 5; §6): every cell dialog sends its command at OK; a refusal keeps the dialog, its
   values and the refusal under its fields. Every refusal of what the person typed goes to the status line and the open
@@ -275,7 +280,13 @@ commit for a cell drag 50 ms (E-44: on the keyed 1,000-row scene this misses unt
   sheet's columns there, the command's default (`xsheet`) elsewhere. Previous / Next Element in Exposure Sheet
   (`Alt+Shift+,`, `Alt+Shift+.`) states `order: "xsheet"`. A person's key and an agent's `key` take the same completion;
   a direct call is not completed.
-- **The arrows and the selection** (decided point, not built): the Timeline's arrows (C5.1b, `TimelinePanel.tsx`)
-  move the current cell with `xsheet.currentCell.set` and leave the selection as it is, as the sheet's do; per E-82 the
-  rule "a plain arrow makes the new current cell the selection" is not built and the Timeline's behaviour goes to the
-  orchestrator for a ruling.
+- **The arrows and the selection** (ruling E-84 item 1): the arrows move the current cell (`xsheet.currentCell.set`)
+  and leave the selection, in the sheet as in the Timeline (C5.1b). A typed name after arrows changes the current cell
+  alone when it lies outside the selection, and the selected cells when it lies inside (item 1's rule). E-82's
+  proposed rule is withdrawn.
+- **Playback renders nothing outside the panels that show the frame** (ruling E-84 item 3): every store reader reads
+  the slice or the value it shows (`useSlice` renders for its own slice, `useStoreValue` with a selector of
+  `state/selectors.ts` for a part of the app state); the store keeps a slice's reference while a re-read finds it
+  unchanged and does not ask the references' availability again for a frame alone; a panel that does not show the
+  frame does not read again for a frame's notice. The shell test `src/test/playbackRenders.test.tsx` names the
+  components that may render at a playback frame, each with its reason.

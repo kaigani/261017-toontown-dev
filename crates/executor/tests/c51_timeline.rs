@@ -542,7 +542,10 @@ fn three_way(surface: &str, samples: Value, expected: Value, setup: &dyn Fn(&Exe
     let press =
         hw.timing_gesture(Origin::User, json!({"phase": "press", "layout": layout(surface), "sample": first})).unwrap();
     let out = hw
-        .timing_gesture(Origin::User, json!({"phase": "release", "grabId": press["grabId"], "samples": samples}))
+        .timing_gesture(
+            Origin::User,
+            json!({"phase": "release", "grabId": press["grabId"], "samples": samples.clone()}),
+        )
         .unwrap();
     assert_eq!(out["plan"], expected, "the window's commit: {out}");
     for (command, params) in
@@ -551,6 +554,12 @@ fn three_way(surface: &str, samples: Value, expected: Value, setup: &dyn Fn(&Exe
         ok(&hd, command.as_str().unwrap(), params);
     }
     assert_eq!(state(&hw), state(&hd), "window and direct commands agree exactly (D-32)");
+    // The third way applied (ruling E-85 item 2, D-32): the replay committed on a fixture of its own gives the same
+    // plan, envelopes and state.
+    let (hr, applied) = applied_replay(setup, layout(surface), samples);
+    assert_eq!(applied["plan"], expected, "the applied replay's plan");
+    assert_eq!(envelope_outcomes(&applied), envelope_outcomes(&out), "the applied replay's envelopes");
+    assert_eq!(state(&hr), state(&hw), "the applied replay's state");
 }
 
 fn cmds(list: &[(&str, Value)]) -> Value {

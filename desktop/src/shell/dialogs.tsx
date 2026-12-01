@@ -45,7 +45,9 @@ export function DialogHost({ children }: { children: ReactNode }) {
   );
 }
 
-/** Standard dialog chrome: a titled panel, Escape cancels, Enter submits when valid. */
+/** Standard dialog chrome: a titled panel, Escape cancels, Enter submits when valid. While `busy` (a submission is out:
+ *  ruling E-85 item 3) the dialog cannot be dismissed: Cancel, Escape and OK wait for the answer, which closes it
+ *  (taken) or keeps it with the values and the reason (refused). */
 export function Dialog({
   id,
   title,
@@ -56,6 +58,7 @@ export function Dialog({
   submitDisabled,
   wide,
   command,
+  busy = false,
 }: {
   id: string;
   title: string;
@@ -67,10 +70,13 @@ export function Dialog({
   wide?: boolean;
   /** The command the submit button sends (the parity manifest binds the button to it; parity note 9). */
   command?: string;
+  /** A submission is out: nothing dismisses the dialog until it answers (E-85 item 3). */
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const cancel = busy ? () => undefined : onCancel;
   // D-49 item 3: the shared modal rules (focus kept inside, background inert, Escape is Cancel wherever the focus is).
-  useModalFocus(ref, onCancel);
+  useModalFocus(ref, cancel);
   return (
     <div
       ref={ref}
@@ -79,6 +85,7 @@ export function Dialog({
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      aria-busy={busy}
       data-tt-role="dialog"
       data-tt-id={id}
       data-tt-label={title}
@@ -87,14 +94,15 @@ export function Dialog({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (onSubmit && !submitDisabled) onSubmit();
+          if (onSubmit && !submitDisabled && !busy) onSubmit();
         }}
       >
         {children}
         <div className="buttons">
           <button
             type="button"
-            onClick={onCancel}
+            onClick={cancel}
+            disabled={busy}
             data-tt-role="button"
             data-tt-id={`${id}.cancel`}
             data-tt-gui-only="dismiss"
@@ -105,7 +113,7 @@ export function Dialog({
             <button
               type="submit"
               className="button-default"
-              disabled={submitDisabled}
+              disabled={submitDisabled === true || busy}
               data-tt-role="button"
               data-tt-id={`${id}.submit`}
               {...(command ? { 'data-tt-command': command } : {})}
