@@ -154,6 +154,8 @@ const CELL_TABLE: readonly (readonly [string, readonly string[]])[] = [
     'cut, copy, paste, delete',
     ['timeline.cell.cut', 'timeline.cell.copy', 'timeline.cell.paste', 'timeline.cell.delete'],
   ],
+  // Ruling E-80: 04 lines 893-894's "paste as new drawings" (drawing, image, annotation cells; 13.20 line 1105).
+  ['paste as new drawings', ['timeline.cell.pasteNewDrawings']],
   [
     'edit/split/fit sound (07)',
     ['timeline.cell.editSound', 'timeline.cell.splitSound', 'timeline.cell.fitSound'],

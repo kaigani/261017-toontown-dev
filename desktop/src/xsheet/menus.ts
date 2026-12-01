@@ -89,15 +89,28 @@ function cellsGroup(t: CellTarget, cycles: boolean): SheetGroup {
 }
 
 /** Cut, Copy, Paste and Delete: the `edit.*` forms in the sheet's context (E-5, E-17, E-55). */
-function editGroup(): SheetGroup {
+function editGroup(t?: CellTarget): SheetGroup {
   const ctx = { context: 'xsheet' };
   return {
     items: [
       { id: 'xsheet.cell.cut', label: 'Cut', command: 'edit.cut', params: ctx },
       { id: 'xsheet.cell.copy', label: 'Copy', command: 'edit.copy', params: ctx },
       { id: 'xsheet.cell.paste', label: 'Paste', command: 'edit.paste', params: ctx },
+      ...(t ? [pasteAsNewDrawings('xsheet.cell.pasteNewDrawings', t.elementId, t.from)] : []),
       { id: 'xsheet.cell.delete', label: 'Delete', command: 'edit.delete', params: ctx },
     ],
+  };
+}
+
+/** Paste as New Drawings (04 §13.16; drawing, image and annotation cells, 13.20; ruling E-80): the copied cells as new
+ *  drawings at the clicked cell. No `edit.*` form has this mode, so the window sends the cell form; the kernel's
+ *  availability enables it only with cells on the clipboard, and its refusal is the disabled item's reason. */
+export function pasteAsNewDrawings(id: string, elementId: string, frame: number) {
+  return {
+    id,
+    label: 'Paste as New Drawings',
+    command: 'cell.clipboard.apply',
+    params: { elementId, frame, mode: 'newDrawings' },
   };
 }
 
@@ -284,7 +297,8 @@ export function sheetCellMenu(
   } else {
     groups.push(drawingGroup(col, t, drawing));
   }
-  groups.push(editGroup());
+  // Media cells have no Paste as New Drawings (13.20).
+  groups.push(editGroup(type === 'media' ? undefined : t));
   return groups;
 }
 

@@ -10,6 +10,7 @@
 // owner (`owner`). A toggle or a radio item shows its state (04 line 708): `check`, with the state the kernel completes.
 import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
+import { pasteAsNewDrawings } from '../xsheet/menus';
 import { CELL_BASED, loopable, PARENTABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
@@ -520,6 +521,9 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
         { id: 'timeline.cell.cut', label: 'Cut', command: 'edit.cut', params: { context: 'timeline' } },
         { id: 'timeline.cell.copy', label: 'Copy', command: 'edit.copy', params: { context: 'timeline' } },
         { id: 'timeline.cell.paste', label: 'Paste', command: 'edit.paste', params: { context: 'timeline' } },
+        // Ruling E-80: drawing, image and annotation cells (04 §13.20); other rows' cells are refused by the kernel,
+        // whose reason the disabled item shows.
+        pasteAsNewDrawings('timeline.cell.pasteNewDrawings', id, frame),
         {
           id: 'timeline.cell.delete',
           label: 'Delete',

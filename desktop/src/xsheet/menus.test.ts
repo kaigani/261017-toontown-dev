@@ -39,6 +39,8 @@ const EDIT: readonly Row[] = [
   ['cut, copy, paste', ['xsheet.cell.cut', 'xsheet.cell.copy', 'xsheet.cell.paste']],
   ['delete', ['xsheet.cell.delete']],
 ];
+/** 04 lines 893-894 (drawing / annotation, image; 13.20 line 1105; ruling E-80). */
+const PASTE_NEW: Row = ['paste as new drawings', ['xsheet.cell.pasteNewDrawings']];
 const NAMING: readonly Row[] = [
   ['change label', ['xsheet.cell.changeLabel']],
   ['set cell note', ['xsheet.cell.note']],
@@ -59,6 +61,7 @@ const DRAWING: readonly Row[] = [
   ...EDIT,
   ...NAMING,
   ['rename drawing', ['xsheet.cell.renameDrawing']],
+  PASTE_NEW,
 ];
 /** 04 line 893: image. */
 const IMAGE: readonly Row[] = [
@@ -72,6 +75,7 @@ const IMAGE: readonly Row[] = [
   ...EDIT,
   ...NAMING,
   ['rename image', ['xsheet.cell.renameDrawing']],
+  PASTE_NEW,
 ];
 /** 04 line 894: media. */
 const MEDIA: readonly Row[] = [
@@ -127,8 +131,19 @@ describe("the Exposure Sheet's cell contexts (04 §12.8's table)", () => {
   it('13.20: no cycle or columnate on sound; no drawing commands on media', () => {
     expect(ids(sheetCellMenu(column('sound'), T, null))).not.toContain('xsheet.cell.cycle');
     const media = ids(sheetCellMenu(column('media'), T, null));
+    expect(media).not.toContain('xsheet.cell.pasteNewDrawings');
     expect(media).not.toContain('xsheet.cell.duplicateDrawing');
     expect(media).not.toContain('xsheet.cell.changeLabel');
+  });
+
+  it('Paste as New Drawings sends the new-drawings mode at the clicked cell (E-80)', () => {
+    const item = sheetCellMenu(column('drawing'), T, D)
+      .flatMap((g) => g.items)
+      .find((i) => i.id === 'xsheet.cell.pasteNewDrawings');
+    expect(item).toMatchObject({
+      command: 'cell.clipboard.apply',
+      params: { elementId: 'el_a', frame: 2, mode: 'newDrawings' },
+    });
   });
 
   it('lock presents itself as unlock on a locked drawing (13.12) and sends the next state', () => {

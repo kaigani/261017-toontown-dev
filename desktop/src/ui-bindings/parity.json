@@ -4552,6 +4552,18 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.pasteNewDrawings",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "cell.clipboard.apply"
+      ],
+      "params": {
+        "elementId": "el_peg",
+        "frame": 3,
+        "mode": "newDrawings"
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.removeExposure",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -6656,6 +6668,18 @@
       }
     },
     {
+      "id": "xsheet.cellMenu.xsheet.cell.pasteNewDrawings",
+      "surface": "xsheetContextMenu:drawingCells",
+      "commands": [
+        "cell.clipboard.apply"
+      ],
+      "params": {
+        "elementId": "el_bob",
+        "frame": 1,
+        "mode": "newDrawings"
+      }
+    },
+    {
       "id": "xsheet.cellMenu.xsheet.cell.removeExposure",
       "surface": "xsheetContextMenu:drawingCells",
       "commands": [
@@ -7238,6 +7262,18 @@
       ],
       "params": {
         "context": "xsheet"
+      }
+    },
+    {
+      "id": "xsheet.cellMenu.xsheet.cell.pasteNewDrawings",
+      "surface": "xsheetContextMenu:imageCells",
+      "commands": [
+        "cell.clipboard.apply"
+      ],
+      "params": {
+        "elementId": "el_img",
+        "frame": 1,
+        "mode": "newDrawings"
       }
     },
     {
@@ -26487,6 +26523,12 @@
       ]
     },
     {
+      "command": "cell.clipboard.apply",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
       "command": "cell.columnate.apply",
       "files": [
         "desktop/src/xsheet/cellDialogViews.tsx",
@@ -29037,6 +29079,12 @@
       ]
     },
     {
+      "command": "timeline.cell.pasteNewDrawings",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.cell.removeExposure",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -30280,6 +30328,12 @@
     },
     {
       "command": "xsheet.cell.paste",
+      "files": [
+        "desktop/src/xsheet/menus.ts"
+      ]
+    },
+    {
+      "command": "xsheet.cell.pasteNewDrawings",
       "files": [
         "desktop/src/xsheet/menus.ts"
       ]

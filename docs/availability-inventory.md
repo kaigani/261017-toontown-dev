@@ -209,6 +209,20 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `app.frame.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `app.mode.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `app.quit` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
+| `cell.clipboard.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `cell.clipboard.apply` | `cell.clipboardEmpty` | precheck | the clipboard holds no cells | refuse: clipboard-empty · pass: clipboard-cells |
+| `cell.clipboard.apply` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
+| `cell.clipboard.apply` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `cell.clipboard.apply` | `cell.notApplicable` | precheck | the target element is not of a kind the command edits | refuse: clipboard-cells+sound-current · pass: clipboard-cells |
+| `cell.clipboard.apply` | `cell.typeMismatch` | parameter | the copied cells do not fit the target columns (the copied items) |  |
+| `cell.clipboard.apply` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `cell.clipboard.apply` | `command.notImplemented` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
+| `cell.clipboard.apply` | `drawing.locked` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
+| `cell.clipboard.apply` | `edit.clipboardEmpty` | unreachable | `paste_elements` runs only when the clipboard holds elements |  |
+| `cell.clipboard.apply` | `edit.pasteNotAllowed` | parameter | clipboard content an agent set (`edit.clipboard.set`) naming an element that is not in the project; a copy carries the elements themselves |  |
+| `cell.clipboard.apply` | `edit.wrongElementType` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
+| `cell.clipboard.apply` | `element.notCellBased` | unreachable | `applicable` admits only cell-based kinds before the column lookup, and every cell-based element is a column of its scene (04 §13.20: a peg reports `cell.notApplicable`, E-67) |  |
+| `cell.clipboard.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `cell.blank.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.blank.add` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `cell.blank.add` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |

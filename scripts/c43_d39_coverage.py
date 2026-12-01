@@ -109,7 +109,9 @@ TL_CELL_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delet
                 # M5 C5.2b (ruling E-2 a): the C5.2 cell commands.
                 "addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
                 "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",
-                "deleteBlank": "Delete Blank Cell", "duplicateDrawing": "Duplicate Drawing"}
+                "deleteBlank": "Delete Blank Cell", "duplicateDrawing": "Duplicate Drawing",
+                # Ruling E-80.
+                "pasteNewDrawings": "Paste as New Drawings"}
 TL_RULER_MENU = {"rangeAuto": "Automatic Fit", "rangeFree": "Free", "startHere": "Set Playback Start Here",
                  "endHere": "Set Playback End Here"}
 
@@ -119,7 +121,8 @@ XS_CELL_MENU = {"addExposure": "Add Exposure", "removeExposure": "Remove Exposur
                 "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",
                 "deleteBlank": "Delete Blank Cell", "duplicateDrawing": "Duplicate Drawing",
                 "clearDrawing": "Clear Drawing", "lock": "Lock Drawing", "lightTable": "Send to Static Light Table",
-                "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete"}
+                "cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
+                "pasteNewDrawings": "Paste as New Drawings"}
 XS_HEADER_MENU = {"arrange.front": "Bring to Front", "arrange.forward": "Bring Forward",
                   "arrange.backward": "Send Backward", "arrange.back": "Send to Back", "hide": "Hide",
                   "showAll": "Show All", "hideOthers": "Hide All Others", "defaultColour": "Default Colour",

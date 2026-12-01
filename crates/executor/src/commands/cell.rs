@@ -1842,7 +1842,7 @@ pub(crate) struct ClipboardApplyResult {
     precheck = precheck_clipboard_apply,
     kind = action,
     label = "Paste cells",
-    agent_only = "ruling E-55: the explicit-target form; the window sends edit.* in both cell contexts (E-5, E-17; c51_timeline.rs equivalence tests)",
+    gui = "Exposure Sheet and Timeline cell context: Paste as New Drawings, mode newDrawings (ruling E-80; plain paste is edit.paste, E-55)",
     scopes = [edit],
     undo = "Paste Cells",
     needs_project,
