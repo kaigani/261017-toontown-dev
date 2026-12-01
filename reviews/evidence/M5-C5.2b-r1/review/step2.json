@@ -1,0 +1,748 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "label": "fixture",
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800ZKCSRPDVTGSXBTR1"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "el_01K7JJN800ZKCSRPDVTGSXBTR1",
+        "currentFrame": 1
+      },
+      "sheet": {
+        "sceneId": "sc_01M8QXABD7HGEC86KDG97KK9J3",
+        "rev": 12,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 16,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007SRTEBV83W7G4A31",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8007DH0JXF8QAQPE8DY",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800NTWD1QRK5J2BRKX1",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800ZKCSRPDVTGSXBTR1",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800V3R41QC26SDVG4CN",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS0CZFGWS29ZCHWC",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.847Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.853Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.888Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.918Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.943Z",
+            "objectCount": 4
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.972Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.002Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.035Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.066Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.094Z",
+            "objectCount": 3
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.098Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      }
+    },
+    {
+      "label": "click Bob 3",
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800FHSF6M46M24R1CEM"
+        ],
+        "from": 3,
+        "to": 3,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+        "currentFrame": 3
+      },
+      "sheet": {
+        "sceneId": "sc_01M8QXABD7HGEC86KDG97KK9J3",
+        "rev": 12,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 16,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007SRTEBV83W7G4A31",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8007DH0JXF8QAQPE8DY",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800NTWD1QRK5J2BRKX1",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800ZKCSRPDVTGSXBTR1",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800V3R41QC26SDVG4CN",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS0CZFGWS29ZCHWC",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.847Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.853Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.888Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.918Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.943Z",
+            "objectCount": 4
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.972Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.002Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.035Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.066Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.094Z",
+            "objectCount": 3
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.098Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      }
+    },
+    {
+      "label": "drag rectangle",
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800FHSF6M46M24R1CEM",
+          "el_01K7JJN800ZKCSRPDVTGSXBTR1"
+        ],
+        "from": 2,
+        "to": 4,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+        "currentFrame": 2
+      },
+      "sheet": {
+        "sceneId": "sc_01M8QXABD7HGEC86KDG97KK9J3",
+        "rev": 12,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 16,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007SRTEBV83W7G4A31",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8007DH0JXF8QAQPE8DY",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800NTWD1QRK5J2BRKX1",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800ZKCSRPDVTGSXBTR1",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800V3R41QC26SDVG4CN",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS0CZFGWS29ZCHWC",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.847Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.853Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.888Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.918Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.943Z",
+            "objectCount": 4
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.972Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.002Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.035Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.066Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.094Z",
+            "objectCount": 3
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.098Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      }
+    },
+    {
+      "label": "shift click",
+      "selection": {
+        "elementIds": [
+          "el_01K7JJN800FHSF6M46M24R1CEM",
+          "el_01K7JJN800ZKCSRPDVTGSXBTR1"
+        ],
+        "from": 2,
+        "to": 4,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+        "currentFrame": 2
+      },
+      "sheet": {
+        "sceneId": "sc_01M8QXABD7HGEC86KDG97KK9J3",
+        "rev": 12,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 16,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800FHSF6M46M24R1CEM",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007SRTEBV83W7G4A31",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN8007DH0JXF8QAQPE8DY",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800NTWD1QRK5J2BRKX1",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800ZKCSRPDVTGSXBTR1",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800V3R41QC26SDVG4CN",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800FS0CZFGWS29ZCHWC",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.847Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.853Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.888Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.918Z",
+            "objectCount": 4
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.943Z",
+            "objectCount": 4
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:29.972Z",
+            "objectCount": 3
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.002Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.035Z",
+            "objectCount": 3
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.066Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.094Z",
+            "objectCount": 3
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-6b02f3",
+            "agentName": "mcp",
+            "time": "2026-12-01T04:20:30.098Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      }
+    }
+  ],
+  "completedInputs": true
+}
