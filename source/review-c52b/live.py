@@ -47,6 +47,14 @@ async def test(t,n):
   if item:t.click('xsheet.cellMenu.xsheet.cell.'+item); await asyncio.sleep(.5)
   return items
  await state('fixture')
+ def at_control(ident):
+  r=t.rect(ident);return [r['x'],r['y']]
+ def right_at(pt):
+  h=d.front();o=d.wintypes.POINT(0,0);d.u32.ClientToScreen(h,ctypes.byref(o));ratio=t.cdp.js('devicePixelRatio');d.right_click_screen(o.x+pt[0]*ratio,o.y+pt[1]*ratio)
+ def drag(a,b):
+  d.front();d.e6.os_drag(e.APP_PID['pid'],[a,[(a[0]+b[0])/2,(a[1]+b[1])/2],b],.8,.2,{})
+ async def lt(label):
+  result[label]=await c('xsheet.lightTable.list',{});return result[label]
  if n==1:
   result['geometry']=t.cdp.js("[...document.querySelectorAll('[data-tt-id=\"xsheet.grid\"]')].map(e=>({rect:e.getBoundingClientRect().toJSON()}))")
   result['menu']=await menu('Bob',3,'addExposure'); await state('add')
@@ -91,6 +99,32 @@ async def test(t,n):
   result['indicators']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/lock/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent,title:e.title}))")
   await menu('Bob',1,'clearDrawing');await asyncio.sleep(.5);await state('clearLocked')
   result['refusal']=t.cdp.js("document.body.innerText.slice(-2500)")
+ if n in (6,7):
+  t.click('xsheet.lightTablePanel');await asyncio.sleep(.5)
+  mouse('Bob',1);await menu('Bob',1,'lightTable');await lt('sentBob')
+  mouse('Alice',3);drag(point('Alice',3),at_control('xsheet.lightTable'));await asyncio.sleep(.5);await lt('draggedAlice')
+  result['controls']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"xsheet.lightTable.\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,tag:e.tagName}))")
+  if n==6:
+   mouse('Bob',1);await menu('Bob',1,'renameDrawing');result['dialogFields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/Rename/.test(e.dataset.ttId)).map(e=>e.dataset.ttId)")
+   print(result['dialogFields'],flush=True)
+  else:
+   items=(await c('xsheet.lightTable.list',{}))['items'];first=items[0]['itemId'];second=items[1]['itemId']
+   t.click('xsheet.lightTable.'+first+'.placement');await lt('under')
+   drag(at_control('xsheet.lightTable.'+first+'.label'),at_control('xsheet.lightTable.'+second+'.label'));await asyncio.sleep(.5);await lt('reordered')
+   await c('project.saveAs',{'path':str(t.work/'Saved.animpkg'),'onExists':'overwrite'});result['savedPath']=str(t.work/'Saved.animpkg')
+ if n==8:
+  t.click('xsheet.elementList');await asyncio.sleep(.5);t.click('xsheet.elementList.'+els['Bob']+'.name');await state('listSelect')
+  t.click('xsheet.elementList.'+els['Bob']+'.visible');await state('hidden');result['elementHidden']=await c('element.get',{'elementId':els['Bob']})
+  t.click('xsheet.elementList.'+els['Bob']+'.visible')
+  drag(at_control('xsheet.elementList.'+els['Alice']+'.name'),at_control('xsheet.elementList.'+els['Bob']+'.name'));await asyncio.sleep(.5);await state('reordered')
+ if n==9:
+  mouse('Bob',1);await c('window.panel.set',{'panelId':'cells','visible':True,'focus':True});await asyncio.sleep(.5)
+  result['cellFields']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"cells.\"]')].map(e=>({id:e.dataset.ttId,value:e.value,text:e.textContent}))")
+  print(result['cellFields'],flush=True)
+ if n==10:
+  await c('window.panel.set',{'panelId':'timeline','visible':True,'focus':True});await c('app.context.set',{'elementId':els['Bob'],'frame':3});await asyncio.sleep(.5)
+  result['tracks']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/timeline.*(track|row)/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,rect:e.getBoundingClientRect().toJSON()}))")
+  print(result['tracks'],flush=True)
  out=ROOT/'reviews/evidence/M5-C5.2b-r1b/review'/('step%d.json'%n);out.write_text(json.dumps(result,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline=chr(10))
  print('Saved step',n,flush=True)
 
