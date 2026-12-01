@@ -5,62 +5,62 @@
       "label": "fixture",
       "selection": {
         "elementIds": [
-          "el_01K7JJN8000QCP5HF2E4Z23M36"
+          "el_01K7JJN800GNZ1P8XX887DG4EC"
         ],
         "from": 0,
         "to": 0,
         "rowsSelected": 1,
-        "currentElementId": "el_01K7JJN8000QCP5HF2E4Z23M36",
+        "currentElementId": "el_01K7JJN800GNZ1P8XX887DG4EC",
         "currentFrame": 1
       },
       "sheet": {
-        "sceneId": "sc_01M8QXK0SX38P6BBWH7648CAWJ",
+        "sceneId": "sc_01M8QXVCAYD8CMD0VZ7K9T3ZK1",
         "rev": 12,
         "sceneLength": 6,
         "from": 1,
         "to": 16,
         "columns": [
           {
-            "elementId": "el_01K7JJN8002V8156G3H0SQN2H5",
+            "elementId": "el_01K7JJN80010AJE7K7RR1S73JT",
             "name": "Bob",
             "elementType": "drawing",
             "visible": true,
             "exposures": [
               {
                 "drawing": "1",
-                "drawingId": "dr_01K7JJN80031WA54890B3HYBBC",
+                "drawingId": "dr_01K7JJN800GMMNCAYKGW6PTGW9",
                 "from": 1,
                 "to": 2
               },
               {
                 "drawing": "2",
-                "drawingId": "dr_01K7JJN800A6G9PJ6K22VFE3C4",
+                "drawingId": "dr_01K7JJN8004SCSXATXWY4XR0TE",
                 "from": 3,
                 "to": 4
               },
               {
                 "drawing": "3",
-                "drawingId": "dr_01K7JJN800H6KYRG6P6DPTGZ97",
+                "drawingId": "dr_01K7JJN800GWNJWE7GCERRGC65",
                 "from": 5,
                 "to": 6
               }
             ]
           },
           {
-            "elementId": "el_01K7JJN8000QCP5HF2E4Z23M36",
+            "elementId": "el_01K7JJN800GNZ1P8XX887DG4EC",
             "name": "Alice",
             "elementType": "drawing",
             "visible": true,
             "exposures": [
               {
                 "drawing": "1",
-                "drawingId": "dr_01K7JJN800K7SME2C1AMRE1JV4",
+                "drawingId": "dr_01K7JJN800HSFHK5ZRQVRKR9NP",
                 "from": 1,
                 "to": 2
               },
               {
                 "drawing": "2",
-                "drawingId": "dr_01K7JJN800MBDGKCVAJXKGT13G",
+                "drawingId": "dr_01K7JJN800R0MXAX1GNMK3FKY8",
                 "from": 3,
                 "to": 4
               }
@@ -75,9 +75,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:13.905Z",
+            "time": "2026-12-01T04:29:47.857Z",
             "objectCount": 4
           },
           {
@@ -85,9 +85,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:13.910Z",
+            "time": "2026-12-01T04:29:47.863Z",
             "objectCount": 2
           },
           {
@@ -95,9 +95,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:13.914Z",
+            "time": "2026-12-01T04:29:47.869Z",
             "objectCount": 2
           },
           {
@@ -105,9 +105,9 @@
             "stepId": "u-4",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:13.956Z",
+            "time": "2026-12-01T04:29:47.913Z",
             "objectCount": 4
           },
           {
@@ -115,9 +115,9 @@
             "stepId": "u-5",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:13.988Z",
+            "time": "2026-12-01T04:29:47.941Z",
             "objectCount": 4
           },
           {
@@ -125,9 +125,9 @@
             "stepId": "u-6",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.020Z",
+            "time": "2026-12-01T04:29:47.966Z",
             "objectCount": 3
           },
           {
@@ -135,9 +135,9 @@
             "stepId": "u-7",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.054Z",
+            "time": "2026-12-01T04:29:47.996Z",
             "objectCount": 3
           },
           {
@@ -145,9 +145,9 @@
             "stepId": "u-8",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.102Z",
+            "time": "2026-12-01T04:29:48.025Z",
             "objectCount": 3
           },
           {
@@ -155,9 +155,9 @@
             "stepId": "u-9",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.143Z",
+            "time": "2026-12-01T04:29:48.057Z",
             "objectCount": 3
           },
           {
@@ -165,9 +165,9 @@
             "stepId": "u-10",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.181Z",
+            "time": "2026-12-01T04:29:48.084Z",
             "objectCount": 3
           },
           {
@@ -175,9 +175,9 @@
             "stepId": "u-11",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-010b16",
+            "agentSessionId": "s1-89fa5e",
             "agentName": "mcp",
-            "time": "2026-12-01T04:25:14.222Z",
+            "time": "2026-12-01T04:29:48.106Z",
             "objectCount": 1
           }
         ],
@@ -187,6 +187,189 @@
       }
     }
   ],
-  "notDone": "Display menu and persistence flow not yet exercised.",
+  "menus": [
+    [
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.drawing",
+        "text": "Add Drawing Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.image",
+        "text": "Add Image Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.sound",
+        "text": "Add Sound Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.media",
+        "text": "Add Media Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.annotation",
+        "text": "Add Annotation Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.thumbnails",
+        "text": "Thumbnails"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.exposureText",
+        "text": "Exposure"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.elementNames",
+        "text": "Element Name"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.notes",
+        "text": "Notes"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.resetWidths",
+        "text": "Reset Column Width"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.import",
+        "text": "Import File\u2026arrives with M10 C10.2"
+      }
+    ],
+    [
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.drawing",
+        "text": "Add Drawing Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.image",
+        "text": "Add Image Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.sound",
+        "text": "Add Sound Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.media",
+        "text": "Add Media Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.annotation",
+        "text": "Add Annotation Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.thumbnails",
+        "text": "Thumbnails"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.exposureText",
+        "text": "Exposure"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.elementNames",
+        "text": "Element Name"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.notes",
+        "text": "Notes"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.resetWidths",
+        "text": "Reset Column Width"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.import",
+        "text": "Import File\u2026arrives with M10 C10.2"
+      }
+    ],
+    [
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.drawing",
+        "text": "Add Drawing Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.image",
+        "text": "Add Image Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.sound",
+        "text": "Add Sound Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.media",
+        "text": "Add Media Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.add.annotation",
+        "text": "Add Annotation Element"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.thumbnails",
+        "text": "Thumbnails"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.exposureText",
+        "text": "Exposure"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.elementNames",
+        "text": "Element Name"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.notes",
+        "text": "Notes"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.resetWidths",
+        "text": "Reset Column Width"
+      },
+      {
+        "id": "xsheet.gridMenu.xsheet.grid.import",
+        "text": "Import File\u2026arrives with M10 C10.2"
+      }
+    ]
+  ],
+  "display": [
+    {
+      "thumbnails": false,
+      "exposureText": false,
+      "elementNames": true,
+      "notes": true
+    },
+    {
+      "thumbnails": false,
+      "exposureText": true,
+      "elementNames": true,
+      "notes": true
+    },
+    {
+      "thumbnails": true,
+      "exposureText": true,
+      "elementNames": true,
+      "notes": true
+    }
+  ],
+  "gridHtml": "<canvas data-tt-id=\"xsheet.grid\" data-tt-role=\"canvas\" data-tt-value=\"12\" data-tt-columns=\"[&quot;Bob&quot;,&quot;Alice&quot;]\" data-tt-thumbnails=\"true\" data-tt-window=\"{&quot;from&quot;:1,&quot;to&quot;:25}\" data-tt-preview=\"\" data-tt-cells=\"{&quot;elementIds&quot;:[&quot;el_01K7JJN800GNZ1P8XX887DG4EC&quot;],&quot;from&quot;:0,&quot;to&quot;:0}\" data-tt-current=\"{&quot;elementId&quot;:&quot;el_01K7JJN800GNZ1P8XX887DG4EC&quot;,&quot;frame&quot;:1}\" width=\"786\" height=\"243\" style=\"position: absolute; left: 48px; top: 24px; touch-action: none;\"></canvas>",
+  "panels": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
+  "capture": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-live-pr152hou\\display.png",
+  "panelsBefore": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
+  "quitExit": 0,
+  "displayAfter": {
+    "thumbnails": true,
+    "exposureText": true,
+    "elementNames": true,
+    "notes": true
+  },
+  "panelsAfter": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
   "completedInputs": false
 }
