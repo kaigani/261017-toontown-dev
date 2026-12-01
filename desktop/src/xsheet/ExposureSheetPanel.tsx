@@ -1075,6 +1075,7 @@ export function ExposureSheetPanel() {
             data-tt-preview={sheetPreview ? sheetPreview.kind : ''}
             data-tt-cells={cells ? JSON.stringify(cells) : ''}
             data-tt-current={JSON.stringify(current)}
+            data-tt-scroll={JSON.stringify(scroll)}
             width={size.width}
             height={size.height}
             style={{ position: 'absolute', left: NUMBERS_WIDTH, top: HEADER_HEIGHT, touchAction: 'none' }}

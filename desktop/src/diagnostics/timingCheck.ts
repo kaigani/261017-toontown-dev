@@ -17,6 +17,7 @@
 import type { HostApi, TimingGestureAnswer, TimingGestureRequest } from '../ipc';
 import { LAYOUT, platformOf, type Platform } from '../timeline/geometry';
 import { LAYOUT as XS } from '../xsheet/geometry';
+import { EDGE_BAND } from '../xsheet/gesture';
 import { runSheetBudgets } from './sheetBudgets';
 import { runTimelineBudgets } from './timelineBudgets';
 
@@ -26,6 +27,8 @@ interface Point {
   readonly y: number;
 }
 type Surface = 'ruler' | 'tracks' | 'layers' | 'xsheetGrid' | 'xsheetHeaders';
+/** The height the sheet's dock area is given for its cases (pixels): room for the cases' points outside the edge band. */
+const SHEET_AREA = 420;
 type Role = 'extend' | 'toggle' | 'singleCell' | 'copy' | 'link';
 
 interface Case {
@@ -633,6 +636,23 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
         visible: true,
         focus: true,
       });
+      // The sheet's cases (ruling E-82 item 3): the sheet's dock area given a known height (the same-place move that
+      // records an area's size), so the cases' points lie inside the grid and outside its edge band, where a held drag
+      // auto-scrolls; the CI runner's default arrangement shows six rows.
+      if (sheetCase) {
+        const listed = (await run('window.panel.list', {})) as unknown;
+        const panels = Array.isArray(listed) ? (listed as Json[]) : [];
+        const area = panels.find((p) => p['panelId'] === 'xsheet')?.['area'];
+        if (area === 'bottom' || area === 'top' || area === 'left' || area === 'right') {
+          await run('window.panel.move', {
+            panelId: 'xsheet',
+            area,
+            relativeTo: 'xsheet',
+            position: 'tab',
+            size: SHEET_AREA,
+          });
+        }
+      }
       for (const [command, params] of c.setup?.(ids) ?? []) await run(command, params);
       if (!sheetCase) await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });
       // The panel shows the view and the rows (a wait for a state; the bound guards a hang). The sheet: its grid has
@@ -659,6 +679,15 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       if (list) {
         list.scrollTop = (c.scrollRow ?? 0) * LAYOUT.rowHeight;
         list.dispatchEvent(new Event('scroll'));
+      }
+      // The sheet scrolled back to its top and left (an earlier case's drag may have auto-scrolled it), as the points
+      // are given from there; a wait for the state the grid reports.
+      if (sheetCase) {
+        el('xsheet')?.dispatchEvent(
+          new WheelEvent('wheel', { deltaX: -1e7, deltaY: -1e7, bubbles: true, cancelable: true }),
+        );
+        for (let i = 0; i < 40 && el('xsheet.grid')?.dataset['ttScroll'] !== '{"top":0,"left":0}'; i++)
+          await sleep(50);
       }
       await sleep(250);
       const sheetRead = sheetCase ? await run('xsheet.exposures.get', {}) : {};
@@ -706,6 +735,17 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       const surface = el(SURFACE_ID[c.surface]);
       if (!surface) throw new Error(`no ${SURFACE_ID[c.surface]}`);
       const points = c.points(g);
+      // A sheet case's points inside the grid and outside its edge band (a held drag there auto-scrolls, which moves
+      // the destination the case names): the case says so instead of judging a gesture it did not make.
+      if (c.surface === 'xsheetGrid' && gridBox) {
+        const near = points.filter(
+          (p) => p.y < EDGE_BAND || (p.y > gridBox.height - EDGE_BAND && p.x <= gridBox.width),
+        );
+        if (near.length > 0 && points.length > 2)
+          throw new Error(
+            `the sheet is ${String(Math.round(gridBox.height))} px high: the case's points ${JSON.stringify(near)} are in its edge band`,
+          );
+      }
       const keys = keysOf(c.roles);
       const before = await state();
       let resolve: () => void = () => undefined;
