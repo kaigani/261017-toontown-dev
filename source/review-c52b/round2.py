@@ -62,7 +62,7 @@ async def test(t,n):
    drag(pt('Bob',5),pt('Bob',6));await menu(5,'extend');t.click('cellExtend.value');replace('2');t.click('cellExtend.submit');await asyncio.sleep(.5);out['refusal']=ui();await state('refused');t.click('cellExtend.value');replace('10');live.key(0x09);out['committed10']=ui();t.click('cellExtend.submit');await asyncio.sleep(2);out['afterConfirm']=ui();await state('accepted')
   if n in (6,7):
    def grid():return t.cdp.js("document.querySelector('[data-tt-id=\"xsheet.grid\"]').getBoundingClientRect().toJSON()")
-   def scroll():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/xsheet/.test(e.dataset.ttId)&&e.scrollTop).map(e=>({id:e.dataset.ttId,top:e.scrollTop,text:e.innerText?.slice(0,200)}))")
+   def scroll():return t.cdp.js("(()=>{let e=document.querySelector('[data-tt-id=\"xsheet.grid\"]');return {scroll:e.dataset.ttScroll,window:e.dataset.ttWindow,current:e.dataset.ttCurrent,preview:e.dataset.ttPreview}})()")
    g=grid();edge=[pt('Bob',1)[0],g['bottom']-2];out['grid']=g
    if n==6:
     move(pt('Bob',1));D.e6._send_button(True);time.sleep(.1);move(edge);time.sleep(2);out['heldScroll']=scroll();out['heldUI']=ui();D.e6._send_button(False);await asyncio.sleep(.5);await state('released');out['releasedScroll']=scroll()
