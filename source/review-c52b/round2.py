@@ -83,6 +83,18 @@ async def test(t,n):
    a=rect('xsheet.elementList.'+els['Bob']+'.name');b=rect('xsheet.elementList.'+els['Alice']+'.name')
    move(a);D.e6._send_button(True);await c('element.order.set',{'order':'xsheet','elementIds':[els['Alice'],els['Bob']]});await asyncio.sleep(.5);move(b);D.e6._send_button(False);await asyncio.sleep(.5);out['refusal']=ui();await state('conflict')
    drag(rect('xsheet.elementList.'+els['Alice']+'.name'),rect('xsheet.elementList.'+els['Bob']+'.name'));await state('plainDrag')
+  if n==10:
+   t.click('xsheet.thumbnails');await asyncio.sleep(3)
+   def pixels():return t.cdp.js("(()=>{let g=document.querySelector('[data-tt-id=\"xsheet.grid\"]'),c=g.tagName==='CANVAS'?g:g.querySelector('canvas');if(!c)return {html:g.outerHTML.slice(0,500)};let a=c.getContext('2d').getImageData(48,0,80,52).data,h=2166136261,n=0;for(let v of a){h=Math.imul(h^v,16777619);if(v)n++}return {hash:h>>>0,nonzero:n,bytes:a.length,width:c.width,height:c.height,scroll:g.dataset.ttScroll,window:g.dataset.ttWindow}})()")
+   out['beforePixels']=pixels();await state('thumbnailsBefore')
+   out['stroke']=await c('draw.stroke.add',{'elementId':els['Bob'],'frame':1,'kind':'brush','points':[{'x':10,'y':10},{'x':300,'y':300},{'x':600,'y':10}],'thickness':50})
+   out['pixelSamples']=[]
+   for _ in range(5):await asyncio.sleep(1);out['pixelSamples'].append(pixels())
+   await state('thumbnailsAfter');t.click('mainToolbar.playStop');out['playback']=[]
+   for _ in range(10):
+    start=time.perf_counter();answer=await c('app.state.get',{});elapsed=time.perf_counter()-start
+    out['playback'].append({'ms':round(elapsed*1000,2),'frame':answer['frame'],'playing':answer['playback'],'sheet':t.cdp.js("document.querySelector('[data-tt-id=\"xsheet.grid\"]').dataset.ttCurrent")});await asyncio.sleep(max(0,1-elapsed))
+   t.click('mainToolbar.playStop');await asyncio.sleep(.5);await state('stopped')
   out['finalUI']=ui()
  except Exception as ex:out['error']=str(ex);raise
  finally:
