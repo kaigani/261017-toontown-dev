@@ -2831,6 +2831,24 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   release sends one `cell.label.set` and the views follow it; Escape cancels. A known limit, for the user: a preview
   path in the views (a scene drawn with one cell's drawing replaced, not committed) would make the substitution live.
 - **Built:** `desktop/src/panels/CellsPage.tsx`; `CellsPage.test.tsx`; the D-39 row "Cells panel › slider".
+## SI-224 — A refusal shown to a person on the status line cannot be read by an agent (M5 C5.2b round 3; ruling E-88; interim)
+
+- **Sections:** 01 §9.1 (the status bar's five segments: description, context, pointer, playback, agent indicator;
+  "other panels may have their own status lines"); 01 line 1162 (`ui.statusBar.get`: `{visible, description, context,
+  pointer, playback, agentIndicator}`); 01 §9.5 (message conventions); ruling D-87 (a refused person's action is
+  reported on the status line); ruling E-32 and E-82 item 4 (a window drag whose target changed meanwhile is refused
+  with the `timeline.targetChanged` line, and nothing is sent).
+- **Problem:** the window shows a refusal of a person's action (a refused command, a window drag refused because what
+  it dragged changed meanwhile) on the status line at the left end of the status bar. That line is not one of 01
+  §9.1's segments and not a member of `ui.statusBar.get`, so an agent cannot read a refusal shown to the person; a
+  refused window drag sends nothing, so the kernel holds no trace of it either. Found by the C5.2b round 3 live check:
+  `ui.statusBar.get` answered `description: ""` while the refusal was visible (`description` is the long description
+  of the item under the pointer, correctly empty).
+- **Interim decision (ruling E-88):** as built since M4 C4.1: the status line is the window's own, outside the six
+  members; `description` keeps 01 §9.1's meaning; no code change.
+- **Question (a spec A addition, D-57):** should the status line be a segment of 01 §9.1 and a member of
+  `ui.statusBar.get` (for example `message: {text, kind, code}`), so an agent can read what the person was told?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

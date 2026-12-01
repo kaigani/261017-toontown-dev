@@ -78,7 +78,7 @@ Other work M5 leaves to a later milestone:
 | The transform fields and velocity of the Element page (shown, disabled with their owner) | M6 | ruling E-59 |
 | The key-list diff by frame (the undo history's growth with keys, §8) | M11 C11.1 | ruling E-44 |
 
-## 4. The spec issues M5 raised (SI-201 to SI-223)
+## 4. The spec issues M5 raised (SI-201 to SI-224)
 
 Each in `plan/spec-issues.md` with its sections, the interim decision built and the question for the user.
 
@@ -107,6 +107,7 @@ Each in `plan/spec-issues.md` with its sections, the interim decision built and 
 | SI-221 | The dialog rule for an agent's `ui` commands: kept as M4 built it (E-70, D-12) | Does "agent mutations" (11 §6.4 line 237) include `ui`-kind commands that change no focus? |
 | SI-222 | The revision log's retention against its memory: bounded at 256 MiB, kept documents released first, then the oldest records (E-73, E-77) | Does 10 AG-09's retention yield to a memory bound for records that keep whole documents, or do the records keep a lighter form? |
 | SI-223 | The Cells panel's slider: the panel follows each step, the views follow at the release (E-58's alternative) | Is a preview path wanted, so the views show the substitution live (a scene drawn with one cell's drawing replaced, not committed)? |
+| SI-224 | A refusal shown to a person (the status line at the left of the status bar) is outside `ui.statusBar.get`'s six members: an agent cannot read it; `description` stays the item under the pointer (E-88) | Should the status line be a segment of 01 §9.1 and a member of `ui.statusBar.get` (a spec A addition)? |
 
 ## 5. Spec A additions proposed to the user (none built, ruling D-57)
 
@@ -252,6 +253,9 @@ Known limits that are the user's decisions, not M11 tickets:
 - **The default keys of Previous and Next Element are `[` and `]`** (accepted for now, ruling E-84 item 4); 04 line 1256
   leaves the concrete key map to a UX task. Previous and Next Element in Exposure Sheet keep `Alt+Shift+,` and
   `Alt+Shift+.`; the cell commands have none yet (§5a).
+- **An agent cannot read a refusal shown to a person.** The status line that tells the person a command or a drag was
+  refused is the window's own, outside `ui.statusBar.get` (01 line 1162); a refused window drag sends nothing (SI-224,
+  ruling E-88).
 - The checks only a person can make (§9), about 1 h 20 min in all.
 
 ## 9. Checks only a person can make

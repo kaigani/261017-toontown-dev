@@ -90,6 +90,12 @@ fn three_way_in(setup: &dyn Fn(&ExecutorHandle), layout: Value, samples: Value, 
         ok(&hd, c[0].as_str().unwrap(), c[1].clone());
     }
     assert_eq!(state(&hw), state(&hd), "the window's path and the direct commands");
+    // Ruling E-87 (strengthening only): the third way applied, the replay committed on a fixture of its own, gives the
+    // same plan, envelope outcomes and state as the window's commit.
+    let (hr, applied) = applied_replay(setup, layout, samples);
+    assert_eq!(applied["plan"], expected, "the applied replay's plan");
+    assert_eq!(envelope_outcomes(&applied), envelope_outcomes(&out), "the applied replay's envelopes");
+    assert_eq!(state(&hr), state(&hw), "the applied replay's state");
 }
 
 fn none(_: &ExecutorHandle) {}

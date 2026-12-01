@@ -128,6 +128,12 @@ fn three_way(surface: &str, samples: Value, expected: Value) {
         _ => {}
     }
     assert_eq!(state(&hw), state(&hd), "window and direct commands agree exactly (D-32)");
+    // Ruling E-87 (strengthening only): the third way applied, the replay committed on a fixture of its own, gives the
+    // same plan, envelope outcomes and state as the window's commit.
+    let (hr, applied) = applied_replay(&|_: &ExecutorHandle| {}, layout(surface), samples);
+    assert_eq!(applied["plan"], expected, "the applied replay's plan");
+    assert_eq!(envelope_outcomes(&applied), envelope_outcomes(&out), "the applied replay's envelopes");
+    assert_eq!(state(&hr), state(&hw), "the applied replay's state");
 }
 
 fn one(command: &str, params: Value) -> Value {
