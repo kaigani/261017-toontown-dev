@@ -1,0 +1,273 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "label": "fixture",
+      "selection": {
+        "elementIds": [
+          "Alice"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "Alice",
+        "currentFrame": 1
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    },
+    {
+      "label": "existing label",
+      "selection": {
+        "elementIds": [
+          "Bob"
+        ],
+        "from": 5,
+        "to": 5,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 5
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "1",
+              5,
+              5
+            ],
+            [
+              "3",
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 12,
+        "total": 12,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach",
+          "Change Label"
+        ]
+      }
+    },
+    {
+      "label": "new label",
+      "selection": {
+        "elementIds": [
+          "Bob"
+        ],
+        "from": 5,
+        "to": 5,
+        "rowsSelected": 0,
+        "currentElementId": "Bob",
+        "currentFrame": 5
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "9",
+              5,
+              5
+            ],
+            [
+              "3",
+              6,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 13,
+        "total": 13,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach",
+          "Change Label",
+          "Change Label"
+        ]
+      }
+    }
+  ],
+  "prefill": {
+    "value": "3",
+    "inlineError": false
+  },
+  "typedEditor": {
+    "value": "9",
+    "inlineError": false
+  },
+  "bank": [
+    {
+      "name": "1",
+      "empty": true,
+      "contentType": "empty",
+      "exposures": [
+        {
+          "from": 1,
+          "to": 2
+        }
+      ]
+    },
+    {
+      "name": "2",
+      "empty": true,
+      "contentType": "empty",
+      "exposures": [
+        {
+          "from": 3,
+          "to": 4
+        }
+      ]
+    },
+    {
+      "name": "3",
+      "empty": true,
+      "contentType": "empty",
+      "exposures": [
+        {
+          "from": 6,
+          "to": 6
+        }
+      ]
+    },
+    {
+      "name": "9",
+      "empty": true,
+      "contentType": "empty",
+      "exposures": [
+        {
+          "from": 5,
+          "to": 5
+        }
+      ]
+    }
+  ]
+}

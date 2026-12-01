@@ -1,0 +1,140 @@
+{
+  "step": 71,
+  "checks": [
+    {
+      "label": "fixture",
+      "sheet": {
+        "sceneId": "sc_01M8QYW237HBQS44NA7P5T9Z3C",
+        "rev": 9,
+        "sceneLength": 6,
+        "from": 1,
+        "to": 6,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN80002XJWGQ3FJFBJ2CC",
+            "name": "Bob",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800REG4Z3ZDMQW2MXET",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800PRBFYV5WDRF664BB",
+                "from": 3,
+                "to": 4
+              },
+              {
+                "drawing": "3",
+                "drawingId": "dr_01K7JJN800YWVMP8B7PS8KHCQN",
+                "from": 5,
+                "to": 6
+              }
+            ]
+          },
+          {
+            "elementId": "el_01K7JJN800DG2ST2H9QKMP3ZAG",
+            "name": "Alice",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8001MWNWVBJJK5MK9SN",
+                "from": 1,
+                "to": 2
+              },
+              {
+                "drawing": "2",
+                "drawingId": "dr_01K7JJN800B9E862549TY0FEE3",
+                "from": 3,
+                "to": 4
+              }
+            ]
+          }
+        ]
+      },
+      "history": {
+        "entries": [],
+        "position": 0,
+        "cleanPosition": 0,
+        "total": 0
+      },
+      "selection": {
+        "elementIds": [],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 0,
+        "currentElementId": "el_01K7JJN800DG2ST2H9QKMP3ZAG",
+        "currentFrame": 3
+      }
+    }
+  ],
+  "reopened": {
+    "items": [
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800DG2ST2H9QKMP3ZAG",
+        "drawingId": "dr_01K7JJN800B9E862549TY0FEE3",
+        "label": "2 in Alice",
+        "visible": true,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN80002XJWGQ3FJFBJ2CC",
+        "drawingId": "dr_01K7JJN800REG4Z3ZDMQW2MXET",
+        "label": "1 in Bob",
+        "visible": true,
+        "placement": "over"
+      }
+    ]
+  },
+  "hideAll": {
+    "items": [
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800DG2ST2H9QKMP3ZAG",
+        "drawingId": "dr_01K7JJN800B9E862549TY0FEE3",
+        "label": "2 in Alice",
+        "visible": false,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN80002XJWGQ3FJFBJ2CC",
+        "drawingId": "dr_01K7JJN800REG4Z3ZDMQW2MXET",
+        "label": "1 in Bob",
+        "visible": false,
+        "placement": "over"
+      }
+    ]
+  },
+  "showAll": {
+    "items": [
+      {
+        "itemId": "lt2",
+        "elementId": "el_01K7JJN800DG2ST2H9QKMP3ZAG",
+        "drawingId": "dr_01K7JJN800B9E862549TY0FEE3",
+        "label": "2 in Alice",
+        "visible": true,
+        "placement": "under"
+      },
+      {
+        "itemId": "lt1",
+        "elementId": "el_01K7JJN80002XJWGQ3FJFBJ2CC",
+        "drawingId": "dr_01K7JJN800REG4Z3ZDMQW2MXET",
+        "label": "1 in Bob",
+        "visible": true,
+        "placement": "over"
+      }
+    ]
+  },
+  "deleteAll": {
+    "items": []
+  }
+}

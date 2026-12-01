@@ -1,0 +1,119 @@
+{
+  "step": 10,
+  "checks": [
+    {
+      "label": "fixture",
+      "selection": {
+        "elementIds": [
+          "Alice"
+        ],
+        "from": 0,
+        "to": 0,
+        "rowsSelected": 1,
+        "currentElementId": "Alice",
+        "currentFrame": 1
+      },
+      "sheet": [
+        {
+          "name": "Bob",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ],
+            [
+              "3",
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Alice",
+          "exposures": [
+            [
+              "1",
+              1,
+              2
+            ],
+            [
+              "2",
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "history": {
+        "position": 11,
+        "total": 11,
+        "labels": [
+          "Delete Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "New Elements",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Create Drawing",
+          "Attach"
+        ]
+      }
+    }
+  ],
+  "menus": [
+    "Element Name, Exposure and Thumbnails reached from grid context and clicked with OS mouse"
+  ],
+  "display": [
+    {
+      "thumbnails": false,
+      "exposureText": false,
+      "elementNames": true,
+      "notes": true
+    },
+    {
+      "thumbnails": false,
+      "exposureText": true,
+      "elementNames": true,
+      "notes": true
+    },
+    {
+      "thumbnails": true,
+      "exposureText": true,
+      "elementNames": true,
+      "notes": true
+    }
+  ],
+  "panels": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
+  "capture": "C:\\Users\\kaiga\\AppData\\Local\\Temp\\c52b-live-pr152hou\\display.png",
+  "panelsBefore": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
+  "quitExit": 0,
+  "displayAfter": {
+    "thumbnails": true,
+    "exposureText": true,
+    "elementNames": true,
+    "notes": true
+  },
+  "panelsAfter": {
+    "elementList": false,
+    "lightTable": false,
+    "toolbar": true
+  },
+  "renderSummary": "Screenshot: Bob-1 and Alice-1 on frames 1 and 2; row pitch 52 px with thumbnails, versus 20 px before."
+}
