@@ -1,0 +1,1 @@
+Step 2: c61a_r2_grabs, 1 passed, 0 failed. Abort and ninth-press eviction refuse unknownGrab; no element/history mutation; subsequent valid grab commits one step.
