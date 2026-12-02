@@ -349,7 +349,7 @@ jobs:
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
       # thread, with the hooks that delay the renderer and bound the cache.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -397,6 +397,15 @@ jobs:
           cargo test --release --locked -p tt-executor --test c31_r3_sequences
           # C3.3 closure budget ruling: the 4096 random hierarchy edits, skipped in `check`.
           cargo test --release --locked -p tt-executor --test c31_r3_hierarchy
+
+      # M6 C6.1p (ruling F-21): the commit oracle in release (the `commit-oracle` feature: every incremental derivation
+      # compared with the full one) under the property test's larger sequences; Windows only (macOS runner capacity).
+      - name: Commit-path oracle properties (release)
+        if: runner.os == 'Windows'
+        env:
+          TT_C61P_CASES: "256"
+          TT_C61P_STEPS: "80"
+        run: cargo test --release --locked -p tt-executor --features test-hooks,commit-oracle --test c61p_commit_path random_sequences
 
   headless:
     name: headless release (${{ matrix.os }})

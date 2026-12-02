@@ -111,19 +111,26 @@ pub(crate) fn kept_snapshots(log: &VecDeque<RevRecord>) -> (usize, usize) {
 /// The memory one indexed object costs in a document's derived data (the index's map entry with its location, the
 /// copies of its key, the local-ID map), estimated from the measurement of `crates/executor/tests/c52a_history_size.rs`
 /// (about 500 bytes per object on a crowded drawing).
-pub const INDEX_BYTES_PER_OBJECT: usize = 512;
+pub const INDEX_BYTES_PER_OBJECT: usize = 256;
+
+/// The memory one entry of the derived maps (element → scene, bank → users, drawing → bank) costs.
+const MAP_BYTES_PER_ENTRY: usize = 96;
+
+/// A kept document holds its replaced entries typed; [`crate::heap::entry`] estimates them as JSON value trees, about
+/// 5/3 of the typed size (measured by `crates/executor/tests/c52a_history_size.rs` on the crowded fixture once the index
+/// stopped dominating the weight, M6 C6.1p): the weight takes 3/5 of the JSON estimate.
+const TYPED_OVER_JSON: (usize, usize) = (3, 5);
 
 /// What keeping `before` costs beside `after`, in bytes: the entries `before` holds that `after` does not share
-/// (copy-on-write; [`crate::heap::entry`]), and its own derived data, rebuilt by every commit and so never shared
-/// ([`INDEX_BYTES_PER_OBJECT`] per indexed object).
+/// (copy-on-write; [`crate::heap::entry`]), the index shards of those entries ([`INDEX_BYTES_PER_OBJECT`] per object;
+/// every other shard is shared since M6 C6.1p), and the derived maps it does not share.
 pub(crate) fn snapshot_weight(before: &Document, after: &Document) -> usize {
-    let replaced: usize = before
-        .entry_keys()
-        .iter()
-        .filter(|k| !before.same_entry(after, k))
-        .map(|k| crate::heap::entry(before, k))
-        .sum();
-    std::mem::size_of::<Document>() + replaced + before.object_count() * INDEX_BYTES_PER_OBJECT
+    let replaced: Vec<EntryKey> = before.entry_keys().into_iter().filter(|k| !before.same_entry(after, k)).collect();
+    let entries: usize =
+        replaced.iter().map(|k| crate::heap::entry(before, k)).sum::<usize>() * TYPED_OVER_JSON.0 / TYPED_OVER_JSON.1;
+    let index: usize = replaced.iter().map(|k| before.index_objects_of(k)).sum::<usize>() * INDEX_BYTES_PER_OBJECT;
+    let maps = before.derived_maps_not_shared_with(after) * MAP_BYTES_PER_ENTRY;
+    std::mem::size_of::<Document>() + entries + index + maps
 }
 
 /// The open project.

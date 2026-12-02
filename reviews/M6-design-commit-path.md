@@ -154,3 +154,38 @@ not a test to edit.
    declared behaviour change, not a spec question.
 4. **The release-to-commit rows of C6.1a** are remeasured in C6.1p's handoff on the same scene and receipts; the C6.1a
    rows keep their numbers in C6.1a's handoff. Confirm that is where you want them.
+
+## 9. As built (rulings F-21 to F-25), and where it departs from §3
+
+- **The index** (`crates/model/src/document/index.rs`): one shard per entry (its objects in document order) as §3
+  item 1 says, but the global lookups are **not** 256 hash shards of every object. Measured: a peg with about 100 keys
+  per channel has local keys in every one of 256 shards, so replacing it copied the whole lookup (28 ms of a keyed
+  rotation, twice). As built: a container-local key (`<channel>/<key>`, `<drawing>/<stroke>`) is found through its
+  container's claim (it lives in the container's entry), so the global claims hold only plain keys (elements,
+  channels, drawings, palettes and their styles, pens, scenes; a few thousand on the plan's scene); a plain local ID
+  keeps only a count, and its keys while there are at most two (a wider lookup reads the entries: an ambiguous bare ID
+  such as `"1"`, on the error path); both maps are two-level radix trees of 256 × 256 leaves behind `Arc`, so a change
+  copies the leaves it touches and one table of 256 pointers per middle node. The answers equal the full build's
+  (winner, local candidates and their order, duplicates, objects ahead), held by the oracle.
+- **Stamping in place** (§3 item 2): `Document::restamp_derived_from` writes the stamped revisions into the copied
+  shards of the stamped entries; the global lookups and the maps stay shared.
+- **The maps** (§3 item 3): recomputed from the whole document (about 0.3 ms on the plan's scene) and, when equal to
+  the previous revision's, shared with it, so a kept document holds no copy of its own.
+- **The integrity check** (§3 item 4, F-22): unchanged (3 ms); the shape test holds it linear.
+- **The revision log** (§3 item 5): `earlier_revs` reads only the entries holding an object stamped at the commit's
+  revision (`Document::locations_with_rev`; it read every object of the document: 25 ms); the weight of a kept document
+  counts the shards of the entries it replaced, the maps it does not share, and its replaced entries at 3/5 of their
+  JSON estimate (typed, measured by `c52a_history_size`, now 0.98 of what is held).
+- **The key-list diff** (§3 item 6): **not built**; its premise does not hold for adding or removing keys (§10).
+- **No observable order from a hash map** (F-25 item 1): `Document::locations()` iterates entries in package order and
+  each entry's objects in document order (it iterated a `HashMap`); the two-process test compares every output.
+
+## 10. Found while building: the key-list diff's premise
+
+The undo record of an `anim.key.add` is already one operation per key: `change::diff_json` diffs a list of identified
+children by ID when its length changes (`keyed_array_diff`, M1 C1.2). Measured on 2,500 keys added to one peg, one
+frame each (`c61p_measurements`): the history counts 4.8 MB for its 1,000 kept steps, about 4.8 KB a step, flat. What
+grows with the keys is (a) the command's own cost, linear in the keys present (14.6 ms a key at 500 keys, 78 ms at
+2,500: parsing, validating and serializing the whole element), and (b) the revision log's kept documents, each holding
+its own copy of the growing element (bounded at 256 MiB by E-73). A key-list diff as §3 item 6 describes would change
+nothing measurable; the question goes to the orchestrator with the C6.1p handoff.

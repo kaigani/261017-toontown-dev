@@ -135,15 +135,30 @@ pub struct EntryCommit {
 }
 
 /// A patch from `from` to `to`, verified to reproduce `to` exactly; a whole-entry `replace` otherwise.
+/// The verified diffs that fell back to the whole-entry replace, since the process started (M6 C6.1p, ruling F-23:
+/// a test shows the fallback is rare, not the usual path).
+static DIFF_FALLBACKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// The verified diffs computed, since the process started.
+static DIFFS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// `(verified diffs computed, of which fell back to the whole-entry replace)` since the process started.
+#[must_use]
+pub fn diff_fallbacks() -> (u64, u64) {
+    use std::sync::atomic::Ordering::Relaxed;
+    (DIFFS.load(Relaxed), DIFF_FALLBACKS.load(Relaxed))
+}
+
 fn verified_diff(
     from: &serde_json::Value,
     to: &serde_json::Value,
     ty: crate::types::ObjectType,
 ) -> Vec<crate::change::PatchOp> {
+    DIFFS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let patch = crate::change::diff_json(from, to, "", ty);
     if crate::change::apply(from, &patch).ok().as_ref() == Some(to) {
         return patch;
     }
+    DIFF_FALLBACKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     vec![crate::change::PatchOp {
         op: "replace",
         from: None,
@@ -365,7 +380,16 @@ impl Document {
         self.entry_ptr(key).is_some_and(|p| self.validated.get(key) == Some(&p))
     }
 
+    /// The derived data from the whole document: the maps and the full object index (load, repair, and the reference
+    /// the commit oracle compares with).
     fn rebuild_derived(&mut self) {
+        self.rebuild_maps();
+        self.index = Arc::new(index::Index::build(self));
+    }
+
+    /// The element → scene, bank → users and drawing → bank maps, from the whole document (they read one entry per scene,
+    /// bank and element: cheap beside the object index).
+    fn rebuild_maps(&mut self) {
         let mut element_scene = HashMap::new();
         let mut bank_users: HashMap<Id, Vec<Id>> = HashMap::new();
         for scene_id in self.project.scenes.ids() {
@@ -390,7 +414,91 @@ impl Document {
         self.element_scene = Arc::new(element_scene);
         self.bank_users = Arc::new(bank_users);
         self.drawing_bank = Arc::new(drawing_bank);
-        self.index = Arc::new(index::Index::build(self));
+    }
+
+    /// The derived data of this document, which differs from `prev` only in the revisions `stamps` (entry → key → rev):
+    /// the maps are `prev`'s (the structure is the same) and the index `prev`'s with the revisions written in place.
+    ///
+    /// # Errors
+    /// `internal` when the commit oracle finds a difference (test builds only).
+    pub(super) fn restamp_derived_from(
+        &mut self,
+        prev: &Document,
+        stamps: &BTreeMap<EntryKey, BTreeMap<String, u64>>,
+    ) -> Result<(), ModelError> {
+        self.element_scene = prev.element_scene.clone();
+        self.bank_users = prev.bank_users.clone();
+        self.drawing_bank = prev.drawing_bank.clone();
+        self.index = Arc::new(prev.index.restamped(stamps));
+        #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+        {
+            let full = index::Index::build(self);
+            if let Some(d) = full.difference(&self.index) {
+                return Err(ModelError::with_details(
+                    codes::INTERNAL,
+                    format!("the incremental derivation differs from the full one: {d}"),
+                    json!({ "first": d }),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// The derived data of this document, which differs from `prev` in the entries `changed` (created, replaced or
+    /// deleted): the maps from the whole document, and the object index from `prev`'s, the shards of the changed entries
+    /// rebuilt and every other shared (M6 C6.1p). An element moved to another scene or a drawing to another bank has a new
+    /// parent in the index although its entry is unchanged: its shard is rebuilt too.
+    ///
+    /// **The commit oracle** (ruling F-21): in test builds (`debug_assertions`, or the `commit-oracle` feature) the full
+    /// index is built as well and compared; a difference refuses the commit with `internal`, naming the first difference.
+    ///
+    /// # Errors
+    /// `internal` when the oracle finds a difference (test builds only).
+    pub(super) fn rebuild_derived_from(
+        &mut self,
+        prev: &Document,
+        mut changed: std::collections::BTreeSet<EntryKey>,
+    ) -> Result<(), ModelError> {
+        self.rebuild_maps();
+        // The maps a commit did not change stay shared with `prev` (a kept earlier document then holds none of its own).
+        if self.element_scene == prev.element_scene {
+            self.element_scene = prev.element_scene.clone();
+        }
+        if self.bank_users == prev.bank_users {
+            self.bank_users = prev.bank_users.clone();
+        }
+        if self.drawing_bank == prev.drawing_bank {
+            self.drawing_bank = prev.drawing_bank.clone();
+        }
+        for (el, s) in self.element_scene.iter() {
+            if prev.element_scene.get(el) != Some(s) {
+                changed.insert(EntryKey::Element(el.clone()));
+            }
+        }
+        for el in prev.element_scene.keys().filter(|e| !self.element_scene.contains_key(*e)) {
+            changed.insert(EntryKey::Element(el.clone()));
+        }
+        for (d, b) in self.drawing_bank.iter() {
+            if prev.drawing_bank.get(d) != Some(b) {
+                changed.insert(EntryKey::Drawing(d.clone()));
+            }
+        }
+        for d in prev.drawing_bank.keys().filter(|d| !self.drawing_bank.contains_key(*d)) {
+            changed.insert(EntryKey::Drawing(d.clone()));
+        }
+        self.index = Arc::new(prev.index.updated(self, &changed));
+        #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+        {
+            let full = index::Index::build(self);
+            if let Some(d) = full.difference(&self.index) {
+                return Err(ModelError::with_details(
+                    codes::INTERNAL,
+                    format!("the incremental derivation differs from the full one: {d}"),
+                    json!({ "first": d }),
+                ));
+            }
+        }
+        Ok(())
     }
 
     /// `documentRev` of this snapshot (10 REV-01).
@@ -702,7 +810,9 @@ impl Document {
         let mut next = self.clone();
         next.drawings.insert(id.clone(), Arc::new(drawing));
         next.mark_validated(key);
-        next.rebuild_derived();
+        if let Err(e) = next.rebuild_derived_from(self, std::iter::once(key.clone()).collect()) {
+            return Some(Err(vec![e]));
+        }
         if next.issues().iter().any(|i| i.severity == Severity::Error) {
             return None;
         }
@@ -801,7 +911,7 @@ impl Document {
             }
             befores.push((key.clone(), before));
         }
-        next.rebuild_derived();
+        next.rebuild_derived_from(self, order.iter().cloned().collect()).map_err(|e| vec![e])?;
         let errors: Vec<ModelError> =
             next.issues().into_iter().filter(|i| i.severity == Severity::Error).map(|i| i.to_error()).collect();
         if !errors.is_empty() {
@@ -872,7 +982,45 @@ impl Document {
         self.index.location_str(id)
     }
 
-    /// Every addressable object's location, in no particular order (C1.2 queries, revision bookkeeping).
+    /// The number of objects entry `key`'s index shard holds (what keeping this document costs in index beside a later
+    /// one that replaced the entry; the revision log's weight, M6 C6.1p).
+    #[must_use]
+    pub fn index_objects_of(&self, key: &EntryKey) -> usize {
+        self.index.entry_len(key)
+    }
+
+    /// The entries of the element → scene, bank → users and drawing → bank maps this document holds that `other` does
+    /// not share (0 when a commit left them unchanged and so shared).
+    #[must_use]
+    pub fn derived_maps_not_shared_with(&self, other: &Document) -> usize {
+        let mut n = 0;
+        if !Arc::ptr_eq(&self.element_scene, &other.element_scene) {
+            n += self.element_scene.len();
+        }
+        if !Arc::ptr_eq(&self.bank_users, &other.bank_users) {
+            n += self.bank_users.values().map(|v| v.len() + 1).sum::<usize>();
+        }
+        if !Arc::ptr_eq(&self.drawing_bank, &other.drawing_bank) {
+            n += self.drawing_bank.len();
+        }
+        n
+    }
+
+    /// The first difference between this document's object index and the full derivation from its entries (`None`:
+    /// equal): the commit oracle's comparison, for tests of the documents the session keeps (M6 C6.1p, ruling F-25
+    /// item 3).
+    #[must_use]
+    pub fn index_difference_from_full(&self) -> Option<String> {
+        index::Index::build(self).difference(&self.index)
+    }
+
+    /// The objects whose `rev` is `rev` (the ones a commit at `rev` stamped), reading only the entries that hold one.
+    pub fn locations_with_rev(&self, rev: u64) -> impl Iterator<Item = &Location> {
+        self.index.with_rev(rev)
+    }
+
+    /// Every addressable object's location: entries in package order (project, palettes, banks, drawings, scenes,
+    /// elements, library; each by ID), each entry's objects in document order (C1.2 queries, revision bookkeeping).
     pub fn locations(&self) -> impl Iterator<Item = &Location> {
         self.index.iter()
     }
@@ -1038,7 +1186,7 @@ impl Document {
             ));
         }
         // REV-01/REV-02: an object's rev is the documentRev of a committed transaction, never newer than the document.
-        for (key, rev) in self.index.revs_ahead() {
+        for (key, rev) in self.index.revs_ahead(self.document_rev) {
             out.push(Issue {
                 code: codes::ARG_INVALID,
                 severity: Severity::Error,

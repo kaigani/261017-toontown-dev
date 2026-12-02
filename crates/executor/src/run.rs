@@ -575,8 +575,7 @@ fn back_of(t: &Txn) -> Back {
 /// The revisions the objects a transaction stamped had before it (so `doc.diff` can rebuild them; C12-R1-08).
 fn earlier_revs(t: &Txn) -> Vec<(String, u64)> {
     t.after
-        .locations()
-        .filter(|l| l.rev == t.rev)
+        .locations_with_rev(t.rev)
         .filter_map(|l| t.before.locate(&l.key).filter(|b| b.key == l.key).map(|b| (l.key.clone(), b.rev)))
         .collect()
 }

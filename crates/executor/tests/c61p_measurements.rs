@@ -1,0 +1,200 @@
+//! M6 C6.1p (rulings F-24, F-25 item 2): the measurements the commit path's handoff states, taken before and after
+//! the change on the M5 fixtures. Release, ignored by default:
+//! `cargo test --release -p tt-executor --features test-hooks --test c61p_measurements -- --ignored --nocapture --test-threads 1`
+//! (`TT_BUDGETS_SCENE=<package>` for the plan's §6.2 scene that `c61_budgets` keeps). Each test prints one JSON line
+//! `MEASURE {...}`.
+//!
+//! - A commit that touches the 20,000-stroke drawing (F-25 item 2), and a note change beside it, wall time.
+//! - The memory held per change on that drawing (M5: about 10 MB per change, `c52a_history_size` at 20,000 strokes):
+//!   the counting allocator's net growth over 100 note changes after the drawing is edited.
+//! - A 2,500-key build's history memory (M5: undo memory grows with the square of the keys): 2,500 `anim.key.add` on
+//!   one peg, one frame each, the history's counted bytes and the allocator's net growth.
+//! - `anim.key.add` on 200 pegs at one frame (M5: about 1.2 s with no keys, 10.8 s with 75 to 100 keys each): on the
+//!   plan's scene (its pegs carry their keys) and on 200 new pegs in it without keys.
+#![cfg(feature = "test-hooks")]
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::print_stdout,
+    missing_docs,
+    reason = "measurement"
+)]
+#![allow(clippy::cast_precision_loss, clippy::cast_possible_wrap, reason = "statistics")]
+
+mod common;
+
+use std::alloc::System;
+use std::time::{Duration, Instant};
+
+use common::*;
+use serde_json::{Value, json};
+use stats_alloc::{INSTRUMENTED_SYSTEM, Region, StatsAlloc};
+use tt_executor::{ExecutorConfig, ExecutorHandle};
+
+#[global_allocator]
+static GLOBAL: &StatsAlloc<System> = &INSTRUMENTED_SYSTEM;
+
+const D: &str = "dr_01K742SG0KKMCAP9X1E6Z5P4SW";
+const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+
+fn net(r: &Region<'_, System>) -> i64 {
+    let c = r.change();
+    c.bytes_allocated as i64 - c.bytes_deallocated as i64
+}
+
+fn ms(t: Instant) -> f64 {
+    t.elapsed().as_secs_f64() * 1e3
+}
+
+fn stats(mut v: Vec<f64>) -> Value {
+    v.sort_by(f64::total_cmp);
+    let at = |q: f64| v[((v.len() as f64 - 1.0) * q).round() as usize];
+    json!({"samples": v.len(), "p50Ms": at(0.5), "p95Ms": at(0.95), "maxMs": at(1.0)})
+}
+
+/// The sample document with `n` simple strokes in drawing `D` (as `c52a_history_size`'s crowded drawing), open.
+fn crowded(n: usize) -> ExecutorHandle {
+    let mut parts = tt_model::fixture::sample_parts(1).unwrap();
+    let index = parts.drawings.iter().position(|d| d.id().as_str() == D).unwrap();
+    let mut drawing = serde_json::to_value(&parts.drawings[index]).unwrap();
+    let template = drawing["nodes"][0]["strokes"][1].clone();
+    let mut layer = drawing["nodes"][0].clone();
+    layer["strokes"] = json!(
+        (0..n)
+            .map(|i| {
+                let mut s = template.clone();
+                s["id"] = json!(format!("st_e70_{i}"));
+                s["points"] = json!([[i * 3, 2000, 0, 0, 0, 0], [i * 3 + 1, 2001, 0, 0, 0, 0]]);
+                s
+            })
+            .collect::<Vec<_>>()
+    );
+    drawing["nodes"] = json!([layer]);
+    parts.drawings[index] = tt_model::object::from_json(&drawing).unwrap();
+    let doc = tt_model::document::Document::from_parts(parts).unwrap();
+    let h = ExecutorHandle::spawn(ExecutorConfig { budget: Duration::from_secs(600) }).unwrap();
+    assert!(h.open_document(doc, None, false).is_ok());
+    h
+}
+
+/// F-25 item 2 and F-24: the 20,000-stroke drawing: a commit touching it, a note change beside it, and the memory held
+/// per change after it.
+#[test]
+#[ignore = "release measurement"]
+fn the_twenty_thousand_stroke_drawing() {
+    let h = crowded(20_000);
+    let stroke = |h: &ExecutorHandle, i: usize| {
+        ok(
+            h,
+            "draw.stroke.add",
+            json!({"drawingId": D, "points": [{"x": i as f64, "y": 0}, {"x": i as f64 + 20.0, "y": 5}]}),
+        );
+    };
+    let mut touch = Vec::new();
+    for i in 0..20 {
+        let t = Instant::now();
+        stroke(&h, i);
+        touch.push(ms(t));
+        ok(&h, "edit.undo", json!({}));
+    }
+    let bob = get(&h, BOB)["id"].as_str().unwrap().to_owned();
+    let mut note = Vec::new();
+    for i in 0..20 {
+        let t = Instant::now();
+        ok(&h, "element.note.set", json!({"elementId": bob, "text": format!("t{i}")}));
+        note.push(ms(t));
+    }
+    // The memory held per change: the drawing edited once, then 100 note changes (each keeps a revision).
+    stroke(&h, 99);
+    let region = Region::new(GLOBAL);
+    for i in 0..100 {
+        ok(&h, "element.note.set", json!({"elementId": bob, "text": format!("m{i:03}")}));
+    }
+    let held = net(&region);
+    println!(
+        "MEASURE {}",
+        json!({"what": "twentyThousandStrokes", "commitTouchingTheDrawing": stats(touch), "noteChange": stats(note),
+               "heldPerChangeBytes": held / 100, "heldOver100ChangesBytes": held})
+    );
+}
+
+/// F-24: a 2,500-key build's history memory: 2,500 `anim.key.add` on one peg, one frame each.
+#[test]
+#[ignore = "release measurement"]
+fn a_two_thousand_five_hundred_key_build() {
+    tt_executor::hooks::set_history_bound(u64::MAX);
+    let h = fixture();
+    // A scene of 2,500 frames (a drawing exposed over them), so every key lies in the peg's bar.
+    let long = ok(&h, "element.create", json!({"type": "drawing", "name": "Long"}))["elementIds"][0].clone();
+    ok(&h, "element.drawing.create", json!({"elementId": long, "name": "1", "exposeFrom": 1, "exposeTo": 2500}));
+    // A new peg: its bar is the scene's (Bob-P's own bar ends at frame 48).
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "Built"}))["elementIds"][0].clone();
+    let region = Region::new(GLOBAL);
+    let t = Instant::now();
+    let mut slow = Vec::new();
+    for f in 1..=2_500u32 {
+        let s = Instant::now();
+        ok(&h, "anim.key.add", json!({"nodeIds": [peg], "frame": f, "channels": ["position"]}));
+        if f % 500 == 0 {
+            slow.push(json!({"frame": f, "ms": ms(s)}));
+        }
+    }
+    let total = ms(t);
+    let (steps, counted) = tt_executor::hooks::history_counted(&h).unwrap();
+    let held = net(&region);
+    println!(
+        "MEASURE {}",
+        json!({"what": "twoThousandFiveHundredKeys", "steps": steps, "historyCountedBytes": counted,
+               "allocatorNetBytes": held, "totalMs": total, "keyAddAt": slow})
+    );
+}
+
+/// F-24: `anim.key.add` on 200 pegs at one frame, on the plan's scene (`TT_BUDGETS_SCENE`): its pegs with their keys,
+/// and 200 new pegs without keys.
+#[test]
+#[ignore = "release measurement"]
+fn key_add_on_two_hundred_pegs() {
+    let Ok(path) = std::env::var("TT_BUDGETS_SCENE") else {
+        println!("MEASURE {}", json!({"what": "keyAdd200", "skipped": "TT_BUDGETS_SCENE unset"}));
+        return;
+    };
+    let h = ExecutorHandle::spawn(ExecutorConfig { budget: Duration::from_secs(600) }).unwrap();
+    let opened = ok(&h, "project.open", json!({"path": path, "onUnsaved": "fail"}));
+    if let Some(job) = opened.get("jobId").and_then(Value::as_str) {
+        ok(&h, "job.wait", json!({"jobId": job, "timeoutMs": 600_000}));
+    }
+    let list = ok(&h, "element.list", json!({}));
+    let keyed: Vec<Value> = list["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["type"] == "peg" && e["name"].as_str().is_some_and(|n| n.starts_with('P')))
+        .map(|e| e["id"].clone())
+        .collect();
+    let mut fresh: Vec<Value> = Vec::new();
+    for batch in 0.. {
+        if fresh.len() >= 200 {
+            break;
+        }
+        let n = (200 - fresh.len()).min(99);
+        let made = ok(&h, "element.create", json!({"type": "peg", "count": n, "name": format!("Fresh{batch}")}));
+        fresh.extend(made["elementIds"].as_array().unwrap().iter().cloned());
+    }
+    let time = |ids: &[Value]| {
+        let mut v = Vec::new();
+        for _ in 0..5 {
+            let t = Instant::now();
+            ok(&h, "anim.key.add", json!({"nodeIds": ids, "frame": 401}));
+            v.push(ms(t));
+            ok(&h, "edit.undo", json!({}));
+        }
+        stats(v)
+    };
+    let with_keys = time(&keyed);
+    let without = time(&fresh);
+    println!(
+        "MEASURE {}",
+        json!({"what": "keyAdd200", "keyedPegs": keyed.len(), "withTheirKeys": with_keys, "newPegsWithoutKeys": without})
+    );
+}

@@ -1334,6 +1334,42 @@ pub mod hooks {
         })?
     }
 
+    /// Every document the open project holds checked against the full derivation of its object index (M6 C6.1p,
+    /// ruling F-25 item 3): the live document, each revision record's earlier document and snapshot, each undo step's
+    /// snapshots and each checkpoint. Returns `(documents checked, differences)`, each difference naming its document.
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn index_check(h: &crate::ExecutorHandle) -> Result<(usize, Vec<String>), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_ref().ok_or_else(crate::cx::no_project)?;
+            let mut docs: Vec<(String, &tt_model::document::Document)> = vec![("live".to_owned(), &p.doc)];
+            for r in &p.log {
+                if let Some(d) = &r.before {
+                    docs.push((format!("revision {} before", r.rev), d));
+                }
+                if let crate::session::Back::Snapshot(d) = &r.back {
+                    docs.push((format!("revision {} back snapshot", r.rev), d));
+                }
+            }
+            for st in p.history.steps() {
+                if let crate::history::StepEdit::Snapshot { before, after } = &st.edit {
+                    docs.push((format!("step {} before", st.id), before));
+                    docs.push((format!("step {} after", st.id), after));
+                }
+            }
+            for c in &p.checkpoints {
+                docs.push((format!("checkpoint {}", c.name), &c.doc));
+            }
+            let found: Vec<String> = docs
+                .iter()
+                .filter_map(|(what, d)| d.index_difference_from_full().map(|x| format!("{what}: {x}")))
+                .collect();
+            Ok::<_, crate::CommandError>((docs.len(), found))
+        })?
+    }
+
     /// Takes the open project's undo history out, leaving an empty one, and gives it to the caller (ruling E-73's
     /// check: a counting allocator measures what dropping it frees, the memory the steps really hold, against the
     /// history's count). The project's undo is gone afterwards; for that test only.

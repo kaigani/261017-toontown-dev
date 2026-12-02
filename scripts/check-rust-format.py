@@ -28,20 +28,43 @@ def normal(path):
     return p
 
 
+def per_target(package):
+    """`rustfmt --check` on each target root of `package` (it follows the modules from there): (output, failed)."""
+    out = []
+    failed = False
+    for t in package['targets']:
+        r = subprocess.run(
+            ['rustfmt', '--check', '--edition', package['edition'], t['src_path']],
+            capture_output=True, text=True, encoding='utf-8',
+        )
+        if r.returncode != 0:
+            failed = True
+            out.append(r.stdout + r.stderr)
+    return '\n'.join(out), failed
+
+
 def main():
     meta = subprocess.run(
         ['cargo', 'metadata', '--no-deps', '--format-version', '1', '--locked'],
         capture_output=True, text=True, encoding='utf-8', check=True,
     )
-    packages = [p['name'] for p in json.loads(meta.stdout)['packages']]
+    infos = {p['name']: p for p in json.loads(meta.stdout)['packages']}
+    packages = list(infos)
     bad = []
     skipped = set()
     for name in packages:
         r = subprocess.run(['cargo', 'fmt', '-p', name, '--check'], capture_output=True, text=True, encoding='utf-8')
         if r.returncode == 0:
             continue
+        out = r.stdout + r.stderr
+        if not re.search(r'Diff in ', out):
+            # `cargo fmt` passes every file on one command line, which Windows refuses past its length limit (os error
+            # 206) once a package has many test files: check each target's root with rustfmt itself (M6 C6.1p).
+            out, failed = per_target(infos[name])
+            if not failed:
+                continue
         files = set()
-        for line in (r.stdout + r.stderr).splitlines():
+        for line in out.splitlines():
             m = re.match(r'Diff in (.+?):\d+:', line)
             if m:
                 files.add(normal(m.group(1)))

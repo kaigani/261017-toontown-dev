@@ -101,6 +101,7 @@ impl Document {
         }
         let mut next = self.clone();
         next.document_rev = document_rev;
+        let stamped = by_entry.clone();
         for (entry, set) in by_entry {
             let get = |key: &str| set.get(key).copied();
             match &entry {
@@ -192,7 +193,7 @@ impl Document {
             // Only `rev` values changed: an entry that was validated stays validated.
             next.carry_validation(self, &entry);
         }
-        next.rebuild_derived();
+        next.restamp_derived_from(self, &stamped)?;
         Ok(next)
     }
 }

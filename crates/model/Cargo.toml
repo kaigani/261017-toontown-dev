@@ -17,6 +17,11 @@ getrandom.workspace = true
 ryu.workspace = true
 thiserror.workspace = true
 
+[features]
+# M6 C6.1p (ruling F-21): the commit oracle in a release build (every incremental derivation compared with the full
+# one). Debug builds always run it.
+commit-oracle = []
+
 [dev-dependencies]
 proptest.workspace = true
 
