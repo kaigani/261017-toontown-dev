@@ -129,8 +129,12 @@ pub struct StagingOverlay {
     pub nudge: Option<Nudge>,
     /// The scene tool's furniture over the selection, in view pixels (design note 2 §4).
     pub furniture: Option<crate::scene_gesture::Furniture>,
-    /// A list was cut to [`MAX_POINTS`] by a stride (the window knows the picture is thinned).
+    /// Something was left out: a frame tick within 2 view pixels of a kept one on its path, or a list cut to
+    /// [`MAX_POINTS`] (the window knows the picture is thinned).
     pub thinned: bool,
+    /// The [`MAX_POINTS`] safety ceiling cut frame ticks the 2-pixel rule would have kept (ruling F-19 item 5: the
+    /// answer says so). Keys' and the current frame's ticks are never cut.
+    pub capped: bool,
 }
 
 /// Places a world point in the view's overlay space: camera output pixels (Camera view), view pixels (Top / Side).
@@ -223,7 +227,9 @@ struct NodeSamples {
     bar: (f64, f64),
     path: Vec<[f64; 3]>,
     motion_points: Vec<(String, String, f64, [f64; 3])>,
-    markers: Vec<(u32, [f64; 3])>,
+    /// The keyed span (scene frames): the frame ticks lie over it (05 line 375; before the first and after the last
+    /// key the node holds still, so every tick there lies on the end tick).
+    span: (f64, f64),
     pivot: Option<Vec<[f64; 3]>>,
     /// A list here was cut by [`thin`].
     thinned: bool,
@@ -249,6 +255,8 @@ struct Samples {
 #[derive(PartialEq)]
 struct SamplesKey {
     project: String,
+    /// The project's opening (`OpenProject::generation`): revisions repeat across a reopen (C61A-R1S-04).
+    generation: u64,
     rev: u64,
     scene: Id,
     nodes: Vec<Id>,
@@ -338,7 +346,6 @@ struct NodeInfo {
 struct SampleParams {
     stride: u64,
     per_path: u64,
-    markers: bool,
     pivot: bool,
 }
 
@@ -348,6 +355,8 @@ struct NodeEntry {
     samples: Option<(SampleParams, Rc<NodeSamples>)>,
     /// The parent-space origin at one scene frame (the current-frame indicator), `None` outside the bar.
     current: Option<(u64, Option<[f64; 3]>)>,
+    /// The parent-space origin at integer scene frames, as the frame ticks have needed them.
+    frames: HashMap<u32, [f64; 3]>,
 }
 
 struct GhostEntry {
@@ -411,6 +420,7 @@ fn samples(
     let project = doc.project().id().as_str().to_owned();
     let key = SamplesKey {
         project: project.clone(),
+        generation: cx.project().map_or(0, |p| p.generation),
         rev: doc.document_rev(),
         scene: scene.clone(),
         nodes: nodes.to_vec(),
@@ -465,7 +475,7 @@ fn info(
             if n.len() >= NODE_ENTRIES {
                 n.clear();
             }
-            n.insert(k, NodeEntry { deps, info: made.clone(), samples: None, current: None });
+            n.insert(k, NodeEntry { deps, info: made.clone(), samples: None, current: None, frames: HashMap::new() });
         });
     }
     Ok(made)
@@ -494,12 +504,7 @@ fn sample(
     let total: f64 = spans.iter().map(|(_, a, b, _)| (b - a).max(0.0) + 1.0).sum();
     let stride = (total / MAX_POINTS as f64).ceil().max(1.0);
     let per_path = (4.0 * MAX_POINTS as f64 / spans.len().max(1) as f64).clamp(16.0, MAX_PATH_SAMPLES as f64);
-    let params = SampleParams {
-        stride: stride.to_bits(),
-        per_path: per_path.to_bits(),
-        markers: display.frame_markers,
-        pivot: display.pivot_path,
-    };
+    let params = SampleParams { stride: stride.to_bits(), per_path: per_path.to_bits(), pivot: display.pivot_path };
     let mut thinned = stride > 1.0;
     let mut out = Vec::with_capacity(spans.len());
     for (id, from, to, i) in &spans {
@@ -624,15 +629,6 @@ fn sample_node(
         let p = sample_point(ev, id, frame.clamp(from, to), SampleWhat::Origin, SampleSpace::Parent)?;
         motion_points.push((pid.clone(), kind.clone(), *frame, p));
     }
-    let mut markers = Vec::new();
-    if display.frame_markers {
-        let mut f = from.ceil();
-        while f <= to {
-            ev.charge(16)?;
-            markers.push((f as u32, sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?));
-            f += stride;
-        }
-    }
     let pivot = if display.pivot_path {
         let mut pts = Vec::new();
         let mut f = from.ceil();
@@ -650,10 +646,108 @@ fn sample_node(
         bar: i.bar,
         path: thin(points, &mut thinned),
         motion_points,
-        markers,
+        span: (from, to),
         pivot,
         thinned,
     })
+}
+
+/// The frame ticks' rule (05 line 375; ruling F-19 item 5): a tick at every integer frame of the node's keyed span, left
+/// out only where it would lie within [`TICK_PX`] view pixels of the tick kept before it on the same path, or outside
+/// the view; the ticks at its keys and at the current frame are always kept. The rule examines every integer frame of
+/// the displayed paths up to [`MAX_TICK_FRAMES`] per answer (each node its share); past that, and past the
+/// [`MAX_POINTS`] ceiling on the ticks kept, the answer says `capped`.
+const TICK_PX: f64 = 2.0;
+
+/// The integer frames the tick rule examines per answer, over every displayed path (each node its share): the
+/// examination's work bound, beside the [`MAX_POINTS`] ceiling on the ticks kept.
+const MAX_TICK_FRAMES: usize = 100_000;
+
+/// What the frame ticks of one answer share.
+struct Ticks<'a> {
+    cacheable: bool,
+    project: &'a str,
+    /// The current scene frame.
+    now: f64,
+    /// The frames one node may visit before a stride is taken.
+    share: usize,
+    /// The view's size in view pixels.
+    view: [f64; 2],
+}
+
+/// The ticks of node `n` (each with whether it is always kept), in frame order.
+fn node_ticks(
+    ev: &mut Evaluator<'_, CommandError>,
+    t: &Ticks<'_>,
+    n: &NodeSamples,
+    m: &SceneMapping,
+    parent: &Mat4,
+    out: &mut StagingOverlay,
+) -> Result<Vec<(MarkerAt, bool)>, CommandError> {
+    let (bar_from, bar_to) = n.bar;
+    let in_bar = |f: f64| (bar_from..=bar_to).contains(&f);
+    let (from, to) = (n.span.0.ceil().max(1.0) as u32, n.span.1.floor().max(0.0) as u32);
+    let keys: BTreeSet<u32> = n
+        .motion_points
+        .iter()
+        .filter(|q| q.1 == "key" && in_bar(q.2.round()))
+        .map(|q| q.2.round().max(1.0) as u32)
+        .collect();
+    let now = (in_bar(t.now) && t.now >= 1.0).then_some(t.now as u32);
+    let count = if to >= from { (to - from) as usize + 1 } else { 0 };
+    let stride = if count <= t.share { 1 } else { count.div_ceil(t.share.max(1)) };
+    if stride > 1 {
+        out.capped = true;
+        out.thinned = true;
+    }
+    let mut frames: BTreeSet<u32> = (from..=to).step_by(stride.max(1)).collect();
+    frames.extend(keys.iter().copied());
+    frames.extend(now);
+    let frames: Vec<u32> = frames.into_iter().collect();
+    // Parent-space positions: kept per node, under its dependencies (the table is valid for this answer's samples).
+    let k = (t.project.to_owned(), n.id.clone());
+    let mut known: Vec<Option<[f64; 3]>> = if t.cacheable {
+        NODES.with(|tab| {
+            let tab = tab.borrow();
+            let e = tab.get(&k);
+            frames.iter().map(|f| e.and_then(|e| e.frames.get(f).copied())).collect()
+        })
+    } else {
+        vec![None; frames.len()]
+    };
+    let mut fresh = Vec::new();
+    for (i, f) in frames.iter().enumerate() {
+        if known[i].is_none() {
+            ev.charge(16)?;
+            let p = sample_point(ev, &n.id, f64::from(*f), SampleWhat::Origin, SampleSpace::Parent)?;
+            known[i] = Some(p);
+            fresh.push((*f, p));
+        }
+    }
+    if t.cacheable && !fresh.is_empty() {
+        NODES.with(|tab| {
+            if let Some(e) = tab.borrow_mut().get_mut(&k) {
+                e.frames.extend(fresh);
+            }
+        });
+    }
+    let mut kept = Vec::new();
+    let mut last: Option<Point> = None;
+    for (f, p) in frames.iter().zip(known) {
+        let Some(at) = p.and_then(|p| place(m, parent.apply(p))) else { continue };
+        let v = crate::scene_gesture::overlay_to_view(m, at);
+        let must = keys.contains(f) || now == Some(*f);
+        if !must && last.is_some_and(|l| (l.x - v.x).hypot(l.y - v.y) <= TICK_PX) {
+            out.thinned = true;
+            continue;
+        }
+        if !(0.0..=t.view[0]).contains(&v.x) || !(0.0..=t.view[1]).contains(&v.y) {
+            continue;
+        }
+        last = Some(v);
+        kept.push((MarkerAt { node_id: n.id.as_str().to_owned(), frame: *f, at }, must));
+    }
+    Ok(kept)
 }
 
 /// Node `id`'s cached current-frame origin at `frame` (its entry was validated by the sampling of this answer).
@@ -672,8 +766,8 @@ fn current_of(cacheable: bool, project: &str, id: &Id, frame: f64) -> Option<Opt
 ///
 /// # Errors
 /// The evaluator's refusals and its work budget.
-pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, CommandError> {
-    build_with(cx, m, true)
+pub(crate) fn build(cx: &Cx, m: &SceneMapping, view: [f64; 2]) -> Result<StagingOverlay, CommandError> {
+    build_with(cx, m, view, true)
 }
 
 /// What a press picks in (design note 2 §7): the markers, the ghosts and the arms, without the paths, motion points,
@@ -681,11 +775,11 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
 ///
 /// # Errors
 /// As [`build`].
-pub(crate) fn build_for_pick(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, CommandError> {
-    build_with(cx, m, false)
+pub(crate) fn build_for_pick(cx: &Cx, m: &SceneMapping, view: [f64; 2]) -> Result<StagingOverlay, CommandError> {
+    build_with(cx, m, view, false)
 }
 
-fn build_with(cx: &Cx, m: &SceneMapping, full: bool) -> Result<StagingOverlay, CommandError> {
+fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<StagingOverlay, CommandError> {
     let doc = cx.document()?;
     let display = crate::commands::anim_display::display(cx);
     let scene = m.scene().clone();
@@ -717,15 +811,19 @@ fn build_with(cx: &Cx, m: &SceneMapping, full: bool) -> Result<StagingOverlay, C
     let missing = prime(doc, &mut ev, site, &chain);
     let s = samples(cx, &mut ev, &scene, &nodes, &display)?;
     out.thinned = s.thinned;
+    let share = (MAX_TICK_FRAMES / s.nodes.len().max(1)).max(16);
+    let ticks = Ticks { cacheable, project: &project, now: frame, share, view };
+    let mut all_ticks: Vec<(MarkerAt, bool)> = Vec::new();
     for n in &s.nodes {
         let id = &n.id;
         let parent = ev.parent_world(id, frame).map_err(eval_error)?;
         let to_overlay = |p: [f64; 3]| place(m, parent.apply(p));
-        out.markers.extend(
-            n.markers.iter().filter_map(|(f, p)| {
-                to_overlay(*p).map(|at| MarkerAt { node_id: id.as_str().to_owned(), frame: *f, at })
-            }),
-        );
+        if display.frame_markers {
+            let mut flags = StagingOverlay::default();
+            all_ticks.extend(node_ticks(&mut ev, &ticks, n, m, &parent, &mut flags)?);
+            out.thinned |= flags.thinned;
+            out.capped |= flags.capped;
+        }
         if !full {
             continue;
         }
@@ -776,9 +874,25 @@ fn build_with(cx: &Cx, m: &SceneMapping, full: bool) -> Result<StagingOverlay, C
             points: g.points.iter().filter_map(|p| place(m, *p)).collect(),
         });
     }
-    // The markers of all nodes together within MAX_POINTS (each node's stride bounds them to about that; this is the
-    // guard for the rounding of each node's share).
-    out.markers = thin(std::mem::take(&mut out.markers), &mut out.thinned);
+    // The ceiling over all nodes together: the ticks always kept stay, the others are cut evenly to fit (and the answer
+    // says `capped`).
+    let musts = all_ticks.iter().filter(|(_, must)| *must).count();
+    if all_ticks.len() > MAX_POINTS {
+        out.capped = true;
+        out.thinned = true;
+        let room = MAX_POINTS.saturating_sub(musts);
+        let others = all_ticks.len() - musts;
+        let step = if room == 0 { usize::MAX } else { others.div_ceil(room) };
+        let mut k = 0usize;
+        all_ticks.retain(|(_, must)| {
+            if *must {
+                return true;
+            }
+            k += 1;
+            (k - 1).is_multiple_of(step)
+        });
+    }
+    out.markers = all_ticks.into_iter().map(|(t, _)| t).collect();
     // Element arms (05 line 374): with the Rotate tool, each selected peg with two or more attached elements.
     if display.arms && cx.ui().shell().scene_tool == "rotate" {
         let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
@@ -788,9 +902,9 @@ fn build_with(cx: &Cx, m: &SceneMapping, full: bool) -> Result<StagingOverlay, C
             if kids.len() < 2 {
                 continue;
             }
-            let world = ev.world(peg, frame).map_err(eval_error)?;
-            let l = ev.local(peg, frame).map_err(eval_error)?;
-            let Some(from) = place(m, world.apply([l.rotation_pivot[0], l.rotation_pivot[1], 0.0])) else { continue };
+            // From the peg's rotation centre (C61A-R1S-06: the same point as the Rotate tool's circle and drag).
+            let centre = crate::commands::anim_eval::rotation_centre(&mut ev, peg, frame)?;
+            let Some(from) = place(m, centre) else { continue };
             let mut to = Vec::new();
             let mut ids = Vec::new();
             for c in &kids {

@@ -225,6 +225,7 @@
         }
       },
       "thinned": false,
+      "capped": false,
       "furniture": null
     }
   }

@@ -591,6 +591,21 @@ pub(crate) fn sample_point(
     })
 }
 
+/// A node's rotation centre in world space at `frame` (05 lines 194-209): its position plus its rotation pivot in the
+/// parent's space, through the parent's world matrix; the pivot sampler's point. The one function the element arms, the
+/// Rotate tool's circle and the rotation drag's angle measure use (finding C61A-R1S-06): mapping the pivot through the
+/// node's own local matrix would apply its scale to it.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn rotation_centre(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frame: f64,
+) -> Result<[f64; 3], CommandError> {
+    sample_point(ev, id, frame, SampleWhat::Pivot, SampleSpace::World)
+}
+
 /// `anim.path.sample` parameters.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]

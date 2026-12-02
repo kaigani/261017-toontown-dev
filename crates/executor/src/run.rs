@@ -1038,6 +1038,12 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
         crate::persistence::clear_cache(&s.env, &old);
         s.emit("project.closed", json!({ "projectId": old.doc.project().id().as_str() }));
     }
+    for id in s.agents.project_replaced() {
+        s.emit(
+            "shell.agentConfirmation",
+            json!({ "confirmationId": id, "outcome": "expired", "reason": "the project was replaced" }),
+        );
+    }
     let Install { project, repairs, restore } = inst;
     s.app = AppContext::for_document(&project.doc);
     s.timeline.ranges.clear();

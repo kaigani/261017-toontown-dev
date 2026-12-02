@@ -97,6 +97,18 @@ pub(crate) struct TransformResult {
 /// or `Move Pivot` for one changed group, `Transform` for several; then the node kind (`Element`, `Peg`, `Camera`,
 /// `Skeleton`), plural for several nodes of one kind, `Nodes` for several kinds. A scene-tool drag and the command
 /// sent directly with the same parameters carry the same label.
+/// The undo label `anim.transform.set` gives for `params` (a scene gesture committing several of them as one step).
+pub(crate) fn label_of(doc: &tt_model::document::Document, params: &Value) -> Option<String> {
+    let p: TransformParams = serde_json::from_value(params.clone()).ok()?;
+    let ids: Vec<tt_model::Id> = p
+        .node_ids
+        .as_ref()?
+        .iter()
+        .filter_map(|r| doc.locate(r).and_then(|l| tt_model::Id::parse(&l.key).ok()))
+        .collect();
+    Some(label(doc, &ids, &p))
+}
+
 fn label(doc: &tt_model::document::Document, ids: &[tt_model::Id], p: &TransformParams) -> String {
     use tt_model::entities::element::ElementType;
     let groups = [

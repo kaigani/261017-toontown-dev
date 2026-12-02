@@ -411,13 +411,14 @@ All points are in the view's **overlay space**: camera output pixels in the Came
 | Member | Type | Meaning |
 |---|---|---|
 | `paths` | array | Each displayed node's motion path (05 line 371): `{nodeId, points: [point], motionPoints: [{id, kind: "key"\|"control", frame, at}], current: point \| null}`. |
-| `markers` | array | Frame markers (05 line 375): `{nodeId, frame (integer), at}`. Empty when the option is off. |
+| `markers` | array | Frame ticks (05 line 375): `{nodeId, frame (integer), at}`, in frame order per node. A tick at every integer frame of the node's keyed span, left out only within 2 view pixels of the tick kept before it on its path or outside the view; the ticks at a key and at the current frame are always present (M6 ruling F-19 item 5). The press picks from these, the nearest within 4 pixels. Empty when the option is off. |
 | `pivotPaths` | array | `{nodeId, points}` (05 line 372). |
 | `ghosts` | array | `{elementId, pegId, points}` (05 line 373). |
 | `arms` | array | `{pegId, from: point, to: [point], elementIds: [string]}` (05 line 374): with the Rotate tool only. |
 | `nudge` | object or null | `{nodeId, right: {x, y, z}, up: {x, y, z}}`: the selection's first node's parent-space delta of one view pixel right and up (05 line 350; the arrow keys send it, the window computes nothing). |
 | `furniture` | object or null | `{tool, box: [minX, minY, maxX, maxY], handles: [{kind: "corner"\|"side"\|"skew", index, at}], pivot: point \| null, circle: {centre, radius} \| null}`: the scene tool's furniture over the selection as the kernel hits it. Null without a selection, or in a Camera view running a drawing tool. |
-| `thinned` | bool | A list was cut to 10,000 points by a stride. |
+| `thinned` | bool | Something was left out: a frame tick within 2 view pixels of a kept one, or a list cut to 10,000 points. |
+| `capped` | bool | A safety ceiling cut frame ticks the 2-pixel rule would have kept: more than 100,000 integer frames to examine (a frame stride was taken) or more than 10,000 ticks kept (the ticks other than keys' and the current frame's cut evenly). The ticks at keys and at the current frame are never cut. |
 
 ### 12.3 Validation (the window's `parseSceneAnswer`, C6.1b)
 

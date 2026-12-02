@@ -456,7 +456,9 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
             .as_array()
             .unwrap()
             .iter()
-            .find(|m| m["nodeId"] == json!(bob) && m["frame"] == 2)
+            // A tick the 2-pixel rule keeps (M6 ruling F-19 item 5), not the current frame's.
+            .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+            .max_by_key(|m| m["frame"].as_u64())
             .cloned()
             .unwrap();
         let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
@@ -489,7 +491,10 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
                 .as_array()
                 .unwrap()
                 .iter()
-                .find(|m| m["nodeId"] == json!(bob) && m["frame"] == 2)
+                // The earliest tick the 2-pixel rule keeps (M6 ruling F-19 item 5), not the current frame's: the drag
+                // below starts from the box at the frame the click makes current.
+                .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+                .min_by_key(|m| m["frame"].as_u64())
                 .cloned()
                 .unwrap();
             let at = (mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());

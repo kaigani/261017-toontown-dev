@@ -19,7 +19,15 @@ fn canonical(h: &ExecutorHandle) -> Vec<String> {
     let d = h.snapshot().unwrap().unwrap();
     d.entry_keys()
         .into_iter()
-        .map(|k| tt_model::canonical::to_canonical_string(&d.entry_raw_json(&k).unwrap()).unwrap())
+        .map(|k| {
+            let mut v = d.entry_raw_json(&k).unwrap();
+            // Objects a row's setup creates (elements, drawings) carry the wall-clock time of their creation, which
+            // differs by fixture.
+            if let Some(o) = v.as_object_mut() {
+                o.remove("createdAt");
+            }
+            tt_model::canonical::to_canonical_string(&v).unwrap()
+        })
         .collect()
 }
 
@@ -160,7 +168,9 @@ fn marker(h: &ExecutorHandle, view: &str) -> Vec<(f64, f64)> {
         .as_array()
         .unwrap()
         .iter()
-        .find(|m| m["nodeId"] == json!(bob) && m["frame"] == 9)
+        // A tick the 2-pixel rule keeps (ruling F-19 item 5), not the current frame's (4).
+        .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != 4)
+        .max_by_key(|m| m["frame"].as_u64())
         .cloned()
         .unwrap();
     let (x, y) = (m["at"][0].as_f64().unwrap(), m["at"][1].as_f64().unwrap());
@@ -173,6 +183,25 @@ fn marker(h: &ExecutorHandle, view: &str) -> Vec<(f64, f64)> {
     vec![(x, y), (x, y)]
 }
 
+/// C61A-R1S-02 (ruling F-19 item 2): Bob, and a drawing under a peg turned 90 degrees, deeper (Z = -3), both selected.
+fn two_parents(h: &ExecutorHandle) {
+    let peg = ok(h, "element.create", json!({"type": "peg", "name": "Turned"}))["elementIds"][0].clone();
+    ok(
+        h,
+        "anim.transform.set",
+        json!({"nodeIds": [peg], "target": "static", "rotation": 90, "position": {"x": 1.5, "y": 0.5, "z": -3}}),
+    );
+    let kid = ok(h, "element.create", json!({"type": "drawing", "name": "Kid"}))["elementIds"][0].clone();
+    ok(h, "element.parent.set", json!({"elementIds": [kid], "parentId": peg}));
+    ok(
+        h,
+        "draw.stroke.add",
+        json!({"elementId": kid, "frame": 4, "kind": "pencil", "createDrawing": true, "points": [{"x": -40, "y": -30}, {"x": 40, "y": 30}]}),
+    );
+    let bob = get(h, BOB)["id"].clone();
+    ok(h, "edit.selection.set", json!({"context": "staging", "ids": [bob, kid]}));
+}
+
 fn rows() -> Vec<Row> {
     let mut out = Vec::new();
     for view in ["cameraView", "topView", "sideView"] {
@@ -182,6 +211,17 @@ fn rows() -> Vec<Row> {
         out.push(Row { name: "peg move", view, tool: "transform", setup: select_peg, points: inside, mods: &[] });
         out.push(Row { name: "click", view, tool: "select", setup: |_| {}, points: content_click, mods: &[] });
         out.push(Row { name: "marker", view, tool: "transform", setup: select_bob, points: marker, mods: &[] });
+    }
+    for view in ["cameraView", "topView"] {
+        out.push(Row { name: "two-parent move", view, tool: "select", setup: two_parents, points: inside, mods: &[] });
+        out.push(Row {
+            name: "two-parent keyed move",
+            view,
+            tool: "transform",
+            setup: two_parents,
+            points: inside,
+            mods: &[],
+        });
     }
     let cam = "cameraView";
     out.push(Row { name: "corner scale", view: cam, tool: "scale", setup: select_bob, points: corner, mods: &[] });
@@ -255,8 +295,20 @@ fn every_scene_tool_row_agrees_three_ways_with_the_replay_applied() {
         );
         // (3) The direct command on a third fixture.
         let c = fresh(&row);
-        for cmd in &window {
-            ok(&c, cmd["commandId"].as_str().unwrap(), cmd["params"].clone());
+        if window.len() > 1 {
+            // Several commands are one undo step (a move of nodes under different parents, C61A-R1S-02): their direct
+            // equivalent is one atomic batch, and the gesture's commands answer with that one step.
+            let steps: Vec<Value> =
+                window.iter().map(|w| json!({"id": w["commandId"], "params": w["params"]})).collect();
+            let env =
+                batch(&c, json!({"label": window[0]["envelope"]["undo"]["label"], "steps": steps, "atomic": true}));
+            assert!(env.is_ok(), "{what}: the direct batch: {env:?}");
+            let step = &window[0]["envelope"]["undo"]["stepId"];
+            assert!(window.iter().all(|w| &w["envelope"]["undo"]["stepId"] == step), "{what}: one undo step");
+        } else {
+            for cmd in &window {
+                ok(&c, cmd["commandId"].as_str().unwrap(), cmd["params"].clone());
+            }
         }
         let (sa, sb, sc) = (state(&a), state(&b), state(&c));
         assert_eq!(sa, sb, "{what}: the window's and the replay's states");

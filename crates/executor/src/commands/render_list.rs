@@ -269,6 +269,8 @@ fn entry_bounds(
 #[derive(PartialEq)]
 struct SharedKey {
     project: String,
+    /// The project's opening (`OpenProject::generation`): revisions repeat across a reopen (C61A-R1S-04).
+    generation: u64,
     rev: u64,
     scene: Id,
     frame: u32,
@@ -307,6 +309,7 @@ pub(crate) fn shared(
     }
     let key = SharedKey {
         project: doc.project().id().as_str().to_owned(),
+        generation: cx.project().map_or(0, |p| p.generation),
         rev: doc.document_rev(),
         scene: req.scene.clone(),
         frame: req.frame,

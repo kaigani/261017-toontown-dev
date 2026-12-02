@@ -103,7 +103,16 @@ space:
 world positions; `anim.path.sample` calls it, and so does every overlay; a test compares the command's samples with the
 answer's markers and ghost points mapped back through the view (C6.1a, the condition of F-4).
 
-**Windowing and cost** (plan §11): paths only for displayed nodes; each path, its markers, its pivot path and its
+**Frame ticks (ruling F-19 item 5, finding C61A-R1S-05; replaces the marker stride below).** A tick at every integer
+frame of a node's keyed span (05 line 375), computed at answer time in the view: a tick is left out only where it would
+lie within 2 view pixels of the tick kept before it on the same path, or outside the view; the ticks at a key and at the
+current frame are always kept. The rule examines up to 100,000 integer frames per answer over all displayed paths (each
+node an equal share; the parent-space positions are kept per node under its dependencies, so a frame is evaluated once
+per document state); past that share a frame stride is taken, and past 10,000 kept ticks the ticks other than keys' and
+the current frame's are cut evenly; either cut sets the answer's `capped`. The press picks the nearest kept tick within
+4 pixels.
+
+**Windowing and cost** (plan §11; the marker stride in it is superseded by the frame ticks above): paths only for displayed nodes; each path, its markers, its pivot path and its
 ghosts drawn over the node's bar cut to its first and last motion keyframes (before the first and after the last the
 node holds still, 05 §2.10, so every marker there lies on the end point); the markers' frame stride fixed before any
 sampling from the total span of the view's paths, so at most about 10,000 markers are computed per view, and each

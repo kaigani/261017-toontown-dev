@@ -48,10 +48,14 @@ off (the aid) to on (01, 05 §16; SI-117: 01 governs): put to the orchestrator b
 - **`anim.node.get {nodeId, frame?}`** → `{id, kind, static, options, channels, loop, parentId, childIds}`: `static` the
   static values (`position`, `rotation`, `scale`, `skew`, `pivot`, `rotationPivot`, `scalePivot`, as NodeEval's
   `static`); `options` the members `anim.node.options.set` sets (with `pivotAppliesTo`, `role`, `deformable`); `channels`
-  the channel ids present with their key counts (`[{channel, keyCount}]`); `loop` `{loops, loopType, positionLoop,
+  each channel present (`[{channel, keyCount, controlPoints, value}]`); `loop` `{loops, loopType, positionLoop,
   cycleLength}` (`cycleLength` null when not looped, 05 line 633); parent and children from the scene tree. `frame`
-  (default: the current frame) adds `animated` and `local` at that frame (the Properties panel's "animated value
-  differs" hint of F-5 reads them).
+  (default: the current frame) is carried by `channels[]`: each entry's `value` is the channel's animated value at that
+  frame (`anim.evaluate {include: ["animated"]}`'s, `c61_commands::node_get_reports_each_channel_at_the_frame_asked`).
+  **Corrected by ruling F-19 item 1 (finding C61A-R1S-01):** this note first promised `animated` and `local` blocks;
+  05 line 1235 gives the result as `{id, kind, static, options, channels[], loop, parentId, childIds[]}` and spec A is
+  not extended (D-57), so there are none. The Properties panel's hint of F-5 reads the animated value through
+  `anim.evaluate`.
 - **`anim.node.options.set`** writes the element's fields: `orientToPath`, `keepProportions`, `rotateAboutPivot` (*use
   rotation pivot*), `pivotAppliesTo`, `useChildDrawingPivot`, `deformable`, `role` (`normal` | `background`, A's enum;
   04's four roles stay `element.properties.set`'s), `groupOnExport`, `compositeForExportGroup`, and `lockDepth` (the

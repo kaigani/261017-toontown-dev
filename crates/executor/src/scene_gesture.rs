@@ -344,7 +344,12 @@ pub(crate) fn pivot_marker(cx: &Cx, m: &SceneMapping, id: &Id, kind: PivotKind) 
             .element(id)
             .and_then(|e| e.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref().or(t.pivot.as_ref())))
             .map_or([0.0, 0.0], |q| [q.x, q.y]),
-        PivotKind::Rotation => ev.local(id, f).map_err(eval_error)?.rotation_pivot,
+        // The rotation centre is the position plus the pivot in the parent's space (C61A-R1S-06).
+        PivotKind::Rotation => {
+            let c = crate::commands::anim_eval::rotation_centre(&mut ev, id, f)?;
+            return Ok(m.scene_to_view(c));
+        }
+        // The scale pivot is a fixed point of the scale: the node's world matrix carries it to the scale centre.
         PivotKind::Scale => ev.local(id, f).map_err(eval_error)?.scale_pivot,
     };
     let world = ev.world(id, f).map_err(eval_error)?;
@@ -520,7 +525,7 @@ fn pick_content(
 }
 
 /// An overlay point (camera output pixels in the Camera view, view pixels in Top / Side) → view pixels.
-fn overlay_to_view(m: &SceneMapping, a: [f64; 2]) -> Point {
+pub(crate) fn overlay_to_view(m: &SceneMapping, a: [f64; 2]) -> Point {
     match m {
         SceneMapping::Camera(c) => camera_view::apply(&c.output_to_view, Point { x: a[0], y: a[1] }),
         SceneMapping::Ortho(_) => Point { x: a[0], y: a[1] },
@@ -555,15 +560,19 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     {
         grab = Grab::Handle(h);
     }
-    let ov = crate::scene_overlay::build_for_pick(cx, &m)?;
+    let ov = crate::scene_overlay::build_for_pick(cx, &m, [w.size.width, w.size.height])?;
     // The current frame's marker lies under the current-frame indicator: picking it would change nothing (05 line 375),
     // so a click there reaches the content.
     let now = m.frame();
+    // The nearest kept tick within the pick distance (ticks may lie 2 view pixels apart, F-19 item 5).
     let marker = ov
         .markers
         .iter()
-        .find(|mk| mk.frame != now && dist(overlay_to_view(&m, mk.at), v) <= PICK_PX)
-        .map(|mk| mk.frame);
+        .filter(|mk| mk.frame != now)
+        .map(|mk| (dist(overlay_to_view(&m, mk.at), v), mk.frame))
+        .filter(|(d, _)| *d <= PICK_PX)
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, f)| f);
     if grab == Grab::Empty {
         // Arms are the Rotate tool's handles (05 line 426).
         if tool == SCENE_ROTATE {
@@ -643,12 +652,19 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
 }
 
 /// The press record of gesture `g`: the one its press stored (the window's grab, or the `pointer` request's down), else
-/// one taken now at its first sample (a replay).
+/// one taken now at its first sample (a replay, which names no grab). A grab that is no longer known (aborted, dropped
+/// as the oldest of eight, or from before an engine restart) refuses `gesture.targetChanged` with `reason:
+/// "unknownGrab"` (design note 2 §7; finding C61A-R1S-03): the release is never taken as a fresh press.
 fn press_of(cx: &Cx, g: &Gesture) -> Result<Option<Press>, CommandError> {
-    if let Some(id) = g.scene_grab
-        && let Some(p) = cx.session().timeline.scene_grabs.get(&id)
-    {
-        return Ok(Some(p.clone()));
+    if let Some(id) = g.scene_grab {
+        return match cx.session().timeline.scene_grabs.get(&id) {
+            Some(p) => Ok(Some(p.clone())),
+            None => Err(CommandError::with_details(
+                "gesture.targetChanged",
+                "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                json!({ "reason": "unknownGrab", "grabId": id }),
+            )),
+        };
     }
     let Some(st) = g.strokes.first() else { return Ok(None) };
     let Some(p0) = st.samples.first() else { return Ok(None) };
@@ -694,10 +710,10 @@ fn position(d: [f64; 3], ortho: bool) -> Value {
 /// # Errors
 /// The press's refusal (peg-only without a peg, a wedge handle); `gesture.targetChanged`; the mapping's and the
 /// evaluator's refusals.
-pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, CommandError> {
-    let Some(st) = g.strokes.first() else { return Ok(None) };
-    let Some(pn) = st.samples.last().copied() else { return Ok(None) };
-    let Some(pr) = press_of(cx, g)? else { return Ok(None) };
+pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandError> {
+    let Some(st) = g.strokes.first() else { return Ok(Vec::new()) };
+    let Some(pn) = st.samples.last().copied() else { return Ok(Vec::new()) };
+    let Some(pr) = press_of(cx, g)? else { return Ok(Vec::new()) };
     if let Some(e) = &pr.refusal {
         return Err(e.clone());
     }
@@ -720,37 +736,49 @@ pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, 
     let sel = &pr.selection;
     let drag = |b: [f64; 4]| Drag { cx, m: &pr.mapping, keyed, sel, b, p0, pn: pn.v, constrain: st.mods.constrain };
     if is_click && let Some(frame) = pr.marker {
-        return Ok(Some(("timeline.currentFrame.set".to_owned(), json!({ "frame": frame }))));
+        return Ok(vec![("timeline.currentFrame.set".to_owned(), json!({ "frame": frame }))]);
     }
     match pr.grab.clone() {
         Grab::Ghost { child } if !is_click => {
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
             let fields = json!({ "position": position(d, ortho), "relative": true });
-            return Ok(Some(transform(false, frame, &[child], fields)));
+            return Ok(vec![transform(false, frame, &[child], fields)]);
         }
         Grab::Arm { peg } if !is_click => {
             let about = pivot_marker(cx, &pr.mapping, &peg, PivotKind::Rotation)?.unwrap_or(p0);
             let deg = turn(about, p0, pn.v, st.mods.constrain) * mirror(cx, &pr.mapping, &peg)?;
-            return Ok(Some(transform(keyed, frame, &[peg], json!({ "rotation": deg, "relative": true }))));
+            return Ok(vec![transform(keyed, frame, &[peg], json!({ "rotation": deg, "relative": true }))]);
         }
         Grab::Handle(h) if !is_click => {
-            let Some(b) = pr.bbox else { return Ok(None) };
-            return handle_drag(&drag(b), h, pr.pivot, tool);
+            let Some(b) = pr.bbox else { return Ok(Vec::new()) };
+            return handle_drag(&drag(b), h, pr.pivot, tool).map(|c| c.into_iter().collect());
         }
         Grab::Inside if !is_click && !sel.is_empty() => {
             // In the Top and Side views every tool's furniture is the box, a move inside it (design note 2 §4).
             if !ortho {
                 if tool == SCENE_ROTATE {
-                    let Some(b) = pr.bbox else { return Ok(None) };
-                    return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool);
+                    let Some(b) = pr.bbox else { return Ok(Vec::new()) };
+                    return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool).map(|c| c.into_iter().collect());
                 }
                 if matches!(tool, SCENE_SKEW | SCENE_SCALE) {
-                    return Ok(None);
+                    return Ok(Vec::new());
                 }
             }
-            let delta = pr.mapping.delta_to_parent(cx, &sel[0], p0, pn.v)?;
-            let fields = json!({ "position": position(delta, ortho), "relative": true });
-            return Ok(Some(transform(keyed, frame, sel, fields)));
+            // Each moved node follows the pointer along the view's visible axes: the drag's delta in its own parent's
+            // space (05 lines 347-351; in the Camera view at its own depth). Nodes whose deltas agree share one command;
+            // several commands commit as one undo step (finding C61A-R1S-02; `gesture::finish`).
+            let mut groups: Vec<(Value, Vec<Id>)> = Vec::new();
+            for id in sel {
+                let d = position(pr.mapping.delta_to_parent(cx, id, p0, pn.v)?, ortho);
+                match groups.iter_mut().find(|(g, _)| *g == d) {
+                    Some((_, ids)) => ids.push(id.clone()),
+                    None => groups.push((d, vec![id.clone()])),
+                }
+            }
+            return Ok(groups
+                .into_iter()
+                .map(|(d, ids)| transform(keyed, frame, &ids, json!({ "position": d, "relative": true })))
+                .collect());
         }
         _ => {}
     }
@@ -760,11 +788,11 @@ pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, 
             return Err(not_here());
         }
         if let Some(b) = pr.bbox {
-            return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool);
+            return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool).map(|c| c.into_iter().collect());
         }
     }
     if !is_click && matches!(tool, SCENE_SKEW | SCENE_SCALE | SCENE_ROTATE) {
-        return if ortho { Err(not_here()) } else { Ok(None) };
+        return if ortho { Err(not_here()) } else { Ok(Vec::new()) };
     }
     let extend = st.mods.constrain;
     let peg_only = crate::commands::anim_display::peg_only(cx);
@@ -804,9 +832,31 @@ pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, 
     };
     let mode = if extend { if is_click { "toggle" } else { "add" } } else { "replace" };
     if extend && ids.is_empty() {
-        return Ok(None);
+        return Ok(Vec::new());
     }
-    Ok(Some(("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))))
+    Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
+}
+
+/// The undo label of a scene gesture's several `anim.transform.set` commands committed as one step: the label of one
+/// command over all their nodes (`Move Elements`, `Move Nodes`).
+pub(crate) fn batch_label(cx: &Cx, commands: &[(String, Value)]) -> Option<String> {
+    let doc = cx.document().ok()?;
+    let mut ids: Vec<String> = Vec::new();
+    for (_, p) in commands {
+        ids.extend(p.get("nodeIds")?.as_array()?.iter().filter_map(|v| v.as_str().map(str::to_owned)));
+    }
+    let first = commands.first()?.1.clone();
+    let mut params = first;
+    params["nodeIds"] = json!(ids);
+    crate::commands::anim_transform::label_of(doc, &params)
+}
+
+/// The first of [`all_commands`] (the single equivalent command most scene gestures have).
+///
+/// # Errors
+/// As [`all_commands`].
+pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, CommandError> {
+    Ok(all_commands(cx, g)?.into_iter().next())
 }
 
 /// A rotation, skew or scale drag in a Top or Side view: those channels are the Camera view's (05 §3.5 line 347).

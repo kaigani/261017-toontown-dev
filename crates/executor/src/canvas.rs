@@ -904,7 +904,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     // furniture in view pixels (design note 2 §4), from the boxes the view shows.
     let shown = crate::scene_gesture::camera_boxes(&chain, &list);
     let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
-    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
+    let mut staging = crate::scene_overlay::build(cx, &mapping, [w.size.width, w.size.height])?;
     staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;
     out.staging = Some(staging);
     Ok(out)
@@ -920,8 +920,9 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
 pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, CommandError> {
     let (mut out, o) = ortho_composition(cx, view_id)?;
     let boxes = ortho_boxes(&out);
+    let size = cx.ui().shell().view(view_id)?.size;
     let mapping = crate::scene_mapping::SceneMapping::Ortho(o);
-    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
+    let mut staging = crate::scene_overlay::build(cx, &mapping, [size.width, size.height])?;
     staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &boxes)?;
     out.staging = Some(staging);
     Ok(out)

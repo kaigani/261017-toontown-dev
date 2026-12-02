@@ -517,6 +517,10 @@ pub(crate) fn interactive_target(cx: &Cx, view_id: &str, tool: &str, edit: bool)
 
 /// The commands of a gesture before the interactive-target rule ([`to_commands`]).
 fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandError> {
+    // The scene tools: a move of nodes under different parents sends one command per parent-space delta (C61A-R1S-02).
+    if crate::scene_gesture::is_scene(&g.tool) {
+        return crate::scene_gesture::all_commands(cx, g);
+    }
     if g.tool == crate::contour_gesture::TOOL {
         return crate::contour_gesture::commands(cx, g);
     }
@@ -1467,6 +1471,36 @@ fn finish(core: &mut crate::run::Core, origin: &Origin, g: &Gesture, out: &mut P
         s.timeline.scene_grabs.remove(&id);
     }
     match built {
+        // A scene gesture's several commands (a move of nodes under different parents) are one undo step: one atomic
+        // batch labelled as the one command over every node would be (05 line 400; finding C61A-R1S-02).
+        Ok(commands) if commands.len() > 1 && crate::scene_gesture::is_scene(&g.tool) => {
+            let label = core.with_lent_session(|cx| crate::scene_gesture::batch_label(cx, &commands)).flatten();
+            let req = crate::types::BatchRequest {
+                label: label.unwrap_or_else(|| "Transform Nodes".to_owned()),
+                steps: commands
+                    .iter()
+                    .map(|(id, params)| crate::types::BatchStep { id: id.clone(), params: params.clone(), name: None })
+                    .collect(),
+                atomic: true,
+                stop_on_error: true,
+                dry_run: false,
+                expect_rev: std::collections::BTreeMap::new(),
+            };
+            let env = core.batch(&req, origin);
+            let ok = env.is_ok();
+            let steps = env.steps.clone().unwrap_or_default();
+            for (i, (command, params)) in commands.into_iter().enumerate() {
+                // Each command answers with its step's envelope, carrying the batch's undo step.
+                let mut e = steps.get(i).cloned().unwrap_or_else(|| env.clone());
+                e.undo.clone_from(&env.undo);
+                if !ok && e.error.is_none() {
+                    e.error.clone_from(&env.error);
+                    e.status = env.status;
+                }
+                out.commands.push(Answered { command_id: command, params, envelope: e });
+            }
+            ok
+        }
         Ok(commands) => {
             let mut done: Vec<(String, Envelope)> = Vec::new();
             for (command, params) in commands {

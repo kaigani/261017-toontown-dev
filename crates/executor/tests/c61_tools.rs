@@ -316,3 +316,135 @@ fn the_nudge_vector_moves_one_view_pixel() {
     let after = at(&h);
     assert!((after.0 - before.0 - 1.0).abs() < 1e-9 && (after.1 - before.1).abs() < 1e-9, "{before:?} {after:?}");
 }
+
+/// C61A-R1S-03 (ruling F-19 item 3; design note 2 §7): a release whose grab is no longer known (aborted, or dropped as
+/// the oldest of eight) refuses `gesture.targetChanged` with `reason: "unknownGrab"`, sends nothing and adds no step.
+#[test]
+fn a_release_of_an_unknown_grab_is_refused() {
+    let h = ready("transform");
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [BOB]}));
+    let b = bbox(&furniture(&h, "cameraView"));
+    let c = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
+    let release = |grab: u64| {
+        h.pointer_in_window_grab(
+            Origin::User,
+            json!({"view": "cameraView", "events": events(&[c, (c.0 + 40.0, c.1)], &[])}),
+            Some(grab),
+        )
+    };
+    let unknown = |env: &tt_executor::Envelope, grab: u64| {
+        let e = env.error.as_ref().unwrap_or_else(|| panic!("refused: {env:?}"));
+        assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("gesture.targetChanged", Some("unknownGrab")));
+        assert_eq!(e.details["grabId"], json!(grab));
+    };
+    let (before, steps) = (get(&h, BOB), ok(&h, "edit.history.get", json!({}))["entries"].clone());
+    // Released after an abort (Escape, a lost capture).
+    let g = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap()["grabId"].as_u64().unwrap();
+    h.scene_abort(g).unwrap();
+    unknown(&release(g), g);
+    // Released after eight newer presses dropped it (the ninth-oldest).
+    let first = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap()["grabId"].as_u64().unwrap();
+    for _ in 0..8 {
+        h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap();
+    }
+    unknown(&release(first), first);
+    assert_eq!(get(&h, BOB), before, "nothing sent");
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], steps, "no step");
+}
+
+/// C61A-R1S-06 (ruling F-19 item 6; 05 lines 194-209, 374): the rotation centre is the position plus the rotation pivot
+/// in the parent's space. A peg of scale (2, 1) with its pivot at (1, 0) applied to rotation: the element arms start, and
+/// the Rotate tool's circle is centred, at world (1, 0), not at the scaled (2, 0); a quarter turn about it commits 90.
+#[test]
+fn the_rotation_centre_is_the_position_plus_the_pivot() {
+    let h = ready("rotate");
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "Wide"}))["elementIds"][0].clone();
+    let kids = ok(&h, "element.create", json!({"type": "drawing", "name": "Kid", "count": 2}))["elementIds"].clone();
+    ok(&h, "element.parent.set", json!({"elementIds": kids, "parentId": peg}));
+    // Content, so the peg has a box and the Rotate tool its furniture.
+    for (i, k) in kids.as_array().unwrap().iter().enumerate() {
+        let x = 40.0 * i as f64;
+        ok(
+            &h,
+            "draw.stroke.add",
+            json!({"elementId": k, "frame": 1, "kind": "pencil", "createDrawing": true, "points": [{"x": x - 30.0, "y": -20}, {"x": x + 30.0, "y": 20}]}),
+        );
+    }
+    ok(
+        &h,
+        "anim.transform.set",
+        json!({"nodeIds": [peg], "target": "static", "scale": {"x": 2, "y": 1}, "pivot": {"x": 1, "y": 0}}),
+    );
+    ok(&h, "anim.node.options.set", json!({"nodeIds": [peg], "pivotAppliesTo": "rotation"}));
+    ok(&h, "anim.display.arms.set", json!({"enabled": true}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [peg]}));
+    let to_view = |p: [f64; 3]| {
+        let r = ok(
+            &h,
+            "anim.view.coords.get",
+            json!({"viewId": "cameraView", "points": [{"x": p[0], "y": p[1], "z": p[2]}], "from": "scene"}),
+        );
+        (r["points"][0]["x"].as_f64().unwrap(), r["points"][0]["y"].as_f64().unwrap())
+    };
+    let expected = to_view([1.0, 0.0, 0.0]);
+    let wrong = to_view([2.0, 0.0, 0.0]);
+    assert!((expected.0 - wrong.0).hypot(expected.1 - wrong.1) > 5.0, "the two candidates are apart on screen");
+    let a = answer(&h, "cameraView");
+    // The arm's origin (camera output pixels) through the answer's camera-to-view map.
+    let m: Vec<f64> = a["camera"]["cameraToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let from = &a["staging"]["arms"][0]["from"];
+    let (ox, oy) = (from[0].as_f64().unwrap(), from[1].as_f64().unwrap());
+    let arm = (m[0] * ox + m[2] * oy + m[4], m[1] * ox + m[3] * oy + m[5]);
+    assert!(
+        (arm.0 - expected.0).hypot(arm.1 - expected.1) < 1e-6,
+        "arm origin {arm:?} vs world (1, 0) at {expected:?}"
+    );
+    let f = &a["staging"]["furniture"];
+    let c = (f["circle"]["centre"][0].as_f64().unwrap(), f["circle"]["centre"][1].as_f64().unwrap());
+    assert!((c.0 - expected.0).hypot(c.1 - expected.1) < 1e-6, "circle centre {c:?} vs {expected:?}");
+    let r = f["circle"]["radius"].as_f64().unwrap();
+    let turn = last(&gesture(&h, "cameraView", &[(c.0 + r, c.1), (c.0, c.1 - r)], &[]))["params"]["rotation"]
+        .as_f64()
+        .unwrap();
+    assert!((turn.abs() - 90.0).abs() < 1e-6, "a quarter turn about the centre commits 90: {turn}");
+}
+
+/// C61A-R1S-02 (ruling F-19 item 2; 05 lines 347-351): a move of several nodes converts the drag into each node's own
+/// parent space, so every node follows the pointer along the view's visible axes. Bob and a drawing under a peg turned
+/// 90 degrees: a Top-view drag one field to the right moves both by +1 in world X, Y and Z unchanged, in one undo step.
+#[test]
+fn a_move_of_nodes_under_different_parents_moves_each_with_the_pointer() {
+    let h = ready("select");
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "Turned"}))["elementIds"][0].clone();
+    ok(&h, "anim.transform.set", json!({"nodeIds": [peg], "target": "static", "rotation": 90, "position": {"x": 1.5}}));
+    let kid = ok(&h, "element.create", json!({"type": "drawing", "name": "Kid"}))["elementIds"][0].clone();
+    ok(&h, "element.parent.set", json!({"elementIds": [kid], "parentId": peg}));
+    ok(
+        &h,
+        "draw.stroke.add",
+        json!({"elementId": kid, "frame": 1, "kind": "pencil", "createDrawing": true, "points": [{"x": -40, "y": -30}, {"x": 40, "y": 30}]}),
+    );
+    let bob = id(&h, BOB);
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [bob, kid]}));
+    let world = |h: &ExecutorHandle, n: &Value| {
+        let w = ok(h, "anim.evaluate", json!({"nodeIds": [n], "frames": [1], "include": ["world"]}));
+        let p = &w["frames"][0]["nodes"][0]["world"]["position"];
+        [p["x"].as_f64().unwrap(), p["y"].as_f64().unwrap(), p["z"].as_f64().unwrap()]
+    };
+    let before = [world(&h, &json!(bob)), world(&h, &kid)];
+    let steps = ok(&h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len();
+    let a = answer(&h, "topView");
+    let ppf = a["ortho"]["pixelsPerField"].as_f64().unwrap();
+    let b = bbox(&a["staging"]["furniture"]);
+    let c = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
+    let cmds = gesture(&h, "topView", &[c, (c.0 + ppf / 2.0, c.1), (c.0 + ppf, c.1)], &[]);
+    assert_eq!(cmds.len(), 2, "one command per parent-space delta: {cmds:?}");
+    for (n, b) in [json!(bob), kid].iter().zip(before) {
+        let a = world(&h, n);
+        assert!(
+            (a[0] - b[0] - 1.0).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9 && (a[2] - b[2]).abs() < 1e-9,
+            "{n}: {b:?} -> {a:?}"
+        );
+    }
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len(), steps + 1, "one undo step");
+}

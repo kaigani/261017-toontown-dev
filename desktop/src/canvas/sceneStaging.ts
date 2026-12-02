@@ -70,6 +70,8 @@ export interface StagingOverlay {
   nudge: { nodeId: string; right: StagingDelta; up: StagingDelta } | null;
   furniture: StagingFurniture | null;
   thinned: boolean;
+  /** A safety ceiling cut frame ticks the 2-pixel rule would have kept (§12.2). */
+  capped: boolean;
 }
 
 function rec(v: unknown, at: string): Record<string, unknown> {
@@ -210,7 +212,17 @@ function furnitureOf(v: unknown): StagingFurniture | null {
 /** R12, R13: the staging overlays; every member present. */
 export function stagingOf(v: unknown): StagingOverlay {
   const o = rec(v, 'staging');
-  for (const k of ['paths', 'markers', 'pivotPaths', 'ghosts', 'arms', 'nudge', 'furniture', 'thinned'])
+  for (const k of [
+    'paths',
+    'markers',
+    'pivotPaths',
+    'ghosts',
+    'arms',
+    'nudge',
+    'furniture',
+    'thinned',
+    'capped',
+  ])
     if (!(k in o)) throw new TypeError(`staging/${k}: missing`);
   const paths = arr(o['paths'], 'staging/paths').map((x, i) => {
     const at = `staging/paths/${String(i)}`;
@@ -286,5 +298,6 @@ export function stagingOf(v: unknown): StagingOverlay {
     nudge,
     furniture: furnitureOf(o['furniture']),
     thinned: flag(o['thinned'], 'staging/thinned'),
+    capped: flag(o['capped'], 'staging/capped'),
   };
 }

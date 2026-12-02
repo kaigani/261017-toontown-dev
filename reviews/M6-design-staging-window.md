@@ -103,7 +103,8 @@ A field commits on confirm or focus loss with `anim.transform.set {nodeIds: [nod
 values) or `anim.node.options.set`; one undo step each (05 line 563); a refusal keeps the field's text with the reason
 under it and on the status line, without moving the buttons (E-53, E-86). Units: the field shows 05 §1.2's display unit
 and suffix from `staging.units.*` and sends fields. **F-5's hint:** where the node's channel for a field is animated
-(`anim.node.get`'s channel `value` differs from what the static value gives), the field carries a short line: "Static
+(its animated value at the current frame, read through `anim.evaluate {include: ["animated"]}`, is not the identity
+of its channel; ruling F-19 item 1), the field carries a short line: "Static
 value; the animation adds … at this frame" with the evaluated difference — wording listed in SI-225. Every animatable
 field has its function-editor control beside it, disabled with owner M6 C6.2. Velocity stays disabled with its owner.
 

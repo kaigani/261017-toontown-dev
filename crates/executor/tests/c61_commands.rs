@@ -599,3 +599,25 @@ fn a_new_scene_has_its_camera_under_the_camera_peg() {
     ok(&h, "project.close", json!({"onUnsaved": "discard"}));
     let _ = std::fs::remove_file(&path);
 }
+
+/// Ruling F-19 item 1 (05 line 1235): `anim.node.get`'s `frame` is carried by its `channels[]`: each entry's `value` is
+/// the channel's animated value at that frame, the one `anim.evaluate {include: ["animated"]}` gives (the Properties
+/// hint of F-5 reads it there).
+#[test]
+fn node_get_reports_each_channel_at_the_frame_asked() {
+    let h = fixture();
+    ok(&h, "anim.transform.set", json!({"nodeIds": [PEG], "target": "key", "frame": 1, "rotation": 0}));
+    ok(&h, "anim.transform.set", json!({"nodeIds": [PEG], "target": "key", "frame": 12, "rotation": 30}));
+    let rotation_at = |frame: u32| {
+        let n = ok(&h, "anim.node.get", json!({"nodeId": PEG, "frame": frame}));
+        let c = n["channels"].as_array().unwrap().iter().find(|c| c["channel"] == "rotation").cloned().unwrap();
+        let e = ok(&h, "anim.evaluate", json!({"nodeIds": [PEG], "frames": [frame], "include": ["animated"]}));
+        (c["value"].as_f64().unwrap(), e["frames"][0]["nodes"][0]["animated"]["rotation"].as_f64().unwrap())
+    };
+    let (at1, at12, at6) = (rotation_at(1), rotation_at(12), rotation_at(6));
+    assert_eq!((at1.0, at12.0), (0.0, 30.0), "the keys' values at their frames");
+    assert!(at6.0 > 0.0 && at6.0 < 30.0, "between the keys: {at6:?}");
+    for (node_get, evaluate) in [at1, at12, at6] {
+        assert!((node_get - evaluate).abs() < 1e-12, "{node_get} vs anim.evaluate {evaluate}");
+    }
+}
