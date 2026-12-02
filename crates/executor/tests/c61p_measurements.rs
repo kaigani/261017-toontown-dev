@@ -198,3 +198,22 @@ fn key_add_on_two_hundred_pegs() {
         json!({"what": "keyAdd200", "keyedPegs": keyed.len(), "withTheirKeys": with_keys, "newPegsWithoutKeys": without})
     );
 }
+
+/// Ruling F-30 item 5: the revision log's budget accounting (`OpenProject::fit_log_budget`, which sums every kept
+/// record's weight at each commit) on a log of 10,000 records: 10,050 renames, then the mean of 100 calls.
+#[test]
+#[ignore = "release measurement"]
+fn log_budget_accounting_at_ten_thousand_records() {
+    let h = ExecutorHandle::spawn(ExecutorConfig { budget: Duration::from_secs(120) }).unwrap();
+    assert!(h.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+    let bob = ok(&h, "element.get", json!({ "elementId": BOB }))["id"].clone();
+    for i in 0..10_050 {
+        ok(&h, "element.rename", json!({ "elementId": bob, "name": if i % 2 == 0 { "Bobby" } else { "Bob" } }));
+    }
+    let (records, each) = tt_executor::hooks::log_budget_time(&h, 100).unwrap();
+    println!(
+        "MEASURE {}",
+        json!({"what": "logBudgetAccounting", "records": records, "meanMs": each.as_secs_f64() * 1000.0})
+    );
+    assert!(records >= 10_000, "{records}");
+}

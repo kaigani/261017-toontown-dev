@@ -152,12 +152,14 @@ fn sequence() -> Vec<String> {
         ("anim.key.add", json!({"nodeIds": [PEG, BOB], "frame": 9})),
         ("draw.stroke.add", json!({"drawingId": D, "points": [{"x": 0, "y": 0}, {"x": 30, "y": 10}]})),
         ("element.rename", json!({"elementId": BOB, "name": "Robert"})),
-        ("doc.find", json!({})),
-        ("doc.find", json!({"type": "key"})),
-        ("doc.find", json!({"type": "stroke"})),
+        // The registered query (F-30 item 4: `doc.find` was not registered); it sorts by canonical path (AG-06).
+        ("doc.object.find", json!({"limit": 1000})),
+        ("doc.object.find", json!({"type": "key", "limit": 1000})),
+        ("doc.object.find", json!({"type": "stroke", "limit": 1000})),
         ("doc.validate", json!({})),
         ("element.list", json!({})),
-        ("edit.selection.set", json!({"context": "drawing", "by": "all"})),
+        // Select-all (`edit.selection.set` takes ids; F-30 item 4's success rule found the earlier call refused).
+        ("edit.selectAll", json!({"context": "drawing"})),
         ("edit.selection.get", json!({"context": "drawing"})),
         ("edit.undo", json!({"steps": 2})),
         ("doc.diff", json!({"sinceRev": 1})),
@@ -166,7 +168,10 @@ fn sequence() -> Vec<String> {
         ("doc.state.get", json!({})),
     ];
     for (c, p) in steps {
-        push(c, h.invoke(Invocation::user(c, p)));
+        let env = h.invoke(Invocation::user(c, p));
+        // Every step of the sequence is meant to succeed (F-30 item 4: two identical refusals proved nothing).
+        assert!(env.error.is_none(), "{c}: {:?}", env.error);
+        push(c, env);
     }
     for e in rx.try_iter() {
         out.push(masked(&json!({"event": e.name, "payload": e.payload})).to_string());
@@ -225,6 +230,19 @@ enum Op {
     Checkpoint,
     Restore,
     Batch(u8, u16),
+    /// An atomic batch that changes entries, then fails on its last step: it rolls back (F-30 item 3).
+    Rollback(u8, u16),
+    KeyMove(u8, u16, u16),
+    Segment(u8, u16, bool),
+    PathAdd(u8, u16),
+    PathSet(u8, u8, i8),
+    PathRemove(u8, u8),
+    StrokeSet(u8),
+    StrokeDelete(u8),
+    /// A scene exported and imported as a new scene (scene creation, new elements, banks and drawings).
+    SceneImport,
+    /// The first scene's elements imported into the second scene (elements arriving in another scene).
+    ImportInto,
 }
 
 fn op() -> impl Strategy<Value = Op> {
@@ -243,11 +261,69 @@ fn op() -> impl Strategy<Value = Op> {
         Just(Op::Checkpoint),
         Just(Op::Restore),
         (any::<u8>(), 1u16..48).prop_map(|(a, f)| Op::Batch(a, f)),
+        (any::<u8>(), 1u16..48).prop_map(|(a, f)| Op::Rollback(a, f)),
+        (any::<u8>(), 1u16..48, 1u16..48).prop_map(|(a, f, g)| Op::KeyMove(a, f, g)),
+        (any::<u8>(), 1u16..48, any::<bool>()).prop_map(|(a, f, c)| Op::Segment(a, f, c)),
+        (any::<u8>(), 1u16..48).prop_map(|(a, f)| Op::PathAdd(a, f)),
+        (any::<u8>(), any::<u8>(), any::<i8>()).prop_map(|(a, i, x)| Op::PathSet(a, i, x)),
+        (any::<u8>(), any::<u8>()).prop_map(|(a, i)| Op::PathRemove(a, i)),
+        any::<u8>().prop_map(Op::StrokeSet),
+        any::<u8>().prop_map(Op::StrokeDelete),
+        Just(Op::SceneImport),
+        Just(Op::ImportInto),
     ]
 }
 
 fn elements(h: &ExecutorHandle) -> Vec<Value> {
     ok(h, "element.list", json!({}))["elements"].as_array().unwrap().iter().map(|e| e["id"].clone()).collect()
+}
+
+/// Whether an envelope carries `internal` anywhere: its own error, a batch step's error in its details, or a step's
+/// envelope in its result (F-30 item 3: an oracle refusal inside a batch fails the sequence).
+fn has_internal(v: &Value) -> bool {
+    match v {
+        Value::Object(m) => m.get("code").and_then(Value::as_str) == Some("internal") || m.values().any(has_internal),
+        Value::Array(a) => a.iter().any(has_internal),
+        _ => false,
+    }
+}
+
+fn no_internal(what: &str, env: &tt_executor::Envelope) {
+    let v = json!({
+        "error": env.error.as_ref().map(|e| json!({"code": e.code, "details": e.details})),
+        "result": env.result,
+    });
+    assert!(!has_internal(&v), "{what}: {v}");
+}
+
+/// The motion point ids of `node` (`anim.path.get`), none when it has no path.
+fn points(h: &ExecutorHandle, node: &Value) -> Vec<Value> {
+    let env = h.invoke(Invocation::user("anim.path.get", json!({"nodeId": node})));
+    env.result
+        .and_then(|r| r["points"].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .map(|p| p["id"].clone())
+        .collect()
+}
+
+/// The stroke ids (local) of the fixture's drawing `D`: its pencil lines only with `pencil` (a thickness applies to
+/// them; a brush stroke's width is its pen's).
+fn strokes(h: &ExecutorHandle, pencil: bool) -> Vec<Value> {
+    let env = h.invoke(Invocation::user("draw.drawing.get", json!({"drawingId": D, "flatten": true})));
+    env.result
+        .and_then(|r| r["nodes"].as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter(|n| n["type"] == "stroke" && (!pencil || n["kind"] == "pencil"))
+        .map(|n| n["id"].clone())
+        .collect()
+}
+
+/// The scene ids, in project order.
+fn scenes(h: &ExecutorHandle) -> Vec<Value> {
+    let found = ok(h, "doc.object.find", json!({"type": "scene", "limit": 100}));
+    found["items"].as_array().cloned().unwrap_or_default().iter().map(|i| i["id"].clone()).collect()
 }
 
 fn apply(h: &ExecutorHandle, op: &Op, n: &mut u32) {
@@ -287,21 +363,79 @@ fn apply(h: &ExecutorHandle, op: &Op, n: &mut u32) {
             ("checkpoint.restore", json!({"name": name}))
         }
         Op::Batch(i, f) => {
-            let _ = batch(
+            let env = batch(
                 h,
                 json!({"label": "Mixed", "atomic": true, "steps": [
                     {"id": "anim.key.add", "params": {"nodeIds": [pick(*i)], "frame": f}},
                     {"id": "element.rename", "params": {"elementId": pick(i.wrapping_add(1)), "name": format!("Batch{n}")}},
                 ]}),
             );
+            no_internal("batch", &env);
             return;
         }
+        Op::Rollback(i, f) => {
+            let rev = ok(h, "doc.state.get", json!({}))["documentRev"].clone();
+            let env = batch(
+                h,
+                json!({"label": "Rolled back", "atomic": true, "steps": [
+                    {"id": "anim.key.add", "params": {"nodeIds": [pick(*i)], "frame": f}},
+                    {"id": "element.rename", "params": {"elementId": pick(i.wrapping_add(1)), "name": format!("Roll{n}")}},
+                    {"id": "element.rename", "params": {"elementId": "el_00000000000000000000000000", "name": "x"}},
+                ]}),
+            );
+            no_internal("rolled-back batch", &env);
+            assert!(env.error.is_some(), "the batch's last step fails");
+            assert_eq!(ok(h, "doc.state.get", json!({}))["documentRev"], rev, "an atomic batch rolls back whole");
+            return;
+        }
+        Op::KeyMove(i, f, g) => ("anim.key.move", json!({"nodeId": pick(*i), "fromFrame": f, "toFrame": g})),
+        Op::Segment(i, f, c) => ("anim.segment.set", json!({"nodeIds": [pick(*i)], "frame": f, "constant": c})),
+        Op::PathAdd(i, f) => (
+            "anim.path.point.add",
+            json!({"nodeId": pick(*i), "kind": "key", "frame": f, "position": {"x": f64::from(*f) / 10.0, "y": 1.0, "z": 0.0}}),
+        ),
+        Op::PathSet(i, k, x) => {
+            let ps = points(h, &pick(*i));
+            let Some(p) = ps.get(usize::from(*k) % ps.len().max(1)).cloned() else { return };
+            ("anim.path.point.set", json!({"pointIds": [p], "x": f64::from(*x) / 10.0, "tension": 0.25}))
+        }
+        Op::PathRemove(i, k) => {
+            let ps = points(h, &pick(*i));
+            let Some(p) = ps.get(usize::from(*k) % ps.len().max(1)).cloned() else { return };
+            ("anim.path.point.remove", json!({"pointIds": [p]}))
+        }
+        Op::StrokeSet(k) => {
+            let ss = strokes(h, true);
+            let Some(st) = ss.get(usize::from(*k) % ss.len().max(1)).cloned() else { return };
+            // The compound ID: a bare local one needs its drawing (found by `the_added_operations_commit_on_the_fixture`).
+            let st = format!("{D}/{}", st.as_str().unwrap_or_default());
+            ("draw.stroke.set", json!({"strokeId": st, "thickness": 1 + u32::from(*k) % 9}))
+        }
+        Op::StrokeDelete(k) => {
+            let ss = strokes(h, false);
+            let Some(st) = ss.get(usize::from(*k) % ss.len().max(1)).cloned() else { return };
+            ("draw.object.delete", json!({"drawingId": D, "ids": [st]}))
+        }
+        Op::SceneImport | Op::ImportInto => {
+            let ss = scenes(h);
+            let Some(first) = ss.first().cloned() else { return };
+            let exported = h.invoke(Invocation::user(
+                "doc.export.json",
+                json!({"scope": "scenes", "refs": [first], "binaries": "omit", "pretty": false}),
+            ));
+            let Some(bundle) = exported.result.and_then(|r| r.get("bundle").cloned()) else { return };
+            let target = if matches!(op, Op::ImportInto) { ss.get(1).cloned() } else { None };
+            let mut p = json!({"source": bundle});
+            if let Some(t) = target {
+                p["target"] = t;
+            }
+            ("doc.import.json", p)
+        }
     };
-    // Refusals are fine (a deleted element, a frame outside a bar); a commit the oracle refuses answers `internal`.
+    // Refusals are fine (a deleted element, a frame outside a bar); a commit the oracle refuses answers `internal`,
+    // here or inside any envelope the answer carries.
     let env = h.invoke(Invocation::user(c, p));
-    if let Some(e) = &env.error {
-        assert_ne!(e.code, "internal", "{c}: {}", e.message);
-    }
+    no_internal(c, &env);
 }
 
 fn cases() -> u32 {
@@ -310,6 +444,50 @@ fn cases() -> u32 {
 
 fn steps() -> usize {
     std::env::var("TT_C61P_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(30)
+}
+
+/// F-30 item 3: the operations the property test gained commit on the fixture (a generator whose every call is refused
+/// would reach nothing): each once, in a row, every commit through the oracle. (No command changes an element's bank:
+/// `drawingBankId` is read-only to `doc.object.patch`, `doc.readOnlyProperty`; a bank change is not generated.)
+#[test]
+fn the_added_operations_commit_on_the_fixture() {
+    let h = fixture();
+    let peg = ok(&h, "element.get", json!({"elementId": PEG}))["id"].clone();
+    let bob = ok(&h, "element.get", json!({"elementId": BOB}))["id"].clone();
+    let must = |c: &str, p: Value| {
+        let env = h.invoke(Invocation::user(c, p));
+        no_internal(c, &env);
+        assert!(env.error.is_none(), "{c}: {:?}", env.error);
+    };
+    must("anim.key.add", json!({"nodeIds": [peg], "frame": 5}));
+    must("anim.key.add", json!({"nodeIds": [peg], "frame": 9}));
+    must("anim.key.move", json!({"nodeId": peg, "fromFrame": 9, "toFrame": 12}));
+    must("anim.segment.set", json!({"nodeIds": [peg], "frame": 5, "constant": true}));
+    must(
+        "anim.path.point.add",
+        json!({"nodeId": peg, "kind": "key", "frame": 20, "position": {"x": 1.0, "y": 1.0, "z": 0.0}}),
+    );
+    let ps = points(&h, &peg);
+    assert!(ps.len() >= 2, "{ps:?}");
+    must("anim.path.point.set", json!({"pointIds": [ps[1]], "x": 0.5, "tension": 0.25}));
+    must("anim.path.point.remove", json!({"pointIds": [ps[1]]}));
+    let pencil = strokes(&h, true);
+    assert!(!pencil.is_empty(), "the fixture's drawing has a pencil line");
+    must("draw.stroke.set", json!({"strokeId": format!("{D}/{}", pencil[0].as_str().unwrap()), "thickness": 3}));
+    let all = strokes(&h, false);
+    assert!(all.len() >= 2, "{all:?}");
+    must("draw.object.delete", json!({"drawingId": D, "ids": [all[1]]}));
+    let sc = scenes(&h);
+    let bundle = ok(
+        &h,
+        "doc.export.json",
+        json!({"scope": "scenes", "refs": [sc[0]], "binaries": "omit", "pretty": false}),
+    )["bundle"]
+        .clone();
+    must("doc.import.json", json!({"source": bundle}));
+    must("doc.import.json", json!({"source": bundle, "target": sc[1]}));
+    let (_, found) = tt_executor::hooks::index_check(&h).unwrap();
+    assert!(found.is_empty(), "{found:?}");
 }
 
 proptest! {

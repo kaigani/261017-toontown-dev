@@ -114,7 +114,44 @@ pub(crate) fn kept_snapshots(log: &VecDeque<RevRecord>) -> (usize, usize) {
 pub const INDEX_BYTES_PER_OBJECT: usize = 256;
 
 /// The memory one entry of the derived maps (element → scene, bank → users, drawing → bank) costs.
-const MAP_BYTES_PER_ENTRY: usize = 96;
+pub(crate) const MAP_BYTES_PER_ENTRY: usize = 96;
+
+/// The memory one entry of an index's own entry tree costs (its key, the shard pointer and the tree's nodes; each version
+/// of the index has its own tree, ruling F-30 item 1), calibrated by `crates/executor/tests/c61p_index_weight.rs`.
+const TREE_BYTES_PER_ENTRY: usize = 64;
+
+/// One radix table of 256 pointers (an index's own top tables, and the middle tables a change copied).
+const TABLE_BYTES: usize = 256 * 8 + 16;
+
+/// One key of a radix leaf a change copied (the key, its value, the hash table's share).
+const LEAF_BYTES_PER_KEY: usize = 128;
+
+/// One entry of an index's own cross-claim map.
+const CROSS_BYTES_PER_ENTRY: usize = 80;
+
+/// One entry of a document version's own entry collection tree (its ID and the entry pointer, the tree's nodes).
+const COLLECTION_BYTES_PER_ENTRY: usize = 48;
+
+/// One entry of a document version's own validated-entry map (its key and address, the hash table's share).
+const VALIDATED_BYTES_PER_ENTRY: usize = 56;
+
+/// What a document's own structure holds alone beside another, in bytes: its collection trees and its validated
+/// map ([`tt_model::document::DocumentOwned`]), and its object index ([`index_weight`]); ruling F-30 item 1.
+pub(crate) fn structure_weight(doc: &Document, other: &Document) -> usize {
+    let own = doc.structure_owned_beside(other);
+    own.collection_entries * COLLECTION_BYTES_PER_ENTRY
+        + own.validated_entries * VALIDATED_BYTES_PER_ENTRY
+        + index_weight(doc.index_owned_beside(other))
+}
+
+/// What an index holds alone, in bytes: [`tt_model::document::IndexOwned`] weighed (E-73, E-77; ruling F-30 item 1).
+pub(crate) fn index_weight(o: tt_model::document::IndexOwned) -> usize {
+    o.tree_entries * TREE_BYTES_PER_ENTRY
+        + o.tables * TABLE_BYTES
+        + o.leaf_keys * LEAF_BYTES_PER_KEY
+        + o.cross_entries * CROSS_BYTES_PER_ENTRY
+        + o.shard_objects * INDEX_BYTES_PER_OBJECT
+}
 
 /// A kept document holds its replaced entries typed; [`crate::heap::entry`] estimates them as JSON value trees, about
 /// 5/3 of the typed size (measured by `crates/executor/tests/c52a_history_size.rs` on the crowded fixture once the index
@@ -122,13 +159,14 @@ const MAP_BYTES_PER_ENTRY: usize = 96;
 const TYPED_OVER_JSON: (usize, usize) = (3, 5);
 
 /// What keeping `before` costs beside `after`, in bytes: the entries `before` holds that `after` does not share
-/// (copy-on-write; [`crate::heap::entry`]), the index shards of those entries ([`INDEX_BYTES_PER_OBJECT`] per object;
-/// every other shard is shared since M6 C6.1p), and the derived maps it does not share.
+/// (copy-on-write; [`crate::heap::entry`]), everything its object index holds alone ([`index_weight`]: its own entry tree
+/// and tables, the leaves and shards `after` does not share, a shard replaced for a derived parent only included; ruling
+/// F-30 item 1), and the derived maps it does not share.
 pub(crate) fn snapshot_weight(before: &Document, after: &Document) -> usize {
     let replaced: Vec<EntryKey> = before.entry_keys().into_iter().filter(|k| !before.same_entry(after, k)).collect();
     let entries: usize =
         replaced.iter().map(|k| crate::heap::entry(before, k)).sum::<usize>() * TYPED_OVER_JSON.0 / TYPED_OVER_JSON.1;
-    let index: usize = replaced.iter().map(|k| before.index_objects_of(k)).sum::<usize>() * INDEX_BYTES_PER_OBJECT;
+    let index = structure_weight(before, after);
     let maps = before.derived_maps_not_shared_with(after) * MAP_BYTES_PER_ENTRY;
     std::mem::size_of::<Document>() + entries + index + maps
 }
@@ -201,10 +239,22 @@ impl OpenProject {
         {
             old.before = None;
         }
-        // Bounded memory (E-73 item 3, E-77). What can only go with its record counts first: every record's owned values
-        // and a snapshot in `back` (its earlier document). The kept `before` documents beside back patches then fit in
-        // what remains, newest first (releasing one costs only speed: `doc.diff` rebuilds that revision from the
-        // patches). The newest record is always kept whole.
+        self.fit_log_budget();
+        while self.log.len() > REV_LOG_LEN
+            && self.log.front().is_some_and(|r| self.saved_rev.is_none_or(|saved| r.rev.saturating_sub(1) < saved))
+        {
+            self.log.pop_front();
+        }
+    }
+
+    /// Keeps the revision log within its memory budget (E-73 item 3, E-77), summing the records' weights afresh at
+    /// each commit (linear in the records: measured at 10,000 records by `tests/c61p_measurements.rs`, ruling F-30
+    /// item 5).
+    pub(crate) fn fit_log_budget(&mut self) {
+        // What can only go with its record counts first: every record's owned values and a snapshot in `back` (its
+        // earlier document). The kept `before` documents beside back patches then fit in what remains, newest first
+        // (releasing one costs only speed: `doc.diff` rebuilds that revision from the patches). The newest record is
+        // always kept whole.
         let budget = snapshot_budget();
         let mut total: usize = self
             .log
@@ -234,11 +284,6 @@ impl OpenProject {
                 Some(r) => total = total.saturating_sub(r.held()),
                 None => break,
             }
-        }
-        while self.log.len() > REV_LOG_LEN
-            && self.log.front().is_some_and(|r| self.saved_rev.is_none_or(|saved| r.rev.saturating_sub(1) < saved))
-        {
-            self.log.pop_front();
         }
     }
 

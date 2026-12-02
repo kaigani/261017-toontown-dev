@@ -80,6 +80,23 @@ struct Radix<V> {
 /// A middle node of a [`Radix`]: 256 leaves.
 type Middle<V> = Vec<Arc<HashMap<String, V>>>;
 
+/// What an index holds that another does not share, as counts (M6 C6.1p round 1, ruling F-30 item 1: the memory bounds
+/// count what a kept document holds alone, E-73 and E-77). The executor weighs them (`crates/executor/src/session.rs`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct IndexOwned {
+    /// The entries of its entry tree: each version's tree is its own (a clone of the one it was updated from).
+    pub tree_entries: usize,
+    /// Its radix tables of 256 pointers: the two top tables (each version's own) and the middle tables not shared.
+    pub tables: usize,
+    /// The keys of its radix leaves that are not shared.
+    pub leaf_keys: usize,
+    /// The entries of its cross-claim map (each version's own).
+    pub cross_entries: usize,
+    /// The objects of its entry shards that are not shared (a shard replaced for its entry, or for a changed derived
+    /// parent only).
+    pub shard_objects: usize,
+}
+
 impl<V: Clone + PartialEq> Radix<V> {
     fn new() -> Self {
         let middle: Arc<Middle<V>> = Arc::new((0..FAN).map(|_| Arc::new(HashMap::new())).collect());
@@ -100,6 +117,21 @@ impl<V: Clone + PartialEq> Radix<V> {
     fn leaf_mut(&mut self, key: &str) -> &mut HashMap<String, V> {
         let (t, l) = Self::slot(key);
         Arc::make_mut(&mut Arc::make_mut(&mut self.top[t])[l])
+    }
+
+    /// `(tables, leaf keys)` this radix holds that `other` does not share: its own top table, and the middle tables
+    /// and leaves at positions where `other` holds another.
+    fn owned(&self, other: &Self) -> (usize, usize) {
+        let mut tables = 1;
+        let mut keys = 0;
+        for (a, b) in self.top.iter().zip(&other.top) {
+            if Arc::ptr_eq(a, b) {
+                continue;
+            }
+            tables += 1;
+            keys += a.iter().zip(b.iter()).filter(|(x, y)| !Arc::ptr_eq(x, y)).map(|(x, _)| x.len()).sum::<usize>();
+        }
+        (tables, keys)
     }
 
     /// The first key whose value differs from `other`'s (oracle).
@@ -554,9 +586,29 @@ impl Index {
         out
     }
 
-    /// The objects entry `key`'s shard holds (insertions, duplicates included).
-    pub(super) fn entry_len(&self, key: &EntryKey) -> usize {
-        self.entries.get(key).map_or(0, |e| e.seq.len())
+    /// What this index holds that `other` does not share ([`IndexOwned`]). The shards are compared in one ordered walk of
+    /// both entry trees (pointer equality), linear in the entries.
+    pub(super) fn owned(&self, other: &Index) -> IndexOwned {
+        let (claim_tables, claim_keys) = self.claims.owned(&other.claims);
+        let (local_tables, local_keys) = self.locals.owned(&other.locals);
+        let mut shard_objects = 0;
+        let mut theirs = other.entries.iter().peekable();
+        for (k, e) in &self.entries {
+            while theirs.peek().is_some_and(|(o, _)| *o < k) {
+                theirs.next();
+            }
+            let shared = theirs.peek().is_some_and(|(o, f)| *o == k && Arc::ptr_eq(e, f));
+            if !shared {
+                shard_objects += e.seq.len();
+            }
+        }
+        IndexOwned {
+            tree_entries: self.entries.len(),
+            tables: claim_tables + local_tables,
+            leaf_keys: claim_keys + local_keys,
+            cross_entries: self.cross.len(),
+            shard_objects,
+        }
     }
 
     /// Distinct keys.
@@ -575,6 +627,12 @@ impl Index {
     /// entries holding an object at `rev` or above are read.
     pub(super) fn with_rev(&self, rev: u64) -> impl Iterator<Item = &Location> {
         self.locations_of(self.entries.iter().filter(move |(_, e)| e.max_rev >= rev)).filter(move |l| l.rev == rev)
+    }
+
+    /// The objects whose `rev` is newer than `rev` (their winning locations, once each, in [`Index::iter`]'s order): only
+    /// the entries holding such an object are read.
+    pub(super) fn newer_than(&self, rev: u64) -> impl Iterator<Item = &Location> {
+        self.locations_of(self.entries.iter().filter(move |(_, e)| e.max_rev > rev)).filter(move |l| l.rev > rev)
     }
 
     fn locations_of<'a>(
@@ -741,6 +799,58 @@ impl Builder {
                 LibraryNode::Item(i) => {
                     self.add(ObjectType::LibraryItem, &i.id, &EntryKey::Library, Some(parent), i.rev);
                 }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod measurements {
+    use super::*;
+
+    /// Ruling F-30 item 1: the per-commit cost of a version's own entry tree (each version of the index clones the
+    /// tree of the one it was updated from), at 20,000 and 200,000 entries. Release, ignored:
+    /// `cargo test --release -p tt-model --lib index_tree_clone -- --ignored --nocapture`. Prints one line
+    /// `MEASURE {...}` per size: the mean and the 95th percentile of 200 clones, in milliseconds.
+    #[test]
+    #[ignore = "release measurement"]
+    fn index_tree_clone() {
+        let mut ids = crate::id::IdGenerator::seeded(5, 1_770_000_000_000);
+        for n in [20_000usize, 200_000] {
+            let mut idx = Index::default();
+            for _ in 0..n {
+                let id = ids.next(crate::types::ObjectType::Element).expect("an element ID");
+                idx.insert_entry(EntryKey::Element(id), Arc::new(EntryIndex::default()));
+            }
+            // The other copies each version makes (counted by the same ruling): a document's entry collection tree
+            // (`BTreeMap<Id, Arc<_>>`) and its validated-entry map (`HashMap<EntryKey, usize>`), at the same size.
+            let collection: BTreeMap<Id, Arc<()>> = idx
+                .entries
+                .keys()
+                .filter_map(|k| if let EntryKey::Element(id) = k { Some((id.clone(), Arc::new(()))) } else { None })
+                .collect();
+            let validated: HashMap<EntryKey, usize> = idx.entries.keys().cloned().zip(0..).collect();
+            let time = |f: &dyn Fn()| {
+                let mut times: Vec<f64> = (0..200)
+                    .map(|_| {
+                        let t = std::time::Instant::now();
+                        f();
+                        t.elapsed().as_secs_f64() * 1000.0
+                    })
+                    .collect();
+                times.sort_by(f64::total_cmp);
+                (times.iter().sum::<f64>() / times.len() as f64, times[times.len() * 95 / 100])
+            };
+            for (what, (mean, p95)) in [
+                ("indexTreeClone", time(&|| drop(idx.clone()))),
+                ("collectionTreeClone", time(&|| drop(collection.clone()))),
+                ("validatedMapClone", time(&|| drop(validated.clone()))),
+            ] {
+                let line = format!(
+                    "MEASURE {{\"what\": \"{what}\", \"entries\": {n}, \"meanMs\": {mean:.3}, \"p95Ms\": {p95:.3}}}
+"
+                );
+                std::io::Write::write_all(&mut std::io::stdout(), line.as_bytes()).expect("stdout");
             }
         }
     }

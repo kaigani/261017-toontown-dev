@@ -174,11 +174,22 @@ not a test to edit.
 - **The integrity check** (§3 item 4, F-22): unchanged (3 ms); the shape test holds it linear.
 - **The revision log** (§3 item 5): `earlier_revs` reads only the entries holding an object stamped at the commit's
   revision (`Document::locations_with_rev`; it read every object of the document: 25 ms); the weight of a kept document
-  counts the shards of the entries it replaced, the maps it does not share, and its replaced entries at 3/5 of their
-  JSON estimate (typed, measured by `c52a_history_size`, now 0.98 of what is held).
-- **The key-list diff** (§3 item 6): **not built**; its premise does not hold for adding or removing keys (§10).
+  counts its replaced entries at 3/5 of their JSON estimate (typed, measured by `c52a_history_size`), the maps it does
+  not share, and, since round 1 (ruling F-30 item 1, C61P-R1S-03), **everything its structure holds alone**: its own
+  entry collection trees and validated-entry map, and its object index's own entry tree, radix tables, cross-claim map,
+  and the leaves and shards its neighbour does not share (`Document::structure_owned_beside`,
+  `Document::index_owned_beside`; `session::structure_weight`, also for the history's snapshot steps). On 20,000 small
+  entries a kept document holds about 3.4 MB and the estimate is 0.99 of what the allocator shows
+  (`c61p_index_weight`). **The memory total is not a running sum** (§3 item 5 said it would be): the log sums its records'
+  weights afresh at each commit (`OpenProject::fit_log_budget`), 0.019 ms at 10,000 records
+  (`c61p_measurements::log_budget_accounting_at_ten_thousand_records`), so the sum was not built (F-30 item 5).
+- **The key-list diff** (§3 item 6): **not built**; its premise does not hold for adding or removing keys (§10; ruling
+  F-27 dropped it).
 - **No observable order from a hash map** (F-25 item 1): `Document::locations()` iterates entries in package order and
-  each entry's objects in document order (it iterated a `HashMap`); the two-process test compares every output.
+  each entry's objects in document order (it iterated a `HashMap`). No product answer follows that order:
+  `doc.object.find` sorts by canonical path (AG-06), select-all sorts in the drawing, library and function-editor
+  contexts, and snapshot stamping uses it internally; the change removed a per-process order from those traversals.
+  The two-process test compares every output of a sequence whose steps must all succeed (round 1, C61P-R1S-05).
 
 ## 10. Found while building: the key-list diff's premise
 

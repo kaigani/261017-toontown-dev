@@ -32,7 +32,7 @@ use crate::error::{ModelError, codes};
 use crate::id::Id;
 use crate::validate::{Check, Issues};
 
-pub use index::{EntryKey, Location};
+pub use index::{EntryKey, IndexOwned, Location};
 pub use paths::{ResolveContext, Target};
 pub use render::{RenderOptions, Slot as SlotKind, slots as slots_of};
 
@@ -118,6 +118,19 @@ pub struct DocumentParts {
     pub elements: Vec<Element>,
     /// The local library entry.
     pub library: Library,
+}
+
+/// The element → scene, bank → users and drawing → bank maps, as the document holds them (the oracle's reference).
+#[cfg(any(debug_assertions, feature = "commit-oracle"))]
+type DerivedMaps = (HashMap<Id, Id>, HashMap<Id, Vec<Id>>, HashMap<Id, Id>);
+
+/// What a document's own structure holds beside another (ruling F-30 item 1; [`Document::structure_owned_beside`]).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DocumentOwned {
+    /// The entries of its entry collections (palettes, banks, drawings, scenes, elements).
+    pub collection_entries: usize,
+    /// The entries of its validated-entry map, when not shared.
+    pub validated_entries: usize,
 }
 
 /// A staged commit: the next document and the undo and redo patches of each entry it changed.
@@ -431,16 +444,7 @@ impl Document {
         self.drawing_bank = prev.drawing_bank.clone();
         self.index = Arc::new(prev.index.restamped(stamps));
         #[cfg(any(debug_assertions, feature = "commit-oracle"))]
-        {
-            let full = index::Index::build(self);
-            if let Some(d) = full.difference(&self.index) {
-                return Err(ModelError::with_details(
-                    codes::INTERNAL,
-                    format!("the incremental derivation differs from the full one: {d}"),
-                    json!({ "first": d }),
-                ));
-            }
-        }
+        self.oracle()?;
         Ok(())
     }
 
@@ -488,17 +492,85 @@ impl Document {
         }
         self.index = Arc::new(prev.index.updated(self, &changed));
         #[cfg(any(debug_assertions, feature = "commit-oracle"))]
-        {
-            let full = index::Index::build(self);
-            if let Some(d) = full.difference(&self.index) {
-                return Err(ModelError::with_details(
-                    codes::INTERNAL,
-                    format!("the incremental derivation differs from the full one: {d}"),
-                    json!({ "first": d }),
-                ));
-            }
+        self.oracle()?;
+        Ok(())
+    }
+
+    /// **The commit oracle** (ruling F-21; design note §5; F-30 item 2): the whole-document derivation and check of this
+    /// document, independent of the incremental one, compared with it: the element → scene, bank → users and drawing →
+    /// bank maps derived anew by a walk of their own ([`Document::reference_maps`]), the object index built from a copy
+    /// carrying those maps (so a wrong map cannot hide in the index's parents), and the full issue list from that copy
+    /// with no entry taken as validated. A difference refuses the commit with `internal`, naming the first.
+    #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+    fn oracle(&self) -> Result<(), ModelError> {
+        let (element_scene, bank_users, drawing_bank) = self.reference_maps();
+        let differs = |what: &str| -> ModelError {
+            ModelError::with_details(
+                codes::INTERNAL,
+                format!("the incremental derivation differs from the full one: {what}"),
+                json!({ "first": what }),
+            )
+        };
+        if *self.element_scene != element_scene {
+            return Err(differs("the element → scene map"));
+        }
+        if *self.bank_users != bank_users {
+            return Err(differs("the bank → users map"));
+        }
+        if *self.drawing_bank != drawing_bank {
+            return Err(differs("the drawing → bank map"));
+        }
+        let mut reference = self.clone();
+        reference.element_scene = Arc::new(element_scene);
+        reference.bank_users = Arc::new(bank_users);
+        reference.drawing_bank = Arc::new(drawing_bank);
+        reference.validated = Arc::new(HashMap::new());
+        reference.index = Arc::new(index::Index::build(&reference));
+        if let Some(d) = reference.index.difference(&self.index) {
+            return Err(differs(&d));
+        }
+        let mine = self.issues();
+        let full = reference.issues();
+        if mine != full {
+            let first = mine.iter().zip(&full).find(|(a, b)| a != b).map_or_else(
+                || format!("{} issues against {}", mine.len(), full.len()),
+                |(a, b)| format!("{a:?} against {b:?}"),
+            );
+            return Err(differs(&format!("the issue list: {first}")));
         }
         Ok(())
+    }
+
+    /// The three derived maps from the entries by a walk of their own (the oracle's reference, F-30 item 2): every
+    /// scene's tree depth first and its element list, each element's bank in that order, each bank's drawings in bank
+    /// order (the first bank listing a drawing owns it).
+    #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+    fn reference_maps(&self) -> DerivedMaps {
+        let mut element_scene: HashMap<Id, Id> = HashMap::new();
+        let mut bank_users: HashMap<Id, Vec<Id>> = HashMap::new();
+        for scene_id in self.project.scenes.ids() {
+            let Some(scene) = self.scenes.get(scene_id) else { continue };
+            let mut stack: Vec<(&TreeNode, usize)> = scene.tree.iter().rev().map(|n| (n, 0)).collect();
+            while let Some((n, depth)) = stack.pop() {
+                element_scene.insert(n.id.clone(), scene_id.clone());
+                if let Some(bank) = self.elements.get(&n.id).and_then(|e| e.drawing_bank_id.as_ref()) {
+                    bank_users.entry(bank.clone()).or_default().push(n.id.clone());
+                }
+                if depth < 1000 {
+                    stack.extend(n.children.iter().rev().map(|c| (c, depth + 1)));
+                }
+            }
+            for el in scene.elements.ids() {
+                element_scene.entry(el.clone()).or_insert_with(|| scene_id.clone());
+            }
+        }
+        let mut drawing_bank: HashMap<Id, Id> = HashMap::new();
+        for (bank_id, bank) in &self.banks {
+            for d in bank.drawings.ids() {
+                drawing_bank.entry(d.clone()).or_insert_with(|| bank_id.clone());
+            }
+        }
+        (element_scene, bank_users, drawing_bank)
     }
 
     /// `documentRev` of this snapshot (10 REV-01).
@@ -982,11 +1054,29 @@ impl Document {
         self.index.location_str(id)
     }
 
-    /// The number of objects entry `key`'s index shard holds (what keeping this document costs in index beside a later
-    /// one that replaced the entry; the revision log's weight, M6 C6.1p).
+    /// What this document's own structure holds that `other` does not share, beside its index (M6 C6.1p round 1,
+    /// ruling F-30 item 1): the entries of its entry collections (each version of a document has its own collection
+    /// trees, of shared entries), and its validated-entry map unless shared.
     #[must_use]
-    pub fn index_objects_of(&self, key: &EntryKey) -> usize {
-        self.index.entry_len(key)
+    pub fn structure_owned_beside(&self, other: &Document) -> DocumentOwned {
+        DocumentOwned {
+            collection_entries: self.palettes.len()
+                + self.banks.len()
+                + self.drawings.len()
+                + self.scenes.len()
+                + self.elements.len(),
+            validated_entries: if Arc::ptr_eq(&self.validated, &other.validated) { 0 } else { self.validated.len() },
+        }
+    }
+
+    /// What this document's object index holds that `other`'s does not share (nothing when both are the same index):
+    /// the memory bounds weigh it (M6 C6.1p round 1, ruling F-30 item 1).
+    #[must_use]
+    pub fn index_owned_beside(&self, other: &Document) -> IndexOwned {
+        if Arc::ptr_eq(&self.index, &other.index) {
+            return IndexOwned::default();
+        }
+        self.index.owned(&other.index)
     }
 
     /// The entries of the element → scene, bank → users and drawing → bank maps this document holds that `other` does
@@ -1017,6 +1107,12 @@ impl Document {
     /// The objects whose `rev` is `rev` (the ones a commit at `rev` stamped), reading only the entries that hold one.
     pub fn locations_with_rev(&self, rev: u64) -> impl Iterator<Item = &Location> {
         self.index.with_rev(rev)
+    }
+
+    /// The objects whose `rev` is newer than `rev`, once each, in [`Document::locations`]' order (`doc.diff`: every object
+    /// stamped after its base, the content net-equal or not; M6 C6.1p round 1, C61P-R1-01).
+    pub fn locations_newer_than(&self, rev: u64) -> impl Iterator<Item = &Location> {
+        self.index.newer_than(rev)
     }
 
     /// Every addressable object's location: entries in package order (project, palettes, banks, drawings, scenes,

@@ -1412,6 +1412,40 @@ pub mod hooks {
         })?
     }
 
+    /// The time the revision log's budget accounting takes on the open project's log, the mean of `runs` calls, with the
+    /// log's length (ruling F-30 item 5: the accounting sums every record at each commit).
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn log_budget_time(
+        h: &crate::ExecutorHandle,
+        runs: u32,
+    ) -> Result<(usize, std::time::Duration), crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, move |core| {
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_mut().ok_or_else(crate::cx::no_project)?;
+            let started = std::time::Instant::now();
+            for _ in 0..runs.max(1) {
+                p.fit_log_budget();
+            }
+            Ok::<_, crate::CommandError>((p.log.len(), started.elapsed() / runs.max(1)))
+        })?
+    }
+
+    /// Takes the open project's revision log out (an empty one left), so that dropping it shows what the log held
+    /// alone (ruling F-30 item 1: the estimate against the counting allocator).
+    ///
+    /// # Errors
+    /// `project.none`, `command.timeout`.
+    pub fn log_take(h: &crate::ExecutorHandle) -> Result<Box<dyn std::any::Any + Send>, crate::CommandError> {
+        crate::Poster(h.tx.clone()).run(h.config.budget, |core| {
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let p = s.project.as_mut().ok_or_else(crate::cx::no_project)?;
+            let taken: Box<dyn std::any::Any + Send> = Box::new(std::mem::take(&mut p.log));
+            Ok::<_, crate::CommandError>(taken)
+        })?
+    }
+
     /// Pause points (ruling E-74's forced interleavings): a point armed by [`arm`] stops the next thread that reaches
     /// it until [`release`]; [`wait_reached`] waits (bounded) until a thread has reached a point. A point never armed
     /// passes at once.

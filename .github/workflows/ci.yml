@@ -129,6 +129,9 @@ jobs:
         # Ruling D-46 item 4 (D-45): the timing tests write their figures here; uploaded with this job's artifact.
         env:
           TT_TIMING_DIR: ${{ github.workspace }}/target/evidence/timing
+          # M6 C6.1p round 1 (ruling F-31): the reviewer's `c61p_r1_processes` writes its process receipt here (it reads
+          # the variable unconditionally); the test runs as merged, unchanged.
+          TT_C61P_R1_OUTPUT: ${{ runner.temp }}/c61p-r1-process.txt
         run: |
           cargo test --workspace --locked -- --skip ten_thousand_history_operations_match_independent_content_oracle_and_replay \
             --skip stroke_add_matches_the_oracle \
@@ -349,7 +352,7 @@ jobs:
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
       # thread, with the hooks that delay the renderer and bound the cache.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -406,6 +409,13 @@ jobs:
           TT_C61P_CASES: "256"
           TT_C61P_STEPS: "80"
         run: cargo test --release --locked -p tt-executor --features test-hooks,commit-oracle --test c61p_commit_path random_sequences
+
+      # M6 C6.1p round 1 (ruling F-30 item 1): the revision log's and the history's estimate of what a kept document's
+      # object index holds alone, against the counting allocator, on 20,000 small entries (release: the debug oracle
+      # would rebuild the whole index at each of its 256 commits); Windows only, as the step above.
+      - name: Index weight against the allocator (release)
+        if: runner.os == 'Windows'
+        run: cargo test --release --locked -p tt-executor --features test-hooks --test c61p_index_weight -- --test-threads 1
 
   headless:
     name: headless release (${{ matrix.os }})

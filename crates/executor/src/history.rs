@@ -70,7 +70,14 @@ pub(crate) fn edit_size(edit: &StepEdit) -> usize {
                     keys.push(k);
                 }
             }
+            // Each document's object index and derived maps as far as the other does not share them (ruling F-30
+            // item 1: a snapshot step counts what its documents hold alone, their indexes' own trees included).
+            let derived = crate::session::structure_weight(before, after)
+                + crate::session::structure_weight(after, before)
+                + (before.derived_maps_not_shared_with(after) + after.derived_maps_not_shared_with(before))
+                    * crate::session::MAP_BYTES_PER_ENTRY;
             2 * std::mem::size_of::<Document>()
+                + derived
                 + keys
                     .iter()
                     .filter(|k| !before.same_entry(after, k))

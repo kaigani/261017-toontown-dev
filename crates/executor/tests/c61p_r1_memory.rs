@@ -1,3 +1,4 @@
+//! M6 C6.1p round 1 review: memory accounting (`test-hooks` only).
 #![cfg(feature = "test-hooks")]
 #![allow(
     clippy::unwrap_used,
