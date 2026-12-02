@@ -39,6 +39,7 @@ import { createWebGL2 } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
+import { stagingTris } from './sceneOverlay';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
 import {
@@ -721,15 +722,26 @@ export function CanvasView({
       const key = `${String(model.selectionVersion)}/${String(viewVersion)}/${String(model.version)}/${actingTool()}`;
       if (key !== selectionKey) {
         selectionKey = key;
+        const ortho = scene?.viewType === 'top' || scene?.viewType === 'side' ? scene : null;
         if (camera) {
           const c = cameraOverlay(camera, size.width, size.height, sceneFamily ? sceneTool : null);
+          // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
+          // the answer (Select and Transform keep M4's, the same handles).
+          const st = stagingTris(camera, sceneFamily && !['select', 'transform'].includes(sceneTool));
+          const both = combine(c.selection, st.tris);
           selection = {
-            tris: c.tris,
-            shown: { objects: 0, handles: c.handles.length, points: 0, pivot: false },
+            tris: combine(c.frame, both),
+            shown: { objects: 0, handles: c.handles.length + st.shown.handles, points: 0, pivot: false },
             handles: c.handles,
           };
-          overlayParts = { frame: c.frame, selection: c.selection };
+          overlayParts = { frame: c.frame, selection: both };
           cameraShown = c.shown;
+        } else if (ortho) {
+          // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
+          const st = stagingTris(ortho);
+          selection = { tris: st.tris, shown: { objects: 0, handles: st.shown.handles, points: 0, pivot: false }, handles: [] };
+          overlayParts = { frame: null, selection: st.tris };
+          cameraShown = null;
         } else {
           selection = selectionOverlay(
             scene?.selection ?? null,
