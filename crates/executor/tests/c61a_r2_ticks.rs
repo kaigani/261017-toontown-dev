@@ -1,9 +1,11 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "review")]
 mod common;
 use common::*;
-use serde_json::{Value,json};
+use serde_json::{Value, json};
 use tt_executor::ExecutorHandle;
-fn answer(h:&ExecutorHandle,v:&str)->Value {serde_json::to_value(h.canvas_scene(v).unwrap()).unwrap()}
+fn answer(h: &ExecutorHandle, v: &str) -> Value {
+    serde_json::to_value(h.canvas_scene(v).unwrap()).unwrap()
+}
 // 05:375 and brief tick ruling.
 #[test]
 fn frame_ticks_keep_keys_and_the_current_frame_and_space_the_rest_two_pixels_apart() {
@@ -29,14 +31,20 @@ fn frame_ticks_keep_keys_and_the_current_frame_and_space_the_rest_two_pixels_apa
     ok(&h, "edit.selection.set", json!({"context": "staging", "ids": pegs}));
     ok(&h, "app.context.set", json!({"frame": 2}));
     // Brief tick ruling: keys and current frame are always retained on each path.
-for current in [2,5000] {
-ok(&h,"app.frame.set",json!({"frame":current}));
-let a=answer(&h,"topView");
-for p in &pegs { for f in [1,2,9999,current] {
-assert!(a["staging"]["markers"].as_array().unwrap().iter().any(|m|m["nodeId"]==*p && m["frame"]==f),"{p} missing {f}");
-}}}
-ok(&h,"app.frame.set",json!({"frame":2}));
-let a = answer(&h, "topView");
+    for current in [2, 5000] {
+        ok(&h, "app.frame.set", json!({"frame":current}));
+        let a = answer(&h, "topView");
+        for p in &pegs {
+            for f in [1, 2, 9999, current] {
+                assert!(
+                    a["staging"]["markers"].as_array().unwrap().iter().any(|m| m["nodeId"] == *p && m["frame"] == f),
+                    "{p} missing {f}"
+                );
+            }
+        }
+    }
+    ok(&h, "app.frame.set", json!({"frame":2}));
+    let a = answer(&h, "topView");
     let size = ok(&h, "anim.view.get", json!({"viewId": "topView"}));
     let (w, ht) = (
         size["size"]["width"].as_f64().unwrap_or(f64::INFINITY),
@@ -78,21 +86,34 @@ let a = answer(&h, "topView");
     let cmds = env.result.unwrap()["commands"].clone();
     assert_eq!(cmds[0]["commandId"], "timeline.currentFrame.set", "{cmds}");
     assert_eq!(cmds[0]["params"]["frame"], 9999);
-assert_eq!(ok(&h,"app.state.get",json!({}))["frame"],9999);
+    assert_eq!(ok(&h, "app.state.get", json!({}))["frame"], 9999);
 }
 
 // 05:375: separated ticks at every integer frame in the small scene.
 #[test]
 fn small_scene_keeps_every_integer_tick() {
-let h=fixture();
-// Keep all 12 fields in view at zoom 1 (off-view ticks are excluded by handoff section 4).
-h.report_shell(tt_executor::host::ShellReport { view_sizes:Some(std::collections::BTreeMap::from([("topView".into(),tt_executor::shell::Size {width:2400.0,height:1080.0})])),..Default::default() });
-ok(&h,"view.zoom.set",json!({"viewId":"topView","zoom":1}));
+    let h = fixture();
+    // Keep all 12 fields in view at zoom 1 (off-view ticks are excluded by handoff section 4).
+    h.report_shell(tt_executor::host::ShellReport {
+        view_sizes: Some(std::collections::BTreeMap::from([(
+            "topView".into(),
+            tt_executor::shell::Size { width: 2400.0, height: 1080.0 },
+        )])),
+        ..Default::default()
+    });
+    ok(&h, "view.zoom.set", json!({"viewId":"topView","zoom":1}));
 
-let p=ok(&h,"element.create",json!({"type":"peg","name":"Short"}))["elementIds"][0].clone();
-for (f,x) in [(1,-6),(24,6)] {ok(&h,"anim.transform.set",json!({"nodeIds":[p],"target":"key","frame":f,"position":{"x":x}}));}
-ok(&h,"edit.selection.set",json!({"context":"staging","ids":[p]}));
-ok(&h,"anim.display.frameMarkers.set",json!({"enabled":true}));
-let a=answer(&h,"topView");
-for f in 1..=24 {assert!(a["staging"]["markers"].as_array().unwrap().iter().any(|m|m["nodeId"]==p && m["frame"]==f),"missing {f}");}
+    let p = ok(&h, "element.create", json!({"type":"peg","name":"Short"}))["elementIds"][0].clone();
+    for (f, x) in [(1, -6), (24, 6)] {
+        ok(&h, "anim.transform.set", json!({"nodeIds":[p],"target":"key","frame":f,"position":{"x":x}}));
+    }
+    ok(&h, "edit.selection.set", json!({"context":"staging","ids":[p]}));
+    ok(&h, "anim.display.frameMarkers.set", json!({"enabled":true}));
+    let a = answer(&h, "topView");
+    for f in 1..=24 {
+        assert!(
+            a["staging"]["markers"].as_array().unwrap().iter().any(|m| m["nodeId"] == p && m["frame"] == f),
+            "missing {f}"
+        );
+    }
 }

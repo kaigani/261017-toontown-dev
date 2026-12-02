@@ -119,21 +119,21 @@ fn the_rotation_centre_is_the_position_plus_the_pivot() {
     let c = (f["circle"]["centre"][0].as_f64().unwrap(), f["circle"]["centre"][1].as_f64().unwrap());
     assert!((c.0 - expected.0).hypot(c.1 - expected.1) < 1e-6, "circle centre {c:?} vs {expected:?}");
     let r = f["circle"]["radius"].as_f64().unwrap();
-    let evaluate = || ok(&h,"anim.evaluate",json!({"nodeIds":[peg],"frames":[1],"include":["world"]}));
-    let before=evaluate();
+    let evaluate = || ok(&h, "anim.evaluate", json!({"nodeIds":[peg],"frames":[1],"include":["world"]}));
+    let before = evaluate();
     let turn = last(&gesture(&h, "cameraView", &[(c.0 + r, c.1), (c.0, c.1 - r)], &[]))["params"]["rotation"]
         .as_f64()
         .unwrap();
     assert!((turn - 90.0).abs() < 0.5, "a quarter turn about the centre commits 90: {turn}");
 
-// 05:194-209: S maps artwork point (0.5,0) to rotation pivot (1,0).
-// Applying the committed world matrices must leave this point fixed.
-let after=evaluate();
-let point=|v:&Value| {
-let m=&v["frames"][0]["nodes"][0]["world"]["matrix"];
-[m[0].as_f64().unwrap()*0.5+m[3].as_f64().unwrap(),
- m[4].as_f64().unwrap()*0.5+m[7].as_f64().unwrap()]
-};
-let p=point(&before); let q=point(&after);
-assert!((p[0]-q[0]).hypot(p[1]-q[1])<1e-9,"{p:?} -> {q:?}");
+    // 05:194-209: S maps artwork point (0.5,0) to rotation pivot (1,0).
+    // Applying the committed world matrices must leave this point fixed.
+    let after = evaluate();
+    let point = |v: &Value| {
+        let m = &v["frames"][0]["nodes"][0]["world"]["matrix"];
+        [m[0].as_f64().unwrap() * 0.5 + m[3].as_f64().unwrap(), m[4].as_f64().unwrap() * 0.5 + m[7].as_f64().unwrap()]
+    };
+    let p = point(&before);
+    let q = point(&after);
+    assert!((p[0] - q[0]).hypot(p[1] - q[1]) < 1e-9, "{p:?} -> {q:?}");
 }

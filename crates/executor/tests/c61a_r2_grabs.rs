@@ -94,9 +94,9 @@ fn a_release_of_an_unknown_grab_is_refused() {
     let g = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap()["grabId"].as_u64().unwrap();
     h.scene_abort(g).unwrap();
     unknown(&release(g), g);
-// Ruling unknownGrab: refusal leaves document and history unchanged.
-assert_eq!(get(&h, BOB),before);
-assert_eq!(ok(&h,"edit.history.get",json!({}))["entries"],steps);
+    // Ruling unknownGrab: refusal leaves document and history unchanged.
+    assert_eq!(get(&h, BOB), before);
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], steps);
     // Released after eight newer presses dropped it (the ninth-oldest).
     let first = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap()["grabId"].as_u64().unwrap();
     for _ in 0..8 {
@@ -106,9 +106,12 @@ assert_eq!(ok(&h,"edit.history.get",json!({}))["entries"],steps);
     assert_eq!(get(&h, BOB), before, "nothing sent");
     assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], steps, "no step");
 
-// 05:400: a normal release still commits exactly one step after refusals.
-let g=h.scene_press(json!({"view":"cameraView","x":c.0,"y":c.1})).unwrap()["grabId"].as_u64().unwrap();
-let out=release(g);
-assert!(out.is_ok(),"{out:?}");
-assert_eq!(ok(&h,"edit.history.get",json!({}))["entries"].as_array().unwrap().len(),steps.as_array().unwrap().len()+1);
+    // 05:400: a normal release still commits exactly one step after refusals.
+    let g = h.scene_press(json!({"view":"cameraView","x":c.0,"y":c.1})).unwrap()["grabId"].as_u64().unwrap();
+    let out = release(g);
+    assert!(out.is_ok(), "{out:?}");
+    assert_eq!(
+        ok(&h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len(),
+        steps.as_array().unwrap().len() + 1
+    );
 }

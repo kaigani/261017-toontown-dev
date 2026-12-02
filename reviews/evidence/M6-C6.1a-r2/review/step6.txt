@@ -1,0 +1,4 @@
+Step 6: round 1 unchanged: arguments 1, cache 1, drags 1, mapping 2, operations 2, pegs 2, target 1, world 2: 12 passed, 0 failed.
+c61a_r2_cache: 1 passed, 0 failed; 120 steps, 360 view comparisons; reopen points 4,22,31,44,55,71,79,93,104,118 (seed 0xc61a2026).
+Saves every 12 steps; random reopen discards intervening edits. Fresh executor loads current committed snapshot, then copies shell display options, frame and staging selection.
+Harness corrections after reading handlers: close initial unsaved fixture before replacement; copy staging selection (shell state) to fresh executor. No product assertion failure remains.
