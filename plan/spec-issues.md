@@ -2946,6 +2946,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (`c42a_r1_review.rs`, `c44b_interactive_target.rs`, `c43b-r1-live.py`, `c44b-r1-live.py` to `c44b-r4-live.py`) set
   every value they read. As F-15 orders, the default is unchanged (the key's catalogue default is off, where 01 §7.3
   says on) and the test is sent to the orchestrator. Stays open for the user.
+- **Ruling F-18 (orchestrator):** the key's catalogue default follows 02 §10.7 (off) until the user decides between 02
+  §10.7 and 01 §7.3; `c43a_r1_review.rs` case 6 is not edited.
 
 ## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)
 
