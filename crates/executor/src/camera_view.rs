@@ -61,15 +61,6 @@ pub(crate) fn no_camera(scene: &Id) -> CommandError {
     )
 }
 
-/// The refusal for a Top or Side view window, whose views are M6 C6.1's (C4.3 plan answer 1).
-pub(crate) fn staging_owner(w: &ViewWindow, what: &str) -> CommandError {
-    CommandError::with_details(
-        tt_registry::codes::COMMAND_NOT_IMPLEMENTED,
-        format!("{what} of the {} view arrive with that view (M6 C6.1)", w.ty.as_str()),
-        json!({ "viewId": w.view_id, "viewType": w.ty, "milestone": "M6 C6.1" }),
-    )
-}
-
 /// The Camera view's chain at the current frame, at the camera's output size (the project's camera size).
 #[derive(Debug, Clone)]
 pub(crate) struct Chain {

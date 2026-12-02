@@ -90,7 +90,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.viewMapping.get` | `anim.notFound` | parameter | only when the caller names a Camera view: the transform evaluation of the current element or the camera |  |
 | `draw.viewMapping.get` | `anim.valueOutOfRange` | parameter | only when the caller names a Camera view: a singular or out-of-range transform on the way (the evaluator's refusal) |  |
 | `draw.viewMapping.get` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `draw.viewMapping.get` | `command.notImplemented` | parameter | the caller names a Top or Side view window (M6 C6.1) |  |
 | `draw.viewMapping.get` | `drawing.noTarget` | parameter | only when the caller names a Camera view: no current drawing element (the Drawing view's mapping needs none) |  |
 | `draw.viewMapping.get` | `drawing.notVectorElement` | parameter | only when the caller names a Camera view: the current element is not a drawing or annotation element |  |
 | `draw.viewMapping.get` | `inspect.behindCamera` | parameter | only when the caller names a Camera view: the current element's plane is at or behind the camera's near plane (SI-145) |  |
@@ -183,10 +182,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
-| `anim.path.sample` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
-| `anim.path.sample` | `anim.notFound` | parameter | the path the caller names does not exist |  |
-| `anim.path.sample` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
-| `anim.path.sample` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.segment.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -196,7 +191,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.uniform.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
-| `anim.tool.set` | `command.notImplemented` | parameter | the caller's `tool` or `cycleRotate`: the scene tools other than Select and Transform, and cycle rotate, are M6's (C4.3 plan answer 2) |  |
+| `anim.tool.set` | `command.notImplemented` | parameter | the caller's `tool`: Motion and Record are M6 C6.2's and the bone tools M6 C6.3's (ruling F-2) |  |
 | `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
@@ -384,7 +379,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.fillMapping.set` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
 | `colour.gap.close` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.gap.close` | `colour.noGapFound` | parameter | no stroke ends near both ends of the drag the caller gives |  |
-| `colour.gap.close` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.gap.close` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.gap.close` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.gap.close` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
@@ -399,7 +393,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paint.apply` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paint.apply` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
 | `colour.paint.apply` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paint.apply` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paint.apply` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paint.apply` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paint.apply` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -412,7 +405,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paint.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.paint.remove` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paint.remove` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paint.remove` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paint.remove` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paint.remove` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paint.remove` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -427,7 +419,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paintUnpainted.apply` | `colour.noTarget` | parameter | the given targets cover nothing to paint |  |
 | `colour.paintUnpainted.apply` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
 | `colour.paintUnpainted.apply` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
-| `colour.paintUnpainted.apply` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.paintUnpainted.apply` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `colour.paintUnpainted.apply` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `colour.paintUnpainted.apply` | `drawing.notFound` | parameter | a drawing the caller names does not exist (the current drawing always exists: the context is repaired) |  |
@@ -438,7 +429,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paintUnpainted.apply` | `render.noCamera` | parameter | only when the caller names a Camera view: its scene has no camera to look through (SI-147) |  |
 | `colour.paintUnpainted.apply` | `render.noScene` | parameter | only when the caller names a Camera view: the project has no scene |  |
 | `colour.pick` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `colour.pick` | `command.notImplemented` | parameter | view space of a view window that does not show the Drawing view: the caller's `space: "view"` or `view` (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `colour.pick` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} · pass: drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} |
 | `colour.pick` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
 | `colour.pick` | `anim.notFound` | parameter | only for points the caller gives in scene space or a Camera view's pixels (`space`, `view`; M4 C4.3a): the transform evaluation of the element or the camera they pass through |  |
@@ -629,7 +619,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.point.delete` | `drawing.nothingToDo` | precheck | nothing selected in the drawing | refuse: drawing · pass: anchors-selected |
 | `draw.point.delete` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
 | `draw.point.delete` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
-| `draw.point.move` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.point.move` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `draw.point.move` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
 | `draw.point.move` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
@@ -652,7 +641,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.polyline.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `draw.polyline.add` | `arg.missing` | parameter | a parameter the call needs is missing |  |
 | `draw.polyline.add` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
-| `draw.polyline.add` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.polyline.add` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing · pass: drawing |
 | `draw.polyline.add` | `drawing.noTarget` | precheck | no current drawing | refuse: blank-cell {"createDrawing": false} · pass: blank-cell {} |
 | `draw.polyline.add` | `drawing.notVectorElement` | precheck | the addressed element is not a drawing or annotation element | refuse: peg-current · pass: drawing |
@@ -694,7 +682,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `draw.segment.move` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
 | `draw.segment.move` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
 | `draw.selection.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `draw.selection.set` | `command.notImplemented` | parameter | the caller's `view` (or `space: "view"`) names a view window that does not show the Drawing view (the Camera view converts since M4 C4.3a; Top and Side views: M6 C6.1) |  |
 | `draw.selection.set` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"by": "all"} · pass: drawing {"by": "all"} |
 | `draw.selection.set` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
 | `draw.selection.set` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
@@ -940,12 +927,13 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.recovery.open` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
 | `project.recovery.open` | `project.recoveryNotFound` | parameter | the recovery entry the caller names does not exist |  |
 | `project.saveAs` | `project.pathInsideProject` | parameter | the path the caller gives is inside the project |  |
+| `render.frame.run` | `anim.notTransformable` | unreachable | the Top and Side views' paths are read only for the transformable nodes the overlay keeps (`scene_overlay::displayed` leaves out bones and sounds) |  |
+| `render.frame.run` | `anim.valueOutOfRange` | unreachable | the only site on the Top and Side views' path is the overlay's nudge vector, which drops its refusals (`if let (Ok(r), Ok(u))`) |  |
+| `render.frame.run` | `inspect.behindCamera` | unreachable | the Top and Side views' composition never projects through a camera; `camera_view::behind` is on the Camera view's paths, which a Top or Side render does not take |  |
 | `render.frame.run` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `render.frame.run` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
-| `render.frame.run` | `command.notImplemented` | unreachable | `active_view` runs only while the active view window shows the Drawing view, the window `drawing_view(None)` then returns |  |
 | `render.frame.run` | `drawing.noTarget` | precheck | `composition: "activeView"` with the Drawing view active and no current drawing | refuse: no-drawing+drawing-view {"composition": "activeView"} · pass: drawing+drawing-view {"composition": "activeView"} |
 | `render.frame.run` | `export.fileExists` | parameter | the output file the caller names exists |  |
-| `render.frame.run` | `render.compositionUnavailable` | precheck | `xsheet` (M5 C5.1), or `activeView` while the active view window is a Top or Side view (M6 C6.1; the Drawing view renders since M4 C4.2 and the Camera view since M4 C4.3a) | refuse: drawing+top-view {"composition": "activeView"} · pass: drawing+drawing-view {"composition": "activeView"} |
 | `render.frame.run` | `render.emptyDrawing` | parameter | the drawing the caller names is empty |  |
 | `render.frame.run` | `render.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `render.frame.run` | `render.inlineTooLarge` | parameter | the inline image the caller asks for is too large |  |

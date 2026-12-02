@@ -1081,3 +1081,47 @@ pub(crate) fn selection(cx: &crate::cx::Cx) -> Result<Option<SceneSelection>, Co
         points: g.points,
     }))
 }
+
+/// The headless picture of a Top or Side view (M6 C6.1, design note 1 §3): what the composition shows, drawn by the
+/// final software rasteriser at `scale` times the view's pixels, offset by `origin` (a capture's region): each element
+/// seen edge-on as a line, each camera as its symbol and field-of-view wedge. No selection highlight and no overlay: a
+/// render shows the composition only (CV4; overlays are the interactive renderer's, 05 lines 283-284).
+#[must_use]
+pub(crate) fn ortho_items(scene: &Scene, scale: f64, origin: (f64, f64)) -> Vec<tt_render::Item> {
+    use tt_render::{El, Item, Paint};
+    let at = |q: [f64; 2]| ((q[0] - origin.0) * scale, (q[1] - origin.1) * scale);
+    let mut items = Vec::new();
+    for s in scene.segments.iter().flatten() {
+        let mut path = Vec::with_capacity(5);
+        for (i, q) in s.outline.iter().enumerate() {
+            let (x, y) = at(*q);
+            path.push(if i == 0 { El::MoveTo(x, y) } else { El::LineTo(x, y) });
+        }
+        path.push(El::Close);
+        items.push(Item::Stroke { path, width: 1.5 * scale, paint: Paint::Solid([64, 64, 64, 255]) });
+    }
+    for c in scene.cameras.iter().flatten() {
+        let (px, py) = at(c.position);
+        for e in &c.wedge {
+            let (x, y) = at(*e);
+            items.push(Item::Stroke {
+                path: vec![El::MoveTo(px, py), El::LineTo(x, y)],
+                width: scale,
+                paint: Paint::Solid([128, 128, 128, 255]),
+            });
+        }
+        let r = 5.0 * scale;
+        items.push(Item::Fill {
+            path: vec![
+                El::MoveTo(px - r, py - r),
+                El::LineTo(px + r, py - r),
+                El::LineTo(px + r, py + r),
+                El::LineTo(px - r, py + r),
+                El::Close,
+            ],
+            rule: tt_render::Rule::NonZero,
+            paint: Paint::Solid([64, 64, 64, 255]),
+        });
+    }
+    items
+}

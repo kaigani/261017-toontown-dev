@@ -417,21 +417,6 @@ fn files_write(cx: &Cx, command: &str) -> Result<(), CommandError> {
     ))
 }
 
-fn unavailable(c: Composition) -> CommandError {
-    // `activeView` renders the Drawing view (M4 C4.2) and the Camera view (M4 C4.3a) (SI-107); Top and Side views are
-    // M6 C6.1's (C4.3 plan answer 1).
-    let (name, owner) = match c {
-        Composition::Xsheet => ("xsheet", "M5 C5.1"),
-        _ => ("activeView", "M6 C6.1"),
-    };
-    // (`xsheet` renders since M5 C5.1a; the arm stays for an exhaustive match.)
-    err(
-        "render.compositionUnavailable",
-        format!("the `{name}` composition arrives with {owner}"),
-        json!({ "composition": name, "owner": owner }),
-    )
-}
-
 /// `render.range.run` renders the camera, exposure-sheet or element composition (09 line 1013); the active view is a
 /// frame's composition, not a range's (SI-107).
 fn not_a_range() -> CommandError {
@@ -512,9 +497,11 @@ pub(crate) fn render_frame_run(cx: &mut Cx, p: FrameParams) -> Result<RenderResu
     let started = std::time::Instant::now();
     let active = cx.ui().active_view_type();
     if p.composition == Composition::ActiveView
-        && !matches!(active, crate::shell::ViewType::Drawing | crate::shell::ViewType::Camera)
+        && matches!(active, crate::shell::ViewType::Top | crate::shell::ViewType::Side)
     {
-        return Err(unavailable(p.composition));
+        let doc = cx.document()?.clone();
+        let frame = frame_param(cx, p.frame)?;
+        return ortho_view(cx, &p, &doc, frame);
     }
     let scene = scene_param(cx, p.scene_id.as_deref())?;
     let frame = frame_param(cx, p.frame)?;
@@ -772,6 +759,57 @@ fn active_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Resu
         rev: doc.document_rev(),
         frame,
         image_to_camera: invert(d2p),
+        warnings,
+        started: std::time::Instant::now(),
+    };
+    deliver(cx, p, image)
+}
+
+/// `composition: "activeView"` with a Top or Side view active (M6 C6.1; design note 1 §3): the view's composition at
+/// its size times `scale` (or `width` / `height`) on the background, drawn by the final software rasteriser
+/// ([`crate::canvas::ortho_items`]); `imageToCamera` maps output pixels to the view's plane coordinates (fields).
+fn ortho_view(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Result<RenderResult, CommandError> {
+    if !(p.scale.is_finite() && (0.05..=8.0).contains(&p.scale)) {
+        return Err(invalid("/scale", "the scale must be 0.05-8"));
+    }
+    let id = cx.ui().active_view().to_owned();
+    let view = cx.ui().shell().view(&id)?.clone();
+    let (vw, vh) = (view.size.width.max(1.0), view.size.height.max(1.0));
+    let w = p.width.map_or_else(|| (vw * p.scale).round(), f64::from);
+    let h = p.height.map_or_else(|| (vh * w / vw).round(), f64::from);
+    if !(1.0..=f64::from(MAX_SIDE)).contains(&w) || !(1.0..=f64::from(MAX_SIDE)).contains(&h) {
+        return Err(err(
+            "limit.exceeded",
+            format!("a render of {w} x {h} pixels is outside 1-{MAX_SIDE} on a side"),
+            json!({ "width": w, "height": h, "maxWidth": MAX_SIDE, "maxHeight": MAX_SIDE }),
+        ));
+    }
+    let (wu, hu) = (w as u32, h as u32);
+    if p.output == Output::Inline {
+        inline_side(cx, wu, hu)?;
+    }
+    let scene = scene_param(cx, p.scene_id.as_deref())?;
+    let bg = background(doc, &scene, &p.background)?;
+    let answer = crate::canvas::ortho_scene(cx, &id)?;
+    let k = w / vw;
+    let items = crate::canvas::ortho_items(&answer, k, (0.0, 0.0));
+    let pixels = rasterise(&tt_render::Scene { width: wu, height: hu, background: bg, items }, &|| false)?;
+    let plane = answer.ortho.as_ref().map_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0], |o| o.plane_to_view);
+    let p2i = [plane[0] * k, plane[1] * k, plane[2] * k, plane[3] * k, plane[4] * k, plane[5] * k];
+    let mut warnings = Vec::new();
+    if p.include.is_some() || p.exclude.is_some() {
+        warnings.push(json!({ "code": "render.optionNotApplied", "message": "include and exclude override the camera's visibility; the Top and Side views show the scene's" }));
+    }
+    let _ = frame;
+    let (bytes, mime) = encode(p.format, &pixels, wu, hu, p.jpeg_quality)?;
+    let image = Image {
+        bytes,
+        mime,
+        width: wu,
+        height: hu,
+        rev: doc.document_rev(),
+        frame: answer.frame.unwrap_or(1),
+        image_to_camera: invert(p2i),
         warnings,
         started: std::time::Instant::now(),
     };

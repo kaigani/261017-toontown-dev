@@ -1522,13 +1522,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
         )
         .hint("target window, drawing or a view id (inspect.ui.tree lists them)")
     })?;
-    if matches!(w.ty, crate::shell::ViewType::Top | crate::shell::ViewType::Side) {
-        let mut e = crate::camera_view::staging_owner(w, "headless screenshots");
-        if let Some(d) = e.details.as_object_mut() {
-            d.insert("target".into(), json!(target));
-        }
-        return Err(e);
-    }
+    let ortho_view = matches!(w.ty, crate::shell::ViewType::Top | crate::shell::ViewType::Side);
     let camera_view = w.ty == crate::shell::ViewType::Camera;
     let (vw, vh) = (w.size.width.round(), w.size.height.round());
     let region = match &p.region {
@@ -1551,7 +1545,7 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
         return Err(inline_too_large(width, height, None, max_bytes));
     }
     let bg = &cx.ui().drawing().aids.background;
-    let colour = if camera_view {
+    let colour = if camera_view || ortho_view {
         // The Camera view shows the scene's background (05 §3.2), as a render does.
         cx.document()
             .ok()
@@ -1602,9 +1596,18 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
     } else {
         None
     };
-    let drawing_id = if camera_view { None } else { doc.as_ref().and_then(|d| cx.app().current_drawing(d)) };
+    let drawing_id =
+        if camera_view || ortho_view { None } else { doc.as_ref().and_then(|d| cx.app().current_drawing(d)) };
+    // A Top or Side view's composition (M6 C6.1, design note 1 §3): the items the final rasteriser draws.
+    let ortho = if ortho_view {
+        let answer = crate::canvas::ortho_scene(cx, &id)?;
+        Some(crate::canvas::ortho_items(&answer, 1.0, (region.0, region.1)))
+    } else {
+        None
+    };
     let capture = Capture {
         camera,
+        ortho,
         doc,
         drawing_id: drawing_id.clone(),
         cache: cx.planar_cache(),
@@ -1629,7 +1632,11 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
         view_id: id,
         source: "virtual".into(),
         drawing_id: drawing_id.map(|d| d.as_str().to_owned()),
-        note: if camera_view {
+        note: if ortho_view {
+            "headless: the Top or Side view's composition (elements edge-on, cameras and their wedges) on the scene's \
+               background; overlays are drawn by the interactive renderer only (05 lines 283-284)"
+                .into()
+        } else if camera_view {
             "headless: the camera composition through the Camera view's transform on the scene's background; overlays \
                are drawn by the interactive renderer only (05 lines 283-284, 06 §6.10)"
                 .into()
@@ -1675,6 +1682,8 @@ fn virtual_screenshot(cx: &Cx, p: &ScreenshotParams) -> Result<ScreenshotResult,
 struct Capture {
     /// The Camera view's render list and its output-pixels-to-capture matrix (C4.3a); `None` for the Drawing view.
     camera: Option<(render_list::RenderList, [f64; 6])>,
+    /// A Top or Side view's items (M6 C6.1); `None` otherwise.
+    ortho: Option<Vec<tt_render::Item>>,
     doc: Option<tt_model::document::Document>,
     drawing_id: Option<tt_model::Id>,
     cache: crate::planar::SharedCache,
@@ -1687,6 +1696,12 @@ impl Capture {
     /// Rasterises and encodes off the document thread: the PNG (base64) and its sha256.
     fn run(&self, stop: &dyn Fn() -> bool) -> Result<(String, String), CommandError> {
         let r = self.raster;
+        if let Some(items) = &self.ortho {
+            let scene =
+                tt_render::Scene { width: r.width, height: r.height, background: r.background, items: items.clone() };
+            let pixels = render::rasterise(&scene, stop)?;
+            return self.encode(&pixels);
+        }
         if let (Some((list, m)), Some(doc)) = (self.camera.as_ref(), self.doc.as_ref()) {
             let work = u64::from(r.width) * u64::from(r.height) / 1024;
             let (items, _, _) = render_list::items(doc, self.blobs.as_ref(), &self.cache, list, work)?;
