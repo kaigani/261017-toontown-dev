@@ -2936,8 +2936,10 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (`anim.prefs.set {boxHighlighting, keepSelectionVisible}`), line 1429 (`anim.prefs.*` write the 01 keys).
 - **Problem:** since M4 the Camera view reads the drawing aids' session copy set by `drawAid.selectionDisplay.set`; the
   01 keys exist and nothing reads them; `anim.prefs.set` writes two of them.
-- **Interim decision:** the 01 keys are the one home; `drawAid.selectionDisplay.set` writes them and the views and
-  `drawAid.get` read them; one state for the three commands and `prefs.set` (a test reads each through the others).
+- **Interim decision (pending the orchestrator's ruling):** `anim.prefs.*` read and write the 01 keys (05 line 1429), one
+  state with `prefs.set`. The aid and the keys stay two stores as M4 left them: the views follow the aid. Unifying them
+  (the keys as the one home) would change the views' default for *selection always visible* from off (the aid, built
+  with 02 §10.7's default) to on (01 §7.3 and 05 §16; SI-117 says 01 governs), so it is put to the orchestrator first.
 - **Question:** confirm that 02's aid and 05's preferences are the same setting.
 
 ## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)

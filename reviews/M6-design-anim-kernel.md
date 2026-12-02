@@ -37,13 +37,11 @@ then). `anim.prefs.get` answers A line 1310's ten members from the keys:
 | `constantKeysByDefault` | `staging.keyframes.constantByDefault` |
 | `depthNudgeStep` | `staging.depthNudgeStep` |
 
-**One home for the selection display (SI-232).** The Camera view's selection display is read today from the session's
-drawing aids (`drawAid.selectionDisplay.set`, 02 §10.7), while 01 §7.3 has keys for the same three booleans
-(`staging.selection.boxHighlight`, `.alwaysVisible`, `.outline`) that nothing reads, and `anim.prefs.set` now writes two
-of them. Three commands, one state: the keys become the home; `drawAid.selectionDisplay.set` writes them, the scene
-answer and `drawAid.get` read them, `anim.prefs.*` and `prefs.set` reach the same values. The search rule's run first
-(the reviewer files naming `selectionDisplay`: `c42a_r1_review.rs`, `c43/camera.rs`, `c44b_interactive_target.rs`, the
-live runners); a failing reviewer test goes to the orchestrator before it is touched (F-11).
+**The selection display (SI-232).** The Camera view reads its selection display from the session's drawing aids
+(`drawAid.selectionDisplay.set`, 02 §10.7), while 01 §7.3 has keys for the same three booleans that nothing reads; 05
+line 1429 makes `anim.prefs.*` write those keys. C6.1a builds `anim.prefs.*` on the keys (one state with `prefs.set`,
+tested). Making the keys the views' one home would change the default of *selection always visible* in the views from
+off (the aid) to on (01, 05 §16; SI-117: 01 governs): put to the orchestrator before any change to the M4 path.
 
 ## 3. Node read and options (05 §8, §19.3)
 
