@@ -2,7 +2,7 @@
 //! §19.3; M6 C6.1; design note 3 §3-§4): `anim.node.get`, `anim.node.options.set`, `anim.node.pathDisplay.set`,
 //! `anim.flip.apply`, `anim.depth.move`, `anim.reset.apply`, `anim.stretch.apply`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -364,7 +364,7 @@ pub(crate) fn anim_node_options_set(cx: &mut Cx, p: OptionsParams) -> Result<Nod
             ops.push(op("replace", "/deformable", Some(json!(d))));
         }
         if p.group_on_export.is_some() || p.composite_for_export_group.is_some() {
-            let g = e.export_group().clone().unwrap_or(tt_model::entities::element::ExportGroup {
+            let g = (*e.export_group()).unwrap_or(tt_model::entities::element::ExportGroup {
                 group_on_vector_export: false,
                 add_composite: false,
             });
@@ -429,7 +429,7 @@ pub(crate) fn anim_node_path_display_set(cx: &mut Cx, p: PathDisplayParams) -> R
     }
     let mut changed = Vec::new();
     for (scene, ids) in by_scene {
-        let set = cx.session_mut().timeline.path_display.entry(scene).or_insert_with(BTreeSet::new);
+        let set = cx.session_mut().timeline.path_display.entry(scene).or_default();
         for id in ids {
             let k = id.as_str().to_owned();
             let did = if p.visible { set.insert(k) } else { set.remove(&k) };

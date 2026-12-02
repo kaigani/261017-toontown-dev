@@ -99,6 +99,8 @@ fn peg_only_and_snap_last_key_are_the_staging_keys() {
         ok(&h, "prefs.set", json!({"values": {"staging.pegOnlyMode": false}}));
     });
     assert!(named(&ev, "prefs.changed").len() == 1);
+    // One state, one event (05 line 1317): prefs.set on the key raises the area's event too.
+    assert_eq!(named(&ev, "anim.display.changed"), vec![&json!({"option": "pegOnlyMode", "value": false})]);
     let ev = events_of(&h, || {
         ok(&h, "anim.pegOnlyMode.set", json!({"enabled": true}));
     });
@@ -527,4 +529,31 @@ fn both_families_raise_the_hierarchy_event_once_per_step() {
         assert_eq!(got.len(), 1, "{cmd}: {ev:?}");
         assert_eq!(got[0]["nodeIds"], json!([id(&h, BG)]));
     }
+}
+
+/// Plan §9: Constant Z: the node's flag (`anim.node.options.set {lockDepth}`, 05 line 600) is the path's flag
+/// `anim.path.get` reads; a segment's (`anim.path.lockDepth.set`, 05 line 1256) stays the keyframe's own.
+#[test]
+fn constant_z_is_one_flag_for_the_node_and_the_path() {
+    let h = fixture();
+    assert_eq!(ok(&h, "anim.path.get", json!({"nodeId": BOB}))["lockDepth"], json!(false));
+    ok(&h, "anim.node.options.set", json!({"nodeIds": [BOB], "lockDepth": true}));
+    assert_eq!(ok(&h, "anim.path.get", json!({"nodeId": BOB}))["lockDepth"], json!(true));
+    assert_eq!(ok(&h, "anim.node.get", json!({"nodeId": BOB}))["options"]["lockDepth"], json!(true));
+    ok(&h, "anim.path.lockDepth.set", json!({"nodeId": BOB, "frame": 1, "enabled": true}));
+    let p = ok(&h, "anim.path.get", json!({"nodeId": BOB}));
+    assert_eq!(p["points"][0]["lockDepth"], json!(true), "the segment's own flag");
+    assert_eq!(p["lockDepth"], json!(true), "the node's flag unchanged");
+}
+
+/// Plan §12: no C6.1 command is still declared without a handler, and the C6.1 owners left the registry.
+#[test]
+fn no_c61_command_is_still_not_implemented() {
+    let registry = tt_executor::registry().unwrap();
+    let left: Vec<&str> = registry
+        .entries()
+        .filter(|e| matches!(e.status(), tt_registry::Status::NotImplemented { owner } if owner.starts_with("M6 C6.1")))
+        .map(tt_registry::Entry::id)
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
 }

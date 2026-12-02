@@ -927,7 +927,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.recovery.open` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
 | `project.recovery.open` | `project.recoveryNotFound` | parameter | the recovery entry the caller names does not exist |  |
 | `project.saveAs` | `project.pathInsideProject` | parameter | the path the caller gives is inside the project |  |
-| `render.frame.run` | `anim.notTransformable` | unreachable | the Top and Side views' paths are read only for the transformable nodes the overlay keeps (`scene_overlay::displayed` leaves out bones and sounds) |  |
 | `render.frame.run` | `anim.valueOutOfRange` | unreachable | the only site on the Top and Side views' path is the overlay's nudge vector, which drops its refusals (`if let (Ok(r), Ok(u))`) |  |
 | `render.frame.run` | `inspect.behindCamera` | unreachable | the Top and Side views' composition never projects through a camera; `camera_view::behind` is on the Camera view's paths, which a Top or Side render does not take |  |
 | `render.frame.run` | `anim.notFound` | parameter | the camera the caller names does not exist |  |

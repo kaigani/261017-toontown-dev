@@ -34,11 +34,13 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-231 | snap last keyframe behaves as 05 §6.5 | correct 01's description? |
 | SI-232 | `anim.prefs.*` on the 01 keys; the aid and the keys two stores until ruled | 02's aid and 05's preferences one setting? |
 | SI-233 | `keepWorld` corrects the static values only | what do key offsets add? |
+| SI-234 | a Top / Side view without a camera shows no segment (as SI-147) | confirm, or list elements without a camera? |
 
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 
 | Test (owner) | Runs | Done |
 |---|---|---|
+| the reviewer's `tests/adversarial/c43b-r2s-static.py` (parity counts: `total == action + read + agent + deferred`) on both `check` jobs; `lint` and `desktop diagnostics` clippy (`-D warnings`: a function not yet used) | 46786294097 (on `f12d288b`, cancelled once superseded) | **defects of that intermediate commit, not margins:** the parity manifest (`desktop/src/ui-bindings/parity.json`) was regenerated only in `e97588cd` (the worktree had no `node_modules` until then), and `anim_display::peg_only` was used only from `e97588cd`. Locally on the later head: 86/86 reviewer Python suites, clippy clean. No reviewer file touched |
 
 ## 8. Known limits
 

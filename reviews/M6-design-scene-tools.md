@@ -103,10 +103,23 @@ space:
 world positions; `anim.path.sample` calls it, and so does every overlay; a test compares the command's samples with the
 answer's markers and ghost points mapped back through the view (C6.1a, the condition of F-4).
 
-**Windowing and cost** (plan §11): paths only for displayed nodes; markers only within the node's range; each list cut
-to the visible rectangle plus a 64-pixel margin; at most 10,000 points per list per view (the list is then thinned by a
-stride the answer states, so the window knows it is thinned). Pegs with Show all pegs on a 200-peg scene: 200 paths;
+**Windowing and cost** (plan §11): paths only for displayed nodes; each path, its markers, its pivot path and its
+ghosts drawn over the node's bar cut to its first and last motion keyframes (before the first and after the last the
+node holds still, 05 §2.10, so every marker there lies on the end point); the markers' frame stride fixed before any
+sampling from the total span of the view's paths, so at most about 10,000 markers are computed per view, and each
+polyline gets its share of 40,000 samples (at most 2,000 per path, at least 16); `thinned` says so. (As built: the
+first budgets run on the M5 §6.2 scene computed every frame of 9,999-frame bars.) Pegs with Show all pegs on a 200-peg scene: 200 paths;
 measured in the budgets (§9).
+
+**The samples are cached** (as built, after the second budgets run): the parent-space samples (polylines, motion
+points, markers, pivot paths) and the world-space ghost samples depend on neither the frame shown nor the view, only on
+the document, the scene, the displayed nodes and the three display options that add samples. They are kept per thread
+(four entries) keyed by the project, the document revision (new on every commit, undo and redo included) and those
+inputs, and are served only when the context reads the committed document (no transaction open, nothing staged).
+An answer maps them through the parent's world matrix at the frame shown and the view, and samples only the
+current-frame indicators; so a pan, a zoom, a new frame and a press after an answer sample nothing, and the first
+answer after a commit pays the sampling once. The press takes the Top / Side composition without the overlays
+(`canvas::ortho_composition`), once, for the boxes and the wedge handles.
 
 ## 6. Gestures and their commands (each a row of the gesture table, `crates/executor/src/gesture-table.json`)
 

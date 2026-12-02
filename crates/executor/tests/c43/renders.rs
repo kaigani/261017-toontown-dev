@@ -26,10 +26,11 @@ fn an_active_view_render_of_the_camera_view_is_the_camera_composition() {
         json!({ "composition": "activeView", "from": 1, "to": 2, "directory": std::env::temp_dir().join("tt-c43-range").to_string_lossy(), "createDirs": true, "onConflict": "overwrite" }),
     );
     assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("render.compositionUnavailable", Some("range")));
-    // Top and Side views: M6 C6.1 (precheck equal to the handler).
+    // Top and Side views (M6 C6.1, 09 line 1013): the view's own composition, not the camera's.
     ok(&h, "view.active.set", json!({ "viewId": "topView" }));
-    let e = err(&h, "render.frame.run", json!({ "composition": "activeView" }));
-    assert_eq!((e.code.as_str(), e.details["owner"].as_str()), ("render.compositionUnavailable", Some("M6 C6.1")));
+    let top = ok(&h, "render.frame.run", json!({ "composition": "activeView", "scale": 0.25 }));
+    assert_eq!(top["mimeType"], "image/png");
+    assert_ne!(top["sha256"], camera["sha256"], "a Top view render is the Top view, not the camera composition");
 }
 
 #[test]

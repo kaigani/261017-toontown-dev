@@ -405,6 +405,29 @@ fn toggle_fill(
             ("visible", !t.parameter_rows.get(id).copied().unwrap_or(!t.parameter_rows_hidden))
         }
         "timeline.soundWaveforms.set" => ("enabled", s.timeline.waveforms_off),
+        // The scene views' display options, peg-only mode and snap last keyframe (05 §4, §6.1, §6.5; M6 C6.1).
+        "anim.display.allPegs.set" => ("enabled", !ui.drawing().staging.all_pegs),
+        "anim.display.pivotPath.set" => ("enabled", !ui.drawing().staging.pivot_path),
+        "anim.display.pegGhosts.set" => ("enabled", !ui.drawing().staging.peg_ghosts),
+        "anim.display.arms.set" => ("enabled", !ui.drawing().staging.arms),
+        "anim.display.frameMarkers.set" => ("enabled", !ui.drawing().staging.frame_markers),
+        "anim.display.envelopes.set" => ("enabled", !ui.drawing().staging.envelopes),
+        "anim.display.smoothPaths.set" => {
+            let key = crate::commands::anim_display::SMOOTH_PATHS_KEY;
+            ("enabled", !s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(true))
+        }
+        "anim.display.antialiasToolOverlays.set" => {
+            let key = crate::commands::anim_display::SMOOTH_TOOLS_KEY;
+            ("enabled", !s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(true))
+        }
+        "anim.pegOnlyMode.set" => (
+            "enabled",
+            !s.env.pref(crate::commands::anim_display::PEG_ONLY_KEY).and_then(|v| v.as_bool()).unwrap_or(false),
+        ),
+        "anim.snapLastKey.set" => (
+            "enabled",
+            !s.env.pref(crate::commands::anim_display::SNAP_LAST_KEY).and_then(|v| v.as_bool()).unwrap_or(false),
+        ),
         "anim.path.lockDepth.set" => {
             let doc = &s.project.as_ref()?.doc;
             let id = tt_model::Id::parse(params.get("nodeId").and_then(Value::as_str)?).ok()?;
@@ -670,6 +693,31 @@ fn complete(
     let focused_view = &s.ui.shell().sensors.focused_view;
     if command_id == "element.current.move" && !params.contains_key("order") && !focused_view.is_empty() {
         params.insert("order".to_owned(), json!(focused_view));
+    }
+    // A flip from the GUI keys the animated scale while a keyframing scene tool is current, else it sets the static
+    // scale (05 §6.3 line 486; M6 C6.1, design note 4 §3.4). The command itself never reads the tool (05 line 1184).
+    if command_id == "anim.flip.apply" && !params.contains_key("target") {
+        let keyed = matches!(s.ui.shell().scene_tool.as_str(), "transform" | "rotate" | "skew" | "scale");
+        params.insert("target".to_owned(), json!(if keyed { "key" } else { "static" }));
+        if keyed && !params.contains_key("frame") {
+            params.insert("frame".to_owned(), json!(s.app.frame.max(1)));
+        }
+    }
+    // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4).
+    let staging: Vec<String> = s.app.selection_list("staging").to_vec();
+    if !staging.is_empty() {
+        match command_id {
+            "anim.hierarchy.attach" if !params.contains_key("childIds") => {
+                params.insert("childIds".to_owned(), json!(staging));
+            }
+            "anim.hierarchy.detach" if !params.contains_key("nodeIds") => {
+                params.insert("nodeIds".to_owned(), json!(staging));
+            }
+            "anim.peg.create" if params.get("wrapIds") == Some(&json!([])) => {
+                params.insert("wrapIds".to_owned(), json!(staging));
+            }
+            _ => {}
+        }
     }
     let schema = entry.map(tt_registry::Entry::params_schema).unwrap_or(Value::Null);
     let dialog = schema

@@ -917,6 +917,24 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
 /// # Errors
 /// `no.project`; `render.noScene`; the evaluator's refusals.
 pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, CommandError> {
+    let (mut out, o) = ortho_composition(cx, view_id)?;
+    let boxes = ortho_boxes(&out);
+    let mapping = crate::scene_mapping::SceneMapping::Ortho(o);
+    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
+    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &boxes)?;
+    out.staging = Some(staging);
+    Ok(out)
+}
+
+/// A Top or Side answer's composition (background, segments, cameras) without the staging overlays, and its mapping:
+/// what a press picks in (the furniture's boxes, the wedge handles).
+///
+/// # Errors
+/// As [`ortho_scene`].
+pub(crate) fn ortho_composition(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+) -> Result<(Scene, crate::ortho_view::Ortho), CommandError> {
     use crate::commands::render_list::{self, DU_PER_FIELD, Overrides, Request, Verdict};
     let w = cx.ui().shell().view(view_id)?.clone();
     let o = crate::ortho_view::ortho(cx, &w)?;
@@ -1039,8 +1057,13 @@ pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, Co
             });
         }
     }
+    Ok((out, o))
+}
+
+/// The view-pixel boxes of a Top or Side composition's segments and cameras (what the furniture surrounds).
+pub(crate) fn ortho_boxes(scene: &Scene) -> Vec<(Id, [f64; 4])> {
     let mut boxes: Vec<(Id, [f64; 4])> = Vec::new();
-    for s in out.segments.iter().flatten() {
+    for s in scene.segments.iter().flatten() {
         let Ok(id) = Id::parse(&s.element_id) else { continue };
         let xs = s.outline.map(|q| q[0]);
         let ys = s.outline.map(|q| q[1]);
@@ -1048,16 +1071,12 @@ pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, Co
         let hi = |v: [f64; 4]| v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         boxes.push((id, [lo(xs), lo(ys), hi(xs), hi(ys)]));
     }
-    for c in out.cameras.iter().flatten() {
+    for c in scene.cameras.iter().flatten() {
         let Ok(id) = Id::parse(&c.element_id) else { continue };
         let r = crate::scene_pick::CAMERA_PX;
         boxes.push((id, [c.position[0] - r, c.position[1] - r, c.position[0] + r, c.position[1] + r]));
     }
-    let mapping = crate::scene_mapping::SceneMapping::Ortho(o);
-    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
-    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &boxes)?;
-    out.staging = Some(staging);
-    Ok(out)
+    boxes
 }
 
 /// The current drawing's selection for the scene (frame-loop note §7.1): `draw.selection.get`'s geometry.

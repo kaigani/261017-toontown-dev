@@ -2948,6 +2948,19 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   exact; `approximated` reports a shear the single skew channel cannot hold.
 - **Question:** confirm, or say what "offsets every key" adds to the static correction.
 
+## SI-234 — a Top or Side view of a scene without a camera (M6 C6.1a budgets; interim)
+
+- **Sections:** 05 §3.3-§3.4 (the Top and Side views show the elements as segments and the cameras), canvas format
+  §12.1 (`segments`: each element the render list shows), 09 (`render.noCamera`), SI-147 (the Camera view without a
+  camera).
+- **Problem:** a new project's scene has no camera; the render list, and so the segments, need one. Found when the
+  budgets example opened the plan's §6.2 scene (built from `project.create`): the Top view drew no element.
+- **Interim decision:** as SI-147: the view answers its background, the staging overlays (paths, markers, ghosts:
+  they need no camera) and no segment; a press there picks no element. The pixels per field use the project's camera
+  width (SI-227).
+- **Question:** confirm, or have the Top and Side views list the scene's elements without a camera (each element's
+  drawing bounds through its world matrix, no frame verdicts).
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

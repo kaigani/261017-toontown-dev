@@ -39,6 +39,19 @@ pub(crate) const PREF_KEYS: &[(&str, &str)] = &[
     ("depthNudgeStep", "staging.depthNudgeStep"),
 ];
 
+/// The `anim.display.changed` option a preference key is (05 line 1317: "a display option or preference of this
+/// area"), `None` for keys of other areas. `prefs.set`, `prefs.reset` and the commands of this module all stage keys
+/// through `prefs::stage`, which raises the event once per changed key: one state, one event.
+pub(crate) fn option_of_key(key: &str) -> Option<&'static str> {
+    match key {
+        SMOOTH_PATHS_KEY => Some("smoothPaths"),
+        SMOOTH_TOOLS_KEY => Some("antialiasToolOverlays"),
+        PEG_ONLY_KEY => Some("pegOnlyMode"),
+        SNAP_LAST_KEY => Some("snapLastKey"),
+        k => PREF_KEYS.iter().find(|(_, key)| *key == k).map(|(m, _)| *m),
+    }
+}
+
 fn pref_bool(cx: &Cx, key: &str, default: bool) -> bool {
     cx.pref(key).and_then(|v| v.as_bool()).unwrap_or(default)
 }
@@ -123,13 +136,10 @@ fn set_staging(
     EnabledResult { enabled }
 }
 
-/// Sets one option that is a preference key; announces a change (`prefs.changed` comes with the key's staging).
-fn set_key(cx: &mut Cx, option: &str, key: &str, enabled: bool) -> Result<EnabledResult, CommandError> {
-    let before = cx.pref(key).and_then(|v| v.as_bool());
+/// Sets one option that is a preference key (its `prefs.changed` and `anim.display.changed` come with the key's
+/// staging, [`option_of_key`]).
+fn set_key(cx: &mut Cx, key: &str, enabled: bool) -> Result<EnabledResult, CommandError> {
     super::timeline::write_pref(cx, key, json!(enabled), "/enabled")?;
-    if before != Some(enabled) {
-        announce(cx, option, json!(enabled));
-    }
     Ok(EnabledResult { enabled })
 }
 
@@ -221,7 +231,7 @@ pub(crate) fn anim_display_envelopes_set(cx: &mut Cx, p: EnabledParams) -> Resul
     gui = "View > Staging Display and the scene views' context menu: Smooth Paths (M6 C6.1)",
 )]
 pub(crate) fn anim_display_smooth_paths_set(cx: &mut Cx, p: EnabledParams) -> Result<EnabledResult, CommandError> {
-    set_key(cx, "smoothPaths", SMOOTH_PATHS_KEY, p.enabled)
+    set_key(cx, SMOOTH_PATHS_KEY, p.enabled)
 }
 
 #[command(
@@ -237,7 +247,7 @@ pub(crate) fn anim_display_antialias_tool_overlays_set(
     cx: &mut Cx,
     p: EnabledParams,
 ) -> Result<EnabledResult, CommandError> {
-    set_key(cx, "antialiasToolOverlays", SMOOTH_TOOLS_KEY, p.enabled)
+    set_key(cx, SMOOTH_TOOLS_KEY, p.enabled)
 }
 
 #[command(
@@ -284,7 +294,7 @@ pub(crate) fn anim_display_changed(_cx: &mut Cx, _p: NoParams) -> Result<Display
     gui = "Animation menu: Peg-Only Mode; the Animation tools palette (M6 C6.1)",
 )]
 pub(crate) fn anim_peg_only_mode_set(cx: &mut Cx, p: EnabledParams) -> Result<EnabledResult, CommandError> {
-    set_key(cx, "pegOnlyMode", PEG_ONLY_KEY, p.enabled)
+    set_key(cx, PEG_ONLY_KEY, p.enabled)
 }
 
 #[command(
@@ -297,7 +307,7 @@ pub(crate) fn anim_peg_only_mode_set(cx: &mut Cx, p: EnabledParams) -> Result<En
     gui = "Animation menu: Snap Last Keyframe (M6 C6.1)",
 )]
 pub(crate) fn anim_snap_last_key_set(cx: &mut Cx, p: EnabledParams) -> Result<EnabledResult, CommandError> {
-    set_key(cx, "snapLastKey", SNAP_LAST_KEY, p.enabled)
+    set_key(cx, SNAP_LAST_KEY, p.enabled)
 }
 
 // ----- anim.prefs.* -------------------------------------------------------------------------------------------------
@@ -445,7 +455,6 @@ pub(crate) fn anim_prefs_set(cx: &mut Cx, p: PrefsParams) -> Result<PrefsResult,
     ];
     let themes = cx.session().env.settings.theme_ids();
     let mut values = Map::new();
-    let mut changed = Vec::new();
     // Every value is checked against its key first: one invalid value changes nothing (01 §12.1 rule 15).
     for (member, v) in given {
         let Some(v) = v else { continue };
@@ -456,14 +465,8 @@ pub(crate) fn anim_prefs_set(cx: &mut Cx, p: PrefsParams) -> Result<PrefsResult,
             }
             e
         })?;
-        if !cx.pref(key).is_some_and(|now| super::prefs::same(&now, &v)) {
-            changed.push((member, v.clone()));
-        }
         values.insert(key.to_owned(), v);
     }
     super::prefs::stage(cx, values)?;
-    for (member, v) in changed {
-        announce(cx, member, v);
-    }
     Ok(PrefsResult { prefs: read_prefs(cx) })
 }

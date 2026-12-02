@@ -281,30 +281,18 @@ pub(crate) fn camera_boxes(chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4
 
 /// What a scene view shows with a box: element id and box (view pixels), front-most last; and the Camera view's render
 /// list for its pick.
-fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<(Vec<(Id, [f64; 4])>, Option<RenderList>), CommandError> {
+/// What a press picks in: the boxes the view shows, the Camera view's render list, the Top / Side composition.
+type Shown = (Vec<(Id, [f64; 4])>, Option<RenderList>, Option<crate::canvas::Scene>);
+
+fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<Shown, CommandError> {
     match m {
         SceneMapping::Camera(chain) => {
             let list = render_list(cx, chain)?;
-            Ok((camera_boxes(chain, &list), Some(list)))
+            Ok((camera_boxes(chain, &list), Some(list), None))
         }
         SceneMapping::Ortho(o) => {
-            let scene = crate::canvas::ortho_scene(cx, &o.view_id)?;
-            let mut out: Vec<(Id, [f64; 4])> = Vec::new();
-            for s in scene.segments.into_iter().flatten() {
-                let Ok(id) = Id::parse(&s.element_id) else { continue };
-                let (mut b0, mut b1) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
-                for q in s.outline {
-                    b0 = [b0[0].min(q[0]), b0[1].min(q[1])];
-                    b1 = [b1[0].max(q[0]), b1[1].max(q[1])];
-                }
-                out.push((id, [b0[0], b0[1], b1[0], b1[1]]));
-            }
-            for c in scene.cameras.into_iter().flatten() {
-                let Ok(id) = Id::parse(&c.element_id) else { continue };
-                let r = crate::scene_pick::CAMERA_PX;
-                out.push((id, [c.position[0] - r, c.position[1] - r, c.position[0] + r, c.position[1] + r]));
-            }
-            Ok((out, None))
+            let (scene, _) = crate::canvas::ortho_composition(cx, &o.view_id)?;
+            Ok((crate::canvas::ortho_boxes(&scene), None, Some(scene)))
         }
     }
 }
@@ -535,7 +523,7 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let doc = cx.document()?;
     let ortho = matches!(m, SceneMapping::Ortho(_));
     let peg_only = crate::commands::anim_display::peg_only(cx);
-    let (boxes, list) = shown_boxes(cx, &m)?;
+    let (boxes, list, composition) = shown_boxes(cx, &m)?;
     let sel = selected(cx);
     let bbox = union(sel.iter().filter_map(|id| node_box(doc, id, &boxes)));
     let pivot = match pivot_kind(tool) {
@@ -576,11 +564,9 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
         }
         // The cameras' wedge handles (Top / Side; ruling F-3: drawn, not dragged, until C6.2).
         if grab == Grab::Empty && ortho {
-            let scene = crate::canvas::ortho_scene(cx, view_id)?;
-            let on_handle = scene
-                .cameras
+            let on_handle = composition
                 .iter()
-                .flatten()
+                .flat_map(|s| s.cameras.iter().flatten())
                 .any(|c| c.handles.iter().any(|h| dist(Point { x: h[0], y: h[1] }, v) <= HANDLE_PX));
             if on_handle {
                 grab = Grab::Wedge;
@@ -776,7 +762,7 @@ pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, 
     } else {
         // A rubber band (Select and Transform; 05 line 397): every unlocked element whose box touches the rectangle.
         let r = [p0.x.min(pn.v.x), p0.y.min(pn.v.y), p0.x.max(pn.v.x), p0.y.max(pn.v.y)];
-        let (boxes, _) = shown_boxes(cx, &pr.mapping)?;
+        let (boxes, _, _) = shown_boxes(cx, &pr.mapping)?;
         let mut out: Vec<String> = Vec::new();
         let mut refused = None;
         for (id, b) in &boxes {

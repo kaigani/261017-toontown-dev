@@ -1687,6 +1687,13 @@
         "tool": "transform"
       },
       "varies": []
+    },
+    {
+      "title": "Cycle the rotate tools",
+      "result": {
+        "tool": "rotate"
+      },
+      "varies": []
     }
   ],
   "anim.transform.set": [

@@ -555,6 +555,12 @@ impl Cx {
         }
     }
 
+    /// Whether [`Cx::document`] is the committed document (no transaction open, nothing staged): what a cache keyed by
+    /// the document revision may serve, since the revision changes on every commit (undo and redo included).
+    pub(crate) fn reads_committed(&self) -> bool {
+        self.txns.is_empty() && self.staged.is_none()
+    }
+
     pub(crate) fn app(&self) -> &AppContext {
         &self.session.app
     }

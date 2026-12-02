@@ -232,10 +232,16 @@ fn stage_also(cx: &mut Cx, values: Map<String, Value>, also: Vec<String>) -> Res
     let mut keys: Vec<String> = values.keys().cloned().chain(also).collect();
     keys.sort();
     let src = source(cx);
+    // 05 line 1317: a staging preference or display option changed (M6 C6.1; one event for every path that sets one).
+    let staged: Vec<(&'static str, Value)> =
+        values.iter().filter_map(|(k, v)| super::anim_display::option_of_key(k).map(|o| (o, v.clone()))).collect();
     if !values.is_empty() {
         cx.defer(Effect::Prefs(values));
     }
     cx.emit("prefs.changed", json!({ "keys": keys, "source": src }));
+    for (option, value) in staged {
+        cx.emit("anim.display.changed", json!({ "option": option, "value": value }));
+    }
     Ok(())
 }
 

@@ -45,7 +45,7 @@ impl Ortho {
 
     /// Plane coordinates and the depth axis's value → a scene point.
     #[must_use]
-    pub fn from_plane(&self, q: Point, depth: f64) -> [f64; 3] {
+    pub fn scene_of_plane(&self, q: Point, depth: f64) -> [f64; 3] {
         match self.ty {
             ViewType::Side => [depth, q.y, -q.x],
             _ => [q.x, depth, -q.y],
@@ -61,7 +61,7 @@ impl Ortho {
     /// View pixels → the scene point with `depth` on the depth axis.
     #[must_use]
     pub fn view_to_scene(&self, v: Point, depth: f64) -> [f64; 3] {
-        self.from_plane(apply(&self.view_to_plane, v), depth)
+        self.scene_of_plane(apply(&self.view_to_plane, v), depth)
     }
 
     /// A view-pixel delta → a world-space delta along the two visible axes (the depth axis unchanged; 05 §3.5): a
