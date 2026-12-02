@@ -135,6 +135,11 @@ pub struct StagingOverlay {
     /// The [`MAX_POINTS`] safety ceiling cut frame ticks the 2-pixel rule would have kept (ruling F-19 item 5: the
     /// answer says so). Keys' and the current frame's ticks are never cut.
     pub capped: bool,
+    /// For a press only ([`build_for_pick`]): the kept ticks shared with the answer that kept them, not copied into
+    /// `markers` (the pick bound, F-14). Never serialized.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub(crate) kept_ticks: Option<Arc<(Vec<MarkerAt>, bool, bool)>>,
 }
 
 /// Places a world point in the view's overlay space: camera output pixels (Camera view), view pixels (Top / Side).
@@ -365,6 +370,22 @@ struct GhostEntry {
     samples: Rc<GhostSamples>,
 }
 
+/// What one answer's frame ticks depend on: the samples (by identity: the same document state, displayed nodes and
+/// options), the mapping (its `Debug` form: the frame, the view's transform, the camera at the frame) and the view's size.
+/// A press after the answer that drew the view picks from the ticks that answer kept (F-19 item 5), without computing
+/// them again (the pick bound, F-14).
+struct TickKey {
+    samples: Rc<Samples>,
+    mapping: String,
+    view: [u64; 2],
+}
+
+/// The ticks an answer kept, with its `thinned` and `capped`.
+type KeptTicks = Arc<(Vec<MarkerAt>, bool, bool)>;
+
+/// Tick sets kept per thread.
+const TICK_SETS: usize = 4;
+
 /// A node's evaluator data kept with the dependencies it was read under.
 type KeptNode = (Deps, Rc<tt_anim::node::NodeData>);
 
@@ -374,6 +395,7 @@ thread_local! {
     static GHOSTS: RefCell<HashMap<(String, Id, Id), GhostEntry>> = RefCell::new(HashMap::new());
     /// The evaluator's data of each node an answer evaluated (its curves read), under the node's dependencies.
     static NODE_DATA: RefCell<HashMap<(String, Id), KeptNode>> = RefCell::new(HashMap::new());
+    static TICKS: RefCell<Vec<(TickKey, KeptTicks)>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Hands `ev` the kept data of `ids` whose dependencies hold; returns the ids it had to leave to `ev` to read.
@@ -814,11 +836,19 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     let share = (MAX_TICK_FRAMES / s.nodes.len().max(1)).max(16);
     let ticks = Ticks { cacheable, project: &project, now: frame, share, view };
     let mut all_ticks: Vec<(MarkerAt, bool)> = Vec::new();
+    let tick_key =
+        TickKey { samples: s.clone(), mapping: format!("{m:?}"), view: [view[0].to_bits(), view[1].to_bits()] };
+    let same = |k: &TickKey| {
+        Rc::ptr_eq(&k.samples, &tick_key.samples) && k.mapping == tick_key.mapping && k.view == tick_key.view
+    };
+    let kept_ticks: Option<KeptTicks> = (cacheable && display.frame_markers)
+        .then(|| TICKS.with(|t| t.borrow().iter().find(|(k, _)| same(k)).map(|(_, v)| v.clone())))
+        .flatten();
     for n in &s.nodes {
         let id = &n.id;
         let parent = ev.parent_world(id, frame).map_err(eval_error)?;
         let to_overlay = |p: [f64; 3]| place(m, parent.apply(p));
-        if display.frame_markers {
+        if display.frame_markers && kept_ticks.is_none() {
             let mut flags = StagingOverlay::default();
             all_ticks.extend(node_ticks(&mut ev, &ticks, n, m, &parent, &mut flags)?);
             out.thinned |= flags.thinned;
@@ -893,6 +923,28 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
         });
     }
     out.markers = all_ticks.into_iter().map(|(t, _)| t).collect();
+    match &kept_ticks {
+        Some(k) => {
+            if full {
+                out.markers.clone_from(&k.0);
+            } else {
+                out.kept_ticks = Some(k.clone());
+            }
+            out.thinned |= k.1;
+            out.capped |= k.2;
+        }
+        None if cacheable && display.frame_markers => {
+            let kept: KeptTicks = Arc::new((out.markers.clone(), out.thinned, out.capped));
+            TICKS.with(|t| {
+                let mut t = t.borrow_mut();
+                if t.len() >= TICK_SETS {
+                    t.remove(0);
+                }
+                t.push((tick_key, kept));
+            });
+        }
+        None => {}
+    }
     // Element arms (05 line 374): with the Rotate tool, each selected peg with two or more attached elements.
     if display.arms && cx.ui().shell().scene_tool == "rotate" {
         let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();

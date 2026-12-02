@@ -565,8 +565,8 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     // so a click there reaches the content.
     let now = m.frame();
     // The nearest kept tick within the pick distance (ticks may lie 2 view pixels apart, F-19 item 5).
-    let marker = ov
-        .markers
+    let ticks: &[crate::scene_overlay::MarkerAt] = ov.kept_ticks.as_ref().map_or(&ov.markers, |k| &k.0);
+    let marker = ticks
         .iter()
         .filter(|mk| mk.frame != now)
         .map(|mk| (dist(overlay_to_view(&m, mk.at), v), mk.frame))
