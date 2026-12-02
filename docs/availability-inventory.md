@@ -197,6 +197,68 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
 | `anim.tool.set` | `command.notImplemented` | parameter | the caller's `tool` or `cycleRotate`: the scene tools other than Select and Transform, and cycle rotate, are M6's (C4.3 plan answer 2) |  |
+| `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
+| `anim.depth.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.depth.move` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.flip.apply` | `anim.channelUnsupported` | precheck | a camera among the targets (a camera is rigid, 05 §2.6) | refuse: camera-selected · pass: element |
+| `anim.flip.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 or outside the node's range |  |
+| `anim.flip.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
+| `anim.flip.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.flip.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.flip.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.flip.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.hierarchy.attach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
+| `anim.hierarchy.attach` | `anim.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
+| `anim.hierarchy.attach` | `anim.noAttachTarget` | parameter | the caller asks for the next object above and there is none at that level (05 line 528) |  |
+| `anim.hierarchy.attach` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.hierarchy.attach` | `anim.valueOutOfRange` | parameter | only with `keepWorld`: the new parent's world matrix is singular, or the evaluator's refusal |  |
+| `anim.hierarchy.attach` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.hierarchy.attach` | `element.hierarchyCycle` | parameter | the parent the caller names would make a cycle |  |
+| `anim.hierarchy.attach` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.hierarchy.attach` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.hierarchy.detach` | `anim.frameInvalid` | unreachable | the frame is the current frame (`scene_frame` without a value), always within 1-100000 |  |
+| `anim.hierarchy.detach` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.hierarchy.detach` | `anim.valueOutOfRange` | parameter | only with `keepWorld`: the new parent's world matrix is singular, or the evaluator's refusal |  |
+| `anim.hierarchy.detach` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.hierarchy.detach` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.hierarchy.select` | `command.disabled` | parameter | the relative the caller asks for does not exist (a root has no parent) |  |
+| `anim.hierarchy.select` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.node.get` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 or outside the node's range |  |
+| `anim.node.get` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.get` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.node.get` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.node.options.set` | `anim.channelUnsupported` | parameter | an option the caller gives does not apply to the node kind |  |
+| `anim.node.options.set` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.options.set` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.node.options.set` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.node.pathDisplay.set` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.node.pathDisplay.set` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.peg.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `anim.peg.create` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.peg.create` | `element.countOutOfRange` | parameter | the count is out of range |  |
+| `anim.peg.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
+| `anim.peg.create` | `element.nameTooLong` | parameter | the name is too long |  |
+| `anim.peg.create` | `element.notCellBased` | parameter | a cell parameter given for an element type without cells |  |
+| `anim.peg.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist) |  |
+| `anim.peg.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.reset.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.reset.apply` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.reset.apply` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.stretch.apply` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.stretch.apply` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.stretch.apply` | `anim.valueOutOfRange` | parameter | a value is out of range (the evaluator's refusal for the node the caller names) |  |
+| `anim.view.get` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `render.noCamera` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.get` | `render.noScene` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `anim.notFound` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `anim.valueOutOfRange` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `arg.invalid` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `render.noCamera` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
+| `anim.view.slot.select` | `render.noScene` | unreachable | the view's scale falls back to the default camera's when the Camera chain cannot be built (`camera_view::pixels_per_unit`, `map_or_else`): the chain's refusals never leave it |  |
 | `anim.transform.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.transform.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.transform.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |

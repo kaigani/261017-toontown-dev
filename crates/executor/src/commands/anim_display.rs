@@ -108,7 +108,12 @@ pub(crate) struct EnabledResult {
 }
 
 /// Sets one option kept with the view settings; announces a change.
-fn set_staging(cx: &mut Cx, option: &str, enabled: bool, f: impl FnOnce(&mut StagingDisplay) -> &mut bool) -> EnabledResult {
+fn set_staging(
+    cx: &mut Cx,
+    option: &str,
+    enabled: bool,
+    f: impl FnOnce(&mut StagingDisplay) -> &mut bool,
+) -> EnabledResult {
     let slot = f(&mut cx.ui_mut().drawing_mut().staging);
     let changed = *slot != enabled;
     *slot = enabled;

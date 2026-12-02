@@ -14,8 +14,8 @@ use tt_model::entities::element::{ElementType, PivotSet, Transform};
 use tt_registry::{CommandError, codes, command};
 
 use super::anim_common::{
-    ChannelEdit, MAX_DISTANCE, check_value, data_of, emit_changed, emit_static, eval_error, evaluator, key_frame, node_id,
-    nodes, out_of_range, scene_frame, transformable,
+    ChannelEdit, MAX_DISTANCE, check_value, data_of, emit_changed, emit_static, eval_error, evaluator, key_frame,
+    node_id, nodes, out_of_range, scene_frame, transformable,
 };
 use super::anim_function::put_key;
 use super::timing::{Budget, Changes, err, internal, op, to_json};
@@ -43,7 +43,8 @@ pub(crate) fn noun(doc: &Document, ids: &[Id]) -> String {
 pub(crate) fn relations(doc: &Document, id: &Id) -> (Option<Id>, Vec<Id>) {
     let Some(sc) = doc.scene_of(id).and_then(|s| doc.scene(s)) else { return (None, Vec::new()) };
     let parent = h::parents(sc.tree()).get(id).cloned().flatten();
-    let children = h::find(sc.tree(), id).map(|n| n.children.iter().map(|c| c.id.clone()).collect()).unwrap_or_default();
+    let children =
+        h::find(sc.tree(), id).map(|n| n.children.iter().map(|c| c.id.clone()).collect()).unwrap_or_default();
     (parent, children)
 }
 
@@ -290,6 +291,7 @@ pub(crate) struct NodeIdsResult {
 
 #[command(
     id = "anim.node.options.set",
+    precheck = super::anim_key::precheck_transformable,
     kind = action,
     label = "Set node options",
     scopes = [edit],
@@ -307,8 +309,9 @@ pub(crate) fn anim_node_options_set(cx: &mut Cx, p: OptionsParams) -> Result<Nod
     for id in &ids {
         let e = transformable(&doc, id)?;
         let kind = *e.element_type();
-        let set = PivotSet::of(kind)
-            .ok_or_else(|| err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() })))?;
+        let set = PivotSet::of(kind).ok_or_else(|| {
+            err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() }))
+        })?;
         let camera = set == PivotSet::Camera;
         if camera && p.orient_to_path.is_some() {
             return Err(unsupported_option("orientToPath", kind, "a camera's rotation is its roll, 05 §8.3"));
@@ -442,9 +445,31 @@ pub(crate) fn anim_node_path_display_set(cx: &mut Cx, p: PathDisplayParams) -> R
     }
     cx.session_mut().timeline.path_display.retain(|_, s| !s.is_empty());
     if !changed.is_empty() {
-        cx.emit("anim.display.changed", json!({ "option": "pathDisplay", "value": { "nodeIds": changed, "visible": p.visible } }));
+        cx.emit(
+            "anim.display.changed",
+            json!({ "option": "pathDisplay", "value": { "nodeIds": changed, "visible": p.visible } }),
+        );
     }
     Ok(NodeIdsResult { node_ids: p.node_ids })
+}
+
+/// `anim.flip.apply`: the targets with a transformation (as `anim.transform.set`), none of them a camera (rigid).
+pub(crate) fn precheck_flip(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    super::anim_key::precheck_transformable(cx, v)?;
+    super::element::on_elements(cx, v, "flip", || {
+        let ids = nodes(cx, super::anim_key::precheck_node_ids(v).as_deref())?;
+        let doc = cx.document()?;
+        for id in &ids {
+            if doc.element(id).is_some_and(|e| *e.element_type() == ElementType::Camera) {
+                return Err(err(
+                    "anim.channelUnsupported",
+                    "a camera is rigid and cannot be flipped (05 §2.6)",
+                    json!({ "nodeId": id.as_str(), "channel": "scale.x" }),
+                ));
+            }
+        }
+        Ok(())
+    })
 }
 
 // ----- anim.flip.apply ------------------------------------------------------------------------------------------------
@@ -486,6 +511,7 @@ pub(crate) struct FlipParams {
 
 #[command(
     id = "anim.flip.apply",
+    precheck = precheck_flip,
     kind = action,
     label = "Flip nodes",
     scopes = [edit],
@@ -589,6 +615,7 @@ pub(crate) struct DepthResult {
 
 #[command(
     id = "anim.depth.move",
+    precheck = super::anim_key::precheck_transformable,
     kind = action,
     label = "Depth nudge",
     scopes = [edit],
@@ -615,8 +642,9 @@ pub(crate) fn anim_depth_move(cx: &mut Cx, p: DepthParams) -> Result<DepthResult
     let mut zs = Vec::new();
     for id in &ids {
         let e = transformable(&doc, id)?;
-        let set = PivotSet::of(*e.element_type())
-            .ok_or_else(|| err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() })))?;
+        let set = PivotSet::of(*e.element_type()).ok_or_else(|| {
+            err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() }))
+        })?;
         let mut t = transform_json(&doc, id, set)?;
         let z = t["offset"]["z"].as_f64().unwrap_or(0.0) + sign * step * f64::from(p.steps);
         if !z.is_finite() || z.abs() > MAX_DISTANCE {
@@ -646,6 +674,7 @@ pub(crate) struct ResetParams {
 
 #[command(
     id = "anim.reset.apply",
+    precheck = super::anim_key::precheck_transformable,
     kind = action,
     label = "Reset nodes",
     scopes = [edit],
@@ -663,8 +692,9 @@ pub(crate) fn anim_reset_apply(cx: &mut Cx, p: ResetParams) -> Result<NodeIdsRes
     let mut edits = Vec::new();
     for id in &ids {
         let e = transformable(&doc, id)?;
-        let set = PivotSet::of(*e.element_type())
-            .ok_or_else(|| err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() })))?;
+        let set = PivotSet::of(*e.element_type()).ok_or_else(|| {
+            err("anim.notTransformable", "this node has no transform", json!({ "nodeId": id.as_str() }))
+        })?;
         // 05 §8.5: identity, pivots 0, flags off; `default_for` gives a camera its default position (05 §2.7).
         let t = to_json(&Transform::default_for(set))?;
         changes.push(EntryKey::Element(id.clone()), vec![op("replace", "/transform", Some(t))]);
@@ -795,7 +825,9 @@ pub(crate) fn anim_stretch_apply(cx: &mut Cx, p: StretchParams) -> Result<Stretc
             budget.spend(keys.len())?;
             let mut by_frame: BTreeMap<u32, Value> = BTreeMap::new();
             for mut k in keys {
-                let Some(f0) = k.get("frame").and_then(Value::as_u64).and_then(|f| u32::try_from(f).ok()) else { continue };
+                let Some(f0) = k.get("frame").and_then(Value::as_u64).and_then(|f| u32::try_from(f).ok()) else {
+                    continue;
+                };
                 let f = stretch_frame(f0, old, new);
                 if f != f0 {
                     moved += 1;

@@ -197,7 +197,8 @@ fn node_get_reads_static_options_channels_loop_and_relations() {
     assert_eq!(n["kind"], json!("drawing"));
     assert!(n["static"]["position"].is_object() && n["static"]["rotationPivot"].is_object(), "{n}");
     assert_eq!(n["parentId"], json!(id(&h, PEG)));
-    let channels: Vec<&str> = n["channels"].as_array().unwrap().iter().map(|c| c["channel"].as_str().unwrap()).collect();
+    let channels: Vec<&str> =
+        n["channels"].as_array().unwrap().iter().map(|c| c["channel"].as_str().unwrap()).collect();
     for c in ["position", "rotation", "scale.x", "velocity"] {
         assert!(channels.contains(&c), "{c} in {channels:?}");
     }
@@ -224,7 +225,10 @@ fn options_set_writes_each_option_and_refuses_one_the_kind_lacks() {
     );
     let e = get(&h, BOB);
     let t = &e["transform"];
-    assert_eq!((t["orientToPath"].clone(), t["keepProportions"].clone(), t["rotateAboutPivot"].clone()), (json!(true), json!(true), json!(true)));
+    assert_eq!(
+        (t["orientToPath"].clone(), t["keepProportions"].clone(), t["rotateAboutPivot"].clone()),
+        (json!(true), json!(true), json!(true))
+    );
     assert_eq!(t["lockDepth"], json!(true));
     assert_eq!((e["deformable"].clone(), e["role"].clone()), (json!(false), json!("background")));
     ok(
@@ -237,7 +241,9 @@ fn options_set_writes_each_option_and_refuses_one_the_kind_lacks() {
     assert_eq!(p["transform"]["applyPivotTo"], json!("both"));
     assert_eq!(p["transform"]["useChildDrawingPivot"], json!(true));
     assert_eq!(p["exportGroup"], json!({"groupOnVectorExport": true, "addComposite": false}));
-    for (node, member) in [(PEG, "rotateAboutPivot"), (BOB, "pivotAppliesTo"), (BOB, "useChildDrawingPivot"), (CAM, "orientToPath")] {
+    for (node, member) in
+        [(PEG, "rotateAboutPivot"), (BOB, "pivotAppliesTo"), (BOB, "useChildDrawingPivot"), (CAM, "orientToPath")]
+    {
         let r = rev(&h);
         let e = err(&h, "anim.node.options.set", json!({"nodeIds": [node], member: true}));
         assert!(e.code == "anim.channelUnsupported" || e.code == "arg.invalid", "{node} {member}: {e:?}");
@@ -282,7 +288,10 @@ fn flip_negates_the_static_scale_or_keys_the_animated_one() {
     let keys = ok(&h, "anim.key.list", json!({"nodeId": BOB}));
     assert!(keys["keys"].as_array().unwrap().iter().any(|k| k["frame"].as_f64() == Some(10.0)), "{keys}");
     // A camera is rigid.
-    assert_eq!(err(&h, "anim.flip.apply", json!({"nodeIds": [CAM], "axis": "horizontal"})).code, "anim.channelUnsupported");
+    assert_eq!(
+        err(&h, "anim.flip.apply", json!({"nodeIds": [CAM], "axis": "horizontal"})).code,
+        "anim.channelUnsupported"
+    );
     // One undo step each.
     let hist = ok(&h, "edit.history.get", json!({}));
     let labels: Vec<&str> = hist["entries"].as_array().unwrap().iter().filter_map(|s| s["label"].as_str()).collect();
@@ -298,13 +307,20 @@ fn depth_nudge_moves_the_static_z_by_the_preferences_step() {
     ok(&h, "anim.prefs.set", json!({"depthNudgeStep": 0.25}));
     let r = ok(&h, "anim.depth.move", json!({"nodeIds": [BOB], "direction": "backward", "steps": 4}));
     assert!((r["z"][0].as_f64().unwrap() - (z0 + 0.01 - 1.0)).abs() < 1e-12, "{r}");
-    assert_eq!(err(&h, "anim.depth.move", json!({"nodeIds": [BOB], "direction": "forward", "steps": 0})).code, "arg.invalid");
+    assert_eq!(
+        err(&h, "anim.depth.move", json!({"nodeIds": [BOB], "direction": "forward", "steps": 0})).code,
+        "arg.invalid"
+    );
 }
 
 #[test]
 fn reset_removes_every_key_and_restores_the_defaults() {
     let h = fixture();
-    ok(&h, "anim.transform.set", json!({"nodeIds": [BOB], "target": "static", "rotation": 30, "position": {"x": 2, "y": 1, "z": 3}}));
+    ok(
+        &h,
+        "anim.transform.set",
+        json!({"nodeIds": [BOB], "target": "static", "rotation": 30, "position": {"x": 2, "y": 1, "z": 3}}),
+    );
     ok(&h, "anim.node.options.set", json!({"nodeIds": [BOB], "orientToPath": true}));
     ok(&h, "anim.reset.apply", json!({"nodeIds": [BOB]}));
     let e = get(&h, BOB);
@@ -332,8 +348,12 @@ fn stretch_maps_keys_by_05_line_623_and_the_later_key_wins() {
     assert_eq!(get(&h, PEG)["duration"].as_f64(), Some(24.0));
     // A collision: keys at 1, 2, 3 stretched to 2 frames → 1, 2 (rounded: 1 + 1·1/2 = 1.5 → 2, 1 + 2/2 = 2), the later
     // (frame 3's) value wins at 2.
-    ok(&h, "anim.function.set", json!({"nodeId": PEG, "channel": "rotation", "keys": [
-        {"frame": 1, "value": 10}, {"frame": 2, "value": 20}, {"frame": 3, "value": 30}]}));
+    ok(
+        &h,
+        "anim.function.set",
+        json!({"nodeId": PEG, "channel": "rotation", "keys": [
+        {"frame": 1, "value": 10}, {"frame": 2, "value": 20}, {"frame": 3, "value": 30}]}),
+    );
     ok(&h, "element.timing.set", json!({"elementIds": [PEG], "duration": 3}));
     let r = ok(&h, "anim.stretch.apply", json!({"nodeId": PEG, "duration": 2}));
     assert_eq!(r["mergedKeys"], json!(1), "{r}");
@@ -341,7 +361,11 @@ fn stretch_maps_keys_by_05_line_623_and_the_later_key_wins() {
     let got: Vec<(f64, f64)> =
         rot.as_array().unwrap().iter().map(|k| (k["frame"].as_f64().unwrap(), k["value"].as_f64().unwrap())).collect();
     assert_eq!(got, vec![(1.0, 10.0), (2.0, 30.0)]);
-    assert_eq!(err(&h, "anim.stretch.apply", json!({"nodeId": PEG, "duration": 0})).code, "arg.invalid", "the schema's minimum");
+    assert_eq!(
+        err(&h, "anim.stretch.apply", json!({"nodeId": PEG, "duration": 0})).code,
+        "arg.invalid",
+        "the schema's minimum"
+    );
     assert_eq!(err(&h, "anim.stretch.apply", json!({"nodeId": PEG, "duration": 200_000})).code, "anim.valueOutOfRange");
 }
 
@@ -391,8 +415,13 @@ fn attach_and_detach_are_the_04_operations() {
     assert_eq!(scene_shape(&a), scene_shape(&b));
     // Detach places the node directly above its former parent (05 line 529).
     let tree = ok(&a, "anim.hierarchy.get", json!({}));
-    let roots: Vec<&str> =
-        tree["nodes"].as_array().unwrap().iter().filter(|n| n["parentId"].is_null()).map(|n| n["id"].as_str().unwrap()).collect();
+    let roots: Vec<&str> = tree["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| n["parentId"].is_null())
+        .map(|n| n["id"].as_str().unwrap())
+        .collect();
     let (bg, peg) = (id(&a, BG), id(&a, PEG));
     let (ib, ip) = (roots.iter().position(|x| *x == bg).unwrap(), roots.iter().position(|x| *x == peg).unwrap());
     assert_eq!(ib + 1, ip, "{roots:?}");
@@ -404,7 +433,8 @@ fn attach_refuses_with_05s_codes() {
     // A cycle.
     assert_eq!(err(&h, "anim.hierarchy.attach", json!({"childIds": [PEG], "parentId": BOB})).code, "arg.invalid");
     ok(&h, "anim.peg.create", json!({"name": "Inner", "parentId": PEG}));
-    let e = err(&h, "anim.hierarchy.attach", json!({"childIds": [PEG], "parentId": "scene:\"Intro\"/element:\"Inner\""}));
+    let e =
+        err(&h, "anim.hierarchy.attach", json!({"childIds": [PEG], "parentId": "scene:\"Intro\"/element:\"Inner\""}));
     assert_eq!(e.code, "anim.hierarchyCycle");
     // No peg or effect above.
     let e = err(&h, "anim.hierarchy.attach", json!({"childIds": [CAM], "parentId": "next"}));

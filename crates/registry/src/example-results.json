@@ -310,6 +310,109 @@
       "varies": []
     }
   ],
+  "anim.depth.move": [
+    {
+      "title": "Bob one step forward",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ],
+        "z": [
+          0.01
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.allPegs.set": [
+    {
+      "title": "Show every peg's path",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.antialiasToolOverlays.set": [
+    {
+      "title": "Draw tool furniture without anti-aliasing",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.arms.set": [
+    {
+      "title": "Show element arms while rotating pegs",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.envelopes.set": [
+    {
+      "title": "Show bone influence envelopes",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.frameMarkers.set": [
+    {
+      "title": "Hide frame markers",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.get": [
+    {
+      "title": "The scene views' display options",
+      "result": {
+        "allPegs": false,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": true,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.pegGhosts.set": [
+    {
+      "title": "Show peg ghosts",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.pivotPath.set": [
+    {
+      "title": "Show pivot paths",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.display.smoothPaths.set": [
+    {
+      "title": "Draw motion paths without anti-aliasing",
+      "result": {
+        "enabled": false
+      },
+      "varies": []
+    }
+  ],
   "anim.evaluate": [
     {
       "title": "World transform of Bob at frame 12",
@@ -494,6 +597,26 @@
               }
             ]
           }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.flip.apply": [
+    {
+      "title": "Mirror Bob left to right",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Key a vertical flip of the peg at frame 12",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG101DH4FAEWCWWK4QXC"
         ]
       },
       "varies": []
@@ -743,6 +866,219 @@
       "varies": []
     }
   ],
+  "anim.hierarchy.attach": [
+    {
+      "title": "Attach Bob to Bob-P",
+      "result": {
+        "childIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ],
+        "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+        "approximated": false
+      },
+      "varies": []
+    },
+    {
+      "title": "Attach the Background to the next peg above, keeping its placement",
+      "result": {
+        "childIds": [
+          "el_01K742SG12CTMHXEB7TY99G4XV"
+        ],
+        "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+        "approximated": false
+      },
+      "varies": []
+    }
+  ],
+  "anim.hierarchy.detach": [
+    {
+      "title": "Detach Bob from its peg; Bob moves directly above it",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ],
+        "approximated": false
+      },
+      "varies": []
+    }
+  ],
+  "anim.hierarchy.get": [
+    {
+      "title": "The current scene's node tree",
+      "result": {
+        "nodes": [
+          {
+            "id": "el_01K742SG0ZZYY8HE4MW501XMJV",
+            "kind": "camera",
+            "name": "Camera",
+            "parentId": null,
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG101DH4FAEWCWWK4QXC",
+            "kind": "peg",
+            "name": "Bob-P",
+            "parentId": null,
+            "childIds": [
+              "el_01K742SG11W3SGB8Q1H50W74VB"
+            ]
+          },
+          {
+            "id": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "kind": "drawing",
+            "name": "Bob",
+            "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG12CTMHXEB7TY99G4XV",
+            "kind": "image",
+            "name": "Background",
+            "parentId": null,
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG16N99XRCS0QEBWMRXY",
+            "kind": "annotation",
+            "name": "Notes",
+            "parentId": null,
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG18FWWKH14N0RFB0V71",
+            "kind": "sound",
+            "name": "Dialogue",
+            "parentId": null,
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1997BY67AWW1M4Q0ZJ",
+            "kind": "media",
+            "name": "Reference",
+            "parentId": null,
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "kind": "skeleton",
+            "name": "Rig",
+            "parentId": null,
+            "childIds": [
+              "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+              "el_01K742SG1C65EBSWTVDPTZ7EJ0"
+            ]
+          },
+          {
+            "id": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+            "kind": "effectParameter",
+            "name": "Rig-bones",
+            "parentId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "childIds": [
+              "el_01K742SG1DA6M66PRBFSTF1J1Y"
+            ]
+          },
+          {
+            "id": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+            "kind": "bone",
+            "name": "Arm",
+            "parentId": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1C65EBSWTVDPTZ7EJ0",
+            "kind": "effectParameter",
+            "name": "Rig-skin",
+            "parentId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1E231F7W54P5SD2AAB",
+            "kind": "clipping",
+            "name": "Clip",
+            "parentId": null,
+            "childIds": [
+              "el_01K742SG1FGTQ1G2HBTRT3T0FR"
+            ]
+          },
+          {
+            "id": "el_01K742SG1FGTQ1G2HBTRT3T0FR",
+            "kind": "effectParameter",
+            "name": "Clip-mask",
+            "parentId": "el_01K742SG1E231F7W54P5SD2AAB",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "kind": "colourTransform",
+            "name": "Fade",
+            "parentId": null,
+            "childIds": [
+              "el_01K742SG1H4KS4Y1FG6WTW7EAH",
+              "el_01K742SG1J3M0SDFTX818N3V2K"
+            ]
+          },
+          {
+            "id": "el_01K742SG1H4KS4Y1FG6WTW7EAH",
+            "kind": "dropShadow",
+            "name": "Shadow",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "kind": "blur",
+            "name": "Soft",
+            "parentId": "el_01K742SG1G9A0XG0WHZYSGT4WG",
+            "childIds": [
+              "el_01K742SG1KNSDQQH1EG9W2NJWJ"
+            ]
+          },
+          {
+            "id": "el_01K742SG1KNSDQQH1EG9W2NJWJ",
+            "kind": "shake",
+            "name": "Quake",
+            "parentId": "el_01K742SG1J3M0SDFTX818N3V2K",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "kind": "particleNature",
+            "name": "Snow",
+            "parentId": null,
+            "childIds": [
+              "el_01K742SG1N7SQGF0AQF87N7SEP"
+            ]
+          },
+          {
+            "id": "el_01K742SG1N7SQGF0AQF87N7SEP",
+            "kind": "effectParameter",
+            "name": "Snow-sprites",
+            "parentId": "el_01K742SG1M9CJZV12YYC0CWB8B",
+            "childIds": []
+          },
+          {
+            "id": "el_01K742SG1PHXPEHSG259WYPMBV",
+            "kind": "particleImpact",
+            "name": "Boom",
+            "parentId": null,
+            "childIds": []
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.hierarchy.select": [
+    {
+      "title": "Select Bob's parent",
+      "result": {
+        "selectedIds": [
+          "el_01K742SG101DH4FAEWCWWK4QXC"
+        ]
+      },
+      "varies": []
+    }
+  ],
   "anim.key.add": [
     {
       "title": "Block Bob's full pose at frame 6",
@@ -882,6 +1218,102 @@
         "nodeId": "el_01K742SG101DH4FAEWCWWK4QXC",
         "cycleLength": 48,
         "duration": 96
+      },
+      "varies": []
+    }
+  ],
+  "anim.node.get": [
+    {
+      "title": "Bob's static values, options, channels and loop",
+      "result": {
+        "id": "el_01K742SG11W3SGB8Q1H50W74VB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 2,
+            "controlPoints": 1,
+            "value": {
+              "x": -4.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "channel": "rotation",
+            "keyCount": 3,
+            "value": 0.0
+          },
+          {
+            "channel": "scale.x",
+            "keyCount": 1,
+            "value": 1.0
+          },
+          {
+            "channel": "velocity",
+            "keyCount": 1,
+            "value": 0.0
+          }
+        ],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+        "childIds": []
+      },
+      "varies": []
+    }
+  ],
+  "anim.node.options.set": [
+    {
+      "title": "Bob follows its path's direction",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.node.pathDisplay.set": [
+    {
+      "title": "Show Bob's path in the scene views",
+      "result": {
+        "nodeIds": [
+          "scene:\"Intro\"/element:\"Bob\""
+        ]
       },
       "varies": []
     }
@@ -1082,6 +1514,69 @@
       "varies": []
     }
   ],
+  "anim.peg.create": [
+    {
+      "title": "A peg at the top of the scene",
+      "result": {
+        "pegId": "el_01K7JJN800RXHD55052GG3NDRM"
+      },
+      "varies": []
+    },
+    {
+      "title": "A parent peg around Bob",
+      "result": {
+        "pegId": "el_01K7JJN800RXHD55052GG3NDRM"
+      },
+      "varies": []
+    }
+  ],
+  "anim.pegOnlyMode.set": [
+    {
+      "title": "Pick elements' parent pegs in the scene views",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.prefs.get": [
+    {
+      "title": "The scene-planning preferences",
+      "result": {
+        "defaultTension": 0.0,
+        "defaultContinuity": 0.0,
+        "defaultBias": 0.0,
+        "units": "fields",
+        "displayUnits": true,
+        "boxHighlighting": true,
+        "keepSelectionVisible": true,
+        "linearByDefault": true,
+        "constantKeysByDefault": false,
+        "depthNudgeStep": 0.01
+      },
+      "varies": []
+    }
+  ],
+  "anim.prefs.set": [
+    {
+      "title": "A larger depth nudge and constant keyframes",
+      "result": {
+        "prefs": {
+          "defaultTension": 0.0,
+          "defaultContinuity": 0.0,
+          "defaultBias": 0.0,
+          "units": "fields",
+          "displayUnits": true,
+          "boxHighlighting": true,
+          "keepSelectionVisible": true,
+          "linearByDefault": true,
+          "constantKeysByDefault": true,
+          "depthNudgeStep": 0.05
+        }
+      },
+      "varies": []
+    }
+  ],
   "anim.projection.get": [
     {
       "title": "Where the scene origin lands at frame 1",
@@ -1118,6 +1613,17 @@
       "varies": []
     }
   ],
+  "anim.reset.apply": [
+    {
+      "title": "Reset Bob: no keys, identity, pivots at 0",
+      "result": {
+        "nodeIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    }
+  ],
   "anim.segment.set": [
     {
       "title": "Hold Bob's rotation from frame 1",
@@ -1141,6 +1647,26 @@
           "rotation",
           "velocity"
         ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.snapLastKey.set": [
+    {
+      "title": "Hold still at the end of extended channels",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.stretch.apply": [
+    {
+      "title": "Re-time the peg's channels to 48 frames",
+      "result": {
+        "nodeId": "el_01K742SG101DH4FAEWCWWK4QXC",
+        "movedKeys": 0,
+        "mergedKeys": 0
       },
       "varies": []
     }
@@ -1212,6 +1738,64 @@
             "y": 270.0
           }
         ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.view.get": [
+    {
+      "title": "The Top view's state",
+      "result": {
+        "type": "top",
+        "zoom": 1.0,
+        "pan": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "rotation": 0.0,
+        "visibleRect": {
+          "minX": -3.0,
+          "minY": -1.6875,
+          "maxX": 3.0,
+          "maxY": 1.6875
+        },
+        "slot": "A"
+      },
+      "varies": []
+    }
+  ],
+  "anim.view.slot.select": [
+    {
+      "title": "Switch the Camera view window to its other slot",
+      "result": {
+        "viewId": "cameraView",
+        "slot": "B",
+        "state": {
+          "type": "camera",
+          "zoom": 1.0,
+          "pan": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "rotation": 0.0,
+          "visibleRect": {
+            "minX": -3.0,
+            "minY": -1.6875,
+            "maxX": 3.0,
+            "maxY": 1.6875
+          },
+          "slot": "B"
+        }
+      },
+      "varies": []
+    }
+  ],
+  "anim.view.type.set": [
+    {
+      "title": "Show the Top view in the Camera view window",
+      "result": {
+        "viewId": "cameraView",
+        "type": "top"
       },
       "varies": []
     }

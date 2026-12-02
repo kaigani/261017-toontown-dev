@@ -138,6 +138,14 @@ fn keep_world(cx: &mut Cx, before: &[Before], frame: f64) -> Result<bool, Comman
     Ok(approximated)
 }
 
+/// `anim.peg.create`: a scene to create the peg in (`element.create`'s rule), or with `wrapIds` the nodes' own.
+pub(crate) fn precheck_peg(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    if v.get("wrapIds").is_some_and(|w| !w.is_null()) {
+        return Ok(());
+    }
+    super::timing::scene_id(cx, None).map(|_| ())
+}
+
 // ----- anim.peg.create ------------------------------------------------------------------------------------------------
 
 /// `anim.peg.create` parameters.
@@ -167,6 +175,7 @@ pub(crate) struct PegResult {
 
 #[command(
     id = "anim.peg.create",
+    precheck = precheck_peg,
     kind = action,
     label = "Add a peg",
     scopes = [edit],
@@ -448,7 +457,12 @@ pub(crate) fn anim_hierarchy_get(cx: &mut Cx, p: GetParams) -> Result<GetResult,
         return Err(bad("/rootId", "the node is in another scene"));
     }
     let mut out = Vec::new();
-    fn walk(doc: &Document, nodes: &[tt_model::entities::scene::TreeNode], parent: Option<&Id>, out: &mut Vec<TreeEntry>) {
+    fn walk(
+        doc: &Document,
+        nodes: &[tt_model::entities::scene::TreeNode],
+        parent: Option<&Id>,
+        out: &mut Vec<TreeEntry>,
+    ) {
         for n in nodes {
             let e = doc.element(&n.id);
             out.push(TreeEntry {
@@ -540,7 +554,7 @@ pub(crate) fn precheck_select(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     label = "Select in the hierarchy",
     scopes = [ui],
     needs_project,
-    example(title = "Select the current element's parent", params = r#"{"relation": "parent"}"#),
+    example(title = "Select Bob's parent", params = r#"{"fromId": "scene:\"Intro\"/element:\"Bob\"", "relation": "parent"}"#),
     gui = "the scene views' context and the Animation menu: Select Parent, Children, First Child, Previous / Next Sibling (M6 C6.1)",
 )]
 pub(crate) fn anim_hierarchy_select(cx: &mut Cx, p: SelectParams) -> Result<SelectResult, CommandError> {
@@ -574,6 +588,9 @@ pub(crate) struct HierarchyChanged {
     example(title = "Subscribe (events take no parameters)", params = "{}"),
     agent_only = "an event delivered to subscribers",
 )]
-pub(crate) fn anim_hierarchy_changed(_cx: &mut Cx, _p: super::common::NoParams) -> Result<HierarchyChanged, CommandError> {
+pub(crate) fn anim_hierarchy_changed(
+    _cx: &mut Cx,
+    _p: super::common::NoParams,
+) -> Result<HierarchyChanged, CommandError> {
     Err(super::common::event_not_invocable("anim.hierarchy.changed"))
 }

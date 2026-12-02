@@ -461,16 +461,18 @@ export const COMMAND_INDEX = {
   },
   "anim.depth.move": {
     kind: "action",
-    label: "Depth nudge forward/backward",
+    label: "Depth nudge",
     summary: "Depth nudge forward/backward",
     params: "anim.depth.move.params",
     result: "anim.depth.move.result",
     examples: [
       {
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
         direction: "forward",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.allPegs.set": {
     kind: "toggle",
@@ -483,24 +485,22 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.antialiasToolOverlays.set": {
     kind: "toggle",
-    label: "Anti-alias tool furniture",
+    label: "Smooth tool furniture",
     summary: "Anti-alias tool furniture",
     params: "anim.display.antialiasToolOverlays.set.params",
     result: "anim.display.antialiasToolOverlays.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.arms.set": {
     kind: "toggle",
-    label: "Show element arms while rotating pegs",
+    label: "Show element arms",
     summary: "Show element arms while rotating pegs",
     params: "anim.display.arms.set.params",
     result: "anim.display.arms.set.result",
@@ -509,23 +509,21 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.changed": {
     kind: "event",
-    label: "A display option or preference of this area changed",
+    label: "Display option changed",
     summary: "A display option or preference of this area changed",
     params: "anim.display.changed.params",
     result: "anim.display.changed.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.1",
     event: true,
   },
   "anim.display.envelopes.set": {
     kind: "toggle",
-    label: "Show bone influence envelopes",
+    label: "Show bone envelopes",
     summary: "Show bone influence envelopes",
     params: "anim.display.envelopes.set.params",
     result: "anim.display.envelopes.set.result",
@@ -534,31 +532,28 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.frameMarkers.set": {
     kind: "toggle",
-    label: "Show frame markers on paths",
+    label: "Show frame markers",
     summary: "Show frame markers on paths",
     params: "anim.display.frameMarkers.set.params",
     result: "anim.display.frameMarkers.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.get": {
     kind: "query",
-    label: "All display options of §4",
+    label: "Get display options",
     summary: "All display options of §4",
     params: "anim.display.get.params",
     result: "anim.display.get.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.pegGhosts.set": {
     kind: "toggle",
@@ -571,7 +566,6 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.pivotPath.set": {
     kind: "toggle",
@@ -584,20 +578,18 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.display.smoothPaths.set": {
     kind: "toggle",
-    label: "Anti-alias motion paths",
+    label: "Smooth paths",
     summary: "Anti-alias motion paths",
     params: "anim.display.smoothPaths.set.params",
     result: "anim.display.smoothPaths.set.result",
     examples: [
       {
-        enabled: true,
+        enabled: false,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.evaluate": {
     kind: "query",
@@ -629,16 +621,26 @@ export const COMMAND_INDEX = {
   },
   "anim.flip.apply": {
     kind: "action",
-    label: "Flip nodes horizontally or vertically",
+    label: "Flip nodes",
     summary: "Flip nodes horizontally or vertically",
     params: "anim.flip.apply.params",
     result: "anim.flip.apply.result",
     examples: [
       {
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
         axis: "horizontal",
       },
+      {
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob-P\"",
+        ],
+        axis: "vertical",
+        target: "key",
+        frame: 12,
+      },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.function.curveType.set": {
     kind: "action",
@@ -849,66 +851,73 @@ export const COMMAND_INDEX = {
   },
   "anim.hierarchy.attach": {
     kind: "action",
-    label: "Attach/reparent nodes under a parent",
+    label: "Attach nodes",
     summary: "Attach/reparent nodes under a parent (or the next peg/effect above)",
     params: "anim.hierarchy.attach.params",
     result: "anim.hierarchy.attach.result",
     examples: [
       {
-        childIds: [],
-        parentId: "scene:#1",
+        childIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        parentId: "scene:\"Intro\"/element:\"Bob-P\"",
+      },
+      {
+        childIds: [
+          "scene:\"Intro\"/element:\"Background\"",
+        ],
+        parentId: "next",
+        keepWorld: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.hierarchy.changed": {
     kind: "event",
-    label: "Attachment/order of nodes changed",
+    label: "Hierarchy changed",
     summary: "Attachment/order of nodes changed",
     params: "anim.hierarchy.changed.params",
     result: "anim.hierarchy.changed.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.1",
     event: true,
   },
   "anim.hierarchy.detach": {
     kind: "action",
-    label: "Detach nodes from their parent",
+    label: "Detach nodes",
     summary: "Detach nodes from their parent (up one level)",
     params: "anim.hierarchy.detach.params",
     result: "anim.hierarchy.detach.result",
     examples: [
       {
-        nodeIds: [],
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.hierarchy.get": {
     kind: "query",
-    label: "Scene node tree with kinds and attachment",
+    label: "Get the scene's node tree",
     summary: "Scene node tree with kinds and attachment",
     params: "anim.hierarchy.get.params",
     result: "anim.hierarchy.get.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.1",
   },
   "anim.hierarchy.select": {
     kind: "ui",
-    label: "Select parent / descendants / first child / previous or next sibling",
+    label: "Select in the hierarchy",
     summary: "Select parent / descendants / first child / previous or next sibling",
     params: "anim.hierarchy.select.params",
     result: "anim.hierarchy.select.result",
     examples: [
       {
+        fromId: "scene:\"Intro\"/element:\"Bob\"",
         relation: "parent",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.key.add": {
     kind: "action",
@@ -1004,41 +1013,45 @@ export const COMMAND_INDEX = {
   },
   "anim.node.get": {
     kind: "query",
-    label: "All animation properties of a node",
+    label: "Get a node's animation properties",
     summary: "All animation properties of a node",
     params: "anim.node.get.params",
     result: "anim.node.get.result",
     examples: [
       {
-        nodeId: "scene:#1",
+        nodeId: "scene:\"Intro\"/element:\"Bob\"",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.node.options.set": {
     kind: "action",
-    label: "Set non-transform node options",
+    label: "Set node options",
     summary: "Set non-transform node options",
     params: "anim.node.options.set.params",
     result: "anim.node.options.set.result",
     examples: [
-      {},
+      {
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        orientToPath: true,
+      },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.node.pathDisplay.set": {
     kind: "ui",
-    label: "Per-node motion-path display switch",
+    label: "Show or hide a node's motion path",
     summary: "Per-node motion-path display switch (as in the Timeline)",
     params: "anim.node.pathDisplay.set.params",
     result: "anim.node.pathDisplay.set.result",
     examples: [
       {
-        nodeIds: [],
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
         visible: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.path.get": {
     kind: "query",
@@ -1190,12 +1203,17 @@ export const COMMAND_INDEX = {
     result: "anim.peg.create.result",
     examples: [
       {},
+      {
+        wrapIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        name: "Bob master",
+      },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.pegOnlyMode.set": {
     kind: "toggle",
-    label: "Peg-only mode on/off",
+    label: "Peg-only mode",
     summary: "Peg-only mode on/off (§6.1)",
     params: "anim.pegOnlyMode.set.params",
     result: "anim.pegOnlyMode.set.result",
@@ -1204,7 +1222,6 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.point.copy": {
     kind: "ui",
@@ -1234,14 +1251,13 @@ export const COMMAND_INDEX = {
   },
   "anim.prefs.get": {
     kind: "query",
-    label: "Scene-planning preferences",
+    label: "Get scene-planning preferences",
     summary: "Scene-planning preferences (§16)",
     params: "anim.prefs.get.params",
     result: "anim.prefs.get.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.1",
   },
   "anim.prefs.set": {
     kind: "ui",
@@ -1250,9 +1266,11 @@ export const COMMAND_INDEX = {
     params: "anim.prefs.set.params",
     result: "anim.prefs.set.result",
     examples: [
-      {},
+      {
+        depthNudgeStep: 0.05,
+        constantKeysByDefault: true,
+      },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.projection.get": {
     kind: "query",
@@ -1330,14 +1348,17 @@ export const COMMAND_INDEX = {
   },
   "anim.reset.apply": {
     kind: "action",
-    label: "Reset nodes: remove keys and restore default static values",
+    label: "Reset nodes",
     summary: "Reset nodes: remove keys and restore default static values",
     params: "anim.reset.apply.params",
     result: "anim.reset.apply.result",
     examples: [
-      {},
+      {
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+      },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.segment.set": {
     kind: "action",
@@ -1490,7 +1511,7 @@ export const COMMAND_INDEX = {
   },
   "anim.snapLastKey.set": {
     kind: "toggle",
-    label: "Snap-last-keyframe on/off",
+    label: "Snap last keyframe",
     summary: "Snap-last-keyframe on/off (§6.5)",
     params: "anim.snapLastKey.set.params",
     result: "anim.snapLastKey.set.result",
@@ -1499,21 +1520,19 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.stretch.apply": {
     kind: "action",
-    label: "Re-time a node's channels proportionally to a new duration",
+    label: "Stretch a node's animation",
     summary: "Re-time a node's channels proportionally to a new duration",
     params: "anim.stretch.apply.params",
     result: "anim.stretch.apply.result",
     examples: [
       {
-        nodeId: "scene:#1",
-        duration: 1,
+        nodeId: "scene:\"Intro\"/element:\"Bob-P\"",
+        duration: 48,
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.tool.changed": {
     kind: "event",
@@ -1608,43 +1627,40 @@ export const COMMAND_INDEX = {
   },
   "anim.view.get": {
     kind: "query",
-    label: "View state of a scene view",
+    label: "Get a view's state",
     summary: "View state of a scene view",
     params: "anim.view.get.params",
     result: "anim.view.get.result",
     examples: [
       {
-        viewId: "scene:#1",
+        viewId: "topView",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.view.slot.select": {
     kind: "ui",
-    label: "Switch active view: store current state and restore the other slot",
+    label: "Switch active view",
     summary: "Switch active view: store current state and restore the other slot",
     params: "anim.view.slot.select.params",
     result: "anim.view.slot.select.result",
     examples: [
       {
-        viewId: "scene:#1",
+        viewId: "cameraView",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "anim.view.type.set": {
     kind: "ui",
-    label: "Switch a view window between Drawing, Camera, Top and Side",
+    label: "Switch a view window's type",
     summary: "Switch a view window between Drawing, Camera, Top and Side",
     params: "anim.view.type.set.params",
     result: "anim.view.type.set.result",
     examples: [
       {
-        viewId: "scene:#1",
-        type: "drawing",
+        viewId: "cameraView",
+        type: "top",
       },
     ],
-    milestone: "M6 C6.1",
   },
   "app.context.set": {
     kind: "ui",
@@ -13434,283 +13450,284 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{keyCount}`",
     additionalProperties: false,
   },
+  "anim.depth.move.Direction": {
+    description: "Forward (+Z) or backward (−Z).",
+    type: "string",
+    enum: [
+      "forward",
+      "backward",
+    ],
+  },
   "anim.depth.move.params": {
-    title: "anim.depth.move parameters",
+    title: "DepthParams",
+    description: "`anim.depth.move` parameters.",
     type: "object",
     properties: {
       nodeIds: {
-        type: "array",
+        description: "Nodes; default: the selection.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
       direction: {
-        type: "string",
-        enum: [
-          "forward",
-          "backward",
-        ],
+        $ref: "#/$defs/anim.depth.move.Direction",
       },
       steps: {
+        description: "Steps of `staging.depthNudgeStep`, 1…1000.",
         type: "integer",
+        default: 1,
         minimum: 1,
         maximum: 1000,
-        default: 1,
       },
     },
+    additionalProperties: false,
     required: [
       "direction",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds?: [id]; direction: enum \"forward\"|\"backward\"; steps: int = 1 (1..1000)`",
   },
   "anim.depth.move.result": {
-    title: "anim.depth.move result",
+    title: "DepthResult",
+    description: "`{nodeIds, z[]}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       z: {
+        description: "Each node's static Z now.",
         type: "array",
         items: {
           type: "number",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodeIds",
       "z",
     ],
-    "x-spec": "`{nodeIds, z[]}`",
-    additionalProperties: false,
   },
   "anim.display.allPegs.set.params": {
-    title: "anim.display.allPegs.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.allPegs.set.result": {
-    title: "anim.display.allPegs.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.antialiasToolOverlays.set.params": {
-    title: "anim.display.antialiasToolOverlays.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.antialiasToolOverlays.set.result": {
-    title: "anim.display.antialiasToolOverlays.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.arms.set.params": {
-    title: "anim.display.arms.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.arms.set.result": {
-    title: "anim.display.arms.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.changed.params": {
-    title: "anim.display.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "anim.display.changed.result": {
-    title: "anim.display.changed result",
+    title: "DisplayChanged",
+    description: "`anim.display.changed` payload.",
     type: "object",
     properties: {
       option: {
+        description: "The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`).",
         type: "string",
-        maxLength: 65536,
       },
       value: {
-        type: "number",
+        description: "Its value now.",
       },
     },
     required: [
       "option",
       "value",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{option, value}`",
-    additionalProperties: false,
   },
   "anim.display.envelopes.set.params": {
-    title: "anim.display.envelopes.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.envelopes.set.result": {
-    title: "anim.display.envelopes.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.frameMarkers.set.params": {
-    title: "anim.display.frameMarkers.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.frameMarkers.set.result": {
-    title: "anim.display.frameMarkers.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.get.params": {
-    title: "anim.display.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "anim.display.get.result": {
-    title: "anim.display.get result",
+    title: "Display",
+    description: "The display options as one value (the scene views and `anim.display.get` read this).",
     type: "object",
     properties: {
       allPegs: {
+        description: "Show all pegs' paths.",
         type: "boolean",
       },
       pivotPath: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
+        description: "Pivot paths.",
+        type: "boolean",
       },
       pegGhosts: {
+        description: "Peg ghosts.",
         type: "boolean",
       },
       arms: {
+        description: "Element arms while rotating pegs.",
         type: "boolean",
       },
       frameMarkers: {
+        description: "Frame markers on paths.",
         type: "boolean",
       },
       effects: {
+        description: "Effects in the views (`fx.allEffects.set`, 06; true until M7 builds it, SI-226).",
         type: "boolean",
       },
       envelopes: {
+        description: "Bone influence envelopes.",
         type: "boolean",
       },
       smoothPaths: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "file-system path (11 §6.2)",
-        },
-        maxItems: 100000,
+        description: "Anti-aliased motion paths (`display.smoothMotionPaths`).",
+        type: "boolean",
       },
       antialiasToolOverlays: {
+        description: "Anti-aliased tool furniture (`display.smoothToolOverlays`).",
         type: "boolean",
       },
     },
@@ -13725,92 +13742,93 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "smoothPaths",
       "antialiasToolOverlays",
     ],
-    "x-spec": "`{allPegs, pivotPath, pegGhosts, arms, frameMarkers, effects, envelopes, smoothPaths, antialiasToolOverlays}`",
-    additionalProperties: false,
   },
   "anim.display.pegGhosts.set.params": {
-    title: "anim.display.pegGhosts.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.pegGhosts.set.result": {
-    title: "anim.display.pegGhosts.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.pivotPath.set.params": {
-    title: "anim.display.pivotPath.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.pivotPath.set.result": {
-    title: "anim.display.pivotPath.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.display.smoothPaths.set.params": {
-    title: "anim.display.smoothPaths.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.display.smoothPaths.set.result": {
-    title: "anim.display.smoothPaths.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.evaluate.IncludePart": {
     description: "A part of `NodeEval`.",
@@ -14271,65 +14289,83 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "frames",
     ],
   },
+  "anim.flip.apply.Axis": {
+    description: "The flip's axis (05 §6.3).",
+    oneOf: [
+      {
+        description: "Left ↔ right: scale X.",
+        type: "string",
+        const: "horizontal",
+      },
+      {
+        description: "Top ↔ bottom: scale Y.",
+        type: "string",
+        const: "vertical",
+      },
+    ],
+  },
+  "anim.flip.apply.FlipTarget": {
+    description: "Static values or a key.",
+    type: "string",
+    enum: [
+      "static",
+      "key",
+    ],
+  },
   "anim.flip.apply.params": {
-    title: "anim.flip.apply parameters",
+    title: "FlipParams",
+    description: "`anim.flip.apply` parameters.",
     type: "object",
     properties: {
       nodeIds: {
-        type: "array",
+        description: "Nodes; default: the selection.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
       axis: {
-        type: "string",
-        enum: [
-          "horizontal",
-          "vertical",
-        ],
+        $ref: "#/$defs/anim.flip.apply.Axis",
       },
       target: {
-        type: "string",
-        enum: [
-          "static",
-          "key",
-        ],
-        default: "static",
+        description: "`static` negates the static scale; `key` keys the negated animated scale at `frame`.",
+        $ref: "#/$defs/anim.flip.apply.FlipTarget",
       },
       frame: {
-        type: "integer",
+        description: "Scene frame of the key (default: the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "axis",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds?: [id]; axis: enum \"horizontal\"|\"vertical\"; target: enum \"static\"|\"key\" = \"static\"; frame?: int`",
   },
   "anim.flip.apply.result": {
-    title: "anim.flip.apply result",
+    title: "NodeIdsResult",
+    description: "`{nodeIds}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodeIds",
     ],
-    "x-spec": "`{nodeIds}`",
-    additionalProperties: false,
   },
   "anim.function.curveType.set.CurveType": {
     description: "Curve type of a 1-D channel (05 §10.3).",
@@ -15596,61 +15632,61 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.hierarchy.attach.params": {
-    title: "anim.hierarchy.attach parameters",
+    title: "AttachParams",
+    description: "`anim.hierarchy.attach` parameters.",
     type: "object",
     properties: {
       childIds: {
+        description: "The nodes to attach.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
+        minItems: 1,
         maxItems: 100000,
       },
       parentId: {
+        description: "The parent, or `\"next\"`: the closest peg or effect above the first child at its level (05 line 528).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3) or \"next\"",
       },
       index: {
-        type: "integer",
+        description: "Position among the parent's children (default: the bottom).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
       },
       keepWorld: {
+        description: "Keep each node's world placement at the current frame (05 line 531).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "childIds",
       "parentId",
     ],
-    additionalProperties: false,
-    "x-spec": "`childIds: [id]; parentId: id | \"next\"; index?: int; keepWorld: bool = false`",
   },
   "anim.hierarchy.attach.result": {
-    title: "anim.hierarchy.attach result",
+    title: "AttachResult",
+    description: "`{childIds, parentId, approximated}`.",
     type: "object",
     properties: {
       childIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       parentId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3) or \"next\"",
       },
       approximated: {
+        description: "`keepWorld` could only approximate a node's placement (a shear the single skew channel cannot hold).",
         type: "boolean",
       },
     },
@@ -15659,84 +15695,69 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "parentId",
       "approximated",
     ],
-    "x-spec": "`{childIds, parentId, approximated}`",
-    additionalProperties: false,
   },
   "anim.hierarchy.changed.params": {
-    title: "anim.hierarchy.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "anim.hierarchy.changed.result": {
-    title: "anim.hierarchy.changed result",
+    title: "HierarchyChanged",
+    description: "`anim.hierarchy.changed` payload.",
     type: "object",
     properties: {
       sceneId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       nodeIds: {
+        description: "The nodes whose attachment or order changed.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "sceneId",
       "nodeIds",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{sceneId, nodeIds[]}`",
-    additionalProperties: false,
   },
   "anim.hierarchy.detach.params": {
-    title: "anim.hierarchy.detach parameters",
+    title: "DetachParams",
+    description: "`anim.hierarchy.detach` parameters.",
     type: "object",
     properties: {
       nodeIds: {
+        description: "The nodes to detach (each moves up one level, directly above its former parent).",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
+        minItems: 1,
         maxItems: 100000,
       },
       keepWorld: {
+        description: "Keep each node's world placement at the current frame (05 line 531).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "nodeIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds: [id]; keepWorld: bool = false`",
   },
   "anim.hierarchy.detach.result": {
-    title: "anim.hierarchy.detach result",
+    title: "DetachResult",
+    description: "`{nodeIds, approximated}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       approximated: {
         type: "boolean",
@@ -15746,134 +15767,131 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "nodeIds",
       "approximated",
     ],
-    "x-spec": "`{nodeIds, approximated}`",
-    additionalProperties: false,
   },
   "anim.hierarchy.get.params": {
-    title: "anim.hierarchy.get parameters",
+    title: "GetParams",
+    description: "`anim.hierarchy.get` parameters.",
     type: "object",
     properties: {
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Scene (default: the current scene).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       rootId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Only this node's subtree (the node first).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`sceneId?: id; rootId?: id`",
+  },
+  "anim.hierarchy.get.TreeEntry": {
+    description: "One node of the tree.",
+    type: "object",
+    properties: {
+      id: {
+        type: "string",
+      },
+      kind: {
+        description: "The element type.",
+        type: "string",
+      },
+      name: {
+        type: "string",
+      },
+      parentId: {
+        description: "`null` at the scene's root level.",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      childIds: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "id",
+      "kind",
+      "name",
+      "childIds",
+    ],
   },
   "anim.hierarchy.get.result": {
-    title: "anim.hierarchy.get result",
+    title: "GetResult",
+    description: "`{nodes}`.",
     type: "object",
     properties: {
       nodes: {
+        description: "Depth-first, in Timeline order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            kind: {
-              type: "string",
-              maxLength: 65536,
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            parentId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3) or \"next\"",
-            },
-            childIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "id",
-            "kind",
-            "name",
-            "parentId",
-            "childIds",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.hierarchy.get.TreeEntry",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodes",
     ],
-    "x-spec": "`{nodes: [{id, kind, name, parentId, childIds[]}]}`",
-    additionalProperties: false,
+  },
+  "anim.hierarchy.select.Relation": {
+    description: "05 line 1246's relations.",
+    type: "string",
+    enum: [
+      "parent",
+      "children",
+      "firstChild",
+      "prevSibling",
+      "nextSibling",
+    ],
   },
   "anim.hierarchy.select.params": {
-    title: "anim.hierarchy.select parameters",
+    title: "SelectParams",
+    description: "`anim.hierarchy.select` parameters.",
     type: "object",
     properties: {
       fromId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The node to start from (default: the current element).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       relation: {
-        type: "string",
-        enum: [
-          "parent",
-          "children",
-          "firstChild",
-          "prevSibling",
-          "nextSibling",
-        ],
+        $ref: "#/$defs/anim.hierarchy.select.Relation",
       },
     },
+    additionalProperties: false,
     required: [
       "relation",
     ],
-    additionalProperties: false,
-    "x-spec": "`fromId?: id; relation: enum \"parent\"|\"children\"|\"firstChild\"|\"prevSibling\"|\"nextSibling\"`",
   },
   "anim.hierarchy.select.result": {
-    title: "anim.hierarchy.select result",
+    title: "SelectResult",
+    description: "`{selectedIds}`.",
     type: "object",
     properties: {
       selectedIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "selectedIds",
     ],
-    "x-spec": "`{selectedIds}`",
-    additionalProperties: false,
   },
   "anim.key.add.Bounds": {
     description: "Which bounds of the selected segment get keys.",
@@ -16291,84 +16309,129 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.node.get.params": {
-    title: "anim.node.get parameters",
+    title: "NodeGetParams",
+    description: "`anim.node.get` parameters.",
     type: "object",
     properties: {
       nodeId: {
+        description: "The node.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
+        description: "Scene frame of the channels' values (default: the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "nodeId",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeId: id; frame?: int`",
+  },
+  "anim.node.get.ChannelInfo": {
+    description: "One channel of a node.",
+    type: "object",
+    properties: {
+      channel: {
+        description: "Channel id (05 §1.6).",
+        type: "string",
+      },
+      keyCount: {
+        description: "Its keys (for `position`, its keyframes).",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
+      },
+      controlPoints: {
+        description: "Its control points (`position` only).",
+        type: [
+          "integer",
+          "null",
+        ],
+        format: "uint",
+        minimum: 0,
+      },
+      value: {
+        description: "Its animated value at `frame` (`position`: `{x, y, z}`; `null` where the evaluator gives none).",
+      },
+    },
+    required: [
+      "channel",
+      "keyCount",
+      "value",
+    ],
+  },
+  "anim.node.get.LoopInfo": {
+    description: "`loop` of `anim.node.get` (05 §8.4).",
+    type: "object",
+    properties: {
+      loops: {
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      loopType: true,
+      positionLoop: true,
+      cycleLength: {
+        description: "The cycle length in frames, `null` when not looped (05 line 633: \"looped over L frames\").",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "loops",
+      "loopType",
+      "positionLoop",
+    ],
   },
   "anim.node.get.result": {
-    title: "anim.node.get result",
+    title: "NodeGetResult",
+    description: "`anim.node.get` result (A line 574).",
     type: "object",
     properties: {
       id: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       kind: {
+        description: "The element type.",
         type: "string",
-        maxLength: 65536,
       },
       static: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null",
-        ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-023",
+        description: "The static values (the transform block: offset, rotation, skew, scale and the kind's pivots).",
       },
       options: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
+        description: "The options `anim.node.options.set` sets, with role and deformable.",
       },
       channels: {
+        description: "The channels present.",
         type: "array",
         items: {
-          type: "string",
-          maxLength: 65536,
+          $ref: "#/$defs/anim.node.get.ChannelInfo",
         },
-        maxItems: 100000,
       },
       loop: {
-        type: "boolean",
+        $ref: "#/$defs/anim.node.get.LoopInfo",
       },
       parentId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        type: [
+          "string",
+          "null",
+        ],
       },
       childIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -16378,135 +16441,185 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "options",
       "channels",
       "loop",
-      "parentId",
       "childIds",
     ],
-    "x-spec": "`{id, kind, static, options, channels[], loop, parentId, childIds[]}`",
-    additionalProperties: false,
+  },
+  "anim.node.options.set.PivotAppliesTo": {
+    description: "What the pivot applies to (05 §2.3).",
+    type: "string",
+    enum: [
+      "rotation",
+      "scaling",
+      "both",
+    ],
+  },
+  "anim.node.options.set.NodeRole": {
+    description: "The roles this command sets (A line 575; 04's four roles are `element.properties.set`'s).",
+    type: "string",
+    enum: [
+      "normal",
+      "background",
+    ],
   },
   "anim.node.options.set.params": {
-    title: "anim.node.options.set parameters",
+    title: "OptionsParams",
+    description: "`anim.node.options.set` parameters.",
     type: "object",
     properties: {
       nodeIds: {
-        type: "array",
+        description: "Nodes; default: the selection.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
       orientToPath: {
-        type: "boolean",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       keepProportions: {
-        type: "boolean",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       rotateAboutPivot: {
-        type: "boolean",
+        description: "*Use rotation pivot* (elements).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       pivotAppliesTo: {
-        type: "string",
-        enum: [
-          "rotation",
-          "scaling",
-          "both",
+        description: "Pegs and skeletons.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.node.options.set.PivotAppliesTo",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       lockDepth: {
-        type: "boolean",
+        description: "Constant Z of the motion path (05 §9.3).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       useChildDrawingPivot: {
-        type: "boolean",
+        description: "Pegs.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       deformable: {
-        type: "boolean",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       role: {
-        type: "string",
-        enum: [
-          "normal",
-          "background",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.node.options.set.NodeRole",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       groupOnExport: {
-        type: "boolean",
+        description: "Pegs: group the subtree on vector export.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       compositeForExportGroup: {
-        type: "boolean",
+        description: "Pegs: add a composite for the export group.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`nodeIds?: [id]; orientToPath?: bool; keepProportions?: bool; rotateAboutPivot?: bool; pivotAppliesTo?: enum \"rotation\"|\"scaling\"|\"both\"; lockDepth?: bool; useChildDrawingPivot?: bool; deformable?: bool; role?: enum \"normal\"|\"background\"; groupOnExport?: bool; compositeForExportGroup?: bool`",
   },
   "anim.node.options.set.result": {
-    title: "anim.node.options.set result",
+    title: "NodeIdsResult",
+    description: "`{nodeIds}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodeIds",
     ],
-    "x-spec": "`{nodeIds}`",
-    additionalProperties: false,
   },
   "anim.node.pathDisplay.set.params": {
-    title: "anim.node.pathDisplay.set parameters",
+    title: "PathDisplayParams",
+    description: "`anim.node.pathDisplay.set` parameters.",
     type: "object",
     properties: {
       nodeIds: {
+        description: "The nodes.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
+        minItems: 1,
         maxItems: 100000,
       },
       visible: {
+        description: "Show their paths.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "nodeIds",
       "visible",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds: [id]; visible: bool`",
   },
   "anim.node.pathDisplay.set.result": {
-    title: "anim.node.pathDisplay.set result",
+    title: "NodeIdsResult",
+    description: "`{nodeIds}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodeIds",
     ],
-    "x-spec": "`{nodeIds}`",
-    additionalProperties: false,
   },
   "anim.path.get.params": {
     title: "PathGetParams",
@@ -17325,83 +17438,89 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.peg.create.params": {
-    title: "anim.peg.create parameters",
+    title: "PegParams",
+    description: "`anim.peg.create` parameters.",
     type: "object",
     properties: {
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name (default: the peg's default name; with `wrapIds`, `<first node>-P`).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       parentId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Create the peg under this parent.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       aboveId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Insert directly above this node at its level (default: above the selected node, else the top of the scene).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       wrapIds: {
-        type: "array",
+        description: "Add a parent peg around these nodes (it takes the place of the top-most one, 05 line 527).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`name?: string; parentId?: id; aboveId?: id; wrapIds?: [id]`",
   },
   "anim.peg.create.result": {
-    title: "anim.peg.create result",
+    title: "PegResult",
+    description: "`{pegId}`.",
     type: "object",
     properties: {
       pegId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "pegId",
     ],
-    "x-spec": "`{pegId}`",
-    additionalProperties: false,
   },
   "anim.pegOnlyMode.set.params": {
-    title: "anim.pegOnlyMode.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.pegOnlyMode.set.result": {
-    title: "anim.pegOnlyMode.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.point.copy.params": {
     title: "anim.point.copy parameters",
@@ -17520,53 +17639,75 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.prefs.get.params": {
-    title: "anim.prefs.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
+  },
+  "anim.prefs.get.Units": {
+    description: "Units of distances (05 §1.2).",
+    oneOf: [
+      {
+        description: "Fields (default).",
+        type: "string",
+        const: "fields",
+      },
+      {
+        description: "Inches.",
+        type: "string",
+        const: "inches",
+      },
+      {
+        description: "Centimetres.",
+        type: "string",
+        const: "centimetres",
+      },
+    ],
   },
   "anim.prefs.get.result": {
-    title: "anim.prefs.get result",
+    title: "Prefs",
+    description: "The scene-planning preferences (05 §16, A line 1310).",
     type: "object",
     properties: {
       defaultTension: {
+        description: "Default tension of new motion points.",
         type: "number",
-        minimum: -1,
-        maximum: 1,
       },
       defaultContinuity: {
+        description: "Default continuity.",
         type: "number",
-        minimum: -1,
-        maximum: 1,
       },
       defaultBias: {
+        description: "Default bias.",
         type: "number",
-        minimum: -1,
-        maximum: 1,
       },
       units: {
-        type: "string",
+        description: "Display unit of distances.",
+        $ref: "#/$defs/anim.prefs.get.Units",
       },
       displayUnits: {
+        description: "Show unit and direction suffixes.",
         type: "boolean",
       },
       boxHighlighting: {
+        description: "Use box highlighting.",
         type: "boolean",
       },
       keepSelectionVisible: {
+        description: "Selection always visible.",
         type: "boolean",
       },
       linearByDefault: {
+        description: "Create linear spline.",
         type: "boolean",
       },
       constantKeysByDefault: {
+        description: "Create constant keyframes.",
         type: "boolean",
       },
       depthNudgeStep: {
+        description: "Depth nudge step (fields).",
         type: "number",
-        minimum: 0.0001,
-        maximum: 1,
       },
     },
     required: [
@@ -17581,81 +17722,198 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "constantKeysByDefault",
       "depthNudgeStep",
     ],
-    "x-spec": "`{defaultTension, defaultContinuity, defaultBias, units, displayUnits, boxHighlighting, keepSelectionVisible, linearByDefault, constantKeysByDefault, depthNudgeStep}`",
-    additionalProperties: false,
+  },
+  "anim.prefs.set.Units": {
+    description: "Units of distances (05 §1.2).",
+    oneOf: [
+      {
+        description: "Fields (default).",
+        type: "string",
+        const: "fields",
+      },
+      {
+        description: "Inches.",
+        type: "string",
+        const: "inches",
+      },
+      {
+        description: "Centimetres.",
+        type: "string",
+        const: "centimetres",
+      },
+    ],
   },
   "anim.prefs.set.params": {
-    title: "anim.prefs.set parameters",
+    title: "PrefsParams",
+    description: "`anim.prefs.set` parameters (every member optional).",
     type: "object",
     properties: {
       defaultTension: {
-        type: "number",
+        description: "−1…1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
         minimum: -1,
         maximum: 1,
       },
       defaultContinuity: {
-        type: "number",
+        description: "−1…1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
         minimum: -1,
         maximum: 1,
       },
       defaultBias: {
-        type: "number",
+        description: "−1…1.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
         minimum: -1,
         maximum: 1,
       },
       units: {
-        type: "string",
-        enum: [
-          "fields",
-          "inches",
-          "centimetres",
+        description: "Display unit of distances.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.prefs.set.Units",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       displayUnits: {
-        type: "boolean",
+        description: "Show unit suffixes.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       boxHighlighting: {
-        type: "boolean",
+        description: "Use box highlighting.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       keepSelectionVisible: {
-        type: "boolean",
+        description: "Selection always visible.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       linearByDefault: {
-        type: "boolean",
+        description: "Create linear spline.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       constantKeysByDefault: {
-        type: "boolean",
+        description: "Create constant keyframes.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       depthNudgeStep: {
-        type: "number",
+        description: "Depth nudge step, 0.0001…1 field.",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
         minimum: 0.0001,
         maximum: 1,
       },
     },
     additionalProperties: false,
-    "x-spec": "`defaultTension?: number (-1..1); defaultContinuity?: number (-1..1); defaultBias?: number (-1..1); units?: enum \"fields\"|\"inches\"|\"centimetres\"; displayUnits?: bool; boxHighlighting?: bool; keepSelectionVisible?: bool; linearByDefault?: bool; constantKeysByDefault?: bool; depthNudgeStep?: number (0.0001..1)`",
+  },
+  "anim.prefs.set.Prefs": {
+    description: "The scene-planning preferences (05 §16, A line 1310).",
+    type: "object",
+    properties: {
+      defaultTension: {
+        description: "Default tension of new motion points.",
+        type: "number",
+      },
+      defaultContinuity: {
+        description: "Default continuity.",
+        type: "number",
+      },
+      defaultBias: {
+        description: "Default bias.",
+        type: "number",
+      },
+      units: {
+        description: "Display unit of distances.",
+        $ref: "#/$defs/anim.prefs.set.Units",
+      },
+      displayUnits: {
+        description: "Show unit and direction suffixes.",
+        type: "boolean",
+      },
+      boxHighlighting: {
+        description: "Use box highlighting.",
+        type: "boolean",
+      },
+      keepSelectionVisible: {
+        description: "Selection always visible.",
+        type: "boolean",
+      },
+      linearByDefault: {
+        description: "Create linear spline.",
+        type: "boolean",
+      },
+      constantKeysByDefault: {
+        description: "Create constant keyframes.",
+        type: "boolean",
+      },
+      depthNudgeStep: {
+        description: "Depth nudge step (fields).",
+        type: "number",
+      },
+    },
+    required: [
+      "defaultTension",
+      "defaultContinuity",
+      "defaultBias",
+      "units",
+      "displayUnits",
+      "boxHighlighting",
+      "keepSelectionVisible",
+      "linearByDefault",
+      "constantKeysByDefault",
+      "depthNudgeStep",
+    ],
   },
   "anim.prefs.set.result": {
-    title: "anim.prefs.set result",
+    title: "PrefsResult",
+    description: "`{prefs}`.",
     type: "object",
     properties: {
       prefs: {
-        type: [
-          "string",
-          "number",
-          "boolean",
-          "null",
-        ],
-        "x-placeholder": true,
-        description: "type not stated by the owning section (spec issue); a scalar",
-        "x-specIssue": "SI-023",
+        description: "The preferences now.",
+        $ref: "#/$defs/anim.prefs.set.Prefs",
       },
     },
     required: [
       "prefs",
     ],
-    "x-spec": "`{prefs}`",
-    additionalProperties: false,
   },
   "anim.projection.get.Xyz": {
     description: "A partial 3-D point parameter.",
@@ -18061,43 +18319,39 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.reset.apply.params": {
-    title: "anim.reset.apply parameters",
+    title: "ResetParams",
+    description: "`anim.reset.apply` parameters.",
     type: "object",
     properties: {
       nodeIds: {
-        type: "array",
+        description: "Nodes; default: the selection.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`nodeIds?: [id]`",
   },
   "anim.reset.apply.result": {
-    title: "anim.reset.apply result",
+    title: "NodeIdsResult",
+    description: "`{nodeIds}`.",
     type: "object",
     properties: {
       nodeIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "nodeIds",
     ],
-    "x-spec": "`{nodeIds}`",
-    additionalProperties: false,
   },
   "anim.segment.set.params": {
     title: "SegmentSetParams",
@@ -18879,84 +19133,75 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.snapLastKey.set.params": {
-    title: "anim.snapLastKey.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "anim.snapLastKey.set.result": {
-    title: "anim.snapLastKey.set result",
+    title: "EnabledResult",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "The option now.",
         type: "boolean",
       },
     },
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "anim.stretch.apply.params": {
-    title: "anim.stretch.apply parameters",
+    title: "StretchParams",
+    description: "`anim.stretch.apply` parameters.",
     type: "object",
     properties: {
       nodeId: {
+        description: "The node.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       duration: {
+        description: "The new duration in frames, 1 or more.",
         type: "integer",
+        maximum: 9223372036854775807n,
         minimum: 1,
       },
     },
+    additionalProperties: false,
     required: [
       "nodeId",
       "duration",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeId: id; duration: int (1..)`",
   },
   "anim.stretch.apply.result": {
-    title: "anim.stretch.apply result",
+    title: "StretchResult",
+    description: "`{nodeId, movedKeys, mergedKeys}`.",
     type: "object",
     properties: {
       nodeId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       movedKeys: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        maxItems: 100000,
+        description: "Keys whose frame changed.",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
       },
       mergedKeys: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        maxItems: 100000,
+        description: "Keys dropped by a collision (the later key wins, 05 line 624).",
+        type: "integer",
+        format: "uint",
+        minimum: 0,
       },
     },
     required: [
@@ -18964,8 +19209,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "movedKeys",
       "mergedKeys",
     ],
-    "x-spec": "`{nodeId, movedKeys, mergedKeys}`",
-    additionalProperties: false,
   },
   "anim.tool.changed.params": {
     title: "NoParams",
@@ -19419,78 +19662,113 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.view.get.params": {
-    title: "anim.view.get parameters",
+    title: "ViewIdParams",
+    description: "`{viewId}`.",
     type: "object",
     properties: {
       viewId: {
+        description: "A view window.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "viewId",
     ],
-    additionalProperties: false,
-    "x-spec": "`viewId: id`",
+  },
+  "anim.view.get.ViewType": {
+    description: "A view window's type (01 §4, §5.3).",
+    oneOf: [
+      {
+        description: "Drawing view.",
+        type: "string",
+        const: "drawing",
+      },
+      {
+        description: "Camera view.",
+        type: "string",
+        const: "camera",
+      },
+      {
+        description: "Top view.",
+        type: "string",
+        const: "top",
+      },
+      {
+        description: "Side view.",
+        type: "string",
+        const: "side",
+      },
+    ],
+  },
+  "anim.view.get.Xy": {
+    description: "A point `{x, y}`.",
+    type: "object",
+    properties: {
+      x: {
+        type: "number",
+      },
+      y: {
+        type: "number",
+      },
+    },
+    required: [
+      "x",
+      "y",
+    ],
+  },
+  "anim.view.get.VisibleRect": {
+    description: "An axis-aligned rectangle.",
+    type: "object",
+    properties: {
+      minX: {
+        type: "number",
+      },
+      minY: {
+        type: "number",
+      },
+      maxX: {
+        type: "number",
+      },
+      maxY: {
+        type: "number",
+      },
+    },
+    required: [
+      "minX",
+      "minY",
+      "maxX",
+      "maxY",
+    ],
   },
   "anim.view.get.result": {
-    title: "anim.view.get result",
+    title: "ViewState",
+    description: "`anim.view.get` result (A line 615).",
     type: "object",
     properties: {
       type: {
-        type: "string",
+        description: "`drawing`, `camera`, `top` or `side`.",
+        $ref: "#/$defs/anim.view.get.ViewType",
       },
       zoom: {
+        description: "Zoom factor.",
         type: "number",
       },
       pan: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
-          },
-          y: {
-            type: "number",
-          },
-        },
-        required: [
-          "x",
-          "y",
-        ],
-        additionalProperties: false,
+        description: "The document point at the view's centre: drawing units (Drawing), camera space in fields (Camera), plane\ncoordinates in fields (Top: X and −Z; Side: −Z and Y; design note 1 §2).",
+        $ref: "#/$defs/anim.view.get.Xy",
       },
       rotation: {
+        description: "View rotation, degrees.",
         type: "number",
       },
       visibleRect: {
-        type: "object",
-        properties: {
-          minX: {
-            type: "number",
-          },
-          minY: {
-            type: "number",
-          },
-          maxX: {
-            type: "number",
-          },
-          maxY: {
-            type: "number",
-          },
-        },
-        required: [
-          "minX",
-          "minY",
-          "maxX",
-          "maxY",
-        ],
-        additionalProperties: false,
+        description: "The box of the view's corners in the same document space.",
+        $ref: "#/$defs/anim.view.get.VisibleRect",
       },
       slot: {
+        description: "The active slot, `A` or `B`.",
         type: "string",
-        default: "other",
       },
     },
     required: [
@@ -19501,52 +19779,164 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "visibleRect",
       "slot",
     ],
-    "x-spec": "`{type, zoom, pan {x,y}, rotation, visibleRect {minX,minY,maxX,maxY}, slot}`",
-    additionalProperties: false,
+  },
+  "anim.view.slot.select.SlotChoice": {
+    description: "Which slot to show.",
+    oneOf: [
+      {
+        description: "Slot A.",
+        type: "string",
+        const: "A",
+      },
+      {
+        description: "Slot B.",
+        type: "string",
+        const: "B",
+      },
+      {
+        description: "The slot that is not active.",
+        type: "string",
+        const: "other",
+      },
+    ],
   },
   "anim.view.slot.select.params": {
-    title: "anim.view.slot.select parameters",
+    title: "SlotParams",
+    description: "`anim.view.slot.select` parameters.",
     type: "object",
     properties: {
       viewId: {
+        description: "A view window.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       slot: {
-        type: "string",
-        enum: [
-          "A",
-          "B",
-          "other",
-        ],
-        default: "other",
+        description: "The slot to restore (default: the other one).",
+        $ref: "#/$defs/anim.view.slot.select.SlotChoice",
       },
     },
+    additionalProperties: false,
     required: [
       "viewId",
     ],
-    additionalProperties: false,
-    "x-spec": "`viewId: id; slot?: enum \"A\"|\"B\"|\"other\" = \"other\"`",
+  },
+  "anim.view.slot.select.ViewState": {
+    description: "`anim.view.get` result (A line 615).",
+    type: "object",
+    properties: {
+      type: {
+        description: "`drawing`, `camera`, `top` or `side`.",
+        $ref: "#/$defs/anim.view.slot.select.ViewType",
+      },
+      zoom: {
+        description: "Zoom factor.",
+        type: "number",
+      },
+      pan: {
+        description: "The document point at the view's centre: drawing units (Drawing), camera space in fields (Camera), plane\ncoordinates in fields (Top: X and −Z; Side: −Z and Y; design note 1 §2).",
+        $ref: "#/$defs/anim.view.slot.select.Xy",
+      },
+      rotation: {
+        description: "View rotation, degrees.",
+        type: "number",
+      },
+      visibleRect: {
+        description: "The box of the view's corners in the same document space.",
+        $ref: "#/$defs/anim.view.slot.select.VisibleRect",
+      },
+      slot: {
+        description: "The active slot, `A` or `B`.",
+        type: "string",
+      },
+    },
+    required: [
+      "type",
+      "zoom",
+      "pan",
+      "rotation",
+      "visibleRect",
+      "slot",
+    ],
+  },
+  "anim.view.slot.select.ViewType": {
+    description: "A view window's type (01 §4, §5.3).",
+    oneOf: [
+      {
+        description: "Drawing view.",
+        type: "string",
+        const: "drawing",
+      },
+      {
+        description: "Camera view.",
+        type: "string",
+        const: "camera",
+      },
+      {
+        description: "Top view.",
+        type: "string",
+        const: "top",
+      },
+      {
+        description: "Side view.",
+        type: "string",
+        const: "side",
+      },
+    ],
+  },
+  "anim.view.slot.select.Xy": {
+    description: "A point `{x, y}`.",
+    type: "object",
+    properties: {
+      x: {
+        type: "number",
+      },
+      y: {
+        type: "number",
+      },
+    },
+    required: [
+      "x",
+      "y",
+    ],
+  },
+  "anim.view.slot.select.VisibleRect": {
+    description: "An axis-aligned rectangle.",
+    type: "object",
+    properties: {
+      minX: {
+        type: "number",
+      },
+      minY: {
+        type: "number",
+      },
+      maxX: {
+        type: "number",
+      },
+      maxY: {
+        type: "number",
+      },
+    },
+    required: [
+      "minX",
+      "minY",
+      "maxX",
+      "maxY",
+    ],
   },
   "anim.view.slot.select.result": {
-    title: "anim.view.slot.select result",
+    title: "SlotResult",
+    description: "`{viewId, slot, state}`.",
     type: "object",
     properties: {
       viewId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       slot: {
+        description: "The active slot now.",
         type: "string",
-        default: "other",
       },
       state: {
-        type: "string",
-        maxLength: 65536,
+        description: "The view's state now (as `anim.view.get`).",
+        $ref: "#/$defs/anim.view.slot.select.ViewState",
       },
     },
     required: [
@@ -19554,56 +19944,78 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "slot",
       "state",
     ],
-    "x-spec": "`{viewId, slot, state}`",
-    additionalProperties: false,
+  },
+  "anim.view.type.set.TypeChoice": {
+    description: "A view type (`anim.view.type.set` has no `previous`).",
+    type: "string",
+    enum: [
+      "drawing",
+      "camera",
+      "top",
+      "side",
+    ],
   },
   "anim.view.type.set.params": {
-    title: "anim.view.type.set parameters",
+    title: "ViewTypeParams",
+    description: "`anim.view.type.set` parameters.",
     type: "object",
     properties: {
       viewId: {
+        description: "A view window.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       type: {
-        type: "string",
-        enum: [
-          "drawing",
-          "camera",
-          "top",
-          "side",
-        ],
+        description: "The type.",
+        $ref: "#/$defs/anim.view.type.set.TypeChoice",
       },
     },
+    additionalProperties: false,
     required: [
       "viewId",
       "type",
     ],
-    additionalProperties: false,
-    "x-spec": "`viewId: id; type: enum \"drawing\"|\"camera\"|\"top\"|\"side\"`",
+  },
+  "anim.view.type.set.ViewType": {
+    description: "A view window's type (01 §4, §5.3).",
+    oneOf: [
+      {
+        description: "Drawing view.",
+        type: "string",
+        const: "drawing",
+      },
+      {
+        description: "Camera view.",
+        type: "string",
+        const: "camera",
+      },
+      {
+        description: "Top view.",
+        type: "string",
+        const: "top",
+      },
+      {
+        description: "Side view.",
+        type: "string",
+        const: "side",
+      },
+    ],
   },
   "anim.view.type.set.result": {
-    title: "anim.view.type.set result",
+    title: "ViewTypeResult",
+    description: "`{viewId, type}`.",
     type: "object",
     properties: {
       viewId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       type: {
-        type: "string",
+        $ref: "#/$defs/anim.view.type.set.ViewType",
       },
     },
     required: [
       "viewId",
       "type",
     ],
-    "x-spec": "`{viewId, type}`",
-    additionalProperties: false,
   },
   "app.context.set.params": {
     title: "ContextSetParams",
@@ -87686,102 +88098,154 @@ export interface anim_channel_paste_result {
   keyCount: number;
 }
 
+/** Forward (+Z) or backward (−Z). */
+export type anim_depth_move_Direction = 'forward' | 'backward';
+
+/** `anim.depth.move` parameters. */
 export interface anim_depth_move_params {
-  nodeIds?: string[];
-  direction: 'forward' | 'backward';
+  /** Nodes; default: the selection. */
+  nodeIds?: string[] | null;
+  direction: anim_depth_move_Direction;
+  /** Steps of `staging.depthNudgeStep`, 1…1000. */
   steps?: number;
 }
 
+/** `{nodeIds, z[]}`. */
 export interface anim_depth_move_result {
   nodeIds: string[];
+  /** Each node's static Z now. */
   z: number[];
 }
 
+/** `{enabled}`. */
 export interface anim_display_allPegs_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_allPegs_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_antialiasToolOverlays_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_antialiasToolOverlays_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_arms_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_arms_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type anim_display_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `anim.display.changed` payload. */
 export interface anim_display_changed_result {
+  /** The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`). */
   option: string;
-  value: number;
+  /** Its value now. */
+  value: unknown;
 }
 
+/** `{enabled}`. */
 export interface anim_display_envelopes_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_envelopes_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_frameMarkers_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_frameMarkers_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** No parameters. */
 export type anim_display_get_params = Record<string, unknown>;
 
+/** The display options as one value (the scene views and `anim.display.get` read this). */
 export interface anim_display_get_result {
+  /** Show all pegs' paths. */
   allPegs: boolean;
-  /** file-system path (11 §6.2) */
-  pivotPath: string;
+  /** Pivot paths. */
+  pivotPath: boolean;
+  /** Peg ghosts. */
   pegGhosts: boolean;
+  /** Element arms while rotating pegs. */
   arms: boolean;
+  /** Frame markers on paths. */
   frameMarkers: boolean;
+  /** Effects in the views (`fx.allEffects.set`, 06; true until M7 builds it, SI-226). */
   effects: boolean;
+  /** Bone influence envelopes. */
   envelopes: boolean;
-  smoothPaths: string[];
+  /** Anti-aliased motion paths (`display.smoothMotionPaths`). */
+  smoothPaths: boolean;
+  /** Anti-aliased tool furniture (`display.smoothToolOverlays`). */
   antialiasToolOverlays: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_pegGhosts_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_pegGhosts_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_pivotPath_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_pivotPath_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_smoothPaths_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_display_smoothPaths_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
@@ -87914,13 +88378,24 @@ export interface anim_evaluate_result {
   frames: anim_evaluate_FrameEval[];
 }
 
+/** The flip's axis (05 §6.3). */
+export type anim_flip_apply_Axis = 'horizontal' | 'vertical';
+
+/** Static values or a key. */
+export type anim_flip_apply_FlipTarget = 'static' | 'key';
+
+/** `anim.flip.apply` parameters. */
 export interface anim_flip_apply_params {
-  nodeIds?: string[];
-  axis: 'horizontal' | 'vertical';
-  target?: 'static' | 'key';
-  frame?: number | bigint;
+  /** Nodes; default: the selection. */
+  nodeIds?: string[] | null;
+  axis: anim_flip_apply_Axis;
+  /** `static` negates the static scale; `key` keys the negated animated scale at `frame`. */
+  target?: anim_flip_apply_FlipTarget;
+  /** Scene frame of the key (default: the current frame). */
+  frame?: number | bigint | null;
 }
 
+/** `{nodeIds}`. */
 export interface anim_flip_apply_result {
   nodeIds: string[];
 }
@@ -88263,66 +88738,86 @@ export interface anim_functionEditor_view_set_result {
   state: string;
 }
 
+/** `anim.hierarchy.attach` parameters. */
 export interface anim_hierarchy_attach_params {
+  /** The nodes to attach. */
   childIds: string[];
-  /** object ID or path reference (10 §3) or "next" */
+  /** The parent, or `"next"`: the closest peg or effect above the first child at its level (05 line 528). */
   parentId: string;
-  index?: number | bigint;
+  /** Position among the parent's children (default: the bottom). */
+  index?: number | null;
+  /** Keep each node's world placement at the current frame (05 line 531). */
   keepWorld?: boolean;
 }
 
+/** `{childIds, parentId, approximated}`. */
 export interface anim_hierarchy_attach_result {
   childIds: string[];
-  /** object ID or path reference (10 §3) or "next" */
   parentId: string;
+  /** `keepWorld` could only approximate a node's placement (a shear the single skew channel cannot hold). */
   approximated: boolean;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type anim_hierarchy_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `anim.hierarchy.changed` payload. */
 export interface anim_hierarchy_changed_result {
-  /** object ID or path reference (10 §3) */
   sceneId: string;
+  /** The nodes whose attachment or order changed. */
   nodeIds: string[];
 }
 
+/** `anim.hierarchy.detach` parameters. */
 export interface anim_hierarchy_detach_params {
+  /** The nodes to detach (each moves up one level, directly above its former parent). */
   nodeIds: string[];
+  /** Keep each node's world placement at the current frame (05 line 531). */
   keepWorld?: boolean;
 }
 
+/** `{nodeIds, approximated}`. */
 export interface anim_hierarchy_detach_result {
   nodeIds: string[];
   approximated: boolean;
 }
 
+/** `anim.hierarchy.get` parameters. */
 export interface anim_hierarchy_get_params {
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  /** object ID or path reference (10 §3) */
-  rootId?: string;
+  /** Scene (default: the current scene). */
+  sceneId?: string | null;
+  /** Only this node's subtree (the node first). */
+  rootId?: string | null;
 }
 
+/** One node of the tree. */
+export interface anim_hierarchy_get_TreeEntry {
+  id: string;
+  /** The element type. */
+  kind: string;
+  name: string;
+  /** `null` at the scene's root level. */
+  parentId?: string | null;
+  childIds: string[];
+}
+
+/** `{nodes}`. */
 export interface anim_hierarchy_get_result {
-  nodes: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    kind: string;
-    name: string;
-    /** object ID or path reference (10 §3) or "next" */
-    parentId: string;
-    childIds: string[];
-  })[];
+  /** Depth-first, in Timeline order. */
+  nodes: anim_hierarchy_get_TreeEntry[];
 }
 
+/** 05 line 1246's relations. */
+export type anim_hierarchy_select_Relation = 'parent' | 'children' | 'firstChild' | 'prevSibling' | 'nextSibling';
+
+/** `anim.hierarchy.select` parameters. */
 export interface anim_hierarchy_select_params {
-  /** object ID or path reference (10 §3) */
-  fromId?: string;
-  relation: 'parent' | 'children' | 'firstChild' | 'prevSibling' | 'nextSibling';
+  /** The node to start from (default: the current element). */
+  fromId?: string | null;
+  relation: anim_hierarchy_select_Relation;
 }
 
+/** `{selectedIds}`. */
 export interface anim_hierarchy_select_result {
   selectedIds: string[];
 }
@@ -88449,49 +88944,93 @@ export interface anim_loop_set_result {
   duration: number;
 }
 
+/** `anim.node.get` parameters. */
 export interface anim_node_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The node. */
   nodeId: string;
-  frame?: number | bigint;
+  /** Scene frame of the channels' values (default: the current frame). */
+  frame?: number | bigint | null;
 }
 
+/** One channel of a node. */
+export interface anim_node_get_ChannelInfo {
+  /** Channel id (05 §1.6). */
+  channel: string;
+  /** Its keys (for `position`, its keyframes). */
+  keyCount: number | bigint;
+  /** Its control points (`position` only). */
+  controlPoints?: number | bigint | null;
+  /** Its animated value at `frame` (`position`: `{x, y, z}`; `null` where the evaluator gives none). */
+  value: unknown;
+}
+
+/** `loop` of `anim.node.get` (05 §8.4). */
+export interface anim_node_get_LoopInfo {
+  loops: number;
+  loopType: unknown;
+  positionLoop: unknown;
+  /** The cycle length in frames, `null` when not looped (05 line 633: "looped over L frames"). */
+  cycleLength?: number | null;
+}
+
+/** `anim.node.get` result (A line 574). */
 export interface anim_node_get_result {
-  /** object ID or path reference (10 §3) */
   id: string;
+  /** The element type. */
   kind: string;
-  /** type not stated by the owning section (spec issue); a scalar */
-  static: string | number | boolean | null;
-  options: string[];
-  channels: string[];
-  loop: boolean;
-  /** object ID or path reference (10 §3) */
-  parentId: string;
+  /** The static values (the transform block: offset, rotation, skew, scale and the kind's pivots). */
+  static: unknown;
+  /** The options `anim.node.options.set` sets, with role and deformable. */
+  options: unknown;
+  /** The channels present. */
+  channels: anim_node_get_ChannelInfo[];
+  loop: anim_node_get_LoopInfo;
+  parentId?: string | null;
   childIds: string[];
 }
 
+/** What the pivot applies to (05 §2.3). */
+export type anim_node_options_set_PivotAppliesTo = 'rotation' | 'scaling' | 'both';
+
+/** The roles this command sets (A line 575; 04's four roles are `element.properties.set`'s). */
+export type anim_node_options_set_NodeRole = 'normal' | 'background';
+
+/** `anim.node.options.set` parameters. */
 export interface anim_node_options_set_params {
-  nodeIds?: string[];
-  orientToPath?: boolean;
-  keepProportions?: boolean;
-  rotateAboutPivot?: boolean;
-  pivotAppliesTo?: 'rotation' | 'scaling' | 'both';
-  lockDepth?: boolean;
-  useChildDrawingPivot?: boolean;
-  deformable?: boolean;
-  role?: 'normal' | 'background';
-  groupOnExport?: boolean;
-  compositeForExportGroup?: boolean;
+  /** Nodes; default: the selection. */
+  nodeIds?: string[] | null;
+  orientToPath?: boolean | null;
+  keepProportions?: boolean | null;
+  /** *Use rotation pivot* (elements). */
+  rotateAboutPivot?: boolean | null;
+  /** Pegs and skeletons. */
+  pivotAppliesTo?: anim_node_options_set_PivotAppliesTo | null;
+  /** Constant Z of the motion path (05 §9.3). */
+  lockDepth?: boolean | null;
+  /** Pegs. */
+  useChildDrawingPivot?: boolean | null;
+  deformable?: boolean | null;
+  role?: anim_node_options_set_NodeRole | null;
+  /** Pegs: group the subtree on vector export. */
+  groupOnExport?: boolean | null;
+  /** Pegs: add a composite for the export group. */
+  compositeForExportGroup?: boolean | null;
 }
 
+/** `{nodeIds}`. */
 export interface anim_node_options_set_result {
   nodeIds: string[];
 }
 
+/** `anim.node.pathDisplay.set` parameters. */
 export interface anim_node_pathDisplay_set_params {
+  /** The nodes. */
   nodeIds: string[];
+  /** Show their paths. */
   visible: boolean;
 }
 
+/** `{nodeIds}`. */
 export interface anim_node_pathDisplay_set_result {
   nodeIds: string[];
 }
@@ -88725,25 +89264,32 @@ export interface anim_path_set_result {
   warnings: string[];
 }
 
+/** `anim.peg.create` parameters. */
 export interface anim_peg_create_params {
-  name?: string;
-  /** object ID or path reference (10 §3) */
-  parentId?: string;
-  /** object ID or path reference (10 §3) */
-  aboveId?: string;
-  wrapIds?: string[];
+  /** Name (default: the peg's default name; with `wrapIds`, `<first node>-P`). */
+  name?: string | null;
+  /** Create the peg under this parent. */
+  parentId?: string | null;
+  /** Insert directly above this node at its level (default: above the selected node, else the top of the scene). */
+  aboveId?: string | null;
+  /** Add a parent peg around these nodes (it takes the place of the top-most one, 05 line 527). */
+  wrapIds?: string[] | null;
 }
 
+/** `{pegId}`. */
 export interface anim_peg_create_result {
-  /** object ID or path reference (10 §3) */
   pegId: string;
 }
 
+/** `{enabled}`. */
 export interface anim_pegOnlyMode_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_pegOnlyMode_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
@@ -88769,37 +89315,91 @@ export interface anim_point_paste_result {
   skipped: string[][];
 }
 
+/** No parameters. */
 export type anim_prefs_get_params = Record<string, unknown>;
 
+/** Units of distances (05 §1.2). */
+export type anim_prefs_get_Units = 'fields' | 'inches' | 'centimetres';
+
+/** The scene-planning preferences (05 §16, A line 1310). */
 export interface anim_prefs_get_result {
+  /** Default tension of new motion points. */
   defaultTension: number;
+  /** Default continuity. */
   defaultContinuity: number;
+  /** Default bias. */
   defaultBias: number;
-  units: string;
+  /** Display unit of distances. */
+  units: anim_prefs_get_Units;
+  /** Show unit and direction suffixes. */
   displayUnits: boolean;
+  /** Use box highlighting. */
   boxHighlighting: boolean;
+  /** Selection always visible. */
   keepSelectionVisible: boolean;
+  /** Create linear spline. */
   linearByDefault: boolean;
+  /** Create constant keyframes. */
   constantKeysByDefault: boolean;
+  /** Depth nudge step (fields). */
   depthNudgeStep: number;
 }
 
+/** Units of distances (05 §1.2). */
+export type anim_prefs_set_Units = 'fields' | 'inches' | 'centimetres';
+
+/** `anim.prefs.set` parameters (every member optional). */
 export interface anim_prefs_set_params {
-  defaultTension?: number;
-  defaultContinuity?: number;
-  defaultBias?: number;
-  units?: 'fields' | 'inches' | 'centimetres';
-  displayUnits?: boolean;
-  boxHighlighting?: boolean;
-  keepSelectionVisible?: boolean;
-  linearByDefault?: boolean;
-  constantKeysByDefault?: boolean;
-  depthNudgeStep?: number;
+  /** −1…1. */
+  defaultTension?: number | null;
+  /** −1…1. */
+  defaultContinuity?: number | null;
+  /** −1…1. */
+  defaultBias?: number | null;
+  /** Display unit of distances. */
+  units?: anim_prefs_set_Units | null;
+  /** Show unit suffixes. */
+  displayUnits?: boolean | null;
+  /** Use box highlighting. */
+  boxHighlighting?: boolean | null;
+  /** Selection always visible. */
+  keepSelectionVisible?: boolean | null;
+  /** Create linear spline. */
+  linearByDefault?: boolean | null;
+  /** Create constant keyframes. */
+  constantKeysByDefault?: boolean | null;
+  /** Depth nudge step, 0.0001…1 field. */
+  depthNudgeStep?: number | null;
 }
 
+/** The scene-planning preferences (05 §16, A line 1310). */
+export interface anim_prefs_set_Prefs {
+  /** Default tension of new motion points. */
+  defaultTension: number;
+  /** Default continuity. */
+  defaultContinuity: number;
+  /** Default bias. */
+  defaultBias: number;
+  /** Display unit of distances. */
+  units: anim_prefs_set_Units;
+  /** Show unit and direction suffixes. */
+  displayUnits: boolean;
+  /** Use box highlighting. */
+  boxHighlighting: boolean;
+  /** Selection always visible. */
+  keepSelectionVisible: boolean;
+  /** Create linear spline. */
+  linearByDefault: boolean;
+  /** Create constant keyframes. */
+  constantKeysByDefault: boolean;
+  /** Depth nudge step (fields). */
+  depthNudgeStep: number;
+}
+
+/** `{prefs}`. */
 export interface anim_prefs_set_result {
-  /** type not stated by the owning section (spec issue); a scalar */
-  prefs: string | number | boolean | null;
+  /** The preferences now. */
+  prefs: anim_prefs_set_Prefs;
 }
 
 /** A partial 3-D point parameter. */
@@ -88913,10 +89513,13 @@ export interface anim_record_run_result {
   channels: string[];
 }
 
+/** `anim.reset.apply` parameters. */
 export interface anim_reset_apply_params {
-  nodeIds?: string[];
+  /** Nodes; default: the selection. */
+  nodeIds?: string[] | null;
 }
 
+/** `{nodeIds}`. */
 export interface anim_reset_apply_result {
   nodeIds: string[];
 }
@@ -89116,25 +89719,33 @@ export interface anim_skeleton_skin_remove_result {
   elementIds: string[];
 }
 
+/** `{enabled}`. */
 export interface anim_snapLastKey_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_snapLastKey_set_result {
+  /** The option now. */
   enabled: boolean;
 }
 
+/** `anim.stretch.apply` parameters. */
 export interface anim_stretch_apply_params {
-  /** object ID or path reference (10 §3) */
+  /** The node. */
   nodeId: string;
+  /** The new duration in frames, 1 or more. */
   duration: number | bigint;
 }
 
+/** `{nodeId, movedKeys, mergedKeys}`. */
 export interface anim_stretch_apply_result {
-  /** object ID or path reference (10 §3) */
   nodeId: string;
-  movedKeys: string[];
-  mergedKeys: string[];
+  /** Keys whose frame changed. */
+  movedKeys: number | bigint;
+  /** Keys dropped by a collision (the later key wins, 05 line 624). */
+  mergedKeys: number | bigint;
 }
 
 /** No parameters. */
@@ -89263,51 +89874,116 @@ export interface anim_view_coords_get_result {
   points: anim_view_coords_get_Pt[];
 }
 
+/** `{viewId}`. */
 export interface anim_view_get_params {
-  /** object ID or path reference (10 §3) */
+  /** A view window. */
   viewId: string;
 }
 
+/** A view window's type (01 §4, §5.3). */
+export type anim_view_get_ViewType = 'drawing' | 'camera' | 'top' | 'side';
+
+/** A point `{x, y}`. */
+export interface anim_view_get_Xy {
+  x: number;
+  y: number;
+}
+
+/** An axis-aligned rectangle. */
+export interface anim_view_get_VisibleRect {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/** `anim.view.get` result (A line 615). */
 export interface anim_view_get_result {
-  type: string;
+  /** `drawing`, `camera`, `top` or `side`. */
+  type: anim_view_get_ViewType;
+  /** Zoom factor. */
   zoom: number;
-  pan: {
-    x: number;
-    y: number;
-  };
+  /** The document point at the view's centre: drawing units (Drawing), camera space in fields (Camera), plane coordinates in fields (Top: X and −Z; Side: −Z and Y; design note 1 §2). */
+  pan: anim_view_get_Xy;
+  /** View rotation, degrees. */
   rotation: number;
-  visibleRect: {
-    minX: number;
-    minY: number;
-    maxX: number;
-    maxY: number;
-  };
+  /** The box of the view's corners in the same document space. */
+  visibleRect: anim_view_get_VisibleRect;
+  /** The active slot, `A` or `B`. */
   slot: string;
 }
 
+/** Which slot to show. */
+export type anim_view_slot_select_SlotChoice = 'A' | 'B' | 'other';
+
+/** `anim.view.slot.select` parameters. */
 export interface anim_view_slot_select_params {
-  /** object ID or path reference (10 §3) */
+  /** A view window. */
   viewId: string;
-  slot?: 'A' | 'B' | 'other';
+  /** The slot to restore (default: the other one). */
+  slot?: anim_view_slot_select_SlotChoice;
 }
 
-export interface anim_view_slot_select_result {
-  /** object ID or path reference (10 §3) */
-  viewId: string;
+/** `anim.view.get` result (A line 615). */
+export interface anim_view_slot_select_ViewState {
+  /** `drawing`, `camera`, `top` or `side`. */
+  type: anim_view_slot_select_ViewType;
+  /** Zoom factor. */
+  zoom: number;
+  /** The document point at the view's centre: drawing units (Drawing), camera space in fields (Camera), plane coordinates in fields (Top: X and −Z; Side: −Z and Y; design note 1 §2). */
+  pan: anim_view_slot_select_Xy;
+  /** View rotation, degrees. */
+  rotation: number;
+  /** The box of the view's corners in the same document space. */
+  visibleRect: anim_view_slot_select_VisibleRect;
+  /** The active slot, `A` or `B`. */
   slot: string;
-  state: string;
 }
 
+/** A view window's type (01 §4, §5.3). */
+export type anim_view_slot_select_ViewType = 'drawing' | 'camera' | 'top' | 'side';
+
+/** A point `{x, y}`. */
+export interface anim_view_slot_select_Xy {
+  x: number;
+  y: number;
+}
+
+/** An axis-aligned rectangle. */
+export interface anim_view_slot_select_VisibleRect {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/** `{viewId, slot, state}`. */
+export interface anim_view_slot_select_result {
+  viewId: string;
+  /** The active slot now. */
+  slot: string;
+  /** The view's state now (as `anim.view.get`). */
+  state: anim_view_slot_select_ViewState;
+}
+
+/** A view type (`anim.view.type.set` has no `previous`). */
+export type anim_view_type_set_TypeChoice = 'drawing' | 'camera' | 'top' | 'side';
+
+/** `anim.view.type.set` parameters. */
 export interface anim_view_type_set_params {
-  /** object ID or path reference (10 §3) */
+  /** A view window. */
   viewId: string;
-  type: 'drawing' | 'camera' | 'top' | 'side';
+  /** The type. */
+  type: anim_view_type_set_TypeChoice;
 }
 
+/** A view window's type (01 §4, §5.3). */
+export type anim_view_type_set_ViewType = 'drawing' | 'camera' | 'top' | 'side';
+
+/** `{viewId, type}`. */
 export interface anim_view_type_set_result {
-  /** object ID or path reference (10 §3) */
   viewId: string;
-  type: string;
+  type: anim_view_type_set_ViewType;
 }
 
 /** `app.context.set` parameters. */
