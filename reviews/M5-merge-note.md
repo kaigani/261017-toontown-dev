@@ -287,3 +287,8 @@ Workstation receipts that need real input or a GPU, run by the builder and repea
 - the three-way rows with real OS input (`scripts/c51b-timing-three-way.py --external`);
 - the window budgets against the plan's bounds, in debug and release, after idle, several runs (the Timeline's on the
   1,003-row scene; the sheet's on 1,001 columns by 9,999 frames: `reviews/M5-C5.2b-handoff.md` §5).
+
+## 10. Merged
+
+Merged into `main` as `3a1f4355` ("Merge M5: Timeline and Exposure Sheet", ruling E-89); `main`'s CI run 46756300945,
+40 of 40 jobs green (attempt 3; only jobs no runner took were rerun); annotated tag `m5` on the merge commit.
