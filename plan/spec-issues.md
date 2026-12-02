@@ -2938,11 +2938,14 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** confirm that 02's aid and 05's preferences are the same setting.
 - **Ruling F-15 (orchestrator, M6 C6.1a):** one state. The 01 §7.3 keys are the home; `drawAid.selectionDisplay.set`,
   `anim.prefs.set` and `prefs.set` write them, `drawAid.state.get` and the views read them, and `prefs.changed` and
-  `drawAid.changed {aid: "selectionDisplay"}` follow every change, whichever command made it. The search rule over the
-  reviewer tests that read the Camera view's selection display (`c42a_r1_review.rs`, `c44b_interactive_target.rs`,
-  `c43b-r1-live.py`, `c44b-r1-live.py` to `c44b-r4-live.py`): each sets every value it reads, none pins M4's default, so
-  01's defaults apply (outline off, box highlighting on, selection always visible **on**; SI-117: 01 governs). Builder
-  tests updated: `c43/camera.rs` cv1 turns it off to compare with the renderer's set. Stays open for the user.
+  `drawAid.changed {aid: "selectionDisplay"}` follow every change, whichever command made it. **The default of
+  "selection always visible" stays M4's (off)**: the search rule found a reviewer test that pins it.
+  `crates/executor/tests/c43a_r1_review.rs`, `composition::independent_projection_and_final_pixels`, case 6, creates a
+  square (selected as it is created), hides it, and asserts it is absent from the Camera view, without setting the
+  selection display; with 01's default (on) the hidden, selected square is shown. The tests that name the setting
+  (`c42a_r1_review.rs`, `c44b_interactive_target.rs`, `c43b-r1-live.py`, `c44b-r1-live.py` to `c44b-r4-live.py`) set
+  every value they read. As F-15 orders, the default is unchanged (the key's catalogue default is off, where 01 §7.3
+  says on) and the test is sent to the orchestrator. Stays open for the user.
 
 ## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)
 

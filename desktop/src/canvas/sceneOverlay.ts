@@ -82,14 +82,30 @@ function tick(t: ViewTris, at: Pt, prev: Pt | null, next: Pt | null): void {
     dx /= n;
     dy /= n;
   }
-  t.line(at[0] - dy * MARKER_HALF, at[1] + dx * MARKER_HALF, at[0] + dy * MARKER_HALF, at[1] - dx * MARKER_HALF, 1, MARKER_INK);
+  t.line(
+    at[0] - dy * MARKER_HALF,
+    at[1] + dx * MARKER_HALF,
+    at[0] + dy * MARKER_HALF,
+    at[1] - dx * MARKER_HALF,
+    1,
+    MARKER_INK,
+  );
 }
 
 /** The staging overlays and the furniture of `scene` (§12.2), in view pixels. `furniture` false leaves the furniture
  *  to the Camera view's M4 overlay (Select and Transform, SI-150), which draws the same handles. */
 export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
   const t = new ViewTris();
-  const shown = { segments: 0, cameras: 0, paths: 0, markers: 0, ghosts: 0, arms: 0, handles: 0, circle: false };
+  const shown = {
+    segments: 0,
+    cameras: 0,
+    paths: 0,
+    markers: 0,
+    ghosts: 0,
+    arms: 0,
+    handles: 0,
+    circle: false,
+  };
   if (scene.viewType === 'top' || scene.viewType === 'side') orthoTris(scene, t, shown);
   const st = scene.staging;
   if (!st) return { tris: t, shown };

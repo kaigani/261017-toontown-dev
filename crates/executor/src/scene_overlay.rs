@@ -8,7 +8,10 @@
 //! mapped by the parent's world matrix at the frame shown (the path as the Motion tool edits it); ghosts in world space
 //! frame by frame (the path the element's origin actually follows, 05 line 373).
 
-use std::collections::BTreeSet;
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap};
+use std::rc::Rc;
+use std::sync::{Arc, Weak};
 
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -216,17 +219,28 @@ fn thin<T: Clone>(v: Vec<T>, thinned: &mut bool) -> Vec<T> {
 /// shown, so they are the same samples whatever that frame).
 struct NodeSamples {
     id: Id,
+    /// The node's bar in scene frames (where its current-frame indicator is drawn).
+    bar: (f64, f64),
     path: Vec<[f64; 3]>,
     motion_points: Vec<(String, String, f64, [f64; 3])>,
     markers: Vec<(u32, [f64; 3])>,
     pivot: Option<Vec<[f64; 3]>>,
+    /// A list here was cut by [`thin`].
+    thinned: bool,
+}
+
+/// A peg ghost's samples (element, peg, world-space origins).
+struct GhostSamples {
+    element: Id,
+    peg: Id,
+    points: Vec<[f64; 3]>,
+    thinned: bool,
 }
 
 /// The frame- and view-independent part of the overlays of one scene: what costs the sampling.
 struct Samples {
-    nodes: Vec<NodeSamples>,
-    /// Peg ghosts (element, peg, world-space origins).
-    ghosts: Vec<(Id, Id, Vec<[f64; 3]>)>,
+    nodes: Vec<Rc<NodeSamples>>,
+    ghosts: Vec<Rc<GhostSamples>>,
     thinned: bool,
 }
 
@@ -246,22 +260,157 @@ struct SamplesKey {
 /// The samples kept per thread (the document thread answers the views): the three scene views of one state share an
 /// entry, so a pan, a zoom, a new frame or a press after an answer samples nothing.
 const CACHED: usize = 4;
+/// Per-node entries kept per thread before the table is emptied (a bound on memory, not a working-set guess).
+const NODE_ENTRIES: usize = 50_000;
 
-thread_local! {
-    static CACHE: std::cell::RefCell<Vec<(SamplesKey, std::rc::Rc<Samples>)>> = const { std::cell::RefCell::new(Vec::new()) };
+/// What a node's derived data is computed from, besides the scene's length (design note 2 §5, ruling F-14): its own
+/// element, and where its pivot comes from a child's drawing ("use child drawing pivot", 05 §8.2) or its samples are
+/// world-space (a ghost), the elements it reads and the scene's tree. The document shares an untouched element's
+/// allocation across revisions and gives a changed one a new allocation; an entry holds weak references, so an address
+/// it compares cannot be reused while the entry lives.
+struct Deps {
+    scene_length: u64,
+    elements: Vec<Weak<tt_model::entities::element::Element>>,
+    tree: Option<Weak<tt_model::entities::scene::Scene>>,
 }
 
-/// The samples of `nodes`, from the cache when the committed document and the key are unchanged.
+impl Deps {
+    fn same(&self, now: &Deps) -> bool {
+        let alive_eq = |a: &Weak<_>, b: &Weak<_>| a.strong_count() > 0 && Weak::ptr_eq(a, b);
+        self.scene_length == now.scene_length
+            && self.elements.len() == now.elements.len()
+            && self.elements.iter().zip(&now.elements).all(|(a, b)| alive_eq(a, b))
+            && match (&self.tree, &now.tree) {
+                (None, None) => true,
+                (Some(a), Some(b)) => a.strong_count() > 0 && Weak::ptr_eq(a, b),
+                _ => false,
+            }
+    }
+}
+
+/// The dependencies of node `id` (its parent-space samples), or of its world-space origin with `world`.
+/// Where the samples are taken: the project, the scene and its length, and whether the caches may be used.
+#[derive(Clone, Copy)]
+struct Site<'a> {
+    project: &'a str,
+    scene: &'a Id,
+    scene_length: u64,
+    cacheable: bool,
+}
+
+fn deps_of(doc: &Document, site: Site<'_>, id: &Id, world: bool) -> Deps {
+    let (scene, scene_length) = (site.scene, site.scene_length);
+    let shared = |e: &Id| doc.element_shared(e).map(Arc::downgrade);
+    let mut ids = vec![id.clone()];
+    let mut tree = false;
+    if world {
+        // The chain of ancestors (each one's own pivot child, when it has one, is on the chain).
+        let (mut parent, _) = crate::commands::anim_node::relations(doc, id);
+        while let Some(p) = parent {
+            ids.push(p.clone());
+            parent = crate::commands::anim_node::relations(doc, &p).0;
+        }
+        tree = true;
+    } else if doc
+        .element(id)
+        .and_then(|e| e.transform().as_ref())
+        .is_some_and(|t| t.use_child_drawing_pivot == Some(true))
+    {
+        ids.extend(crate::commands::anim_node::relations(doc, id).1);
+        tree = true;
+    }
+    Deps {
+        scene_length,
+        elements: ids.iter().filter_map(shared).collect(),
+        tree: if tree { doc.scene_shared(scene).map(Arc::downgrade) } else { None },
+    }
+}
+
+/// A node's bar, the span of its keys over every channel, and its motion points (id, kind, frame).
+struct NodeInfo {
+    bar: (f64, f64),
+    keyed: Option<(f64, f64)>,
+    points: Vec<(String, String, f64)>,
+}
+
+/// How a node's samples were taken: they are reused only under the same.
+#[derive(PartialEq, Clone, Copy)]
+struct SampleParams {
+    stride: u64,
+    per_path: u64,
+    markers: bool,
+    pivot: bool,
+}
+
+struct NodeEntry {
+    deps: Deps,
+    info: Rc<NodeInfo>,
+    samples: Option<(SampleParams, Rc<NodeSamples>)>,
+    /// The parent-space origin at one scene frame (the current-frame indicator), `None` outside the bar.
+    current: Option<(u64, Option<[f64; 3]>)>,
+}
+
+struct GhostEntry {
+    deps: Deps,
+    span: (u64, u64, u64),
+    samples: Rc<GhostSamples>,
+}
+
+/// A node's evaluator data kept with the dependencies it was read under.
+type KeptNode = (Deps, Rc<tt_anim::node::NodeData>);
+
+thread_local! {
+    static CACHE: RefCell<Vec<(SamplesKey, Rc<Samples>)>> = const { RefCell::new(Vec::new()) };
+    static NODES: RefCell<HashMap<(String, Id), NodeEntry>> = RefCell::new(HashMap::new());
+    static GHOSTS: RefCell<HashMap<(String, Id, Id), GhostEntry>> = RefCell::new(HashMap::new());
+    /// The evaluator's data of each node an answer evaluated (its curves read), under the node's dependencies.
+    static NODE_DATA: RefCell<HashMap<(String, Id), KeptNode>> = RefCell::new(HashMap::new());
+}
+
+/// Hands `ev` the kept data of `ids` whose dependencies hold; returns the ids it had to leave to `ev` to read.
+fn prime(doc: &Document, ev: &mut Evaluator<'_, CommandError>, site: Site<'_>, ids: &[Id]) -> Vec<(Id, Deps)> {
+    let mut missing = Vec::new();
+    for id in ids {
+        let deps = deps_of(doc, site, id, false);
+        let k = (site.project.to_owned(), id.clone());
+        let hit = NODE_DATA.with(|t| t.borrow().get(&k).filter(|(d, _)| d.same(&deps)).map(|(_, n)| n.clone()));
+        match hit {
+            Some(data) => ev.prime(id.clone(), data),
+            None => missing.push((id.clone(), deps)),
+        }
+    }
+    missing
+}
+
+/// Keeps the data `ev` read for `missing` (see [`prime`]).
+fn keep(ev: &Evaluator<'_, CommandError>, project: &str, missing: Vec<(Id, Deps)>) {
+    NODE_DATA.with(|t| {
+        let mut t = t.borrow_mut();
+        if t.len() >= NODE_ENTRIES {
+            t.clear();
+        }
+        for (id, deps) in missing {
+            if let Some(data) = ev.node_data(&id) {
+                t.insert((project.to_owned(), id), (deps, data.clone()));
+            }
+        }
+    });
+}
+
+/// The samples of `nodes`: from the whole-state cache when the committed document, the displayed nodes and the options
+/// are unchanged; else node by node, reusing every node whose dependencies a commit did not touch (ruling F-14: the
+/// first answer after a commit re-samples only what the commit changed).
 fn samples(
     cx: &Cx,
     ev: &mut Evaluator<'_, CommandError>,
     scene: &Id,
     nodes: &[Id],
     display: &crate::commands::anim_display::Display,
-) -> Result<std::rc::Rc<Samples>, CommandError> {
+) -> Result<Rc<Samples>, CommandError> {
     let doc = cx.document()?;
+    let project = doc.project().id().as_str().to_owned();
     let key = SamplesKey {
-        project: doc.project().id().as_str().to_owned(),
+        project: project.clone(),
         rev: doc.document_rev(),
         scene: scene.clone(),
         nodes: nodes.to_vec(),
@@ -273,7 +422,9 @@ fn samples(
     if cacheable && let Some(hit) = CACHE.with(|c| c.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
         return Ok(hit);
     }
-    let made = std::rc::Rc::new(sample(doc, ev, nodes, display)?);
+    let scene_length = doc.scene(scene).map_or(0, |s| doc.scene_length(s));
+    let site = Site { project: &project, scene, scene_length, cacheable };
+    let made = Rc::new(sample(doc, ev, site, nodes, display)?);
     if cacheable {
         CACHE.with(|c| {
             let mut c = c.borrow_mut();
@@ -286,6 +437,40 @@ fn samples(
     Ok(made)
 }
 
+/// Node `id`'s [`NodeInfo`], reused while its dependencies hold.
+fn info(
+    doc: &Document,
+    ev: &mut Evaluator<'_, CommandError>,
+    site: Site<'_>,
+    id: &Id,
+) -> Result<Rc<NodeInfo>, CommandError> {
+    let cacheable = site.cacheable;
+    let deps = deps_of(doc, site, id, false);
+    let k = (site.project.to_owned(), id.clone());
+    if cacheable
+        && let Some(hit) = NODES.with(|n| n.borrow().get(&k).filter(|e| e.deps.same(&deps)).map(|e| e.info.clone()))
+    {
+        return Ok(hit);
+    }
+    let bar = range(ev, id)?;
+    let points = if has_path(doc, id) {
+        crate::commands::anim_path::path_result(doc, id)?.points.into_iter().map(|q| (q.id, q.kind, q.frame)).collect()
+    } else {
+        Vec::new()
+    };
+    let made = Rc::new(NodeInfo { bar, keyed: keyed_span(ev, doc, id)?, points });
+    if cacheable {
+        NODES.with(|n| {
+            let mut n = n.borrow_mut();
+            if n.len() >= NODE_ENTRIES {
+                n.clear();
+            }
+            n.insert(k, NodeEntry { deps, info: made.clone(), samples: None, current: None });
+        });
+    }
+    Ok(made)
+}
+
 /// Samples the displayed nodes (design note 2 §5, windowing): each path over the node's bar cut to its first and last
 /// motion keyframes, since before the first and after the last the node holds still (05 §2.10: the ends hold) and
 /// every marker there lies on the end point. The markers' stride is fixed before sampling, so the work is bounded by
@@ -293,77 +478,57 @@ fn samples(
 fn sample(
     doc: &Document,
     ev: &mut Evaluator<'_, CommandError>,
+    site: Site<'_>,
     nodes: &[Id],
     display: &crate::commands::anim_display::Display,
 ) -> Result<Samples, CommandError> {
-    let mut thinned = false;
-    let mut spans: Vec<(Id, f64, f64, crate::commands::anim_path::PathResult)> = Vec::new();
+    let (project, cacheable) = (site.project, site.cacheable);
+    let mut spans: Vec<(Id, f64, f64, Rc<NodeInfo>)> = Vec::new();
     for id in nodes.iter().filter(|id| has_path(doc, id)) {
-        let (from, to) = range(ev, id)?;
-        let path = crate::commands::anim_path::path_result(doc, id)?;
-        let keys: Vec<f64> = path.points.iter().filter(|q| q.kind == "key").map(|q| q.frame).collect();
-        let (Some(first), Some(last)) = (keys.iter().copied().reduce(f64::min), keys.iter().copied().reduce(f64::max))
-        else {
-            continue;
-        };
-        spans.push((id.clone(), from.max(first), to.min(last).max(from.max(first)), path));
+        let i = info(doc, ev, site, id)?;
+        let keys = i.points.iter().filter(|q| q.1 == "key").map(|q| q.2);
+        let (Some(first), Some(last)) = (keys.clone().reduce(f64::min), keys.reduce(f64::max)) else { continue };
+        let (from, to) = i.bar;
+        spans.push((id.clone(), from.max(first), to.min(last).max(from.max(first)), i));
     }
     let total: f64 = spans.iter().map(|(_, a, b, _)| (b - a).max(0.0) + 1.0).sum();
     let stride = (total / MAX_POINTS as f64).ceil().max(1.0);
-    if stride > 1.0 {
-        thinned = true;
-    }
     let per_path = (4.0 * MAX_POINTS as f64 / spans.len().max(1) as f64).clamp(16.0, MAX_PATH_SAMPLES as f64);
+    let params = SampleParams {
+        stride: stride.to_bits(),
+        per_path: per_path.to_bits(),
+        markers: display.frame_markers,
+        pivot: display.pivot_path,
+    };
+    let mut thinned = stride > 1.0;
     let mut out = Vec::with_capacity(spans.len());
-    let mut marker_count = 0usize;
-    for (id, from, to, path) in &spans {
-        let (from, to) = (*from, *to);
-        // The polyline: four samples a frame, within the path's share of the view's budget.
-        let span = (to - from).max(0.0);
-        let step = (span / per_path).max(0.25);
-        let count = (span / step).floor() as usize + 1;
-        let mut points = Vec::with_capacity(count);
-        for k in 0..count {
-            let f = (from + k as f64 * step).min(to);
-            ev.charge(16)?;
-            points.push(sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?);
-        }
-        let mut motion_points = Vec::new();
-        for q in &path.points {
-            let p = sample_point(ev, id, q.frame.clamp(from, to), SampleWhat::Origin, SampleSpace::Parent)?;
-            motion_points.push((q.id.clone(), q.kind.clone(), q.frame, p));
-        }
-        let mut markers = Vec::new();
-        if display.frame_markers {
-            let mut f = from.ceil();
-            while f <= to {
-                ev.charge(16)?;
-                markers.push((f as u32, sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?));
-                f += stride;
+    for (id, from, to, i) in &spans {
+        let k = (project.to_owned(), id.clone());
+        let hit = cacheable
+            .then(|| {
+                NODES.with(|n| {
+                    n.borrow()
+                        .get(&k)
+                        .and_then(|e| e.samples.as_ref().filter(|(p, _)| *p == params).map(|(_, s)| s.clone()))
+                })
+            })
+            .flatten();
+        let s = match hit {
+            Some(s) => s,
+            None => {
+                let s = Rc::new(sample_node(ev, id, i, Window { from: *from, to: *to, stride, per_path }, display)?);
+                if cacheable {
+                    NODES.with(|n| {
+                        if let Some(e) = n.borrow_mut().get_mut(&k) {
+                            e.samples = Some((params, s.clone()));
+                        }
+                    });
+                }
+                s
             }
-        }
-        marker_count += markers.len();
-        let pivot = if display.pivot_path {
-            let mut pts = Vec::new();
-            let mut f = from.ceil();
-            while f <= to {
-                ev.charge(16)?;
-                pts.push(sample_point(ev, id, f, SampleWhat::Pivot, SampleSpace::Parent)?);
-                f += stride;
-            }
-            Some(thin(pts, &mut thinned))
-        } else {
-            None
         };
-        out.push(NodeSamples { id: id.clone(), path: thin(points, &mut thinned), motion_points, markers, pivot });
-    }
-    // The markers of all nodes together within MAX_POINTS (the stride already bounds them; this is the guard).
-    if marker_count > MAX_POINTS {
-        thinned = true;
-        let keep = marker_count.div_ceil(MAX_POINTS);
-        for n in &mut out {
-            n.markers = std::mem::take(&mut n.markers).into_iter().step_by(keep).collect();
-        }
+        thinned |= s.thinned;
+        out.push(s);
     }
     // Peg ghosts (05 line 373): each element attached to a displayed peg, its origin per frame in world space.
     let mut ghosts = Vec::new();
@@ -372,25 +537,135 @@ fn sample(
             let (_, children) = crate::commands::anim_node::relations(doc, peg);
             for child in children.iter().filter(|c| kind_of(doc, c).is_some_and(content_kind)) {
                 // The child's origin moves where the peg or the child is keyed (any channel), at the markers' stride.
-                let (bar_from, bar_to) = range(ev, child)?;
-                let keyed = [keyed_span(ev, doc, peg)?, keyed_span(ev, doc, child)?]
-                    .into_iter()
-                    .flatten()
-                    .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)));
+                let ci = info(doc, ev, site, child)?;
+                let pi = info(doc, ev, site, peg)?;
+                let (bar_from, bar_to) = ci.bar;
+                let keyed = [pi.keyed, ci.keyed].into_iter().flatten().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)));
                 let (from, to) =
                     keyed.map_or((bar_from, bar_from), |(a, b)| (a.max(bar_from), b.min(bar_to).max(a.max(bar_from))));
-                let mut pts = Vec::new();
-                let mut f = from.ceil();
-                while f <= to {
-                    ev.charge(16)?;
-                    pts.push(sample_point(ev, child, f, SampleWhat::Origin, SampleSpace::World)?);
-                    f += stride;
-                }
-                ghosts.push((child.clone(), peg.clone(), thin(pts, &mut thinned)));
+                let span = (from.to_bits(), to.to_bits(), stride.to_bits());
+                let deps = deps_of(doc, site, child, true);
+                let k = (project.to_owned(), child.clone(), peg.clone());
+                let hit = cacheable
+                    .then(|| {
+                        GHOSTS.with(|g| {
+                            g.borrow()
+                                .get(&k)
+                                .filter(|e| e.span == span && e.deps.same(&deps))
+                                .map(|e| e.samples.clone())
+                        })
+                    })
+                    .flatten();
+                let s = match hit {
+                    Some(s) => s,
+                    None => {
+                        let mut pts = Vec::new();
+                        let mut f = from.ceil();
+                        while f <= to {
+                            ev.charge(16)?;
+                            pts.push(sample_point(ev, child, f, SampleWhat::Origin, SampleSpace::World)?);
+                            f += stride;
+                        }
+                        let mut cut = false;
+                        let points = thin(pts, &mut cut);
+                        let s =
+                            Rc::new(GhostSamples { element: child.clone(), peg: peg.clone(), points, thinned: cut });
+                        if cacheable {
+                            GHOSTS.with(|g| {
+                                let mut g = g.borrow_mut();
+                                if g.len() >= NODE_ENTRIES {
+                                    g.clear();
+                                }
+                                g.insert(k, GhostEntry { deps, span, samples: s.clone() });
+                            });
+                        }
+                        s
+                    }
+                };
+                thinned |= s.thinned;
+                ghosts.push(s);
             }
         }
     }
     Ok(Samples { nodes: out, ghosts, thinned })
+}
+
+/// Where and how densely a node is sampled: its keyed span, the markers' stride, the polyline's budget.
+#[derive(Clone, Copy)]
+struct Window {
+    from: f64,
+    to: f64,
+    stride: f64,
+    per_path: f64,
+}
+
+/// One node's samples over its window.
+fn sample_node(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    i: &NodeInfo,
+    w: Window,
+    display: &crate::commands::anim_display::Display,
+) -> Result<NodeSamples, CommandError> {
+    let Window { from, to, stride, per_path } = w;
+    let mut thinned = false;
+    // The polyline: four samples a frame, within the path's share of the view's budget.
+    let span = (to - from).max(0.0);
+    let step = (span / per_path).max(0.25);
+    let count = (span / step).floor() as usize + 1;
+    let mut points = Vec::with_capacity(count);
+    for k in 0..count {
+        let f = (from + k as f64 * step).min(to);
+        ev.charge(16)?;
+        points.push(sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?);
+    }
+    let mut motion_points = Vec::new();
+    for (pid, kind, frame) in &i.points {
+        let p = sample_point(ev, id, frame.clamp(from, to), SampleWhat::Origin, SampleSpace::Parent)?;
+        motion_points.push((pid.clone(), kind.clone(), *frame, p));
+    }
+    let mut markers = Vec::new();
+    if display.frame_markers {
+        let mut f = from.ceil();
+        while f <= to {
+            ev.charge(16)?;
+            markers.push((f as u32, sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?));
+            f += stride;
+        }
+    }
+    let pivot = if display.pivot_path {
+        let mut pts = Vec::new();
+        let mut f = from.ceil();
+        while f <= to {
+            ev.charge(16)?;
+            pts.push(sample_point(ev, id, f, SampleWhat::Pivot, SampleSpace::Parent)?);
+            f += stride;
+        }
+        Some(thin(pts, &mut thinned))
+    } else {
+        None
+    };
+    Ok(NodeSamples {
+        id: id.clone(),
+        bar: i.bar,
+        path: thin(points, &mut thinned),
+        motion_points,
+        markers,
+        pivot,
+        thinned,
+    })
+}
+
+/// Node `id`'s cached current-frame origin at `frame` (its entry was validated by the sampling of this answer).
+fn current_of(cacheable: bool, project: &str, id: &Id, frame: f64) -> Option<Option<[f64; 3]>> {
+    if !cacheable {
+        return None;
+    }
+    NODES.with(|t| {
+        t.borrow()
+            .get(&(project.to_owned(), id.clone()))
+            .and_then(|e| e.current.filter(|(f, _)| *f == frame.to_bits()).map(|(_, p)| p))
+    })
 }
 
 /// The overlay of one scene view at the frame its mapping shows.
@@ -398,6 +673,19 @@ fn sample(
 /// # Errors
 /// The evaluator's refusals and its work budget.
 pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, CommandError> {
+    build_with(cx, m, true)
+}
+
+/// What a press picks in (design note 2 §7): the markers, the ghosts and the arms, without the paths, motion points,
+/// pivot paths, current-frame indicators and nudge, which nothing picks (ruling F-14: the pick bound).
+///
+/// # Errors
+/// As [`build`].
+pub(crate) fn build_for_pick(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, CommandError> {
+    build_with(cx, m, false)
+}
+
+fn build_with(cx: &Cx, m: &SceneMapping, full: bool) -> Result<StagingOverlay, CommandError> {
     let doc = cx.document()?;
     let display = crate::commands::anim_display::display(cx);
     let scene = m.scene().clone();
@@ -405,12 +693,42 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
     let mut ev = evaluator(doc, "drawing the scene views' paths");
     let mut out = StagingOverlay::default();
     let nodes = displayed(cx, &scene);
+    let cacheable = cx.reads_committed();
+    let project = doc.project().id().as_str().to_owned();
+    // The displayed nodes and their ancestors (the parents' world matrices) get their kept curves: an answer at a new
+    // frame (playback) evaluates without reading any node again (ruling F-14).
+    let mut chain: Vec<Id> = Vec::new();
+    if cacheable && let Some(sc) = doc.scene(&scene) {
+        let parents = tt_anim::hierarchy::parents(sc.tree());
+        let mut seen = BTreeSet::new();
+        for id in &nodes {
+            let mut at = Some(id.clone());
+            while let Some(n) = at {
+                if !seen.insert(n.clone()) {
+                    break;
+                }
+                at = parents.get(&n).cloned().flatten();
+                chain.push(n);
+            }
+        }
+    }
+    let scene_length = doc.scene(&scene).map_or(0, |sc| doc.scene_length(sc));
+    let site = Site { project: &project, scene: &scene, scene_length, cacheable };
+    let missing = prime(doc, &mut ev, site, &chain);
     let s = samples(cx, &mut ev, &scene, &nodes, &display)?;
     out.thinned = s.thinned;
     for n in &s.nodes {
         let id = &n.id;
         let parent = ev.parent_world(id, frame).map_err(eval_error)?;
         let to_overlay = |p: [f64; 3]| place(m, parent.apply(p));
+        out.markers.extend(
+            n.markers.iter().filter_map(|(f, p)| {
+                to_overlay(*p).map(|at| MarkerAt { node_id: id.as_str().to_owned(), frame: *f, at })
+            }),
+        );
+        if !full {
+            continue;
+        }
         let motion_points = n
             .motion_points
             .iter()
@@ -418,17 +736,26 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
                 to_overlay(*p).map(|at| MotionPointAt { id: pid.clone(), kind: kind.clone(), frame: *f, at })
             })
             .collect();
-        let (bar_from, bar_to) = range(&mut ev, id)?;
-        let current = if (bar_from..=bar_to).contains(&frame) {
-            to_overlay(sample_point(&mut ev, id, frame, SampleWhat::Origin, SampleSpace::Parent)?)
-        } else {
-            None
-        };
-        out.markers.extend(
-            n.markers.iter().filter_map(|(f, p)| {
-                to_overlay(*p).map(|at| MarkerAt { node_id: id.as_str().to_owned(), frame: *f, at })
-            }),
-        );
+        let (bar_from, bar_to) = n.bar;
+        let current = match current_of(cacheable, &project, id, frame) {
+            Some(p) => p,
+            None => {
+                let p = if (bar_from..=bar_to).contains(&frame) {
+                    Some(sample_point(&mut ev, id, frame, SampleWhat::Origin, SampleSpace::Parent)?)
+                } else {
+                    None
+                };
+                if cacheable {
+                    NODES.with(|t| {
+                        if let Some(e) = t.borrow_mut().get_mut(&(project.clone(), id.clone())) {
+                            e.current = Some((frame.to_bits(), p));
+                        }
+                    });
+                }
+                p
+            }
+        }
+        .and_then(to_overlay);
         if let Some(pts) = &n.pivot {
             out.pivot_paths.push(PivotPathAt {
                 node_id: id.as_str().to_owned(),
@@ -442,13 +769,16 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
             current,
         });
     }
-    for (child, peg, pts) in &s.ghosts {
+    for g in &s.ghosts {
         out.ghosts.push(GhostAt {
-            element_id: child.as_str().to_owned(),
-            peg_id: peg.as_str().to_owned(),
-            points: pts.iter().filter_map(|p| place(m, *p)).collect(),
+            element_id: g.element.as_str().to_owned(),
+            peg_id: g.peg.as_str().to_owned(),
+            points: g.points.iter().filter_map(|p| place(m, *p)).collect(),
         });
     }
+    // The markers of all nodes together within MAX_POINTS (each node's stride bounds them to about that; this is the
+    // guard for the rounding of each node's share).
+    out.markers = thin(std::mem::take(&mut out.markers), &mut out.thinned);
     // Element arms (05 line 374): with the Rotate tool, each selected peg with two or more attached elements.
     if display.arms && cx.ui().shell().scene_tool == "rotate" {
         let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
@@ -474,7 +804,7 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
         }
     }
     // The arrow keys' nudge for the selection's first node.
-    let first = cx.app().selection_list("staging").iter().find_map(|k| Id::parse(k).ok());
+    let first = cx.app().selection_list("staging").iter().find_map(|k| Id::parse(k).ok()).filter(|_| full);
     if let Some(id) = first.filter(|id| doc.element(id).is_some_and(|e| e.transform().is_some())) {
         let o = Point { x: 0.0, y: 0.0 };
         let r = m.delta_to_parent(cx, &id, o, Point { x: 1.0, y: 0.0 });
@@ -486,6 +816,9 @@ pub(crate) fn build(cx: &Cx, m: &SceneMapping) -> Result<StagingOverlay, Command
                 up: Delta { x: u[0], y: u[1], z: u[2] },
             });
         }
+    }
+    if cacheable {
+        keep(&ev, &project, missing);
     }
     Ok(out)
 }

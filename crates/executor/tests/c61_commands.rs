@@ -114,9 +114,9 @@ fn prefs_read_and_write_the_staging_keys_one_state() {
     assert_eq!(
         p,
         json!({"defaultTension": 0.0, "defaultContinuity": 0.0, "defaultBias": 0.0, "units": "fields",
-               "displayUnits": true, "boxHighlighting": true, "keepSelectionVisible": true, "linearByDefault": true,
+               "displayUnits": true, "boxHighlighting": true, "keepSelectionVisible": false, "linearByDefault": true,
                "constantKeysByDefault": false, "depthNudgeStep": 0.01}),
-        "05 §16's defaults"
+        "05 §16's defaults, but selection always visible off as M4 had it (ruling F-15: c43a_r1_review case 6 pins it)"
     );
     let r = ok(
         &h,

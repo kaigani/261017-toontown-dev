@@ -469,7 +469,19 @@ pub(crate) fn ortho_hits(
     if !(at.x.is_finite() && at.y.is_finite()) {
         return Err(super::common::invalid("/point", "the point must be finite"));
     }
-    let scene = crate::canvas::ortho_scene(cx, &w.view_id)?;
+    let (scene, _) = crate::canvas::ortho_composition(cx, &w.view_id)?;
+    ortho_hits_in(cx, &scene, at)
+}
+
+/// [`ortho_hits`] in a composition already built (a press's: ruling F-14, one composition per press).
+///
+/// # Errors
+/// `project.none`.
+pub(crate) fn ortho_hits_in(
+    cx: &Cx,
+    scene: &crate::canvas::Scene,
+    at: crate::shell::Point,
+) -> Result<Vec<HitOut>, CommandError> {
     let doc = cx.document()?;
     let mut hits = Vec::new();
     for s in scene.segments.iter().flatten().rev() {

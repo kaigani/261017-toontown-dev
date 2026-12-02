@@ -283,9 +283,38 @@ fn measure(h: &ExecutorHandle, pegs: &[String], drawings: &[String]) -> Value {
             .collect();
         cold.insert(view.to_owned(), summary(ms, 20.0));
     }
+    // After a commit that changes a displayed peg (its key at frame 9: one node re-sampled), and at a new frame each
+    // time (playback: every current-frame indicator evaluated again; the commit and the frame change untimed).
+    let mut keyed = serde_json::Map::new();
+    let mut moving = serde_json::Map::new();
+    for view in ["topView", "cameraView"] {
+        let ms: Vec<f64> = (0..SAMPLES)
+            .map(|_| {
+                ok(
+                    h,
+                    "anim.transform.set",
+                    json!({"nodeIds": [peg], "target": "key", "frame": 9, "rotation": 5.0, "relative": true}),
+                );
+                let t = time(|| drop(h.canvas_scene(view).unwrap()));
+                ok(h, "edit.undo", json!({}));
+                t
+            })
+            .collect();
+        keyed.insert(view.to_owned(), summary(ms, 20.0));
+        let ms: Vec<f64> = (0..SAMPLES)
+            .map(|i| {
+                ok(h, "app.context.set", json!({"frame": 10 + i}));
+                time(|| drop(h.canvas_scene(view).unwrap()))
+            })
+            .collect();
+        moving.insert(view.to_owned(), summary(ms, 20.0));
+    }
+    ok(h, "app.context.set", json!({"frame": 9}));
     json!({
         "answers": answers,
         "answersAfterACommit": cold,
+        "answersAfterAKeyOfADisplayedPeg": keyed,
+        "answersAtANewFrame": moving,
         "pressTopView": summary(press, 2.0),
         "releaseToCommit": {
             "topViewMoveOfAnElement": top_move_of_an_element,

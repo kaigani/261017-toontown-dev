@@ -36,7 +36,7 @@ impl<E> From<E> for EvalError<E> {
 pub struct Evaluator<'d, E> {
     doc: &'d Document,
     spend: Box<dyn FnMut(u64) -> Result<(), E> + 'd>,
-    nodes: BTreeMap<Id, NodeData>,
+    nodes: BTreeMap<Id, std::rc::Rc<NodeData>>,
     parents: BTreeMap<Id, BTreeMap<Id, Option<Id>>>,
     /// Each scene's length, computed once (it reads every element of the scene).
     lengths: BTreeMap<Id, u64>,
@@ -63,6 +63,19 @@ impl<'d, E> Evaluator<'d, E> {
         (self.spend)(n)
     }
 
+    /// Hands the evaluator node `id`'s data as [`NodeData::read`] gave it for this document earlier: a caller that keeps
+    /// it across calls (the scene views' answers, while the node's element, the scene's length and, for a child-drawing
+    /// pivot, the tree and that child are unchanged) spares the read. A node already read keeps its own.
+    pub fn prime(&mut self, id: Id, data: std::rc::Rc<NodeData>) {
+        self.nodes.entry(id).or_insert(data);
+    }
+
+    /// Node `id`'s data if this evaluator has read (or been handed) it.
+    #[must_use]
+    pub fn node_data(&self, id: &Id) -> Option<&std::rc::Rc<NodeData>> {
+        self.nodes.get(id)
+    }
+
     /// A node's data, read once.
     pub fn node(&mut self, id: &Id) -> Result<&NodeData, EvalError<E>> {
         if !self.nodes.contains_key(id) {
@@ -73,9 +86,9 @@ impl<'d, E> Evaluator<'d, E> {
             let doc = self.doc;
             let length = *self.lengths.entry(scene.id().clone()).or_insert_with(|| doc.scene_length(scene));
             let data = NodeData::read(self.doc, scene.tree(), e, length);
-            self.nodes.insert(id.clone(), data);
+            self.nodes.insert(id.clone(), std::rc::Rc::new(data));
         }
-        self.nodes.get(id).ok_or_else(|| EvalError::NotFound(id.clone()))
+        self.nodes.get(id).map(AsRef::as_ref).ok_or_else(|| EvalError::NotFound(id.clone()))
     }
 
     /// The parent of a node.

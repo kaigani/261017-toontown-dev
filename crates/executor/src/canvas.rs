@@ -790,7 +790,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         never_wait: true,
     };
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Camera view");
-    let list = render_list::build(doc, &req, &mut ev)?;
+    let list = render_list::shared(cx, &req, &mut ev)?;
     let current = cx.app().element.clone();
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     // "Selection always visible" (02 §10.7 line 961; ruling D-85 item 1, finding C44B-R2-01): the elements selected in
@@ -993,7 +993,7 @@ pub(crate) fn ortho_composition(
             overrides: &overrides,
             never_wait: true,
         };
-        let list = render_list::build(doc, &req, &mut ev)?;
+        let list = render_list::shared(cx, &req, &mut ev)?;
         let segments = out.segments.get_or_insert_with(Vec::new);
         for en in &list.entries {
             let shown = matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::BehindCamera)

@@ -218,13 +218,14 @@ pub struct SelectionDisplay {
     pub outline_on_selection: bool,
     /// Box highlighting.
     pub box_highlighting: bool,
-    /// Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117).
+    /// Selection always visible (01 §7.3 `staging.selection.alwaysVisible`). Default off, M4's, which a reviewer test
+    /// pins (`c43a_r1_review` case 6; ruling F-15: kept and sent to the orchestrator), where 01 says on.
     pub keep_selection_visible: bool,
 }
 
 impl Default for SelectionDisplay {
     fn default() -> Self {
-        Self { outline_on_selection: false, box_highlighting: true, keep_selection_visible: true }
+        Self { outline_on_selection: false, box_highlighting: true, keep_selection_visible: false }
     }
 }
 

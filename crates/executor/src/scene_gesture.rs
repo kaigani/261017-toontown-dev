@@ -248,8 +248,10 @@ fn rect_of(m: &Matrix, r: &tt_vector::geom::Rect) -> [f64; 4] {
     [b0[0], b0[1], b1[0], b1[1]]
 }
 
-/// The frame's render list through the view's camera: built once per press and shared by the furniture and the pick.
-fn render_list(cx: &Cx, chain: &Chain) -> Result<RenderList, CommandError> {
+/// The frame's render list through the view's camera, shared by the furniture and the pick: the one the view's answer
+/// built (ruling F-14: a press builds none after an answer), so it is the answer's request, `never_wait` included (the
+/// press picks in what the view shows).
+fn render_list(cx: &Cx, chain: &Chain) -> Result<std::rc::Rc<RenderList>, CommandError> {
     let doc = cx.document()?;
     let overrides = Overrides::default();
     let req = Request {
@@ -260,10 +262,10 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<RenderList, CommandError> {
         height: chain.height,
         only: None,
         overrides: &overrides,
-        never_wait: false,
+        never_wait: true,
     };
     let mut ev = evaluator(doc, "picking in the scene view");
-    render_list::build(doc, &req, &mut ev)
+    render_list::shared(cx, &req, &mut ev)
 }
 
 /// The Camera view's shown elements and their boxes in view pixels (drawn or around the frame), front-most last: one
@@ -282,7 +284,7 @@ pub(crate) fn camera_boxes(chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4
 /// What a scene view shows with a box: element id and box (view pixels), front-most last; and the Camera view's render
 /// list for its pick.
 /// What a press picks in: the boxes the view shows, the Camera view's render list, the Top / Side composition.
-type Shown = (Vec<(Id, [f64; 4])>, Option<RenderList>, Option<crate::canvas::Scene>);
+type Shown = (Vec<(Id, [f64; 4])>, Option<std::rc::Rc<RenderList>>, Option<crate::canvas::Scene>);
 
 fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<Shown, CommandError> {
     match m {
@@ -468,7 +470,13 @@ fn peg_only_refusal(id: &Id) -> CommandError {
 }
 
 /// The front-most unlocked content under view point `v` within [`PICK_PX`] (05 §3.5; SI-150).
-fn pick_content(cx: &Cx, m: &SceneMapping, list: Option<&RenderList>, v: Point) -> Result<Option<Id>, CommandError> {
+fn pick_content(
+    cx: &Cx,
+    m: &SceneMapping,
+    list: Option<&RenderList>,
+    composition: Option<&crate::canvas::Scene>,
+    v: Point,
+) -> Result<Option<Id>, CommandError> {
     let doc = cx.document()?;
     match (m, list) {
         (SceneMapping::Camera(chain), Some(list)) => {
@@ -491,8 +499,14 @@ fn pick_content(cx: &Cx, m: &SceneMapping, list: Option<&RenderList>, v: Point) 
             Ok(None)
         }
         (SceneMapping::Ortho(o), _) => {
-            let win = cx.ui().shell().view(&o.view_id)?.clone();
-            for h in crate::commands::inspect::ortho_hits(cx, &win, v)? {
+            let hits = match composition {
+                Some(scene) => crate::commands::inspect::ortho_hits_in(cx, scene, v)?,
+                None => {
+                    let win = cx.ui().shell().view(&o.view_id)?.clone();
+                    crate::commands::inspect::ortho_hits(cx, &win, v)?
+                }
+            };
+            for h in hits {
                 if let Ok(id) = Id::parse(h.element_id())
                     && !locked(doc, &id)
                 {
@@ -541,7 +555,7 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     {
         grab = Grab::Handle(h);
     }
-    let ov = crate::scene_overlay::build(cx, &m)?;
+    let ov = crate::scene_overlay::build_for_pick(cx, &m)?;
     // The current frame's marker lies under the current-frame indicator: picking it would change nothing (05 line 375),
     // so a click there reaches the content.
     let now = m.frame();
@@ -599,7 +613,7 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     // A click picks content (M4's rule: also inside the selection's box), peg-only resolved (05 §6.1).
     let mut content = None;
     let mut content_refusal = None;
-    if let Some(id) = pick_content(cx, &m, list.as_ref(), v)? {
+    if let Some(id) = pick_content(cx, &m, list.as_deref(), composition.as_ref(), v)? {
         let camera = doc.element(&id).map(|e| *e.element_type()) == Some(ElementType::Camera);
         if peg_only && !camera {
             content = peg_only_target(doc, &id);

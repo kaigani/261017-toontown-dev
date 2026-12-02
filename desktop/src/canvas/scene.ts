@@ -417,7 +417,12 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
   if (!/^1\.\d+$/.test(sceneForm)) throw new TypeError(`sceneForm: unknown ${sceneForm}`);
   // R2 (form 1.3 adds the Top and Side views).
   const viewTypeRaw = s['viewType'] === undefined ? 'drawing' : str(s['viewType'], 'viewType');
-  if (viewTypeRaw !== 'drawing' && viewTypeRaw !== 'camera' && viewTypeRaw !== 'top' && viewTypeRaw !== 'side')
+  if (
+    viewTypeRaw !== 'drawing' &&
+    viewTypeRaw !== 'camera' &&
+    viewTypeRaw !== 'top' &&
+    viewTypeRaw !== 'side'
+  )
     throw new TypeError(`viewType: unknown ${viewTypeRaw}`);
   const camera = viewTypeRaw === 'camera';
   const orthographic = viewTypeRaw === 'top' || viewTypeRaw === 'side';

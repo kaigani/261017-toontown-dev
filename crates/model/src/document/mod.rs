@@ -455,6 +455,20 @@ impl Document {
         self.elements.get(id).map(AsRef::as_ref)
     }
 
+    /// An element as the document shares it: a change gives the element a new allocation and an untouched element
+    /// keeps its own across revisions, so a cache of what is derived from one element can tell whether it changed
+    /// (the scene views' sample cache, M6 C6.1).
+    #[must_use]
+    pub fn element_shared(&self, id: &Id) -> Option<&Arc<Element>> {
+        self.elements.get(id)
+    }
+
+    /// A scene as the document shares it (see [`Document::element_shared`]).
+    #[must_use]
+    pub fn scene_shared(&self, id: &Id) -> Option<&Arc<Scene>> {
+        self.scenes.get(id)
+    }
+
     /// Elements in ID order.
     pub fn elements(&self) -> impl Iterator<Item = &Element> {
         self.elements.values().map(AsRef::as_ref)

@@ -44296,9 +44296,9 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: true,
       },
       keepSelectionVisible: {
-        description: "Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117).",
+        description: "Selection always visible (01 §7.3 `staging.selection.alwaysVisible`). Default off, M4's, which a reviewer test\npins (`c43a_r1_review` case 6; ruling F-15: kept and sent to the orchestrator), where 01 says on.",
         type: "boolean",
-        default: true,
+        default: false,
       },
     },
   },
@@ -97031,7 +97031,7 @@ export interface drawAid_state_get_SelectionDisplay {
   outlineOnSelection?: boolean;
   /** Box highlighting. */
   boxHighlighting?: boolean;
-  /** Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117). */
+  /** Selection always visible (01 §7.3 `staging.selection.alwaysVisible`). Default off, M4's, which a reviewer test pins (`c43a_r1_review` case 6; ruling F-15: kept and sent to the orchestrator), where 01 says on. */
   keepSelectionVisible?: boolean;
 }
 

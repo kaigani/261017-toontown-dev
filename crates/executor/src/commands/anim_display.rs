@@ -60,7 +60,8 @@ pub(crate) const SELECTION_KEYS: [(&str, &str); 3] = [
     ("keepSelectionVisible", "staging.selection.alwaysVisible"),
 ];
 
-/// The selection display now, from the 01 §7.3 keys (their catalogue defaults: outline off, box on, always visible on).
+/// The selection display now, from the 01 §7.3 keys (their catalogue defaults: outline off, box on, always visible off
+/// as M4 had it, ruling F-15).
 pub(crate) fn selection_display(cx: &Cx) -> crate::drawing::SelectionDisplay {
     let d = crate::drawing::SelectionDisplay::default();
     crate::drawing::SelectionDisplay {
@@ -382,7 +383,7 @@ fn read_prefs(cx: &Cx) -> Prefs {
         units,
         display_units: pref_bool(cx, "staging.units.showSuffix", true),
         box_highlighting: pref_bool(cx, "staging.selection.boxHighlight", true),
-        keep_selection_visible: pref_bool(cx, "staging.selection.alwaysVisible", true),
+        keep_selection_visible: pref_bool(cx, "staging.selection.alwaysVisible", false),
         linear_by_default: pref_bool(cx, "staging.keyframes.linearVelocity", true),
         constant_keys_by_default: pref_bool(cx, "staging.keyframes.constantByDefault", false),
         depth_nudge_step: num("staging.depthNudgeStep", 0.01),

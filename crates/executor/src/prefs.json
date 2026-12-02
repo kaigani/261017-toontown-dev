@@ -88,7 +88,7 @@
     { "key": "staging.units.coordinate", "type": "enum", "default": "fields", "values": ["fields", "inches", "centimetres"], "applies": "live", "category": "staging", "description": "Unit for positions." },
     { "key": "staging.units.angle", "type": "enum", "default": "degrees", "values": ["degrees", "radians"], "applies": "live", "category": "staging", "description": "Unit for angles." },
     { "key": "staging.selection.boxHighlight", "type": "bool", "default": true, "applies": "live", "category": "staging", "description": "Draw a box around the selected element in the Camera view; when off the rest is faded." },
-    { "key": "staging.selection.alwaysVisible", "type": "bool", "default": true, "applies": "live", "category": "staging", "description": "Show elements selected in the Timeline or exposure sheet even when they are hidden." },
+    { "key": "staging.selection.alwaysVisible", "type": "bool", "default": false, "applies": "live", "category": "staging", "description": "Show elements selected in the Timeline or exposure sheet even when they are hidden." },
     { "key": "staging.selection.outline", "type": "bool", "default": false, "applies": "live", "category": "staging", "description": "Draw the contour of the selected elements." },
     { "key": "staging.keyframes.linearVelocity", "type": "bool", "default": true, "applies": "live", "category": "staging", "description": "New peg functions get linear velocity; when off, a default ease-in and ease-out." },
     { "key": "staging.keyframes.constantByDefault", "type": "bool", "default": false, "applies": "live", "category": "staging", "description": "New keyframes are constant (no interpolation)." },

@@ -85,18 +85,9 @@ fn cv1_the_occurrences_are_the_renderers_elements_and_plane_matrices() {
     ok(&h, "element.parent.set", json!({ "elementIds": [child], "parentId": peg }));
     ok(&h, "element.visibility.set", json!({ "elementIds": [hidden, peg], "scope": "scene", "visible": false }));
     ok(&h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));
-    // Selection always visible is on by default since M6 C6.1 (01 §7.3, ruling F-15): a hidden element selected in the
-    // Timeline is shown. The renderer's set is the one with it off.
-    let with_default = scene(&h);
-    ok(&h, "drawAid.selectionDisplay.set", json!({ "keepSelectionVisible": false }));
+    // Selection always visible stays off by default (M4's; ruling F-15 with c43a_r1_review case 6): hidden elements are
+    // absent, as the renderer has them.
     let s = scene(&h);
-    let selected = ok(&h, "edit.selection.get", json!({ "context": "timeline" }))["ids"].clone();
-    for id in selected.as_array().into_iter().flatten().filter_map(|v| v.as_str()) {
-        if [hidden.as_str(), child.as_str()].contains(&id) {
-            let shown = with_default["entries"].as_array().unwrap().iter().any(|e| e["elementId"] == id);
-            assert!(shown, "{id}: hidden but selected, so shown by default");
-        }
-    }
     assert_eq!(
         s["sceneForm"], "1.3",
         "form 1.3 since M6 C6.1 (the Top and Side views and the staging overlays, docs/canvas-format.md §12)"

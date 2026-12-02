@@ -287,3 +287,61 @@ fn the_remaining_refusals_name_the_view_type() {
         assert!(!e.message.contains("M6 C6.1"));
     }
 }
+
+/// The oracle of the scene views' caches (design note 2 §5, ruling F-14): the staging overlays' samples kept per node
+/// and per revision, the shared render list, and the current-frame indicators. After each step of a sequence of
+/// commands (keys, control points, static values, a rename, a new peg, a parent change, a frame change, undo and redo,
+/// the display options), the Top and Camera answers of an engine that answered every step before equal those of a fresh
+/// engine (empty caches: a new document thread) that replays the same steps and answers once.
+#[test]
+fn the_cached_answers_equal_a_fresh_engines() {
+    let key24 = "scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"24\"";
+    let steps: Vec<(&str, Value)> = vec![
+        ("anim.display.allPegs.set", json!({"enabled": true})),
+        ("anim.display.pegGhosts.set", json!({"enabled": true})),
+        ("anim.display.pivotPath.set", json!({"enabled": true})),
+        ("edit.selection.set", json!({"context": "staging", "ids": [BOB]})),
+        ("anim.key.add", json!({"nodeIds": [PEG], "frame": 6})),
+        ("anim.transform.set", json!({"nodeIds": [PEG], "target": "key", "frame": 12, "position": {"x": 2, "y": 1}})),
+        ("anim.path.point.set", json!({"pointIds": [key24], "x": 5, "tension": 0.5})),
+        ("app.context.set", json!({"frame": 9})),
+        ("anim.transform.set", json!({"nodeIds": [BOB], "target": "static", "position": {"x": 1.5}})),
+        ("element.rename", json!({"elementId": BOB, "name": "Robert"})),
+        ("anim.peg.create", json!({"wrapIds": [PEG]})),
+        ("edit.undo", json!({})),
+        ("edit.redo", json!({})),
+        ("app.context.set", json!({"frame": 3})),
+        ("anim.display.frameMarkers.set", json!({"enabled": false})),
+        ("anim.key.remove", json!({"nodeIds": [PEG], "frame": 6})),
+        // A peg whose pivot comes from its only child's drawing (05 §8.2): a change to the child moves the peg's path.
+        ("anim.display.frameMarkers.set", json!({"enabled": true})),
+        ("anim.node.options.set", json!({"nodeIds": [PEG], "useChildDrawingPivot": true})),
+        ("anim.transform.set", json!({"nodeIds": [PEG], "target": "key", "frame": 4, "rotation": 30})),
+        // (Bob is "Robert" since the rename above.)
+        (
+            "anim.transform.set",
+            json!({"nodeIds": ["scene:\"Intro\"/element:\"Robert\""], "target": "static", "scalePivot": {"x": 3, "y": -2}}),
+        ),
+    ];
+    let staging = |h: &ExecutorHandle, view: &str| {
+        let a = answer(h, view);
+        (a["staging"].clone(), a["segments"].clone(), a["entries"].clone())
+    };
+    let warm = fixture();
+    let mut seen = [0usize; 3];
+    for (n, (command, params)) in steps.iter().enumerate() {
+        ok(&warm, command, params.clone());
+        let top = answer(&warm, "topView");
+        for (i, k) in ["paths", "markers", "ghosts"].iter().enumerate() {
+            seen[i] += top["staging"][k].as_array().map_or(0, Vec::len);
+        }
+        let fresh = fixture();
+        for (c, p) in &steps[..=n] {
+            ok(&fresh, c, p.clone());
+        }
+        for view in ["topView", "cameraView"] {
+            assert_eq!(staging(&warm, view), staging(&fresh, view), "step {n} ({command}), {view}");
+        }
+    }
+    assert!(seen.iter().all(|c| *c > 0), "paths, markers and ghosts were all compared: {seen:?}");
+}

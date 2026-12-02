@@ -124,7 +124,8 @@ export function ViewPanel({ panelId }: { panelId: string }) {
   const info = panelInfo(panelId);
   // Every view window shows the canvas, which reports its own size and follows the scene answer's view type (M4
   // C4.2b, C4.3b; the Top and Side windows from M6 C6.1, design note 1 §7). A float of any view type is a view window.
-  const drawing = info?.view === true || ['drawingView', 'cameraView', 'topView', 'sideView'].includes(panelId);
+  const drawing =
+    info?.view === true || ['drawingView', 'cameraView', 'topView', 'sideView'].includes(panelId);
   // The type buttons' references, enabled by the kernel's availability (ruling O-10; C43B-R1S-09).
   const typeRefs = useMemo(
     () => VIEW_TYPES.map((v) => ({ commandId: 'view.type.set', params: { viewId: panelId, type: v.type } })),

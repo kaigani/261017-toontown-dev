@@ -111,15 +111,31 @@ polyline gets its share of 40,000 samples (at most 2,000 per path, at least 16);
 first budgets run on the M5 §6.2 scene computed every frame of 9,999-frame bars.) Pegs with Show all pegs on a 200-peg scene: 200 paths;
 measured in the budgets (§9).
 
-**The samples are cached** (as built, after the second budgets run): the parent-space samples (polylines, motion
-points, markers, pivot paths) and the world-space ghost samples depend on neither the frame shown nor the view, only on
-the document, the scene, the displayed nodes and the three display options that add samples. They are kept per thread
-(four entries) keyed by the project, the document revision (new on every commit, undo and redo included) and those
-inputs, and are served only when the context reads the committed document (no transaction open, nothing staged).
-An answer maps them through the parent's world matrix at the frame shown and the view, and samples only the
-current-frame indicators; so a pan, a zoom, a new frame and a press after an answer sample nothing, and the first
-answer after a commit pays the sampling once. The press takes the Top / Side composition without the overlays
-(`canvas::ortho_composition`), once, for the boxes and the wedge handles.
+**The caches** (as built, rulings F-14 and F-13's oracle; measured in `reviews/evidence/M6-C6.1a/`). Four, all per
+document thread, all used only when the context reads the committed document (no transaction open, nothing staged),
+and all compared with a fresh engine by `c61_views::the_cached_answers_equal_a_fresh_engines` after every step of a
+command sequence (a mutation of a dependency fails it):
+
+1. *The whole state's samples*, keyed by the project, the document revision (new on every commit, undo and redo
+   included), the scene, the displayed nodes and the three display options that add samples: a pan, a zoom or a press
+   after an answer samples nothing.
+2. *Each node's samples and facts* (its bar, the span of its keys, its motion points; its polyline, markers and pivot
+   path in the parent's space), kept under the node's **dependencies**: its own element, the scene's length, and with
+   "use child drawing pivot" the scene's tree and its children; reused while the sampling parameters (markers' stride,
+   the polyline's budget, the options) are the same. A ghost's world-space samples are kept under the child's element,
+   its ancestors' and the tree. The document shares an untouched element's allocation across revisions and gives a
+   changed one a new allocation; an entry holds weak references, so a compared address cannot be reused while it
+   lives. The first answer after a commit re-samples only the nodes the commit touched.
+3. *Each node's evaluator data* (its curves, read once by `NodeData::read`) under the same dependencies, handed to
+   each answer's evaluator (`Evaluator::prime`, the data shared by `Rc`), with the current-frame indicator kept per
+   frame: an answer at a new frame (playback) reads no node again.
+4. *The render list* of a plain request (the current camera, every element, no override), keyed by the project, the
+   revision, the scene, the frame, the output size, `never_wait` and whether the system fonts are read: shared by the
+   three views of a frame and by a press, which builds none after an answer.
+
+A press takes the overlay it picks in only (markers, ghosts, arms: `scene_overlay::build_for_pick`) and the Top / Side
+composition without the overlays (`canvas::ortho_composition`), once, for the boxes, the wedge handles and the
+segments' pick (`inspect::ortho_hits_in`).
 
 ## 6. Gestures and their commands (each a row of the gesture table, `crates/executor/src/gesture-table.json`)
 

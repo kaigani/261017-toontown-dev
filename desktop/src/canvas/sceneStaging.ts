@@ -262,7 +262,9 @@ export function stagingOf(v: unknown): StagingOverlay {
       pegId: nonEmpty(r['pegId'], `${at}/pegId`),
       from: pt2(r['from'], `${at}/from`),
       to: points(r['to'], `${at}/to`),
-      elementIds: arr(r['elementIds'], `${at}/elementIds`).map((e, k) => nonEmpty(e, `${at}/elementIds/${String(k)}`)),
+      elementIds: arr(r['elementIds'], `${at}/elementIds`).map((e, k) =>
+        nonEmpty(e, `${at}/elementIds/${String(k)}`),
+      ),
     };
   });
   const n = o['nudge'];

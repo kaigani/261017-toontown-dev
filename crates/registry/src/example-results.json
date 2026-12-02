@@ -1549,7 +1549,7 @@
         "units": "fields",
         "displayUnits": true,
         "boxHighlighting": true,
-        "keepSelectionVisible": true,
+        "keepSelectionVisible": false,
         "linearByDefault": true,
         "constantKeysByDefault": false,
         "depthNudgeStep": 0.01
@@ -1568,7 +1568,7 @@
           "units": "fields",
           "displayUnits": true,
           "boxHighlighting": true,
-          "keepSelectionVisible": true,
+          "keepSelectionVisible": false,
           "linearByDefault": true,
           "constantKeysByDefault": true,
           "depthNudgeStep": 0.05
@@ -7833,7 +7833,7 @@
         "settings": {
           "outlineOnSelection": true,
           "boxHighlighting": true,
-          "keepSelectionVisible": true
+          "keepSelectionVisible": false
         }
       },
       "varies": []
@@ -7871,7 +7871,7 @@
         "selectionDisplay": {
           "outlineOnSelection": false,
           "boxHighlighting": true,
-          "keepSelectionVisible": true
+          "keepSelectionVisible": false
         },
         "background": {
           "colour": "#F0F0F0FF",

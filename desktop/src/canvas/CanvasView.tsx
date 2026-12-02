@@ -739,7 +739,11 @@ export function CanvasView({
         } else if (ortho) {
           // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
           const st = stagingTris(ortho);
-          selection = { tris: st.tris, shown: { objects: 0, handles: st.shown.handles, points: 0, pivot: false }, handles: [] };
+          selection = {
+            tris: st.tris,
+            shown: { objects: 0, handles: st.shown.handles, points: 0, pivot: false },
+            handles: [],
+          };
           overlayParts = { frame: null, selection: st.tris };
           cameraShown = null;
         } else {

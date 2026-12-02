@@ -264,6 +264,71 @@ fn entry_bounds(
     Ok((crate::fonts_gate::drawing_bounds(d, false)?, crate::fonts_gate::drawing_bounds(d, true)?))
 }
 
+/// What a shared render list depends on besides the document: the project and revision, the request, and whether the
+/// system font list is read (before it is, a text's bounds are unknown under `never_wait`).
+#[derive(PartialEq)]
+struct SharedKey {
+    project: String,
+    rev: u64,
+    scene: Id,
+    frame: u32,
+    width: u32,
+    height: u32,
+    never_wait: bool,
+    fonts_read: bool,
+}
+
+/// Render lists kept per thread (the document thread answers the views and their presses).
+const SHARED: usize = 4;
+
+thread_local! {
+    static LISTS: std::cell::RefCell<Vec<(SharedKey, std::rc::Rc<RenderList>)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// [`build`] for the scene views' answers and presses (M6 C6.1, ruling F-14): the list of a plain request (the scene's
+/// current camera, every element, no override) on the committed document is kept by revision, so a press after the
+/// answer that drew the view, and the other views of the same frame, build none.
+///
+/// # Errors
+/// As [`build`].
+pub(crate) fn shared(
+    cx: &crate::cx::Cx,
+    req: &Request<'_>,
+    ev: &mut Evaluator<'_, CommandError>,
+) -> Result<std::rc::Rc<RenderList>, CommandError> {
+    let doc = cx.document()?;
+    let plain = req.camera.is_none()
+        && req.only.is_none()
+        && req.overrides.include.is_empty()
+        && req.overrides.exclude.is_empty()
+        && cx.reads_committed();
+    if !plain {
+        return build(doc, req, ev).map(std::rc::Rc::new);
+    }
+    let key = SharedKey {
+        project: doc.project().id().as_str().to_owned(),
+        rev: doc.document_rev(),
+        scene: req.scene.clone(),
+        frame: req.frame,
+        width: req.width,
+        height: req.height,
+        never_wait: req.never_wait,
+        fonts_read: crate::fonts_gate::now().is_some(),
+    };
+    if let Some(hit) = LISTS.with(|l| l.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
+        return Ok(hit);
+    }
+    let made = std::rc::Rc::new(build(doc, req, ev)?);
+    LISTS.with(|l| {
+        let mut l = l.borrow_mut();
+        if l.len() >= SHARED {
+            l.remove(0);
+        }
+        l.push((key, made.clone()));
+    });
+    Ok(made)
+}
+
 /// Builds the render list of a frame.
 ///
 /// # Errors
