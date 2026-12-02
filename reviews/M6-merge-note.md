@@ -49,6 +49,24 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 
 (at the merge; M5's §8 limits stand: the commit cost on heavy scenes, keying cost as keys accumulate)
 
+- **A correction to M5's known limits (ruling F-27, C6.1p).** M5's §8 believed that the undo history's memory grows
+  with the square of the keys added, because a key added to a curve changes its key list's length and the model's diff
+  then replaces the whole list; its fix, a key-list diff by frame, was listed for M11 C11.1 (M5 §3, E-44). Measured in
+  C6.1p (`reviews/M6-C6.1p-handoff.md` §3, §7 question 1; `reviews/M6-design-commit-path.md` §10): the model's diff
+  of a keyed array (`keyed_array_diff`, since M1 C1.2) already records one operation per added or removed key, so a
+  step is about 4.8 KB at 2,500 keys on one peg and does not grow with the keys; the 20 GB came from the revision log's
+  and the history's whole-document copies before C5.2a's bounds and C6.1p's sharing, not from the undo record. The
+  key-list diff is dropped (F-27). What remains: a key **move** keeps the list's length, so its diff compares the list
+  item by item (one operation per key whose position changed). `anim.key.add`'s own cost with many keys is C6.2a's
+  (F-29).
+- **A commit on a single very large entry stays slow (ruling F-28; M11 C11.1, with M4's very large drawings, M4 §5).**
+  A commit that touches the 20,000-stroke drawing took 145 ms p95 before C6.1p and 128 ms after: what remains is
+  proportional to the drawing, not the document (parsing and validating the staged drawing, serializing it before and
+  after for the verified diff and the change records, rebuilding its own index shard). Proposed with the ticket, not
+  built: compute the verified diff and the change records from the staged patch operations instead of re-serializing
+  the drawing before and after, and update the drawing's index shard for the objects the patch names instead of
+  rebuilding it; neither changes a format or a behaviour, and both keep the commit oracle. Nothing in M6 stands on it.
+
 ## 9. Checks only a person can make
 
 (`reviews/manual/M6/`, at each window handoff)
