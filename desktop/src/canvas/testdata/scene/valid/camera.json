@@ -224,7 +224,8 @@
           "z": 0
         }
       },
-      "thinned": false
+      "thinned": false,
+      "furniture": null
     }
   }
 }

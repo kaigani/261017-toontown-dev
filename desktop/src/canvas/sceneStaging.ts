@@ -1,0 +1,288 @@
+// The scene answer's form 1.3 (docs/canvas-format.md §12; M6 C6.1, design notes 1 §3 and 2 §4-§5): the Top and Side
+// views' mapping, segments and cameras, and the staging overlays of all three scene views. Validation rules R11-R14:
+// each parser throws a TypeError naming the first malformed field, as `parseSceneAnswer` does.
+
+export type Pt2 = [number, number];
+export type Box4 = [number, number, number, number];
+export type Affine6 = [number, number, number, number, number, number];
+
+/** A Top or Side view's mapping (§12.1). */
+export interface SceneOrtho {
+  planeToView: Affine6;
+  pixelsPerField: number;
+}
+
+/** An element seen edge-on (§12.1), view pixels. */
+export interface SceneSegment {
+  elementId: string;
+  outline: [Pt2, Pt2, Pt2, Pt2];
+  selected: boolean;
+  locked: boolean;
+  current: boolean;
+}
+
+/** A camera of a Top or Side view (§12.1), view pixels. */
+export interface SceneOrthoCamera {
+  elementId: string;
+  current: boolean;
+  selected: boolean;
+  position: Pt2;
+  wedge: [Pt2, Pt2];
+  handles: [Pt2, Pt2];
+}
+
+export interface StagingMotionPoint {
+  id: string;
+  kind: 'key' | 'control';
+  frame: number;
+  at: Pt2;
+}
+
+export interface StagingPath {
+  nodeId: string;
+  points: Pt2[];
+  motionPoints: StagingMotionPoint[];
+  current: Pt2 | null;
+}
+
+export interface StagingFurniture {
+  tool: string;
+  box: Box4;
+  handles: { kind: 'corner' | 'side' | 'skew'; index: number; at: Pt2 }[];
+  pivot: Pt2 | null;
+  circle: { centre: Pt2; radius: number } | null;
+}
+
+export interface StagingDelta {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** §12.2: points in the view's overlay space (camera output pixels in the Camera view, view pixels in Top / Side);
+ *  `furniture` in view pixels. */
+export interface StagingOverlay {
+  paths: StagingPath[];
+  markers: { nodeId: string; frame: number; at: Pt2 }[];
+  pivotPaths: { nodeId: string; points: Pt2[] }[];
+  ghosts: { elementId: string; pegId: string; points: Pt2[] }[];
+  arms: { pegId: string; from: Pt2; to: Pt2[]; elementIds: string[] }[];
+  nudge: { nodeId: string; right: StagingDelta; up: StagingDelta } | null;
+  furniture: StagingFurniture | null;
+  thinned: boolean;
+}
+
+function rec(v: unknown, at: string): Record<string, unknown> {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new TypeError(`${at}: not an object`);
+  return v as Record<string, unknown>;
+}
+
+function arr(v: unknown, at: string): unknown[] {
+  if (!Array.isArray(v)) throw new TypeError(`${at}: not an array`);
+  return v as unknown[];
+}
+
+function fin(v: unknown, at: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new TypeError(`${at}: not a finite number`);
+  return v;
+}
+
+function flag(v: unknown, at: string): boolean {
+  if (typeof v !== 'boolean') throw new TypeError(`${at}: not a boolean`);
+  return v;
+}
+
+function text(v: unknown, at: string): string {
+  if (typeof v !== 'string') throw new TypeError(`${at}: not a string`);
+  return v;
+}
+
+function nonEmpty(v: unknown, at: string): string {
+  const s = text(v, at);
+  if (s === '') throw new TypeError(`${at}: empty`);
+  return s;
+}
+
+/** R12: a point is two finite numbers. */
+export function pt2(v: unknown, at: string): Pt2 {
+  const a = arr(v, at);
+  if (a.length !== 2) throw new TypeError(`${at}: not a point`);
+  return [fin(a[0], `${at}/0`), fin(a[1], `${at}/1`)];
+}
+
+function points(v: unknown, at: string): Pt2[] {
+  return arr(v, at).map((p, i) => pt2(p, `${at}/${String(i)}`));
+}
+
+function pair(v: unknown, at: string): [Pt2, Pt2] {
+  const a = arr(v, at);
+  if (a.length !== 2) throw new TypeError(`${at}: not two points`);
+  return [pt2(a[0], `${at}/0`), pt2(a[1], `${at}/1`)];
+}
+
+function maybePt(v: unknown, at: string): Pt2 | null {
+  return v === null ? null : pt2(v, at);
+}
+
+/** R11: the mapping of a Top or Side answer. */
+export function orthoOf(v: unknown): SceneOrtho {
+  const o = rec(v, 'ortho');
+  const m = arr(o['planeToView'], 'ortho/planeToView');
+  if (m.length !== 6) throw new TypeError('ortho/planeToView: not six numbers');
+  const k = m.map((x, i) => fin(x, `ortho/planeToView/${String(i)}`)) as Affine6;
+  if (k[0] * k[3] - k[1] * k[2] === 0) throw new TypeError('ortho/planeToView: singular');
+  const ppf = fin(o['pixelsPerField'], 'ortho/pixelsPerField');
+  if (!(ppf > 0)) throw new TypeError('ortho/pixelsPerField: not positive');
+  return { planeToView: k, pixelsPerField: ppf };
+}
+
+export function segmentsOf(v: unknown): SceneSegment[] {
+  return arr(v, 'segments').map((x, i) => {
+    const at = `segments/${String(i)}`;
+    const o = rec(x, at);
+    const q = arr(o['outline'], `${at}/outline`);
+    if (q.length !== 4) throw new TypeError(`${at}/outline: not four points`);
+    return {
+      elementId: nonEmpty(o['elementId'], `${at}/elementId`),
+      outline: q.map((p, k) => pt2(p, `${at}/outline/${String(k)}`)) as [Pt2, Pt2, Pt2, Pt2],
+      selected: flag(o['selected'], `${at}/selected`),
+      locked: flag(o['locked'], `${at}/locked`),
+      current: flag(o['current'], `${at}/current`),
+    };
+  });
+}
+
+export function orthoCamerasOf(v: unknown): SceneOrthoCamera[] {
+  return arr(v, 'cameras').map((x, i) => {
+    const at = `cameras/${String(i)}`;
+    const o = rec(x, at);
+    return {
+      elementId: nonEmpty(o['elementId'], `${at}/elementId`),
+      current: flag(o['current'], `${at}/current`),
+      selected: flag(o['selected'], `${at}/selected`),
+      position: pt2(o['position'], `${at}/position`),
+      wedge: pair(o['wedge'], `${at}/wedge`),
+      handles: pair(o['handles'], `${at}/handles`),
+    };
+  });
+}
+
+function delta(v: unknown, at: string): StagingDelta {
+  const o = rec(v, at);
+  return { x: fin(o['x'], `${at}/x`), y: fin(o['y'], `${at}/y`), z: fin(o['z'], `${at}/z`) };
+}
+
+const HANDLE_KINDS = new Set(['corner', 'side', 'skew']);
+
+function furnitureOf(v: unknown): StagingFurniture | null {
+  if (v === null) return null;
+  const o = rec(v, 'staging/furniture');
+  const b = arr(o['box'], 'staging/furniture/box');
+  if (b.length !== 4) throw new TypeError('staging/furniture/box: not four numbers');
+  const box = b.map((x, i) => fin(x, `staging/furniture/box/${String(i)}`)) as Box4;
+  if (box[0] > box[2] || box[1] > box[3]) throw new TypeError('staging/furniture/box: min above max');
+  const handles = arr(o['handles'], 'staging/furniture/handles').map((h, i) => {
+    const at = `staging/furniture/handles/${String(i)}`;
+    const r = rec(h, at);
+    const kind = text(r['kind'], `${at}/kind`);
+    if (!HANDLE_KINDS.has(kind)) throw new TypeError(`${at}/kind: unknown ${kind}`);
+    const index = fin(r['index'], `${at}/index`);
+    if (!Number.isInteger(index) || index < 0 || index > 3) throw new TypeError(`${at}/index: not 0-3`);
+    return { kind: kind as 'corner' | 'side' | 'skew', index, at: pt2(r['at'], `${at}/at`) };
+  });
+  const c = o['circle'];
+  let circle: StagingFurniture['circle'] = null;
+  if (c !== null) {
+    const r = rec(c, 'staging/furniture/circle');
+    const radius = fin(r['radius'], 'staging/furniture/circle/radius');
+    if (!(radius > 0)) throw new TypeError('staging/furniture/circle/radius: not positive');
+    circle = { centre: pt2(r['centre'], 'staging/furniture/circle/centre'), radius };
+  }
+  return {
+    tool: text(o['tool'], 'staging/furniture/tool'),
+    box,
+    handles,
+    pivot: maybePt(o['pivot'], 'staging/furniture/pivot'),
+    circle,
+  };
+}
+
+/** R12, R13: the staging overlays; every member present. */
+export function stagingOf(v: unknown): StagingOverlay {
+  const o = rec(v, 'staging');
+  for (const k of ['paths', 'markers', 'pivotPaths', 'ghosts', 'arms', 'nudge', 'furniture', 'thinned'])
+    if (!(k in o)) throw new TypeError(`staging/${k}: missing`);
+  const paths = arr(o['paths'], 'staging/paths').map((x, i) => {
+    const at = `staging/paths/${String(i)}`;
+    const r = rec(x, at);
+    return {
+      nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
+      points: points(r['points'], `${at}/points`),
+      motionPoints: arr(r['motionPoints'], `${at}/motionPoints`).map((m, k) => {
+        const w = `${at}/motionPoints/${String(k)}`;
+        const p = rec(m, w);
+        const kind = text(p['kind'], `${w}/kind`);
+        if (kind !== 'key' && kind !== 'control') throw new TypeError(`${w}/kind: unknown ${kind}`);
+        const point: StagingMotionPoint = {
+          id: text(p['id'], `${w}/id`),
+          kind,
+          frame: fin(p['frame'], `${w}/frame`),
+          at: pt2(p['at'], `${w}/at`),
+        };
+        return point;
+      }),
+      current: maybePt(r['current'], `${at}/current`),
+    };
+  });
+  const markers = arr(o['markers'], 'staging/markers').map((x, i) => {
+    const at = `staging/markers/${String(i)}`;
+    const r = rec(x, at);
+    const frame = fin(r['frame'], `${at}/frame`);
+    if (!Number.isInteger(frame) || frame < 1) throw new TypeError(`${at}/frame: not an integer >= 1`);
+    return { nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`), frame, at: pt2(r['at'], `${at}/at`) };
+  });
+  const pivotPaths = arr(o['pivotPaths'], 'staging/pivotPaths').map((x, i) => {
+    const at = `staging/pivotPaths/${String(i)}`;
+    const r = rec(x, at);
+    return { nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`), points: points(r['points'], `${at}/points`) };
+  });
+  const ghosts = arr(o['ghosts'], 'staging/ghosts').map((x, i) => {
+    const at = `staging/ghosts/${String(i)}`;
+    const r = rec(x, at);
+    return {
+      elementId: nonEmpty(r['elementId'], `${at}/elementId`),
+      pegId: nonEmpty(r['pegId'], `${at}/pegId`),
+      points: points(r['points'], `${at}/points`),
+    };
+  });
+  const arms = arr(o['arms'], 'staging/arms').map((x, i) => {
+    const at = `staging/arms/${String(i)}`;
+    const r = rec(x, at);
+    return {
+      pegId: nonEmpty(r['pegId'], `${at}/pegId`),
+      from: pt2(r['from'], `${at}/from`),
+      to: points(r['to'], `${at}/to`),
+      elementIds: arr(r['elementIds'], `${at}/elementIds`).map((e, k) => nonEmpty(e, `${at}/elementIds/${String(k)}`)),
+    };
+  });
+  const n = o['nudge'];
+  let nudge: StagingOverlay['nudge'] = null;
+  if (n !== null) {
+    const r = rec(n, 'staging/nudge');
+    nudge = {
+      nodeId: nonEmpty(r['nodeId'], 'staging/nudge/nodeId'),
+      right: delta(r['right'], 'staging/nudge/right'),
+      up: delta(r['up'], 'staging/nudge/up'),
+    };
+  }
+  return {
+    paths,
+    markers,
+    pivotPaths,
+    ghosts,
+    arms,
+    nudge,
+    furniture: furnitureOf(o['furniture']),
+    thinned: flag(o['thinned'], 'staging/thinned'),
+  };
+}

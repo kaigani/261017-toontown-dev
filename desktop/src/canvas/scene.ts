@@ -1,12 +1,23 @@
-// A view's composition as `canvas_scene` answers it: the scene answer of docs/canvas-format.md §11, form 1.2 (the
+// A view's composition as `canvas_scene` answers it: the scene answer of docs/canvas-format.md §11-§12, form 1.3 (the
 // Drawing view, M4 C4.2b; the Camera view, M4 C4.3; the Contour Editor's overlay, M4 C4.4b; the Rust type is
-// `tt_executor::canvas::Scene`). Validated here, rules R1-R10 of §11.5 included (R7: every member with a domain is
+// `tt_executor::canvas::Scene`; the Top and Side views and the staging overlays, M6 C6.1, §12). Validated here, rules
+// R1-R10 of §11.5 and R11-R14 of §12.3 included (R7: every member with a domain is
 // checked against it): a malformed answer is refused, never half-applied.
 //
 // 64-bit identities (the engine generation and drawing revisions, u64 in Rust) are carried exactly as `bigint`
 // (docs/canvas-format.md §6): the host's JSON is parsed losslessly (`parseWireJson`), and an integer the parser kept
 // as a number is converted. Coordinates and opacities stay floating numbers.
 
+import {
+  orthoCamerasOf,
+  orthoOf,
+  segmentsOf,
+  stagingOf,
+  type SceneOrtho,
+  type SceneOrthoCamera,
+  type SceneSegment,
+  type StagingOverlay,
+} from './sceneStaging';
 import type { Anchor6, SceneContours } from './contour';
 import type { Box, Pt, SceneSelection } from './selection';
 
@@ -74,8 +85,8 @@ export interface Scene {
   selection: SceneSelection | null;
   /** The answer's form (§11.2): `1.0` when absent. */
   sceneForm: string;
-  /** `drawing` (absent) or `camera`. */
-  viewType: 'drawing' | 'camera';
+  /** `drawing` (absent), `camera`, or (form 1.3) `top` or `side`. */
+  viewType: 'drawing' | 'camera' | 'top' | 'side';
   /** Camera view: the scene frame shown. */
   frame: number | null;
   /** Camera view: the camera, `null` without a current camera (SI-147); `null` in the Drawing view too. */
@@ -92,6 +103,12 @@ export interface Scene {
   textBoxes: SceneTextBox[] | null;
   /** The current colour (03 §2.4), for a canvas that mounts after it was chosen (D-85 item 2); `null` when absent. */
   currentColour?: string | null;
+  /** Form 1.3, Top and Side views: the mapping, the elements edge-on and the cameras (§12.1); `null` elsewhere. */
+  ortho?: SceneOrtho | null;
+  segments?: SceneSegment[] | null;
+  cameras?: SceneOrthoCamera[] | null;
+  /** Form 1.3, the scene views: the staging overlays and the tool's furniture (§12.2); `null` when absent. */
+  staging?: StagingOverlay | null;
 }
 
 /** The Text tool's edit session (§11.10), drawing units. */
@@ -398,11 +415,12 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
   const formRaw = s['sceneForm'];
   const sceneForm = formRaw === undefined ? '1.0' : str(formRaw, 'sceneForm');
   if (!/^1\.\d+$/.test(sceneForm)) throw new TypeError(`sceneForm: unknown ${sceneForm}`);
-  // R2.
+  // R2 (form 1.3 adds the Top and Side views).
   const viewTypeRaw = s['viewType'] === undefined ? 'drawing' : str(s['viewType'], 'viewType');
-  if (viewTypeRaw !== 'drawing' && viewTypeRaw !== 'camera')
+  if (viewTypeRaw !== 'drawing' && viewTypeRaw !== 'camera' && viewTypeRaw !== 'top' && viewTypeRaw !== 'side')
     throw new TypeError(`viewType: unknown ${viewTypeRaw}`);
   const camera = viewTypeRaw === 'camera';
+  const orthographic = viewTypeRaw === 'top' || viewTypeRaw === 'side';
   const entriesRaw = s['entries'];
   if (!Array.isArray(entriesRaw)) throw new TypeError('entries: not an array');
   const entries = entriesRaw.map((e: unknown, i): SceneEntry => {
@@ -450,9 +468,18 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       throw new TypeError('overlays.cameraFrame: not [0, 0, width, height] of camera.size');
     if (s['drawingPivot'] != null) throw new TypeError('drawingPivot: a Camera view answer has none');
     if (s['selection'] != null) throw new TypeError('selection: a Camera view answer has none');
+  } else if (orthographic) {
+    // R11: a Top or Side answer has its mapping, segments and cameras, no drawings, no camera image, no overlays.
+    frame = positiveInt(s['frame'], 'frame');
+    if (entries.length > 0) throw new TypeError('entries: a Top or Side view answer has none');
+    if (s['camera'] !== undefined || s['overlays'] !== undefined)
+      throw new TypeError('camera: a Top or Side view answer has no camera or overlays');
   } else if (s['camera'] !== undefined || s['overlays'] !== undefined) {
     throw new TypeError('camera: a Drawing view answer has no camera or overlays');
   }
+  // R14: the Top and Side views' members belong to those views.
+  if (!orthographic && (s['ortho'] != null || s['segments'] != null || s['cameras'] != null))
+    throw new TypeError('ortho: only a Top or Side view answer has a plane mapping, segments and cameras');
   const coloursRaw = obj(s['colours']);
   if (!coloursRaw) throw new TypeError('colours: not an object');
   const colours: Record<string, Rgba> = {};
@@ -488,6 +515,10 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       textEdit: textEditOf(s['textEdit']),
       textBoxes: textBoxesOf(s['textBoxes']),
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,
+      ortho: orthographic ? orthoOf(s['ortho']) : null,
+      segments: orthographic ? segmentsOf(s['segments']) : null,
+      cameras: orthographic ? orthoCamerasOf(s['cameras']) : null,
+      staging: s['staging'] == null || viewTypeRaw === 'drawing' ? null : stagingOf(s['staging']),
     },
   };
 }
