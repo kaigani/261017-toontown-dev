@@ -1,0 +1,282 @@
+{
+  "tool": "c61_budgets",
+  "profile": "release",
+  "scene": {
+    "sceneLength": 9999,
+    "pegs": 200,
+    "drawings": 800,
+    "buildSeconds": 3.6714266
+  },
+  "plan62Scene": {
+    "answers": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 3.0492000000000004,
+        "p95Ms": 3.8023000000000002,
+        "maxMs": 567.4854,
+        "boundP95Ms": 20.0,
+        "withinBound": true,
+        "paths": 200,
+        "markers": 20000
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 4.525,
+        "p95Ms": 5.2443,
+        "maxMs": 12.8237,
+        "boundP95Ms": 20.0,
+        "withinBound": true,
+        "paths": 200,
+        "markers": 20000
+      }
+    },
+    "answersAfterACommit": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 10.767199999999999,
+        "p95Ms": 12.9758,
+        "maxMs": 13.4674,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 13.5804,
+        "p95Ms": 15.3628,
+        "maxMs": 17.3755,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "answersAfterAKeyOfADisplayedPeg": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 13.4602,
+        "p95Ms": 14.780899999999999,
+        "maxMs": 15.861900000000002,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 15.922100000000002,
+        "p95Ms": 17.040599999999998,
+        "maxMs": 17.678,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "answersAtANewFrame": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 9.259699999999999,
+        "p95Ms": 10.0482,
+        "maxMs": 13.911,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 11.5992,
+        "p95Ms": 12.115499999999999,
+        "maxMs": 15.8303,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "pressTopView": {
+      "samples": 30,
+      "p50Ms": 0.7688,
+      "p95Ms": 1.0624,
+      "maxMs": 2.4817,
+      "boundP95Ms": 2.0,
+      "withinBound": true
+    },
+    "releaseToCommit": {
+      "topViewMoveOfAnElement": {
+        "samples": 30,
+        "p50Ms": 318.2061,
+        "p95Ms": 345.5629,
+        "maxMs": 357.1294,
+        "boundP95Ms": 50.0,
+        "withinBound": false
+      },
+      "keyedRotation": {
+        "samples": 30,
+        "p50Ms": 327.67859999999996,
+        "p95Ms": 352.2743,
+        "maxMs": 355.4726,
+        "boundP95Ms": 50.0,
+        "withinBound": false
+      },
+      "flip": {
+        "samples": 30,
+        "p50Ms": 332.6951,
+        "p95Ms": 397.3562,
+        "maxMs": 412.8353,
+        "boundP95Ms": 50.0,
+        "withinBound": false
+      },
+      "depthNudge": {
+        "samples": 30,
+        "p50Ms": 302.7405,
+        "p95Ms": 324.11679999999996,
+        "maxMs": 324.589,
+        "boundP95Ms": 50.0,
+        "withinBound": false
+      },
+      "pegCreate": {
+        "samples": 30,
+        "p50Ms": 320.6426,
+        "p95Ms": 338.07160000000005,
+        "maxMs": 344.1799,
+        "boundP95Ms": 50.0,
+        "withinBound": false
+      }
+    },
+    "baselineCommitRename": {
+      "samples": 30,
+      "p50Ms": 306.4688,
+      "p95Ms": 357.0638,
+      "maxMs": 366.9871,
+      "boundP95Ms": 50.0,
+      "withinBound": false
+    }
+  },
+  "sampleFixture": {
+    "answers": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 0.0177,
+        "p95Ms": 0.0543,
+        "maxMs": 0.1066,
+        "boundP95Ms": 20.0,
+        "withinBound": true,
+        "paths": 0,
+        "markers": 0
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 0.022799999999999997,
+        "p95Ms": 0.027200000000000002,
+        "maxMs": 0.189,
+        "boundP95Ms": 20.0,
+        "withinBound": true,
+        "paths": 0,
+        "markers": 0
+      }
+    },
+    "answersAfterACommit": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 0.047,
+        "p95Ms": 0.0708,
+        "maxMs": 0.0738,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 0.0552,
+        "p95Ms": 0.0722,
+        "maxMs": 0.5276000000000001,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "answersAfterAKeyOfADisplayedPeg": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 0.045399999999999996,
+        "p95Ms": 0.0846,
+        "maxMs": 0.1675,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 0.131,
+        "p95Ms": 0.152,
+        "maxMs": 0.1596,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "answersAtANewFrame": {
+      "topView": {
+        "samples": 30,
+        "p50Ms": 0.10289999999999999,
+        "p95Ms": 0.1883,
+        "maxMs": 0.2039,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      },
+      "cameraView": {
+        "samples": 30,
+        "p50Ms": 0.1042,
+        "p95Ms": 0.1418,
+        "maxMs": 0.1421,
+        "boundP95Ms": 20.0,
+        "withinBound": true
+      }
+    },
+    "pressTopView": {
+      "samples": 30,
+      "p50Ms": 0.0299,
+      "p95Ms": 0.032799999999999996,
+      "maxMs": 0.058100000000000006,
+      "boundP95Ms": 2.0,
+      "withinBound": true
+    },
+    "releaseToCommit": {
+      "topViewMoveOfAnElement": {
+        "samples": 30,
+        "p50Ms": 0.7199,
+        "p95Ms": 0.8844000000000001,
+        "maxMs": 0.8949,
+        "boundP95Ms": 50.0,
+        "withinBound": true
+      },
+      "keyedRotation": {
+        "samples": 30,
+        "p50Ms": 0.6489,
+        "p95Ms": 0.7914,
+        "maxMs": 1.6846999999999999,
+        "boundP95Ms": 50.0,
+        "withinBound": true
+      },
+      "flip": {
+        "samples": 30,
+        "p50Ms": 0.5337999999999999,
+        "p95Ms": 0.6633,
+        "maxMs": 0.7368,
+        "boundP95Ms": 50.0,
+        "withinBound": true
+      },
+      "depthNudge": {
+        "samples": 30,
+        "p50Ms": 0.49759999999999993,
+        "p95Ms": 0.6583,
+        "maxMs": 0.6613,
+        "boundP95Ms": 50.0,
+        "withinBound": true
+      },
+      "pegCreate": {
+        "samples": 30,
+        "p50Ms": 0.7983,
+        "p95Ms": 0.9345,
+        "maxMs": 1.0338999999999998,
+        "boundP95Ms": 50.0,
+        "withinBound": true
+      }
+    },
+    "baselineCommitRename": {
+      "samples": 30,
+      "p50Ms": 0.4808,
+      "p95Ms": 0.6608,
+      "maxMs": 0.7695,
+      "boundP95Ms": 50.0,
+      "withinBound": true
+    }
+  }
+}
