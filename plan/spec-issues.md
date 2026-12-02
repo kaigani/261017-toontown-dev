@@ -2849,6 +2849,86 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question (a spec A addition, D-57):** should the status line be a segment of 01 §9.1 and a member of
   `ui.statusBar.get` (for example `message: {text, kind, code}`), so an agent can read what the person was told?
 
+## SI-225 — The Element panel's transform values: keyed (04) or static (05) (M6 C6.1 plan; interim)
+
+- **Sections:** 04 §6.1 lines 336-337 ("Values apply to the current frame; changing a transform value creates or updates a
+  keyframe on the element (semantics and the transform commands in 05)"); 05 §8.1 lines 567-585 ("Rotation … Static
+  rotation", "Offset X / Y / Z … Static position", "Scale X / Y … Static scale"), §8.2 lines 587-606, and line 605
+  ("Per-keyframe values … are edited in the motion point properties (§9.4) and the function editor (§11)").
+- **Problem:** the two sections give the same fields opposite meanings; 04 defers the semantics to 05.
+- **Interim decision:** 05's: the Properties panel's transform fields edit static values
+  (`anim.transform.set {target: "static"}`) and never key; keys come from the keyframing tools, the keyframe commands,
+  the motion point properties and the function editor.
+- **Question:** confirm 05, or should the panel key at the current frame (and then which channels: the field's only)?
+
+## SI-226 — Where the scene views' display options persist (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §4 line 366 ("persisted with the user settings (not the project)"), lines 369-379, line 1428
+  (`fx.allEffects.set` shows effects); 01 §7.3 (`display.smoothMotionPaths`, `display.smoothToolOverlays`; no key for
+  the other six).
+- **Problem:** two of the nine options have 01 §7.3 keys; six have none; one (`effects`) belongs to 06's command.
+- **Interim decision:** `anim.display.smoothPaths.set` and `.antialiasToolOverlays.set` read and write the two 01 keys
+  (one state with `prefs.set`); the six others are kept per user in the settings store, as SI-209 keeps the playback
+  rate; `anim.display.get`'s `effects` reports `fx.allEffects.set`'s value (true by default; the command is M7's).
+- **Question:** add the six keys to 01 §7.3, or confirm the settings store.
+
+## SI-227 — The Top and Side views' scale, scene points and depth (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §3.3-§3.4 lines 330-343, §3.5 line 347, line 1234 (`anim.view.coords.get {depth?: number = 0}`);
+  11 §7.6 line 354 (`pointer` spaces `view|drawing|scene|camera`); 05 §3.2 line 322 (drawing tools work in the Camera
+  view).
+- **Problem:** the orthographic views' scale at zoom 100 % is not given; a `pointer` event has two coordinates, so a
+  `scene` event in an orthographic view needs a reading; `depth` is defined for the Camera view only; whether drawing
+  tools work in the Top and Side views is not stated.
+- **Interim decision:** at zoom 1 a Top or Side view shows the pixels per field the Camera view shows the table plane
+  through the default camera at zoom 1 (output width ÷ 12, 05 §1.2), centred on the scene origin; pan, zoom and rotation
+  are the generic `view.*` state. A `scene` event's `x` and `y` are the scene values of the view's horizontal and
+  vertical axes (Top: X and Z; Side: Z and Y). `depth` is the coordinate along the viewing axis (Camera: Z; Top: Y;
+  Side: X). Drawing tools and `draw.viewMapping.get` refuse in the Top and Side views; `pointer` refuses `drawing` and
+  `camera` spaces there.
+- **Question:** confirm, or state the scale and the readings.
+
+## SI-228 — Switch active view: two descriptions, two commands, one state (M6 C6.1 plan; interim)
+
+- **Sections:** 01 §4 lines 310-312 (the previous type; the left type's zoom, pan and rotation stored and restored);
+  05 §3.1 lines 306-308 (slots A and B, each storing view type, zoom, pan and view rotation; first use copies the
+  current state to both); 01 §12.2 `view.type.set {type: "previous"}`; 05 line 1232 `anim.view.slot.select`. SI-143.
+- **Problem:** the two sections describe one toggle in different terms; two commands reach it.
+- **Interim decision:** one slot state per view window (05's A and B); `view.type.set {type: "previous"}` is
+  `anim.view.slot.select {slot: "other"}`; a plain `view.type.set {type}` changes the active slot's type.
+- **Question:** confirm, or name one command.
+
+## SI-229 — The per-node motion-path display: storage and read-back (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §4 line 371 ("each peg's own path-display toggle in the Timeline"), line 1230
+  (`anim.node.pathDisplay.set`, kind `ui`, no undo); 05 line 1235 (`anim.node.get` members); 04 (no Timeline control
+  named).
+- **Problem:** a `ui` command with no undo changes a per-node setting; no query returns it; 04 names no control.
+- **Interim decision:** kernel session state per scene, saved in `session.json` (as SI-204's playback range); the
+  views draw the paths the scene answer gives; the Timeline shows a switch on transformable rows.
+- **Question (a spec A addition, D-57; not built):** add `pathDisplay: bool` to `anim.node.get`'s result (and to
+  `timeline.rows.list`'s rows), or state where it is read.
+
+## SI-230 — The two hierarchy families' rules (M6 C6.1 plan; interim)
+
+- **Sections:** 05 §7.2 lines 526-534 (Add parent peg at the level of the top-most selected node; Attach to next object
+  = the closest peg or effect above at the same level, else `anim.noAttachTarget`; Detach places the node "directly
+  above its former parent"; `keepWorld` for commands only), line 1430 (`anim.peg.create` equivalent to
+  `element.create`); 04 §9.2 (`element.parent.set {nearest}`, `element.parent.remove`), §2.7
+  (`element.parentPeg.create`).
+- **Problem:** the families overlap with partly different words for the target and the placement.
+- **Interim decision:** one operation that both families call; 05's target and placement rules wherever 04 is silent;
+  `keepWorld` only on the 05 commands; a test reads each state through both families.
+- **Question:** confirm that the families are equivalents, or retire one from spec A.
+
+## SI-231 — Snap last keyframe: 01's key description against 05 §6.5 (M6 C6.1 plan; interim)
+
+- **Sections:** 01 §7.3 (`staging.keyframes.snapLastFrame`: "Snap the last keyframe to the last frame (05)"); 05 §6.5
+  lines 496-500 (the newly created last motion keyframe takes the X and Y of the keyframe before it).
+- **Problem:** the two describe different behaviours for one toggle.
+- **Interim decision:** the 01 key stores the toggle (`anim.snapLastKey.set` writes it); the behaviour is 05 §6.5's.
+- **Question:** confirm 05's behaviour and correct 01's description.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -2875,3 +2955,11 @@ Ruling D-57 as above: none is built.
 | `doc.state.get` result member `caughtPanics: int` | how many handler panics the engine contained since it started (ruling E-29): an agent or a test can tell that a call failed unexpectedly without reading stderr | stderr (`toontown: contained handler panic #n ...`), the host-only `shell.handlerPanicked` notice (window only), and `ExecutorHandle::caught_panics` for embedding code and tests |
 | `timeline.rows.list` row member `shownInTimeline: bool`, or a read of the effect-parameter setting | the window cannot read the effect-parameter setting (04 §2.9; `timeline.effectParameterRows.set` answers only what it was given). Ruling E-40: the rows the setting hides are left out of `timeline.rows.list` (and of the rows the interpreter hit-tests), so the window draws what it is given by the depth-and-collapsed rule and needs neither; `shownInTimeline` was removed (E-37, E-39) | without a read of the setting the window cannot show the menu's check marks from the kernel alone; it follows `shell.timelineView` (host-only), and an agent sees the setting only by the rows it hides |
 | `engine.degraded` \| event \| The engine stopped serving after an unexpected failure \| — \| `{message}` \| n/a | an MCP client learns of a degraded engine from an event rather than from its next call's `internal` (ruling E-29) | the host-only `shell.engineDegraded` notice (window only); an agent sees `internal` with reason `engineStopped` and the hint on its next call |
+
+## Spec A additions proposed by M6, for the user
+
+Ruling D-57 as above: none is built.
+
+| Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
+|---|---|---|
+| `anim.node.get` result member `pathDisplay: bool` (and `timeline.rows.list` row member `pathDisplay`) | read back the per-node motion-path switch `anim.node.pathDisplay.set` sets (SI-229) | the scene answer draws the paths; an agent sees the switch only by the paths a render of the view shows |
