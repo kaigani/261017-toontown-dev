@@ -1,0 +1,1 @@
+Step 3: c61a_r2_reopen, 1 passed, 0 failed. Same revision after discard/reopen; Top answers, hit answers and active-view RGBA equal fresh engine; new location hits and old location misses.
