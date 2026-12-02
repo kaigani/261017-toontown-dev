@@ -382,3 +382,56 @@ of the box's left and right edges, and the run size at the caret (the editor's p
 every text box of the current drawing (`{textId, quad}`) for frames and cursors. The window draws the caret (steady),
 the highlight and the edited box's frame and handles through each view's drawing-to-view mapping, and focuses its
 editor in the session's view only. A form 1.1 reader ignores both.
+
+## 12. Form 1.3: the Top and Side views and the staging overlays (M6 C6.1; design notes M6-design-scene-views §3, M6-design-scene-tools §4-§5)
+
+`sceneForm` is `"1.3"` from M6 C6.1. A form 1.2 reader reads the members it knows (R1): a Camera view answer of form
+1.3 is drawn as before without its staging overlays; a Top or Side answer is never sent to a 1.2 reader (the host and
+the window ship together).
+
+### 12.1 Members added
+
+| Member | Type | Views | Meaning |
+|---|---|---|---|
+| `viewType` | adds `"top"`, `"side"` | — | 05 §3.3-§3.4. |
+| `ortho` | `{planeToView: matrix, pixelsPerField: number}` | Top, Side | Plane coordinates (fields, y up: Top (X, −Z), Side (−Z, Y)) → view pixels; the view pixels per field at zoom 1 (the project camera's width ÷ 12, SI-227). |
+| `segments` | array, back to front | Top, Side | Each element the render list shows (drawn, out of frame, behind the camera; a hidden one kept by the selection): `{elementId, outline: [4 points], selected, locked, current}`, the outline in **view pixels** (the drawing bounds' four corners through the world matrix, projected to the plane): four collinear points for a cel facing the camera. |
+| `cameras` | array | Top, Side | `{elementId, current, selected, position: point, wedge: [point, point], handles: [point, point]}` in view pixels: the camera's position, the ends of its field-of-view wedge's edges (horizontal FOV in Top, vertical in Side), the wedge handles. |
+| `staging` | object | Camera, Top, Side | The display options' overlays and the tool's furniture (§12.2). |
+
+In a Top or Side answer `entries` is empty, `camera` and `overlays` are absent, `grid.visible` is false, `colours` is
+empty and `paletteStamp` 0 (no drawing geometry is loaded: cels are seen edge-on), `frame` is the scene frame shown.
+
+### 12.2 `staging`
+
+All points are in the view's **overlay space**: camera output pixels in the Camera view (mapped by `cameraToView`, as
+§11.4's overlays), view pixels in the Top and Side views; except `furniture`, which is in **view pixels** in every view
+(its handles have fixed sizes on screen).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `paths` | array | Each displayed node's motion path (05 line 371): `{nodeId, points: [point], motionPoints: [{id, kind: "key"\|"control", frame, at}], current: point \| null}`. |
+| `markers` | array | Frame markers (05 line 375): `{nodeId, frame (integer), at}`. Empty when the option is off. |
+| `pivotPaths` | array | `{nodeId, points}` (05 line 372). |
+| `ghosts` | array | `{elementId, pegId, points}` (05 line 373). |
+| `arms` | array | `{pegId, from: point, to: [point], elementIds: [string]}` (05 line 374): with the Rotate tool only. |
+| `nudge` | object or null | `{nodeId, right: {x, y, z}, up: {x, y, z}}`: the selection's first node's parent-space delta of one view pixel right and up (05 line 350; the arrow keys send it, the window computes nothing). |
+| `furniture` | object or null | `{tool, box: [minX, minY, maxX, maxY], handles: [{kind: "corner"\|"side"\|"skew", index, at}], pivot: point \| null, circle: {centre, radius} \| null}`: the scene tool's furniture over the selection as the kernel hits it. Null without a selection, or in a Camera view running a drawing tool. |
+| `thinned` | bool | A list was cut to 10,000 points by a stride. |
+
+### 12.3 Validation (the window's `parseSceneAnswer`, C6.1b)
+
+- **R11** With `viewType` `"top"` or `"side"`: `ortho` is present with a `planeToView` of six finite numbers and a
+  non-zero determinant and a positive finite `pixelsPerField`; `segments` and `cameras` are arrays; `entries` is
+  empty; `camera` and `overlays` are absent.
+- **R12** Every point of `segments`, `cameras` and `staging` is two finite numbers; every `frame` of `markers` is an
+  integer ≥ 1; `kind` of a motion point is `key` or `control`; a handle's `kind` is `corner`, `side` or `skew` and its
+  `index` 0-3.
+- **R13** `staging`, when present, has every member of §12.2 (`nudge`, `furniture` and a path's `current` may be null).
+- **R14** With `viewType: "camera"` or `"drawing"`: `ortho`, `segments` and `cameras` are absent.
+
+### 12.4 Golden corpus
+
+`desktop/src/canvas/testdata/scene/valid/camera.json` carries a `staging` member from C6.1a; C6.1b adds a valid Top
+answer, a valid Side answer and one corrupt answer per rule R11-R14 (and per member R12 names), with what they decode
+to, as §11.7 describes.
