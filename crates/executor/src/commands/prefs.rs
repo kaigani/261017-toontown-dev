@@ -191,7 +191,7 @@ fn apply_consequences(cx: &mut Cx, values: &Map<String, Value>) -> Result<(), Co
 }
 
 /// Two preference values are the same (numbers compare by value: `24` and `24.0` are one frame rate).
-fn same(a: &Value, b: &Value) -> bool {
+pub(crate) fn same(a: &Value, b: &Value) -> bool {
     match (a.as_f64(), b.as_f64()) {
         (Some(x), Some(y)) => (x - y).abs() < f64::EPSILON,
         _ => a == b,

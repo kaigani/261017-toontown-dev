@@ -441,9 +441,7 @@ pub(crate) fn app_mode_set(cx: &mut Cx, p: ModeSetParams) -> Result<ModeResult, 
             // No window shows a view of the mode: the active window switches its type (01 §4).
             let ty =
                 if mode == Mode::Drawing { crate::shell::ViewType::Drawing } else { crate::shell::ViewType::Camera };
-            let w = cx.ui_mut().shell_mut().view_mut(&active)?;
-            w.previous = Some(w.ty);
-            w.ty = ty;
+            cx.ui_mut().shell_mut().view_mut(&active)?.switch_type(ty);
             active.clone()
         }
         None => allowed[0].to_owned(),

@@ -1732,7 +1732,7 @@ pub(crate) fn element_colour_set(cx: &mut Cx, p: ColourParams) -> Result<IdsResu
     Ok(IdsResult { element_ids: ids.iter().map(|i| i.as_str().to_owned()).collect() })
 }
 
-fn state_by_scene(cx: &mut Cx, doc: &Document, ids: &[Id], change: &str) {
+pub(crate) fn state_by_scene(cx: &mut Cx, doc: &Document, ids: &[Id], change: &str) {
     let mut by: BTreeMap<Id, Vec<String>> = BTreeMap::new();
     for i in ids {
         if let Some(s) = doc.scene_of(i) {

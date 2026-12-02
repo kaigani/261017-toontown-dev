@@ -126,6 +126,19 @@ pub struct ViewWindow {
     pub size: Size,
     /// The last pointer position over the canvas, in view pixels (sensor; `view.pan.set {atPointer}`).
     pub pointer: Option<Point>,
+    /// The view-state slots A and B (05 §3.1 lines 306-308; SI-228): each a type with its zoom, pan and rotation.
+    pub slots: [Option<Slot>; 2],
+    /// The active slot (0 = A, 1 = B).
+    pub active_slot: usize,
+}
+
+/// One view-state slot (05 §3.1): a view type with its transform.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Slot {
+    /// The type.
+    pub ty: ViewType,
+    /// Its zoom, pan and rotation.
+    pub transform: ViewTransform,
 }
 
 impl ViewWindow {
@@ -141,7 +154,44 @@ impl ViewWindow {
                 Size { width: VIRTUAL_VIEW_SIZE.0, height: VIRTUAL_VIEW_SIZE.1 }
             },
             pointer: None,
+            slots: [None, None],
+            active_slot: 0,
         }
+    }
+
+    /// A plain type switch (`view.type.set {type}`, `anim.view.type.set`, a mode switch; SI-228): the state being left
+    /// goes to the other slot, so *switch active view* returns to it; the new type shows with its last transform.
+    pub fn switch_type(&mut self, next: ViewType) {
+        if next == self.ty {
+            return;
+        }
+        self.slots[1 - self.active_slot] = Some(Slot { ty: self.ty, transform: self.transform() });
+        self.previous = Some(self.ty);
+        self.ty = next;
+    }
+
+    /// *Switch active view* (05 §3.1; SI-228): stores the current state in the active slot and restores `target`'s; a
+    /// first use with that slot empty copies the current state to both (no visible change). Choosing the active slot
+    /// restores it (nothing changes). Returns whether the type or transform changed.
+    pub fn select_slot(&mut self, target: usize) -> bool {
+        let target = target.min(1);
+        let current = Slot { ty: self.ty, transform: self.transform() };
+        self.slots[self.active_slot] = Some(current);
+        let Some(next) = self.slots[target] else {
+            self.slots[target] = Some(current);
+            self.active_slot = target;
+            return false;
+        };
+        self.active_slot = target;
+        if next == current {
+            return false;
+        }
+        if next.ty != self.ty {
+            self.previous = Some(self.ty);
+        }
+        self.ty = next.ty;
+        self.set_transform(next.transform);
+        true
     }
 
     /// The transform of the current type.

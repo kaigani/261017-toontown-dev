@@ -129,3 +129,206 @@ pub(crate) fn anim_view_coords_get(cx: &mut Cx, p: CoordsParams) -> Result<Coord
     }
     Ok(CoordsResult { points: out })
 }
+
+// ----- anim.view.get, anim.view.slot.select, anim.view.type.set (05 §3.1, §19.3; M6 C6.1; SI-143, SI-228) ----------
+
+/// `{viewId}`.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ViewIdParams {
+    /// A view window.
+    view_id: String,
+}
+
+/// A point `{x, y}`.
+#[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
+pub(crate) struct Xy {
+    x: f64,
+    y: f64,
+}
+
+/// An axis-aligned rectangle.
+#[derive(Debug, Clone, Copy, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct VisibleRect {
+    min_x: f64,
+    min_y: f64,
+    max_x: f64,
+    max_y: f64,
+}
+
+/// `anim.view.get` result (A line 615).
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ViewState {
+    /// `drawing`, `camera`, `top` or `side`.
+    #[serde(rename = "type")]
+    ty: ViewType,
+    /// Zoom factor.
+    zoom: f64,
+    /// The document point at the view's centre: drawing units (Drawing), camera space in fields (Camera), plane
+    /// coordinates in fields (Top: X and −Z; Side: −Z and Y; design note 1 §2).
+    pan: Xy,
+    /// View rotation, degrees.
+    rotation: f64,
+    /// The box of the view's corners in the same document space.
+    visible_rect: VisibleRect,
+    /// The active slot, `A` or `B`.
+    slot: String,
+}
+
+fn slot_name(i: usize) -> String {
+    if i == 0 { "A" } else { "B" }.to_owned()
+}
+
+fn state_of(cx: &Cx, w: &crate::shell::ViewWindow) -> ViewState {
+    let t = w.transform();
+    let ppu = crate::camera_view::pixels_per_unit(cx, w);
+    let inv = crate::shell::view_to_doc_matrix(&t, w.size, ppu);
+    let corners = [(0.0, 0.0), (w.size.width, 0.0), (w.size.width, w.size.height), (0.0, w.size.height)]
+        .map(|(x, y)| crate::shell::apply(&inv, Point { x, y }));
+    let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+    for c in corners {
+        lo = [lo[0].min(c.x), lo[1].min(c.y)];
+        hi = [hi[0].max(c.x), hi[1].max(c.y)];
+    }
+    ViewState {
+        ty: w.ty,
+        zoom: t.zoom,
+        pan: Xy { x: t.centre.x, y: t.centre.y },
+        rotation: t.rotation_degrees,
+        visible_rect: VisibleRect { min_x: lo[0], min_y: lo[1], max_x: hi[0], max_y: hi[1] },
+        slot: slot_name(w.active_slot),
+    }
+}
+
+#[command(
+    id = "anim.view.get",
+    kind = query,
+    label = "Get a view's state",
+    scopes = [read],
+    needs_project,
+    example(title = "The Top view's state", params = r#"{"viewId": "topView"}"#),
+    gui = "read by the view chrome: zoom readout and slot (M6 C6.1)",
+)]
+pub(crate) fn anim_view_get(cx: &mut Cx, p: ViewIdParams) -> Result<ViewState, CommandError> {
+    let w = cx.ui().shell().view(&p.view_id)?.clone();
+    Ok(state_of(cx, &w))
+}
+
+/// Which slot to show.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+pub(crate) enum SlotChoice {
+    /// Slot A.
+    A,
+    /// Slot B.
+    B,
+    /// The slot that is not active.
+    #[default]
+    #[serde(rename = "other")]
+    Other,
+}
+
+/// `anim.view.slot.select` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct SlotParams {
+    /// A view window.
+    view_id: String,
+    /// The slot to restore (default: the other one).
+    #[serde(default)]
+    slot: SlotChoice,
+}
+
+/// `{viewId, slot, state}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SlotResult {
+    view_id: String,
+    /// The active slot now.
+    slot: String,
+    /// The view's state now (as `anim.view.get`).
+    state: ViewState,
+}
+
+#[command(
+    id = "anim.view.slot.select",
+    kind = ui,
+    label = "Switch active view",
+    scopes = [ui],
+    needs_project,
+    example(title = "Switch the Camera view window to its other slot", params = r#"{"viewId": "cameraView"}"#),
+    gui = "View > Switch Active View and the view window's switch (M6 C6.1)",
+)]
+pub(crate) fn anim_view_slot_select(cx: &mut Cx, p: SlotParams) -> Result<SlotResult, CommandError> {
+    cx.ui().shell().view(&p.view_id)?;
+    super::view::agent_may_move(cx)?;
+    let w = cx.ui_mut().shell_mut().view_mut(&p.view_id)?;
+    let target = match p.slot {
+        SlotChoice::A => 0,
+        SlotChoice::B => 1,
+        SlotChoice::Other => 1 - w.active_slot,
+    };
+    if w.select_slot(target) {
+        super::view::announce(cx, &p.view_id);
+    }
+    let w = cx.ui().shell().view(&p.view_id)?.clone();
+    Ok(SlotResult { view_id: p.view_id.clone(), slot: slot_name(w.active_slot), state: state_of(cx, &w) })
+}
+
+/// A view type (`anim.view.type.set` has no `previous`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum TypeChoice {
+    Drawing,
+    Camera,
+    Top,
+    Side,
+}
+
+/// `anim.view.type.set` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ViewTypeParams {
+    /// A view window.
+    view_id: String,
+    /// The type.
+    #[serde(rename = "type")]
+    ty: TypeChoice,
+}
+
+/// `{viewId, type}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ViewTypeResult {
+    view_id: String,
+    #[serde(rename = "type")]
+    ty: ViewType,
+}
+
+#[command(
+    id = "anim.view.type.set",
+    kind = ui,
+    label = "Switch a view window's type",
+    scopes = [ui],
+    needs_project,
+    example(title = "Show the Top view in the Camera view window", params = r#"{"viewId": "cameraView", "type": "top"}"#),
+    agent_only = "the same state as view.type.set, which the view window's type switch sends (SI-143; ruling F-6)",
+)]
+pub(crate) fn anim_view_type_set(cx: &mut Cx, p: ViewTypeParams) -> Result<ViewTypeResult, CommandError> {
+    cx.ui().shell().view(&p.view_id)?;
+    super::view::agent_may_move(cx)?;
+    let ty = match p.ty {
+        TypeChoice::Drawing => ViewType::Drawing,
+        TypeChoice::Camera => ViewType::Camera,
+        TypeChoice::Top => ViewType::Top,
+        TypeChoice::Side => ViewType::Side,
+    };
+    let w = cx.ui_mut().shell_mut().view_mut(&p.view_id)?;
+    let before = w.ty;
+    w.switch_type(ty);
+    if before != ty {
+        super::view::announce(cx, &p.view_id);
+    }
+    Ok(ViewTypeResult { view_id: p.view_id, ty })
+}

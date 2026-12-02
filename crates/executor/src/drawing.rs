@@ -328,6 +328,41 @@ pub struct DrawingSettings {
     pub aids: Aids,
     /// The Exposure Sheet's panels and display options (M5 C5.2a).
     pub xsheet: XsheetView,
+    /// The scene views' display options without a 01 §7.3 key (05 §4; SI-226; M6 C6.1).
+    pub staging: StagingDisplay,
+}
+
+/// The six display options of 05 §4 that 01 §7.3 gives no key (SI-226): persisted with the user's view settings in this
+/// file, as the Exposure Sheet's display options are. Smooth paths and smooth tool furniture are the 01 keys
+/// `display.smoothMotionPaths` and `display.smoothToolOverlays`; *effects in views* is `fx.allEffects.set`'s (06).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", default)]
+pub struct StagingDisplay {
+    /// Show all pegs' paths (default off).
+    pub all_pegs: bool,
+    /// Pivot paths (default off).
+    pub pivot_path: bool,
+    /// Peg ghosts (default off).
+    pub peg_ghosts: bool,
+    /// Element arms while rotating pegs (default off).
+    pub arms: bool,
+    /// Frame markers on paths (default on).
+    pub frame_markers: bool,
+    /// Bone influence envelopes (default off).
+    pub envelopes: bool,
+}
+
+impl Default for StagingDisplay {
+    fn default() -> Self {
+        Self {
+            all_pegs: false,
+            pivot_path: false,
+            peg_ghosts: false,
+            arms: false,
+            frame_markers: true,
+            envelopes: false,
+        }
+    }
 }
 
 impl Default for DrawingSettings {
@@ -343,6 +378,7 @@ impl Default for DrawingSettings {
             tablet: TabletSetting::default(),
             aids: Aids::default(),
             xsheet: XsheetView::default(),
+            staging: StagingDisplay::default(),
         }
     }
 }

@@ -84,13 +84,13 @@ pub(crate) fn pixels_per_du(w: &ViewWindow) -> f64 {
 // ----- shared ---------------------------------------------------------------------------------------------------------
 
 /// The view a command addresses: `viewId`, else the active view window (01 §4).
-fn view_id(cx: &Cx, given: Option<&str>) -> Result<String, CommandError> {
+pub(crate) fn view_id(cx: &Cx, given: Option<&str>) -> Result<String, CommandError> {
     let id = given.map_or_else(|| cx.ui().active_view().to_owned(), str::to_owned);
     cx.ui().shell().view(&id).map(|_| id)
 }
 
 /// An agent may move the user's views only with `letAgentMoveView` (11 §6.4; SI-128).
-fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
+pub(crate) fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
     if !matches!(cx.origin(), Origin::Agent { .. }) {
         return Ok(());
     }
@@ -110,7 +110,7 @@ fn agent_may_move(cx: &Cx) -> Result<(), CommandError> {
 }
 
 /// Announces a view window's state to the host (`shell.view`).
-fn announce(cx: &mut Cx, id: &str) {
+pub(crate) fn announce(cx: &mut Cx, id: &str) {
     let Ok(w) = cx.ui().shell().view(id) else { return };
     let state = json!({
         "viewId": w.view_id,
@@ -350,16 +350,20 @@ pub(crate) fn view_type_set(cx: &mut Cx, p: TypeParams) -> Result<TypeResult, Co
     let id = view_id(cx, p.view_id.as_deref())?;
     agent_may_move(cx)?;
     let w = cx.ui_mut().shell_mut().view_mut(&id)?;
-    let next = match p.ty {
-        TypeParam::Drawing => ViewType::Drawing,
-        TypeParam::Camera => ViewType::Camera,
-        TypeParam::Top => ViewType::Top,
-        TypeParam::Side => ViewType::Side,
-        TypeParam::Previous => w.previous.unwrap_or(w.ty),
-    };
-    if next != w.ty {
-        w.previous = Some(w.ty);
-        w.ty = next;
+    let before = (w.ty, w.transform());
+    match p.ty {
+        TypeParam::Drawing => w.switch_type(ViewType::Drawing),
+        TypeParam::Camera => w.switch_type(ViewType::Camera),
+        TypeParam::Top => w.switch_type(ViewType::Top),
+        TypeParam::Side => w.switch_type(ViewType::Side),
+        // Switch active view is the other slot (SI-228: one state with `anim.view.slot.select`).
+        TypeParam::Previous => {
+            let other = 1 - w.active_slot;
+            w.select_slot(other);
+        }
+    }
+    let next = w.ty;
+    if (w.ty, w.transform()) != before {
         announce(cx, &id);
     }
     Ok(TypeResult { view_id: id, ty: next })

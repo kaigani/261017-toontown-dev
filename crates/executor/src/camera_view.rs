@@ -160,7 +160,11 @@ pub(crate) fn pixels_per_unit(cx: &Cx, w: &ViewWindow) -> f64 {
             },
             |c| c.pixels_per_field,
         ),
-        _ => shell::pixels_per_unit(w.ty, 1920.0),
+        // The Top and Side views: the default camera's pixels per field at the table plane (SI-227).
+        _ => {
+            let width = cx.document().map_or(1920.0, |d| f64::from(*d.project().camera_width()));
+            shell::pixels_per_unit(w.ty, width)
+        }
     }
 }
 
