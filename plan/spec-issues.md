@@ -2929,6 +2929,28 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Interim decision:** the 01 key stores the toggle (`anim.snapLastKey.set` writes it); the behaviour is 05 §6.5's.
 - **Question:** confirm 05's behaviour and correct 01's description.
 
+## SI-232 — The selection display: three commands and two stores for one state (M6 C6.1 design note 3; interim)
+
+- **Sections:** 02 §10.7 lines 959-961 (`drawAid.selectionDisplay.set`: outline on selection, box highlighting, keep
+  selection visible); 01 §7.3 (`staging.selection.boxHighlight`, `.alwaysVisible`, `.outline`); 05 §16 and line 1311
+  (`anim.prefs.set {boxHighlighting, keepSelectionVisible}`), line 1429 (`anim.prefs.*` write the 01 keys).
+- **Problem:** since M4 the Camera view reads the drawing aids' session copy set by `drawAid.selectionDisplay.set`; the
+  01 keys exist and nothing reads them; `anim.prefs.set` writes two of them.
+- **Interim decision:** the 01 keys are the one home; `drawAid.selectionDisplay.set` writes them and the views and
+  `drawAid.get` read them; one state for the three commands and `prefs.set` (a test reads each through the others).
+- **Question:** confirm that 02's aid and 05's preferences are the same setting.
+
+## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)
+
+- **Sections:** 05 §7.2 line 531 ("recomputes the child's static values (and offsets every key of its position,
+  rotation, scale and skew channels by the same correction) so that its world transform at the current frame is
+  unchanged"), §1.5 (static and animated combine additively, scale multiplicatively).
+- **Problem:** offsetting every key of a channel by a correction is the same change as offsetting the static value once
+  (the layers add); doing both applies it twice and moves the node.
+- **Interim decision:** the correction goes to the static values only; the world transform at the current frame is
+  exact; `approximated` reports a shear the single skew channel cannot hold.
+- **Question:** confirm, or say what "offsets every key" adds to the static correction.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
