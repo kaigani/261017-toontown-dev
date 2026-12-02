@@ -1565,6 +1565,10 @@ export const COMMAND_INDEX = {
       {
         tool: "transform",
       },
+      {
+        tool: "rotate",
+        cycleRotate: true,
+      },
     ],
   },
   "anim.transform.set": {
@@ -44292,9 +44296,9 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         default: true,
       },
       keepSelectionVisible: {
-        description: "Selection always visible (SI-117: 02 §10.7's default off is kept).",
+        description: "Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117).",
         type: "boolean",
-        default: false,
+        default: true,
       },
     },
   },
@@ -97027,7 +97031,7 @@ export interface drawAid_state_get_SelectionDisplay {
   outlineOnSelection?: boolean;
   /** Box highlighting. */
   boxHighlighting?: boolean;
-  /** Selection always visible (SI-117: 02 §10.7's default off is kept). */
+  /** Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117). */
   keepSelectionVisible?: boolean;
 }
 

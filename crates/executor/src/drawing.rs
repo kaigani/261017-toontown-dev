@@ -218,13 +218,13 @@ pub struct SelectionDisplay {
     pub outline_on_selection: bool,
     /// Box highlighting.
     pub box_highlighting: bool,
-    /// Selection always visible (SI-117: 02 §10.7's default off is kept).
+    /// Selection always visible (01 §7.3 `staging.selection.alwaysVisible`, default on: ruling F-15, SI-117).
     pub keep_selection_visible: bool,
 }
 
 impl Default for SelectionDisplay {
     fn default() -> Self {
-        Self { outline_on_selection: false, box_highlighting: true, keep_selection_visible: false }
+        Self { outline_on_selection: false, box_highlighting: true, keep_selection_visible: true }
     }
 }
 
@@ -265,7 +265,6 @@ pub struct Aids {
     /// Show current drawing on top (Camera View).
     pub current_on_top: bool,
     /// Selection display.
-    pub selection_display: SelectionDisplay,
     /// Background.
     pub background: Background,
 }

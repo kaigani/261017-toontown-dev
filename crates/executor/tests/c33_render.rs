@@ -160,12 +160,12 @@ fn compositions_and_formats() {
     let c = solids(&h, 2)[1].clone();
     let other = square(&h, "Other", 50.0, &c.0);
     ok(&h, "anim.transform.set", json!({ "nodeIds": [other], "target": "static", "position": { "x": 4 } }));
-    // `activeView` renders the Drawing view since M4 C4.2 and the Camera view since M4 C4.3a (SI-107); with a Top view
-    // active it waits for M6 C6.1.
+    // `activeView` renders the Drawing view since M4 C4.2, the Camera view since M4 C4.3a (SI-107) and a Top view since
+    // M6 C6.1 (09 line 1013).
     ok(&h, "view.type.set", json!({ "type": "top" }));
     // The `xsheet` composition renders since M5 C5.1a (SI-107; tests/c51_timeline.rs).
-    let e = err(&h, "render.frame.run", json!({ "composition": "activeView" }));
-    assert_eq!((e.code.as_str(), e.details["owner"].as_str()), ("render.compositionUnavailable", Some("M6 C6.1")));
+    let top = ok(&h, "render.frame.run", json!({ "composition": "activeView" }));
+    assert_eq!(top["mimeType"], "image/png");
     ok(&h, "view.type.set", json!({ "type": "camera" }));
     // `element`: only the given elements, through the camera.
     let only = render(&h, json!({ "frame": 1, "scale": 0.25, "composition": "element", "elementIds": [other] }));

@@ -1383,8 +1383,11 @@ pub(crate) fn run(
             return Ok(out);
         }
         // In a Camera view the pointer's drawing point is on the current element's plane; none when that plane cannot
-        // be projected (C43A-R1-03).
-        let hover_drawing = if camera {
+        // be projected (C43A-R1-03), and none in a Top or Side view, which shows no drawing plane (M6 C6.1, design
+        // note 1 §2).
+        let hover_drawing = if ortho {
+            Value::Null
+        } else if camera {
             core.with_lent_session(|cx| crate::scene_gesture::press_matrix(cx, &w).ok())
                 .flatten()
                 .map_or(Value::Null, |m| pt(crate::shell::apply(&m, vp)))

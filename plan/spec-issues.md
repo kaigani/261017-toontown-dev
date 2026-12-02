@@ -2936,6 +2936,13 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (the keys as the one home) would change the views' default for *selection always visible* from off (the aid, built
   with 02 §10.7's default) to on (01 §7.3 and 05 §16; SI-117 says 01 governs), so it is put to the orchestrator first.
 - **Question:** confirm that 02's aid and 05's preferences are the same setting.
+- **Ruling F-15 (orchestrator, M6 C6.1a):** one state. The 01 §7.3 keys are the home; `drawAid.selectionDisplay.set`,
+  `anim.prefs.set` and `prefs.set` write them, `drawAid.state.get` and the views read them, and `prefs.changed` and
+  `drawAid.changed {aid: "selectionDisplay"}` follow every change, whichever command made it. The search rule over the
+  reviewer tests that read the Camera view's selection display (`c42a_r1_review.rs`, `c44b_interactive_target.rs`,
+  `c43b-r1-live.py`, `c44b-r1-live.py` to `c44b-r4-live.py`): each sets every value it reads, none pins M4's default, so
+  01's defaults apply (outline off, box highlighting on, selection always visible **on**; SI-117: 01 governs). Builder
+  tests updated: `c43/camera.rs` cv1 turns it off to compare with the renderer's set. Stays open for the user.
 
 ## SI-233 — `keepWorld`: static values and keys both corrected? (M6 C6.1 design note 3; interim)
 
@@ -2947,6 +2954,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Interim decision:** the correction goes to the static values only; the world transform at the current frame is
   exact; `approximated` reports a shear the single skew channel cannot hold.
 - **Question:** confirm, or say what "offsets every key" adds to the static correction.
+- **Ruling F-16 (orchestrator, M6 C6.1a):** the interim is accepted; stays open for the user.
 
 ## SI-234 — withdrawn (M6 C6.1a): a Top or Side view of a scene without a camera
 

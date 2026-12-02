@@ -235,12 +235,18 @@ fn stage_also(cx: &mut Cx, values: Map<String, Value>, also: Vec<String>) -> Res
     // 05 line 1317: a staging preference or display option changed (M6 C6.1; one event for every path that sets one).
     let staged: Vec<(&'static str, Value)> =
         values.iter().filter_map(|(k, v)| super::anim_display::option_of_key(k).map(|o| (o, v.clone()))).collect();
+    let selection_changed = values.keys().any(|k| super::anim_display::SELECTION_KEYS.iter().any(|(_, key)| key == k));
     if !values.is_empty() {
         cx.defer(Effect::Prefs(values));
     }
     cx.emit("prefs.changed", json!({ "keys": keys, "source": src }));
     for (option, value) in staged {
         cx.emit("anim.display.changed", json!({ "option": option, "value": value }));
+    }
+    // Ruling F-15: the selection display is these keys; its aid event follows every path that changes one.
+    if selection_changed {
+        let state = serde_json::to_value(super::anim_display::selection_display(cx)).unwrap_or(Value::Null);
+        cx.emit("drawAid.changed", json!({ "aid": "selectionDisplay", "state": state }));
     }
     Ok(())
 }

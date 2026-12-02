@@ -729,10 +729,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         sc.map(|s| s.palette_styles().iter().map(|(p, st)| (p.clone(), st.clone())).collect());
     let (colours, palette_stamp) = colours_of(doc, styles.as_ref());
     let aids = &cx.ui().drawing().aids;
+    let shown = crate::commands::anim_display::selection_display(cx);
     let display = SceneSelectionDisplay {
-        outline_on_selection: aids.selection_display.outline_on_selection,
-        box_highlighting: aids.selection_display.box_highlighting,
-        keep_selection_visible: aids.selection_display.keep_selection_visible,
+        outline_on_selection: shown.outline_on_selection,
+        box_highlighting: shown.box_highlighting,
+        keep_selection_visible: shown.keep_selection_visible,
     };
     let mut out = Scene {
         scene_form: SCENE_FORM.to_owned(),
@@ -975,7 +976,7 @@ pub(crate) fn ortho_composition(
         .flat_map(|c| cx.app().selection_list(c).iter())
         .filter_map(|k| Id::parse(k).ok())
         .collect();
-    let keep_visible = aids.selection_display.keep_selection_visible;
+    let keep_visible = crate::commands::anim_display::selection_display(cx).keep_selection_visible;
     let current = cx.app().element.clone();
     let camera = sc.and_then(|s| s.current_camera_id().clone());
     let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Top or Side view");

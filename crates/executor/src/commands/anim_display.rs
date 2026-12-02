@@ -52,6 +52,24 @@ pub(crate) fn option_of_key(key: &str) -> Option<&'static str> {
     }
 }
 
+/// The Camera view's selection display (02 §10.7) lives in the 01 §7.3 keys (ruling F-15: one state):
+/// `drawAid.selectionDisplay.set`, `anim.prefs.set` and `prefs.set` write them; the views read them.
+pub(crate) const SELECTION_KEYS: [(&str, &str); 3] = [
+    ("outlineOnSelection", "staging.selection.outline"),
+    ("boxHighlighting", "staging.selection.boxHighlight"),
+    ("keepSelectionVisible", "staging.selection.alwaysVisible"),
+];
+
+/// The selection display now, from the 01 §7.3 keys (their catalogue defaults: outline off, box on, always visible on).
+pub(crate) fn selection_display(cx: &Cx) -> crate::drawing::SelectionDisplay {
+    let d = crate::drawing::SelectionDisplay::default();
+    crate::drawing::SelectionDisplay {
+        outline_on_selection: pref_bool(cx, SELECTION_KEYS[0].1, d.outline_on_selection),
+        box_highlighting: pref_bool(cx, SELECTION_KEYS[1].1, d.box_highlighting),
+        keep_selection_visible: pref_bool(cx, SELECTION_KEYS[2].1, d.keep_selection_visible),
+    }
+}
+
 fn pref_bool(cx: &Cx, key: &str, default: bool) -> bool {
     cx.pref(key).and_then(|v| v.as_bool()).unwrap_or(default)
 }

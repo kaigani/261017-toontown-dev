@@ -7833,7 +7833,7 @@
         "settings": {
           "outlineOnSelection": true,
           "boxHighlighting": true,
-          "keepSelectionVisible": false
+          "keepSelectionVisible": true
         }
       },
       "varies": []
@@ -7871,7 +7871,7 @@
         "selectionDisplay": {
           "outlineOnSelection": false,
           "boxHighlighting": true,
-          "keepSelectionVisible": false
+          "keepSelectionVisible": true
         },
         "background": {
           "colour": "#F0F0F0FF",
