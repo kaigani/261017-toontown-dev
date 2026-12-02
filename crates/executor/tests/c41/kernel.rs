@@ -67,6 +67,12 @@ fn the_catalogue_covers_01_section_7_3() {
         // Defaults as the spec writes them (numbers, booleans, quoted strings, colours, enum names).
         let d = &e["default"];
         let written = default.trim_matches('`').trim_matches('"');
+        // The one default kept apart from 01 (ruling F-15): "selection always visible" stays off, as M4 had it, because
+        // a reviewer test pins it (c43a_r1_review case 6), until the orchestrator rules (SI-232).
+        if key == "staging.selection.alwaysVisible" {
+            assert_eq!((d, written), (&json!(false), "true"), "{key}: F-15's kept default");
+            continue;
+        }
         match ty.as_str() {
             "bool" => assert_eq!(d, &json!(written == "true"), "{key}"),
             "int" | "number" => assert!((d.as_f64().unwrap() - written.parse::<f64>().unwrap()).abs() < 1e-12, "{key}"),

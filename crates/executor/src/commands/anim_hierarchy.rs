@@ -280,8 +280,18 @@ fn resolve_attach(cx: &Cx, v: &AttachParams) -> Result<(Vec<Id>, Id), CommandErr
         ));
     }
     let sc = scene.as_ref().and_then(|s| doc.scene(s)).ok_or_else(|| internal("scene"))?;
+    // A node makes a cycle when the new parent is the node or one of its descendants, that is when the node is on the
+    // parent's chain of ancestors (the parent included): the chain once, then a lookup per node (O-24: the precheck
+    // runs on every availability pass with the staging selection completed in).
+    let ps = h::parents(sc.tree());
+    let mut chain = std::collections::BTreeSet::new();
+    let mut at = Some(parent.clone());
+    while let Some(c) = at {
+        at = ps.get(&c).cloned().flatten();
+        chain.insert(c);
+    }
     for id in &ids {
-        if h::is_within(sc.tree(), &parent, id) {
+        if chain.contains(id) {
             return Err(err(
                 "anim.hierarchyCycle",
                 "a node cannot be attached to itself or to one of its descendants",
@@ -298,7 +308,8 @@ pub(crate) fn precheck_attach(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     if p.child_ids.is_empty() {
         return Ok(());
     }
-    resolve_attach(cx, &p).map(|_| ())
+    let (project, rev) = crate::memo::document_version(cx);
+    crate::memo::memo_rev(&format!("hierarchy.attach:{project}:{v}"), rev, || resolve_attach(cx, &p).map(|_| ()))
 }
 
 #[command(
@@ -374,7 +385,8 @@ pub(crate) fn precheck_detach(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     if p.node_ids.is_empty() {
         return Ok(());
     }
-    resolve_detach(cx, &p).map(|_| ())
+    let (project, rev) = crate::memo::document_version(cx);
+    crate::memo::memo_rev(&format!("hierarchy.detach:{project}:{v}"), rev, || resolve_detach(cx, &p).map(|_| ()))
 }
 
 #[command(

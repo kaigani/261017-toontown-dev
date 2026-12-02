@@ -133,7 +133,11 @@ mod mapping {
         // 05:330-343 (M6 C6.1): orthographic Top (X right, -Z up) and Side (-Z right, Y up); `depth` is the axis the
         // view does not show (SI-227: Top Y, Side X). A view point round-trips through scene space.
         for (view, depth_axis) in [("topView", "y"), ("sideView", "x")] {
-            let s = ok(&h, "anim.view.coords.get", json!({"viewId":view,"points":[{"x":40.,"y":-30.}],"from":"view","depth":2.5}));
+            let s = ok(
+                &h,
+                "anim.view.coords.get",
+                json!({"viewId":view,"points":[{"x":40.,"y":-30.}],"from":"view","depth":2.5}),
+            );
             assert_eq!(s["points"][0][depth_axis].as_f64(), Some(2.5));
             let v = ok(&h, "anim.view.coords.get", json!({"viewId":view,"points":s["points"],"from":"scene"}));
             assert!((v["points"][0]["x"].as_f64().unwrap() - 40.).abs() < 1e-9);
@@ -681,9 +685,20 @@ mod part_c_mapping {
             ok(&h, "view.type.set", json!({"viewId":"cameraView","type":ty}));
             let before = get(&h, &id);
             let hist = ok(&h, "edit.history.get", json!({}));
-            let s = ok(&h, "view.coordinates.convert", json!({"viewId":"cameraView","point":{"x":1.,"y":2.},"from":"view","to":"scene"}));
-            let v = ok(&h, "view.coordinates.convert", json!({"viewId":"cameraView","point":s["point"],"from":"scene","to":"view"}));
-            assert!((v["point"]["x"].as_f64().unwrap() - 1.).abs() < 1e-9 && (v["point"]["y"].as_f64().unwrap() - 2.).abs() < 1e-9);
+            let s = ok(
+                &h,
+                "view.coordinates.convert",
+                json!({"viewId":"cameraView","point":{"x":1.,"y":2.},"from":"view","to":"scene"}),
+            );
+            let v = ok(
+                &h,
+                "view.coordinates.convert",
+                json!({"viewId":"cameraView","point":s["point"],"from":"scene","to":"view"}),
+            );
+            assert!(
+                (v["point"]["x"].as_f64().unwrap() - 1.).abs() < 1e-9
+                    && (v["point"]["y"].as_f64().unwrap() - 2.).abs() < 1e-9
+            );
             ok(&h, "anim.view.coords.get", json!({"viewId":"cameraView","points":[{"x":1.,"y":2.}],"from":"view"}));
             let e = err(&h, "draw.pivot.set", json!({"space":"view","view":"cameraView","point":{"x":1.,"y":2.}}));
             assert_eq!((e.code.as_str(), e.details["viewType"].as_str()), ("arg.invalid", Some(ty)));
@@ -1208,7 +1223,10 @@ mod part_d_scene_tools {
             // M6 C6.1: the Top and Side views render (05:330-343); deterministic, and the headless screenshot of the
             // view is the same picture (as the Drawing view's above).
             let a = c33_support::render(&h, json!({"composition":"activeView","background":"#F0F0F0FF"}));
-            assert_eq!(a.png, c33_support::render(&h, json!({"composition":"activeView","background":"#F0F0F0FF"})).png);
+            assert_eq!(
+                a.png,
+                c33_support::render(&h, json!({"composition":"activeView","background":"#F0F0F0FF"})).png
+            );
             let shot = c33_support::decode(ok(&h, "inspect.screenshot", json!({"target":view})));
             assert_eq!((shot.w, shot.h), (a.w, a.h));
         }

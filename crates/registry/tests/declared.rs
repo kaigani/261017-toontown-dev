@@ -75,13 +75,17 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
     let get = |id: &str| DECLARED.iter().find(|c| c.decl.id == id).unwrap().decl;
     assert!(get("export.movie.run").scopes.contains(&Scope::FilesWrite));
     assert!(get("import.file.run").scopes.contains(&Scope::FilesRead));
-    // `prefs.set` was the sample until M4 C4.1 implemented it (its 01 §1.3 no-project rule: tests/c41/kernel.rs).
-    assert!(get("anim.prefs.set").scopes.contains(&Scope::Prefs));
+    // `prefs.set` was the sample until M4 C4.1 implemented it (its 01 §1.3 no-project rule: tests/c41/kernel.rs),
+    // `anim.prefs.set` until M6 C6.1a.
+    assert!(get("export.movie.defaults.set").scopes.contains(&Scope::Prefs));
+    assert!(DECLARED.iter().all(|c| c.decl.id != "anim.prefs.set"), "implemented in M6 C6.1a");
     assert!(get("export.publish.run").scopes.contains(&Scope::Network));
     assert!(get("print.run").scopes.contains(&Scope::Print));
     assert!(DECLARED.iter().all(|c| c.decl.id != "prefs.set"), "implemented in M4 C4.1");
-    // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a.
-    assert!(get("anim.flip.apply").needs_project);
+    // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a,
+    // `anim.flip.apply` until M6 C6.1a.
+    assert!(get("anim.channel.paste").needs_project);
+    assert!(DECLARED.iter().all(|c| c.decl.id != "anim.flip.apply"), "implemented in M6 C6.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "xsheet.display.set"), "implemented in M5 C5.2a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "timeline.rows.list"), "implemented in M5 C5.1a");
     assert_eq!(owner_of("import.movie.run"), "M8 C8.3");
@@ -92,12 +96,11 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
 fn parameter_constraints_come_from_the_spec() {
     let at = |id: &str| declared_schema(DECLARED.iter().position(|c| c.decl.id == id).unwrap(), false);
     // `cell.select` was the example until M3 C3.1 implemented it, `timeline.currentFrame.move` until M5 C5.1a,
-    // `xsheet.lightTable.set` until M5 C5.2a.
-    let p = at("anim.flip.apply");
-    assert_eq!(p["properties"]["target"]["enum"], json!(["static", "key"]));
-    assert_eq!(p["properties"]["target"]["default"], "static");
-    assert_eq!(p["properties"]["axis"]["type"], "string");
-    let e = validate_params("anim.flip.apply", &p, &json!({ "target": "x" })).unwrap_err();
+    // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a.
+    let p = at("anim.bone.delete");
+    assert_eq!(p["properties"]["children"]["enum"], json!(["reparent", "delete"]));
+    assert_eq!(p["properties"]["children"]["default"], "reparent");
+    let e = validate_params("anim.bone.delete", &p, &json!({ "children": "x" })).unwrap_err();
     assert_eq!(e.code, "arg.invalid");
     let p = at("lipsync.settings.set");
     assert_eq!(p["properties"]["minHoldFrames"]["minimum"], 0);

@@ -703,8 +703,10 @@ fn complete(
             params.insert("frame".to_owned(), json!(s.app.frame.max(1)));
         }
     }
-    // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4).
-    let staging: Vec<String> = s.app.selection_list("staging").to_vec();
+    // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4). Read only for
+    // those three: every reference of an availability pass is completed here (O-24).
+    let fills = matches!(command_id, "anim.hierarchy.attach" | "anim.hierarchy.detach" | "anim.peg.create");
+    let staging: Vec<String> = if fills { s.app.selection_list("staging").to_vec() } else { Vec::new() };
     if !staging.is_empty() {
         match command_id {
             "anim.hierarchy.attach" if !params.contains_key("childIds") => {
