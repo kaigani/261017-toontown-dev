@@ -164,12 +164,6 @@ fn main() {
 fn measure(h: &ExecutorHandle, pegs: &[String], drawings: &[String]) -> Value {
     let peg = pegs[pegs.len().min(10) - 1].clone();
     let el = drawings[drawings.len().min(5) - 1].clone();
-    // A staging scene has a camera: the render list, and so the Top view's segments, need one (SI-234).
-    if ok(h, "anim.camera.current.get", json!({}))["cameraId"].is_null() {
-        let made = ok(h, "element.create", json!({"type": "camera", "name": "Cam"}));
-        let cam = made["elementIds"][0].clone();
-        ok(h, "anim.camera.current.set", json!({"cameraId": cam}));
-    }
     // The plan's §6.2 scene exposes empty drawings, which have no bounds and so no Top-view segment (canvas format
     // §12.1): the first 100 get one stroke each, at spread X, so the Top view draws what a staged scene would.
     let top = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();

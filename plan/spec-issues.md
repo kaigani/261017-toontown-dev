@@ -2948,18 +2948,15 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   exact; `approximated` reports a shear the single skew channel cannot hold.
 - **Question:** confirm, or say what "offsets every key" adds to the static correction.
 
-## SI-234 — a Top or Side view of a scene without a camera (M6 C6.1a budgets; interim)
+## SI-234 — withdrawn (M6 C6.1a): a Top or Side view of a scene without a camera
 
-- **Sections:** 05 §3.3-§3.4 (the Top and Side views show the elements as segments and the cameras), canvas format
-  §12.1 (`segments`: each element the render list shows), 09 (`render.noCamera`), SI-147 (the Camera view without a
-  camera).
-- **Problem:** a new project's scene has no camera; the render list, and so the segments, need one. Found when the
-  budgets example opened the plan's §6.2 scene (built from `project.create`): the Top view drew no element.
-- **Interim decision:** as SI-147: the view answers its background, the staging overlays (paths, markers, ghosts:
-  they need no camera) and no segment; a press there picks no element. The pixels per field use the project's camera
-  width (SI-227).
-- **Question:** confirm, or have the Top and Side views list the scene's elements without a camera (each element's
-  drawing bounds through its world matrix, no frame verdicts).
+- **Withdrawn on checking (ruling F-17's investigation).** The premise was wrong: the plan's §6.2 scene, built from
+  `project.create`, has its camera "Camera" under "Camera Peg" as the current camera (its package's `scene.json`
+  names it). The Top view drew no segment because the scene's 800 drawings were empty exposures, which have no bounds
+  (canvas format §12.1: a segment needs a drawing with bounds). `project.create` is the only path that creates a scene,
+  and it gives the camera and its peg (05 lines 257-259); the last camera's deletion refuses `anim.lastCamera` on every
+  route (05 lines 866-870). A document that still has no camera keeps SI-147's interim. Tests:
+  `c61_commands::a_new_scene_has_its_camera_under_the_camera_peg`, `c32_semantics` (the last camera on every route).
 
 ## Spec A additions proposed by M4, for the user
 

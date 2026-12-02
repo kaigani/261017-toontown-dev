@@ -34,7 +34,7 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-231 | snap last keyframe behaves as 05 §6.5 | correct 01's description? |
 | SI-232 | `anim.prefs.*` on the 01 keys; the aid and the keys two stores until ruled | 02's aid and 05's preferences one setting? |
 | SI-233 | `keepWorld` corrects the static values only | what do key offsets add? |
-| SI-234 | a Top / Side view without a camera shows no segment (as SI-147) | confirm, or list elements without a camera? |
+| SI-234 | withdrawn: the scene had its camera; empty drawings have no segment (F-17 investigation) | none |
 
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 

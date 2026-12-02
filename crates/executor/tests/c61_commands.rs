@@ -557,3 +557,45 @@ fn no_c61_command_is_still_not_implemented() {
         .collect();
     assert!(left.is_empty(), "{left:?}");
 }
+
+/// Ruling F-17 (05 lines 257-259, 866-870): a new project's scene, from the only path that creates scenes
+/// (`project.create`; the window's New Project sends it), has the camera "Camera" under the peg "Camera Peg" as its
+/// current camera, kept across a save and an open; its last camera cannot be deleted, nor its peg with it.
+#[test]
+fn a_new_scene_has_its_camera_under_the_camera_peg() {
+    let h = ExecutorHandle::spawn(tt_executor::ExecutorConfig { budget: std::time::Duration::from_secs(60) }).unwrap();
+    ok(&h, "project.create", json!({"name": "Staged"}));
+    let check = |h: &ExecutorHandle| -> (String, String) {
+        let list = ok(h, "element.list", json!({}))["elements"].as_array().unwrap().clone();
+        let by_name =
+            |n: &str| list.iter().find(|e| e["name"] == n).unwrap_or_else(|| panic!("no {n}: {list:?}")).clone();
+        let peg = by_name("Camera Peg");
+        let cam = by_name("Camera");
+        assert_eq!((peg["type"].as_str(), cam["type"].as_str()), (Some("peg"), Some("camera")));
+        assert_eq!(cam["parentId"], peg["id"], "the camera sits under its peg");
+        assert_eq!(ok(h, "anim.camera.current.get", json!({}))["cameraId"], cam["id"], "and is current");
+        (cam["id"].as_str().unwrap().to_owned(), peg["id"].as_str().unwrap().to_owned())
+    };
+    let (cam, peg) = check(&h);
+    let path = std::env::temp_dir().join(format!("tt-c61-new-scene-{}.animpkg", std::process::id()));
+    let p = path.to_string_lossy().into_owned();
+    let saved = ok(&h, "project.saveAs", json!({"path": p, "onExists": "overwrite"}));
+    if let Some(job) = saved.get("jobId").and_then(Value::as_str) {
+        ok(&h, "job.wait", json!({"jobId": job, "timeoutMs": 60_000}));
+    }
+    ok(&h, "project.close", json!({"onUnsaved": "fail"}));
+    let opened = ok(&h, "project.open", json!({"path": p, "onUnsaved": "fail"}));
+    if let Some(job) = opened.get("jobId").and_then(Value::as_str) {
+        ok(&h, "job.wait", json!({"jobId": job, "timeoutMs": 60_000}));
+    }
+    assert_eq!(check(&h), (cam.clone(), peg.clone()), "kept across a save and an open");
+    for (command, params) in [
+        ("anim.camera.delete", json!({"cameraId": cam})),
+        ("element.delete", json!({"elementIds": [cam]})),
+        ("edit.delete", json!({"context": "staging", "objectIds": [cam]})),
+    ] {
+        assert_eq!(err(&h, command, params).code, "anim.lastCamera", "{command}");
+    }
+    ok(&h, "project.close", json!({"onUnsaved": "discard"}));
+    let _ = std::fs::remove_file(&path);
+}
