@@ -431,6 +431,74 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
         let events = drag(&[from, (from.0 + 30.0, from.1 + 10.0)], mods);
         put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
     }
+    // M6 C6.1 (design note 2 §6): Rotate and Scale in the Camera view, every scene tool's click on a frame marker (05
+    // line 375), and the Top and Side views (a click selects, a drag inside the box moves, a marker click sets the frame).
+    for (row, tool) in [("scene:rotate", "rotate"), ("scene:scale", "scale")] {
+        let h = ready();
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        let (bx, _) = furniture(&h);
+        let c = centre(&bx);
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "tool": tool, "events": click(c, &[]) })));
+        let from = if row == "scene:scale" { (bx[2], bx[3]) } else { (bx[2] + 30.0, c.1) };
+        let events = drag(&[from, (from.0 + 20.0, from.1 + 30.0)], &[]);
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
+    }
+    for tool in ["select", "transform", "skew", "rotate", "scale"] {
+        let row = format!("scene:{tool}");
+        let h = ready();
+        ok(&h, "anim.tool.set", json!({ "tool": tool }));
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let bob = crate::camera::id_of(&h, crate::camera::BOB);
+        let mk = s["staging"]["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["nodeId"] == json!(bob) && m["frame"] == 2)
+            .cloned()
+            .unwrap();
+        let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+        put("camera", &row, answered(&h, json!({ "view": "cameraView", "events": click(at, &[]) })));
+    }
+    for (view, req) in [("top", "topView"), ("side", "sideView")] {
+        let h = ready();
+        put(view, "*", answered(&h, json!({ "view": req, "tool": "select", "events": [] })));
+        put(
+            view,
+            "*",
+            answered(
+                &h,
+                json!({ "view": req, "events": [{ "type": "wheel", "x": 400.0, "y": 300.0, "wheelDelta": -1.0 }] }),
+            ),
+        );
+        for tool in ["select", "transform", "skew", "rotate", "scale"] {
+            let row = format!("scene:{tool}");
+            let h = ready();
+            ok(&h, "anim.tool.set", json!({ "tool": tool }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+            let b = s["staging"]["furniture"]["box"].clone();
+            let c = (
+                (b[0].as_f64().unwrap() + b[2].as_f64().unwrap()) / 2.0,
+                (b[1].as_f64().unwrap() + b[3].as_f64().unwrap()) / 2.0,
+            );
+            let bob = crate::camera::id_of(&h, crate::camera::BOB);
+            let mk = s["staging"]["markers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m["nodeId"] == json!(bob) && m["frame"] == 2)
+                .cloned()
+                .unwrap();
+            let at = (mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+            put(view, &row, answered(&h, json!({ "view": req, "events": click(at, &[]) })));
+            put(view, &row, answered(&h, json!({ "view": req, "events": drag(&[c, (c.0 + 30.0, c.1 + 10.0)], &[]) })));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+            put(view, &row, answered(&h, json!({ "view": req, "events": click(c, &[]) })));
+        }
+    }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).
     for (view, req) in [("drawing", "drawingView"), ("camera", "cameraView")] {

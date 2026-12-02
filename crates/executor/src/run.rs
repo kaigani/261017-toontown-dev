@@ -1227,7 +1227,7 @@ impl Core {
     }
 
     /// A view's composition for the canvas (M4 C4.2b, design note 1 §9; the Camera view, M4 C4.3a, camera-view note
-    /// §3): by the view window's type. Top and Side views are M6 C6.1's.
+    /// §3; the Top and Side views, M6 C6.1, design note 1 §3): by the view window's type.
     pub(crate) fn canvas_scene(&mut self, view_id: &str) -> Result<crate::canvas::Scene, CommandError> {
         let session = self.session().ok_or_else(crate::cx::no_project)?;
         let ty = session.ui.shell().view(view_id).map(|w| (w.ty, w.clone()));
@@ -1248,8 +1248,12 @@ impl Core {
                     })
                     .unwrap_or_else(|| Err(crate::cx::no_project()));
             }
-            Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, w)) => {
-                return Err(crate::camera_view::staging_owner(&w, "canvases"));
+            Ok((crate::shell::ViewType::Top | crate::shell::ViewType::Side, _)) => {
+                // The Top and Side views' composition (M6 C6.1, design note 1 §3).
+                let view = view_id.to_owned();
+                return self
+                    .with_lent_session(move |cx| crate::canvas::ortho_scene(cx, &view))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
             }
             _ => {}
         }

@@ -23631,7 +23631,8 @@
       "tool": "scene:select",
       "commands": [
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
@@ -23639,7 +23640,8 @@
       "tool": "scene:transform",
       "commands": [
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
@@ -23647,7 +23649,26 @@
       "tool": "scene:skew",
       "commands": [
         "edit.selection.set",
-        "anim.transform.set"
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:rotate",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:scale",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     },
     {
@@ -23725,6 +23746,112 @@
       "tool": "tracks:moveCells",
       "commands": [
         "cell.range.move"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:select",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:transform",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:skew",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:rotate",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "top",
+      "tool": "scene:scale",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "*",
+      "commands": [
+        "anim.tool.set",
+        "view.zoom.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:select",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:transform",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:skew",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:rotate",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:scale",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set"
       ]
     }
   ],

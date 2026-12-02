@@ -46,6 +46,7 @@ pub mod keymap;
 mod load_repair;
 mod maintenance;
 mod memo;
+mod ortho_view;
 #[cfg(test)]
 mod panic_tests;
 mod persistence;
@@ -57,6 +58,9 @@ mod prefs;
 mod rules;
 mod run;
 mod scene_gesture;
+mod scene_mapping;
+mod scene_overlay;
+mod scene_pick;
 mod session;
 pub mod shell;
 mod store;

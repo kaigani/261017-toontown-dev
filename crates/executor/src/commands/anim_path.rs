@@ -267,11 +267,11 @@ pub(crate) struct PathGetParams {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PathPoint {
     /// `<channelId>/<pointId>`.
-    id: String,
+    pub(crate) id: String,
     /// `key` or `control`.
-    kind: String,
+    pub(crate) kind: String,
     /// Keyframe: its scene frame. Control point: the derived passage frame, 3 decimals.
-    frame: f64,
+    pub(crate) frame: f64,
     x: f64,
     y: f64,
     z: f64,
@@ -295,7 +295,7 @@ pub(crate) struct PathResult {
     node_id: String,
     lock_depth: bool,
     length: f64,
-    points: Vec<PathPoint>,
+    pub(crate) points: Vec<PathPoint>,
 }
 
 #[command(
@@ -310,6 +310,17 @@ pub(crate) struct PathResult {
 pub(crate) fn anim_path_get(cx: &mut Cx, p: PathGetParams) -> Result<PathResult, CommandError> {
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
+    path_result(&doc, &id)
+}
+
+/// `anim.path.get`'s answer for node `id`: the one reading of a motion path's points with their scene frames, shared
+/// with the scene views' motion points (design note 2 §5).
+///
+/// # Errors
+/// `anim.notTransformable`; a work-budget refusal.
+pub(crate) fn path_result(doc: &Document, id: &Id) -> Result<PathResult, CommandError> {
+    let id = id.clone();
+    let doc = doc.clone();
     let e = transformable(&doc, &id)?;
     let mut budget = Budget::new("reading a motion path");
     let data = data_of(&doc, &id, &mut budget)?;

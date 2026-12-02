@@ -1,9 +1,17 @@
-//! The scene tools' gestures in the Camera view (05 §3.5, §5.0-§5.2; gestures note §7; SI-150; M4 C4.3a): each ends in
-//! exactly one command or none. Select (05 §5.1) writes static values and never keys; Transform (05 §5.2) keys the
-//! changed channels at the current frame; a pivot drag moves the static pivot (no key).
+//! The scene tools' gestures in the Camera, Top and Side views (05 §3.5, §4, §5.0-§5.5, §6.1; gestures note §7;
+//! SI-150, SI-151; M4 C4.3a; M6 C6.1, design note 2): each ends in exactly one command or none. Select (05 §5.1) writes
+//! static values and never keys; the keyframing tools (Transform, Rotate, Skew, Scale; 05 §5.2-§5.5) key the changed
+//! channels at the current frame.
+//!
+//! **The press record** (design note 2 §7; rulings E-23, E-28): what a gesture acts on is fixed at the press: the view's
+//! mapping, the acting tool, what was grabbed (a furniture handle, a frame marker, a ghost, an arm, content, empty
+//! space) and the targets by id with their outcome state. The command is computed from the record at the release, and
+//! the release is refused (`gesture.targetChanged`, nothing sent) when a target's state changed meanwhile.
 
 use serde_json::{Value, json};
 use tt_model::Id;
+use tt_model::document::Document;
+use tt_model::entities::element::{ElementType, PivotSet};
 use tt_registry::CommandError;
 use tt_vector::geom::P;
 
@@ -11,14 +19,21 @@ use crate::camera_view::{self, Chain, Matrix};
 use crate::commands::anim_common::{eval_error, evaluator};
 use crate::commands::render_list::{self, Overrides, RenderList, Request, Verdict};
 use crate::cx::Cx;
-use crate::gesture::{Gesture, HANDLE_PX, InputSpace, ROTATE_PX, Sample};
-use crate::shell::Point;
+use crate::gesture::{Gesture, HANDLE_PX, InputSpace, Mods, ROTATE_PX};
+use crate::scene_mapping::SceneMapping;
+use crate::shell::{Point, ViewType};
 
-/// The gesture tool name of a scene tool (distinct from the drawing tools': `select` is both, SI-148).
+/// The gesture tool names of the scene tools (distinct from the drawing tools': `select` is both, SI-148).
 pub(crate) const SCENE_SELECT: &str = "scene:select";
 pub(crate) const SCENE_TRANSFORM: &str = "scene:transform";
-/// The Transform tool's temporary Skew (05 §5.0 line 394; SI-151): a gesture tool, never a stored scene tool.
+/// The Skew tool, and the Transform tool's temporary Skew (05 §5.0 line 394; SI-151).
 pub(crate) const SCENE_SKEW: &str = "scene:skew";
+/// The Rotate tool (05 §5.3; M6 C6.1).
+pub(crate) const SCENE_ROTATE: &str = "scene:rotate";
+/// The Scale tool (05 §5.5; M6 C6.1).
+pub(crate) const SCENE_SCALE: &str = "scene:scale";
+/// Every scene gesture tool.
+pub(crate) const SCENE_GESTURE_TOOLS: &[&str] = &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE];
 
 /// The pick tolerance in view pixels (05 §3.5).
 pub(crate) const PICK_PX: f64 = 4.0;
@@ -26,24 +41,196 @@ pub(crate) const PICK_PX: f64 = 4.0;
 /// Skew handles sit this far outside each side's midpoint (SI-150).
 pub(crate) const SKEW_OUT_PX: f64 = 12.0;
 
-/// One element of the frame as the view shows it.
-struct Shown {
-    id: Id,
-    /// Its box in view pixels (axis-aligned around the transformed drawing bounds).
-    view_box: [f64; 4],
+/// The Rotate tool's rotation circle: half the box's diagonal plus this, at least [`CIRCLE_MIN_PX`] (design note 2 §4).
+pub(crate) const CIRCLE_OUT_PX: f64 = 12.0;
+/// See [`CIRCLE_OUT_PX`].
+pub(crate) const CIRCLE_MIN_PX: f64 = 24.0;
+
+/// Whether `tool` is a scene gesture tool.
+#[must_use]
+pub(crate) fn is_scene(tool: &str) -> bool {
+    SCENE_GESTURE_TOOLS.contains(&tool)
 }
 
-/// The furniture handle a drag starts on (SI-150).
+/// The acting gesture tool of stored scene tool `stored` with the modifiers held at the press (05 §5.0 lines 393-394):
+/// the temporary-select modifier makes Transform, Rotate, Skew and Scale act as Select; the alternate modifier makes
+/// Transform act as Skew (SI-151). The stored tool never changes.
+#[must_use]
+pub(crate) fn acting_tool(stored: &str, mods: Mods) -> &'static str {
+    match stored {
+        "transform" | "rotate" | "skew" | "scale" if mods.temp_select => SCENE_SELECT,
+        "transform" if mods.alternate => SCENE_SKEW,
+        "transform" => SCENE_TRANSFORM,
+        "rotate" => SCENE_ROTATE,
+        "skew" => SCENE_SKEW,
+        "scale" => SCENE_SCALE,
+        _ => SCENE_SELECT,
+    }
+}
+
+/// Whether `tool` keys at the current frame (05 §5.0 line 398: every scene tool but Select).
+fn keys(tool: &str) -> bool {
+    tool != SCENE_SELECT
+}
+
+/// The furniture handle a drag starts on (SI-150; design note 2 §4).
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Handle {
+pub(crate) enum Handle {
     /// Corner `i`: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left (view pixels, y down).
     Corner(usize),
     /// Side `i`: 0 top, 1 right, 2 bottom, 3 left.
     Side(usize),
     /// The skew handle outside side `i`.
     Skew(usize),
+    /// The rotation zone outside a corner (Select, Transform).
     Rotate,
+    /// Around the rotation circle (the Rotate tool).
+    Circle,
     Pivot,
+}
+
+/// What a press grabbed (05 line 354's priority), resolved at the press.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Grab {
+    /// A furniture handle of the selection's box.
+    Handle(Handle),
+    /// Inside the selection's box: a move.
+    Inside,
+    /// An element arm of a peg being rotated (05 line 374).
+    Arm { peg: Id },
+    /// A peg ghost (05 line 373): its child.
+    Ghost { child: Id },
+    /// A camera's field-of-view handle (dragged from M6 C6.2, ruling F-3).
+    Wedge,
+    /// Nothing a drag acts on (a rubber band).
+    Empty,
+}
+
+/// A handle as drawn (view pixels; design note 2 §4).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct HandleAt {
+    /// `corner`, `side`, `skew`.
+    pub kind: String,
+    /// Corner 0 top-left … 3 bottom-left; side 0 top, 1 right, 2 bottom, 3 left.
+    pub index: usize,
+    pub at: [f64; 2],
+}
+
+/// The rotation circle of the Rotate tool (05 line 424).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+pub struct CircleAt {
+    pub centre: [f64; 2],
+    pub radius: f64,
+}
+
+/// The scene tool's furniture as the view draws it and the press hits it (design note 2 §4), in **view pixels** (its
+/// handles have fixed sizes on screen), in every scene view.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct Furniture {
+    /// The acting tool without modifiers (`scene:select`, …).
+    pub tool: String,
+    /// The selection's box.
+    #[serde(rename = "box")]
+    pub bbox: [f64; 4],
+    pub handles: Vec<HandleAt>,
+    /// The tool's pivot marker.
+    pub pivot: Option<[f64; 2]>,
+    /// The Rotate tool's circle.
+    pub circle: Option<CircleAt>,
+}
+
+/// The furniture of the current scene tool over the selection, from the boxes the view shows (design note 2 §4);
+/// `None` without a selection or when the Camera view runs a drawing tool.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn furniture(
+    cx: &Cx,
+    m: &SceneMapping,
+    boxes: &[(Id, [f64; 4])],
+) -> Result<Option<Furniture>, CommandError> {
+    let ortho = matches!(m, SceneMapping::Ortho(_));
+    let shell = cx.ui().shell();
+    if !ortho && !shell.scene_family {
+        return Ok(None);
+    }
+    let tool = acting_tool(&shell.scene_tool, Mods::default());
+    let doc = cx.document()?;
+    let sel = selected(cx);
+    let Some(b) = union(sel.iter().filter_map(|id| node_box(doc, id, boxes))) else { return Ok(None) };
+    let pivot = match pivot_kind(tool) {
+        Some(k) if !ortho => pivot_marker(cx, m, &sel[0], k)?,
+        _ => None,
+    };
+    let mut handles = Vec::new();
+    if !ortho {
+        if !matches!(tool, SCENE_SKEW | SCENE_ROTATE) {
+            for (i, c) in corners(&b).iter().enumerate() {
+                handles.push(HandleAt { kind: "corner".into(), index: i, at: [c.x, c.y] });
+            }
+        }
+        if tool != SCENE_ROTATE {
+            for (i, c) in midpoints(&b).iter().enumerate() {
+                handles.push(HandleAt { kind: "side".into(), index: i, at: [c.x, c.y] });
+            }
+        }
+        if !matches!(tool, SCENE_SCALE | SCENE_ROTATE) {
+            for (i, c) in skew_handles(&b).iter().enumerate() {
+                handles.push(HandleAt { kind: "skew".into(), index: i, at: [c.x, c.y] });
+            }
+        }
+    }
+    let circle = (tool == SCENE_ROTATE && !ortho).then(|| {
+        let c = pivot.unwrap_or(Point { x: (b[0] + b[2]) / 2.0, y: (b[1] + b[3]) / 2.0 });
+        CircleAt { centre: [c.x, c.y], radius: circle_radius(&b) }
+    });
+    Ok(Some(Furniture { tool: tool.to_owned(), bbox: b, handles, pivot: pivot.map(|p| [p.x, p.y]), circle }))
+}
+
+/// The record of a press (design note 2 §7).
+#[derive(Debug, Clone)]
+pub(crate) struct Press {
+    /// The acting gesture tool.
+    pub tool: String,
+    pub mapping: SceneMapping,
+    /// The press point, view pixels.
+    pub at: Point,
+    /// What a drag from the press acts on (05 line 354 among the drag targets: a handle, an arm, a wedge handle, the
+    /// box's inside, a ghost).
+    pub grab: Grab,
+    /// What a click at the press acts on: a frame marker (05 line 375) first, else content (peg-only resolved).
+    pub marker: Option<u32>,
+    pub content: Option<Id>,
+    /// Peg-only mode refused the content under the press (05 §6.1), reported if the gesture is a click.
+    pub content_refusal: Option<CommandError>,
+    /// The selection at the press, the targets of a drag on the furniture.
+    pub selection: Vec<Id>,
+    /// The selection's box in view pixels.
+    pub bbox: Option<[f64; 4]>,
+    /// The tool's pivot marker in view pixels.
+    pub pivot: Option<Point>,
+    /// The targets' outcome state (E-23).
+    pub state: Value,
+    /// The press's refusal, reported at the release (peg-only without a parent peg, a wedge handle).
+    pub refusal: Option<CommandError>,
+}
+
+impl Press {
+    /// The targets the record fixes: the selection, or what the press grabbed.
+    fn targets(&self) -> Vec<Id> {
+        let mut t = self.selection.clone();
+        match &self.grab {
+            Grab::Arm { peg } => t.push(peg.clone()),
+            Grab::Ghost { child } => t.push(child.clone()),
+            _ => {}
+        }
+        if let Some(c) = &self.content {
+            t.push(c.clone());
+        }
+        t
+    }
 }
 
 fn dist(a: Point, b: Point) -> f64 {
@@ -52,17 +239,16 @@ fn dist(a: Point, b: Point) -> f64 {
 
 fn rect_of(m: &Matrix, r: &tt_vector::geom::Rect) -> [f64; 4] {
     let c = [(r.min_x, r.min_y), (r.max_x, r.min_y), (r.max_x, r.max_y), (r.min_x, r.max_y)];
-    let pts: Vec<Point> = c.iter().map(|&(x, y)| camera_view::apply(m, Point { x, y })).collect();
     let (mut b0, mut b1) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
-    for q in pts {
+    for &(x, y) in &c {
+        let q = camera_view::apply(m, Point { x, y });
         b0 = [b0[0].min(q.x), b0[1].min(q.y)];
         b1 = [b1[0].max(q.x), b1[1].max(q.y)];
     }
     [b0[0], b0[1], b1[0], b1[1]]
 }
 
-/// The frame's render list through the view's camera: built once per gesture and shared by the furniture and the
-/// pick (each node evaluated once).
+/// The frame's render list through the view's camera: built once per press and shared by the furniture and the pick.
 fn render_list(cx: &Cx, chain: &Chain) -> Result<RenderList, CommandError> {
     let doc = cx.document()?;
     let overrides = Overrides::default();
@@ -76,64 +262,113 @@ fn render_list(cx: &Cx, chain: &Chain) -> Result<RenderList, CommandError> {
         overrides: &overrides,
         never_wait: false,
     };
-    let mut ev = evaluator(doc, "picking in the Camera view");
+    let mut ev = evaluator(doc, "picking in the scene view");
     render_list::build(doc, &req, &mut ev)
 }
 
-/// The elements the view shows (drawn or around the frame), front-most last, with their boxes in view pixels.
-fn shown(chain: &Chain, list: &RenderList) -> Vec<Shown> {
+/// The Camera view's shown elements and their boxes in view pixels (drawn or around the frame), front-most last: one
+/// function for the furniture drawn and the furniture hit.
+pub(crate) fn camera_boxes(chain: &Chain, list: &RenderList) -> Vec<(Id, [f64; 4])> {
     list.entries
         .iter()
         .filter(|en| matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame))
         .filter_map(|en| {
-            let (m, b) = (en.to_pixel?, en.bounds?);
-            Some(Shown { id: en.id.clone(), view_box: rect_of(&camera_view::compose(&chain.output_to_view, &m.0), &b) })
+            let (t, b) = (en.to_pixel?, en.bounds?);
+            Some((en.id.clone(), rect_of(&camera_view::compose(&chain.output_to_view, &t.0), &b)))
         })
         .collect()
+}
+
+/// What a scene view shows with a box: element id and box (view pixels), front-most last; and the Camera view's render
+/// list for its pick.
+fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<(Vec<(Id, [f64; 4])>, Option<RenderList>), CommandError> {
+    match m {
+        SceneMapping::Camera(chain) => {
+            let list = render_list(cx, chain)?;
+            Ok((camera_boxes(chain, &list), Some(list)))
+        }
+        SceneMapping::Ortho(o) => {
+            let scene = crate::canvas::ortho_scene(cx, &o.view_id)?;
+            let mut out: Vec<(Id, [f64; 4])> = Vec::new();
+            for s in scene.segments.into_iter().flatten() {
+                let Ok(id) = Id::parse(&s.element_id) else { continue };
+                let (mut b0, mut b1) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+                for q in s.outline {
+                    b0 = [b0[0].min(q[0]), b0[1].min(q[1])];
+                    b1 = [b1[0].max(q[0]), b1[1].max(q[1])];
+                }
+                out.push((id, [b0[0], b0[1], b1[0], b1[1]]));
+            }
+            for c in scene.cameras.into_iter().flatten() {
+                let Ok(id) = Id::parse(&c.element_id) else { continue };
+                let r = crate::scene_pick::CAMERA_PX;
+                out.push((id, [c.position[0] - r, c.position[1] - r, c.position[0] + r, c.position[1] + r]));
+            }
+            Ok((out, None))
+        }
+    }
 }
 
 fn selected(cx: &Cx) -> Vec<Id> {
     cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect()
 }
 
-fn locked(cx: &Cx, id: &Id) -> bool {
-    cx.document().ok().and_then(|d| d.element(id)).is_some_and(|e| *e.locked())
+fn locked(doc: &Document, id: &Id) -> bool {
+    doc.element(id).is_some_and(|e| *e.locked())
 }
 
-/// The front-most unlocked element under view point `v` within [`PICK_PX`] (05 §3.5; SI-150), from one render list
-/// (each node evaluated once per gesture).
-fn pick(cx: &Cx, chain: &Chain, list: &RenderList, v: Point) -> Result<Option<Id>, CommandError> {
-    let inv = camera_view::invert(&chain.output_to_view)
-        .ok_or_else(|| crate::commands::common::invalid("/view", "the Camera view's transform is singular"))?;
-    let doc = cx.document()?;
-    let ring = (0..8).map(|k| {
-        let a = f64::from(k) * std::f64::consts::FRAC_PI_4;
-        Point { x: v.x + PICK_PX * a.cos(), y: v.y + PICK_PX * a.sin() }
-    });
-    for q in std::iter::once(v).chain(ring) {
-        let o = camera_view::apply(&inv, q);
-        for h in crate::commands::inspect::hits_in(cx, doc, list, P::new(o.x, o.y), true)? {
-            if let Ok(id) = Id::parse(h.element_id())
-                && !locked(cx, &id)
-            {
-                return Ok(Some(id));
-            }
-        }
+fn union(boxes: impl Iterator<Item = [f64; 4]>) -> Option<[f64; 4]> {
+    boxes.reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])])
+}
+
+/// The box of node `id`: its own when shown, else (a peg, a skeleton) the union of its shown descendants' boxes
+/// (design note 2 §3).
+fn node_box(doc: &Document, id: &Id, boxes: &[(Id, [f64; 4])]) -> Option<[f64; 4]> {
+    if let Some((_, b)) = boxes.iter().find(|(e, _)| e == id) {
+        return Some(*b);
     }
-    Ok(None)
+    let sc = doc.scene_of(id).and_then(|s| doc.scene(s))?;
+    let below = tt_anim::hierarchy::descendants(sc.tree(), id);
+    union(boxes.iter().filter(|(e, _)| below.contains(e)).map(|(_, b)| *b))
 }
 
-/// The first selected element's rotation pivot in view pixels (the Transform tool's pivot marker, SI-150).
-fn pivot_marker(cx: &Cx, chain: &Chain, id: &Id) -> Result<Option<Point>, CommandError> {
+/// Which pivot a tool's marker shows (design note 2 §4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PivotKind {
+    /// The Transform tool's: the static pivot it moves (05 line 418; M4's marker, as `overlays.pivots` shows it).
+    Static,
+    /// The Rotate tool's: the rotation pivot as evaluated (static plus animated, 05 line 425).
+    Rotation,
+    /// The Scale tool's: the scale pivot as evaluated (05 line 439).
+    Scale,
+}
+
+/// The tool's pivot marker of node `id` in view pixels: the pivot, a point of the node's own space, through its world
+/// matrix (M4's rule, SI-150). A peg's or skeleton's static pivot is its `pivot`; an element's its rotation pivot.
+pub(crate) fn pivot_marker(cx: &Cx, m: &SceneMapping, id: &Id, kind: PivotKind) -> Result<Option<Point>, CommandError> {
     let doc = cx.document()?;
-    let p = doc
-        .element(id)
-        .and_then(|e| e.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref()).map(|q| (q.x, q.y)))
-        .unwrap_or((0.0, 0.0));
-    let mut ev = evaluator(doc, "picking in the Camera view");
-    let world = ev.world(id, f64::from(chain.frame)).map_err(eval_error)?;
-    Ok(camera_view::scene_to_output(chain, world.apply([p.0, p.1, 0.0]))
-        .map(|o| camera_view::apply(&chain.output_to_view, o)))
+    let mut ev = evaluator(doc, "picking in the scene view");
+    let f = f64::from(m.frame());
+    let p = match kind {
+        PivotKind::Static => doc
+            .element(id)
+            .and_then(|e| e.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref().or(t.pivot.as_ref())))
+            .map_or([0.0, 0.0], |q| [q.x, q.y]),
+        PivotKind::Rotation => ev.local(id, f).map_err(eval_error)?.rotation_pivot,
+        PivotKind::Scale => ev.local(id, f).map_err(eval_error)?.scale_pivot,
+    };
+    let world = ev.world(id, f).map_err(eval_error)?;
+    Ok(m.scene_to_view(world.apply([p[0], p[1], 0.0])))
+}
+
+/// The pivot kind of acting tool `tool` (none for Select and Skew).
+fn pivot_kind(tool: &str) -> Option<PivotKind> {
+    match tool {
+        SCENE_TRANSFORM => Some(PivotKind::Static),
+        SCENE_ROTATE => Some(PivotKind::Rotation),
+        SCENE_SCALE => Some(PivotKind::Scale),
+        _ => None,
+    }
 }
 
 fn corners(b: &[f64; 4]) -> [Point; 4] {
@@ -155,45 +390,279 @@ fn skew_handles(b: &[f64; 4]) -> [Point; 4] {
     ]
 }
 
-/// The handle under `p` (SI-150), tested in order: the pivot marker, corners, sides, skew handles, the rotation zone.
-fn handle_at(b: &[f64; 4], pivot: Option<Point>, p: Point) -> Option<Handle> {
-    if pivot.is_some_and(|q| dist(q, p) <= HANDLE_PX) {
+/// The Rotate tool's circle radius for box `b` (design note 2 §4).
+#[must_use]
+pub(crate) fn circle_radius(b: &[f64; 4]) -> f64 {
+    ((b[2] - b[0]).hypot(b[3] - b[1]) / 2.0 + CIRCLE_OUT_PX).max(CIRCLE_MIN_PX)
+}
+
+fn inside(b: &[f64; 4], p: Point) -> bool {
+    p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]
+}
+
+/// The handle of `tool`'s furniture under `p` (SI-150; design note 2 §4), tested in order: the pivot marker, corners,
+/// sides, skew handles, the rotation zone. The Top and Side views draw the box only (05 §3.5 line 347).
+pub(crate) fn handle_at(tool: &str, ortho: bool, b: &[f64; 4], pivot: Option<Point>, p: Point) -> Option<Handle> {
+    if ortho {
+        return None;
+    }
+    if tool != SCENE_SELECT && tool != SCENE_SKEW && pivot.is_some_and(|q| dist(q, p) <= HANDLE_PX) {
         return Some(Handle::Pivot);
     }
+    if tool == SCENE_ROTATE {
+        return None;
+    }
     let c = corners(b);
-    if let Some(i) = (0..4).find(|&i| dist(c[i], p) <= HANDLE_PX) {
+    if tool != SCENE_SKEW
+        && let Some(i) = (0..4).find(|&i| dist(c[i], p) <= HANDLE_PX)
+    {
         return Some(Handle::Corner(i));
     }
     let m = midpoints(b);
     if let Some(i) = (0..4).find(|&i| dist(m[i], p) <= HANDLE_PX) {
         return Some(Handle::Side(i));
     }
+    if tool == SCENE_SCALE {
+        return None;
+    }
     let k = skew_handles(b);
     if let Some(i) = (0..4).find(|&i| dist(k[i], p) <= HANDLE_PX) {
         return Some(Handle::Skew(i));
     }
-    let inside = p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3];
-    (!inside && c.iter().any(|&q| dist(q, p) <= ROTATE_PX)).then_some(Handle::Rotate)
+    if tool == SCENE_SKEW {
+        return None;
+    }
+    (!inside(b, p) && c.iter().any(|&q| dist(q, p) <= ROTATE_PX)).then_some(Handle::Rotate)
 }
 
-fn union(boxes: impl Iterator<Item = [f64; 4]>) -> Option<[f64; 4]> {
-    boxes.reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])])
+/// The outcome state of targets (E-23): what a gesture's command depends on beyond its samples.
+pub(crate) fn target_state(doc: &Document, ids: &[Id]) -> Value {
+    Value::Array(
+        ids.iter()
+            .map(|id| match doc.element(id) {
+                None => json!({ "id": id.as_str(), "exists": false }),
+                Some(e) => {
+                    let raw =
+                        doc.entry_raw_json(&tt_model::document::EntryKey::Element(id.clone())).unwrap_or_default();
+                    let parent = doc
+                        .scene_of(id)
+                        .and_then(|s| doc.scene(s))
+                        .and_then(|sc| tt_anim::hierarchy::parents(sc.tree()).get(id).cloned().flatten());
+                    json!({
+                        "id": id.as_str(),
+                        "exists": true,
+                        "locked": *e.locked(),
+                        "visible": *e.visible_in_scene(),
+                        "parent": parent.map(|p| p.as_str().to_owned()),
+                        "transform": raw.get("transform"),
+                        "channels": raw.get("channels"),
+                    })
+                }
+            })
+            .collect(),
+    )
 }
 
-/// The factor along one axis about `pivot`: 1 when the press is on the pivot's line.
-fn factor(press: f64, release: f64, pivot: f64) -> f64 {
-    let den = press - pivot;
-    if den.abs() < 1e-9 { 1.0 } else { (release - pivot) / den }
+/// Resolves a picked element under peg-only mode (05 §6.1): its direct parent peg; `None` without one.
+fn peg_only_target(doc: &Document, id: &Id) -> Option<Id> {
+    let sc = doc.scene_of(id).and_then(|s| doc.scene(s))?;
+    let parent = tt_anim::hierarchy::parents(sc.tree()).get(id).cloned().flatten()?;
+    (doc.element(&parent).map(|e| *e.element_type()) == Some(ElementType::Peg)).then_some(parent)
 }
 
-/// The command `anim.transform.set` with the tool's target (Select: static, 05 §5.1; Transform: keyed at the current
-/// frame, 05 §5.2) over `nodes`, plus `fields`.
-fn transform(transform_tool: bool, frame: u32, nodes: &[Id], fields: Value) -> (String, Value) {
+fn peg_only_refusal(id: &Id) -> CommandError {
+    CommandError::with_details(
+        "anim.pegOnlyNoPeg",
+        "peg-only mode is on and this element has no parent peg to pick (05 §6.1); add a parent peg, or turn the mode \
+         off",
+        json!({ "elementId": id.as_str(), "kind": "info" }),
+    )
+}
+
+/// The front-most unlocked content under view point `v` within [`PICK_PX`] (05 §3.5; SI-150).
+fn pick_content(cx: &Cx, m: &SceneMapping, list: Option<&RenderList>, v: Point) -> Result<Option<Id>, CommandError> {
+    let doc = cx.document()?;
+    match (m, list) {
+        (SceneMapping::Camera(chain), Some(list)) => {
+            let inv = camera_view::invert(&chain.output_to_view)
+                .ok_or_else(|| crate::commands::common::invalid("/view", "the Camera view's transform is singular"))?;
+            let ring = (0..8).map(|k| {
+                let a = f64::from(k) * std::f64::consts::FRAC_PI_4;
+                Point { x: v.x + PICK_PX * a.cos(), y: v.y + PICK_PX * a.sin() }
+            });
+            for q in std::iter::once(v).chain(ring) {
+                let o = camera_view::apply(&inv, q);
+                for h in crate::commands::inspect::hits_in(cx, doc, list, P::new(o.x, o.y), true)? {
+                    if let Ok(id) = Id::parse(h.element_id())
+                        && !locked(doc, &id)
+                    {
+                        return Ok(Some(id));
+                    }
+                }
+            }
+            Ok(None)
+        }
+        (SceneMapping::Ortho(o), _) => {
+            let win = cx.ui().shell().view(&o.view_id)?.clone();
+            for h in crate::commands::inspect::ortho_hits(cx, &win, v)? {
+                if let Ok(id) = Id::parse(h.element_id())
+                    && !locked(doc, &id)
+                {
+                    return Ok(Some(id));
+                }
+            }
+            Ok(None)
+        }
+        _ => Ok(None),
+    }
+}
+
+/// An overlay point (camera output pixels in the Camera view, view pixels in Top / Side) → view pixels.
+fn overlay_to_view(m: &SceneMapping, a: [f64; 2]) -> Point {
+    match m {
+        SceneMapping::Camera(c) => camera_view::apply(&c.output_to_view, Point { x: a[0], y: a[1] }),
+        SceneMapping::Ortho(_) => Point { x: a[0], y: a[1] },
+    }
+}
+
+/// The record of a press at view point `v` with acting tool `tool` (design note 2 §3, §7).
+///
+/// # Errors
+/// The mapping's and the evaluator's refusals.
+pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Press, CommandError> {
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let m = crate::scene_mapping::of(cx, &w)?;
+    let doc = cx.document()?;
+    let ortho = matches!(m, SceneMapping::Ortho(_));
+    let peg_only = crate::commands::anim_display::peg_only(cx);
+    let (boxes, list) = shown_boxes(cx, &m)?;
+    let sel = selected(cx);
+    let bbox = union(sel.iter().filter_map(|id| node_box(doc, id, &boxes)));
+    let pivot = match pivot_kind(tool) {
+        Some(k) if !ortho && !sel.is_empty() => pivot_marker(cx, &m, &sel[0], k)?,
+        _ => None,
+    };
+    let mut refusal = None;
+    // 05 line 354: handle of the current tool > motion point of the selected node (C6.2) > frame marker > motion point
+    // of another node (C6.2) > path (C6.2; a peg ghost is an element's path) > bone (C6.3) > content > camera. A drag
+    // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
+    // a frame marker, else content (design note 2 §3).
+    let mut grab = Grab::Empty;
+    if let Some(b) = bbox
+        && let Some(h) = handle_at(tool, ortho, &b, pivot, v)
+    {
+        grab = Grab::Handle(h);
+    }
+    let ov = crate::scene_overlay::build(cx, &m)?;
+    // The current frame's marker lies under the current-frame indicator: picking it would change nothing (05 line 375),
+    // so a click there reaches the content.
+    let now = m.frame();
+    let marker = ov
+        .markers
+        .iter()
+        .find(|mk| mk.frame != now && dist(overlay_to_view(&m, mk.at), v) <= PICK_PX)
+        .map(|mk| mk.frame);
+    if grab == Grab::Empty {
+        // Arms are the Rotate tool's handles (05 line 426).
+        if tool == SCENE_ROTATE {
+            for arm in &ov.arms {
+                if arm.to.iter().any(|t| dist(overlay_to_view(&m, *t), v) <= HANDLE_PX)
+                    && let Ok(peg) = Id::parse(&arm.peg_id)
+                {
+                    grab = Grab::Arm { peg };
+                    break;
+                }
+            }
+        }
+        // The cameras' wedge handles (Top / Side; ruling F-3: drawn, not dragged, until C6.2).
+        if grab == Grab::Empty && ortho {
+            let scene = crate::canvas::ortho_scene(cx, view_id)?;
+            let on_handle = scene
+                .cameras
+                .iter()
+                .flatten()
+                .any(|c| c.handles.iter().any(|h| dist(Point { x: h[0], y: h[1] }, v) <= HANDLE_PX));
+            if on_handle {
+                grab = Grab::Wedge;
+                refusal = Some(CommandError::with_details(
+                    tt_registry::codes::COMMAND_NOT_IMPLEMENTED,
+                    "the field-of-view handles are dragged from M6 C6.2 (anim.camera.set sets the field of view)",
+                    json!({ "owner": "M6 C6.2" }),
+                ));
+            }
+        }
+        if grab == Grab::Empty
+            && let Some(b) = bbox
+            && inside(&b, v)
+        {
+            grab = Grab::Inside;
+        }
+        if grab == Grab::Empty {
+            for g in &ov.ghosts {
+                let pts: Vec<[f64; 2]> = g.points.iter().map(|a| overlay_to_view(&m, *a)).map(|q| [q.x, q.y]).collect();
+                if crate::scene_pick::near_polyline(&pts, [v.x, v.y], PICK_PX)
+                    && let Ok(child) = Id::parse(&g.element_id)
+                    && !locked(doc, &child)
+                {
+                    grab = Grab::Ghost { child };
+                    break;
+                }
+            }
+        }
+    }
+    // A click picks content (M4's rule: also inside the selection's box), peg-only resolved (05 §6.1).
+    let mut content = None;
+    let mut content_refusal = None;
+    if let Some(id) = pick_content(cx, &m, list.as_ref(), v)? {
+        let camera = doc.element(&id).map(|e| *e.element_type()) == Some(ElementType::Camera);
+        if peg_only && !camera {
+            content = peg_only_target(doc, &id);
+            if content.is_none() {
+                content_refusal = Some(peg_only_refusal(&id));
+            }
+        } else {
+            content = Some(id);
+        }
+    }
+    let mut p = Press {
+        tool: tool.to_owned(),
+        mapping: m,
+        at: v,
+        grab,
+        marker,
+        content,
+        content_refusal,
+        selection: sel,
+        bbox,
+        pivot,
+        state: Value::Null,
+        refusal,
+    };
+    p.state = target_state(doc, &p.targets());
+    Ok(p)
+}
+
+/// The press record of gesture `g`: the one its press stored (the window's grab, or the `pointer` request's down), else
+/// one taken now at its first sample (a replay).
+fn press_of(cx: &Cx, g: &Gesture) -> Result<Option<Press>, CommandError> {
+    if let Some(id) = g.scene_grab
+        && let Some(p) = cx.session().timeline.scene_grabs.get(&id)
+    {
+        return Ok(Some(p.clone()));
+    }
+    let Some(st) = g.strokes.first() else { return Ok(None) };
+    let Some(p0) = st.samples.first() else { return Ok(None) };
+    Ok(Some(press(cx, &g.view_id, p0.v, &g.tool)?))
+}
+
+/// The command `anim.transform.set` with the tool's target (Select: static; the keyframing tools: keyed at the
+/// current frame, 05 §5.0 line 398) over `nodes`, plus `fields`.
+fn transform(keyed: bool, frame: u32, nodes: &[Id], fields: Value) -> (String, Value) {
     let mut v = json!({
         "nodeIds": nodes.iter().map(|n| n.as_str()).collect::<Vec<_>>(),
-        "target": if transform_tool { "key" } else { "static" },
+        "target": if keyed { "key" } else { "static" },
     });
-    if transform_tool {
+    if keyed {
         v["frame"] = json!(frame);
     }
     if let (Some(o), Some(f)) = (v.as_object_mut(), fields.as_object()) {
@@ -202,8 +671,369 @@ fn transform(transform_tool: bool, frame: u32, nodes: &[Id], fields: Value) -> (
     ("anim.transform.set".to_owned(), v)
 }
 
-/// A view-pixel delta at a node's depth → a parent-space delta (fields) of that node (05 §3.5; SI-150).
-fn parent_delta(cx: &Cx, chain: &Chain, node: &Id, a: Point, b: Point) -> Result<(f64, f64), CommandError> {
+/// A parent-space delta as `anim.transform.set`'s `position` (05 §3.5: only the axes the view moves): the Camera view's
+/// `{x, y}` (M4's form); a Top or Side view's non-zero axes (`{x: 0}` when nothing moves).
+fn position(d: [f64; 3], ortho: bool) -> Value {
+    if !ortho {
+        return json!({ "x": d[0], "y": d[1] });
+    }
+    let mut m = serde_json::Map::new();
+    for (k, v) in ["x", "y", "z"].iter().zip(d) {
+        if v != 0.0 {
+            m.insert((*k).into(), json!(v));
+        }
+    }
+    if m.is_empty() {
+        m.insert("x".into(), json!(0.0));
+    }
+    Value::Object(m)
+}
+
+/// The command of a scene-tool gesture (design note 2 §6's table), or none.
+///
+/// # Errors
+/// The press's refusal (peg-only without a peg, a wedge handle); `gesture.targetChanged`; the mapping's and the
+/// evaluator's refusals.
+pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, CommandError> {
+    let Some(st) = g.strokes.first() else { return Ok(None) };
+    let Some(pn) = st.samples.last().copied() else { return Ok(None) };
+    let Some(pr) = press_of(cx, g)? else { return Ok(None) };
+    if let Some(e) = &pr.refusal {
+        return Err(e.clone());
+    }
+    let doc = cx.document()?;
+    // E-23 / E-28: the targets as the press found them, or nothing.
+    let present = target_state(doc, &pr.targets());
+    if present != pr.state {
+        return Err(CommandError::with_details(
+            "gesture.targetChanged",
+            "what the gesture acted on changed while it was in progress; nothing was done",
+            json!({ "previewed": pr.state, "present": present }),
+        ));
+    }
+    let p0 = pr.at;
+    let tool = pr.tool.as_str();
+    let keyed = keys(tool);
+    let frame = pr.mapping.frame();
+    let is_click = st.is_click();
+    let ortho = matches!(pr.mapping, SceneMapping::Ortho(_));
+    let sel = &pr.selection;
+    let drag = |b: [f64; 4]| Drag { cx, m: &pr.mapping, keyed, sel, b, p0, pn: pn.v, constrain: st.mods.constrain };
+    if is_click && let Some(frame) = pr.marker {
+        return Ok(Some(("timeline.currentFrame.set".to_owned(), json!({ "frame": frame }))));
+    }
+    match pr.grab.clone() {
+        Grab::Ghost { child } if !is_click => {
+            let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
+            let fields = json!({ "position": position(d, ortho), "relative": true });
+            return Ok(Some(transform(false, frame, &[child], fields)));
+        }
+        Grab::Arm { peg } if !is_click => {
+            let about = pivot_marker(cx, &pr.mapping, &peg, PivotKind::Rotation)?.unwrap_or(p0);
+            let deg = turn(about, p0, pn.v, st.mods.constrain) * mirror(cx, &pr.mapping, &peg)?;
+            return Ok(Some(transform(keyed, frame, &[peg], json!({ "rotation": deg, "relative": true }))));
+        }
+        Grab::Handle(h) if !is_click => {
+            let Some(b) = pr.bbox else { return Ok(None) };
+            return handle_drag(&drag(b), h, pr.pivot, tool);
+        }
+        Grab::Inside if !is_click && !sel.is_empty() => {
+            // In the Top and Side views every tool's furniture is the box, a move inside it (design note 2 §4).
+            if !ortho {
+                if tool == SCENE_ROTATE {
+                    let Some(b) = pr.bbox else { return Ok(None) };
+                    return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool);
+                }
+                if matches!(tool, SCENE_SKEW | SCENE_SCALE) {
+                    return Ok(None);
+                }
+            }
+            let delta = pr.mapping.delta_to_parent(cx, &sel[0], p0, pn.v)?;
+            let fields = json!({ "position": position(delta, ortho), "relative": true });
+            return Ok(Some(transform(keyed, frame, sel, fields)));
+        }
+        _ => {}
+    }
+    // The Rotate tool: a drag anywhere around the rotation circle rotates (05 line 424).
+    if tool == SCENE_ROTATE && !is_click && !sel.is_empty() {
+        if ortho {
+            return Err(not_here());
+        }
+        if let Some(b) = pr.bbox {
+            return handle_drag(&drag(b), Handle::Circle, pr.pivot, tool);
+        }
+    }
+    if !is_click && matches!(tool, SCENE_SKEW | SCENE_SCALE | SCENE_ROTATE) {
+        return if ortho { Err(not_here()) } else { Ok(None) };
+    }
+    let extend = st.mods.constrain;
+    let peg_only = crate::commands::anim_display::peg_only(cx);
+    let ids: Vec<String> = if is_click {
+        if let Some(e) = &pr.content_refusal {
+            return Err(e.clone());
+        }
+        pr.content.iter().map(|id| id.as_str().to_owned()).collect()
+    } else {
+        // A rubber band (Select and Transform; 05 line 397): every unlocked element whose box touches the rectangle.
+        let r = [p0.x.min(pn.v.x), p0.y.min(pn.v.y), p0.x.max(pn.v.x), p0.y.max(pn.v.y)];
+        let (boxes, _) = shown_boxes(cx, &pr.mapping)?;
+        let mut out: Vec<String> = Vec::new();
+        let mut refused = None;
+        for (id, b) in &boxes {
+            if !(b[0] <= r[2] && b[2] >= r[0] && b[1] <= r[3] && b[3] >= r[1]) || locked(doc, id) {
+                continue;
+            }
+            let camera = doc.element(id).map(|e| *e.element_type()) == Some(ElementType::Camera);
+            let t = if peg_only && !camera { peg_only_target(doc, id) } else { Some(id.clone()) };
+            match t {
+                Some(t) => {
+                    let k = t.as_str().to_owned();
+                    if !out.contains(&k) {
+                        out.push(k);
+                    }
+                }
+                None => refused = Some(peg_only_refusal(id)),
+            }
+        }
+        if out.is_empty()
+            && let Some(e) = refused
+        {
+            return Err(e);
+        }
+        out
+    };
+    let mode = if extend { if is_click { "toggle" } else { "add" } } else { "replace" };
+    if extend && ids.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))))
+}
+
+/// A rotation, skew or scale drag in a Top or Side view: those channels are the Camera view's (05 §3.5 line 347).
+fn not_here() -> CommandError {
+    CommandError::with_details(
+        tt_registry::codes::ARG_INVALID,
+        "rotate, skew and scale act in the Camera view; the Top and Side views move along their two axes (05 §3.5)",
+        json!({ "reason": "orthographicView" }),
+    )
+}
+
+/// The on-screen turn from `a` to `b` about `centre` in degrees, anticlockwise positive (view y down; 11 line 148), in
+/// (−180, 180]; constrain snaps to 15°.
+fn turn(centre: Point, a: Point, b: Point, constrain: bool) -> f64 {
+    let a0 = (a.y - centre.y).atan2(a.x - centre.x);
+    let a1 = (b.y - centre.y).atan2(b.x - centre.x);
+    let mut deg = -(a1 - a0).to_degrees();
+    if deg > 180.0 {
+        deg -= 360.0;
+    } else if deg <= -180.0 {
+        deg += 360.0;
+    }
+    if constrain { (deg / 15.0).round() * 15.0 } else { deg }
+}
+
+/// −1 when node `id` is mirrored on screen (an odd number of negative scale factors on its chain, design note 2 §6): the
+/// content then turns with the pointer only if the angle is negated; else 1.
+fn mirror(cx: &Cx, m: &SceneMapping, id: &Id) -> Result<f64, CommandError> {
+    let SceneMapping::Camera(chain) = m else { return Ok(1.0) };
+    let doc = cx.document()?;
+    let mut ev = evaluator(doc, "rotating in the Camera view");
+    let world = ev.world(id, f64::from(chain.frame)).map_err(eval_error)?;
+    let l = &world.0;
+    Ok(if l[0] * l[5] - l[1] * l[4] < 0.0 { -1.0 } else { 1.0 })
+}
+
+/// One handle drag's inputs.
+struct Drag<'a> {
+    cx: &'a Cx,
+    m: &'a SceneMapping,
+    keyed: bool,
+    sel: &'a [Id],
+    b: [f64; 4],
+    p0: Point,
+    pn: Point,
+    constrain: bool,
+}
+
+/// The factor along one axis about `pivot`: 1 when the press is on the pivot's line.
+fn factor(press: f64, release: f64, pivot: f64) -> f64 {
+    let den = press - pivot;
+    if den.abs() < 1e-9 { 1.0 } else { (release - pivot) / den }
+}
+
+fn has_pivot_keys(doc: &Document, id: &Id) -> bool {
+    doc.element(id)
+        .and_then(|e| e.channels().as_ref())
+        .is_some_and(|c| c.contains_key("pivot.x") || c.contains_key("pivot.y"))
+}
+
+fn handle_drag(
+    d: &Drag<'_>,
+    h: Handle,
+    pivot: Option<Point>,
+    tool: &str,
+) -> Result<Option<(String, Value)>, CommandError> {
+    let Drag { cx, m, keyed, sel, p0, pn, constrain, .. } = *d;
+    let frame = m.frame();
+    let b = &d.b;
+    let centre = Point { x: (b[0] + b[2]) / 2.0, y: (b[1] + b[3]) / 2.0 };
+    Ok(Some(match h {
+        Handle::Pivot => {
+            let SceneMapping::Camera(chain) = m else { return Ok(None) };
+            let doc = cx.document()?;
+            let e = &sel[0];
+            let set = doc.element(e).and_then(|x| PivotSet::of(*x.element_type())).unwrap_or(PivotSet::Camera);
+            if set == PivotSet::Camera {
+                return Ok(None);
+            }
+            // The pivot moves with the pointer, in the node's own fields (05 lines 418, 425, 439).
+            let to_view = camera_view::element_to_view(cx, chain, e)?.ok_or_else(|| camera_view::behind(e))?;
+            let from_view = camera_view::invert(&to_view).ok_or_else(|| camera_view::behind(e))?;
+            let (a, z) = (camera_view::apply(&from_view, p0), camera_view::apply(&from_view, pn));
+            let du = render_list::DU_PER_FIELD;
+            let (dx, dy) = ((z.x - a.x) / du, (z.y - a.y) / du);
+            // Transform: the static pivot, never keyed (05 line 418). Rotate and Scale: static, or keyed `pivot` when
+            // the node already has pivot keys (05 lines 425, 439).
+            if tool != SCENE_TRANSFORM && has_pivot_keys(doc, e) {
+                let fields = json!({ "pivot": { "x": dx, "y": dy }, "relative": true });
+                return Ok(Some(transform(true, frame, &sel[..1], fields)));
+            }
+            let fields = match (set, tool) {
+                (PivotSet::Element, t) if t == SCENE_ROTATE => {
+                    json!({ "rotationPivot": { "x": dx, "y": dy }, "relative": true })
+                }
+                (PivotSet::Element, t) if t == SCENE_SCALE => {
+                    json!({ "scalePivot": { "x": dx, "y": dy }, "relative": true })
+                }
+                (PivotSet::Element, _) => {
+                    // M4's form (SI-150): the old static pivot plus the delta, both pivots.
+                    let old = doc
+                        .element(e)
+                        .and_then(|el| {
+                            el.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref()).map(|q| (q.x, q.y))
+                        })
+                        .unwrap_or((0.0, 0.0));
+                    let p = json!({ "x": old.0 + dx, "y": old.1 + dy });
+                    return Ok(Some(transform(
+                        false,
+                        frame,
+                        &sel[..1],
+                        json!({ "rotationPivot": p, "scalePivot": p }),
+                    )));
+                }
+                _ => json!({ "pivot": { "x": dx, "y": dy }, "relative": true }),
+            };
+            transform(false, frame, &sel[..1], fields)
+        }
+        Handle::Rotate => {
+            let deg = turn(centre, p0, pn, constrain) * mirror(cx, m, &sel[0])?;
+            transform(keyed, frame, sel, json!({ "rotation": deg, "relative": true }))
+        }
+        Handle::Circle => {
+            let deg = turn(pivot.unwrap_or(centre), p0, pn, constrain) * mirror(cx, m, &sel[0])?;
+            transform(keyed, frame, sel, json!({ "rotation": deg, "relative": true }))
+        }
+        Handle::Corner(i) => {
+            let o = corners(b)[(i + 2) % 4];
+            let (mut sx, mut sy) = (factor(p0.x, pn.x, o.x), factor(p0.y, pn.y, o.y));
+            if constrain {
+                let s = if sx.abs() >= sy.abs() { sx } else { sy };
+                (sx, sy) = (s, s);
+            }
+            transform(keyed, frame, sel, json!({ "scale": { "x": sx, "y": sy }, "relative": true }))
+        }
+        // The Skew tool (05 §5.4): top and bottom sides shear horizontally, left and right vertically (SI-151).
+        Handle::Side(i) | Handle::Skew(i) if tool == SCENE_SKEW && i % 2 == 1 => return vertical_shear(d, i),
+        Handle::Side(i) if tool == SCENE_SKEW => return handle_drag(d, Handle::Skew(i), pivot, tool),
+        Handle::Side(i) => {
+            // A side changes one axis, and only that axis is sent (05 line 398; C43A-R1-22).
+            let scale = match i {
+                0 => json!({ "y": factor(p0.y, pn.y, b[3]) }),
+                2 => json!({ "y": factor(p0.y, pn.y, b[1]) }),
+                1 => json!({ "x": factor(p0.x, pn.x, b[0]) }),
+                _ => json!({ "x": factor(p0.x, pn.x, b[2]) }),
+            };
+            transform(keyed, frame, sel, json!({ "scale": scale, "relative": true }))
+        }
+        Handle::Skew(i) => {
+            let (half, dd) = if i % 2 == 0 {
+                ((b[3] - b[1]) / 2.0, if i == 0 { pn.x - p0.x } else { p0.x - pn.x })
+            } else {
+                ((b[2] - b[0]) / 2.0, if i == 1 { p0.y - pn.y } else { pn.y - p0.y })
+            };
+            let deg = if half > 1e-9 { (dd / half).atan().to_degrees().clamp(-89.0, 89.0) } else { 0.0 };
+            transform(keyed, frame, sel, json!({ "skew": deg, "relative": true }))
+        }
+    }))
+}
+
+/// The Skew tool's vertical shear from the left (`i` = 3) or right (`i` = 1) side (05 §5.4; SI-151): y' = y + k·x in
+/// the parent's axes, k the vertical drag over half the box's width (up on the right side, down on the left, is
+/// positive). The first selected node's R(θ)·K(κ)·S(sx, sy) premultiplied by the shear is decomposed by 05 §2.5 and the
+/// change applied relatively to the selection, keying only the channels whose value changes; `None` when nothing
+/// changes.
+fn vertical_shear(d: &Drag<'_>, i: usize) -> Result<Option<(String, Value)>, CommandError> {
+    let Drag { cx, m, keyed, sel, p0, pn, .. } = *d;
+    let b = &d.b;
+    let half = (b[2] - b[0]) / 2.0;
+    let dy = if i == 1 { p0.y - pn.y } else { pn.y - p0.y };
+    let k = if half > 1e-9 { dy / half } else { 0.0 };
+    let doc = cx.document()?;
+    let mut ev = evaluator(doc, "skewing in the Camera view");
+    let l = ev.local(&sel[0], f64::from(m.frame())).map_err(eval_error)?;
+    let (cos, sin) = (l.rotation.to_radians().cos(), l.rotation.to_radians().sin());
+    let tan = l.skew.to_radians().tan();
+    let (sx, sy) = (l.scale[0], l.scale[1]);
+    // A = R(θ)·K(κ)·S(sx, sy) = [[a, c], [b, d]].
+    let (a, bb) = (cos * sx, sin * sx);
+    let (c, dd) = (cos * tan * sy - sin * sy, sin * tan * sy + cos * sy);
+    let before = decompose(a, bb, c, dd);
+    let after = decompose(a, bb + k * a, c, dd + k * c);
+    let mut turn = after.0 - before.0;
+    if turn > 180.0 {
+        turn -= 360.0;
+    } else if turn <= -180.0 {
+        turn += 360.0;
+    }
+    let mut fields = serde_json::Map::new();
+    if turn.abs() > 1e-9 {
+        fields.insert("rotation".into(), json!(turn));
+    }
+    if (after.1 - before.1).abs() > 1e-9 {
+        fields.insert("skew".into(), json!(after.1 - before.1));
+    }
+    let mut scale = serde_json::Map::new();
+    for (axis, ratio) in [("x", after.2 / before.2), ("y", after.3 / before.3)] {
+        if ratio.is_finite() && (ratio - 1.0).abs() > 1e-12 {
+            scale.insert(axis.into(), json!(ratio));
+        }
+    }
+    if !scale.is_empty() {
+        fields.insert("scale".into(), Value::Object(scale));
+    }
+    if fields.is_empty() {
+        return Ok(None);
+    }
+    fields.insert("relative".into(), json!(true));
+    Ok(Some(transform(keyed, m.frame(), sel, Value::Object(fields))))
+}
+
+/// 05 §2.5: [[a, c], [b, d]] = R(θ)·K(κ)·S(sx, sy) → (θ°, κ°, sx, sy).
+fn decompose(a: f64, b: f64, c: f64, d: f64) -> (f64, f64, f64, f64) {
+    let sx = a.hypot(b);
+    let theta = b.atan2(a);
+    let (cos, sin) = (theta.cos(), theta.sin());
+    let (c2, d2) = (cos * c + sin * d, -sin * c + cos * d);
+    let kappa = if d2 == 0.0 { 0.0 } else { (c2 / d2).atan().to_degrees() };
+    (theta.to_degrees(), kappa, sx, d2)
+}
+
+/// A view-pixel delta at a node's depth → a parent-space delta (fields) of that node in the Camera view (05 §3.5;
+/// SI-150).
+///
+/// # Errors
+/// The evaluator's refusals; `inspect.behindCamera`; `anim.valueOutOfRange` for a singular parent.
+pub(crate) fn parent_delta(cx: &Cx, chain: &Chain, node: &Id, a: Point, b: Point) -> Result<(f64, f64), CommandError> {
     let doc = cx.document()?;
     let mut ev = evaluator(doc, "moving in the Camera view");
     let f = f64::from(chain.frame);
@@ -243,218 +1073,13 @@ fn linear(m: &tt_anim::matrix::Mat4, v: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-/// The command of a scene-tool gesture in a Camera view (gestures note §7's table), or none.
+/// A `pointer` event's point in a scene view, in view pixels (11 line 354; SI-125, SI-227): `view` as given; in a Camera
+/// view `drawing` through the current element's plane, `camera` through the camera's output pixels, `scene` the
+/// table-plane point (Z = 0) through the camera; in a Top or Side view `scene` names the visible axes' scene values (Top
+/// X and Z, Side Z and Y), and `drawing` and `camera` refuse (no drawing plane, no camera image).
 ///
 /// # Errors
-/// The chain's and the evaluator's refusals; `inspect.behindCamera`.
-pub(crate) fn commands(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, CommandError> {
-    let skew_tool = g.tool == SCENE_SKEW;
-    // The Skew tool keys as the Transform tool does (05 §5.0 line 397: a keyframing tool).
-    let transform_tool = g.tool == SCENE_TRANSFORM || skew_tool;
-    let Some(st) = g.strokes.first() else { return Ok(None) };
-    let (Some(p0), Some(pn)) = (st.samples.first().copied(), st.samples.last().copied()) else { return Ok(None) };
-    let w = cx.ui().shell().view(&g.view_id)?.clone();
-    let chain = camera_view::chain(cx, &w)?;
-    let sel = selected(cx);
-    let list = render_list(cx, &chain)?;
-    let all = shown(&chain, &list);
-    let union = union(all.iter().filter(|s| sel.contains(&s.id)).map(|s| s.view_box));
-    let is_click = st.is_click();
-    let extend = st.mods.constrain;
-    // The Skew tool (SI-151): a drag from a side (its midpoint or the skew handle outside it) shears; any other drag
-    // commits nothing; a click selects as the Transform tool's click does.
-    if skew_tool && !is_click {
-        let Some(b) = union else { return Ok(None) };
-        let d = Drag { cx, chain: &chain, transform_tool, sel: &sel, b, p0, pn, constrain: st.mods.constrain };
-        return match handle_at(&b, None, p0.v) {
-            Some(Handle::Side(i) | Handle::Skew(i)) if i % 2 == 0 => Ok(Some(handle_drag(&d, Handle::Skew(i))?)),
-            Some(Handle::Side(i) | Handle::Skew(i)) => vertical_shear(&d, i),
-            _ => Ok(None),
-        };
-    }
-    if !is_click && let Some(b) = union {
-        let pivot = if transform_tool { pivot_marker(cx, &chain, &sel[0])? } else { None };
-        if let Some(h) = handle_at(&b, pivot, p0.v) {
-            let d = Drag { cx, chain: &chain, transform_tool, sel: &sel, b, p0, pn, constrain: st.mods.constrain };
-            return Ok(Some(handle_drag(&d, h)?));
-        }
-        if p0.v.x >= b[0] && p0.v.x <= b[2] && p0.v.y >= b[1] && p0.v.y <= b[3] {
-            let (dx, dy) = parent_delta(cx, &chain, &sel[0], p0.v, pn.v)?;
-            return Ok(Some(transform(
-                transform_tool,
-                chain.frame,
-                &sel,
-                json!({ "position": { "x": dx, "y": dy }, "relative": true }),
-            )));
-        }
-    }
-    let ids: Vec<String> = if is_click {
-        pick(cx, &chain, &list, p0.v)?.map(|id| vec![id.as_str().to_owned()]).unwrap_or_default()
-    } else {
-        // A rubber band: every unlocked element whose box touches the rectangle (05 §5.0; SI-150).
-        let r = [p0.v.x.min(pn.v.x), p0.v.y.min(pn.v.y), p0.v.x.max(pn.v.x), p0.v.y.max(pn.v.y)];
-        all.iter()
-            .filter(|s| {
-                s.view_box[0] <= r[2] && s.view_box[2] >= r[0] && s.view_box[1] <= r[3] && s.view_box[3] >= r[1]
-            })
-            .filter(|s| !locked(cx, &s.id))
-            .map(|s| s.id.as_str().to_owned())
-            .collect()
-    };
-    let mode = if extend { if is_click { "toggle" } else { "add" } } else { "replace" };
-    if extend && ids.is_empty() {
-        return Ok(None);
-    }
-    Ok(Some(("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))))
-}
-
-/// One handle drag's inputs.
-struct Drag<'a> {
-    cx: &'a Cx,
-    chain: &'a Chain,
-    transform_tool: bool,
-    sel: &'a [Id],
-    b: [f64; 4],
-    p0: Sample,
-    pn: Sample,
-    constrain: bool,
-}
-
-fn handle_drag(d: &Drag<'_>, h: Handle) -> Result<(String, Value), CommandError> {
-    let Drag { cx, chain, transform_tool, sel, p0, pn, constrain, .. } = *d;
-    let b = &d.b;
-    let centre = Point { x: (b[0] + b[2]) / 2.0, y: (b[1] + b[3]) / 2.0 };
-    match h {
-        Handle::Pivot => {
-            // The static pivot moves with the pointer, in the node's own fields (05 line 418: no key).
-            let doc = cx.document()?;
-            let e = &sel[0];
-            let old = doc
-                .element(e)
-                .and_then(|el| el.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref()).map(|q| (q.x, q.y)))
-                .unwrap_or((0.0, 0.0));
-            let to_view = camera_view::element_to_view(cx, chain, e)?.ok_or_else(|| camera_view::behind(e))?;
-            let from_view = camera_view::invert(&to_view).ok_or_else(|| camera_view::behind(e))?;
-            let (a, z) = (camera_view::apply(&from_view, p0.v), camera_view::apply(&from_view, pn.v));
-            let du = render_list::DU_PER_FIELD;
-            let p = json!({ "x": old.0 + (z.x - a.x) / du, "y": old.1 + (z.y - a.y) / du });
-            Ok(transform(false, chain.frame, &sel[..1], json!({ "rotationPivot": p, "scalePivot": p })))
-        }
-        Handle::Rotate => {
-            // View y points down: an anticlockwise turn on screen is a positive angle (11 line 148).
-            let a0 = (p0.v.y - centre.y).atan2(p0.v.x - centre.x);
-            let a1 = (pn.v.y - centre.y).atan2(pn.v.x - centre.x);
-            let mut deg = -(a1 - a0).to_degrees();
-            if deg > 180.0 {
-                deg -= 360.0;
-            } else if deg <= -180.0 {
-                deg += 360.0;
-            }
-            if constrain {
-                deg = (deg / 15.0).round() * 15.0;
-            }
-            Ok(transform(transform_tool, chain.frame, sel, json!({ "rotation": deg, "relative": true })))
-        }
-        Handle::Corner(i) => {
-            let o = corners(b)[(i + 2) % 4];
-            let (mut sx, mut sy) = (factor(p0.v.x, pn.v.x, o.x), factor(p0.v.y, pn.v.y, o.y));
-            if constrain {
-                let s = if sx.abs() >= sy.abs() { sx } else { sy };
-                (sx, sy) = (s, s);
-            }
-            Ok(transform(transform_tool, chain.frame, sel, json!({ "scale": { "x": sx, "y": sy }, "relative": true })))
-        }
-        Handle::Side(i) => {
-            // A side changes one axis, and only that axis is sent: a keyframing drag keys only the channels it changes
-            // (05 §5.0 line 398, `scale.x`/`scale.y`; C43A-R1-22). `anim.transform.set` keys every channel it is
-            // given (A: "key animated values"), so the gesture omits the other axis.
-            let scale = match i {
-                0 => json!({ "y": factor(p0.v.y, pn.v.y, b[3]) }),
-                2 => json!({ "y": factor(p0.v.y, pn.v.y, b[1]) }),
-                1 => json!({ "x": factor(p0.v.x, pn.v.x, b[0]) }),
-                _ => json!({ "x": factor(p0.v.x, pn.v.x, b[2]) }),
-            };
-            Ok(transform(transform_tool, chain.frame, sel, json!({ "scale": scale, "relative": true })))
-        }
-        Handle::Skew(i) => {
-            let (half, d) = if i % 2 == 0 {
-                ((b[3] - b[1]) / 2.0, if i == 0 { pn.v.x - p0.v.x } else { p0.v.x - pn.v.x })
-            } else {
-                ((b[2] - b[0]) / 2.0, if i == 1 { p0.v.y - pn.v.y } else { pn.v.y - p0.v.y })
-            };
-            let deg = if half > 1e-9 { (d / half).atan().to_degrees().clamp(-89.0, 89.0) } else { 0.0 };
-            Ok(transform(transform_tool, chain.frame, sel, json!({ "skew": deg, "relative": true })))
-        }
-    }
-}
-
-/// The Skew tool's vertical shear from the left (`i` = 3) or right (`i` = 1) side (05 §5.4; SI-151): y' = y + k·x in
-/// the parent's axes, k the vertical drag over half the box's width (up on the right side, down on the left, is
-/// positive). The first selected node's R(θ)·K(κ)·S(sx, sy) premultiplied by the shear is decomposed by 05 §2.5 and the
-/// change applied relatively to the selection, keying only the channels whose value changes; `None` when nothing
-/// changes.
-fn vertical_shear(d: &Drag<'_>, i: usize) -> Result<Option<(String, Value)>, CommandError> {
-    let Drag { cx, chain, transform_tool, sel, p0, pn, .. } = *d;
-    let b = &d.b;
-    let half = (b[2] - b[0]) / 2.0;
-    let dy = if i == 1 { p0.v.y - pn.v.y } else { pn.v.y - p0.v.y };
-    let k = if half > 1e-9 { dy / half } else { 0.0 };
-    let doc = cx.document()?;
-    let mut ev = evaluator(doc, "skewing in the Camera view");
-    let l = ev.local(&sel[0], f64::from(chain.frame)).map_err(eval_error)?;
-    let (cos, sin) = (l.rotation.to_radians().cos(), l.rotation.to_radians().sin());
-    let tan = l.skew.to_radians().tan();
-    let (sx, sy) = (l.scale[0], l.scale[1]);
-    // A = R(θ)·K(κ)·S(sx, sy) = [[a, c], [b, d]].
-    let (a, bb) = (cos * sx, sin * sx);
-    let (c, dd) = (cos * tan * sy - sin * sy, sin * tan * sy + cos * sy);
-    let before = decompose(a, bb, c, dd);
-    let after = decompose(a, bb + k * a, c, dd + k * c);
-    let mut turn = after.0 - before.0;
-    if turn > 180.0 {
-        turn -= 360.0;
-    } else if turn <= -180.0 {
-        turn += 360.0;
-    }
-    let mut fields = serde_json::Map::new();
-    if turn.abs() > 1e-9 {
-        fields.insert("rotation".into(), json!(turn));
-    }
-    if (after.1 - before.1).abs() > 1e-9 {
-        fields.insert("skew".into(), json!(after.1 - before.1));
-    }
-    let mut scale = serde_json::Map::new();
-    for (axis, ratio) in [("x", after.2 / before.2), ("y", after.3 / before.3)] {
-        if ratio.is_finite() && (ratio - 1.0).abs() > 1e-12 {
-            scale.insert(axis.into(), json!(ratio));
-        }
-    }
-    if !scale.is_empty() {
-        fields.insert("scale".into(), Value::Object(scale));
-    }
-    if fields.is_empty() {
-        return Ok(None);
-    }
-    fields.insert("relative".into(), json!(true));
-    Ok(Some(transform(transform_tool, chain.frame, sel, Value::Object(fields))))
-}
-
-/// 05 §2.5: [[a, c], [b, d]] = R(θ)·K(κ)·S(sx, sy) → (θ°, κ°, sx, sy).
-fn decompose(a: f64, b: f64, c: f64, d: f64) -> (f64, f64, f64, f64) {
-    let sx = a.hypot(b);
-    let theta = b.atan2(a);
-    let (cos, sin) = (theta.cos(), theta.sin());
-    let (c2, d2) = (cos * c + sin * d, -sin * c + cos * d);
-    let kappa = if d2 == 0.0 { 0.0 } else { (c2 / d2).atan().to_degrees() };
-    (theta.to_degrees(), kappa, sx, d2)
-}
-
-/// A `pointer` event's point in a Camera view, in view pixels (11 line 354; SI-125): `view` as given; `drawing` through
-/// the current element's plane; `camera` through the camera's output pixels; `scene` the table-plane point (Z = 0)
-/// through the camera.
-///
-/// # Errors
-/// The chain's refusals; `arg.invalid` without a current element for drawing points; `inspect.behindCamera`.
+/// The chain's refusals; `arg.invalid`; `inspect.behindCamera`.
 pub(crate) fn view_point(
     cx: &Cx,
     w: &crate::shell::ViewWindow,
@@ -463,6 +1088,13 @@ pub(crate) fn view_point(
 ) -> Result<Point, CommandError> {
     if space == InputSpace::View {
         return Ok(p);
+    }
+    if matches!(w.ty, ViewType::Top | ViewType::Side) {
+        if space != InputSpace::Scene {
+            return Err(crate::ortho_view::no_drawing_plane(w, "/space"));
+        }
+        let o = crate::ortho_view::ortho(cx, w)?;
+        return Ok(camera_view::apply(&o.plane_to_view, o.scene2_to_plane(p)));
     }
     let chain = camera_view::chain(cx, w)?;
     match space {

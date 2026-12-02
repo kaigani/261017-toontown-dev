@@ -424,5 +424,5 @@ fn the_temporary_skew_acts_only_from_a_side() {
     let out = pointer(&h, "transform", drag(c, c, &["alt"]));
     let last = out["commands"].as_array().unwrap().last().unwrap().clone();
     assert_eq!(last["commandId"], "edit.selection.set", "{out}");
-    assert_eq!(last["params"]["ids"], json!([id]));
+    assert_eq!(last["params"]["ids"], json!([id]), "{out}");
 }

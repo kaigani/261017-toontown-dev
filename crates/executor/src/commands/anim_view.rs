@@ -72,13 +72,12 @@ pub(crate) fn precheck_coords(cx: &Cx, v: &serde_json::Value) -> Result<(), Comm
 
 fn view_type_refusal(w: &crate::shell::ViewWindow) -> Result<(), CommandError> {
     match w.ty {
-        ViewType::Camera => Ok(()),
+        ViewType::Camera | ViewType::Top | ViewType::Side => Ok(()),
         ViewType::Drawing => Err(CommandError::with_details(
             codes::ARG_INVALID,
             "anim.view.coords.get maps scene points in a scene view; the Drawing view converts with view.coordinates.convert",
             json!({ "pointer": "/viewId", "viewId": w.view_id, "viewType": w.ty }),
         )),
-        _ => Err(crate::camera_view::staging_owner(w, "scene coordinates")),
     }
 }
 
@@ -97,6 +96,9 @@ pub(crate) fn anim_view_coords_get(cx: &mut Cx, p: CoordsParams) -> Result<Coord
     view_type_refusal(&w)?;
     if !p.depth.is_finite() {
         return Err(super::common::invalid("/depth", "depth must be finite"));
+    }
+    if matches!(w.ty, ViewType::Top | ViewType::Side) {
+        return ortho_coords(cx, &w, &p);
     }
     let chain = crate::camera_view::chain(cx, &w)?;
     let view_from_output = chain.output_to_view;
@@ -123,6 +125,30 @@ pub(crate) fn anim_view_coords_get(cx: &mut Cx, p: CoordsParams) -> Result<Coord
                 }
                 let o = crate::camera_view::apply(&output_from_view, Point { x: q.x, y: q.y });
                 let s = crate::camera_view::output_to_scene(&chain, o, distance).ok_or_else(|| behind(i))?;
+                out.push(Pt { x: s[0], y: s[1], z: Some(s[2]) });
+            }
+        }
+    }
+    Ok(CoordsResult { points: out })
+}
+
+/// `anim.view.coords.get` in a Top or Side view (design note 1 §5; SI-227): scene points drop the depth axis (Top: Y;
+/// Side: X); view points answer it as `depth`.
+fn ortho_coords(cx: &Cx, w: &crate::shell::ViewWindow, p: &CoordsParams) -> Result<CoordsResult, CommandError> {
+    let o = crate::ortho_view::ortho(cx, w)?;
+    let mut out = Vec::with_capacity(p.points.len());
+    for (i, q) in p.points.iter().enumerate() {
+        if !(q.x.is_finite() && q.y.is_finite() && q.z.is_none_or(f64::is_finite)) {
+            return Err(super::common::invalid(&format!("/points/{i}"), "points must be finite"));
+        }
+        match p.from {
+            From::Scene => {
+                let z = q.z.unwrap_or(p.depth);
+                let v = o.scene_to_view([q.x, q.y, z]);
+                out.push(Pt { x: v.x, y: v.y, z: None });
+            }
+            From::View => {
+                let s = o.view_to_scene(Point { x: q.x, y: q.y }, p.depth);
                 out.push(Pt { x: s[0], y: s[1], z: Some(s[2]) });
             }
         }

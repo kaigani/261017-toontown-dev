@@ -567,6 +567,30 @@ fn one() -> f64 {
     1.0
 }
 
+/// One sample of `anim.path.sample` (05 §19.3 line 1255): the node's origin or pivot at a scene frame, in its parent's
+/// space or in world space. The one sampling function of the scene views' paths, frame markers, ghosts and pivot paths
+/// (ruling F-4; design note 2 §5).
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn sample_point(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frame: f64,
+    what: SampleWhat,
+    space: SampleSpace,
+) -> Result<[f64; 3], CommandError> {
+    let l = ev.local(id, frame).map_err(eval_error)?;
+    let parent_point = match what {
+        SampleWhat::Origin => l.matrix.translation(),
+        SampleWhat::Pivot => [l.position[0] + l.rotation_pivot[0], l.position[1] + l.rotation_pivot[1], l.position[2]],
+    };
+    Ok(match space {
+        SampleSpace::Parent => parent_point,
+        SampleSpace::World => ev.parent_world(id, frame).map_err(eval_error)?.apply(parent_point),
+    })
+}
+
 /// `anim.path.sample` parameters.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -632,7 +656,7 @@ fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError
     needs_project,
     example(title = "Bob's world origin per frame over frames 1-6", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob\"", "from": 1, "to": 6}"#),
     example(title = "The pivot in parent space on half frames", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob-P\"", "from": 1, "to": 3, "step": 0.5, "what": "pivot", "space": "parent"}"#),
-    gui = "Scene views: frame markers, ghosts and pivot paths (M6 C6.1)",
+    agent_only = "the scene views draw the kernel's own samples from the scene answer (paths, frame markers, ghosts, pivot paths), one sampling function with this command, and the window computes no projection (ruling F-4)",
 )]
 pub(crate) fn anim_path_sample(cx: &mut Cx, p: PathSampleParams) -> Result<PathSampleResult, CommandError> {
     let doc = cx.document()?.clone();
@@ -648,17 +672,7 @@ pub(crate) fn anim_path_sample(cx: &mut Cx, p: PathSampleParams) -> Result<PathS
             return Err(frame_invalid(frame, "outside 1…100000"));
         }
         ev.charge(16)?;
-        let l = ev.local(&id, frame).map_err(eval_error)?;
-        let parent_point = match p.what {
-            SampleWhat::Origin => l.matrix.translation(),
-            SampleWhat::Pivot => {
-                [l.position[0] + l.rotation_pivot[0], l.position[1] + l.rotation_pivot[1], l.position[2]]
-            }
-        };
-        let q = match p.space {
-            SampleSpace::Parent => parent_point,
-            SampleSpace::World => ev.parent_world(&id, frame).map_err(eval_error)?.apply(parent_point),
-        };
+        let q = sample_point(&mut ev, &id, frame, p.what, p.space)?;
         samples.push(PositionSample { frame: tidy(frame), x: tidy(q[0]), y: tidy(q[1]), z: tidy(q[2]) });
     }
     Ok(PathSampleResult { samples })

@@ -410,6 +410,9 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
     if p.space == Space::View {
         // A Camera view's pixels reach the scene through the camera (views note §6): the image-space hit test at the
         // output pixel under the view point, the table around the frame included (the view shows it).
+        if ortho_window(cx, p.view.as_deref())?.is_some() {
+            return view_hits(cx, &p);
+        }
         if let Some((_, chain)) = camera_window(cx, p.view.as_deref())? {
             if !(p.point.x.is_finite() && p.point.y.is_finite()) {
                 return Err(super::common::invalid("/point", "the point must be finite"));
@@ -443,6 +446,64 @@ pub(crate) fn inspect_hit_test(cx: &mut Cx, p: HitParams) -> Result<Hits, Comman
     Ok(Hits { hits })
 }
 
+/// The view window `view` names when it is a Top or Side view (M6 C6.1); `None` otherwise.
+///
+/// # Errors
+/// `view.notFound`.
+pub(crate) fn ortho_window(cx: &Cx, view: Option<&str>) -> Result<Option<crate::shell::ViewWindow>, CommandError> {
+    let w = crate::camera_view::resolve_view(cx, view)?;
+    Ok(matches!(w.ty, crate::shell::ViewType::Top | crate::shell::ViewType::Side).then(|| w.clone()))
+}
+
+/// What a Top or Side view shows under view point `at` (design note 1 §4), front-most first: the elements whose edge-on
+/// outline passes within the pick tolerance (or contains the point), then the cameras (05 line 356: camera last).
+/// Locked elements are not targets of a scene view's tools, but a hit test reports what is shown (as the Camera view's).
+///
+/// # Errors
+/// The composition's refusals.
+pub(crate) fn ortho_hits(
+    cx: &Cx,
+    w: &crate::shell::ViewWindow,
+    at: crate::shell::Point,
+) -> Result<Vec<HitOut>, CommandError> {
+    if !(at.x.is_finite() && at.y.is_finite()) {
+        return Err(super::common::invalid("/point", "the point must be finite"));
+    }
+    let scene = crate::canvas::ortho_scene(cx, &w.view_id)?;
+    let doc = cx.document()?;
+    let mut hits = Vec::new();
+    for s in scene.segments.iter().flatten().rev() {
+        if crate::scene_pick::near_outline(&s.outline, [at.x, at.y], crate::scene_gesture::PICK_PX) {
+            let drawing = tt_model::Id::parse(&s.element_id)
+                .ok()
+                .and_then(|e| crate::app::AppContext::exposed_drawing(doc, &e, cx.app().frame))
+                .map(|d| d.as_str().to_owned())
+                .unwrap_or_default();
+            hits.push(HitOut {
+                element_id: s.element_id.clone(),
+                drawing_id: drawing,
+                layer_id: None,
+                object_id: s.element_id.clone(),
+                kind: "element".to_owned(),
+                colour_id: None,
+            });
+        }
+    }
+    for c in scene.cameras.iter().flatten() {
+        if crate::scene_pick::near_camera(c, [at.x, at.y]) {
+            hits.push(HitOut {
+                element_id: c.element_id.clone(),
+                drawing_id: String::new(),
+                layer_id: None,
+                object_id: c.element_id.clone(),
+                kind: "camera".to_owned(),
+                colour_id: None,
+            });
+        }
+    }
+    Ok(hits)
+}
+
 /// The view window `view` names when it shows the Camera view, with its chain; `None` for a Drawing view.
 ///
 /// # Errors
@@ -458,7 +519,7 @@ pub(crate) fn camera_window(
             let c = crate::camera_view::chain(cx, &w)?;
             Ok(Some((w, c)))
         }
-        _ => Err(crate::camera_view::staging_owner(&w, "view-space points")),
+        _ => Err(crate::ortho_view::no_drawing_plane(&w, "/view")),
     }
 }
 
@@ -555,6 +616,9 @@ fn view_hits(cx: &Cx, p: &HitParams) -> Result<Hits, CommandError> {
 /// The objects of the Drawing view's current drawing under a view point, top-most first (`inspect.hitTest` in view
 /// space; the `pointer` tool's final hover).
 pub(crate) fn view_hit_list(cx: &Cx, view: Option<&str>, at: crate::shell::Point) -> Result<Vec<HitOut>, CommandError> {
+    if let Some(w) = ortho_window(cx, view)? {
+        return ortho_hits(cx, &w, at);
+    }
     if let Some((_, chain)) = camera_window(cx, view)? {
         let pixel = view_to_output(&chain, at)?;
         return image_hits(cx, Some(chain.scene.as_str()), Some(chain.frame), P::new(pixel.x, pixel.y), true);
@@ -692,6 +756,47 @@ pub(crate) fn inspect_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Resu
     // View space is the Drawing view's pixels (SI-109; M4 C4.2): view points pass through drawing space with the one
     // mapping (design note 6), so `view` converts to and from every other space.
     let (vf, vt) = (p.from == "view", p.to == "view");
+    // A Top or Side view's pixels convert to and from scene points (design note 1 §5; SI-227): a view point is the
+    // scene point with the depth axis at 0; a scene point drops the depth axis.
+    if (vf || vt)
+        && let Some(w) = ortho_window(cx, p.view.as_deref())?
+    {
+        if p.points.iter().any(|q| !(q.x.is_finite() && q.y.is_finite() && q.z.is_none_or(f64::is_finite))) {
+            return Err(super::common::invalid("/points", "points must be finite"));
+        }
+        let o = crate::ortho_view::ortho(cx, &w)?;
+        let pts: Vec<Point3> = if vf {
+            p.points
+                .iter()
+                .map(|q| {
+                    let s = o.view_to_scene(crate::shell::Point { x: q.x, y: q.y }, 0.0);
+                    Point3 { x: s[0], y: s[1], z: Some(s[2]) }
+                })
+                .collect()
+        } else {
+            p.points.clone()
+        };
+        let (from, to) =
+            (if vf { "scene".to_owned() } else { p.from.clone() }, if vt { "scene".to_owned() } else { p.to.clone() });
+        let inner = if from == to {
+            pts
+        } else {
+            let q = ConvertParams { from, to, points: pts, view: None, ..p };
+            inspect_coordinates_convert(cx, q)?.points
+        };
+        let out = if vt {
+            inner
+                .iter()
+                .map(|q| {
+                    let v = o.scene_to_view([q.x, q.y, q.z.unwrap_or(0.0)]);
+                    Point3 { x: v.x, y: v.y, z: None }
+                })
+                .collect()
+        } else {
+            inner
+        };
+        return Ok(Points { points: out });
+    }
     // A Camera view's pixels convert through the camera's output pixels (views note §6): view → image, then the image
     // space's own conversions, and back.
     if (vf || vt)

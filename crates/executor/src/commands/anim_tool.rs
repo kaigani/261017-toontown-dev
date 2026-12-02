@@ -1,6 +1,6 @@
-//! The scene-planning tool (05 §5.0, §19.3; M4 C4.3a): `anim.tool.set`, `anim.tool.get`, `anim.tool.changed`. The
-//! Select and Transform tools are C4.3's (C4.3 plan answer 2); the others of 05 §5.0's table, their tools, and the
-//! *cycle rotate tools* command are M6's.
+//! The scene-planning tool (05 §5.0, §19.3; M4 C4.3a; M6 C6.1): `anim.tool.set`, `anim.tool.get`, `anim.tool.changed`.
+//! Select and Transform are C4.3's; Rotate, Skew, Scale and *cycle rotate tools* C6.1's; Motion and Record C6.2's and the
+//! bone tools C6.3's (ruling F-2).
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -80,23 +80,50 @@ pub(crate) struct ToolResult {
     tool: String,
 }
 
-fn owned_by_m6(what: &str) -> CommandError {
-    CommandError::with_details(
-        codes::COMMAND_NOT_IMPLEMENTED,
-        format!("{what} arrives with M6 (C4.3 builds Select and Transform)"),
-        json!({ "owner": "M6" }),
-    )
+/// The checkpoint that builds a scene tool C6.1 does not (ruling F-2: Motion and Record with C6.2; the bone tools with
+/// C6.3).
+fn owner_of(tool: &str) -> Option<&'static str> {
+    match tool {
+        "motion" | "record" => Some("M6 C6.2"),
+        t if t.starts_with("bone") => Some("M6 C6.3"),
+        _ => None,
+    }
 }
 
-/// `anim.tool.set`: the tools C4.3 builds (the precheck and the handler give the same refusal, ruling O-24).
-pub(crate) fn precheck_tool(_cx: &Cx, v: &serde_json::Value) -> Result<(), CommandError> {
-    if v.get("cycleRotate").and_then(serde_json::Value::as_bool) == Some(true) {
-        return Err(owned_by_m6("the cycle rotate tools command"));
+fn owned_by(tool: &str, owner: &str) -> CommandError {
+    CommandError::with_details(
+        codes::COMMAND_NOT_IMPLEMENTED,
+        format!("the `{tool}` scene tool arrives with {owner}"),
+        json!({ "owner": owner, "tool": tool }),
+    )
+    .hint(format!("the {tool} tool is built in {owner} (ruling F-2); its commands work by id meanwhile"))
+}
+
+/// The tool `anim.tool.set` selects (05 §5.0 line 393's *cycle rotate tools*: Rotate becomes Skew and Skew Rotate; from
+/// any other tool the cycle starts at `tool` when that is Rotate or Skew, else at Rotate).
+fn chosen(current: &str, tool: &str, cycle: bool) -> String {
+    if !cycle {
+        return tool.to_owned();
     }
-    match v.get("tool").and_then(serde_json::Value::as_str) {
-        Some("select" | "transform") | None => Ok(()),
-        Some(t) if SCENE_TOOLS.contains(&t) => Err(owned_by_m6(&format!("the `{t}` scene tool"))),
-        Some(_) => Ok(()),
+    match current {
+        "rotate" => "skew".to_owned(),
+        "skew" => "rotate".to_owned(),
+        _ if tool == "skew" => "skew".to_owned(),
+        _ => "rotate".to_owned(),
+    }
+}
+
+/// `anim.tool.set`: the tools C6.1 builds (the precheck and the handler give the same refusal, ruling O-24).
+pub(crate) fn precheck_tool(cx: &Cx, v: &serde_json::Value) -> Result<(), CommandError> {
+    let cycle = v.get("cycleRotate").and_then(serde_json::Value::as_bool) == Some(true);
+    let Some(t) = v.get("tool").and_then(serde_json::Value::as_str) else { return Ok(()) };
+    if !SCENE_TOOLS.contains(&t) {
+        return Ok(());
+    }
+    let next = chosen(&cx.ui().shell().scene_tool, t, cycle);
+    match owner_of(&next) {
+        Some(owner) => Err(owned_by(&next, owner)),
+        None => Ok(()),
     }
 }
 
@@ -108,16 +135,14 @@ pub(crate) fn precheck_tool(_cx: &Cx, v: &serde_json::Value) -> Result<(), Comma
     scopes = [ui],
     needs_project,
     example(title = "The Transform tool", params = r#"{"tool": "transform"}"#),
-    gui = "the Camera view's scene tools (05 §5); wired in M4 C4.3",
+    example(title = "Cycle the rotate tools", params = r#"{"tool": "rotate", "cycleRotate": true}"#),
+    gui = "the scene views' tools and the Animation tools palette (05 §5); wired in M4 C4.3, M6 C6.1",
 )]
 pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, CommandError> {
-    if p.cycle_rotate {
-        return Err(owned_by_m6("the cycle rotate tools command"));
+    let tool = chosen(&cx.ui().shell().scene_tool, &p.tool.name(), p.cycle_rotate);
+    if let Some(owner) = owner_of(&tool) {
+        return Err(owned_by(&tool, owner));
     }
-    if !matches!(p.tool, SceneTool::Select | SceneTool::Transform) {
-        return Err(owned_by_m6(&format!("the `{}` scene tool", p.tool.name())));
-    }
-    let tool = p.tool.name();
     let shell = cx.ui_mut().shell_mut();
     let changed = shell.scene_tool != tool;
     shell.scene_tool.clone_from(&tool);
@@ -136,7 +161,7 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     scopes = [read],
     needs_project,
     example(title = "The scene-planning tool", params = "{}"),
-    gui = "the Camera view's scene tools (05 §5); wired in M4 C4.3",
+    gui = "the scene views' tools and the Animation tools palette (05 §5); wired in M4 C4.3, M6 C6.1",
 )]
 pub(crate) fn anim_tool_get(cx: &mut Cx, _p: NoParams) -> Result<ToolResult, CommandError> {
     Ok(ToolResult { tool: cx.ui().shell().scene_tool.clone() })

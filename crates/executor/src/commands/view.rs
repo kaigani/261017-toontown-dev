@@ -69,7 +69,8 @@ pub(crate) fn drawing_view<'a>(cx: &'a Cx, view: Option<&str>) -> Result<&'a Vie
             "this needs the Drawing view's mapping; Camera-view points are converted through the current element",
             json!({ "pointer": "/view", "viewId": id, "viewType": w.ty }),
         )),
-        _ => Err(crate::camera_view::staging_owner(w, "view-space points")),
+        // The Top and Side views show the scene edge-on: no drawing plane (05 line 322; SI-227).
+        _ => Err(crate::ortho_view::no_drawing_plane(w, "/view")),
     }
 }
 
@@ -677,15 +678,14 @@ fn scene_of(cx: &Cx, p: Point, into_scene: bool) -> Result<Point, CommandError> 
     }
 }
 
-/// Conversions in a Top or Side view window arrive with those views (M6 C6.1; C4.3 plan answer 1); the precheck and
-/// the handler give the same refusal (ruling O-24; C42A-R1-08). The Drawing and Camera views convert.
-fn staging_refusal(w: &ViewWindow, converts: bool) -> Result<(), CommandError> {
-    if matches!(w.ty, ViewType::Top | ViewType::Side) && converts {
-        let mut e = crate::camera_view::staging_owner(w, "conversions");
-        if let Some(d) = e.details.as_object_mut() {
-            d.insert("pointer".into(), json!("/viewId"));
-        }
-        return Err(e);
+/// Conversions in a Top or Side view window (M6 C6.1; design note 1 §2; SI-227): view pixels and scene points (the visible
+/// axes' scene values) convert; a drawing point does not exist there (no drawing plane, 05 line 322). The precheck and
+/// the handler give the same refusal (ruling O-24; C42A-R1-08).
+fn staging_refusal(w: &ViewWindow, from: Space, to: Space) -> Result<(), CommandError> {
+    if matches!(w.ty, ViewType::Top | ViewType::Side) && from != to && (from == Space::Drawing || to == Space::Drawing)
+    {
+        let pointer = if from == Space::Drawing { "/from" } else { "/to" };
+        return Err(crate::ortho_view::no_drawing_plane(w, pointer));
     }
     Ok(())
 }
@@ -694,7 +694,9 @@ fn staging_refusal(w: &ViewWindow, converts: bool) -> Result<(), CommandError> {
 pub(crate) fn precheck_convert(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     let Some(id) = v.get("viewId").and_then(Value::as_str) else { return Ok(()) };
     let Ok(w) = cx.ui().shell().view(id) else { return Ok(()) };
-    staging_refusal(w, v.get("from") != v.get("to"))
+    let space = |k: &str| serde_json::from_value::<Space>(v.get(k).cloned().unwrap_or(Value::Null)).ok();
+    let (Some(from), Some(to)) = (space("from"), space("to")) else { return Ok(()) };
+    staging_refusal(w, from, to)
 }
 
 #[command(
@@ -710,9 +712,17 @@ pub(crate) fn precheck_convert(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 pub(crate) fn view_coordinates_convert(cx: &mut Cx, p: ConvertParams) -> Result<PointResult, CommandError> {
     let point = finite(p.point, "/point")?;
     let w = cx.ui().shell().view(&p.view_id)?.clone();
-    staging_refusal(&w, p.from != p.to)?;
+    staging_refusal(&w, p.from, p.to)?;
     if w.ty == ViewType::Camera && p.from != p.to {
         return camera_convert(cx, &w, point, p.from, p.to);
+    }
+    if matches!(w.ty, ViewType::Top | ViewType::Side) && p.from != p.to {
+        let o = crate::ortho_view::ortho(cx, &w)?;
+        let out = match p.from {
+            Space::View => o.plane_to_scene2(crate::camera_view::apply(&o.view_to_plane, point)),
+            _ => crate::camera_view::apply(&o.plane_to_view, o.scene2_to_plane(point)),
+        };
+        return Ok(PointResult { point: out });
     }
     // Into drawing space, then out of it.
     let d = match p.from {

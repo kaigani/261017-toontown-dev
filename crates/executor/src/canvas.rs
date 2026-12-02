@@ -220,6 +220,51 @@ pub struct SceneCamera {
     pub camera_to_view: [f64; 6],
 }
 
+/// A Top or Side view's mapping (form 1.3; design note 1 §2): plane coordinates (fields, y up; Top (X, −Z), Side (−Z,
+/// Y)) → view pixels, and the view pixels per field at zoom 1.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneOrtho {
+    /// Plane → view pixels.
+    pub plane_to_view: [f64; 6],
+    /// View pixels per field at zoom 1 (SI-227).
+    pub pixels_per_field: f64,
+}
+
+/// An element seen edge-on in a Top or Side view (form 1.3; 05 line 334).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSegment {
+    /// The element.
+    pub element_id: String,
+    /// The four corners of its drawing's bounds in view pixels (on one line for a cel facing the camera).
+    pub outline: [[f64; 2]; 4],
+    /// In the staging selection.
+    pub selected: bool,
+    /// Locked (not pickable, 05 §6.6).
+    pub locked: bool,
+    /// The current element.
+    pub current: bool,
+}
+
+/// A camera in a Top or Side view (form 1.3; 05 lines 335, 343; §12.4).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneOrthoCamera {
+    /// The camera element.
+    pub element_id: String,
+    /// The scene's current camera.
+    pub current: bool,
+    /// In the staging selection.
+    pub selected: bool,
+    /// Its position in view pixels.
+    pub position: [f64; 2],
+    /// The ends of the field-of-view wedge's two edges (horizontal FOV in Top, vertical in Side), view pixels.
+    pub wedge: [[f64; 2]; 2],
+    /// The wedge handles (dragged from M6 C6.2, ruling F-3), at the edges' ends.
+    pub handles: [[f64; 2]; 2],
+}
+
 /// The selection display options (02 lines 959-961), as `drawAid.selectionDisplay.set` sets them.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
@@ -323,6 +368,19 @@ pub struct Scene {
     /// without a project or a palette.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_colour: Option<String>,
+    /// Form 1.3 (M6 C6.1, design note 1 §3): a Top or Side view's mapping; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ortho: Option<SceneOrtho>,
+    /// Form 1.3: a Top or Side view's elements seen edge-on, back to front; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segments: Option<Vec<SceneSegment>>,
+    /// Form 1.3: a Top or Side view's cameras with their field-of-view wedges; absent in the other views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cameras: Option<Vec<SceneOrthoCamera>>,
+    /// Form 1.3, the three scene views: paths, motion points, frame markers, pivot paths, ghosts, arms and the arrow
+    /// keys' nudge (design note 2 §5), in the view's overlay space; absent in the Drawing view.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub staging: Option<crate::scene_overlay::StagingOverlay>,
     /// Whether the view shows the current element (rulings D-79, D-80): always in the Drawing view; in the Camera view
     /// when the composition would draw it, ink or not (an empty drawing, or one of invisible strokes only, is still
     /// shown). The window's alone: not part of the scene answer.
@@ -388,7 +446,7 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.2";
+pub const SCENE_FORM: &str = "1.3";
 
 /// The Contour Editor's overlay (§11.8), in drawing units.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
@@ -590,6 +648,10 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         selection: None,
         current_shown: true,
         current_colour: crate::commands::draw_stroke::current_colour(&s.app, doc),
+        ortho: None,
+        segments: None,
+        cameras: None,
+        staging: None,
         contours: None,
         tool_box: None,
         text_edit: None,
@@ -693,6 +755,10 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         overlays: None,
         current_shown: false,
         current_colour: crate::commands::draw_stroke::current_colour(cx.app(), doc),
+        ortho: None,
+        segments: None,
+        cameras: None,
+        staging: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -833,6 +899,164 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         size: [chain.width, chain.height],
         camera_to_view: chain.output_to_view,
     }));
+    // Form 1.3: the display options' overlays (design note 2 §5), in camera output pixels, and the scene tool's
+    // furniture in view pixels (design note 2 §4), from the boxes the view shows.
+    let shown = crate::scene_gesture::camera_boxes(&chain, &list);
+    let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
+    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
+    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;
+    out.staging = Some(staging);
+    Ok(out)
+}
+
+/// A Top or Side view's composition (form 1.3; 05 §3.3-§3.4; design note 1 §3): every element of the scene with a
+/// drawing seen edge-on (its drawing bounds' four corners through its world matrix, projected to the view's plane),
+/// back to front as the final renderer orders them; the cameras with their field-of-view wedges; the display options'
+/// overlays. No drawing geometry is loaded (`entries` is empty).
+///
+/// # Errors
+/// `no.project`; `render.noScene`; the evaluator's refusals.
+pub(crate) fn ortho_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, CommandError> {
+    use crate::commands::render_list::{self, DU_PER_FIELD, Overrides, Request, Verdict};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let o = crate::ortho_view::ortho(cx, &w)?;
+    let doc = cx.document()?;
+    let sc = doc.scene(&o.scene);
+    let background =
+        sc.map_or([240, 240, 240, 255], |sc| rgba(&sc.background_colour().to_string(), [240, 240, 240, 255]));
+    let aids = &cx.ui().drawing().aids;
+    let mut out = Scene {
+        scene_form: SCENE_FORM.to_owned(),
+        document_rev: doc.document_rev(),
+        view_id: view_id.to_owned(),
+        view_type: w.ty.as_str().to_owned(),
+        background,
+        grid: SceneGrid { visible: false, ty: aids.grid.ty.clone(), overlay: false },
+        entries: Vec::new(),
+        colours: std::collections::BTreeMap::new(),
+        palette_stamp: 0,
+        drawing_pivot: None,
+        selection: None,
+        frame: Some(o.frame),
+        camera: None,
+        overlays: None,
+        contours: None,
+        tool_box: None,
+        text_edit: None,
+        text_boxes: None,
+        current_shown: false,
+        current_colour: None,
+        ortho: Some(SceneOrtho { plane_to_view: o.plane_to_view, pixels_per_field: o.ppf }),
+        segments: Some(Vec::new()),
+        cameras: Some(Vec::new()),
+        staging: None,
+    };
+    let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
+    let kept: Vec<Id> = ["timeline", "xsheet", "staging"]
+        .iter()
+        .flat_map(|c| cx.app().selection_list(c).iter())
+        .filter_map(|k| Id::parse(k).ok())
+        .collect();
+    let keep_visible = aids.selection_display.keep_selection_visible;
+    let current = cx.app().element.clone();
+    let camera = sc.and_then(|s| s.current_camera_id().clone());
+    let mut ev = crate::commands::anim_common::evaluator(doc, "composing the Top or Side view");
+    if camera.is_some() {
+        let (width, height) = crate::commands::render::output_size(doc, None, None, 1.0)?;
+        let overrides = Overrides::default();
+        let req = Request {
+            scene: &o.scene,
+            frame: o.frame,
+            camera: None,
+            width,
+            height,
+            only: None,
+            overrides: &overrides,
+            never_wait: true,
+        };
+        let list = render_list::build(doc, &req, &mut ev)?;
+        let segments = out.segments.get_or_insert_with(Vec::new);
+        for en in &list.entries {
+            let shown = matches!(en.verdict, Verdict::Drawn | Verdict::OutOfFrame | Verdict::BehindCamera)
+                || (en.verdict == Verdict::Hidden && keep_visible && kept.contains(&en.id));
+            let Some(b) = en.bounds.filter(|_| shown) else { continue };
+            let corner = |x: f64, y: f64| {
+                let p = o.scene_to_view(en.world.apply([x / DU_PER_FIELD, y / DU_PER_FIELD, 0.0]));
+                [p.x, p.y]
+            };
+            segments.push(SceneSegment {
+                element_id: en.id.as_str().to_owned(),
+                outline: [
+                    corner(b.min_x, b.min_y),
+                    corner(b.max_x, b.min_y),
+                    corner(b.max_x, b.max_y),
+                    corner(b.min_x, b.max_y),
+                ],
+                selected: selected.contains(&en.id),
+                locked: doc.element(&en.id).is_some_and(|e| *e.locked()),
+                current: current.as_ref() == Some(&en.id),
+            });
+        }
+    }
+    // The cameras and their wedges (05 lines 335, 343): the edges at twice the camera's distance to the table plane.
+    if let Some(s) = sc {
+        let cams: Vec<Id> = doc
+            .tree_order(s)
+            .into_iter()
+            .filter(|e| {
+                doc.element(e).is_some_and(|x| *x.element_type() == tt_model::entities::element::ElementType::Camera)
+            })
+            .collect();
+        let (width, height) = crate::commands::render::output_size(doc, None, None, 1.0)?;
+        let cameras = out.cameras.get_or_insert_with(Vec::new);
+        for id in cams {
+            let v = ev.camera(&id, f64::from(o.frame)).map_err(crate::commands::anim_common::eval_error)?;
+            let half_h = (v.fov / 2.0).to_radians();
+            let half = if w.ty == crate::shell::ViewType::Side {
+                (half_h.tan() * f64::from(height) / f64::from(width.max(1))).atan()
+            } else {
+                half_h
+            };
+            let reach = (2.0 * v.position[2].abs()).max(1.0);
+            let (sin, cos) = half.sin_cos();
+            let p = v.position;
+            let (a, b) = if w.ty == crate::shell::ViewType::Side {
+                ([p[0], p[1] + reach * sin, p[2] - reach * cos], [p[0], p[1] - reach * sin, p[2] - reach * cos])
+            } else {
+                ([p[0] - reach * sin, p[1], p[2] - reach * cos], [p[0] + reach * sin, p[1], p[2] - reach * cos])
+            };
+            let at = |q: [f64; 3]| {
+                let v = o.scene_to_view(q);
+                [v.x, v.y]
+            };
+            cameras.push(SceneOrthoCamera {
+                element_id: id.as_str().to_owned(),
+                current: camera.as_ref() == Some(&id),
+                selected: selected.contains(&id),
+                position: at(p),
+                wedge: [at(a), at(b)],
+                handles: [at(a), at(b)],
+            });
+        }
+    }
+    let mut boxes: Vec<(Id, [f64; 4])> = Vec::new();
+    for s in out.segments.iter().flatten() {
+        let Ok(id) = Id::parse(&s.element_id) else { continue };
+        let xs = s.outline.map(|q| q[0]);
+        let ys = s.outline.map(|q| q[1]);
+        let lo = |v: [f64; 4]| v.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = |v: [f64; 4]| v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        boxes.push((id, [lo(xs), lo(ys), hi(xs), hi(ys)]));
+    }
+    for c in out.cameras.iter().flatten() {
+        let Ok(id) = Id::parse(&c.element_id) else { continue };
+        let r = crate::scene_pick::CAMERA_PX;
+        boxes.push((id, [c.position[0] - r, c.position[1] - r, c.position[0] + r, c.position[1] + r]));
+    }
+    let mapping = crate::scene_mapping::SceneMapping::Ortho(o);
+    let mut staging = crate::scene_overlay::build(cx, &mapping)?;
+    staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &boxes)?;
+    out.staging = Some(staging);
     Ok(out)
 }
 

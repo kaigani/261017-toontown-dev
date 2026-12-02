@@ -1067,6 +1067,75 @@ impl ExecutorHandle {
     }
 
     fn pointer_routed(&self, origin: crate::types::Origin, request: Value, route: bool) -> crate::types::Envelope {
+        self.pointer_routed_grab(origin, request, route, None)
+    }
+
+    /// [`ExecutorHandle::pointer_in_window`] for a scene-view gesture whose press the window recorded with
+    /// [`ExecutorHandle::scene_press`] (design note 2 §7): the gesture acts on what the press found.
+    #[must_use]
+    pub fn pointer_in_window_grab(
+        &self,
+        origin: crate::types::Origin,
+        request: Value,
+        grab: Option<u64>,
+    ) -> crate::types::Envelope {
+        self.pointer_routed_grab(origin, request, false, grab)
+    }
+
+    /// A press in a scene view (design note 2 §7; M6 C6.1): `{view, x, y, modifiers}` in view pixels. The kernel records
+    /// what the press grabs and the targets' state, and answers `{grabId, grab}`; the window sends the gesture at its
+    /// release with the grab id (`pointer_in_window_grab`). `scene_abort` drops it (Escape, lost capture). Never
+    /// blocks past the budget.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed request; `project.none`; the mapping's refusals; `command.timeout`.
+    pub fn scene_press(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the press must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> =
+            request.get("modifiers").and_then(|m| serde_json::from_value(m.clone()).ok()).unwrap_or_default();
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let stored = core.session().map(|s| s.ui.shell().scene_tool.clone()).unwrap_or_default();
+            let tool = crate::scene_gesture::acting_tool(&stored, mods).to_owned();
+            let rec = core
+                .with_lent_session(|cx| crate::scene_gesture::press(cx, &view, crate::shell::Point { x, y }, &tool))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let grab = format!("{:?}", rec.grab);
+            let id = crate::gesture::store_press(core, rec).ok_or_else(crate::cx::no_project)?;
+            Ok(json!({ "grabId": id, "tool": tool, "grab": grab }))
+        })?
+    }
+
+    /// Drops a scene press (Escape, a lost capture, an engine restart: nothing runs; design note 2 §7).
+    ///
+    /// # Errors
+    /// `command.timeout`.
+    pub fn scene_abort(&self, grab: u64) -> Result<(), CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(s) = core.session_mut() {
+                s.timeline.scene_grabs.remove(&grab);
+            }
+        })
+    }
+
+    fn pointer_routed_grab(
+        &self,
+        origin: crate::types::Origin,
+        request: Value,
+        route: bool,
+        grab: Option<u64>,
+    ) -> crate::types::Envelope {
         let raw = request.clone();
         let req: crate::gesture::PointerRequest = match serde_json::from_value(request) {
             Ok(r) => r,
@@ -1115,7 +1184,7 @@ impl ExecutorHandle {
         // commands; an agent's call, routed or not, still gets the objects under the pointer).
         let hover_objects = route || !matches!(origin, crate::types::Origin::User);
         let run = crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
-            let out = crate::gesture::run(core, &origin, &req, hover_objects);
+            let out = crate::gesture::run(core, &origin, &req, hover_objects, grab);
             let rev = core.session().and_then(|s| s.project.as_ref()).map(|p| p.doc.document_rev());
             match out {
                 Ok(o) => o.envelope(rev),

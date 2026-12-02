@@ -404,11 +404,6 @@ pub(crate) struct PathDisplayParams {
     visible: bool,
 }
 
-/// Whether node `id` of scene `scene` shows its path by its own switch (SI-229).
-pub(crate) fn path_shown(cx: &Cx, scene: &Id, id: &Id) -> bool {
-    cx.session().timeline.path_display.get(scene.as_str()).is_some_and(|s| s.contains(id.as_str()))
-}
-
 #[command(
     id = "anim.node.pathDisplay.set",
     kind = ui,

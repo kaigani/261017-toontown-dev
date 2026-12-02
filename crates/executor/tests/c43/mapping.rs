@@ -182,41 +182,47 @@ fn v8_scene_and_camera_view_points_in_every_declared_use() {
     let hover = &env.result.unwrap()["hover"];
     near(pt(&hover["view"]), v, 1e-6, "pointer drawing space");
     near(pt(&hover["drawing"]), d, 1e-6, "pointer hover drawing point");
-    // Top and Side: every use refuses with owner M6 C6.1.
+    // Top and Side (M6 C6.1, design note 1 §2, §4-§6; SI-227): what needs a drawing plane refuses, naming the view type;
+    // everything that maps the scene works.
     for view in ["topView", "sideView"] {
-        let m6 = |e: tt_registry::CommandError, what: &str| {
-            assert_eq!(e.code, "command.notImplemented", "{what} {view}: {e:?}");
-            assert_eq!(e.details["milestone"], "M6 C6.1", "{what} {view}: {e:?}");
+        let plane = |e: tt_registry::CommandError, what: &str| {
+            assert_eq!(e.code, "arg.invalid", "{what} {view}: {e:?}");
+            assert!(e.details["viewType"].is_string(), "{what} {view}: {e:?}");
         };
-        m6(
+        plane(
             err(&h, "draw.pivot.set", json!({ "point": { "x": 1, "y": 1 }, "space": "view", "view": view })),
             "draw.pivot.set",
         );
-        m6(
+        plane(
             err(
                 &h,
                 "view.coordinates.convert",
                 json!({ "viewId": view, "point": { "x": 1, "y": 1 }, "from": "view", "to": "drawing" }),
             ),
-            "convert",
+            "convert to drawing",
         );
-        m6(
-            err(&h, "inspect.hitTest", json!({ "space": "view", "view": view, "point": { "x": 1, "y": 1 } })),
-            "hitTest",
+        let s = ok(
+            &h,
+            "view.coordinates.convert",
+            json!({ "viewId": view, "point": { "x": 1, "y": 1 }, "from": "view", "to": "scene" }),
         );
-        m6(
-            err(&h, "anim.view.coords.get", json!({ "viewId": view, "points": [{ "x": 0, "y": 0 }], "from": "scene" })),
-            "coords",
+        let back = ok(
+            &h,
+            "view.coordinates.convert",
+            json!({ "viewId": view, "point": s["point"], "from": "scene", "to": "view" }),
         );
-        m6(
-            h.pointer(Origin::User, json!({ "view": view, "events": [{ "type": "hover", "x": 1, "y": 1 }] }))
-                .error
-                .unwrap(),
-            "pointer",
+        near(pt(&back["point"]), (1.0, 1.0), 1e-9, "convert view → scene → view");
+        ok(&h, "inspect.hitTest", json!({ "space": "view", "view": view, "point": { "x": 1, "y": 1 } }));
+        ok(&h, "anim.view.coords.get", json!({ "viewId": view, "points": [{ "x": 0, "y": 0 }], "from": "scene" }));
+        let hover = h.pointer(Origin::User, json!({ "view": view, "events": [{ "type": "hover", "x": 1, "y": 1 }] }));
+        assert!(hover.is_ok(), "pointer {view}: {hover:?}");
+        let drawing = h.pointer(
+            Origin::User,
+            json!({ "view": view, "space": "drawing", "events": [{ "type": "hover", "x": 1, "y": 1 }] }),
         );
-        m6(h.canvas_scene(view).unwrap_err(), "canvas_scene");
-        let shot = run(&h, "inspect.screenshot", json!({ "target": view }));
-        m6(shot.error.unwrap(), "screenshot");
+        plane(drawing.error.unwrap(), "pointer drawing space");
+        let scene = h.canvas_scene(view).unwrap();
+        assert_eq!(scene.view_type, if view == "topView" { "top" } else { "side" });
     }
     // The Drawing view refuses scene and camera points in `pointer` (SI-125), as before.
     let e = h.pointer(
@@ -273,9 +279,9 @@ fn c43a_r1_01_draw_view_mapping_get_publishes_the_camera_views_mapping() {
         let t = ok(&h, "view.transform.get", json!({ "viewId": "cameraView" }));
         assert_eq!(r["zoom"], t["zoom"], "state {i}");
     }
-    // Top and Side views are M6 C6.1's.
+    // Top and Side views have no drawing plane (05 line 322; SI-227; M6 C6.1).
     let e = err(&h, "draw.viewMapping.get", json!({ "view": "topView" }));
-    assert_eq!((e.code.as_str(), &e.details["milestone"]), ("command.notImplemented", &json!("M6 C6.1")));
+    assert_eq!((e.code.as_str(), &e.details["viewType"]), ("arg.invalid", &json!("top")));
 }
 
 /// A deterministic generator (SplitMix64) for the seeded table below.

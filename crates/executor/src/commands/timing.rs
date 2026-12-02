@@ -864,6 +864,9 @@ pub(crate) struct TimelineState {
     /// The nodes whose motion path is shown by their own switch, by scene ID (`anim.node.pathDisplay.set`, 05 §4 line
     /// 371; saved in `session.json`, SI-229; M6 C6.1).
     pub path_display: BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// The scene views' presses awaiting their release, by grab id (design note 2 §7; M6 C6.1).
+    pub scene_grabs: BTreeMap<u64, crate::scene_gesture::Press>,
+    pub scene_grab_seq: u64,
 }
 
 // ----- cell notes (04 §7.2; SI-093) ------------------------------------------------------------------------------------

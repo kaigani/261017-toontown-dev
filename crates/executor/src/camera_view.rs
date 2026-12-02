@@ -329,7 +329,8 @@ pub(crate) fn addressing_for(
                 let inv = invert(&to_view).ok_or_else(|| behind(&e))?;
                 Ok((Some(inv), scale_of(&to_view)))
             }
-            _ => Err(staging_owner(w, "view-space points")),
+            // The Top and Side views show the scene edge-on: no drawing plane (05 line 322; SI-227).
+            _ => Err(crate::ortho_view::no_drawing_plane(w, "/view")),
         }
     };
     match space {

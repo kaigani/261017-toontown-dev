@@ -1,7 +1,7 @@
 {
   "generation": 3,
   "scene": {
-    "sceneForm": "1.1",
+    "sceneForm": "1.3",
     "viewId": "cameraView",
     "documentRev": 12,
     "viewType": "camera",
@@ -153,6 +153,78 @@
         "keepSelectionVisible": false
       },
       "currentOnTop": true
+    },
+    "staging": {
+      "paths": [
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "points": [
+            [
+              700,
+              520
+            ],
+            [
+              960,
+              400
+            ],
+            [
+              1220,
+              520
+            ]
+          ],
+          "motionPoints": [
+            {
+              "id": "ch_01K742SG13A/mp_01K742SG13B",
+              "kind": "key",
+              "frame": 1,
+              "at": [
+                700,
+                520
+              ]
+            },
+            {
+              "id": "ch_01K742SG13A/mp_01K742SG13C",
+              "kind": "control",
+              "frame": 7.412,
+              "at": [
+                960,
+                400
+              ]
+            }
+          ],
+          "current": [
+            880,
+            430
+          ]
+        }
+      ],
+      "markers": [
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 1,
+          "at": [
+            700,
+            520
+          ]
+        }
+      ],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": {
+        "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+        "right": {
+          "x": 0.00625,
+          "y": 0,
+          "z": 0
+        },
+        "up": {
+          "x": 0,
+          "y": 0.00625,
+          "z": 0
+        }
+      },
+      "thinned": false
     }
   }
 }
