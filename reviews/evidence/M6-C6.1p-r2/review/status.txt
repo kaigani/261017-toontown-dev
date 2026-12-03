@@ -1,3 +1,7 @@
 profile exit 0
 builder memory exit 0
 reviewer memory exit 101
+bank commit_path exit 101
+bank c61_tools exit 101
+scene commit_path exit 101
+scene c61_tools exit 101
