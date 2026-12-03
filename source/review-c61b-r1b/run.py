@@ -14,6 +14,7 @@ async def test(t,n):
   old.key(0x1b);old.key(0x1b);D.front();out.setdefault('menus',[]).append({'label':label,'enabled':D.native_enabled([root,label])});D.choose_menu([root,'Select',label[7:]] if label.startswith('Select ') else [root,'Stretch' if label=='Stretch...' else label]);await asyncio.sleep(.8)
  async def select(name):
   await c('app.context.set',{'elementId':els[name],'frame':1});await c('edit.selection.set',{'context':'staging','ids':[els[name]]});await c('edit.selection.set',{'context':'timeline','ids':[els[name]]});await asyncio.sleep(.6)
+ def scene():return t.cdp.js("window.__TAURI_INTERNALS__.invoke('canvas_scene',{json:JSON.stringify({viewId:'cameraView'})}).then(x=>JSON.parse(typeof x==='string'?x:new TextDecoder().decode(x)))")['scene']
  def tree():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties|Menu|slot|cameraView/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,title:e.title}))")
  try:
   await c('project.create',{'name':'C61BPartB','onUnsaved':'fail'});els={}
@@ -44,8 +45,9 @@ async def test(t,n):
    await select('Peg-A')
    for label in ['Select Previous Sibling','Select Next Sibling']:await menu(label);await snap(label)
   if n==5:
+   out['pathsOff']=scene()['staging']
    for label in ['Show All Pegs','Pivot Path','Peg Ghosts','Element Arms','Frame Markers']:
-    D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.6);await snap(label)
+    D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.6);await snap(label);a=D.native_item(['View','Staging Display',label]);out.setdefault('marks',[]).append({'label':label,'checked':bool(D.u32.GetMenuState(a[0],a[1],0x400)&8)});out['pathsOn']=scene()['staging']
   if n==7:
    t.click('properties.page.element');await asyncio.sleep(.8);out['fields']=tree()
    for field,value,enter in [('rotation','30',True),('skew','95',True),('scaleX','2',True),('offsetX','5',False)]:
