@@ -86,7 +86,7 @@ async def test(t,n):
   if n==9:
    await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);bob=inside('cameraView')
    await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);alice=inside('cameraView')
-   await c('anim.pegOnlyMode.set',{'enabled':True});click(bob);await state('pegBob');click(alice);await state('pegAlice');out['pegStatus']=await c('ui.statusBar.get',{})
+   await c('anim.pegOnlyMode.set',{'enabled':True});click(bob);await state('pegBob');await c('edit.selection.set',{'context':'staging','ids':[]});click(alice);out['pegUI']=ui();out['pegStatus']=await c('ui.statusBar.get',{});await state('pegAlice')
    await c('anim.pegOnlyMode.set',{'enabled':False});await c('element.lock.set',{'elementIds':[els['Alice']],'locked':True});click(alice);await state('locked')
    await c('element.lock.set',{'elementIds':[els['Alice']],'locked':False});click(bob);hold(0x10,True);click(alice);hold(0x10,False);await state('extended')
    b=box('cameraView');drag([b[0]-25,b[1]-25],[b[2]+25,b[3]+25]);await state('rubber')
