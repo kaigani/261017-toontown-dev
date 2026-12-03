@@ -238,6 +238,9 @@ COVERAGE: dict[str, dict] = {
        for i, label in SCENE_MENU.items()},
     **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
        for i, label in SCENE_OWN.items()},
+    # Effects in Views (05 line 376): `fx.allEffects.set` is M7's (SI-226; ruling F-47 item 1, C61B-R1B-02).
+    "cameraView.sceneMenu.display.effects": {"reason": f"fx.allEffects.set {LATER} (owner M7, SI-226); its check mark "
+                                                       "is the views' state, effects shown (ruling F-47 item 1)"},
     "cameraView.slot": {"rows": both("slot")},
     # Dialog buttons: their D-44 rows.
     "checkProject.repair": {"d44": ["Check Project › Repair"]},

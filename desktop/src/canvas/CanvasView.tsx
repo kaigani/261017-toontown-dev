@@ -975,6 +975,7 @@ export function CanvasView({
         scene?.viewType ?? null,
         scene?.staging?.furniture?.tool ?? null,
         scene?.staging?.furniture?.box ?? null,
+        scene?.cameras ?? null,
         previewKind,
         pv,
         ov !== null,
@@ -1011,6 +1012,11 @@ export function CanvasView({
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
         ...(scene?.staging?.furniture
           ? { furniture: { tool: scene.staging.furniture.tool, box: scene.staging.furniture.box } }
+          : {}),
+        // A Top or Side view's cameras and their field-of-view handles in view pixels (M6 C6.1b round 1): where the
+        // OS-form row presses a wedge handle (ruling F-46 item 2).
+        ...(scene?.cameras?.length
+          ? { cameras: scene.cameras.map((c) => ({ elementId: c.elementId, handles: c.handles })) }
           : {}),
         // The Contour Editor's overlay and, during a drag, its preview's changed anchors in view pixels (PV2).
         ...(contourShown ? { contours: contourShown } : {}),

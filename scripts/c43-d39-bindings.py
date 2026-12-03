@@ -3057,6 +3057,127 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "disabled": None, "family": "scene",
                      **({"osOnly": True, "mcpReason": menu_reason} if item in completed else {})})
 
+    # ----- M6 C6.1b round 1: the staging keys (ruling F-41, F-46 item 4), the camera wedge's press (F-46 item 2) and
+    # Attach to Next Object disabled with its reason (F-47 item 3) -----
+    async def staging_mode():
+        await cmd("app.mode.set", {"mode": "staging"})
+
+    async def drawing_mode():
+        with contextlib.suppress(Exception):
+            await cmd("app.mode.set", {"mode": "drawing"})
+
+    async def depth_state():
+        # Ann's static transform (its Z is the depth a nudge moves).
+        g = await cmd("anim.node.get", {"nodeId": tree["Ann"]})
+        return {"z": json.dumps(g.get("static"), sort_keys=True)}
+
+    for keys, vk, direction in (("Primary+Alt+Up", 0x26, "forward"), ("Primary+Alt+Down", 0x28, "backward")):
+        rows.append({"name": f"Animation keys › Move {direction.title()} ({keys})",
+                     "spec": f"{spec_line('anim.depth.move')}; 05 §6.4; ruling F-41 (the keys in the staging context)",
+                     "action": ("key", vk, keys, "cameraView", (0x11, 0x12)),
+                     "expect": ("anim.depth.move", {"direction": direction}), "match": has({"direction": direction}),
+                     "label": f"Move {direction.title()} Element", "setup": tree_setup(staging_mode, pick("Ann")),
+                     "state": depth_state, "effect": lambda b, a, k: a["z"] != b["z"], "after": drawing_mode,
+                     "disabled": None, "family": "scene"})
+
+    async def tool_state():
+        return {"tool": (await cmd("anim.tool.get", {})).get("tool")}
+
+    async def rotate_tool():
+        await cmd("anim.tool.set", {"tool": "rotate"})
+
+    rows.append({"name": "Animation keys › Cycle Rotate Tools (Shift+R)",
+                 "spec": f"{spec_line('anim.tool.set')}; 05 §5.0 (cycle rotate tools); ruling F-41",
+                 "action": ("key", 0x52, "Shift+R", "cameraView", (0x10,)),
+                 "expect": ("anim.tool.set", {"tool": "rotate", "cycleRotate": True}),
+                 "match": has({"cycleRotate": True}), "label": None,
+                 "setup": tree_setup(staging_mode, rotate_tool), "state": tool_state,
+                 "effect": lambda b, a, k: b["tool"] == "rotate" and a["tool"] == "skew", "after": drawing_mode,
+                 "disabled": None, "family": "scene"})
+
+    async def top_shown():
+        await cmd("window.panel.set", {"panelId": "topView", "visible": True})
+        await cmd("view.active.set", {"viewId": "topView"})
+        await asyncio.sleep(0.5)
+
+    def top_summary():
+        v = t.cdp.js("document.querySelector('[data-tt-id=\"topView.canvas\"]')?.getAttribute('data-tt-value') ?? '{}'")
+        try:
+            return json.loads(v or "{}")
+        except ValueError:
+            return {}
+
+    async def wedge_points():
+        # The camera's first field-of-view handle as the Top view draws it (its canvas summary), then a short drag.
+        for _ in range(40):
+            cams = top_summary().get("cameras") or []
+            if cams and cams[0].get("handles"):
+                hx, hy = cams[0]["handles"][0]
+                return [(hx, hy), (hx + 8, hy), (hx + 16, hy + 2), (hx + 24, hy + 4)]
+            await asyncio.sleep(0.25)
+        raise RuntimeError("the Top view publishes no camera handle")
+
+    async def wedge_state():
+        return {"cameras": json.dumps(top_summary().get("cameras") or []),
+                "status": t.cdp.js("document.querySelector('[data-tt-id=\"status.line\"]')?.textContent ?? ''")}
+
+    rows.append({"name": "Top view › a press on the camera's field-of-view handle: nothing changes, the status line "
+                         "names its owner",
+                 "spec": "05 §19.1 item 1 (lines 1174-1177); ruling F-3; F-46 item 2 (C61B-R1-03)",
+                 "action": ("gesture", "topView", "select", wedge_points, []), "expect": None, "label": None,
+                 "setup": status_cleared(tree_setup(top_shown)), "state": wedge_state,
+                 "effect": lambda b, a, k: a["cameras"] == b["cameras"] and "M6 C6.2" in (a["status"] or ""),
+                 "disabled": None, "osOnly": True, "family": "scene",
+                 "mcpReason": "the status line is the window's: an agent's gesture answers the refusal to the agent"})
+
+    attach_seen: dict = {}
+
+    async def attach_disabled_flow():
+        # A real secondary click on the Camera view's canvas opens the scene menu; the item is read disabled with its
+        # reason once the kernel's availability answered, then really clicked (a disabled item sends nothing).
+        ident = "cameraView.sceneMenu.attach"
+        r = t.rect("cameraView.canvas")
+        if not r or r.get("hidden"):
+            raise RuntimeError("no Camera view canvas")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        right_click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+        read = f"document.querySelector('[data-tt-id=' + JSON.stringify({json.dumps(ident)}) + ']')"
+        title = None
+        for _ in range(50):
+            title = t.cdp.js(read + "?.getAttribute('title') ?? null")
+            if title:
+                break
+            await asyncio.sleep(0.1)
+        attach_seen["disabled"] = t.cdp.js(read + "?.getAttribute('aria-disabled') ?? null")
+        attach_seen["title"] = title or ""
+        t.click(ident)
+        key(0x1B)
+        return "a real secondary click on cameraView.canvas, the item read, then a real click on it"
+
+    async def attach_state():
+        st = await tree_state()
+        st["seen"] = dict(attach_seen)
+        return st
+
+    async def first_top():
+        # The first node at the top level: no peg or effect comes before it at its level (attach to next object).
+        order = (await tree_state())["order"]
+        if order:
+            await cmd("edit.selection.set", {"context": "staging", "ids": [order[0]]})
+
+    rows.append({"name": "Camera view context menu (scene tool) › Attach to Next Object with no next object: disabled "
+                         "with its reason",
+                 "spec": f"{spec_line('anim.hierarchy.attach')}; O-10 (disabled with the precheck's reason); "
+                         "ruling F-47 item 3",
+                 "action": ("none",), "custom": attach_disabled_flow, "expect": None, "label": None,
+                 "setup": tree_setup(first_top), "state": attach_state,
+                 "effect": lambda b, a, k: a["rows"] == b["rows"] and a["seen"].get("disabled") == "true"
+                 and " — " in (a["seen"].get("title") or ""),
+                 "disabled": None, "osOnly": True, "family": "scene",
+                 "mcpReason": "a disabled item's reason is the window's tooltip; an agent's call answers the refusal"})
+
     # ----- C4.4a: the dock tab's panel checklist on the shared menu (01 §5.4 lines 387-388; design note 1 §9): each
     # panel's visibility toggled as the kernel completes the reference (shown and in front: hide; else show) -----
     async def panel_list():
