@@ -629,12 +629,6 @@ impl Index {
         self.locations_of(self.entries.iter().filter(move |(_, e)| e.max_rev >= rev)).filter(move |l| l.rev == rev)
     }
 
-    /// The objects whose `rev` is newer than `rev` (their winning locations, once each, in [`Index::iter`]'s order): only
-    /// the entries holding such an object are read.
-    pub(super) fn newer_than(&self, rev: u64) -> impl Iterator<Item = &Location> {
-        self.locations_of(self.entries.iter().filter(move |(_, e)| e.max_rev > rev)).filter(move |l| l.rev > rev)
-    }
-
     fn locations_of<'a>(
         &'a self,
         entries: impl Iterator<Item = (&'a EntryKey, &'a Arc<EntryIndex>)> + 'a,

@@ -2971,6 +2971,22 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   route (05 lines 866-870). A document that still has no camera keeps SI-147's interim. Tests:
   `c61_commands::a_new_scene_has_its_camera_under_the_camera_peg`, `c32_semantics` (the last camera on every route).
 
+## SI-235 — `doc.diff` in a session (net changes) and across sessions (objects whose `rev` moved) (M6 C6.1p round 1; interim)
+
+- **Sections:** 10 line 1134 (`doc.diff`: "Net changes since a revision or checkpoint"); 10 line 1252, D11 (diffs across
+  sessions "from persisted `rev` values (objects changed since a revision)"); REV-03 to REV-05 (10 lines 209-215: a
+  restored or rewritten object is stamped with the new revision; a stale `expectRev` answers `rev.conflict` with
+  `details.currentRev` and the object).
+- **Problem:** for the same history the two forms answer differently. In a session `doc.diff` reports net changes, so an
+  object deleted and restored, a value rewritten with itself or an edit reverted carries no record (M1 C12-R4-01:
+  "content decides, never stamps"), although its `rev` moved; D11's cross-session form, from persisted `rev` values,
+  reports every object whose `rev` moved, so it reports those objects too. An agent that catches up in a session keeps
+  the old `rev` of such an object and meets `rev.conflict` on its next `expectRev` (the designed path, REV-05).
+- **Interim decision:** as M1 built it: the in-session `doc.diff` reports net changes only (ruling F-36; the M6 C6.1p
+  round 1 finding C61P-R1-01 withdrawn).
+- **Question:** should `doc.diff` also carry revision-only changes (an object whose `rev` moved with no net change, so an
+  agent can refresh its revisions without a conflict), and should the in-session and cross-session forms agree?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

@@ -1109,12 +1109,6 @@ impl Document {
         self.index.with_rev(rev)
     }
 
-    /// The objects whose `rev` is newer than `rev`, once each, in [`Document::locations`]' order (`doc.diff`: every object
-    /// stamped after its base, the content net-equal or not; M6 C6.1p round 1, C61P-R1-01).
-    pub fn locations_newer_than(&self, rev: u64) -> impl Iterator<Item = &Location> {
-        self.index.newer_than(rev)
-    }
-
     /// Every addressable object's location: entries in package order (project, palettes, banks, drawings, scenes,
     /// elements, library; each by ID), each entry's objects in document order (C1.2 queries, revision bookkeeping).
     pub fn locations(&self) -> impl Iterator<Item = &Location> {

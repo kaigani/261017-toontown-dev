@@ -65,8 +65,17 @@ fn fifty_commits_ten_bases_replay_and_stale_guards() {
             }
             obj["rev"] = c["rev"].clone();
         }
+        // Content, not `rev` (ruling F-36): `doc.diff` gives the net changes since a revision (spec 10 line 1134), so
+        // an object whose content is net-equal carries no record whatever its revision (M1 C12-R4-01).
+        let content = |x: &Value| {
+            let mut x = x.clone();
+            if let Some(m) = x.as_object_mut() {
+                m.remove("rev");
+            }
+            x
+        };
         for (k, v) in &current {
-            if reconstructed.get(k) != Some(v) {
+            if reconstructed.get(k).map(content) != Some(content(v)) {
                 mismatches.push(format!(
                     "base {base} key {k} replay rev {} actual rev {}",
                     reconstructed[k]["rev"], v["rev"]

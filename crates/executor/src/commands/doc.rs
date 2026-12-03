@@ -1644,28 +1644,6 @@ pub(crate) fn doc_diff(cx: &mut Cx, p: DiffParams) -> Result<DiffResult, Command
             patch: matches!(p.detail, Detail::Full).then(Vec::new),
         });
     }
-    // Every object stamped after the base (10 REV-03 to REV-05, AG-09; C61P-R1-01, ruling F-31): an object whose content
-    // came back (a delete undone, a change undone) carries a new revision with no net change; it is reported with that
-    // revision and no property change, as a drawing's invalidation is, so an agent catching up holds every object's
-    // present `rev` (D11, 10 line 1252: the changes since a revision are the objects whose `rev` is newer).
-    let listed: std::collections::BTreeSet<String> = changes.iter().map(|c| c.id.clone()).collect();
-    for l in until_doc.locations_newer_than(from_rev) {
-        if listed.contains(&l.key) || types.as_ref().is_some_and(|ts| !ts.contains(&l.ty)) {
-            continue;
-        }
-        if within.as_ref().is_some_and(|w| &l.key != w && !is_within(&until_doc, &l.key, w)) {
-            continue;
-        }
-        changes.push(ChangeRecord {
-            id: l.key.clone(),
-            ty: l.ty.as_str().to_owned(),
-            op: "modified".to_owned(),
-            rev: if staged_view { until } else { l.rev },
-            parent_id: None,
-            index: None,
-            patch: matches!(p.detail, Detail::Full).then(Vec::new),
-        });
-    }
     let truncated = changes.len() > p.limit;
     changes.truncate(p.limit);
     Ok(DiffResult { from_rev, to_rev: until, changes, truncated })

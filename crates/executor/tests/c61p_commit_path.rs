@@ -453,7 +453,6 @@ fn steps() -> usize {
 fn the_added_operations_commit_on_the_fixture() {
     let h = fixture();
     let peg = ok(&h, "element.get", json!({"elementId": PEG}))["id"].clone();
-    let bob = ok(&h, "element.get", json!({"elementId": BOB}))["id"].clone();
     let must = |c: &str, p: Value| {
         let env = h.invoke(Invocation::user(c, p));
         no_internal(c, &env);

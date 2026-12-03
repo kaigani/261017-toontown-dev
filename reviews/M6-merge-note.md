@@ -35,6 +35,7 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-232 | ruled F-15: one state in the 01 §7.3 keys; "always visible" default kept off (c43a_r1_review case 6 pins it; sent) | open for the user; the default awaits the orchestrator |
 | SI-233 | `keepWorld` corrects the static values only | what do key offsets add? |
 | SI-234 | withdrawn: the scene had its camera; empty drawings have no segment (F-17 investigation) | none |
+| SI-235 | the in-session `doc.diff` reports net changes only, as M1 built it (ruling F-36) | carry revision-only changes too, and make it agree with D11's cross-session form? |
 
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 
