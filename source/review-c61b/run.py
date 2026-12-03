@@ -49,8 +49,8 @@ async def test(t,n):
    await c('draw.stroke.add',{'elementId':els[name],'frame':1,'kind':'brush','points':[{'x':-100,'y':-50},{'x':0,'y':50},{'x':100,'y':-50}],'pen':{'tipShape':'round','minSize':5,'maxSize':5,'tipAngle':0}})
   await c('anim.transform.set',{'nodeIds':[els['Alice']],'target':'static','position':{'x':3,'y':0,'z':0}})
   for v in ('cameraView','topView','sideView'):await c('window.panel.set',{'panelId':v,'visible':True,'focus':True})
-  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['topView'],'current':'topView','size':400},{'tabs':['sideView'],'current':'sideView','size':400}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
-  for v in ('cameraView','topView','sideView'):await c('view.zoom.set',{'viewId':v,'zoom':0.25 if v=='topView' else 0.35})
+  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['topView'],'current':'topView','size':400},{'tabs':['sideView'],'current':'sideView','size':400}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':n==10,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
+  for v in ('cameraView','topView','sideView'):await c('view.zoom.set',{'viewId':v,'zoom':(0.0625 if n==10 else 0.25) if v=='topView' else 0.35})
   await c('app.context.set',{'frame':frame,'elementId':els['Alice']})
   await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]})
   await tool('select');await asyncio.sleep(2);t.cdp=D.Cdp(D.CDP_PORT);D.front()
@@ -94,7 +94,7 @@ async def test(t,n):
    await c('window.toolbar.set',{'toolbarId':'animationTools','visible':True});await asyncio.sleep(1)
    out['palette']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=animationTools]')].map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled}))")
    for name in ('record','motion'):t.click('animationTools.'+name);await state(name+'clicked')
-   sc=scene('topView');a=point('topView',sc['cameras'][0]['handles'][0]);drag(a,[a[0]+20,a[1]-20]);await state('wedge');out['wedgeStatus']=await c('ui.statusBar.get',{})
+   sc=scene('topView');cam=sc['cameras'][0];a=point('topView',cam['handles'][0]);out['wedgePress']=a;out['cameraBefore']=await c('anim.node.get',{'nodeId':cam['elementId']});move(a);D.e6._send_button(True);await asyncio.sleep(.25);out['wedgeHeldStatus']=await c('ui.statusBar.get',{});out['wedgeHeldUI']=ui();move([a[0]+20,a[1]+20]);D.e6._send_button(False);await asyncio.sleep(.5);await state('wedge');out['wedgeStatus']=await c('ui.statusBar.get',{});out['cameraAfter']=await c('anim.node.get',{'nodeId':cam['elementId']})
   if n==8:
    for v,vk in [('cameraView',0x27),('topView',0x26)]:
     click(inside(v));await state(v+'focus');old.key(vk);await state(v+'fine');old.key(vk,0x10);await state(v+'coarse')
