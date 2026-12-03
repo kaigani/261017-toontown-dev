@@ -48,6 +48,20 @@ async def test(t,n):
    out['pathsOff']=scene()['staging']
    for label in ['Show All Pegs','Pivot Path','Peg Ghosts','Element Arms','Frame Markers']:
     D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.6);await snap(label);a=D.native_item(['View','Staging Display',label]);out.setdefault('marks',[]).append({'label':label,'checked':bool(D.u32.GetMenuState(a[0],a[1],0x400)&8)});out['pathsOn']=scene()['staging']
+  if n==6:
+   await c('view.zoom.set',{'viewId':'cameraView','zoom':0.5})
+   await c('anim.display.allPegs.set',{'enabled':True});await c('anim.display.frameMarkers.set',{'enabled':True});await asyncio.sleep(1)
+   sc=scene();out['geometry']=sc['staging'];out['camera']=sc['camera']
+   def point(at):
+    a,b,cc,dd,e,f=sc['camera']['cameraToView'];r=t.cdp.js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getBoundingClientRect().toJSON()");return [r['x']+a*at[0]+cc*at[1]+e,r['y']+b*at[0]+dd*at[1]+f]
+   def move(pt):
+    h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));ratio=t.cdp.js('devicePixelRatio');D.u32.SetCursorPos(int(o.x+pt[0]*ratio),int(o.y+pt[1]*ratio))
+   marker=next(m for m in sc['staging']['markers'] if m['nodeId']==els['Peg-A'] and m['frame']==6);pt=point(marker['at']);move(pt);D.e6._send_button(True);D.e6._send_button(False);await asyncio.sleep(.8);await snap('tick6')
+   await c('anim.transform.set',{'nodeIds':[els['Bob']],'target':'static','position':{'y':1}})
+   await c('anim.display.pegGhosts.set',{'enabled':True});await asyncio.sleep(1);sc=scene();out['ghostGeometry']=sc['staging'];out['bobBefore']=await c('anim.node.get',{'nodeId':els['Bob']});await snap('beforeGhost')
+   g=sc['staging']['ghosts'][0];pt=point(g['points'][len(g['points'])//3]);move(pt);D.e6._send_button(True)
+   for i in range(1,6):move([pt[0]+80*i/5,pt[1]-40*i/5]);time.sleep(.15)
+   D.e6._send_button(False);await asyncio.sleep(1);out['bobAfter']=await c('anim.node.get',{'nodeId':els['Bob']});await snap('ghostDrag')
   if n==7:
    t.click('properties.page.element');await asyncio.sleep(.8);out['fields']=tree()
    for field,value,enter in [('rotation','30',True),('skew','95',True),('scaleX','2',True),('offsetX','5',False)]:
