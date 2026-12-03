@@ -152,6 +152,18 @@ fn the_depth_nudge_acts_on_the_staging_selection_not_the_selected_rows() {
     assert!(a.params.get("nodeIds").is_none(), "{a:?}");
 }
 
+#[test]
+fn effects_in_views_is_disabled_with_its_owner_and_marked_as_the_views_show() {
+    // Ruling F-47 item 1 (C61B-R1B-02; SI-226): the item is `fx.allEffects.set`, M7's; until then it is disabled, its
+    // reason names the owner, and its mark is the views' state (effects shown, `anim.display.get`'s `effects`).
+    let h = fixture();
+    let a = h.availability(vec![("fx.allEffects.set".into(), Map::new())]).unwrap().remove(0);
+    assert!(!a.enabled, "{a:?}");
+    assert!(a.reason.as_deref().is_some_and(|r| r.contains("M7 C7.2")), "{a:?}");
+    assert_eq!(a.checked, Some(true));
+    assert_eq!(ok(&h, "anim.display.get", json!({}))["effects"], json!(true));
+}
+
 fn camera_furniture(h: &ExecutorHandle) -> Option<[f64; 4]> {
     let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
     let b = s["staging"]["furniture"]["box"].as_array()?.clone();
