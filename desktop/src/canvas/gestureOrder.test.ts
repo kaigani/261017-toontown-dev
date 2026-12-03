@@ -118,4 +118,37 @@ describe('the order of a gesture window messages (SI-157)', () => {
       'send on rotate',
     ]);
   });
+
+  it("F-51: a lost capture's end of the modal state waits for the checked abort's answer", async () => {
+    // An agent change waiting on the gesture (user priority) runs only after the end; the end follows the abort's
+    // answer, so the comparison is never overtaken.
+    const f = fakeEngine();
+    const o = gestureOrder(f.engine);
+    o.report({ kind: 'gesture', title: 'select' });
+    let answerAbort: () => void = () => undefined;
+    const abort = new Promise<void>((r) => {
+      answerAbort = r;
+    });
+    o.endAfter(abort);
+    await settle();
+    await f.answer();
+    expect(f.log).toEqual(['send on select', 'answer on select']);
+    // The abort has not answered: no end yet.
+    await settle();
+    expect(f.log).not.toContain('send end');
+    answerAbort();
+    await settle();
+    expect(f.log).toEqual(['send on select', 'answer on select', 'send end']);
+  });
+
+  it('F-51: an abort that fails still ends the modal state, and later messages wait for the end', async () => {
+    const f = fakeEngine();
+    const o = gestureOrder(f.engine);
+    o.endAfter(Promise.reject(new Error('abort refused')));
+    o.report({ kind: 'gesture', title: 'rotate' });
+    await settle();
+    expect(f.log).toEqual(['send end']);
+    await f.answer();
+    expect(f.log).toEqual(['send end', 'answer end', 'send on rotate']);
+  });
 });

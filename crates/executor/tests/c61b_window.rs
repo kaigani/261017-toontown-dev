@@ -235,6 +235,62 @@ fn a_selection_without_a_parent_peg_has_no_furniture_and_its_drag_says_why() {
     assert_eq!(get(&h, BOB)["transform"], before);
 }
 
+#[test]
+fn a_lost_captures_comparison_runs_before_an_agent_change_held_behind_the_gate() {
+    // Ruling F-51: the window ends the gesture's modal state only once the lost capture's checked abort has answered
+    // (as a commit's end follows its answer, SI-157). Here an agent's move of the pressed node is held behind the
+    // user-priority gate (11 §6.4, D-12) while the press lasts; the abort compares first and finds the target as it
+    // was; the end of the modal state then lets the agent's change run, after the comparison.
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::{Duration, Instant};
+    use tt_executor::host::ShellReport;
+    use tt_executor::{Invocation, Origin};
+    let h = fixture();
+    let bob = id(&h, BOB);
+    ok(&h, "anim.tool.set", json!({ "tool": "select" }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    let grab = press_on_selection(&h);
+    let before = get(&h, BOB)["transform"].clone();
+    h.report_shell(ShellReport {
+        modal: Some(Some(tt_executor::shell::ModalReport { kind: "gesture".into(), title: "select".into() })),
+        ..Default::default()
+    });
+    h.set_wait_for_user(Duration::from_secs(10));
+    let waiting = Arc::new(AtomicBool::new(false));
+    let (w, h2, node) = (waiting.clone(), h.clone(), bob.clone());
+    let agent = std::thread::spawn(move || {
+        let call = Invocation {
+            command: "anim.transform.set".into(),
+            params: json!({ "nodeIds": [node], "target": "static", "relative": true, "position": { "x": 1.0 } }),
+            options: Default::default(),
+            origin: Origin::Agent {
+                session: "f51".into(),
+                name: "f51".into(),
+                scopes: [tt_registry::Scope::Read, tt_registry::Scope::Edit].into_iter().collect(),
+            },
+        };
+        h2.invoke_served_until(call, &|| {
+            w.store(true, Ordering::Release);
+            false
+        })
+        .0
+    });
+    let start = Instant::now();
+    while !waiting.load(Ordering::Acquire) && start.elapsed() < Duration::from_secs(5) {
+        std::thread::yield_now();
+    }
+    assert!(waiting.load(Ordering::Acquire), "the agent's change is held behind the gate");
+    assert_eq!(get(&h, BOB)["transform"], before, "nothing moved while the press lasts");
+    // The lost capture's checked abort answers first: the target is as the press found it.
+    assert!(h.scene_abort_checked(grab).is_ok(), "the comparison ran before the agent's change");
+    // Then the end of the modal state: the held change runs.
+    h.report_shell(ShellReport { modal: Some(None), ..Default::default() });
+    let env = agent.join().unwrap();
+    assert!(env.error.is_none(), "{env:?}");
+    assert_ne!(get(&h, BOB)["transform"], before, "the agent's change ran after the gesture");
+}
+
 /// A press inside the staging selection's furniture box in the Camera view; its grab id.
 fn press_on_selection(h: &ExecutorHandle) -> u64 {
     let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();

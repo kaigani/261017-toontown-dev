@@ -446,28 +446,31 @@ export function CanvasView({
     let pressGrab: Record<string, unknown> | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
-    const dropScenePress = (lost = false) => {
+    /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
+    const dropScenePress = (lost = false): Promise<void> => {
       const pending = scenePress;
       scenePress = null;
       const tool = actingTool();
-      void pending?.then((grabId) => {
+      return (pending ?? Promise.resolve(null)).then(async (grabId) => {
         if (grabId === null) return;
         // A lost capture asks what the release would have (ruling F-45 item 1, C61B-R1S-01): a target changed meanwhile
         // shows the `gesture.targetChanged` line; nothing is sent either way. Escape is the person's own cancel.
-        void engine.sceneGesture({ phase: 'abort', grabId, ...(lost ? { check: true } : {}) }).then((a) => {
-          if (lost && !a.ok) messagesRef.current?.refused(a.error, `tool:${tool}`);
-        });
+        const a = await engine.sceneGesture({ phase: 'abort', grabId, ...(lost ? { check: true } : {}) });
+        if (lost && !a.ok) messagesRef.current?.refused(a.error, `tool:${tool}`);
       });
     };
     /** Ends the gesture in progress: Escape and a restart cancel it (`cancelGesture`), a lost capture asks first what
      *  the release would have (`loseGesture`, ruling F-45 item 1). */
     const endGesture = (lost: boolean) => {
-      dropScenePress(lost);
+      const dropped = dropScenePress(lost);
       if (collector.cancel()) {
         overlay = null;
         // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
         endPreview();
-        reportGesture(false);
+        // A lost capture ends the modal state only once its checked abort has answered (ruling F-51, as a commit's
+        // end follows its answer, SI-157): an agent change waiting on the gesture runs after the comparison.
+        if (lost) order.endAfter(dropped.catch(() => undefined));
+        else reportGesture(false);
       }
     };
     const loseGesture = () => {
@@ -1193,7 +1196,7 @@ export function CanvasView({
       // A press of the scene family (a scene tool in the Camera view; the Top and Side views always): the kernel records
       // what it grabs now, so the release acts on it even if the scene changed meanwhile (design note 2 §7).
       const vt = model?.scene?.viewType ?? windowType.current;
-      dropScenePress();
+      void dropScenePress();
       previewElements = null;
       if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') {
         const modifiers = [
