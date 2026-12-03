@@ -11,11 +11,6 @@
       "section": "05 §19.1 (item 1: FOV wedge dragging, lines 1174-1177)",
       "location": "the Top view's FOV wedge and the camera properties (C43B-R1S-01)"
     },
-    "anim.display.get": {
-      "owner": "M6 C6.1",
-      "section": "05 §19.3 (Command table, line 1229)",
-      "location": "read by the scene views and the display items' check marks (wired in M6 C6.1b)"
-    },
     "anim.function.curveType.set": {
       "owner": "M6 C6.2",
       "section": "05 §19.3 (Command table)",

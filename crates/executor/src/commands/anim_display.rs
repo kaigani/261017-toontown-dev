@@ -276,7 +276,7 @@ pub(crate) fn anim_display_antialias_tool_overlays_set(
     scopes = [read],
     needs_project,
     example(title = "The scene views' display options", params = "{}"),
-    gui = "read by the scene views and the display items' check marks (M6 C6.1)",
+    agent_only = "the window reads the same state from the scene answer (its overlays) and from the availability marks (the display items' checks); one state, tested by c61b_display_state (ruling F-44)",
 )]
 pub(crate) fn anim_display_get(cx: &mut Cx, _p: NoParams) -> Result<Display, CommandError> {
     Ok(display(cx))

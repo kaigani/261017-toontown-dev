@@ -135,11 +135,54 @@ pub struct StagingOverlay {
     /// The [`MAX_POINTS`] safety ceiling cut frame ticks the 2-pixel rule would have kept (ruling F-19 item 5: the
     /// answer says so). Keys' and the current frame's ticks are never cut.
     pub capped: bool,
+    /// The display options this overlay was built with (ruling F-44: one state with `anim.display.get` and the display
+    /// items' check marks); the window draws the paths and the furniture smoothed or not by them (F-45 item 4).
+    pub display: Option<OverlayDisplay>,
     /// For a press only ([`build_for_pick`]): the kept ticks shared with the answer that kept them, not copied into
     /// `markers` (the pick bound, F-14). Never serialized.
     #[serde(skip)]
     #[schemars(skip)]
     pub(crate) kept_ticks: Option<Arc<(Vec<MarkerAt>, bool, bool)>>,
+}
+
+/// The display options of 05 §4 an overlay was built with (`anim.display.get`'s value, the scene answer's copy).
+#[derive(Debug, Clone, Copy, Default, Serialize, JsonSchema, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayDisplay {
+    /// Show all pegs' paths.
+    pub all_pegs: bool,
+    /// Pivot paths.
+    pub pivot_path: bool,
+    /// Peg ghosts.
+    pub peg_ghosts: bool,
+    /// Element arms while rotating pegs.
+    pub arms: bool,
+    /// Frame markers on paths.
+    pub frame_markers: bool,
+    /// Effects in the views (true until M7, SI-226).
+    pub effects: bool,
+    /// Bone influence envelopes.
+    pub envelopes: bool,
+    /// The motion paths anti-aliased (`display.smoothMotionPaths`, 05 line 378).
+    pub smooth_paths: bool,
+    /// The tool furniture anti-aliased (`display.smoothToolOverlays`, 05 line 379).
+    pub antialias_tool_overlays: bool,
+}
+
+impl From<crate::commands::anim_display::Display> for OverlayDisplay {
+    fn from(d: crate::commands::anim_display::Display) -> Self {
+        Self {
+            all_pegs: d.all_pegs,
+            pivot_path: d.pivot_path,
+            peg_ghosts: d.peg_ghosts,
+            arms: d.arms,
+            frame_markers: d.frame_markers,
+            effects: d.effects,
+            envelopes: d.envelopes,
+            smooth_paths: d.smooth_paths,
+            antialias_tool_overlays: d.antialias_tool_overlays,
+        }
+    }
 }
 
 /// Places a world point in the view's overlay space: camera output pixels (Camera view), view pixels (Top / Side).
@@ -807,7 +850,7 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     let scene = m.scene().clone();
     let frame = f64::from(m.frame());
     let mut ev = evaluator(doc, "drawing the scene views' paths");
-    let mut out = StagingOverlay::default();
+    let mut out = StagingOverlay { display: Some(display.into()), ..StagingOverlay::default() };
     let nodes = displayed(cx, &scene);
     let cacheable = cx.reads_committed();
     let project = doc.project().id().as_str().to_owned();
