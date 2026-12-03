@@ -244,7 +244,10 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
       await new Promise((r) => setTimeout(r, 400));
     });
     const hints = () => h.sent.filter((s) => s.command === 'anim.evaluate' && !s.dryRun).length;
-    expect(h.sent.some((s) => s.command === 'playback.state.get'), 'the fields read the playback state').toBe(true);
+    expect(
+      h.sent.some((s) => s.command === 'playback.state.get'),
+      'the fields read the playback state',
+    ).toBe(true);
     expect(hints(), 'no hint read while playback runs, mounted during it').toBe(0);
     at.playing = false;
     await act(async () => {

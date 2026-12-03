@@ -266,10 +266,9 @@ export function TransformFields({
       .catch(() => undefined);
   }, [engine, unitsGate]);
 
-  // The playback state the Play/Stop button reads (`playback.state.get`); with `hint`, the hint is read at once when
-  // playback is stopped and the state did not change (the hint effect reads it when the state turns stopped).
+  // The playback state the Play/Stop button reads (`playback.state.get`); `then` is told the state now and before.
   const readPlayback = useCallback(
-    (hint: boolean) => {
+    (then?: (now: boolean, was: boolean | null) => void) => {
       const live = playbackGate();
       void engine
         .run('playback.state.get', {})
@@ -279,7 +278,7 @@ export function TransformFields({
           const was = playingRef.current;
           playingRef.current = now;
           setPlaying(now);
-          if (hint && !now && was === false) readers.current.readAnimated();
+          then?.(now, was);
         })
         .catch(() => undefined);
     },
@@ -293,7 +292,7 @@ export function TransformFields({
     let off: (() => void) | null = null;
     let stopped = false;
     // The playback state first, before any hint read (F-53 item 2).
-    readers.current.readPlayback(false);
+    readers.current.readPlayback();
     void engine
       .onEvent((e) => {
         const play =
@@ -322,7 +321,10 @@ export function TransformFields({
         // Read again once subscribed (D-85, D-86 item 2; ruling F-45 item 5): a change between the first read and the
         // subscription is not lost; the playback state too, before any hint read (F-53 item 2).
         readers.current.readNode();
-        readers.current.readPlayback(true);
+        // Stopped and unchanged: the hint is read now (the hint effect reads it when the state turns to stopped).
+        readers.current.readPlayback((now, was) => {
+          if (!now && was === false) readers.current.readAnimated();
+        });
         readers.current.readUnits();
       });
     return () => {
