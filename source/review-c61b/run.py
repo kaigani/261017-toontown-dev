@@ -10,6 +10,8 @@ async def test(t,n):
   a={'label':label}
   for cmd,p in [('anim.node.get',{'nodeId':els['Alice']}),('anim.evaluate',{'nodeIds':list(els.values()),'frames':[frame],'include':['world']}),('edit.selection.get',{}),('edit.history.get',{'limit':3}),('anim.tool.get',{}),('app.state.get',{})]:
    a[cmd]=await c(cmd,p)
+  a['keys']=await c('anim.key.list',{'nodeId':els['Alice']})
+  a['timelineSelection']=await c('edit.selection.get',{'context':'timeline'})
   out['checks'].append(a);return a
  def ui():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/canvas$|type\.|animation|status/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,value:e.getAttribute('data-tt-value'),text:e.textContent?.slice(0,160),title:e.title,disabled:e.disabled}))")
  def move(p):
