@@ -177,4 +177,83 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
       include: ['animated'],
     });
   });
+
+  it('fields mounted while playback runs read the playback state first and no hint until it stops (F-53 item 2)', async () => {
+    // C61B-R2S-02: the Element page opened during playback sent `anim.evaluate` at once and again once subscribed.
+    const at = { frame: 5, playing: true };
+    const h = createScriptedHost({
+      'app.state.get': () => ok({ ...STATE, frame: at.frame }),
+      'playback.state.get': () => ok({ playing: at.playing }),
+      'cell.selection.get': () =>
+        ok({
+          elementIds: [],
+          from: 0,
+          to: 0,
+          rowsSelected: 0,
+          currentElementId: 'el_bob',
+          currentFrame: at.frame,
+        }),
+      'element.get': () =>
+        ok({
+          id: 'el_bob',
+          name: 'Bob',
+          elementType: 'drawing',
+          start: 1,
+          duration: 48,
+          loops: 1,
+          annotation: false,
+          role: 'normal',
+          deformable: false,
+        }),
+      'anim.key.list': () => ok({ keys: [] }),
+      'anim.node.get': () => ok(node),
+      'anim.evaluate': () =>
+        ok({ frames: [{ frame: at.frame, nodes: [{ id: 'n', kind: 'drawing', animated: {} }] }] }),
+      'anim.tool.get': () => ok({ tool: 'select' }),
+      'prefs.get': () => ok({ values: {} }),
+      'workspace.get': () => ok({ ...LAYOUT, fullScreen: LAYOUT }),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App />
+      </HostProvider>,
+    );
+    // Playback is running before the fields exist.
+    await act(async () => {
+      h.event('playback.started', { sceneId: 'sc_1', frame: 5, mode: 'scene' });
+      await new Promise((r) => setTimeout(r, 5));
+    });
+    const tab = await waitFor(() => {
+      const t = document.querySelector('[data-tt-id="properties.page.element"]');
+      if (!(t instanceof HTMLElement)) throw new Error('no Element tab');
+      return t;
+    });
+    fireEvent.click(tab);
+    await waitFor(() => {
+      if (!document.querySelector('[data-tt-id="properties.element.rotation"]'))
+        throw new Error('no fields yet');
+    });
+    for (let f = 6; f <= 12; f++) {
+      at.frame = f;
+      await act(async () => {
+        h.event('timeline.currentFrame.changed', { sceneId: 'sc_1', frame: f, source: 'playback' });
+        await new Promise((r) => setTimeout(r, 60));
+      });
+    }
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    const hints = () => h.sent.filter((s) => s.command === 'anim.evaluate' && !s.dryRun).length;
+    expect(h.sent.some((s) => s.command === 'playback.state.get'), 'the fields read the playback state').toBe(true);
+    expect(hints(), 'no hint read while playback runs, mounted during it').toBe(0);
+    at.playing = false;
+    await act(async () => {
+      h.event('playback.stopped', { sceneId: 'sc_1', frame: 12, reason: 'user' });
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(hints(), 'the hint is read once playback stops').toBe(1);
+  });
 });

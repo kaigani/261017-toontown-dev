@@ -164,7 +164,7 @@ export function tickGroups(st: StagingOverlay, map: ToView): Map<string, { frame
   return byNode;
 }
 
-/** A peg's element arms (05 line 374). */
+/** A peg's element arms (05 line 374): a line to each attached element ending in a handle; the furniture's part. */
 export function drawArm(t: ViewTris, a: StagingOverlay['arms'][number], map: ToView): void {
   const from = map(a.from);
   for (const q of a.to) {
@@ -250,8 +250,10 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     drawTicks(t, list);
     shown.markers += list.length;
   }
+  // The arms are the Rotate tool's handles over the selected pegs (05 lines 374, 426): furniture, in its part, smoothed
+  // by Smooth Tool Furniture (line 379) and moved with a drag's preview (ruling F-53 item 3, C61B-R2S-03).
   for (const a of st.arms) {
-    drawArm(t, a, map);
+    drawArm(moving, a, map);
     shown.arms++;
   }
   const f = furniture ? st.furniture : null;

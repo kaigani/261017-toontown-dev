@@ -1073,7 +1073,8 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     }
     // Element arms (05 line 374): with the Rotate tool, each selected peg with two or more attached elements.
     if display.arms && cx.ui().shell().scene_tool == "rotate" {
-        let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
+        // The selection as a press resolves it (peg-only mode: the parent pegs), as the furniture's (design note 2 §3).
+        let selected: Vec<Id> = crate::scene_gesture::selected(cx);
         for peg in selected.iter().filter(|id| kind_of(doc, id) == Some(ElementType::Peg)) {
             let (_, children) = crate::commands::anim_node::relations(doc, peg);
             let kids: Vec<Id> = children.into_iter().filter(|c| kind_of(doc, c).is_some_and(content_kind)).collect();

@@ -222,11 +222,14 @@ export function TransformFields({
   const [animated, setAnimated] = useState<Animated | null>(null);
   const [units, setUnits] = useState<{ unit: Unit; suffix: boolean }>({ unit: 'fields', suffix: true });
   // Playback (ruling F-45 item 7): the hint is read only while playback is stopped or paused, never per played frame.
-  const [playing, setPlaying] = useState(false);
-  const playingRef = useRef(false);
+  // Whether playback runs: unknown (null) until the fields have read it when they mount (ruling F-53 item 2,
+  // C61B-R2S-02: a page opened during playback read the hint at once), then kept by the playback notices.
+  const [playing, setPlaying] = useState<boolean | null>(null);
+  const playingRef = useRef<boolean | null>(null);
   const nodeGate = useReadGate();
   const animatedGate = useReadGate();
   const unitsGate = useReadGate();
+  const playbackGate = useReadGate();
 
   // The fields show static values and options, which no frame changes: the node is read without one, so a frame change
   // (ten a second during playback) reads nothing here (found by CI's D-39 Play/Stop row, run 47041121239).
@@ -263,13 +266,34 @@ export function TransformFields({
       .catch(() => undefined);
   }, [engine, unitsGate]);
 
-  const readers = useRef({ readNode, readAnimated, readUnits });
+  // The playback state the Play/Stop button reads (`playback.state.get`); with `hint`, the hint is read at once when
+  // playback is stopped and the state did not change (the hint effect reads it when the state turns stopped).
+  const readPlayback = useCallback(
+    (hint: boolean) => {
+      const live = playbackGate();
+      void engine
+        .run('playback.state.get', {})
+        .done.then((env) => {
+          if (!live() || env.status !== 'ok') return;
+          const now = obj(env.result)['playing'] === true;
+          const was = playingRef.current;
+          playingRef.current = now;
+          setPlaying(now);
+          if (hint && !now && was === false) readers.current.readAnimated();
+        })
+        .catch(() => undefined);
+    },
+    [engine, playbackGate],
+  );
+  const readers = useRef({ readNode, readAnimated, readUnits, readPlayback });
   useEffect(() => {
-    readers.current = { readNode, readAnimated, readUnits };
+    readers.current = { readNode, readAnimated, readUnits, readPlayback };
   });
   useEffect(() => {
     let off: (() => void) | null = null;
     let stopped = false;
+    // The playback state first, before any hint read (F-53 item 2).
+    readers.current.readPlayback(false);
     void engine
       .onEvent((e) => {
         const play =
@@ -281,7 +305,7 @@ export function TransformFields({
         }
         if (REREAD.has(e.name)) {
           readers.current.readNode();
-          if (!playingRef.current) readers.current.readAnimated();
+          if (playingRef.current === false) readers.current.readAnimated();
         }
         if (e.name === 'prefs.changed') {
           const keys = obj(e.payload)['keys'];
@@ -296,9 +320,9 @@ export function TransformFields({
         }
         off = u;
         // Read again once subscribed (D-85, D-86 item 2; ruling F-45 item 5): a change between the first read and the
-        // subscription is not lost.
+        // subscription is not lost; the playback state too, before any hint read (F-53 item 2).
         readers.current.readNode();
-        if (!playingRef.current) readers.current.readAnimated();
+        readers.current.readPlayback(true);
         readers.current.readUnits();
       });
     return () => {
@@ -314,7 +338,7 @@ export function TransformFields({
   // all, and it is read once the playback stops (F-45 item 7: a slow rate must not turn the settle into a read a frame).
   const hintNode = useRef<string | null>(null);
   useEffect(() => {
-    if (playing) return;
+    if (playing !== false) return;
     if (hintNode.current !== nodeId) {
       hintNode.current = nodeId;
       readAnimated();

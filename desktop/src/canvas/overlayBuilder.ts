@@ -187,9 +187,10 @@ export class OrthoOverlayBuilder {
         );
         shown.markers += list.length;
       }
+      // The arms are furniture (F-53 item 3): in the moving part when split, as `stagingTris` draws them.
       for (const a of st.arms) {
         const h = new Hash().n(vh).p(a.from).ps(a.to).h;
-        still.push(
+        (split ? moving : still).push(
           item(`a:${a.pegId}`, h, (x) => {
             drawArm(x, a, map);
           }),
