@@ -4,7 +4,7 @@
  "regenerate": "python scripts/c43-d44-flows.py <release build> <out> --only Stretch",
  "manifest": {
   "kind": "toontown.c43b.d44-flows",
-  "seconds": 24.4,
+  "seconds": 24.5,
   "rows": 2,
   "named": [],
   "failed": [],
@@ -34,7 +34,7 @@
     {
      "command": "anim.stretch.apply",
      "must": {
-      "nodeId": "el_01K7JJN800E60266B7HKYXMFDY",
+      "nodeId": "el_01K7JJN800C5RHSSKM56YZASW5",
       "duration": 23
      },
      "absent": []
@@ -44,7 +44,7 @@
     {
      "command": "anim.stretch.apply",
      "params": {
-      "nodeId": "el_01K7JJN800E60266B7HKYXMFDY",
+      "nodeId": "el_01K7JJN800C5RHSSKM56YZASW5",
       "duration": 23
      }
     }
@@ -126,17 +126,17 @@
   {
    "file": "manifest.json",
    "bytes": 127,
-   "sha256": "81d41539012a360de9f992b169f98b03c0bf160eab01eb032f94ee80ee61faab"
+   "sha256": "320a9841352fc604710cbbfc5d1157edc55502195c9fe21400d0c7da1125eb69"
   },
   {
    "file": "rows.json",
    "bytes": 2018,
-   "sha256": "296c2c66a7582970dba4aa01adaa2046443a33db9e9767989f9080dcf06e7c2c"
+   "sha256": "0118ae3deb52e077532bf4c670277de2572ef6ecf7612ce294b6f939b5eebef1"
   },
   {
    "file": "transcript.json",
    "bytes": 984,
-   "sha256": "09b2b289905bdde1d0c44ea95eac5e989930c0ab7d98eb3162e2c4fcaf091730"
+   "sha256": "40ba97b2c3e031f203e23b2579e8a4b375583828310cb97e096dc8dd1915f62c"
   }
  ]
 }

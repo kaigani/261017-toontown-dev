@@ -6,7 +6,7 @@
   "kind": "toontown.c43b.d39-bindings",
   "mode": "os",
   "share": "scene",
-  "seconds": 262.2,
+  "seconds": 262.4,
   "rows": 61,
   "failed": [],
   "failures": []
@@ -304,15 +304,15 @@
     ],
     [
      "0.do",
-     0.79
+     0.78
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
-     0.0
+     0.01
     ],
     [
      "0.steps",
@@ -373,7 +373,7 @@
     ],
     [
      "0.stateBefore",
-     0.0
+     0.01
     ],
     [
      "0.position",
@@ -385,7 +385,7 @@
     ],
     [
      "0.do",
-     0.79
+     0.78
     ],
     [
      "0.observed",
@@ -455,7 +455,7 @@
     ],
     [
      "0.stateBefore",
-     0.02
+     0.01
     ],
     [
      "0.position",
@@ -475,7 +475,7 @@
     ],
     [
      "0.stateAfter",
-     0.03
+     0.01
     ],
     [
      "0.steps",
@@ -497,7 +497,7 @@
        "command": "element.order.move",
        "params": {
         "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
+         "el_01K7JJN80036505TPDCWKT6TJK"
         ],
         "to": "front",
         "order": "timeline"
@@ -528,7 +528,88 @@
    "phases": [
     [
      "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.14
+    ],
+    [
+     "0.stateBefore",
      0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.order.move",
+      "params": {
+       "to": "forward",
+       "order": "timeline"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.order.move",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN80036505TPDCWKT6TJK"
+        ],
+        "to": "forward",
+        "order": "timeline"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Arrange",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Send Backward",
+   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.order.backward"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
     ],
     [
      "setup",
@@ -569,87 +650,6 @@
      "expected": {
       "command": "element.order.move",
       "params": {
-       "to": "forward",
-       "order": "timeline"
-      }
-     },
-     "sent": [
-      {
-       "command": "element.order.move",
-       "params": {
-        "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
-        ],
-        "to": "forward",
-        "order": "timeline"
-       }
-      }
-     ],
-     "effect": true,
-     "steps": [
-      [
-       "Arrange",
-       "user"
-      ]
-     ],
-     "ok": true
-    }
-   ],
-   "ok": true,
-   "disabledTarget": null
-  },
-  {
-   "name": "Camera view context menu (scene tool) › Send Backward",
-   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
-   "action": [
-    "context",
-    "cameraView.canvas",
-    "cameraView.sceneMenu.order.backward"
-   ],
-   "phases": [
-    [
-     "settleDialogs",
-     0.0
-    ],
-    [
-     "setup",
-     0.12
-    ],
-    [
-     "0.stateBefore",
-     0.02
-    ],
-    [
-     "0.position",
-     0.01
-    ],
-    [
-     "0.mark",
-     0.0
-    ],
-    [
-     "0.do",
-     1.79
-    ],
-    [
-     "0.observed",
-     1.01
-    ],
-    [
-     "0.stateAfter",
-     0.03
-    ],
-    [
-     "0.steps",
-     0.01
-    ]
-   ],
-   "clicks": [
-    {
-     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
-     "expected": {
-      "command": "element.order.move",
-      "params": {
        "to": "backward",
        "order": "timeline"
       }
@@ -659,7 +659,7 @@
        "command": "element.order.move",
        "params": {
         "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
+         "el_01K7JJN80036505TPDCWKT6TJK"
         ],
         "to": "backward",
         "order": "timeline"
@@ -698,7 +698,7 @@
     ],
     [
      "0.stateBefore",
-     0.03
+     0.02
     ],
     [
      "0.position",
@@ -740,7 +740,7 @@
        "command": "element.order.move",
        "params": {
         "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
+         "el_01K7JJN80036505TPDCWKT6TJK"
         ],
         "to": "back",
         "order": "timeline"
@@ -775,7 +775,7 @@
     ],
     [
      "setup",
-     0.1
+     0.11
     ],
     [
      "0.stateBefore",
@@ -791,11 +791,11 @@
     ],
     [
      "0.do",
-     1.8
+     1.79
     ],
     [
      "0.observed",
-     1.01
+     1.02
     ],
     [
      "0.stateAfter",
@@ -820,7 +820,7 @@
        "command": "element.collapsed.set",
        "params": {
         "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
+         "el_01K7JJN80036505TPDCWKT6TJK"
         ],
         "collapsed": true
        }
@@ -849,11 +849,11 @@
     ],
     [
      "setup",
-     0.11
+     0.14
     ],
     [
      "0.stateBefore",
-     0.01
+     0.02
     ],
     [
      "0.position",
@@ -869,11 +869,11 @@
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
-     0.02
+     0.03
     ],
     [
      "0.steps",
@@ -894,7 +894,7 @@
        "command": "element.collapsed.set",
        "params": {
         "elementIds": [
-         "el_01K7JJN8002HM501PCBZGS8R63"
+         "el_01K7JJN80036505TPDCWKT6TJK"
         ],
         "collapsed": false
        }
@@ -923,7 +923,7 @@
     ],
     [
      "setup",
-     0.1
+     0.11
     ],
     [
      "0.stateBefore",
@@ -939,15 +939,15 @@
     ],
     [
      "0.do",
-     1.83
+     1.79
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
-     0.02
+     0.03
     ],
     [
      "0.steps",
@@ -994,11 +994,11 @@
     ],
     [
      "setup",
-     0.1
+     0.11
     ],
     [
      "0.stateBefore",
-     0.02
+     0.01
     ],
     [
      "0.position",
@@ -1065,7 +1065,7 @@
     ],
     [
      "setup",
-     0.1
+     0.09
     ],
     [
      "0.stateBefore",
@@ -1160,7 +1160,7 @@
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -1223,15 +1223,15 @@
     ],
     [
      "0.do",
-     1.81
+     1.79
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -1278,7 +1278,7 @@
     ],
     [
      "setup",
-     0.12
+     0.13
     ],
     [
      "0.stateBefore",
@@ -1294,15 +1294,15 @@
     ],
     [
      "0.do",
-     1.81
+     1.8
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
-     0.02
+     0.01
     ],
     [
      "0.steps",
@@ -1323,7 +1323,7 @@
        "command": "anim.hierarchy.attach",
        "params": {
         "childIds": [
-         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+         "el_01K7JJN8000J9RZZVWZNBMHJP6"
         ],
         "parentId": "next"
        }
@@ -1377,11 +1377,11 @@
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -1400,7 +1400,7 @@
        "command": "anim.hierarchy.detach",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+         "el_01K7JJN8000J9RZZVWZNBMHJP6"
         ]
        }
       }
@@ -1433,7 +1433,7 @@
     ],
     [
      "setup",
-     0.1
+     0.11
     ],
     [
      "0.stateBefore",
@@ -1449,7 +1449,7 @@
     ],
     [
      "0.do",
-     1.81
+     1.8
     ],
     [
      "0.observed",
@@ -1457,7 +1457,7 @@
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -1478,7 +1478,7 @@
        "command": "element.lock.set",
        "params": {
         "elementIds": [
-         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+         "el_01K7JJN8000J9RZZVWZNBMHJP6"
         ],
         "locked": true
        }
@@ -1512,7 +1512,7 @@
     ],
     [
      "setup",
-     0.11
+     0.1
     ],
     [
      "0.stateBefore",
@@ -1532,7 +1532,7 @@
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
@@ -1610,7 +1610,7 @@
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
@@ -1659,7 +1659,7 @@
     ],
     [
      "setup",
-     0.08
+     0.09
     ],
     [
      "0.stateBefore",
@@ -1675,15 +1675,15 @@
     ],
     [
      "0.do",
-     1.79
+     1.8
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -1728,7 +1728,7 @@
     ],
     [
      "setup",
-     0.09
+     0.08
     ],
     [
      "0.stateBefore",
@@ -1744,11 +1744,11 @@
     ],
     [
      "0.do",
-     1.81
+     1.8
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
@@ -1797,11 +1797,11 @@
     ],
     [
      "setup",
-     0.08
+     0.09
     ],
     [
      "0.stateBefore",
-     0.02
+     0.03
     ],
     [
      "0.position",
@@ -1817,7 +1817,7 @@
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
@@ -1866,7 +1866,7 @@
     ],
     [
      "setup",
-     0.09
+     0.08
     ],
     [
      "0.stateBefore",
@@ -1890,7 +1890,7 @@
     ],
     [
      "0.stateAfter",
-     0.03
+     0.01
     ],
     [
      "0.steps",
@@ -1959,7 +1959,7 @@
     ],
     [
      "0.stateAfter",
-     0.03
+     0.02
     ],
     [
      "0.steps",
@@ -2004,7 +2004,7 @@
     ],
     [
      "setup",
-     0.08
+     0.07
     ],
     [
      "0.stateBefore",
@@ -2028,7 +2028,7 @@
     ],
     [
      "0.stateAfter",
-     0.01
+     0.02
     ],
     [
      "0.steps",
@@ -2073,7 +2073,7 @@
     ],
     [
      "setup",
-     0.09
+     0.08
     ],
     [
      "0.stateBefore",
@@ -2089,7 +2089,7 @@
     ],
     [
      "0.do",
-     1.81
+     1.79
     ],
     [
      "0.observed",
@@ -2132,7 +2132,7 @@
    "spec": "spec/05_scene_planning.md:1230; 04 lines 704-706; 09 line 85",
    "action": [
     "context",
-    "timeline.row.el_01K7JJN800RX9VJJMN6W2WHC7W",
+    "timeline.row.el_01K7JJN800FZKPJYQGNVBMH31T",
     "timeline.rowMenu.timeline.row.pathDisplay",
     null
    ],
@@ -2143,11 +2143,11 @@
     ],
     [
      "setup",
-     0.78
+     0.79
     ],
     [
      "0.stateBefore",
-     0.06
+     0.07
     ],
     [
      "0.position",
@@ -2159,11 +2159,11 @@
     ],
     [
      "0.do",
-     1.82
+     1.79
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
@@ -2176,12 +2176,12 @@
    ],
    "clicks": [
     {
-     "input": "a real secondary click on timeline.row.el_01K7JJN800RX9VJJMN6W2WHC7W, then real OS click on the item",
+     "input": "a real secondary click on timeline.row.el_01K7JJN800FZKPJYQGNVBMH31T, then real OS click on the item",
      "expected": {
       "command": "anim.node.pathDisplay.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800RX9VJJMN6W2WHC7W"
+        "el_01K7JJN800FZKPJYQGNVBMH31T"
        ],
        "visible": true
       }
@@ -2191,7 +2191,7 @@
        "command": "anim.node.pathDisplay.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800RX9VJJMN6W2WHC7W"
+         "el_01K7JJN800FZKPJYQGNVBMH31T"
         ],
         "visible": true
        }
@@ -2210,7 +2210,7 @@
    "spec": "spec/05_scene_planning.md:1240; 04 lines 704-706; 09 line 85",
    "action": [
     "context",
-    "timeline.row.el_01K7JJN800QPKHKVZY4PBE851C",
+    "timeline.row.el_01K7JJN800F8ZP6BSZGZ4SPYCC",
     "timeline.rowMenu.timeline.row.pegReset",
     null
    ],
@@ -2221,7 +2221,7 @@
     ],
     [
      "setup",
-     0.69
+     0.7
     ],
     [
      "0.stateBefore",
@@ -2237,15 +2237,15 @@
     ],
     [
      "0.do",
-     1.78
+     1.8
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
-     0.06
+     0.07
     ],
     [
      "0.steps",
@@ -2254,12 +2254,12 @@
    ],
    "clicks": [
     {
-     "input": "a real secondary click on timeline.row.el_01K7JJN800QPKHKVZY4PBE851C, then real OS click on the item",
+     "input": "a real secondary click on timeline.row.el_01K7JJN800F8ZP6BSZGZ4SPYCC, then real OS click on the item",
      "expected": {
       "command": "anim.reset.apply",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800QPKHKVZY4PBE851C"
+        "el_01K7JJN800F8ZP6BSZGZ4SPYCC"
        ]
       }
      },
@@ -2268,7 +2268,7 @@
        "command": "anim.reset.apply",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800QPKHKVZY4PBE851C"
+         "el_01K7JJN800F8ZP6BSZGZ4SPYCC"
         ]
        }
       }
@@ -2291,7 +2291,7 @@
    "spec": "spec/05_scene_planning.md:1230; 04 lines 604-605",
    "action": [
     "dom",
-    "timeline.row.el_01K7JJN800D7132S5QTZHCB7SS.path"
+    "timeline.row.el_01K7JJN80078HYN90NZKAN92QZ.path"
    ],
    "clicks": [
     {
@@ -2300,7 +2300,7 @@
       "command": "anim.node.pathDisplay.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800D7132S5QTZHCB7SS"
+        "el_01K7JJN80078HYN90NZKAN92QZ"
        ],
        "visible": true
       }
@@ -2310,7 +2310,7 @@
        "command": "anim.node.pathDisplay.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800D7132S5QTZHCB7SS"
+         "el_01K7JJN80078HYN90NZKAN92QZ"
         ],
         "visible": true
        }
@@ -2326,7 +2326,7 @@
       "command": "anim.node.pathDisplay.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800D7132S5QTZHCB7SS"
+        "el_01K7JJN80078HYN90NZKAN92QZ"
        ],
        "visible": false
       }
@@ -2336,7 +2336,7 @@
        "command": "anim.node.pathDisplay.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800D7132S5QTZHCB7SS"
+         "el_01K7JJN80078HYN90NZKAN92QZ"
         ],
         "visible": false
        }
@@ -2363,7 +2363,7 @@
     ],
     [
      "setup",
-     2.45
+     2.47
     ],
     [
      "0.stateBefore",
@@ -2383,7 +2383,7 @@
     ],
     [
      "0.observed",
-     1.01
+     1.02
     ],
     [
      "0.stateAfter",
@@ -2401,7 +2401,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800MRA5TT9HT0CDT3XM"
+        "el_01K7JJN800YGGE9RK2KV1SX178"
        ],
        "target": "static",
        "position": {
@@ -2414,7 +2414,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800MRA5TT9HT0CDT3XM"
+         "el_01K7JJN800YGGE9RK2KV1SX178"
         ],
         "target": "static",
         "position": {
@@ -2465,11 +2465,11 @@
     ],
     [
      "0.do",
-     1.05
+     1.06
     ],
     [
      "0.observed",
-     1.01
+     1.02
     ],
     [
      "0.stateAfter",
@@ -2487,7 +2487,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800ZBRS9KQA2ZZP7TD6"
+        "el_01K7JJN800M3QZA41889G601KB"
        ],
        "target": "static",
        "position": {
@@ -2500,7 +2500,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800ZBRS9KQA2ZZP7TD6"
+         "el_01K7JJN800M3QZA41889G601KB"
         ],
         "target": "static",
         "position": {
@@ -2535,7 +2535,7 @@
     ],
     [
      "setup",
-     2.54
+     2.53
     ],
     [
      "0.stateBefore",
@@ -2555,7 +2555,7 @@
     ],
     [
      "0.observed",
-     1.01
+     1.02
     ],
     [
      "0.stateAfter",
@@ -2573,7 +2573,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800S0N51JH750MQF6ZR"
+        "el_01K7JJN800H3S9HFZ94WNWQG07"
        ],
        "target": "static",
        "position": {
@@ -2586,7 +2586,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800S0N51JH750MQF6ZR"
+         "el_01K7JJN800H3S9HFZ94WNWQG07"
         ],
         "target": "static",
         "position": {
@@ -2645,7 +2645,7 @@
     ],
     [
      "0.stateAfter",
-     0.01
+     0.02
     ],
     [
      "0.steps",
@@ -2659,7 +2659,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800Y1FE5AE4K20SFMEB"
+        "el_01K7JJN800KFZZXGY8DNQ313PE"
        ],
        "target": "static",
        "rotation": 30
@@ -2670,7 +2670,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800Y1FE5AE4K20SFMEB"
+         "el_01K7JJN800KFZZXGY8DNQ313PE"
         ],
         "target": "static",
         "rotation": 30
@@ -2727,7 +2727,7 @@
     ],
     [
      "0.stateAfter",
-     0.0
+     0.01
     ],
     [
      "0.steps",
@@ -2741,7 +2741,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800NVH2ANXVCKXSS7BN"
+        "el_01K7JJN800CRCBE49FKN23V26E"
        ],
        "target": "static",
        "skew": 10
@@ -2752,7 +2752,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800NVH2ANXVCKXSS7BN"
+         "el_01K7JJN800CRCBE49FKN23V26E"
         ],
         "target": "static",
         "skew": 10
@@ -2789,7 +2789,7 @@
     ],
     [
      "0.stateBefore",
-     0.02
+     0.01
     ],
     [
      "0.position",
@@ -2842,11 +2842,11 @@
     ],
     [
      "setup",
-     2.56
+     2.53
     ],
     [
      "0.stateBefore",
-     0.02
+     0.01
     ],
     [
      "0.position",
@@ -2899,7 +2899,7 @@
     ],
     [
      "setup",
-     2.51
+     2.55
     ],
     [
      "0.stateBefore",
@@ -2915,15 +2915,15 @@
     ],
     [
      "0.do",
-     1.05
+     1.06
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
-     0.02
+     0.01
     ],
     [
      "0.steps",
@@ -2937,7 +2937,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN8001VNAP209SPWHY3P9"
+        "el_01K7JJN800FCNS2FT19QT0WKHK"
        ],
        "target": "static",
        "scale": {
@@ -2950,7 +2950,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8001VNAP209SPWHY3P9"
+         "el_01K7JJN800FCNS2FT19QT0WKHK"
         ],
         "target": "static",
         "scale": {
@@ -2985,7 +2985,7 @@
     ],
     [
      "setup",
-     2.5
+     2.55
     ],
     [
      "0.stateBefore",
@@ -2993,7 +2993,7 @@
     ],
     [
      "0.position",
-     0.01
+     0.02
     ],
     [
      "0.mark",
@@ -3001,7 +3001,7 @@
     ],
     [
      "0.do",
-     1.04
+     1.05
     ],
     [
      "0.observed",
@@ -3023,7 +3023,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN8005NFG90ZR9FD8PQ9E"
+        "el_01K7JJN800GGNX5KVPVH5NVSEG"
        ],
        "target": "static",
        "scale": {
@@ -3036,7 +3036,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8005NFG90ZR9FD8PQ9E"
+         "el_01K7JJN800GGNX5KVPVH5NVSEG"
         ],
         "target": "static",
         "scale": {
@@ -3071,7 +3071,7 @@
     ],
     [
      "setup",
-     2.53
+     2.56
     ],
     [
      "0.stateBefore",
@@ -3091,7 +3091,7 @@
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
@@ -3109,7 +3109,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800N2Q5AEHA4MVQ1T5D"
+        "el_01K7JJN8009YM3666D9FHRYVWM"
        ],
        "target": "static",
        "position": {
@@ -3122,7 +3122,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800N2Q5AEHA4MVQ1T5D"
+         "el_01K7JJN8009YM3666D9FHRYVWM"
         ],
         "target": "static",
         "position": {
@@ -3157,7 +3157,7 @@
     ],
     [
      "setup",
-     2.56
+     2.55
     ],
     [
      "0.stateBefore",
@@ -3173,11 +3173,11 @@
     ],
     [
      "0.do",
-     1.05
+     1.06
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
@@ -3185,7 +3185,7 @@
     ],
     [
      "0.steps",
-     0.02
+     0.01
     ]
    ],
    "clicks": [
@@ -3195,7 +3195,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN80069RB2YC1WCMBCEB7"
+        "el_01K7JJN800EGZAPWYSBVJT6SX2"
        ],
        "target": "static",
        "position": {
@@ -3208,7 +3208,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN80069RB2YC1WCMBCEB7"
+         "el_01K7JJN800EGZAPWYSBVJT6SX2"
         ],
         "target": "static",
         "position": {
@@ -3243,7 +3243,7 @@
     ],
     [
      "setup",
-     2.55
+     2.56
     ],
     [
      "0.stateBefore",
@@ -3251,7 +3251,7 @@
     ],
     [
      "0.position",
-     0.02
+     0.01
     ],
     [
      "0.mark",
@@ -3259,11 +3259,11 @@
     ],
     [
      "0.do",
-     1.07
+     1.06
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
@@ -3281,7 +3281,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800H8F5TCY08CWKD75P"
+        "el_01K7JJN800V400EB4ED9SY5Y69"
        ],
        "target": "static",
        "position": {
@@ -3294,7 +3294,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800H8F5TCY08CWKD75P"
+         "el_01K7JJN800V400EB4ED9SY5Y69"
         ],
         "target": "static",
         "position": {
@@ -3325,11 +3325,11 @@
    "phases": [
     [
      "settleDialogs",
-     0.0
+     0.01
     ],
     [
      "setup",
-     2.51
+     2.56
     ],
     [
      "0.stateBefore",
@@ -3349,7 +3349,7 @@
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
@@ -3367,7 +3367,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN8000Q5F2GEPVS1PEE9V"
+        "el_01K7JJN800XNB9HK79S48GKKK6"
        ],
        "target": "static",
        "rotation": 30
@@ -3378,7 +3378,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8000Q5F2GEPVS1PEE9V"
+         "el_01K7JJN800XNB9HK79S48GKKK6"
         ],
         "target": "static",
         "rotation": 30
@@ -3411,7 +3411,7 @@
     ],
     [
      "setup",
-     2.53
+     2.56
     ],
     [
      "0.stateBefore",
@@ -3427,7 +3427,7 @@
     ],
     [
      "0.do",
-     1.05
+     1.06
     ],
     [
      "0.observed",
@@ -3435,7 +3435,7 @@
     ],
     [
      "0.stateAfter",
-     0.02
+     0.01
     ],
     [
      "0.steps",
@@ -3449,7 +3449,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800RDMVDXT1BS5X9NW4"
+        "el_01K7JJN80002F36JC1JVQCXEAP"
        ],
        "target": "static",
        "skew": 10
@@ -3460,7 +3460,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800RDMVDXT1BS5X9NW4"
+         "el_01K7JJN80002F36JC1JVQCXEAP"
         ],
         "target": "static",
         "skew": 10
@@ -3493,7 +3493,7 @@
     ],
     [
      "setup",
-     2.57
+     2.55
     ],
     [
      "0.stateBefore",
@@ -3509,7 +3509,7 @@
     ],
     [
      "0.do",
-     1.06
+     1.04
     ],
     [
      "0.observed",
@@ -3550,7 +3550,7 @@
     ],
     [
      "setup",
-     2.56
+     2.53
     ],
     [
      "0.stateBefore",
@@ -3566,11 +3566,11 @@
     ],
     [
      "0.do",
-     1.06
+     1.05
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
@@ -3607,7 +3607,7 @@
     ],
     [
      "setup",
-     2.54
+     2.55
     ],
     [
      "0.stateBefore",
@@ -3623,11 +3623,11 @@
     ],
     [
      "0.do",
-     1.04
+     1.06
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
@@ -3645,7 +3645,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800HRTHS0N09KNGYNPP"
+        "el_01K7JJN800XJ2D2DCVF2GP574S"
        ],
        "target": "static",
        "scale": {
@@ -3658,7 +3658,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800HRTHS0N09KNGYNPP"
+         "el_01K7JJN800XJ2D2DCVF2GP574S"
         ],
         "target": "static",
         "scale": {
@@ -3693,7 +3693,7 @@
     ],
     [
      "setup",
-     2.54
+     2.55
     ],
     [
      "0.stateBefore",
@@ -3709,7 +3709,7 @@
     ],
     [
      "0.do",
-     1.05
+     1.04
     ],
     [
      "0.observed",
@@ -3731,7 +3731,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN8008YTZTWKP2CHF3DNP"
+        "el_01K7JJN8003M11HFDJKPE7EE9A"
        ],
        "target": "static",
        "scale": {
@@ -3744,7 +3744,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8008YTZTWKP2CHF3DNP"
+         "el_01K7JJN8003M11HFDJKPE7EE9A"
         ],
         "target": "static",
         "scale": {
@@ -3779,7 +3779,7 @@
     ],
     [
      "setup",
-     2.53
+     2.54
     ],
     [
      "0.stateBefore",
@@ -3817,7 +3817,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800X54WWYQND5B0H0QQ"
+        "el_01K7JJN80066TD0VH0DYM3QXGS"
        ],
        "target": "static",
        "rotationPivot": {
@@ -3830,7 +3830,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800X54WWYQND5B0H0QQ"
+         "el_01K7JJN80066TD0VH0DYM3QXGS"
         ],
         "target": "static",
         "rotationPivot": {
@@ -3865,7 +3865,7 @@
     ],
     [
      "setup",
-     2.54
+     2.53
     ],
     [
      "0.stateBefore",
@@ -3881,7 +3881,7 @@
     ],
     [
      "0.do",
-     1.07
+     1.05
     ],
     [
      "0.observed",
@@ -3903,7 +3903,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN80093EEFBDCXF8RQ2KC"
+        "el_01K7JJN800NZRCM2CCWB9P755R"
        ],
        "target": "static",
        "rotationPivot": {
@@ -3916,7 +3916,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN80093EEFBDCXF8RQ2KC"
+         "el_01K7JJN800NZRCM2CCWB9P755R"
         ],
         "target": "static",
         "rotationPivot": {
@@ -3975,11 +3975,11 @@
     ],
     [
      "0.stateAfter",
-     0.02
+     0.01
     ],
     [
      "0.steps",
-     0.01
+     0.02
     ]
    ],
    "clicks": [
@@ -3989,7 +3989,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800SCAJGZEBQXR0D52R"
+        "el_01K7JJN8003W6TYDX0178EH57A"
        ],
        "target": "static",
        "scalePivot": {
@@ -4002,7 +4002,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800SCAJGZEBQXR0D52R"
+         "el_01K7JJN8003W6TYDX0178EH57A"
         ],
         "target": "static",
         "scalePivot": {
@@ -4033,7 +4033,7 @@
    "phases": [
     [
      "settleDialogs",
-     0.0
+     0.01
     ],
     [
      "setup",
@@ -4053,7 +4053,7 @@
     ],
     [
      "0.do",
-     1.05
+     1.06
     ],
     [
      "0.observed",
@@ -4075,7 +4075,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800CXQ1GF2F146JHD2A"
+        "el_01K7JJN800NGVVVXBM3QGGE38F"
        ],
        "target": "static",
        "scalePivot": {
@@ -4088,7 +4088,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800CXQ1GF2F146JHD2A"
+         "el_01K7JJN800NGVVVXBM3QGGE38F"
         ],
         "target": "static",
         "scalePivot": {
@@ -4147,7 +4147,7 @@
     ],
     [
      "0.stateAfter",
-     0.01
+     0.02
     ],
     [
      "0.steps",
@@ -4161,7 +4161,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800RP83DS8FEK0BZVCN"
+        "el_01K7JJN800SB9SEKN73GPXSZ87"
        ],
        "target": "static",
        "pivot": {
@@ -4174,7 +4174,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800RP83DS8FEK0BZVCN"
+         "el_01K7JJN800SB9SEKN73GPXSZ87"
         ],
         "target": "static",
         "pivot": {
@@ -4209,7 +4209,7 @@
     ],
     [
      "setup",
-     2.57
+     2.55
     ],
     [
      "0.stateBefore",
@@ -4229,7 +4229,7 @@
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
@@ -4247,7 +4247,7 @@
       "command": "anim.transform.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN80007S9M593WG0T2KXQ"
+        "el_01K7JJN800TBATKE1HVF5DH9M5"
        ],
        "target": "static",
        "pivot": {
@@ -4260,7 +4260,7 @@
        "command": "anim.transform.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN80007S9M593WG0T2KXQ"
+         "el_01K7JJN800TBATKE1HVF5DH9M5"
         ],
         "target": "static",
         "pivot": {
@@ -4295,7 +4295,7 @@
     ],
     [
      "setup",
-     2.54
+     2.57
     ],
     [
      "0.stateBefore",
@@ -4311,7 +4311,7 @@
     ],
     [
      "0.do",
-     0.77
+     0.79
     ],
     [
      "0.observed",
@@ -4333,7 +4333,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800FQ88XN373J5XKBNK"
+        "el_01K7JJN800Y1SYQ2XVYQD9H123"
        ],
        "keepProportions": true
       }
@@ -4343,7 +4343,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800FQ88XN373J5XKBNK"
+         "el_01K7JJN800Y1SYQ2XVYQD9H123"
         ],
         "keepProportions": true
        }
@@ -4375,7 +4375,87 @@
     ],
     [
      "setup",
-     2.54
+     2.55
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.useRotationPivot",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8002K98D4BP2JSA447W"
+       ],
+       "rotateAboutPivot": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8002K98D4BP2JSA447W"
+        ],
+        "rotateAboutPivot": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Orient to path",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.56
     ],
     [
      "0.stateBefore",
@@ -4408,92 +4488,12 @@
    ],
    "clicks": [
     {
-     "input": "a real click on properties.element.useRotationPivot",
-     "expected": {
-      "command": "anim.node.options.set",
-      "params": {
-       "nodeIds": [
-        "el_01K7JJN8003N8DQ9FNGTS2BEZK"
-       ],
-       "rotateAboutPivot": true
-      }
-     },
-     "sent": [
-      {
-       "command": "anim.node.options.set",
-       "params": {
-        "nodeIds": [
-         "el_01K7JJN8003N8DQ9FNGTS2BEZK"
-        ],
-        "rotateAboutPivot": true
-       }
-      }
-     ],
-     "effect": true,
-     "steps": [
-      [
-       "Set Options Element",
-       "user"
-      ]
-     ],
-     "ok": true
-    }
-   ],
-   "ok": true,
-   "disabledTarget": null
-  },
-  {
-   "name": "Properties › Element page Orient to path",
-   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
-   "action": [
-    "none"
-   ],
-   "phases": [
-    [
-     "settleDialogs",
-     0.0
-    ],
-    [
-     "setup",
-     2.54
-    ],
-    [
-     "0.stateBefore",
-     0.01
-    ],
-    [
-     "0.position",
-     0.01
-    ],
-    [
-     "0.mark",
-     0.0
-    ],
-    [
-     "0.do",
-     0.77
-    ],
-    [
-     "0.observed",
-     1.01
-    ],
-    [
-     "0.stateAfter",
-     0.01
-    ],
-    [
-     "0.steps",
-     0.01
-    ]
-   ],
-   "clicks": [
-    {
      "input": "a real click on properties.element.orientToPath",
      "expected": {
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN80044EY4ZVB3H6CRF3T"
+        "el_01K7JJN800KYD4DF70R52WFHEH"
        ],
        "orientToPath": true
       }
@@ -4503,7 +4503,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN80044EY4ZVB3H6CRF3T"
+         "el_01K7JJN800KYD4DF70R52WFHEH"
         ],
         "orientToPath": true
        }
@@ -4539,7 +4539,7 @@
     ],
     [
      "0.stateBefore",
-     0.01
+     0.0
     ],
     [
      "0.position",
@@ -4555,7 +4555,7 @@
     ],
     [
      "0.observed",
-     1.0
+     1.02
     ],
     [
      "0.stateAfter",
@@ -4573,7 +4573,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800GFZAYWXEECAGZWWX"
+        "el_01K7JJN800280XEFQ13JSCBQFB"
        ],
        "keepProportions": true
       }
@@ -4583,7 +4583,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800GFZAYWXEECAGZWWX"
+         "el_01K7JJN800280XEFQ13JSCBQFB"
         ],
         "keepProportions": true
        }
@@ -4615,7 +4615,7 @@
     ],
     [
      "setup",
-     2.54
+     2.55
     ],
     [
      "0.stateBefore",
@@ -4623,7 +4623,7 @@
     ],
     [
      "0.position",
-     0.01
+     0.02
     ],
     [
      "0.mark",
@@ -4631,15 +4631,15 @@
     ],
     [
      "0.do",
-     0.79
+     0.77
     ],
     [
      "0.observed",
-     1.01
+     1.0
     ],
     [
      "0.stateAfter",
-     0.02
+     0.01
     ],
     [
      "0.steps",
@@ -4653,7 +4653,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN80097DTB1KR8BMYPE53"
+        "el_01K7JJN800Y4R7PNZPV76F724T"
        ],
        "useChildDrawingPivot": true
       }
@@ -4663,7 +4663,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN80097DTB1KR8BMYPE53"
+         "el_01K7JJN800Y4R7PNZPV76F724T"
         ],
         "useChildDrawingPivot": true
        }
@@ -4695,7 +4695,7 @@
     ],
     [
      "setup",
-     2.54
+     2.56
     ],
     [
      "0.stateBefore",
@@ -4715,7 +4715,7 @@
     ],
     [
      "0.observed",
-     1.02
+     1.01
     ],
     [
      "0.stateAfter",
@@ -4733,7 +4733,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN8002TKMGJPB1J5E2DSE"
+        "el_01K7JJN800TH8JKZV7KAJ3BHBK"
        ],
        "orientToPath": true
       }
@@ -4743,7 +4743,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN8002TKMGJPB1J5E2DSE"
+         "el_01K7JJN800TH8JKZV7KAJ3BHBK"
         ],
         "orientToPath": true
        }
@@ -4775,11 +4775,11 @@
     ],
     [
      "setup",
-     2.53
+     2.56
     ],
     [
      "0.stateBefore",
-     0.02
+     0.01
     ],
     [
      "0.position",
@@ -4791,7 +4791,7 @@
     ],
     [
      "0.do",
-     0.77
+     0.79
     ],
     [
      "0.observed",
@@ -4813,7 +4813,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800TBE2A3M1Y1DGCPF7"
+        "el_01K7JJN800EPPHFS6FJ89FXR2J"
        ],
        "groupOnExport": true
       }
@@ -4823,7 +4823,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800TBE2A3M1Y1DGCPF7"
+         "el_01K7JJN800EPPHFS6FJ89FXR2J"
         ],
         "groupOnExport": true
        }
@@ -4855,7 +4855,7 @@
     ],
     [
      "setup",
-     2.53
+     2.55
     ],
     [
      "0.stateBefore",
@@ -4871,15 +4871,15 @@
     ],
     [
      "0.do",
-     0.78
+     0.77
     ],
     [
      "0.observed",
-     1.0
+     1.01
     ],
     [
      "0.stateAfter",
-     0.01
+     0.02
     ],
     [
      "0.steps",
@@ -4893,7 +4893,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800ZPZ0GJ4D0PBNNZHY"
+        "el_01K7JJN800AGQ70VMTVTN7F0WE"
        ],
        "compositeForExportGroup": true
       }
@@ -4903,7 +4903,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800ZPZ0GJ4D0PBNNZHY"
+         "el_01K7JJN800AGQ70VMTVTN7F0WE"
         ],
         "compositeForExportGroup": true
        }
@@ -4935,7 +4935,7 @@
     ],
     [
      "setup",
-     2.54
+     2.53
     ],
     [
      "0.stateBefore",
@@ -4943,7 +4943,7 @@
     ],
     [
      "0.position",
-     0.01
+     0.02
     ],
     [
      "0.mark",
@@ -4951,7 +4951,7 @@
     ],
     [
      "0.do",
-     1.35
+     1.36
     ],
     [
      "0.observed",
@@ -4973,7 +4973,7 @@
       "command": "anim.node.options.set",
       "params": {
        "nodeIds": [
-        "el_01K7JJN800S553HRWKXK2B41VA"
+        "el_01K7JJN800FAMKBY9BW5JCQBED"
        ],
        "pivotAppliesTo": "scaling"
       }
@@ -4983,7 +4983,7 @@
        "command": "anim.node.options.set",
        "params": {
         "nodeIds": [
-         "el_01K7JJN800S553HRWKXK2B41VA"
+         "el_01K7JJN800FAMKBY9BW5JCQBED"
         ],
         "pivotAppliesTo": "scaling"
        }
@@ -5008,12 +5008,12 @@
   {
    "file": "manifest.json",
    "bytes": 154,
-   "sha256": "78132df3f4d0fbe7b02ecf95cea5912d210eeaa2b4e84557883639959eb2627d"
+   "sha256": "e4d5d3758c42ddd1eb4aaa09f2238f30b3357e8e182df3cf6da631535833937c"
   },
   {
    "file": "rows.json",
    "bytes": 269545,
-   "sha256": "0f2621817c7c548b5eb1eec4775a4b476a3d27cc1aa51febf52756dbfa09ce39"
+   "sha256": "e41babca10803083216438189e026a3291322b29429d5342887b3b6b2519f5c8"
   },
   {
    "file": "share.json",
@@ -5023,7 +5023,7 @@
   {
    "file": "transcript.json",
    "bytes": 60511,
-   "sha256": "8109979e2f89ffe4947dd69a27dfad901e7a52834f55b723e1ce8a8f9167595b"
+   "sha256": "380fb6fa1ecf59968870dc7c1d4855f1241e4274214c4446666a097d9ed10060"
   }
  ]
 }

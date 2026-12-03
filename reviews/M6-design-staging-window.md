@@ -192,22 +192,24 @@ Where the window departs from §2-§6 or settles what they leave open:
 - **§6** `playbackRenders.test.tsx` needs no change: `CanvasView` is on its allow-list as one component for every view
   type. The D-39 table's share became three-way by family (`xsheet`, `scene`, rest); CI gains `scene gui` on both
   systems (42 jobs).
-- **§6 budgets (plan §11 rows 1 and 5)** (`scripts/c61-top-measure.py`, release, this workstation, the plan's scene:
-  1,000 elements, 200 pegs keyed every 4 frames, every path shown; receipts `reviews/evidence/M6-C6.1b/
-  top-measure-handoff-{1,2}.json` on the handoff's build, the earlier ones in `earlier/`). **Idle:** work p95 0.2 ms,
-  no long interval (**meets**). **Drags** (20 a run, each committed and undone): work p95 6.2 and 6.3 ms, long
-  intervals 0.7 and 0.3 % (**meets**). **Navigation** (60 zoom steps and pans): work p95 20.9 and 20.7 ms (bound 8 ms),
-  long intervals 1.7 and 2.7 % (bound 1 %): **not met**. A CPU profile of the page during the navigation named the
-  overlay's geometry: each new Top answer rebuilt the triangles of 1,000 segments, 200 paths and their frame ticks with
-  a `number[]` push per float, copied again when the layers were combined, with garbage collection about 7 % of the
-  time; the scene answer's parse is 1.3 ms (new metric `sceneParseMs`). `ViewTris` now fills a growable typed array
-  and appends in one copy (long intervals from 5 to 20 % down to 1.3 to 3.3 %), but the build itself, about 21 ms once
-  per answer, is inside the measured frame. **Release to the frame drawing the commit (row 5, newly read in the
-  window):** p50 207 and 150 ms, p95 217 and 192 ms on this scene (the commit's answer about 31 ms, then 106 to 165
-  ms to the frame: the same per-answer rebuild and the reads after the change notice). Row 5's 50 ms is the sample
-  scene's bound; this scene has none in the plan, so the figure is reported, not described as met. After an undo the
-  canvas shows the restored box 0.29 to 0.82 s later as read through the UI tree (most about 0.3 s; the reading itself
-  takes part of it). **A fault of the measurement, found and fixed:** the earlier receipts' "12 of 20 drags committed"
+- **§6 budgets (plan §11 rows 1 and 5)** (`scripts/c61-top-measure.py --bounds workstation`, release, the plan's scene:
+  1,000 elements, 200 pegs keyed every 4 frames, every path shown). Under ruling F-39 each receipt is taken pinned to the
+  performance cores and to the efficiency cores, and the worse is compared with the bound (receipts
+  `reviews/evidence/M6-C6.1b/top-measure-{pcores,ecores}.json`; the unpinned ones before F-39 in `earlier/`).
+  **Idle:** work p95 0.3 / 0.2 ms, no long interval (**meets**). **Drags** (20, each committed and undone): work p95
+  5.9 / 7.7 ms, long intervals 0.7 / 5.0 % (**not met** on the efficiency cores: their long intervals pass 1 %; the
+  unpinned runs, on the performance cores, met). **Navigation** (60 zoom steps and pans): work p95 20.7 / 31.3 ms (bound
+  8 ms), long intervals 2.3 / 9.3 % (bound 1 %): **not met**. A CPU profile of the page during the navigation named the
+  overlay's geometry: each new Top answer rebuilt the triangles of 1,000 segments, 200 paths and their frame ticks with a
+  `number[]` push per float, copied again when the layers were combined, with garbage collection about 7 % of the time;
+  the scene answer's parse is 1.3 ms (new metric `sceneParseMs`). `ViewTris` now fills a growable typed array and
+  appends in one copy, but the build itself, about 21 ms once per answer on the performance cores, is inside the
+  measured frame. **Release to the frame drawing the commit (row 5, read in the window):** p95 222.5 / 343.3 ms on this
+  scene (on the performance cores the commit's answer is about 31 ms, then 106 to 165 ms to the frame: the same
+  per-answer rebuild and the reads after the change notice); row 5's 50 ms is the sample scene's bound and this scene has
+  none, so the figure is reported, not described as met. After an undo the canvas shows the restored box 0.30 to 0.77 s
+  later on the performance cores, 0.59 to 0.67 s on the efficiency cores, as read through the UI tree (the reading takes
+  part of it). **A fault of the measurement, found and fixed:** the earlier receipts' "12 of 20 drags committed"
   was the script reading the furniture box 0.3 s after each undo, while the canvas still showed the dragged box, so
   the next press landed on a neighbour and selected it (no step); it now awaits the box's return and records each
   drag's outcome. Excluded too: the window's reads after each view notice (narrowed in the view chrome and the view
