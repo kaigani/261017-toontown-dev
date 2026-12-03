@@ -266,6 +266,42 @@ fn thin<T: Clone>(v: Vec<T>, thinned: &mut bool) -> Vec<T> {
     v.into_iter().step_by(stride).collect()
 }
 
+/// The turn past which a polyline's point is kept however near its neighbour (ruling F-40 step 1: a sharp ease or a
+/// cusp stays sharp at any zoom): 30 degrees, as the cosine of the angle between the incoming and the outgoing step.
+const KEEP_TURN_COS: f64 = 0.866_025_403_784_438_6;
+
+/// A placed polyline thinned by the 2-pixel rule in view pixels (ruling F-40 step 1; design note 4 §8.1), as the ticks
+/// are: a point is kept when it lies more than [`TICK_PX`] view pixels from the last kept one, or where the polyline
+/// turns by more than 30 degrees there; the first and the last point are always kept. `thinned` is set when a point
+/// was dropped.
+fn thin_placed(m: &SceneMapping, pts: Vec<At>, thinned: &mut bool) -> Vec<At> {
+    let n = pts.len();
+    if n <= 2 {
+        return pts;
+    }
+    let view: Vec<crate::shell::Point> = pts.iter().map(|a| crate::scene_gesture::overlay_to_view(m, *a)).collect();
+    let mut out = Vec::with_capacity(n);
+    out.push(pts[0]);
+    let mut last = 0usize;
+    for i in 1..n - 1 {
+        let (a, b, c) = (view[last], view[i], view[i + 1]);
+        let near = (b.x - a.x).hypot(b.y - a.y) <= TICK_PX;
+        if near {
+            let (ix, iy, ox, oy) = (b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y);
+            let (li, lo) = (ix.hypot(iy), ox.hypot(oy));
+            let turns = li > 1e-9 && lo > 1e-9 && (ix * ox + iy * oy) / (li * lo) < KEEP_TURN_COS;
+            if !turns {
+                *thinned = true;
+                continue;
+            }
+        }
+        out.push(pts[i]);
+        last = i;
+    }
+    out.push(pts[n - 1]);
+    out
+}
+
 /// One displayed node's samples, independent of the frame shown and of the view: the path, its motion points, the
 /// markers and the pivot path in the parent's space (mapped at answer time by the parent's world matrix at the frame
 /// shown, so they are the same samples whatever that frame).
@@ -928,23 +964,28 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
         }
         .and_then(to_overlay);
         if let Some(pts) = &n.pivot {
+            let placed = pts.iter().filter_map(|p| to_overlay(*p)).collect();
             out.pivot_paths.push(PivotPathAt {
                 node_id: id.as_str().to_owned(),
-                points: pts.iter().filter_map(|p| to_overlay(*p)).collect(),
+                points: thin_placed(m, placed, &mut out.thinned),
             });
         }
+        let placed = n.path.iter().filter_map(|p| to_overlay(*p)).collect();
         out.paths.push(PathAt {
             node_id: id.as_str().to_owned(),
-            points: n.path.iter().filter_map(|p| to_overlay(*p)).collect(),
+            points: thin_placed(m, placed, &mut out.thinned),
             motion_points,
             current,
         });
     }
     for g in &s.ghosts {
+        let placed: Vec<At> = g.points.iter().filter_map(|p| place(m, *p)).collect();
+        // A press picks ghosts from these points (4 view pixels): only the drawn answer is thinned.
+        let points = if full { thin_placed(m, placed, &mut out.thinned) } else { placed };
         out.ghosts.push(GhostAt {
             element_id: g.element.as_str().to_owned(),
             peg_id: g.peg.as_str().to_owned(),
-            points: g.points.iter().filter_map(|p| place(m, *p)).collect(),
+            points,
         });
     }
     // The ceiling over all nodes together: the ticks always kept stay, the others are cut evenly to fit (and the answer
@@ -1030,4 +1071,83 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
         keep(&ev, &project, missing);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod thinning {
+    //! Ruling F-40 step 1 (design note 4 §8.1): a placed polyline thinned by the 2-pixel rule.
+    use super::*;
+    use crate::ortho_view::Ortho;
+    use crate::shell::ViewType;
+
+    /// A Top view whose overlay space is its view pixels (the rule measures there).
+    fn top() -> SceneMapping {
+        SceneMapping::Ortho(Ortho {
+            view_id: "topView".into(),
+            scene: Id::parse("sc_01K7JJN800AM1NQXW65MW2X5R5").unwrap(),
+            frame: 1,
+            ty: ViewType::Top,
+            ppf: 1.0,
+            plane_to_view: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+            view_to_plane: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        })
+    }
+
+    /// The distance from `p` to the segment `a`-`b`.
+    fn to_segment(p: At, a: At, b: At) -> f64 {
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let len2 = dx * dx + dy * dy;
+        let t = if len2 == 0.0 { 0.0 } else { (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2).clamp(0.0, 1.0) };
+        (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dy)
+    }
+
+    fn to_polyline(p: At, line: &[At]) -> f64 {
+        line.windows(2).map(|w| to_segment(p, w[0], w[1])).fold(f64::INFINITY, f64::min)
+    }
+
+    #[test]
+    fn a_dense_gentle_curve_keeps_few_points_each_dropped_one_within_two_pixels() {
+        // 2,000 samples a tenth of a view pixel apart along a gentle arc (a path at a low zoom).
+        let pts: Vec<At> = (0..2000)
+            .map(|i| {
+                let t = f64::from(i) * 0.1;
+                [t, 20.0 * (t / 200.0).sin()]
+            })
+            .collect();
+        let mut thinned = false;
+        let kept = thin_placed(&top(), pts.clone(), &mut thinned);
+        assert!(thinned);
+        assert!(kept.len() < 150, "{} kept of 2,000", kept.len());
+        assert_eq!((kept[0], kept[kept.len() - 1]), (pts[0], pts[1999]), "the ends are kept");
+        let worst = pts.iter().map(|p| to_polyline(*p, &kept)).fold(0.0, f64::max);
+        assert!(worst <= TICK_PX, "a dropped point {worst} view pixels from the kept polyline");
+    }
+
+    #[test]
+    fn points_farther_apart_than_two_pixels_are_all_kept() {
+        // A path at a high zoom: samples 3 view pixels apart.
+        let pts: Vec<At> = (0..500).map(|i| [f64::from(i) * 3.0, (f64::from(i) * 0.2).sin() * 40.0]).collect();
+        let mut thinned = false;
+        let kept = thin_placed(&top(), pts.clone(), &mut thinned);
+        assert!(!thinned);
+        assert_eq!(kept, pts);
+    }
+
+    #[test]
+    fn a_cusp_is_kept_however_near() {
+        // Out and back along x with the turn 0.5 view pixels from the previous sample: the turn point stays.
+        let mut pts: Vec<At> = (0..=20).map(|i| [f64::from(i) * 0.5, 0.0]).collect();
+        pts.extend((0..20).rev().map(|i| [f64::from(i) * 0.5, 0.3]));
+        let mut thinned = false;
+        let kept = thin_placed(&top(), pts, &mut thinned);
+        assert!(thinned);
+        assert!(kept.iter().any(|p| (p[0] - 10.0).abs() < 1e-9 && p[1] == 0.0), "the cusp at x = 10: {kept:?}");
+    }
+
+    #[test]
+    fn short_polylines_are_left_as_they_are() {
+        let mut thinned = false;
+        assert_eq!(thin_placed(&top(), vec![[0.0, 0.0], [0.1, 0.0]], &mut thinned), vec![[0.0, 0.0], [0.1, 0.0]]);
+        assert!(!thinned);
+    }
 }

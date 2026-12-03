@@ -218,3 +218,55 @@ Where the window departs from §2-§6 or settles what they leave open:
   incrementally, thin each path's points by the 2-pixel rule in the kernel as its ticks are, and draw the still and
   the moving overlay as two buffers so a drag's frame moves only its part; the first also shortens release to the
   committed frame.
+
+## 8. The overlay's cost (ruling F-40; with F-45 items 4 and 6)
+
+**Targets** (the plan's scene, every path shown; F-39: pinned to the performance and to the efficiency cores, the worse
+compared): navigation and drags 8 ms work p95 and at most 1 % long intervals; release to the frame that draws the commit
+100 ms p95; the canvas showing an undo's result within 150 ms. **Where the time goes now** (§7, profile): each new
+answer rebuilds every triangle of 1,000 segments, 200 paths (about 200 samples each, up to 2,000), their pivot paths,
+ghosts and up to 10,000 ticks, on the page's thread, inside the frame; a drag re-combines the still and the moving
+triangles every frame. Three steps, in order, each measured (`c61-top-measure.py` both ways, and the kernel's answer
+time in `c61_budgets` both ways) before the next.
+
+### 8.1 Step 1: the kernel thins every placed polyline by the 2-pixel rule (kernel; compiled during the hold)
+
+`scene_overlay::build_with` places each path's samples in the overlay space (camera output pixels in the Camera view,
+view pixels in Top and Side). After placing, a point is kept when it lies more than `TICK_PX` (2) view pixels from the
+last kept point, measured through `scene_gesture::overlay_to_view` as the ticks are; the first and the last point of
+each polyline are always kept, and so is any point where the polyline turns by more than 30 degrees (a sharp ease or a
+cusp stays sharp at any zoom). The same for pivot paths and ghosts (ghosts only in the drawn answer: a press picks them from their points). Motion points, the current point and ticks keep
+their own rules. The answer's `thinned` is set when a point was dropped (its meaning widens from "a tick or a list was
+cut" to "anything placed was thinned"). Picking is unaffected: a press builds no paths (`build_for_pick`) and its ghosts unthinned, and
+paths are picked from the samples, not from the drawn points. Tests: a dense path at a low zoom keeps few points and
+every dropped point lies within 2 view pixels of the kept polyline; a high zoom keeps them all; a cusp is kept; the
+same for the three view types; the answer stays deterministic.
+
+### 8.2 Step 2: the window builds the overlay off the page's thread, item by item (window)
+
+The overlay's build becomes a pure function, `buildOverlay(answer, cache) -> { parts, cache }`, run in a dedicated
+worker (`canvas/overlayWorker.ts`; synchronously in Vitest and where workers are absent). Each drawn item (a path with its
+motion points, a pivot path, a ghost, one node's ticks, the segments, the cameras, the arms, the furniture) is tessellated
+into its own typed array, cached by a hash of what it draws (its view-space points and its style); an answer that
+changes one node (a commit, an undo) re-tessellates that node only, and the parts are joined in one copy. Navigation
+changes every item: the worker rebuilds them while the page keeps drawing the previous triangles moved by the pending
+view change (as it does now between answers), and swaps them in on the frame after the worker answers. Answers that
+arrive while the worker is busy coalesce (only the newest is built). The parser's ceilings (F-45 item 6) live here:
+each kind (points per polyline, segments, paths, ticks, ghosts, arms) has the kernel's ceiling (`MAX_POINTS`,
+`MAX_PATH_SAMPLES`, the scene's element bound); an answer over one is refused whole, reported once on the canvas's
+summary (`lastError`) and not drawn, without throwing in the render path.
+
+### 8.3 Step 3: two buffers, the moving one transformed by the GPU (window, both back ends)
+
+`FrameInput.overlay` becomes a list of parts, each `{ tris, smooth, transform }`: the still part (segments and
+cameras, smoothed with `display.antiAliasing`; paths, pivot paths, ghosts, ticks and arms, smoothed with the answer's
+`display.smoothPaths`, F-45 item 4) and the moving part (the furniture and, in Top and Side, the selected elements'
+segments, smoothed with `display.antialiasToolOverlays`). Each part is uploaded when its triangles change, not every
+frame; a drag's preview sets the moving part's `transform` (the preview's affine, applied in the vertex shader), so a
+drag frame uploads nothing and re-combines nothing. The M4 tool overlay keeps its own part (smoothed with
+`display.smoothToolOverlays`, as now). The two back ends (WebGL 2, WebGPU) draw the parts in order to the overlay target,
+the smoothed ones multisampled.
+
+**If the efficiency cores still miss after the three steps**, the numbers and a fourth step: the Top and Side answer
+in table coordinates with the mapping as a uniform, so a pan or zoom redraws without an answer or a rebuild, the
+kernel's 2-pixel rule then applied per zoom band.
