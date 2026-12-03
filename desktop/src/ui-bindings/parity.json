@@ -25291,6 +25291,10 @@
     },
     {
       "command": "playback.state.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "playback.state.get",
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
@@ -26245,6 +26249,10 @@
     },
     {
       "surface": "float:properties:element",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:element",
       "query": "prefs.get"
     },
     {
@@ -26426,6 +26434,10 @@
     {
       "surface": "float:properties:peg",
       "query": "element.get"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "playback.state.get"
     },
     {
       "surface": "float:properties:peg",
@@ -29603,6 +29615,7 @@
     {
       "command": "playback.state.get",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
