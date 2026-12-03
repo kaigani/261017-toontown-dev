@@ -11,7 +11,7 @@ async def test(t,n):
   for cmd,p in [('anim.node.get',{'nodeId':els['Alice']}),('anim.key.list',{'nodeId':els['Alice']}),('anim.hierarchy.get',{}),('anim.display.get',{}),('anim.view.get',{'viewId':'cameraView'}),('edit.history.get',{'limit':5}),('edit.selection.get',{}),('app.state.get',{}),('anim.evaluate',{'nodeIds':list(els.values()),'frames':[1,6,12],'include':['world']})]:r[cmd]=await c(cmd,p)
   r['pegKeys']=await c('anim.key.list',{'nodeId':els['Peg-A']});out['checks'].append(r)
  async def menu(label,root='Animation'):
-  old.key(0x1b);old.key(0x1b);D.front();out.setdefault('menus',[]).append({'label':label,'enabled':D.native_enabled([root,label])});D.choose_menu([root,label]);await asyncio.sleep(.8)
+  old.key(0x1b);old.key(0x1b);D.front();out.setdefault('menus',[]).append({'label':label,'enabled':D.native_enabled([root,label])});D.choose_menu([root,'Select',label[7:]] if label.startswith('Select ') else [root,'Stretch' if label=='Stretch...' else label]);await asyncio.sleep(.8)
  async def select(name):
   await c('app.context.set',{'elementId':els[name],'frame':1});await c('edit.selection.set',{'context':'staging','ids':[els[name]]});await c('edit.selection.set',{'context':'timeline','ids':[els[name]]});await asyncio.sleep(.6)
  def tree():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties|Menu|slot|cameraView/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,title:e.title}))")
@@ -40,7 +40,9 @@ async def test(t,n):
    await menu('Add Parent Peg');await snap('parent');await select('Alice');await menu('Detach from Parent');await snap('detach');await menu('Attach to Next Object');await snap('noTarget');out['noTargetStatus']=await c('ui.statusBar.get',{});out['noTargetUI']=t.cdp.js('document.body.innerText.slice(-1500)');els['AttachPeg']=(await c('element.create',{'type':'peg','name':'AttachPeg'}))['elementIds'][0];await select('Alice');await menu('Attach to Next Object');await snap('attach');out['attachStatus']=await c('ui.statusBar.get',{});out['attachUI']=t.cdp.js('document.body.innerText.slice(-1200)')
   if n==4:
    await select('Bob')
-   for label in ['Select Parent','Select Children','Select First Child','Select Previous Sibling','Select Next Sibling']:await menu(label);await snap(label)
+   for label in ['Select Parent','Select Children','Select First Child']:await menu(label);await snap(label)
+   await select('Peg-A')
+   for label in ['Select Previous Sibling','Select Next Sibling']:await menu(label);await snap(label)
   if n==5:
    for label in ['Show All Pegs','Pivot Path','Peg Ghosts','Element Arms','Frame Markers']:
     D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.6);await snap(label)
