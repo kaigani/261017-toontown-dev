@@ -23,5 +23,10 @@ export function commandLabel(commandId: string, params?: unknown): string {
     const p = typeof params === 'object' && params !== null ? (params as Record<string, unknown>) : {};
     return batchLabel(p['label'], p['steps']);
   }
+  // A tool's gesture (`tool:<id>`, the canvas's refusals and records): the tool by name ("Select tool").
+  if (commandId.startsWith('tool:') && commandId.length > 5) {
+    const t = commandId.slice(5);
+    return `${t.charAt(0).toUpperCase()}${t.slice(1)} tool`;
+  }
   return INDEX[commandId]?.label ?? OWN[commandId] ?? commandId;
 }

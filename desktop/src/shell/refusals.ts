@@ -34,6 +34,12 @@ export const REFUSALS: ReadonlySet<string> = new Set([
   'drawing.nameInvalid',
   'drawing.nameDuplicate',
   'drawing.nameTooLong',
+  // The scene views (M6 C6.1b round 1): a pick peg-only mode ignores says why (05 lines 475-476, ruling F-46 item 1); a
+  // press on something a later checkpoint builds names its owner (the camera wedge's handles, F-3, F-46 item 2); a
+  // value outside a field's declared range (05 lines 563-565, E-82 item 5, F-45 item 3).
+  'anim.pegOnlyNoPeg',
+  'command.notImplemented',
+  'anim.valueOutOfRange',
 ]);
 
 /** A refusal as the window receives it: an envelope's `error`, or a host error of the key dispatch. */
@@ -63,6 +69,11 @@ export function refusalLine(error: Refusal | undefined, commandId: string, typed
   if (error?.code === 'timeline.targetChanged') {
     const named = typeof d['commandId'] === 'string' ? commandLabel(d['commandId']) : 'Timeline';
     return `${named}: what you dragged changed meanwhile; nothing was changed`;
+  }
+  // A scene view's gesture whose target changed while it was in progress (the gesture rule; E-86 item 1): at its release
+  // or when the pointer's capture was lost (ruling F-45 item 1). Nothing was committed.
+  if (error?.code === 'gesture.targetChanged') {
+    return `${commandLabel(commandId)}: what you dragged changed meanwhile; nothing was changed`;
   }
   // The system fonts were still being read past the call's bound (ruling E-43): nothing was changed; a retry works.
   if (error?.code === 'command.timeout' && d['reason'] === 'fontsLoading') {

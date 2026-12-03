@@ -168,10 +168,17 @@ segments' pick (`inspect::ortho_hits_in`).
 | a frame marker (click) | any (markers on) | `timeline.currentFrame.set {frame}` | none |
 | a camera wedge handle | any | nothing; status line "the field-of-view handles arrive with M6 C6.2" (F-3) | — |
 | the camera symbol (Top / Side) | Select / Transform | `anim.transform.set {nodeIds: [camera], position, relative}` (static / keyed) | Move Camera |
-| Escape, lost capture, engine restart | — | nothing | — |
+| Escape, engine restart | — | nothing | — |
+| lost capture | — | nothing; the release's comparison, `gesture.targetChanged` on the status line when a target changed (F-45 item 1) | — |
 
 `target` is `static` for Select and `key` with `frame` = the current frame for the keyframing tools (Transform, Rotate,
 Skew, Scale); a keyframing drag sends only the channels it changes (05 line 399).
+
+**The constrain modifier on a rotation snaps the drag, not the result** (05 line 406, "snaps to 15° steps"; ruling F-46
+item 3, C61B-R1-01 not a defect): the rotation a drag adds is a multiple of 15 degrees, sent as `{rotation, relative:
+true}`; it is added to the node's rotation as it was, so a node at 90.37 degrees rotated by two steps ends at 120.37,
+not at a multiple of 15. A lost capture asks the release's comparison and shows `gesture.targetChanged` when a target
+changed (F-45 item 1); Escape and an engine restart send nothing and say nothing.
 
 **The angle's sign.** A rotation drag measures the on-screen angle (anticlockwise positive, view y down) about the
 pivot marker. When the node's plane is mirrored on screen (an odd number of negative scale factors on its chain, now

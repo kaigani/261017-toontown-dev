@@ -255,7 +255,13 @@ export type SceneGestureRequest =
       readonly y: number;
       readonly modifiers: readonly string[];
     }
-  | { readonly phase: 'abort'; readonly grabId: number };
+  | {
+      readonly phase: 'abort';
+      readonly grabId: number;
+      /** A lost capture asks the comparison a release makes (ruling F-45 item 1): the answer refuses
+       *  `gesture.targetChanged` when a target changed; Escape leaves it out and only drops the grab. */
+      readonly check?: boolean;
+    };
 
 export type TimingGestureAnswer =
   | { readonly ok: true; readonly value: Readonly<Record<string, unknown>> }

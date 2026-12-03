@@ -592,7 +592,12 @@ pub async fn scene_gesture(app: AppHandle, json: String) -> Result<Response, Str
                         json!({ "pointer": "/grabId" }),
                     )
                 })?;
-                host.exec().scene_abort(grab).map(|()| json!({}))
+                // A lost capture asks the release's comparison (ruling F-45 item 1); Escape only drops the grab.
+                if request.get("check").and_then(Value::as_bool) == Some(true) {
+                    host.exec().scene_abort_checked(grab).map(|()| json!({}))
+                } else {
+                    host.exec().scene_abort(grab).map(|()| json!({}))
+                }
             }
             _ => Err(tt_executor::CommandError::with_details(
                 "arg.invalid",

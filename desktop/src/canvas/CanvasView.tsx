@@ -440,15 +440,21 @@ export function CanvasView({
     let pressGrab: Record<string, unknown> | null = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
-    const dropScenePress = () => {
+    const dropScenePress = (lost = false) => {
       const pending = scenePress;
       scenePress = null;
+      const tool = actingTool();
       void pending?.then((grabId) => {
-        if (grabId !== null) void engine.sceneGesture({ phase: 'abort', grabId });
+        if (grabId === null) return;
+        // A lost capture asks what the release would have (ruling F-45 item 1, C61B-R1S-01): a target changed meanwhile
+        // shows the `gesture.targetChanged` line; nothing is sent either way. Escape is the person's own cancel.
+        void engine.sceneGesture({ phase: 'abort', grabId, ...(lost ? { check: true } : {}) }).then((a) => {
+          if (lost && !a.ok) messagesRef.current?.refused(a.error, `tool:${tool}`);
+        });
       });
     };
-    const cancelGesture = () => {
-      dropScenePress();
+    const cancelGesture = (lost = false) => {
+      dropScenePress(lost);
       if (collector.cancel()) {
         overlay = null;
         // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
@@ -1151,7 +1157,12 @@ export function CanvasView({
         scenePress = engine
           .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
           .then((a) => {
-            if (!a.ok) return null;
+            // A refused press says why on the status line (rulings F-46 items 1 and 2, D-87): peg-only mode's ignored
+            // pick (`anim.pegOnlyNoPeg`), the camera wedge's handle and its owner (F-3).
+            if (!a.ok) {
+              messagesRef.current?.refused(a.error, `tool:${actingTool()}`);
+              return null;
+            }
             const g = a.value['grab'];
             pressGrab = typeof g === 'object' && g !== null ? (g as Record<string, unknown>) : null;
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
@@ -1394,7 +1405,7 @@ export function CanvasView({
     };
     const onCancel = () => {
       // Only a pressed gesture loses anything to a lost capture: a Polyline between clicks holds no capture.
-      if (collector.pressed) cancelGesture();
+      if (collector.pressed) cancelGesture(true);
     };
     // The alternate key's release restores the cursor over a side (design note 4 §2).
     const onAltUp = (e: KeyboardEvent) => {
@@ -1453,12 +1464,29 @@ export function CanvasView({
           const k = e.shiftKey ? 10 : 1;
           const along = (axis: 'x' | 'y' | 'z') => (dir[0] * nudge.right[axis] + dir[1] * nudge.up[axis]) * k;
           const keyed = ['transform', 'rotate', 'skew', 'scale'].includes(sceneTool);
-          void actionsRef.current.run('anim.transform.set', {
-            nodeIds: [...selectedIds],
+          // The reference names no nodes: the kernel completes them from the staging selection, resolved in peg-only
+          // mode by the resolution a press uses, and refuses a child without a peg with the press's reason (ruling
+          // F-45 item 2, C61B-R1S-02; F-46 item 1: the same words on the status line).
+          const ref = {
             target: keyed ? 'key' : 'static',
             relative: true,
             position: { x: along('x'), y: along('y'), z: along('z') },
-          });
+          };
+          void engine
+            .availability([{ commandId: 'anim.transform.set', params: ref }])
+            .then(([a]) => {
+              if (!a) return;
+              if (!a.enabled) {
+                const reason = a.reason ?? '';
+                actionsRef.current.refused(
+                  { code: 'command.disabled', message: reason, details: { reason } },
+                  'anim.transform.set',
+                );
+                return;
+              }
+              void actionsRef.current.run('anim.transform.set', a.params as Record<string, unknown>);
+            })
+            .catch(() => undefined);
         }
       }
       // Enter ends an open Polyline (02 §7.2.5).

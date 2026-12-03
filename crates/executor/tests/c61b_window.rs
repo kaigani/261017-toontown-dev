@@ -85,3 +85,80 @@ fn a_slot_switch_is_announced_even_when_both_slots_hold_the_same_view() {
     assert_eq!(views.len(), 1, "one notice for the switch");
     assert_eq!(ok(&h, "anim.view.get", json!({ "viewId": "cameraView" }))["slot"], json!("B"));
 }
+
+/// The arrow nudge's reference as the window asks it (design note 4 §4): no nodes, the kernel completes them.
+fn nudge(h: &ExecutorHandle) -> tt_executor::host::Availability {
+    let r = json!({ "relative": true, "target": "static", "position": { "x": 1.0, "y": 0.0, "z": 0.0 } });
+    h.availability(vec![("anim.transform.set".into(), params(r))]).unwrap().remove(0)
+}
+
+#[test]
+fn a_nudge_acts_on_the_staging_selection_peg_only_resolved_as_a_press() {
+    // Ruling F-45 item 2 (C61B-R1S-02; 05 lines 472-476): Peg-Only Mode turned on after a child was selected; the nudge
+    // moves the child's parent peg, through the resolution a press uses.
+    let h = fixture();
+    let (bob, peg) = (id(&h, BOB), id(&h, PEG));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    let a = nudge(&h);
+    assert!(a.enabled, "{a:?}");
+    assert_eq!(a.params["nodeIds"], json!([bob]), "peg-only mode off: the selection itself");
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    let a = nudge(&h);
+    assert!(a.enabled, "{a:?}");
+    assert_eq!(a.params["nodeIds"], json!([peg]), "peg-only mode on: the child's parent peg");
+    let before = get(&h, PEG)["transform"]["offset"]["x"].as_f64().unwrap_or(0.0);
+    ok(&h, "anim.transform.set", a.params);
+    let after = get(&h, PEG)["transform"]["offset"]["x"].as_f64().unwrap_or(0.0);
+    assert!((after - before - 1.0).abs() < 1e-9, "the peg moved: {before} -> {after}");
+}
+
+#[test]
+fn a_nudge_on_a_child_without_a_peg_is_refused_with_the_reason() {
+    // The same: a top-level drawing element has no parent peg; peg-only mode refuses it as a press would, and says why.
+    let h = fixture();
+    let made = ok(&h, "element.create", json!({ "type": "drawing", "name": "Lone" }));
+    let lone = made["elementIds"][0].as_str().unwrap().to_owned();
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [lone] }));
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    let a = nudge(&h);
+    assert!(!a.enabled, "{a:?}");
+    let why = a.reason.unwrap_or_default();
+    assert!(why.contains("no parent peg"), "{why}");
+}
+
+/// A press inside the staging selection's furniture box in the Camera view; its grab id.
+fn press_on_selection(h: &ExecutorHandle) -> u64 {
+    let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let b =
+        s["staging"]["furniture"]["box"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
+    let (x, y) = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
+    let a = h.scene_press(json!({ "view": "cameraView", "x": x, "y": y, "modifiers": [] })).unwrap();
+    a["grabId"].as_u64().unwrap()
+}
+
+#[test]
+fn a_lost_capture_asks_what_a_release_would_and_sends_nothing() {
+    // Ruling F-45 item 1 (C61B-R1S-01; plan lines 225-228, E-86 item 1): a target changed meanwhile is refused with
+    // `gesture.targetChanged`, as at a release; an unchanged one drops quietly; either way nothing is committed.
+    let h = fixture();
+    let bob = id(&h, BOB);
+    ok(&h, "anim.tool.set", json!({ "tool": "select" }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    let grab = press_on_selection(&h);
+    let before = get(&h, BOB)["transform"].clone();
+    assert!(h.scene_abort_checked(grab).is_ok(), "nothing changed: a quiet drop");
+    assert_eq!(get(&h, BOB)["transform"], before, "nothing committed");
+    let grab = press_on_selection(&h);
+    // An agent moves Bob while the person's button is down.
+    ok(
+        &h,
+        "anim.transform.set",
+        json!({ "nodeIds": [bob], "target": "static", "relative": true, "position": { "x": 1.0 } }),
+    );
+    let moved = get(&h, BOB)["transform"].clone();
+    let e = h.scene_abort_checked(grab).unwrap_err();
+    assert_eq!(e.code, "gesture.targetChanged");
+    assert_eq!(e.details["reason"], json!("captureLost"));
+    assert_eq!(get(&h, BOB)["transform"], moved, "the refusal committed nothing");
+    assert!(h.scene_abort_checked(grab).is_ok(), "the grab is gone: a second abort finds nothing to compare");
+}

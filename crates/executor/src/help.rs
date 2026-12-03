@@ -109,7 +109,7 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ),
     (
         "anim.pegOnlyNoPeg",
-        "Peg-only mode is on and the picked element has no parent peg; add one, or turn the mode off.",
+        "Peg-only mode: the picked element has no parent peg (05 line 1161); add a parent peg, or turn the mode off.",
     ),
     ("inspect.spaceUnavailable", "That coordinate space is not available here."),
     ("integrity.hashMismatch", "A file's content does not match its recorded hash."),

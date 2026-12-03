@@ -659,11 +659,17 @@ pub(crate) fn availability_in(
 ) -> Availability {
     let s = cx.session();
     let checked = registry.get(command_id).and_then(|_| checked_of(s, command_id, &params));
+    // A nudge peg-only mode refuses says why (F-45 item 2): the press's refusal, not a missing parameter.
+    let nudge_refused = match nudge_targets(s, command_id, &params) {
+        Some(Err(e)) => Some(e.message),
+        _ => None,
+    };
     let (params, _, dialog) = complete(registry, s, command_id, params);
     // The static checks first; a complete reference that passes them is then asked of its handler (C41-R3-03). A
     // reference with required parameters missing is completed by a dialog (01 §0): its refusals depend on what the
     // user enters, so only the static checks apply to it.
-    let reason = unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) });
+    let reason =
+        nudge_refused.or_else(|| unavailable(registry, cx, command_id, if dialog { None } else { Some(&params) }));
     let label = match command_id {
         "edit.undo" => history_label(s, true),
         "edit.redo" => history_label(s, false),
@@ -678,6 +684,42 @@ pub(crate) fn availability_in(
         label,
         dialog,
     }
+}
+
+/// The targets of an arrow nudge (05 line 350; design note 4 §4): the window's `anim.transform.set {relative: true}`
+/// reference with no nodes acts on the staging selection, resolved in peg-only mode by the resolution a press uses
+/// (ruling F-45 item 2, C61B-R1S-02); `None` for any other reference, an error when peg-only mode refuses a node.
+fn nudge_targets(
+    s: &crate::session::Session,
+    command_id: &str,
+    params: &Map<String, Value>,
+) -> Option<Result<Vec<String>, CommandError>> {
+    if command_id != "anim.transform.set"
+        || params.contains_key("nodeIds")
+        || params.get("relative") != Some(&json!(true))
+    {
+        return None;
+    }
+    let doc = &s.project.as_ref()?.doc;
+    let key = crate::commands::anim_display::PEG_ONLY_KEY;
+    let peg_only = s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(false);
+    let mut out: Vec<String> = Vec::new();
+    for k in s.app.selection_list("staging") {
+        let Ok(id) = tt_model::Id::parse(k) else { continue };
+        let target = if peg_only {
+            match crate::scene_gesture::peg_only_resolve(doc, &id) {
+                Ok(t) => t,
+                Err(e) => return Some(Err(e)),
+            }
+        } else {
+            id
+        };
+        let t = target.as_str().to_owned();
+        if !out.contains(&t) {
+            out.push(t);
+        }
+    }
+    Some(Ok(out))
 }
 
 /// Completes a command reference as the GUI invokes it: a toggle the reference leaves open gets its next state;
@@ -711,6 +753,9 @@ fn complete(
         if keyed && !params.contains_key("frame") {
             params.insert("frame".to_owned(), json!(s.app.frame.max(1)));
         }
+    }
+    if let Some(Ok(ids)) = nudge_targets(s, command_id, &params) {
+        params.insert("nodeIds".to_owned(), json!(ids));
     }
     // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4). Read only for
     // those three: every reference of an availability pass is completed here (O-24).
@@ -1186,6 +1231,20 @@ impl ExecutorHandle {
                 s.timeline.scene_grabs.remove(&grab);
             }
         })
+    }
+
+    /// Drops a scene press after the pointer's capture was lost, telling whether its targets changed meanwhile (ruling
+    /// F-45 item 1): the comparison a release would make; nothing runs either way (design note 2 §7).
+    ///
+    /// # Errors
+    /// `gesture.targetChanged` when a target changed since the press; `command.timeout`.
+    pub fn scene_abort_checked(&self, grab: u64) -> Result<(), CommandError> {
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let Some(press) = core.session_mut().and_then(|s| s.timeline.scene_grabs.remove(&grab)) else {
+                return Ok(());
+            };
+            core.with_lent_session(|cx| crate::scene_gesture::still_current(cx, &press)).unwrap_or(Ok(()))
+        })?
     }
 
     fn pointer_routed_grab(

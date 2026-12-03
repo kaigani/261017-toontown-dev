@@ -493,11 +493,21 @@ fn peg_only_target(doc: &Document, id: &Id) -> Option<Id> {
     (doc.element(&parent).map(|e| *e.element_type()) == Some(ElementType::Peg)).then_some(parent)
 }
 
+/// The node a scene action acts on in peg-only mode (05 §6.1 lines 472-476): an element's parent peg, a camera itself;
+/// an element with no parent peg is refused. One resolution for a press, a rubber band and an arrow nudge (ruling F-45
+/// item 2, C61B-R1S-02).
+pub(crate) fn peg_only_resolve(doc: &Document, id: &Id) -> Result<Id, CommandError> {
+    if doc.element(id).map(|e| *e.element_type()) == Some(ElementType::Camera) {
+        return Ok(id.clone());
+    }
+    peg_only_target(doc, id).ok_or_else(|| peg_only_refusal(id))
+}
+
 fn peg_only_refusal(id: &Id) -> CommandError {
     CommandError::with_details(
         "anim.pegOnlyNoPeg",
-        "peg-only mode is on and this element has no parent peg to pick (05 §6.1); add a parent peg, or turn the mode \
-         off",
+        // 05 line 1161's wording first (ruling F-46 item 1), then what to do.
+        "Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off",
         json!({ "elementId": id.as_str(), "kind": "info" }),
     )
 }
@@ -651,11 +661,10 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let mut content = None;
     let mut content_refusal = None;
     if let Some(id) = pick_content(cx, &m, list.as_deref(), composition.as_ref(), v)? {
-        let camera = doc.element(&id).map(|e| *e.element_type()) == Some(ElementType::Camera);
-        if peg_only && !camera {
-            content = peg_only_target(doc, &id);
-            if content.is_none() {
-                content_refusal = Some(peg_only_refusal(&id));
+        if peg_only {
+            match peg_only_resolve(doc, &id) {
+                Ok(t) => content = Some(t),
+                Err(e) => content_refusal = Some(e),
             }
         } else {
             content = Some(id);
@@ -697,6 +706,23 @@ fn press_of(cx: &Cx, g: &Gesture) -> Result<Option<Press>, CommandError> {
     let Some(st) = g.strokes.first() else { return Ok(None) };
     let Some(p0) = st.samples.first() else { return Ok(None) };
     Ok(Some(press(cx, &g.view_id, p0.v, &g.tool)?))
+}
+
+/// Whether a press's targets are as it found them (the gesture rule, E-23 / E-28): a lost pointer capture asks what a
+/// release would (ruling F-45 item 1, C61B-R1S-01; plan lines 225-228, E-86 item 1) and nothing is sent either way.
+///
+/// # Errors
+/// `gesture.targetChanged` (`reason: "captureLost"`) when a target changed since the press.
+pub(crate) fn still_current(cx: &Cx, pr: &Press) -> Result<(), CommandError> {
+    let present = target_state(cx.document()?, &pr.targets());
+    if present == pr.state {
+        return Ok(());
+    }
+    Err(CommandError::with_details(
+        "gesture.targetChanged",
+        "what the gesture acted on changed while it was in progress; nothing was done",
+        json!({ "previewed": pr.state, "present": present, "reason": "captureLost" }),
+    ))
 }
 
 /// The command `anim.transform.set` with the tool's target (Select: static; the keyframing tools: keyed at the
@@ -839,16 +865,15 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
             if !(b[0] <= r[2] && b[2] >= r[0] && b[1] <= r[3] && b[3] >= r[1]) || locked(doc, id) {
                 continue;
             }
-            let camera = doc.element(id).map(|e| *e.element_type()) == Some(ElementType::Camera);
-            let t = if peg_only && !camera { peg_only_target(doc, id) } else { Some(id.clone()) };
+            let t = if peg_only { peg_only_resolve(doc, id) } else { Ok(id.clone()) };
             match t {
-                Some(t) => {
+                Ok(t) => {
                     let k = t.as_str().to_owned();
                     if !out.contains(&k) {
                         out.push(k);
                     }
                 }
-                None => refused = Some(peg_only_refusal(id)),
+                Err(e) => refused = Some(e),
             }
         }
         if out.is_empty()
