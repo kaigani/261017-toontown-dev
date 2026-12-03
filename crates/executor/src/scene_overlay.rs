@@ -266,15 +266,60 @@ fn thin<T: Clone>(v: Vec<T>, thinned: &mut bool) -> Vec<T> {
     v.into_iter().step_by(stride).collect()
 }
 
+/// [`thin`] for a path whose `keys` flag its keys' samples: past the ceiling every key's sample is kept with the
+/// strided ones (ruling F-53 item 4); the flags follow the kept points.
+fn thin_path(points: Vec<[f64; 3]>, keys: Vec<bool>, thinned: &mut bool) -> (Vec<[f64; 3]>, Vec<bool>) {
+    if points.len() <= MAX_POINTS {
+        return (points, keys);
+    }
+    *thinned = true;
+    let stride = points.len().div_ceil(MAX_POINTS);
+    points.into_iter().zip(keys).enumerate().filter(|(i, (_, k))| *k || i % stride == 0).map(|(_, pk)| pk).unzip()
+}
+
+/// The frames a path is sampled at: `count` frames from `from` every `step` (to `to` at most), with the keys' frames
+/// merged in, in order, each flagged (ruling F-53 item 4: a sampling coarser than a frame would otherwise pass beside an
+/// interior key's square). A key's frame that equals a sampled frame flags it rather than adding a second point.
+fn path_frames(from: f64, to: f64, step: f64, count: usize, keys: &[f64]) -> (Vec<f64>, Vec<bool>) {
+    let mut keys: Vec<f64> = keys.iter().map(|k| k.clamp(from, to)).filter(|k| k.is_finite()).collect();
+    keys.sort_by(f64::total_cmp);
+    keys.dedup();
+    let mut frames = Vec::with_capacity(count + keys.len());
+    let mut flags = Vec::with_capacity(count + keys.len());
+    let mut next_key = keys.iter().copied().peekable();
+    for k in 0..count {
+        let f = (from + k as f64 * step).min(to);
+        while let Some(&kf) = next_key.peek()
+            && kf < f - 1e-9
+        {
+            frames.push(kf);
+            flags.push(true);
+            next_key.next();
+        }
+        let is_key = next_key.peek().is_some_and(|kf| (kf - f).abs() <= 1e-9);
+        if is_key {
+            next_key.next();
+        }
+        frames.push(f);
+        flags.push(is_key);
+    }
+    for kf in next_key {
+        frames.push(kf);
+        flags.push(true);
+    }
+    (frames, flags)
+}
+
 /// The turn past which a polyline's point is kept however near its neighbour (ruling F-40 step 1: a sharp ease or a
 /// cusp stays sharp at any zoom): 30 degrees, as the cosine of the angle between the incoming and the outgoing step.
 const KEEP_TURN_COS: f64 = 0.866_025_403_784_438_6;
 
 /// A placed polyline thinned by the 2-pixel rule in view pixels (ruling F-40 step 1; design note 4 §8.1), as the ticks
 /// are: a point is kept when it lies more than [`TICK_PX`] view pixels from the last kept one, or where the polyline
-/// turns by more than 30 degrees there; the first and the last point are always kept. `thinned` is set when a point
-/// was dropped.
-fn thin_placed(m: &SceneMapping, pts: Vec<At>, thinned: &mut bool) -> Vec<At> {
+/// turns by more than 30 degrees there; the first and the last point are always kept, and so is every point `keep`
+/// flags (a path's keys: the line passes through each key's square, ruling F-53 item 4; `keep` may be empty). `thinned`
+/// is set when a point was dropped.
+fn thin_placed(m: &SceneMapping, pts: Vec<At>, keep: &[bool], thinned: &mut bool) -> Vec<At> {
     let n = pts.len();
     if n <= 2 {
         return pts;
@@ -286,7 +331,7 @@ fn thin_placed(m: &SceneMapping, pts: Vec<At>, thinned: &mut bool) -> Vec<At> {
     for i in 1..n - 1 {
         let (a, b, c) = (view[last], view[i], view[i + 1]);
         let near = (b.x - a.x).hypot(b.y - a.y) <= TICK_PX;
-        if near {
+        if near && !keep.get(i).copied().unwrap_or(false) {
             let (ix, iy, ox, oy) = (b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y);
             let (li, lo) = (ix.hypot(iy), ox.hypot(oy));
             let turns = li > 1e-9 && lo > 1e-9 && (ix * ox + iy * oy) / (li * lo) < KEEP_TURN_COS;
@@ -310,6 +355,8 @@ struct NodeSamples {
     /// The node's bar in scene frames (where its current-frame indicator is drawn).
     bar: (f64, f64),
     path: Vec<[f64; 3]>,
+    /// Which of `path`'s samples are keys (kept by the thinning, ruling F-53 item 4).
+    path_keys: Vec<bool>,
     motion_points: Vec<(String, String, f64, [f64; 3])>,
     /// The keyed span (scene frames): the frame ticks lie over it (05 line 375; before the first and after the last
     /// key the node holds still, so every tick there lies on the end tick).
@@ -719,9 +766,10 @@ fn sample_node(
     let span = (to - from).max(0.0);
     let step = (span / per_path).max(0.25);
     let count = (span / step).floor() as usize + 1;
-    let mut points = Vec::with_capacity(count);
-    for k in 0..count {
-        let f = (from + k as f64 * step).min(to);
+    let key_frames: Vec<f64> = i.points.iter().filter(|(_, kind, _)| kind == "key").map(|(_, _, f)| *f).collect();
+    let (frames, path_keys) = path_frames(from, to, step, count, &key_frames);
+    let mut points = Vec::with_capacity(frames.len());
+    for f in frames {
         ev.charge(16)?;
         points.push(sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?);
     }
@@ -742,15 +790,8 @@ fn sample_node(
     } else {
         None
     };
-    Ok(NodeSamples {
-        id: id.clone(),
-        bar: i.bar,
-        path: thin(points, &mut thinned),
-        motion_points,
-        span: (from, to),
-        pivot,
-        thinned,
-    })
+    let (path, path_keys) = thin_path(points, path_keys, &mut thinned);
+    Ok(NodeSamples { id: id.clone(), bar: i.bar, path, path_keys, motion_points, span: (from, to), pivot, thinned })
 }
 
 /// The frame ticks' rule (05 line 375; ruling F-19 item 5): a tick at every integer frame of the node's keyed span, left
@@ -967,13 +1008,14 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
             let placed = pts.iter().filter_map(|p| to_overlay(*p)).collect();
             out.pivot_paths.push(PivotPathAt {
                 node_id: id.as_str().to_owned(),
-                points: thin_placed(m, placed, &mut out.thinned),
+                points: thin_placed(m, placed, &[], &mut out.thinned),
             });
         }
-        let placed = n.path.iter().filter_map(|p| to_overlay(*p)).collect();
+        let (placed, keys): (Vec<At>, Vec<bool>) =
+            n.path.iter().zip(&n.path_keys).filter_map(|(p, k)| to_overlay(*p).map(|a| (a, *k))).unzip();
         out.paths.push(PathAt {
             node_id: id.as_str().to_owned(),
-            points: thin_placed(m, placed, &mut out.thinned),
+            points: thin_placed(m, placed, &keys, &mut out.thinned),
             motion_points,
             current,
         });
@@ -981,7 +1023,7 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     for g in &s.ghosts {
         let placed: Vec<At> = g.points.iter().filter_map(|p| place(m, *p)).collect();
         // A press picks ghosts from these points (4 view pixels): only the drawn answer is thinned.
-        let points = if full { thin_placed(m, placed, &mut out.thinned) } else { placed };
+        let points = if full { thin_placed(m, placed, &[], &mut out.thinned) } else { placed };
         out.ghosts.push(GhostAt {
             element_id: g.element.as_str().to_owned(),
             peg_id: g.peg.as_str().to_owned(),
@@ -1053,8 +1095,10 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
             out.arms.push(ArmsAt { peg_id: peg.as_str().to_owned(), from, to, element_ids: ids });
         }
     }
-    // The arrow keys' nudge for the selection's first node.
-    let first = cx.app().selection_list("staging").iter().find_map(|k| Id::parse(k).ok()).filter(|_| full);
+    // The arrow keys' nudge for the first node the nudge moves: the staging selection as the press and the nudge's
+    // completion resolve it (peg-only mode: the parent peg), its delta in that node's own parent space, by the function
+    // a drag uses (ruling F-53 item 1, C61B-R2S-01: the child's vector applied to the peg moved it wrongly).
+    let first = crate::scene_gesture::selected(cx).into_iter().next().filter(|_| full);
     if let Some(id) = first.filter(|id| doc.element(id).is_some_and(|e| e.transform().is_some())) {
         let o = Point { x: 0.0, y: 0.0 };
         let r = m.delta_to_parent(cx, &id, o, Point { x: 1.0, y: 0.0 });
@@ -1115,7 +1159,7 @@ mod thinning {
             })
             .collect();
         let mut thinned = false;
-        let kept = thin_placed(&top(), pts.clone(), &mut thinned);
+        let kept = thin_placed(&top(), pts.clone(), &[], &mut thinned);
         assert!(thinned);
         assert!(kept.len() < 150, "{} kept of 2,000", kept.len());
         assert_eq!((kept[0], kept[kept.len() - 1]), (pts[0], pts[1999]), "the ends are kept");
@@ -1128,7 +1172,7 @@ mod thinning {
         // A path at a high zoom: samples 3 view pixels apart.
         let pts: Vec<At> = (0..500).map(|i| [f64::from(i) * 3.0, (f64::from(i) * 0.2).sin() * 40.0]).collect();
         let mut thinned = false;
-        let kept = thin_placed(&top(), pts.clone(), &mut thinned);
+        let kept = thin_placed(&top(), pts.clone(), &[], &mut thinned);
         assert!(!thinned);
         assert_eq!(kept, pts);
     }
@@ -1139,15 +1183,55 @@ mod thinning {
         let mut pts: Vec<At> = (0..=20).map(|i| [f64::from(i) * 0.5, 0.0]).collect();
         pts.extend((0..20).rev().map(|i| [f64::from(i) * 0.5, 0.3]));
         let mut thinned = false;
-        let kept = thin_placed(&top(), pts, &mut thinned);
+        let kept = thin_placed(&top(), pts, &[], &mut thinned);
         assert!(thinned);
         assert!(kept.iter().any(|p| (p[0] - 10.0).abs() < 1e-9 && p[1] == 0.0), "the cusp at x = 10: {kept:?}");
     }
 
     #[test]
+    fn every_key_point_stays_in_the_thinned_polyline() {
+        // Ruling F-53 item 4: a straight dense line whose interior points the 2-pixel rule drops; the flagged ones (the
+        // keys' samples) stay, so the line passes through each key's square.
+        let pts: Vec<At> = (0..200).map(|i| [f64::from(i) * 0.1, 0.0]).collect();
+        let keys: Vec<bool> = (0..200).map(|i| i == 37 || i == 101 || i == 150).collect();
+        let mut thinned = false;
+        let kept = thin_placed(&top(), pts.clone(), &keys, &mut thinned);
+        assert!(thinned);
+        for i in [37, 101, 150] {
+            assert!(kept.contains(&pts[i]), "key sample {i} dropped: {kept:?}");
+        }
+        let unflagged = thin_placed(&top(), pts.clone(), &[], &mut thinned);
+        assert!(!unflagged.contains(&pts[37]), "without the flags the rule drops it (the test is not vacuous)");
+    }
+
+    #[test]
+    fn the_keys_frames_are_merged_into_a_coarse_sampling() {
+        // Sampled every 2.5 frames from 1 (1, 3.5, 6, 8.5, 11): the keys at 3 and 7.5 (neither sampled) are merged in;
+        // the one past the span is clamped to its end, which is sampled, and flags it.
+        let (frames, flags) = path_frames(1.0, 11.0, 2.5, 5, &[3.0, 7.5, 40.0]);
+        assert_eq!(frames, vec![1.0, 3.0, 3.5, 6.0, 7.5, 8.5, 11.0]);
+        assert_eq!(flags, vec![false, true, false, false, true, false, true]);
+        // A key at the last frame flags it rather than adding a point.
+        let (frames, flags) = path_frames(0.0, 2.0, 1.0, 3, &[2.0]);
+        assert_eq!((frames, flags), (vec![0.0, 1.0, 2.0], vec![false, false, true]));
+    }
+
+    #[test]
+    fn the_ceiling_keeps_every_key() {
+        let n = MAX_POINTS * 3 + 7;
+        let points: Vec<[f64; 3]> = (0..n).map(|i| [i as f64, 0.0, 0.0]).collect();
+        let keys: Vec<bool> = (0..n).map(|i| i % 1000 == 1).collect();
+        let mut thinned = false;
+        let (kept, flags) = thin_path(points, keys, &mut thinned);
+        assert!(thinned && kept.len() <= MAX_POINTS + n / 1000 + 1);
+        assert_eq!(flags.iter().filter(|k| **k).count(), (0..n).filter(|i| i % 1000 == 1).count());
+        assert!(kept.iter().zip(&flags).all(|(p, k)| !*k || (p[0] as usize) % 1000 == 1));
+    }
+
+    #[test]
     fn short_polylines_are_left_as_they_are() {
         let mut thinned = false;
-        assert_eq!(thin_placed(&top(), vec![[0.0, 0.0], [0.1, 0.0]], &mut thinned), vec![[0.0, 0.0], [0.1, 0.0]]);
+        assert_eq!(thin_placed(&top(), vec![[0.0, 0.0], [0.1, 0.0]], &[], &mut thinned), vec![[0.0, 0.0], [0.1, 0.0]]);
         assert!(!thinned);
     }
 }

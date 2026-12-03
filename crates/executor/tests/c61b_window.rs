@@ -164,6 +164,44 @@ fn effects_in_views_is_disabled_with_its_owner_and_marked_as_the_views_show() {
     assert_eq!(ok(&h, "anim.display.get", json!({}))["effects"], json!(true));
 }
 
+#[test]
+fn a_peg_only_nudge_moves_the_peg_one_view_pixel_whatever_its_scale_and_rotation() {
+    // Ruling F-53 item 1 (C61B-R2S-01; 05 line 350): the vector is the moving node's (the peg's), in its own parent
+    // space; one press moves the peg's world position one view pixel along the view's axis, scaled or rotated.
+    for (scale, rotation) in [(2.0, 0.0), (1.0, 30.0), (2.0, 45.0)] {
+        let h = fixture();
+        let (bob, peg) = (id(&h, BOB), id(&h, PEG));
+        ok(&h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));
+        ok(&h, "anim.tool.set", json!({ "tool": "select" }));
+        ok(
+            &h,
+            "anim.transform.set",
+            json!({ "nodeIds": [peg], "target": "static", "scale": { "x": scale, "y": scale }, "rotation": rotation }),
+        );
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+        ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+        for (dir, want) in [("right", (1.0, 0.0)), ("up", (0.0, -1.0))] {
+            let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+            let n = &s["staging"]["nudge"];
+            assert_eq!(n["nodeId"], json!(peg), "the vector is the peg's: {n}");
+            let before = camera_furniture(&h).expect("the peg's box");
+            let r = json!({ "relative": true, "target": "static", "position": n[dir] });
+            let a = h.availability(vec![("anim.transform.set".into(), params(r))]).unwrap().remove(0);
+            assert_eq!(a.params["nodeIds"], json!([peg]));
+            ok(&h, "anim.transform.set", a.params);
+            let after = camera_furniture(&h).expect("the peg's box");
+            let moved = (
+                (after[0] + after[2] - before[0] - before[2]) / 2.0,
+                (after[1] + after[3] - before[1] - before[3]) / 2.0,
+            );
+            assert!(
+                (moved.0 - want.0).abs() < 1e-6 && (moved.1 - want.1).abs() < 1e-6,
+                "scale {scale}, rotation {rotation}, {dir}: the box moved {moved:?} view pixels"
+            );
+        }
+    }
+}
+
 fn camera_furniture(h: &ExecutorHandle) -> Option<[f64; 4]> {
     let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
     let b = s["staging"]["furniture"]["box"].as_array()?.clone();

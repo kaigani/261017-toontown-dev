@@ -332,7 +332,7 @@ fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<Shown, CommandError> {
 /// without a parent peg left out. The arrow and depth nudges resolve the same selection the same way (host
 /// `nudge_targets`, ruling F-45 item 2); found by the F-47 real-input check: a drag after the mode was turned on moved
 /// the child while a nudge moved its peg.
-fn selected(cx: &Cx) -> Vec<Id> {
+pub(crate) fn selected(cx: &Cx) -> Vec<Id> {
     let raw = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok());
     let doc = match cx.document() {
         Ok(d) if crate::commands::anim_display::peg_only(cx) => d,
