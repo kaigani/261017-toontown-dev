@@ -8,3 +8,7 @@ scene c61_tools exit 101
 delete batch exit 101
 delete property exit 101
 corrected batch exit 0
+builder ordering exit 0
+r1 ordering 1 exit 0
+r1 ordering 2 exit 0
+r2 revisions exit 0

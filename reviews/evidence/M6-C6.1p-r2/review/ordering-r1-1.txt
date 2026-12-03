@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running tests\c61p_r1_processes.rs (target\debug\deps\c61p_r1_processes-3b63f756e8e17f36.exe)
+
+running 1 test
+toontown: system fonts read in 6 ms (169 faces)
+test sixty_commands_write_process_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
