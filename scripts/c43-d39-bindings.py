@@ -3326,6 +3326,55 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "disabled": None, "osOnly": True, "family": "scene",
                  "mcpReason": "a lost capture is the operating system's: an agent's gesture has no capture to lose"})
 
+    # Ruling F-54 (F-53 item 1, C61B-R2S-01): the peg-only arrow nudge by a real key with the peg scaled, then scaled
+    # and rotated: one press moves the peg (its box, view pixels) one view pixel along the view's axis.
+    def peg_posed(scale, rotation):
+        async def go():
+            await cmd("anim.transform.set", {"nodeIds": [tree["FlowP"]], "target": "static",
+                                             "scale": {"x": scale, "y": scale}, "rotation": rotation})
+        return go
+
+    async def peg_unposed():
+        await peg_only_off()
+        with contextlib.suppress(Exception):
+            await cmd("anim.transform.set", {"nodeIds": [tree["FlowP"]], "target": "static",
+                                             "scale": {"x": 1.0, "y": 1.0}, "rotation": 0.0})
+
+    async def ann_selected_settled():
+        # Ann selected (under its peg), then the box the window draws read until it is the peg's (peg-only mode on).
+        await cmd("anim.tool.set", {"tool": "select"})
+        await cmd("edit.selection.set", {"context": "staging", "ids": [tree["Ann"]]})
+        await asyncio.sleep(0.8)
+
+    async def box_state():
+        for _ in range(20):
+            box = (camera_summary().get("furniture") or {}).get("box")
+            if box:
+                return {"centre": [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]}
+            await asyncio.sleep(0.25)
+        return {"centre": None}
+
+    def moved_one_right(b, a, k):
+        if not (b["centre"] and a["centre"]):
+            return False
+        return abs(a["centre"][0] - b["centre"][0] - 1.0) < 0.05 and abs(a["centre"][1] - b["centre"][1]) < 0.05
+
+    for scale, rotation in ((2.0, 0.0), (2.0, 45.0)):
+        rows.append({"name": f"Camera view › a peg-only arrow nudge, the peg scaled {scale:g} and rotated {rotation:g}°: "
+                             "the peg moves one view pixel right",
+                     "spec": "05 line 350 (one view pixel per press along the view's axes), lines 472-476; ruling F-53 "
+                             "item 1 (C61B-R2S-01); F-54",
+                     "action": ("key", 0x27, "Right", "cameraView"),
+                     "expect": ("anim.transform.set", "the peg, relative, the peg's own one-pixel vector"),
+                     "match": lambda prm, b: prm.get("nodeIds") == [tree["FlowP"]] and prm.get("relative") is True,
+                     "label": "Move Peg",
+                     "setup": tree_setup(plain_display, ann_square, peg_posed(scale, rotation), ann_selected_settled,
+                                         peg_only_on, ann_selected_settled),
+                     "state": box_state, "effect": moved_one_right, "after": peg_unposed,
+                     "disabled": None, "osOnly": True, "family": "scene",
+                     "mcpReason": "a real arrow key in the focused scene view; an agent sends the command with its vector"})
+
+
     # ----- C4.4a: the dock tab's panel checklist on the shared menu (01 §5.4 lines 387-388; design note 1 §9): each
     # panel's visibility toggled as the kernel completes the reference (shown and in front: hide; else show) -----
     async def panel_list():
