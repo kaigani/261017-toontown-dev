@@ -3,7 +3,7 @@
 // commit; Keep proportions keeps the scale ratio; distances show in the display unit with the direction suffix and
 // read typed suffixes; the options send `anim.node.options.set`; a field whose channel is animated at the current frame
 // carries F-5's hint from `anim.evaluate`; a refused value returns the field to the kernel's value with the reason.
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -262,7 +262,7 @@ describe('the transform fields', () => {
     expect(sent(h, 'anim.evaluate')[0]).toEqual({ nodeIds: ['el_bob'], frames: [5], include: ['animated'] });
   });
 
-  it('playback queues no read per frame: the node is read without a frame, the hint once the frame settles', async () => {
+  it('playback queues no read per frame: the node is read without a frame, the hint once playback stops', async () => {
     // CI's D-39 Play/Stop row (run 47041121239): each frame change re-read the node and the hint, doubling the
     // engine's work per played frame.
     const at = { frame: 5 };
@@ -283,6 +283,15 @@ describe('the transform fields', () => {
     });
     expect(sent(h, 'anim.node.get').length).toBe(nodes);
     expect(sent(h, 'anim.evaluate').length).toBe(hints);
+    // While playback runs the hint is not read at all, however long a frame stays (F-45 item 7).
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(sent(h, 'anim.evaluate').length).toBe(hints);
+    await act(async () => {
+      h.event('playback.stopped', { sceneId: 'sc_1', frame: 10, reason: 'user' });
+      await Promise.resolve();
+    });
     await waitFor(
       () => {
         expect(sent(h, 'anim.evaluate').length).toBe(hints + 1);
@@ -316,18 +325,36 @@ describe('the transform fields', () => {
     const scale = await field('properties.element.scaleEW');
     type(scale, '0');
     await waitFor(() => {
-      expect(scale.getAttribute('data-tt-problem')).toBe('scale must be at least 0.001 in magnitude');
+      // The status line's words under the field too (one wording, ruling F-45 item 3).
+      expect(scale.getAttribute('data-tt-problem')).toBe(
+        'Set transform: scale must be at least 0.001 in magnitude',
+      );
     });
     expect(scale.value).toBe('2');
   });
 
-  it('a skew outside -89 to 89 is refused in the field, naming the range, and nothing is sent', async () => {
-    const h = await page({ kind: 'drawing' });
-    const skew = await field('properties.element.skew');
-    type(skew, '95');
-    await waitFor(() => {
-      expect(skew.getAttribute('data-tt-problem')).toBe('The value is from -89 to 89.');
-    });
-    expect(sent(h, 'anim.transform.set')).toEqual([]);
+  it('a skew outside -89 to 89 is refused in the field and on the status line in one wording, nothing sent', async () => {
+    // Ruling F-45 item 3 (C61B-R1S-03; 05 lines 563-565, E-82 item 5): the field's own refusal goes through the one
+    // reporter with `anim.valueOutOfRange` and the range; the field and the status line show the same line.
+    const lines: string[] = [];
+    const on = (e: Event) => {
+      lines.push((e as CustomEvent<{ text?: string } | null>).detail?.text ?? '');
+    };
+    window.addEventListener('tt-status-line', on);
+    try {
+      const h = await page({ kind: 'drawing' });
+      const skew = await field('properties.element.skew');
+      type(skew, '95');
+      const line = 'Set transform: The value is from -89 to 89.';
+      await waitFor(() => {
+        expect(skew.getAttribute('data-tt-problem')).toBe(line);
+      });
+      await waitFor(() => {
+        expect(lines).toContain(line);
+      });
+      expect(sent(h, 'anim.transform.set')).toEqual([]);
+    } finally {
+      window.removeEventListener('tt-status-line', on);
+    }
   });
 });

@@ -6966,6 +6966,14 @@
       "params": {}
     },
     {
+      "id": "cameraView.sceneMenu.display.effects",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "fx.allEffects.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "cameraView.sceneMenu.display.envelopes",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -22159,6 +22167,14 @@
       "params": {}
     },
     {
+      "id": "menu:View/Staging Display/Effects in Views",
+      "surface": "menu",
+      "commands": [
+        "fx.allEffects.set"
+      ],
+      "params": {}
+    },
+    {
       "id": "menu:View/Staging Display/Bone Envelopes",
       "surface": "menu",
       "commands": [
@@ -24131,6 +24147,37 @@
       ],
       "params": {
         "group": "text"
+      }
+    },
+    {
+      "id": "key:Primary+Alt+Up@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "forward"
+      }
+    },
+    {
+      "id": "key:Primary+Alt+Down@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "backward"
+      }
+    },
+    {
+      "id": "key:Shift+R@staging",
+      "surface": "keymap",
+      "commands": [
+        "anim.tool.set"
+      ],
+      "params": {
+        "tool": "rotate",
+        "cycleRotate": true
       }
     },
     {
@@ -27525,9 +27572,57 @@
       ]
     },
     {
+      "command": "anim.display.allPegs.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.antialiasToolOverlays.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.arms.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "anim.display.changed",
       "files": [
         "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "anim.display.envelopes.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.frameMarkers.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.pegGhosts.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.pivotPath.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.display.smoothPaths.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {
@@ -27612,6 +27707,12 @@
       ]
     },
     {
+      "command": "anim.pegOnlyNoPeg",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
       "command": "anim.reset.apply",
       "files": [
         "desktop/src/timeline/menus.ts"
@@ -27662,6 +27763,13 @@
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.valueOutOfRange",
+      "files": [
+        "desktop/src/shell/NumericField.tsx",
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
@@ -27761,6 +27869,7 @@
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/shell/NumericField.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },
@@ -28034,12 +28143,14 @@
     {
       "command": "command.disabled",
       "files": [
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/shell/refusals.ts"
       ]
     },
     {
       "command": "command.notImplemented",
       "files": [
+        "desktop/src/shell/refusals.ts",
         "desktop/src/state/store.ts"
       ]
     },
@@ -28934,10 +29045,22 @@
       ]
     },
     {
+      "command": "fx.allEffects.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "general.startup.behaviour",
       "files": [
         "desktop/src/App.tsx",
         "desktop/src/start/StartScreen.tsx"
+      ]
+    },
+    {
+      "command": "gesture.targetChanged",
+      "files": [
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
@@ -29472,6 +29595,7 @@
     {
       "command": "playback.started",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -29490,6 +29614,7 @@
     {
       "command": "playback.stopped",
       "files": [
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -30475,6 +30600,7 @@
       "files": [
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]

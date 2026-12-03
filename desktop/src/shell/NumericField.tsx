@@ -16,6 +16,7 @@ import { useContext, useId, useRef, useState, type KeyboardEvent, type Ref } fro
 
 import { MessagesContext } from './messagesApi';
 import { parseNumber, refusalOf, type CommitAnswer, type NumericRange, type Parsed } from './numeric';
+import { refusalLine } from './refusals';
 
 export function NumericField({
   id,
@@ -98,18 +99,22 @@ export function NumericField({
     if (typed?.from !== value) return false;
     const parsed = read(typed.text, range);
     if (!parsed.ok) {
-      restore(parsed.problem);
       // A value outside the declared range is a refused person action: the status line too, through the one reporter
       // (D-87), with the field's own words (ruling F-45 item 3, C61B-R1S-03; 05 lines 563-565, E-82 item 5): the
       // scene-planning commands' `anim.valueOutOfRange`, the others' typed `arg.invalid`, the range in the details.
+      // The field shows the same line as the status line, as a refusal the kernel answers does (`sendTyped`).
       if (parsed.range && command) {
         const anim = command.startsWith('anim.');
         const details = { minimum: parsed.range.min, maximum: parsed.range.max, commandId: command };
-        messages?.refused(
-          { code: anim ? 'anim.valueOutOfRange' : 'arg.invalid', message: parsed.problem, details },
-          command,
-          !anim,
-        );
+        const refusal = {
+          code: anim ? 'anim.valueOutOfRange' : 'arg.invalid',
+          message: parsed.problem,
+          details,
+        };
+        restore(refusalLine(refusal, command, !anim) ?? parsed.problem);
+        messages?.refused(refusal, command, !anim);
+      } else {
+        restore(parsed.problem);
       }
       return true;
     }

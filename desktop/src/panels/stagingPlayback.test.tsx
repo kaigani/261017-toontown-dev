@@ -36,7 +36,7 @@ const STATE = {
 const FRAME_FOLLOWING: Readonly<Record<string, string>> = {
   TransformFields:
     'inside the Element page, which passes the current frame (the hint is the animation at this frame, F-5); it reads nothing while playback runs (F-45 item 7)',
-  FunctionEditor: 'each transform field\'s function-editor button, rendered with its field',
+  FunctionEditor: "each transform field's function-editor button, rendered with its field",
 };
 
 /** C6.1b's components a played frame must not render. */
@@ -66,7 +66,14 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
     const h = createScriptedHost({
       'app.state.get': () => ok(STATE),
       'cell.selection.get': () =>
-        ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_bob', currentFrame: at.frame }),
+        ok({
+          elementIds: [],
+          from: 0,
+          to: 0,
+          rowsSelected: 0,
+          currentElementId: 'el_bob',
+          currentFrame: at.frame,
+        }),
       'element.get': () =>
         ok({
           id: 'el_bob',
@@ -81,7 +88,8 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
         }),
       'anim.key.list': () => ok({ keys: [] }),
       'anim.node.get': () => ok(node),
-      'anim.evaluate': () => ok({ frames: [{ frame: at.frame, nodes: [{ id: 'n', kind: 'drawing', animated: {} }] }] }),
+      'anim.evaluate': () =>
+        ok({ frames: [{ frame: at.frame, nodes: [{ id: 'n', kind: 'drawing', animated: {} }] }] }),
       'anim.tool.get': () => ok({ tool: 'select' }),
       'prefs.get': () => ok({ values: {} }),
     });
@@ -97,7 +105,8 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
     });
     fireEvent.click(tab);
     await waitFor(() => {
-      if (!document.querySelector('[data-tt-id="properties.element.rotation"]')) throw new Error('no fields yet');
+      if (!document.querySelector('[data-tt-id="properties.element.rotation"]'))
+        throw new Error('no fields yet');
     });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 400));
@@ -131,6 +140,10 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
     for (const name of ours) expect(name in FRAME_FOLLOWING, `${name} has no reason to render`).toBe(true);
     await act(async () => {
       h.event('playback.stopped', { sceneId: 'sc_1', frame: 31, reason: 'user' });
+      await Promise.resolve();
+    });
+    // The stop's render and effect are flushed when the act above ends; the settle runs after it.
+    await act(async () => {
       await new Promise((r) => setTimeout(r, 400));
     });
     expect(hints(), 'the hint is read once playback stops').toBe(before + 1);

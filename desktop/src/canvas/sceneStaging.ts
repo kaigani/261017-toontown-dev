@@ -94,7 +94,8 @@ export const CEILINGS = { pointsPerPolyline: 10_000, markers: 100_000, perElemen
 
 function bounded(v: unknown, at: string, max: number): unknown[] {
   const a = arr(v, at);
-  if (a.length > max) throw new TypeError(`${at}: ${String(a.length)} items, over the ceiling of ${String(max)}`);
+  if (a.length > max)
+    throw new TypeError(`${at}: ${String(a.length)} items, over the ceiling of ${String(max)}`);
   return a;
 }
 
@@ -244,19 +245,21 @@ export function stagingOf(v: unknown): StagingOverlay {
     return {
       nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
       points: points(r['points'], `${at}/points`),
-      motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map((m, k) => {
-        const w = `${at}/motionPoints/${String(k)}`;
-        const p = rec(m, w);
-        const kind = text(p['kind'], `${w}/kind`);
-        if (kind !== 'key' && kind !== 'control') throw new TypeError(`${w}/kind: unknown ${kind}`);
-        const point: StagingMotionPoint = {
-          id: text(p['id'], `${w}/id`),
-          kind,
-          frame: fin(p['frame'], `${w}/frame`),
-          at: pt2(p['at'], `${w}/at`),
-        };
-        return point;
-      }),
+      motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map(
+        (m, k) => {
+          const w = `${at}/motionPoints/${String(k)}`;
+          const p = rec(m, w);
+          const kind = text(p['kind'], `${w}/kind`);
+          if (kind !== 'key' && kind !== 'control') throw new TypeError(`${w}/kind: unknown ${kind}`);
+          const point: StagingMotionPoint = {
+            id: text(p['id'], `${w}/id`),
+            kind,
+            frame: fin(p['frame'], `${w}/frame`),
+            at: pt2(p['at'], `${w}/at`),
+          };
+          return point;
+        },
+      ),
       current: maybePt(r['current'], `${at}/current`),
     };
   });

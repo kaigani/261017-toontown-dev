@@ -57,8 +57,17 @@ describe('parseNumber', () => {
     for (const bad of ['', '   ', 'abc', '12abc', '1,5', '0x10', 'Infinity', 'NaN', '-', '.']) {
       expect(parseNumber(bad, RANGE).ok, bad).toBe(false);
     }
-    expect(parseNumber('101', RANGE)).toEqual({ ok: false, problem: 'The value is from 0 to 100.' });
-    expect(parseNumber('-1', RANGE)).toEqual({ ok: false, problem: 'The value is from 0 to 100.' });
+    // A range refusal names the range (the field reports it on the status line too: ruling F-45 item 3).
+    expect(parseNumber('101', RANGE)).toEqual({
+      ok: false,
+      problem: 'The value is from 0 to 100.',
+      range: RANGE,
+    });
+    expect(parseNumber('-1', RANGE)).toEqual({
+      ok: false,
+      problem: 'The value is from 0 to 100.',
+      range: RANGE,
+    });
     expect(parseNumber('2.5', { ...RANGE, integer: true })).toEqual({
       ok: false,
       problem: 'Enter a whole number.',

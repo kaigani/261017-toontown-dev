@@ -165,6 +165,7 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
       'Peg Ghosts',
       'Element Arms',
       'Frame Markers',
+      'Effects in Views',
       'Bone Envelopes',
       'Smooth Paths',
       'Smooth Tool Furniture',

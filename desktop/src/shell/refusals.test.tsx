@@ -164,3 +164,47 @@ describe('a Timeline gesture cancelled at its release (rulings E-10, E-28)', () 
     ).toBe(`${commandLabel('element.timing.set')}: what you dragged changed meanwhile; nothing was changed`);
   });
 });
+
+describe('the scene views’ refusals on the status line (C6.1b round 1: rulings F-45 items 1 and 3, F-46 items 1 and 2)', () => {
+  it('a scene gesture whose target changed, at its release or after a lost capture', () => {
+    expect(
+      refusalLine(
+        {
+          code: 'gesture.targetChanged',
+          message: 'what the gesture acted on changed',
+          details: { reason: 'captureLost' },
+        },
+        'tool:select',
+      ),
+    ).toBe('Select tool: what you dragged changed meanwhile; nothing was changed');
+  });
+
+  it('a pick peg-only mode ignores says why, in 05 line 1161’s words', () => {
+    const message =
+      'Peg-only mode: the picked element has no parent peg; add a parent peg, or turn the mode off';
+    expect(
+      refusalLine({ code: 'anim.pegOnlyNoPeg', message, details: { kind: 'info' } }, 'tool:select'),
+    ).toBe(`Select tool: ${message}`);
+  });
+
+  it('a press on what a later checkpoint builds names its owner (the camera wedge’s handles, F-3)', () => {
+    const message =
+      'the field-of-view handles are dragged from M6 C6.2 (anim.camera.set sets the field of view)';
+    expect(
+      refusalLine({ code: 'command.notImplemented', message, details: { owner: 'M6 C6.2' } }, 'tool:select'),
+    ).toBe(`Select tool: ${message}`);
+  });
+
+  it('a value outside a field’s declared range, with the range', () => {
+    expect(
+      refusalLine(
+        {
+          code: 'anim.valueOutOfRange',
+          message: 'The value is from -89 to 89.',
+          details: { minimum: -89, maximum: 89, commandId: 'anim.transform.set' },
+        },
+        'anim.transform.set',
+      ),
+    ).toBe(`${commandLabel('anim.transform.set')}: The value is from -89 to 89.`);
+  });
+});
