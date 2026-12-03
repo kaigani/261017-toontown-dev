@@ -10,6 +10,7 @@ async def test(t,n):
   a={'label':label}
   for cmd,p in [('anim.node.get',{'nodeId':els['Alice']}),('anim.evaluate',{'nodeIds':list(els.values()),'frames':[frame],'include':['world']}),('edit.selection.get',{}),('edit.history.get',{'limit':3}),('anim.tool.get',{}),('app.state.get',{})]:
    a[cmd]=await c(cmd,p)
+  a['bob']=await c('anim.node.get',{'nodeId':els['Bob']})
   a['keys']=await c('anim.key.list',{'nodeId':els['Alice']})
   a['timelineSelection']=await c('edit.selection.get',{'context':'timeline'})
   out['checks'].append(a);return a
@@ -77,12 +78,18 @@ async def test(t,n):
     a=point(v,next(h['at'] for h in f['handles'] if h['kind']=='corner'));drag(a,[a[0]-20,a[1]-20]);await state('scaled')
     await tool('skew');f=scene(v)['staging']['furniture'];a=point(v,next(h['at'] for h in f['handles'] if h['kind']=='skew' and h['index']==0));drag(a,[a[0]+25,a[1]]);await state('skewed')
     out['keymap']=await c('keymap.list',{})
+    await c('keymap.set',{'commandId':'anim.tool.set','params':{'tool':'rotate','cycleRotate':True},'keys':'Shift+R','context':'global'})
     out['keyFocus']=t.cdp.js('document.activeElement.outerHTML.slice(0,600)')
     for i in range(2):old.key(0x52,0x10);await state('cycle'+str(i))
   if n==7:
    for active,mod in [('rotate',0x11),('transform',0x12)]:
     await tool(active);hold(mod,True);await state(active+'held')
-    await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);a=inside('cameraView');await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);click(a);await state(active+'click');hold(mod,False);await state(active+'released')
+    await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);a=inside('cameraView');await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);click(a);await state(active+'click')
+    if active=='rotate':
+     a=inside('cameraView');drag(a,[a[0]+20,a[1]]);await state('temporarySelectMove')
+    else:
+     f=scene('cameraView')['staging']['furniture'];out['temporaryFurniture']=f;a=point('cameraView',next(h['at'] for h in f['handles'] if h['kind']=='skew' and h['index']==0));drag(a,[a[0]+20,a[1]]);await state('temporarySkewDrag')
+    hold(mod,False);await state(active+'released')
   if n==9:
    await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);bob=inside('cameraView')
    await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);alice=inside('cameraView')

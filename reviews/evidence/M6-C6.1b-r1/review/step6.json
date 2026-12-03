@@ -4,7 +4,7 @@
     {
       "label": "fixture",
       "anim.node.get": {
-        "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+        "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
         "kind": "drawing",
         "static": {
           "position": {
@@ -51,7 +51,7 @@
             "frame": 10.0,
             "nodes": [
               {
-                "id": "el_01K7JJN800J8F3KC43J2YQWWAT",
+                "id": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
                 "kind": "peg",
                 "localFrame": 1.0,
                 "world": {
@@ -87,7 +87,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+                "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -123,7 +123,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+                "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -165,7 +165,7 @@
       "edit.selection.get": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -178,9 +178,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.377Z",
+            "time": "2026-12-03T12:36:44.125Z",
             "objectCount": 4
           },
           {
@@ -188,9 +188,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.400Z",
+            "time": "2026-12-03T12:36:44.149Z",
             "objectCount": 2
           },
           {
@@ -198,9 +198,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.425Z",
+            "time": "2026-12-03T12:36:44.176Z",
             "objectCount": 4
           }
         ],
@@ -213,7 +213,7 @@
       },
       "app.state.get": {
         "project": {
-          "id": "pr_01M8XY2GQWNF1P3ADBPG9F5SYA",
+          "id": "pr_01M8XYGDSYK2SMRWG7FNKKXPE1",
           "name": "C61BReview",
           "path": null,
           "dirty": true,
@@ -221,18 +221,18 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M8XY2GQWNF1P3ADBPG9F5T2E",
+          "id": "sc_01M8XYGDSZE3HDDKZ78YFK9CG1",
           "name": "Scene-1",
           "frameCount": 24
         },
         "frame": 10,
         "element": {
-          "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "name": "Alice",
           "type": "drawing"
         },
         "drawing": {
-          "id": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "id": "dr_01K7JJN800N85QD8900RHT7JWP",
           "name": "1"
         },
         "mode": "staging",
@@ -246,7 +246,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800YCBK4DT7SH78C3QK"
+            "el_01K7JJN8005CXKG0MNMWKKSM58"
           ],
           "kinds": [
             "element"
@@ -263,14 +263,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-9d464e",
+            "sessionId": "s1-1faa31",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-9d464e",
+          "sessionId": "s1-1faa31",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -296,13 +296,55 @@
           }
         }
       },
+      "bob": {
+        "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
+        "childIds": []
+      },
       "keys": {
         "keys": []
       },
       "timelineSelection": {
         "context": "timeline",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -312,7 +354,7 @@
     {
       "label": "scaled",
       "anim.node.get": {
-        "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+        "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
         "kind": "drawing",
         "static": {
           "position": {
@@ -370,7 +412,7 @@
             "frame": 10.0,
             "nodes": [
               {
-                "id": "el_01K7JJN800J8F3KC43J2YQWWAT",
+                "id": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
                 "kind": "peg",
                 "localFrame": 1.0,
                 "world": {
@@ -406,7 +448,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+                "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -442,7 +484,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+                "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -484,7 +526,7 @@
       "edit.selection.get": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -497,9 +539,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.377Z",
+            "time": "2026-12-03T12:36:44.125Z",
             "objectCount": 4
           },
           {
@@ -507,9 +549,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.400Z",
+            "time": "2026-12-03T12:36:44.149Z",
             "objectCount": 2
           },
           {
@@ -517,9 +559,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.425Z",
+            "time": "2026-12-03T12:36:44.176Z",
             "objectCount": 4
           }
         ],
@@ -532,7 +574,7 @@
       },
       "app.state.get": {
         "project": {
-          "id": "pr_01M8XY2GQWNF1P3ADBPG9F5SYA",
+          "id": "pr_01M8XYGDSYK2SMRWG7FNKKXPE1",
           "name": "C61BReview",
           "path": null,
           "dirty": true,
@@ -540,18 +582,18 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M8XY2GQWNF1P3ADBPG9F5T2E",
+          "id": "sc_01M8XYGDSZE3HDDKZ78YFK9CG1",
           "name": "Scene-1",
           "frameCount": 24
         },
         "frame": 10,
         "element": {
-          "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "name": "Alice",
           "type": "drawing"
         },
         "drawing": {
-          "id": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "id": "dr_01K7JJN800N85QD8900RHT7JWP",
           "name": "1"
         },
         "mode": "staging",
@@ -565,7 +607,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800YCBK4DT7SH78C3QK"
+            "el_01K7JJN8005CXKG0MNMWKKSM58"
           ],
           "kinds": [
             "element"
@@ -582,14 +624,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-9d464e",
+            "sessionId": "s1-1faa31",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-9d464e",
+          "sessionId": "s1-1faa31",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -614,6 +656,48 @@
             "highlightAgentChanges": true
           }
         }
+      },
+      "bob": {
+        "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
+        "childIds": []
       },
       "keys": {
         "keys": [
@@ -631,7 +715,7 @@
       "timelineSelection": {
         "context": "timeline",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -641,7 +725,7 @@
     {
       "label": "skewed",
       "anim.node.get": {
-        "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+        "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
         "kind": "drawing",
         "static": {
           "position": {
@@ -704,7 +788,7 @@
             "frame": 10.0,
             "nodes": [
               {
-                "id": "el_01K7JJN800J8F3KC43J2YQWWAT",
+                "id": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
                 "kind": "peg",
                 "localFrame": 1.0,
                 "world": {
@@ -740,7 +824,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+                "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -776,7 +860,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+                "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -818,7 +902,7 @@
       "edit.selection.get": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -831,9 +915,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.377Z",
+            "time": "2026-12-03T12:36:44.125Z",
             "objectCount": 4
           },
           {
@@ -841,9 +925,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.400Z",
+            "time": "2026-12-03T12:36:44.149Z",
             "objectCount": 2
           },
           {
@@ -851,9 +935,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.425Z",
+            "time": "2026-12-03T12:36:44.176Z",
             "objectCount": 4
           }
         ],
@@ -866,7 +950,7 @@
       },
       "app.state.get": {
         "project": {
-          "id": "pr_01M8XY2GQWNF1P3ADBPG9F5SYA",
+          "id": "pr_01M8XYGDSYK2SMRWG7FNKKXPE1",
           "name": "C61BReview",
           "path": null,
           "dirty": true,
@@ -874,18 +958,18 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M8XY2GQWNF1P3ADBPG9F5T2E",
+          "id": "sc_01M8XYGDSZE3HDDKZ78YFK9CG1",
           "name": "Scene-1",
           "frameCount": 24
         },
         "frame": 10,
         "element": {
-          "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "name": "Alice",
           "type": "drawing"
         },
         "drawing": {
-          "id": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "id": "dr_01K7JJN800N85QD8900RHT7JWP",
           "name": "1"
         },
         "mode": "staging",
@@ -899,7 +983,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800YCBK4DT7SH78C3QK"
+            "el_01K7JJN8005CXKG0MNMWKKSM58"
           ],
           "kinds": [
             "element"
@@ -916,14 +1000,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-9d464e",
+            "sessionId": "s1-1faa31",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-9d464e",
+          "sessionId": "s1-1faa31",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -949,6 +1033,48 @@
           }
         }
       },
+      "bob": {
+        "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
+        "childIds": []
+      },
       "keys": {
         "keys": [
           {
@@ -966,7 +1092,7 @@
       "timelineSelection": {
         "context": "timeline",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -976,7 +1102,7 @@
     {
       "label": "cycle0",
       "anim.node.get": {
-        "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+        "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
         "kind": "drawing",
         "static": {
           "position": {
@@ -1039,7 +1165,7 @@
             "frame": 10.0,
             "nodes": [
               {
-                "id": "el_01K7JJN800J8F3KC43J2YQWWAT",
+                "id": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
                 "kind": "peg",
                 "localFrame": 1.0,
                 "world": {
@@ -1075,7 +1201,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+                "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -1111,7 +1237,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+                "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -1153,7 +1279,7 @@
       "edit.selection.get": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -1166,9 +1292,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.377Z",
+            "time": "2026-12-03T12:36:44.125Z",
             "objectCount": 4
           },
           {
@@ -1176,9 +1302,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.400Z",
+            "time": "2026-12-03T12:36:44.149Z",
             "objectCount": 2
           },
           {
@@ -1186,9 +1312,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.425Z",
+            "time": "2026-12-03T12:36:44.176Z",
             "objectCount": 4
           }
         ],
@@ -1197,11 +1323,11 @@
         "total": 12
       },
       "anim.tool.get": {
-        "tool": "skew"
+        "tool": "rotate"
       },
       "app.state.get": {
         "project": {
-          "id": "pr_01M8XY2GQWNF1P3ADBPG9F5SYA",
+          "id": "pr_01M8XYGDSYK2SMRWG7FNKKXPE1",
           "name": "C61BReview",
           "path": null,
           "dirty": true,
@@ -1209,18 +1335,18 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M8XY2GQWNF1P3ADBPG9F5T2E",
+          "id": "sc_01M8XYGDSZE3HDDKZ78YFK9CG1",
           "name": "Scene-1",
           "frameCount": 24
         },
         "frame": 10,
         "element": {
-          "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "name": "Alice",
           "type": "drawing"
         },
         "drawing": {
-          "id": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "id": "dr_01K7JJN800N85QD8900RHT7JWP",
           "name": "1"
         },
         "mode": "staging",
@@ -1234,7 +1360,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800YCBK4DT7SH78C3QK"
+            "el_01K7JJN8005CXKG0MNMWKKSM58"
           ],
           "kinds": [
             "element"
@@ -1251,14 +1377,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-9d464e",
+            "sessionId": "s1-1faa31",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-9d464e",
+          "sessionId": "s1-1faa31",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -1284,6 +1410,48 @@
           }
         }
       },
+      "bob": {
+        "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
+        "childIds": []
+      },
       "keys": {
         "keys": [
           {
@@ -1301,7 +1469,7 @@
       "timelineSelection": {
         "context": "timeline",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -1311,7 +1479,7 @@
     {
       "label": "cycle1",
       "anim.node.get": {
-        "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+        "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
         "kind": "drawing",
         "static": {
           "position": {
@@ -1374,7 +1542,7 @@
             "frame": 10.0,
             "nodes": [
               {
-                "id": "el_01K7JJN800J8F3KC43J2YQWWAT",
+                "id": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
                 "kind": "peg",
                 "localFrame": 1.0,
                 "world": {
@@ -1410,7 +1578,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+                "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -1446,7 +1614,7 @@
                 }
               },
               {
-                "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+                "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
                 "kind": "drawing",
                 "localFrame": 10.0,
                 "world": {
@@ -1488,7 +1656,7 @@
       "edit.selection.get": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -1501,9 +1669,9 @@
             "stepId": "u-1",
             "label": "Delete Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.377Z",
+            "time": "2026-12-03T12:36:44.125Z",
             "objectCount": 4
           },
           {
@@ -1511,9 +1679,9 @@
             "stepId": "u-2",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.400Z",
+            "time": "2026-12-03T12:36:44.149Z",
             "objectCount": 2
           },
           {
@@ -1521,9 +1689,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-9d464e",
+            "agentSessionId": "s1-1faa31",
             "agentName": "mcp",
-            "time": "2026-12-03T12:29:08.425Z",
+            "time": "2026-12-03T12:36:44.176Z",
             "objectCount": 4
           }
         ],
@@ -1536,7 +1704,7 @@
       },
       "app.state.get": {
         "project": {
-          "id": "pr_01M8XY2GQWNF1P3ADBPG9F5SYA",
+          "id": "pr_01M8XYGDSYK2SMRWG7FNKKXPE1",
           "name": "C61BReview",
           "path": null,
           "dirty": true,
@@ -1544,18 +1712,18 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M8XY2GQWNF1P3ADBPG9F5T2E",
+          "id": "sc_01M8XYGDSZE3HDDKZ78YFK9CG1",
           "name": "Scene-1",
           "frameCount": 24
         },
         "frame": 10,
         "element": {
-          "id": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "id": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "name": "Alice",
           "type": "drawing"
         },
         "drawing": {
-          "id": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "id": "dr_01K7JJN800N85QD8900RHT7JWP",
           "name": "1"
         },
         "mode": "staging",
@@ -1569,7 +1737,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800YCBK4DT7SH78C3QK"
+            "el_01K7JJN8005CXKG0MNMWKKSM58"
           ],
           "kinds": [
             "element"
@@ -1586,14 +1754,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-9d464e",
+            "sessionId": "s1-1faa31",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-9d464e",
+          "sessionId": "s1-1faa31",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -1619,6 +1787,48 @@
           }
         }
       },
+      "bob": {
+        "id": "el_01K7JJN800FY9KQW4F16KHFCK0",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN8000JFRRPM0RV9PJ0T3",
+        "childIds": []
+      },
       "keys": {
         "keys": [
           {
@@ -1636,7 +1846,7 @@
       "timelineSelection": {
         "context": "timeline",
         "ids": [
-          "el_01K7JJN800YCBK4DT7SH78C3QK"
+          "el_01K7JJN8005CXKG0MNMWKKSM58"
         ],
         "kinds": [
           "element"
@@ -1703,7 +1913,7 @@
     },
     {
       "id": "cameraView.canvas",
-      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800C11WJF4SJ6WB5ZV0\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800D841W2E1F57PVS8N\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":12,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":12},\"furniture\":{\"tool\":\"scene:select\",\"box\":[530.0891813362174,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null}",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN8009T74ASPYYCP0PKCC\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800N85QD8900RHT7JWP\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":12,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":12},\"furniture\":{\"tool\":\"scene:select\",\"box\":[530.0891813362174,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null}",
       "text": "",
       "title": ""
     },
@@ -1838,14 +2048,14 @@
       },
       "entries": [
         {
-          "drawingId": "dr_01K7JJN800C11WJF4SJ6WB5ZV0",
+          "drawingId": "dr_01K7JJN8009T74ASPYYCP0PKCC",
           "rev": 8,
           "role": "staticUnder",
           "opacity": 1,
           "tint": null,
           "shade": false,
           "outline": false,
-          "elementId": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+          "elementId": "el_01K7JJN800FY9KQW4F16KHFCK0",
           "matrix": [
             1.6,
             0,
@@ -1856,14 +2066,14 @@
           ]
         },
         {
-          "drawingId": "dr_01K7JJN800D841W2E1F57PVS8N",
+          "drawingId": "dr_01K7JJN800N85QD8900RHT7JWP",
           "rev": 10,
           "role": "current",
           "opacity": 1,
           "tint": null,
           "shade": false,
           "outline": false,
-          "elementId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "elementId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "matrix": [
             1.6,
             0,
@@ -1875,721 +2085,721 @@
         }
       ],
       "colours": {
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYD": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE4": [
           0,
           0,
           0,
           0
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYE": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE5": [
           0,
           0,
           0,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYF": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE6": [
           255,
           255,
           255,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYG": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE7": [
           17,
           17,
           17,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYH": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE8": [
           30,
           30,
           30,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYJ": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPE9": [
           43,
           43,
           43,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYK": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEA": [
           56,
           56,
           56,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYM": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEB": [
           69,
           69,
           69,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYN": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEC": [
           82,
           82,
           82,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYP": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPED": [
           95,
           95,
           95,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYQ": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEE": [
           108,
           108,
           108,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYR": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEF": [
           121,
           121,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYS": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEG": [
           134,
           134,
           134,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYT": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEH": [
           147,
           147,
           147,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYV": [
+        "col_01M8XYGDSYK2SMRWG7FNKKXPEJ": [
           160,
           160,
           160,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYW": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCF": [
           173,
           173,
           173,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYX": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCG": [
           186,
           186,
           186,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYY": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCH": [
           199,
           199,
           199,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SYZ": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCJ": [
           212,
           212,
           212,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ0": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCK": [
           225,
           225,
           225,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ1": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCM": [
           238,
           238,
           238,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ2": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCN": [
           255,
           0,
           0,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ3": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCP": [
           0,
           255,
           0,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ4": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCQ": [
           0,
           0,
           255,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ5": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCR": [
           0,
           255,
           255,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ6": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCS": [
           255,
           0,
           255,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ7": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCT": [
           255,
           255,
           0,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ8": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCV": [
           251,
           227,
           211,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZ9": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCW": [
           243,
           203,
           176,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZA": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCX": [
           232,
           181,
           145,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZB": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCY": [
           214,
           158,
           120,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZC": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CCZ": [
           188,
           132,
           94,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZD": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD0": [
           154,
           102,
           72,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZE": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD1": [
           120,
           74,
           50,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZF": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD2": [
           85,
           51,
           31,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZG": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD3": [
           246,
           188,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZH": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD4": [
           236,
           121,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZJ": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD5": [
           226,
           54,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZK": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD6": [
           179,
           26,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZM": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD7": [
           112,
           16,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZN": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD8": [
           246,
           209,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZP": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CD9": [
           236,
           163,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZQ": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDA": [
           226,
           117,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZR": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDB": [
           179,
           81,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZS": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDC": [
           112,
           51,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZT": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDD": [
           246,
           231,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZV": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDE": [
           236,
           207,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZW": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDF": [
           226,
           183,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZX": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDG": [
           179,
           140,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZY": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDH": [
           112,
           88,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5SZZ": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDJ": [
           239,
           246,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T00": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDK": [
           222,
           236,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T01": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDM": [
           206,
           226,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T02": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDN": [
           161,
           179,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T03": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDP": [
           100,
           112,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T04": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDQ": [
           217,
           246,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T05": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDR": [
           179,
           236,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T06": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDS": [
           140,
           226,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T07": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDT": [
           102,
           179,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T08": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDV": [
           64,
           112,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T09": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDW": [
           196,
           246,
           188,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0A": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDX": [
           136,
           236,
           121,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0B": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDY": [
           77,
           226,
           54,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0C": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CDZ": [
           46,
           179,
           26,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0D": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE0": [
           29,
           112,
           16,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0E": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE1": [
           188,
           246,
           202,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0F": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE2": [
           121,
           236,
           150,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0G": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE3": [
           54,
           226,
           97,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0H": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE4": [
           26,
           179,
           64,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0J": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE5": [
           16,
           112,
           40,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0K": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE6": [
           188,
           246,
           223,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0M": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE7": [
           121,
           236,
           192,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0N": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE8": [
           54,
           226,
           160,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0P": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CE9": [
           26,
           179,
           120,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0Q": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEA": [
           16,
           112,
           75,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0R": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEB": [
           188,
           246,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0S": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEC": [
           121,
           236,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0T": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CED": [
           54,
           226,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0V": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEE": [
           26,
           179,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0W": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEF": [
           16,
           112,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0X": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEG": [
           188,
           224,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0Y": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEH": [
           121,
           194,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T0Z": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEJ": [
           54,
           163,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T10": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEK": [
           26,
           122,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T11": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEM": [
           16,
           77,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T12": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEN": [
           188,
           202,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T13": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEP": [
           121,
           150,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T14": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEQ": [
           54,
           97,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T15": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CER": [
           26,
           64,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T16": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CES": [
           16,
           40,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T17": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CET": [
           195,
           188,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T18": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEV": [
           134,
           121,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T19": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEW": [
           74,
           54,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1A": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEX": [
           43,
           26,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1B": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEY": [
           27,
           16,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1C": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CEZ": [
           217,
           188,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1D": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF0": [
           179,
           121,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1E": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF1": [
           140,
           54,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1F": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF2": [
           102,
           26,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1G": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF3": [
           64,
           16,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1H": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF4": [
           238,
           188,
           246,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1J": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF5": [
           220,
           121,
           236,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1K": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF6": [
           203,
           54,
           226,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1M": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF7": [
           158,
           26,
           179,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1N": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF8": [
           99,
           16,
           112,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1P": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CF9": [
           246,
           188,
           231,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1Q": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFA": [
           236,
           121,
           207,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1R": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFB": [
           226,
           54,
           183,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1S": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFC": [
           179,
           26,
           140,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1T": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFD": [
           112,
           16,
           88,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1V": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFE": [
           246,
           188,
           210,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1W": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFF": [
           236,
           121,
           165,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1X": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFG": [
           226,
           54,
           120,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1Y": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFH": [
           179,
           26,
           84,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T1Z": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFJ": [
           112,
           16,
           53,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T20": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFK": [
           219,
           204,
           189,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T21": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFM": [
           193,
           166,
           139,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T22": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFN": [
           166,
           128,
           89,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T23": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFP": [
           116,
           89,
           62,
           255
         ],
-        "col_01M8XY2GQWNF1P3ADBPG9F5T24": [
+        "col_01M8XYGDSZE3HDDKZ78YFK9CFQ": [
           66,
           51,
           36,
@@ -2601,7 +2811,7 @@
       "selection": null,
       "frame": 10,
       "camera": {
-        "elementId": "el_01M8XY2GQWNF1P3ADBPG9F5T2G",
+        "elementId": "el_01M8XYGDSZE3HDDKZ78YFK9CG3",
         "size": [
           1920,
           1080
@@ -2650,7 +2860,7 @@
         },
         "currentOnTop": false
       },
-      "currentColour": "col_01M8XY2GQWNF1P3ADBPG9F5SYD",
+      "currentColour": "col_01M8XYGDSYK2SMRWG7FNKKXPE4",
       "staging": {
         "paths": [],
         "markers": [],
@@ -2658,7 +2868,7 @@
         "ghosts": [],
         "arms": [],
         "nudge": {
-          "nodeId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "nodeId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "right": {
             "x": 0.017857142857142856,
             "y": 0,
@@ -2818,7 +3028,7 @@
       },
       "segments": [
         {
-          "elementId": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+          "elementId": "el_01K7JJN800FY9KQW4F16KHFCK0",
           "outline": [
             [
               179.49227238301242,
@@ -2842,7 +3052,7 @@
           "current": false
         },
         {
-          "elementId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "elementId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "outline": [
             [
               299.4922723830124,
@@ -2868,7 +3078,7 @@
       ],
       "cameras": [
         {
-          "elementId": "el_01M8XY2GQWNF1P3ADBPG9F5T2G",
+          "elementId": "el_01M8XYGDSZE3HDDKZ78YFK9CG3",
           "current": true,
           "selected": false,
           "position": [
@@ -2904,7 +3114,7 @@
         "ghosts": [],
         "arms": [],
         "nudge": {
-          "nodeId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "nodeId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "right": {
             "x": 0.025,
             "y": 0,
@@ -2967,7 +3177,7 @@
       },
       "segments": [
         {
-          "elementId": "el_01K7JJN800DWSBGZVT0A6NKGF4",
+          "elementId": "el_01K7JJN800FY9KQW4F16KHFCK0",
           "outline": [
             [
               220.5,
@@ -2991,7 +3201,7 @@
           "current": false
         },
         {
-          "elementId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "elementId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "outline": [
             [
               220.5,
@@ -3017,7 +3227,7 @@
       ],
       "cameras": [
         {
-          "elementId": "el_01M8XY2GQWNF1P3ADBPG9F5T2G",
+          "elementId": "el_01M8XYGDSZE3HDDKZ78YFK9CG3",
           "current": true,
           "selected": false,
           "position": [
@@ -3053,7 +3263,7 @@
         "ghosts": [],
         "arms": [],
         "nudge": {
-          "nodeId": "el_01K7JJN800YCBK4DT7SH78C3QK",
+          "nodeId": "el_01K7JJN8005CXKG0MNMWKKSM58",
           "right": {
             "x": 0,
             "y": 0,
@@ -3628,7 +3838,7 @@
     },
     {
       "id": "cameraView.canvas",
-      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800C11WJF4SJ6WB5ZV0\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800D841W2E1F57PVS8N\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":{\"status\":\"ok\"},\"selection\":{\"objects\":0,\"handles\":8,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":0},\"furniture\":{\"tool\":\"scene:skew\",\"box\":[495.0992346489242,185.68591229142496,679.9106373619466,264.308323991907]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null,\"lastGesture\":{\"origin\":\"user\",\"tool\":\"skew\",\"view\":\"cameraView\",\"pointerType\":\"mouse\",\"drawingToView\":[0.6574624051472117,0,0,-0.7485268686086219,587.5,225.00000000000003],\"events\":[{\"type\":\"down\",\"x\":587,\"y\":173,\"modifiers\":[],\"dt\":0,\"pressure\":1,\"button\":\"left\"},{\"type\":\"move\",\"x\":587,\"y\":173,\"modifiers\":[],\"dt\":5,\"pressure\":1},{\"type\":\"move\",\"x\":593,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":600,\"y\":173,\"modifiers\":[],\"dt\":467,\"pressure\":1},{\"type\":\"move\",\"x\":606,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":612,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"up\",\"x\":612,\"y\":173,\"modifiers\":[],\"dt\":140,\"pressure\":1}],\"eventCount\":7,\"status\":\"ok\",\"code\":null,\"commands\":[{\"commandId\":\"anim.transform.set\",\"params\":{\"nodeIds\":[\"el_01K7JJN800YCBK4DT7SH78C3QK\"],\"target\":\"key\",\"frame\":10,\"skew\":32.45436067814962,\"relative\":true}}]}}",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN8009T74ASPYYCP0PKCC\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800N85QD8900RHT7JWP\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":{\"status\":\"ok\"},\"selection\":{\"objects\":0,\"handles\":8,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":0},\"furniture\":{\"tool\":\"scene:skew\",\"box\":[495.0992346489242,185.68591229142496,679.9106373619466,264.308323991907]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null,\"lastGesture\":{\"origin\":\"user\",\"tool\":\"skew\",\"view\":\"cameraView\",\"pointerType\":\"mouse\",\"drawingToView\":[0.6574624051472117,0,0,-0.7485268686086219,587.5,225.00000000000003],\"events\":[{\"type\":\"down\",\"x\":587,\"y\":173,\"modifiers\":[],\"dt\":0,\"pressure\":1,\"button\":\"left\"},{\"type\":\"move\",\"x\":587,\"y\":173,\"modifiers\":[],\"dt\":7,\"pressure\":1},{\"type\":\"move\",\"x\":593,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":600,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":606,\"y\":173,\"modifiers\":[],\"dt\":467,\"pressure\":1},{\"type\":\"move\",\"x\":612,\"y\":173,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"up\",\"x\":612,\"y\":173,\"modifiers\":[],\"dt\":136,\"pressure\":1}],\"eventCount\":7,\"status\":\"ok\",\"code\":null,\"commands\":[{\"commandId\":\"anim.transform.set\",\"params\":{\"nodeIds\":[\"el_01K7JJN8005CXKG0MNMWKKSM58\"],\"target\":\"key\",\"frame\":10,\"skew\":32.45436067814962,\"relative\":true}}]}}",
       "text": "",
       "title": ""
     },
