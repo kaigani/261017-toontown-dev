@@ -261,9 +261,10 @@ one is refused whole, recorded as the canvas's `lastError`, not drawn, nothing t
 ### 8.3 Step 3: two buffers, the moving one transformed by the GPU (window, both back ends)
 
 `FrameInput.overlay` becomes a list of parts, each `{ tris, smooth, transform }`: the still part (segments and
-cameras, smoothed with `display.antiAliasing`; paths, pivot paths, ghosts, ticks and arms, smoothed with the answer's
-`display.smoothPaths`, F-45 item 4) and the moving part (the furniture and, in Top and Side, the selected elements'
-segments, smoothed with `display.antialiasToolOverlays`). Each part is uploaded when its triangles change, not every
+cameras, smoothed with `display.antiAliasing`; paths, pivot paths, ghosts and ticks, smoothed with the answer's
+`display.smoothPaths`, F-45 item 4) and the moving part (the furniture, the arms — the Rotate tool's handles over the
+selected pegs, 05 lines 374 and 426, ruling F-53 item 3 — and, in Top and Side, the selected elements' segments, smoothed
+with `display.antialiasToolOverlays`). Each part is uploaded when its triangles change, not every
 frame; a drag's preview sets the moving part's `transform` (the preview's affine, applied in the vertex shader), so a
 drag frame uploads nothing and re-combines nothing. The M4 tool overlay keeps its own part (smoothed with
 `display.smoothToolOverlays`, as now). The two back ends (WebGL 2, WebGPU) draw the parts in order to the overlay target,
