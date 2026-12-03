@@ -3241,6 +3241,12 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
             await asyncio.sleep(0.25)
         raise RuntimeError(f"the Camera view shows no furniture for Ann: {camera_summary()}")
 
+    async def plain_display():
+        # The display rows before these leave paths, ghosts and arms shown: a press on a peg ghost drags the ghost's
+        # child (its own action, 05 §4), so the press would not reach the element. These rows start without them.
+        for o in ("allPegs", "pivotPath", "pegGhosts", "arms"):
+            await cmd(f"anim.display.{o}.set", {"enabled": False})
+
     async def peg_only_on():
         await cmd("anim.pegOnlyMode.set", {"enabled": True})
         await asyncio.sleep(0.3)
@@ -3263,7 +3269,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                          "status line says why",
                  "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
                  "action": ("gesture", "cameraView", "select", ann_points, []), "expect": None, "label": None,
-                 "setup": status_cleared(tree_setup(detach_ann, ann_square, ann_box_centre, peg_only_on)),
+                 "setup": status_cleared(tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, peg_only_on)),
                  "state": ann_static_and_status,
                  "effect": lambda b, a, k: a["static"] == b["static"] and "no parent peg" in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
@@ -3313,7 +3319,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "action": ("none",), "custom": lost_capture_flow, "expect": None, "label": None,
                  # Only the agent's move: the person's drag commits nothing.
                  "expectSteps": [["Move Element", "agent"]],
-                 "setup": status_cleared(tree_setup(ann_square, ann_box_centre)), "state": ann_static_and_status,
+                 "setup": status_cleared(tree_setup(plain_display, ann_square, ann_box_centre)), "state": ann_static_and_status,
                  "effect": lambda b, a, k: (a["static"] != b["static"] and a["seen"].get("agentWaitingAtLoss") is True
                                             and a["seen"].get("captureReleased") is True
                                             and a["seen"].get("agentStatus") == "ok"),

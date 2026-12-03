@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { setRenderProbe } from '../state/renderProbe';
-import { createScriptedHost, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
+import { createScriptedHost, DEFAULT_LAYOUT, NO_PROJECT_STATE, ok } from '../test-support/scriptedHost';
 
 afterEach(() => {
   setRenderProbe(null);
@@ -37,6 +37,23 @@ const FRAME_FOLLOWING: Readonly<Record<string, string>> = {
   TransformFields:
     'inside the Element page, which passes the current frame (the hint is the animation at this frame, F-5); it reads nothing while playback runs (F-45 item 7)',
   FunctionEditor: "each transform field's function-editor button, rendered with its field",
+};
+
+/** The main window's default layout with the Animation tools palette shown (it is not in the default layout) and the
+ *  Properties panel in front of its dock. */
+const LAYOUT = {
+  ...DEFAULT_LAYOUT,
+  docks: {
+    ...DEFAULT_LAYOUT.docks,
+    right: [
+      { tabs: ['colour', 'properties', 'library'], current: 'properties', size: 330 },
+      { tabs: ['history'], current: 'history' },
+    ],
+  },
+  toolPalettes: [
+    { id: 'drawingTools', visible: true, floating: false },
+    { id: 'animationTools', visible: true, floating: false },
+  ],
 };
 
 /** C6.1b's components a played frame must not render. */
@@ -92,10 +109,11 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
         ok({ frames: [{ frame: at.frame, nodes: [{ id: 'n', kind: 'drawing', animated: {} }] }] }),
       'anim.tool.get': () => ok({ tool: 'select' }),
       'prefs.get': () => ok({ values: {} }),
+      'workspace.get': () => ok({ ...LAYOUT, fullScreen: LAYOUT }),
     });
     render(
       <HostProvider api={createHostApi(h)}>
-        <App floatPanel="properties" />
+        <App />
       </HostProvider>,
     );
     const tab = await waitFor(() => {
@@ -107,6 +125,12 @@ describe('playback over the Element page and the Animation tools (rulings E-84 i
     await waitFor(() => {
       if (!document.querySelector('[data-tt-id="properties.element.rotation"]'))
         throw new Error('no fields yet');
+    });
+    // The palette is on screen, so its absence from the played frames below is a rule, not an absence.
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-tt-id="animationTools.select"]')?.getAttribute('aria-pressed'),
+      ).toBe('true');
     });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 400));
