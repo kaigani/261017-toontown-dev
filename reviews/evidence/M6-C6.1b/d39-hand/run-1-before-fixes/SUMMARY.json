@@ -1,0 +1,201 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1b/d39-hand/run-1-before-fixes",
+ "verdict": "fail",
+ "regenerate": "python scripts/c43-d39-bindings.py target/release/toontown.exe <out> --mode os --share scene --only \"Camera view › a press with Peg-Only Mode on,Camera view › a lost pointer capture\" (the build before d6e0d9ca; the lost-capture flow then used another window in front)",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "scene",
+  "seconds": 14.1,
+  "rows": 2,
+  "failed": [
+   "Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why",
+   "Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture"
+  ],
+  "failures": [
+   "D-39 Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)): [{\"expected\": null, \"sent\": [{\"command\": \"anim.transform.set\", \"params\": {\"nodeIds\": [\"el_01K7JJN800H5QA545G1BRT2EHP\"], \"target\": \"static\", \"position\": {\"x\": 0.18750000000000003, \"y\": -0.037500000000000006}, \"relative\": true}}], \"effect\": false, \"steps\": [[\"Move Element\", \"user\"]], \"expectedSteps\": []}]",
+   "D-39 Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture: the window sends exactly the command, changes the state and makes the spec's undo steps (11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 (C61B-R1S-01); F-47 (by real input)): [{\"expected\": null, \"sent\": [], \"effect\": true, \"steps\": [[\"Move Element\", \"user\"], [\"Move Element\", \"agent\"]], \"expectedSteps\": [[\"Transform Element\", \"agent\"]]}]"
+  ]
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input))"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture: the window sends exactly the command, changes the state and makes the spec's undo steps (11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 (C61B-R1S-01); F-47 (by real input))"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why",
+   "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
+   "action": [
+    "gesture",
+    "cameraView",
+    "select",
+    "<function build_and_run.<locals>.ann_points at 0x000001CEC6F2BA60>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.22
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.03
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 4 points",
+     "expected": null,
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800H5QA545G1BRT2EHP"
+        ],
+        "target": "static",
+        "position": {
+         "x": 0.18750000000000003,
+         "y": -0.037500000000000006
+        },
+        "relative": true
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ]
+     ],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's change applies after the gesture",
+   "spec": "11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 (C61B-R1S-01); F-47 (by real input)",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.7
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     3.96
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real press held on Ann's furniture; an agent's move asked; another window took the foreground",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ],
+      [
+       "Move Element",
+       "agent"
+      ]
+     ],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 1624,
+   "sha256": "aa9f3a514e6b7a3527192f03b180779329314c5b3adcfd8f880a44c688eb652d"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 6687,
+   "sha256": "311d14d0b0f74b746506d53fe26d9f63f01cbb27cf1fcf1f48c8408c50d99a58"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 2026,
+   "sha256": "b2fa87253b2a4b111e081cc4951e0f3dc020d5572019c5952fb126d57c657ccc"
+  }
+ ]
+}
