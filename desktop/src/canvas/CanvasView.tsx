@@ -459,7 +459,9 @@ export function CanvasView({
         });
       });
     };
-    const cancelGesture = (lost = false) => {
+    /** Ends the gesture in progress: Escape and a restart cancel it (`cancelGesture`), a lost capture asks first what
+     *  the release would have (`loseGesture`, ruling F-45 item 1). */
+    const endGesture = (lost: boolean) => {
       dropScenePress(lost);
       if (collector.cancel()) {
         overlay = null;
@@ -467,6 +469,12 @@ export function CanvasView({
         endPreview();
         reportGesture(false);
       }
+    };
+    const loseGesture = () => {
+      endGesture(true);
+    };
+    const cancelGesture = () => {
+      endGesture(false);
     };
     const refreshSelectedIds = () => {
       void engine
@@ -1446,7 +1454,7 @@ export function CanvasView({
     };
     const onCancel = () => {
       // Only a pressed gesture loses anything to a lost capture: a Polyline between clicks holds no capture.
-      if (collector.pressed) cancelGesture(true);
+      if (collector.pressed) loseGesture();
     };
     // The alternate key's release restores the cursor over a side (design note 4 §2).
     const onAltUp = (e: KeyboardEvent) => {
