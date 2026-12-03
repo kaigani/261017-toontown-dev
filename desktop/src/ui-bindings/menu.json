@@ -472,6 +472,14 @@
             },
             {
               "kind": "command",
+              "command": "fx.allEffects.set",
+              "label": "Effects in Views",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "effects"
+            },
+            {
+              "kind": "command",
               "command": "anim.display.envelopes.set",
               "label": "Bone Envelopes",
               "params": {},

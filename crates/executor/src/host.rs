@@ -635,6 +635,11 @@ fn checked_of(s: &crate::session::Session, command_id: &str, params: &Map<String
         let name = serde_json::to_value(mode).ok()?;
         return Some(name.as_str() == Some(want));
     }
+    // Effects in Views (05 line 376): `fx.allEffects.set` is M7's; until then the views show effects (`anim.display.get`'s
+    // `effects`, SI-226), and the disabled item shows that state (ruling F-47 item 1; one state, F-44).
+    if command_id == "fx.allEffects.set" {
+        return Some(true);
+    }
     toggle_fill(s, command_id, params).map(|(_, next)| !next)
 }
 

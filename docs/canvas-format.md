@@ -417,7 +417,8 @@ All points are in the view's **overlay space**: camera output pixels in the Came
 | `arms` | array | `{pegId, from: point, to: [point], elementIds: [string]}` (05 line 374): with the Rotate tool only. |
 | `nudge` | object or null | `{nodeId, right: {x, y, z}, up: {x, y, z}}`: the selection's first node's parent-space delta of one view pixel right and up (05 line 350; the arrow keys send it, the window computes nothing). |
 | `furniture` | object or null | `{tool, box: [minX, minY, maxX, maxY], handles: [{kind: "corner"\|"side"\|"skew", index, at}], pivot: point \| null, circle: {centre, radius} \| null}`: the scene tool's furniture over the selection as the kernel hits it. Null without a selection, or in a Camera view running a drawing tool. |
-| `thinned` | bool | Something was left out: a frame tick within 2 view pixels of a kept one, or a list cut to 10,000 points. |
+| `display` | object or null | The display options of 05 §4 the overlay was built with, `anim.display.get`'s members (`allPegs`, `pivotPath`, `pegGhosts`, `arms`, `frameMarkers`, `effects`, `envelopes`, `smoothPaths`, `antialiasToolOverlays`): one state with the query and the display items' check marks (M6 ruling F-44); the window smooths the paths by `smoothPaths` and the furniture by `antialiasToolOverlays` (F-45 item 4). |
+| `thinned` | bool | Something was left out: a frame tick within 2 view pixels of a kept one, a point of a path, pivot path or ghost within 2 view pixels of the last kept one where the polyline turns by 30 degrees or less (M6 ruling F-40 step 1), or a list cut to 10,000 points. |
 | `capped` | bool | A safety ceiling cut frame ticks the 2-pixel rule would have kept: more than 100,000 integer frames to examine (a frame stride was taken) or more than 10,000 ticks kept (the ticks other than keys' and the current frame's cut evenly). The ticks at keys and at the current frame are never cut. |
 
 ### 12.3 Validation (the window's `parseSceneAnswer`, C6.1b)
@@ -430,6 +431,11 @@ All points are in the view's **overlay space**: camera output pixels in the Came
   `index` 0-3.
 - **R13** `staging`, when present, has every member of §12.2 (`nudge`, `furniture` and a path's `current` may be null).
 - **R14** With `viewType: "camera"` or `"drawing"`: `ortho`, `segments` and `cameras` are absent.
+- **R15** The ceilings (M6 ruling F-45 item 6), checked before anything is built from a list: a polyline (a path's or
+  pivot path's `points`, a ghost's `points`, an arm's `to`, a path's `motionPoints`) at most 10,000 items (the kernel cuts
+  every placed list to it); `markers` at most 100,000 (the frames the kernel examines per answer); `segments`,
+  `cameras`, `paths`, `pivotPaths`, `ghosts` and `arms` at most 100,000 each (the kernel bounds them only by the
+  scene's elements: a safety ceiling). An answer over one is refused whole.
 
 ### 12.4 Golden corpus
 

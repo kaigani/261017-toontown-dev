@@ -349,6 +349,8 @@ function DrawingToolButtons() {
  *  recording disabled with their owner (ruling F-2), then peg-only mode. The pressed tool is the kernel's
  *  (`anim.tool.get`, `anim.tool.changed`); availability is the kernel's (O-10). */
 export function AnimationToolButtons() {
+  // The playback render rule (E-84 item 3; ruling F-45 item 7): `stagingPlayback.test.tsx`.
+  useRenderProbe('AnimationToolButtons');
   const { engine } = useShell();
   const actions = useActions();
   const [active, setActive] = useState<string | null>(null);
@@ -371,8 +373,14 @@ export function AnimationToolButtons() {
           read();
       })
       .then((u) => {
-        if (stopped) u();
-        else off = u;
+        if (stopped) {
+          u();
+          return;
+        }
+        off = u;
+        // Read again once subscribed (D-85, D-86 item 2; ruling F-45 item 5): a change between the first read and the
+        // subscription is not lost.
+        read();
       });
     return () => {
       stopped = true;

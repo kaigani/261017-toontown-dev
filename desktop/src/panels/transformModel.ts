@@ -45,7 +45,8 @@ export function formatDistance(v: number, axis: Axis, suffix: boolean): string {
 /** A typed distance: a signed number, or a number followed by one of the axis's direction letters (either case). */
 export function parseDistance(text: string, range: NumericRange, axis: Axis): Parsed {
   const plain = parseNumber(text, range);
-  if (plain.ok) return plain;
+  // A number outside the range is that refusal, not "not a distance" (F-45 item 3).
+  if (plain.ok || plain.range) return plain;
   const m = /^(.*?)\s*([A-Za-z])$/.exec(text.trim());
   const letter = m?.[2]?.toUpperCase();
   if (m && (letter === axis.pos || letter === axis.neg)) {

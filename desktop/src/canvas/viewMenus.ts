@@ -88,16 +88,19 @@ export const DRAWING_MENU: readonly MenuGroup[] = [
   { items: [{ id: 'breakApart', label: 'Break Text Apart', command: 'draw.breakApart.apply' }] },
 ];
 
-/** The display options of 05 §4, as View › Staging Display has them (`menu.json`): toggles with the kernel's mark. */
-const DISPLAY_ITEMS: readonly [string, string][] = [
-  ['allPegs', 'Show All Pegs'],
-  ['pivotPath', 'Pivot Path'],
-  ['pegGhosts', 'Peg Ghosts'],
-  ['arms', 'Element Arms'],
-  ['frameMarkers', 'Frame Markers'],
-  ['envelopes', 'Bone Envelopes'],
-  ['smoothPaths', 'Smooth Paths'],
-  ['antialiasToolOverlays', 'Smooth Tool Furniture'],
+/** The display options of 05 §4 in its order, as View › Staging Display has them (`menu.json`): toggles with the
+ *  kernel's mark. Effects in Views is `fx.allEffects.set` (05 line 1428), M7's: shown disabled with its owner until
+ *  then (SI-226; ruling F-47 item 1, C61B-R1B-02). */
+const DISPLAY_ITEMS: readonly [string, string, string][] = [
+  ['allPegs', 'Show All Pegs', 'anim.display.allPegs.set'],
+  ['pivotPath', 'Pivot Path', 'anim.display.pivotPath.set'],
+  ['pegGhosts', 'Peg Ghosts', 'anim.display.pegGhosts.set'],
+  ['arms', 'Element Arms', 'anim.display.arms.set'],
+  ['frameMarkers', 'Frame Markers', 'anim.display.frameMarkers.set'],
+  ['effects', 'Effects in Views', 'fx.allEffects.set'],
+  ['envelopes', 'Bone Envelopes', 'anim.display.envelopes.set'],
+  ['smoothPaths', 'Smooth Paths', 'anim.display.smoothPaths.set'],
+  ['antialiasToolOverlays', 'Smooth Tool Furniture', 'anim.display.antialiasToolOverlays.set'],
 ];
 
 /**
@@ -191,10 +194,10 @@ export function sceneMenu(ids: readonly string[]): readonly MenuGroup[] {
     },
     {
       label: 'Display',
-      items: DISPLAY_ITEMS.map(([option, label]) => ({
+      items: DISPLAY_ITEMS.map(([option, label, command]) => ({
         id: `display.${option}`,
         label,
-        command: `anim.display.${option}.set`,
+        command,
         params: {},
         check: true,
       })),

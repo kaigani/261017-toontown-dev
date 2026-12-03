@@ -16,6 +16,7 @@ import { NumericField } from '../shell/NumericField';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
+import { useRenderProbe } from '../state/renderProbe';
 import {
   AXES,
   FUNCTION_EDITOR_OWNER,
@@ -186,6 +187,8 @@ const PIVOT_APPLIES = [
 
 /** The function editor's control beside an animatable field (disabled with its owner, E-59). */
 function FunctionEditor({ id, label }: { id: string; label: string }) {
+  // The playback render rule (E-84 item 3; ruling F-45 item 7): `stagingPlayback.test.tsx`.
+  useRenderProbe('FunctionEditor');
   return (
     <button
       type="button"
@@ -212,11 +215,15 @@ export function TransformFields({
   frame: number;
   prefix: string;
 }) {
+  useRenderProbe('TransformFields');
   const { engine } = useShell();
   const actions = useActions();
   const [node, setNode] = useState<NodeFacts | null>(null);
   const [animated, setAnimated] = useState<Animated | null>(null);
   const [units, setUnits] = useState<{ unit: Unit; suffix: boolean }>({ unit: 'fields', suffix: true });
+  // Playback (ruling F-45 item 7): the hint is read only while playback is stopped or paused, never per played frame.
+  const [playing, setPlaying] = useState(false);
+  const playingRef = useRef(false);
   const nodeGate = useReadGate();
   const animatedGate = useReadGate();
   const unitsGate = useReadGate();
@@ -265,9 +272,16 @@ export function TransformFields({
     let stopped = false;
     void engine
       .onEvent((e) => {
+        const play =
+          e.name === 'playback.started' ||
+          (e.name === 'timeline.currentFrame.changed' && obj(e.payload)['source'] === 'playback');
+        if (play || e.name === 'playback.stopped') {
+          playingRef.current = play;
+          setPlaying(play);
+        }
         if (REREAD.has(e.name)) {
           readers.current.readNode();
-          readers.current.readAnimated();
+          if (!playingRef.current) readers.current.readAnimated();
         }
         if (e.name === 'prefs.changed') {
           const keys = obj(e.payload)['keys'];
@@ -276,8 +290,16 @@ export function TransformFields({
         }
       })
       .then((u) => {
-        if (stopped) u();
-        else off = u;
+        if (stopped) {
+          u();
+          return;
+        }
+        off = u;
+        // Read again once subscribed (D-85, D-86 item 2; ruling F-45 item 5): a change between the first read and the
+        // subscription is not lost.
+        readers.current.readNode();
+        if (!playingRef.current) readers.current.readAnimated();
+        readers.current.readUnits();
       });
     return () => {
       stopped = true;
@@ -288,9 +310,11 @@ export function TransformFields({
     readNode();
   }, [readNode]);
   // The hint is the animation at the current frame: read at once for a new node, and once the frame has stayed put for
-  // HINT_SETTLE_MS after a frame change, so playback and scrubbing queue no read per frame.
+  // HINT_SETTLE_MS after a frame change, so scrubbing queues no read per frame; while playback runs it is not read at
+  // all, and it is read once the playback stops (F-45 item 7: a slow rate must not turn the settle into a read a frame).
   const hintNode = useRef<string | null>(null);
   useEffect(() => {
+    if (playing) return;
     if (hintNode.current !== nodeId) {
       hintNode.current = nodeId;
       readAnimated();
@@ -300,7 +324,7 @@ export function TransformFields({
     return () => {
       clearTimeout(t);
     };
-  }, [readAnimated, nodeId]);
+  }, [readAnimated, nodeId, playing]);
   useEffect(() => {
     readUnits();
   }, [readUnits]);

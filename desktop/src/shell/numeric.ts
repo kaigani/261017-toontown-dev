@@ -38,7 +38,10 @@ export function declaredRange(command: string, param: string): NumericRange {
 const NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
 
 export type Parsed =
-  { readonly ok: true; readonly value: number } | { readonly ok: false; readonly problem: string };
+  | { readonly ok: true; readonly value: number }
+  /** `range`: the entry is a number outside the declared range (reported on the status line as the refusal it is,
+   *  ruling F-45 item 3); absent for an entry that is not a number at all. */
+  | { readonly ok: false; readonly problem: string; readonly range?: NumericRange };
 
 function rangeText(r: NumericRange): string {
   if (r.min !== undefined && r.max !== undefined) return `from ${String(r.min)} to ${String(r.max)}`;
@@ -55,7 +58,7 @@ export function parseNumber(text: string, range: NumericRange): Parsed {
   if (!Number.isFinite(value)) return { ok: false, problem: `"${t}" is not a number.` };
   if (range.integer && !Number.isInteger(value)) return { ok: false, problem: 'Enter a whole number.' };
   if ((range.min !== undefined && value < range.min) || (range.max !== undefined && value > range.max))
-    return { ok: false, problem: `The value is ${rangeText(range)}.` };
+    return { ok: false, problem: `The value is ${rangeText(range)}.`, range };
   return { ok: true, value };
 }
 

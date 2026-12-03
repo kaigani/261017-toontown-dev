@@ -84,6 +84,20 @@ function arr(v: unknown, at: string): unknown[] {
   return v as unknown[];
 }
 
+/** R15 (ruling F-45 item 6): the ceilings of the scene answer's lists, checked before anything is built from them. A
+ *  polyline has at most the kernel's `MAX_POINTS` points (`scene_overlay.rs`: every placed list is cut to it); the
+ *  markers at most the frames the kernel examines per answer (`MAX_TICK_FRAMES`); the per-element lists (segments,
+ *  cameras, paths, pivot paths, ghosts, arms), which the kernel bounds only by the scene's elements, the same safety
+ *  ceiling. An answer over one is refused whole (the model records it as the canvas's `lastError`; nothing is drawn
+ *  from it, and nothing throws in the render path). */
+export const CEILINGS = { pointsPerPolyline: 10_000, markers: 100_000, perElement: 100_000 } as const;
+
+function bounded(v: unknown, at: string, max: number): unknown[] {
+  const a = arr(v, at);
+  if (a.length > max) throw new TypeError(`${at}: ${String(a.length)} items, over the ceiling of ${String(max)}`);
+  return a;
+}
+
 function fin(v: unknown, at: string): number {
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new TypeError(`${at}: not a finite number`);
   return v;
@@ -113,7 +127,7 @@ export function pt2(v: unknown, at: string): Pt2 {
 }
 
 function points(v: unknown, at: string): Pt2[] {
-  return arr(v, at).map((p, i) => pt2(p, `${at}/${String(i)}`));
+  return bounded(v, at, CEILINGS.pointsPerPolyline).map((p, i) => pt2(p, `${at}/${String(i)}`));
 }
 
 function pair(v: unknown, at: string): [Pt2, Pt2] {
@@ -139,7 +153,7 @@ export function orthoOf(v: unknown): SceneOrtho {
 }
 
 export function segmentsOf(v: unknown): SceneSegment[] {
-  return arr(v, 'segments').map((x, i) => {
+  return bounded(v, 'segments', CEILINGS.perElement).map((x, i) => {
     const at = `segments/${String(i)}`;
     const o = rec(x, at);
     const q = arr(o['outline'], `${at}/outline`);
@@ -155,7 +169,7 @@ export function segmentsOf(v: unknown): SceneSegment[] {
 }
 
 export function orthoCamerasOf(v: unknown): SceneOrthoCamera[] {
-  return arr(v, 'cameras').map((x, i) => {
+  return bounded(v, 'cameras', CEILINGS.perElement).map((x, i) => {
     const at = `cameras/${String(i)}`;
     const o = rec(x, at);
     return {
@@ -224,13 +238,13 @@ export function stagingOf(v: unknown): StagingOverlay {
     'capped',
   ])
     if (!(k in o)) throw new TypeError(`staging/${k}: missing`);
-  const paths = arr(o['paths'], 'staging/paths').map((x, i) => {
+  const paths = bounded(o['paths'], 'staging/paths', CEILINGS.perElement).map((x, i) => {
     const at = `staging/paths/${String(i)}`;
     const r = rec(x, at);
     return {
       nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
       points: points(r['points'], `${at}/points`),
-      motionPoints: arr(r['motionPoints'], `${at}/motionPoints`).map((m, k) => {
+      motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map((m, k) => {
         const w = `${at}/motionPoints/${String(k)}`;
         const p = rec(m, w);
         const kind = text(p['kind'], `${w}/kind`);
@@ -246,19 +260,19 @@ export function stagingOf(v: unknown): StagingOverlay {
       current: maybePt(r['current'], `${at}/current`),
     };
   });
-  const markers = arr(o['markers'], 'staging/markers').map((x, i) => {
+  const markers = bounded(o['markers'], 'staging/markers', CEILINGS.markers).map((x, i) => {
     const at = `staging/markers/${String(i)}`;
     const r = rec(x, at);
     const frame = fin(r['frame'], `${at}/frame`);
     if (!Number.isInteger(frame) || frame < 1) throw new TypeError(`${at}/frame: not an integer >= 1`);
     return { nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`), frame, at: pt2(r['at'], `${at}/at`) };
   });
-  const pivotPaths = arr(o['pivotPaths'], 'staging/pivotPaths').map((x, i) => {
+  const pivotPaths = bounded(o['pivotPaths'], 'staging/pivotPaths', CEILINGS.perElement).map((x, i) => {
     const at = `staging/pivotPaths/${String(i)}`;
     const r = rec(x, at);
     return { nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`), points: points(r['points'], `${at}/points`) };
   });
-  const ghosts = arr(o['ghosts'], 'staging/ghosts').map((x, i) => {
+  const ghosts = bounded(o['ghosts'], 'staging/ghosts', CEILINGS.perElement).map((x, i) => {
     const at = `staging/ghosts/${String(i)}`;
     const r = rec(x, at);
     return {
@@ -267,7 +281,7 @@ export function stagingOf(v: unknown): StagingOverlay {
       points: points(r['points'], `${at}/points`),
     };
   });
-  const arms = arr(o['arms'], 'staging/arms').map((x, i) => {
+  const arms = bounded(o['arms'], 'staging/arms', CEILINGS.perElement).map((x, i) => {
     const at = `staging/arms/${String(i)}`;
     const r = rec(x, at);
     return {

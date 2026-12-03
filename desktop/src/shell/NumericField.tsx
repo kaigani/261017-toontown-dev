@@ -12,8 +12,9 @@
 //
 // The input is a text field (`inputMode="decimal"`), not `type="number"`: a number input reports letters as an empty
 // value, which is how C44A-R1-21's letters became a committed zero.
-import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useContext, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 
+import { MessagesContext } from './messagesApi';
 import { parseNumber, refusalOf, type CommitAnswer, type NumericRange, type Parsed } from './numeric';
 
 export function NumericField({
@@ -76,6 +77,7 @@ export function NumericField({
   /** Called with a valid, changed value; its answer says whether the command refused it. */
   onCommit: ((v: number) => void) | ((v: number) => CommitAnswer | Promise<CommitAnswer>);
 }) {
+  const messages = useContext(MessagesContext);
   const [typed, setTyped] = useState<{ from: number; text: string } | null>(null);
   const [problem, setProblem] = useState<{ from: number; text: string } | null>(null);
   const describedBy = useId();
@@ -97,6 +99,18 @@ export function NumericField({
     const parsed = read(typed.text, range);
     if (!parsed.ok) {
       restore(parsed.problem);
+      // A value outside the declared range is a refused person action: the status line too, through the one reporter
+      // (D-87), with the field's own words (ruling F-45 item 3, C61B-R1S-03; 05 lines 563-565, E-82 item 5): the
+      // scene-planning commands' `anim.valueOutOfRange`, the others' typed `arg.invalid`, the range in the details.
+      if (parsed.range && command) {
+        const anim = command.startsWith('anim.');
+        const details = { minimum: parsed.range.min, maximum: parsed.range.max, commandId: command };
+        messages?.refused(
+          { code: anim ? 'anim.valueOutOfRange' : 'arg.invalid', message: parsed.problem, details },
+          command,
+          !anim,
+        );
+      }
       return true;
     }
     if (parsed.value === value && !mixed) {
