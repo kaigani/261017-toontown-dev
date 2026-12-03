@@ -67,6 +67,22 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   built: compute the verified diff and the change records from the staged patch operations instead of re-serializing
   the drawing before and after, and update the drawing's index shard for the objects the patch names instead of
   rebuilding it; neither changes a format or a behaviour, and both keep the commit oracle. Nothing in M6 stands on it.
+- **Each commit copies three per-version structures (ruling F-37, C6.1p round 2; M11 C11.1, beside F-28).** Every
+  revision the session keeps owns its own copy of the index's entry tree, the document's entry collection trees and
+  its validated-entry map; the revision log and the history count them (F-30), so the memory bound holds. Measured
+  (release, 200 clones each, mean / p95; `tt-model` `document::index::measurements::index_tree_clone`):
+
+  | Per-version copy | 20,000 entries | 200,000 entries |
+  |---|---|---|
+  | The index's entry tree | 0.65 / 0.78 ms | 9.3 / 11.2 ms |
+  | The entry collection trees | 0.40 / 0.48 ms | 5.0 / 8.6 ms |
+  | The validated-entry map | 0.39 / 0.44 ms | 11.3 / 13.9 ms |
+
+  Together about 1.4 ms a commit and 3.4 MB per kept revision at 20,000 entries (the product's 256 MiB keeps about 79
+  revisions there). Proposed with the ticket, not built: share the three in pages behind `Arc` (a persistent tree of
+  fixed fan-out, copy on write per page, no new dependency), so a commit copies only the pages it touches and a kept
+  revision holds only those. **For the user:** a document of about 200,000 entries pays about 26 ms a commit for these
+  copies today.
 
 ## 9. Checks only a person can make
 
