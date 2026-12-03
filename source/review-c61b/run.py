@@ -50,7 +50,7 @@ async def test(t,n):
   await c('anim.transform.set',{'nodeIds':[els['Alice']],'target':'static','position':{'x':3,'y':0,'z':0}})
   for v in ('cameraView','topView','sideView'):await c('window.panel.set',{'panelId':v,'visible':True,'focus':True})
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['topView'],'current':'topView','size':400},{'tabs':['sideView'],'current':'sideView','size':400}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
-  for v in ('cameraView','topView','sideView'):await c('view.zoom.set',{'viewId':v,'zoom':0.35})
+  for v in ('cameraView','topView','sideView'):await c('view.zoom.set',{'viewId':v,'zoom':0.25 if v=='topView' else 0.35})
   await c('app.context.set',{'frame':frame,'elementId':els['Alice']})
   await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]})
   await tool('select');await asyncio.sleep(2);t.cdp=D.Cdp(D.CDP_PORT);D.front()
