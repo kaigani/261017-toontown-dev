@@ -51,9 +51,8 @@ async def test(t,n):
    await c('draw.stroke.add',{'elementId':els[name],'frame':1,'kind':'brush','points':[{'x':-100,'y':-50},{'x':0,'y':50},{'x':100,'y':-50}],'pen':{'tipShape':'round','minSize':5,'maxSize':5,'tipAngle':0}})
   await c('anim.transform.set',{'nodeIds':[els['Alice']],'target':'static','position':{'x':3,'y':0,'z':0}})
   await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':24})
-  await c('window.panel.set',{'panelId':'properties','visible':True,'focus':False})
   for v in ('cameraView','topView','sideView'):await c('window.panel.set',{'panelId':v,'visible':True,'focus':True})
-  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':({'left':[{'tabs':['topView'],'current':'topView','size':400}],'right':[{'tabs':['sideView'],'current':'sideView','size':400}]} if n==1 else {'right':[{'tabs':['topView'],'current':'topView','size':400},{'tabs':['sideView'],'current':'sideView','size':400}],'bottom':[] if n==1 else [{'tabs':['timeline'],'current':'timeline','size':100 if n==1 else 220}]}),'floating':[],'toolPalettes':[{'id':'animationTools','visible':n==10,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
+  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':({'left':[{'tabs':['topView'],'current':'topView','size':400}],'right':[{'tabs':['sideView'],'current':'sideView','size':400}]} if n==1 else {'right':[{'tabs':['topView'],'current':'topView','size':400},{'tabs':['properties'],'current':'properties','size':340}],'bottom':[] if n==1 else [{'tabs':['timeline'],'current':'timeline','size':100 if n==1 else 220}]}),'floating':[],'toolPalettes':[{'id':'animationTools','visible':n==10,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
   for v in ('cameraView','topView','sideView'):await c('view.zoom.set',{'viewId':v,'zoom':0.0625 if n==3 and v!='cameraView' else ((0.0625 if n==10 else 0.25) if v=='topView' else 0.35)})
   await c('app.context.set',{'frame':frame,'elementId':els['Alice']})
   await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]})
@@ -71,9 +70,9 @@ async def test(t,n):
   if n==3:
    sc=scene('topView');cam=sc['cameras'][0];out['cameraBefore']=await c('anim.node.get',{'nodeId':cam['elementId']});await extra('beforeWedge');a=point('topView',cam['handles'][0]);out['handle']=a;drag(a,[a[0]+20,a[1]+20]);out['cameraAfter']=await c('anim.node.get',{'nodeId':cam['elementId']});await extra('afterWedge')
   if n==4:
-   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['properties'],'current':'properties','size':340}],'bottom':[{'tabs':['topView'],'current':'topView','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1);t.click('properties.page.element');await extra('beforeValues')
+   t.click('properties.page.element');await extra('beforeValues')
    for val in ('95','40'):
-    t.click('properties.element.skew');old.key(0x41,0x11);old.text(val);old.key(0x0d);await asyncio.sleep(.7);await extra('skew'+val);out['field'+val]=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/skew|status/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,value:e.value,text:e.textContent}))")
+    t.click('properties.element.skew');old.key(0x41,0x11);old.text(val);old.key(0x0d);await asyncio.sleep(.7);await extra('skew'+val);out['fieldParent'+val]=t.cdp.js("document.querySelector('[data-tt-id=\"properties.element.skew\"]').parentElement.parentElement.textContent");out['field'+val]=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/skew|status/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,value:e.value,text:e.textContent}))")
   if n==5:
    import base64,io
    from PIL import Image
@@ -115,7 +114,7 @@ async def test(t,n):
    D.e6._send_button(False);await asyncio.sleep(1);out['bobAfter']=await c('anim.node.get',{'nodeId':els['Bob']});await extra('ghostDrag')
    await c('edit.selection.set',{'context':'staging','ids':[els['Peg-A']]});await c('edit.selection.set',{'context':'timeline','ids':[els['Peg-A']]});await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':12});await extra('beforeStretch');out['keysBeforeStretch']=await c('anim.key.list',{'nodeId':els['Peg-A']});D.choose_menu(['Animation','Stretch']);await asyncio.sleep(.6);t.click('animStretch.value');old.key(0x41,0x11);old.text('23');t.click('animStretch.submit');await asyncio.sleep(.6);await extra('stretched');out['keysStretched']=await c('anim.key.list',{'nodeId':els['Peg-A']});D.choose_menu(['Animation','Stretch']);await asyncio.sleep(.5);t.click('animStretch.cancel');await extra('stretchCancelled');out['keysCancelled']=await c('anim.key.list',{'nodeId':els['Peg-A']});await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await c('edit.selection.set',{'context':'timeline','ids':[els['Alice']]});await extra('beforeFlip');D.choose_menu(['Animation','Flip Horizontal']);await asyncio.sleep(.6);await extra('flipped')
   out['finalUI']=ui()
- except Exception as ex:out['error']=str(ex);print('ERROR',str(ex),flush=True)
+ except Exception as ex:out['error']=str(ex);out['errorUI']=t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent}))") if t.cdp else [];print('ERROR',str(ex),flush=True)
  finally:
   dest=ROOT/'reviews/evidence/M6-C6.1b-r2/review';dest.mkdir(parents=True,exist_ok=True)
   (dest/f'step{n}.json').write_text(json.dumps(out,ensure_ascii=True,indent=2)+'\n',encoding='utf-8',newline='\n')
