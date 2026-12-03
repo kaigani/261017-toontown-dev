@@ -76,12 +76,24 @@ async def test(t,n):
   if n==5:
    import base64,io
    from PIL import Image
-   for f,x in [(1,-2),(24,0)]:await c('anim.transform.set',{'nodeIds':[els['Peg-A']],'target':'key','frame':f,'position':{'x':x,'y':1,'z':0}})
-   await c('anim.display.allPegs.set',{'enabled':True});await tool('rotate');await asyncio.sleep(1);out['smoothGeometry']=scene('cameraView')
+   for f,x in [(1,-2),(24,0)]:await c('anim.transform.set',{'nodeIds':[els['Peg-A']],'target':'key','frame':f,'position':{'x':x,'y':1+f/24,'z':0}})
+   await c('anim.display.allPegs.set',{'enabled':True});await c('anim.display.frameMarkers.set',{'enabled':False});await tool('rotate');await asyncio.sleep(1);out['smoothGeometry']=scene('cameraView')
    shots=[]
    for paths,furniture in [(False,False),(True,False),(False,True)]:
-    await c('anim.display.smoothPaths.set',{'enabled':paths});await c('anim.display.antialiasToolOverlays.set',{'enabled':furniture});await asyncio.sleep(1);out.setdefault('smoothStates',[]).append(await c('anim.display.get',{}));raw=t.cdp.call('Page.captureScreenshot',{})['result']['data'];shots.append(Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB'))
-   out['notDone']='Captures obtained; independent path-only and circle-only coverage regions still require validation.'
+    
+    for label,want,key in [('Smooth Paths',paths,'smoothPaths'),('Smooth Tool Furniture',furniture,'antialiasToolOverlays')]:
+     if (await c('anim.display.get',{}))[key]!=want:D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.5)
+    await asyncio.sleep(1);out.setdefault('smoothStates',[]).append(await c('anim.display.get',{}));raw=t.cdp.call('Page.captureScreenshot',{})['result']['data'];shots.append(Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB'))
+   from collections import Counter
+   sc=out['smoothGeometry'];mat=sc['camera']['cameraToView'];r=t.cdp.js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getBoundingClientRect().toJSON()");ratio=t.cdp.js('devicePixelRatio')
+   pp=sc['staging']['paths'][0]['points'];pts=[[mat[0]*a+mat[2]*b+mat[4],mat[1]*a+mat[3]*b+mat[5]] for a,b in pp];circle=sc['staging']['furniture']['circle'];cx,cy=circle['centre'];rad=circle['radius']
+   regions={'path':[min(v[0] for v in pts)+12,min(v[1] for v in pts)-4,max(v[0] for v in pts)-12,max(v[1] for v in pts)+4],'circle':[cx+rad-12,cy-30,cx+rad+4,cy+30]};out['regions']=regions
+   for name,reg in regions.items():
+    bounds=tuple(round((v+(r['x'] if i%2==0 else r['y']))*ratio) for i,v in enumerate(reg));crops=[im.crop(bounds) for im in shots];base=list(crops[0].getdata());bg=Counter(base).most_common(1)[0][0];fg=max(base,key=lambda v:sum((v[j]-bg[j])**2 for j in range(3)));delta=[fg[j]-bg[j] for j in range(3)];den=sum(v*v for v in delta)
+    def intermediate(im):
+     return sum(0.02<sum((v[j]-bg[j])*delta[j] for j in range(3))/den<0.98 for v in im.getdata()) if den else 0
+    out.setdefault('coverage',{})[name]={'bounds':bounds,'background':bg,'solid':fg,'intermediate':[intermediate(im) for im in crops],'changedFromBase':[sum(a!=b for a,b in zip(base,im.getdata())) for im in crops]}
+
    out['captureSizes']=[list(im.size) for im in shots]
 
   if n==6:

@@ -1,0 +1,3103 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "label": "fixture",
+      "anim.node.get": {
+        "id": "el_01K7JJN800S9W1H2XD9C523053",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800FS54HDDV7SWJBPYX",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN8000W4731P7M8EW4BCH",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800S9W1H2XD9C523053",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800S9W1H2XD9C523053"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-96d945",
+            "agentName": "mcp",
+            "time": "2026-12-03T23:05:33.876Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-96d945",
+            "agentName": "mcp",
+            "time": "2026-12-03T23:05:33.903Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-96d945",
+            "agentName": "mcp",
+            "time": "2026-12-03T23:05:33.924Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8Z2FV8TFTWMY41Q8RFXR4K2",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8Z2FV8VZHNBM3G00VVZ4WF6",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800S9W1H2XD9C523053",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800270VXNVF2ZMQA8N5",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800S9W1H2XD9C523053"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-96d945",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-96d945",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN8000W4731P7M8EW4BCH",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800FS54HDDV7SWJBPYX",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800S9W1H2XD9C523053"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    }
+  ],
+  "inputs": [],
+  "initialUI": [
+    {
+      "id": "cameraView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800D95ZN959WPSA81K8\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800270VXNVF2ZMQA8N5\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":12,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":12},\"furniture\":{\"tool\":\"scene:select\",\"box\":[530.0891813362174,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":30205688,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "topView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"top\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:select\",\"box\":[299.4922723830124,153,381.5115036927248,153]},\"cameras\":[{\"elementId\":\"el_01M8Z2FV8VZHNBM3G00VVZ4WF8\",\"handles\":[[-228.93800523314133,-405.501347288377],[669.9380052331413,-405.501347288377]]}],\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":10795680,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "statusBar",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 11 selectedAgent: mcp",
+      "title": ""
+    },
+    {
+      "id": "status.line",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.description",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.context",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1",
+      "title": ""
+    },
+    {
+      "id": "status.pointer",
+      "value": null,
+      "text": "1 selected",
+      "title": ""
+    },
+    {
+      "id": "status.playback",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.jobs",
+      "value": null,
+      "text": "",
+      "title": "",
+      "disabled": true
+    }
+  ],
+  "scene": {
+    "cameraView": {
+      "sceneForm": "1.3",
+      "documentRev": 12,
+      "viewId": "cameraView",
+      "viewType": "camera",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [
+        {
+          "drawingId": "dr_01K7JJN800D95ZN959WPSA81K8",
+          "rev": 8,
+          "role": "staticUnder",
+          "opacity": 1,
+          "tint": null,
+          "shade": false,
+          "outline": false,
+          "elementId": "el_01K7JJN8000W4731P7M8EW4BCH",
+          "matrix": [
+            1.6,
+            0,
+            0,
+            -1.6,
+            960,
+            540
+          ]
+        },
+        {
+          "drawingId": "dr_01K7JJN800270VXNVF2ZMQA8N5",
+          "rev": 10,
+          "role": "current",
+          "opacity": 1,
+          "tint": null,
+          "shade": false,
+          "outline": false,
+          "elementId": "el_01K7JJN800S9W1H2XD9C523053",
+          "matrix": [
+            1.6,
+            0,
+            0,
+            -1.6,
+            1440,
+            540
+          ]
+        }
+      ],
+      "colours": {
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4K5": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4K6": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4K7": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4K8": [
+          17,
+          17,
+          17,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4K9": [
+          30,
+          30,
+          30,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KA": [
+          43,
+          43,
+          43,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KB": [
+          56,
+          56,
+          56,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KC": [
+          69,
+          69,
+          69,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KD": [
+          82,
+          82,
+          82,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KE": [
+          95,
+          95,
+          95,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KF": [
+          108,
+          108,
+          108,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KG": [
+          121,
+          121,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KH": [
+          134,
+          134,
+          134,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KJ": [
+          147,
+          147,
+          147,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KK": [
+          160,
+          160,
+          160,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KM": [
+          173,
+          173,
+          173,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KN": [
+          186,
+          186,
+          186,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KP": [
+          199,
+          199,
+          199,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KQ": [
+          212,
+          212,
+          212,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KR": [
+          225,
+          225,
+          225,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KS": [
+          238,
+          238,
+          238,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KT": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KV": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KW": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KX": [
+          0,
+          255,
+          255,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KY": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4KZ": [
+          255,
+          255,
+          0,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M0": [
+          251,
+          227,
+          211,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M1": [
+          243,
+          203,
+          176,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M2": [
+          232,
+          181,
+          145,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M3": [
+          214,
+          158,
+          120,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M4": [
+          188,
+          132,
+          94,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M5": [
+          154,
+          102,
+          72,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M6": [
+          120,
+          74,
+          50,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M7": [
+          85,
+          51,
+          31,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M8": [
+          246,
+          188,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4M9": [
+          236,
+          121,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MA": [
+          226,
+          54,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MB": [
+          179,
+          26,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MC": [
+          112,
+          16,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MD": [
+          246,
+          209,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4ME": [
+          236,
+          163,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MF": [
+          226,
+          117,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MG": [
+          179,
+          81,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MH": [
+          112,
+          51,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MJ": [
+          246,
+          231,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MK": [
+          236,
+          207,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MM": [
+          226,
+          183,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MN": [
+          179,
+          140,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MP": [
+          112,
+          88,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MQ": [
+          239,
+          246,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MR": [
+          222,
+          236,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MS": [
+          206,
+          226,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MT": [
+          161,
+          179,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MV": [
+          100,
+          112,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MW": [
+          217,
+          246,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MX": [
+          179,
+          236,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MY": [
+          140,
+          226,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4MZ": [
+          102,
+          179,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N0": [
+          64,
+          112,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N1": [
+          196,
+          246,
+          188,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N2": [
+          136,
+          236,
+          121,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N3": [
+          77,
+          226,
+          54,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N4": [
+          46,
+          179,
+          26,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N5": [
+          29,
+          112,
+          16,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N6": [
+          188,
+          246,
+          202,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N7": [
+          121,
+          236,
+          150,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N8": [
+          54,
+          226,
+          97,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4N9": [
+          26,
+          179,
+          64,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NA": [
+          16,
+          112,
+          40,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NB": [
+          188,
+          246,
+          223,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NC": [
+          121,
+          236,
+          192,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4ND": [
+          54,
+          226,
+          160,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NE": [
+          26,
+          179,
+          120,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NF": [
+          16,
+          112,
+          75,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NG": [
+          188,
+          246,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NH": [
+          121,
+          236,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NJ": [
+          54,
+          226,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NK": [
+          26,
+          179,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NM": [
+          16,
+          112,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NN": [
+          188,
+          224,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NP": [
+          121,
+          194,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NQ": [
+          54,
+          163,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NR": [
+          26,
+          122,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NS": [
+          16,
+          77,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NT": [
+          188,
+          202,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NV": [
+          121,
+          150,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NW": [
+          54,
+          97,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NX": [
+          26,
+          64,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NY": [
+          16,
+          40,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4NZ": [
+          195,
+          188,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P0": [
+          134,
+          121,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P1": [
+          74,
+          54,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P2": [
+          43,
+          26,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P3": [
+          27,
+          16,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P4": [
+          217,
+          188,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P5": [
+          179,
+          121,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P6": [
+          140,
+          54,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P7": [
+          102,
+          26,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P8": [
+          64,
+          16,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4P9": [
+          238,
+          188,
+          246,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4PA": [
+          220,
+          121,
+          236,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4PB": [
+          203,
+          54,
+          226,
+          255
+        ],
+        "col_01M8Z2FV8TFTWMY41Q8RFXR4PC": [
+          158,
+          26,
+          179,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WED": [
+          99,
+          16,
+          112,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEE": [
+          246,
+          188,
+          231,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEF": [
+          236,
+          121,
+          207,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEG": [
+          226,
+          54,
+          183,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEH": [
+          179,
+          26,
+          140,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEJ": [
+          112,
+          16,
+          88,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEK": [
+          246,
+          188,
+          210,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEM": [
+          236,
+          121,
+          165,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEN": [
+          226,
+          54,
+          120,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEP": [
+          179,
+          26,
+          84,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEQ": [
+          112,
+          16,
+          53,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WER": [
+          219,
+          204,
+          189,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WES": [
+          193,
+          166,
+          139,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WET": [
+          166,
+          128,
+          89,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEV": [
+          116,
+          89,
+          62,
+          255
+        ],
+        "col_01M8Z2FV8VZHNBM3G00VVZ4WEW": [
+          66,
+          51,
+          36,
+          255
+        ]
+      },
+      "paletteStamp": 8016215738275863,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "camera": {
+        "elementId": "el_01M8Z2FV8VZHNBM3G00VVZ4WF8",
+        "size": [
+          1920,
+          1080
+        ],
+        "cameraToView": [
+          0.35,
+          0,
+          0,
+          0.35,
+          83.50000000000006,
+          36.00000000000003
+        ]
+      },
+      "overlays": {
+        "cameraFrame": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "pivots": [
+          [
+            1440,
+            540
+          ]
+        ],
+        "selectionBoxes": [
+          [
+            1275.9690895320496,
+            455.96488653687913,
+            1604.046014770899,
+            624.0227933353397
+          ]
+        ],
+        "selectionUnion": [
+          1275.9690895320496,
+          455.96488653687913,
+          1604.046014770899,
+          624.0227933353397
+        ],
+        "otherCameras": [],
+        "selectionDisplay": {
+          "outlineOnSelection": false,
+          "boxHighlighting": true,
+          "keepSelectionVisible": false
+        },
+        "currentOnTop": false
+      },
+      "currentColour": "col_01M8Z2FV8TFTWMY41Q8RFXR4K5",
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800S9W1H2XD9C523053",
+          "right": {
+            "x": 0.017857142857142856,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0.017857142857142856,
+            "z": 0
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            530.0891813362174,
+            195.58771028790773,
+            644.9161051698146,
+            254.4079776673689
+          ],
+          "handles": [
+            {
+              "kind": "corner",
+              "index": 0,
+              "at": [
+                530.0891813362174,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 1,
+              "at": [
+                644.9161051698146,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 2,
+              "at": [
+                644.9161051698146,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 3,
+              "at": [
+                530.0891813362174,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 0,
+              "at": [
+                587.502643253016,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 1,
+              "at": [
+                644.9161051698146,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 2,
+              "at": [
+                587.502643253016,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 3,
+              "at": [
+                530.0891813362174,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 0,
+              "at": [
+                587.502643253016,
+                183.58771028790773
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 1,
+              "at": [
+                656.9161051698146,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 2,
+              "at": [
+                587.502643253016,
+                266.40797766736887
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 3,
+              "at": [
+                518.0891813362174,
+                224.9978439776383
+              ]
+            }
+          ],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false,
+        "display": {
+          "allPegs": false,
+          "pivotPath": false,
+          "pegGhosts": false,
+          "arms": false,
+          "frameMarkers": true,
+          "effects": true,
+          "envelopes": false,
+          "smoothPaths": true,
+          "antialiasToolOverlays": true
+        }
+      }
+    },
+    "topView": {
+      "sceneForm": "1.3",
+      "documentRev": 12,
+      "viewId": "topView",
+      "viewType": "top",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [],
+      "colours": {},
+      "paletteStamp": 0,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "ortho": {
+        "planeToView": [
+          40,
+          0,
+          0,
+          -40,
+          220.5,
+          153
+        ],
+        "pixelsPerField": 160
+      },
+      "segments": [
+        {
+          "elementId": "el_01K7JJN8000W4731P7M8EW4BCH",
+          "outline": [
+            [
+              179.49227238301242,
+              153
+            ],
+            [
+              261.5115036927248,
+              153
+            ],
+            [
+              261.5115036927248,
+              153
+            ],
+            [
+              179.49227238301242,
+              153
+            ]
+          ],
+          "selected": false,
+          "locked": false,
+          "current": false
+        },
+        {
+          "elementId": "el_01K7JJN800S9W1H2XD9C523053",
+          "outline": [
+            [
+              299.4922723830124,
+              153
+            ],
+            [
+              381.5115036927248,
+              153
+            ],
+            [
+              381.5115036927248,
+              153
+            ],
+            [
+              299.4922723830124,
+              153
+            ]
+          ],
+          "selected": true,
+          "locked": false,
+          "current": true
+        }
+      ],
+      "cameras": [
+        {
+          "elementId": "el_01M8Z2FV8VZHNBM3G00VVZ4WF8",
+          "current": true,
+          "selected": false,
+          "position": [
+            220.5,
+            793
+          ],
+          "wedge": [
+            [
+              -228.93800523314133,
+              -405.501347288377
+            ],
+            [
+              669.9380052331413,
+              -405.501347288377
+            ]
+          ],
+          "handles": [
+            [
+              -228.93800523314133,
+              -405.501347288377
+            ],
+            [
+              669.9380052331413,
+              -405.501347288377
+            ]
+          ]
+        }
+      ],
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800S9W1H2XD9C523053",
+          "right": {
+            "x": 0.025,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -0.025
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            299.4922723830124,
+            153,
+            381.5115036927248,
+            153
+          ],
+          "handles": [],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false,
+        "display": {
+          "allPegs": false,
+          "pivotPath": false,
+          "pegGhosts": false,
+          "arms": false,
+          "frameMarkers": true,
+          "effects": true,
+          "envelopes": false,
+          "smoothPaths": true,
+          "antialiasToolOverlays": true
+        }
+      }
+    },
+    "sideView": {
+      "sceneForm": "1.3",
+      "documentRev": 12,
+      "viewId": "sideView",
+      "viewType": "side",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [],
+      "colours": {},
+      "paletteStamp": 0,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "ortho": {
+        "planeToView": [
+          56,
+          0,
+          0,
+          -56,
+          165,
+          51
+        ],
+        "pixelsPerField": 160
+      },
+      "segments": [
+        {
+          "elementId": "el_01K7JJN8000W4731P7M8EW4BCH",
+          "outline": [
+            [
+              165,
+              80.40797766736887
+            ],
+            [
+              165,
+              80.40797766736887
+            ],
+            [
+              165,
+              21.587710287907697
+            ],
+            [
+              165,
+              21.587710287907697
+            ]
+          ],
+          "selected": false,
+          "locked": false,
+          "current": false
+        },
+        {
+          "elementId": "el_01K7JJN800S9W1H2XD9C523053",
+          "outline": [
+            [
+              165,
+              80.40797766736887
+            ],
+            [
+              165,
+              80.40797766736887
+            ],
+            [
+              165,
+              21.587710287907697
+            ],
+            [
+              165,
+              21.587710287907697
+            ]
+          ],
+          "selected": true,
+          "locked": false,
+          "current": true
+        }
+      ],
+      "cameras": [
+        {
+          "elementId": "el_01M8Z2FV8VZHNBM3G00VVZ4WF8",
+          "current": true,
+          "selected": false,
+          "position": [
+            -731,
+            51
+          ],
+          "wedge": [
+            [
+              1022.415735978693,
+              -318.86113180800544
+            ],
+            [
+              1022.415735978693,
+              420.86113180800544
+            ]
+          ],
+          "handles": [
+            [
+              1022.415735978693,
+              -318.86113180800544
+            ],
+            [
+              1022.415735978693,
+              420.86113180800544
+            ]
+          ]
+        }
+      ],
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800S9W1H2XD9C523053",
+          "right": {
+            "x": 0,
+            "y": 0,
+            "z": -0.017857142857142856
+          },
+          "up": {
+            "x": 0,
+            "y": 0.017857142857142856,
+            "z": 0
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            165,
+            21.587710287907697,
+            165,
+            80.40797766736887
+          ],
+          "handles": [],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false,
+        "display": {
+          "allPegs": false,
+          "pivotPath": false,
+          "pegGhosts": false,
+          "arms": false,
+          "frameMarkers": true,
+          "effects": true,
+          "envelopes": false,
+          "smoothPaths": true,
+          "antialiasToolOverlays": true
+        }
+      }
+    }
+  },
+  "smoothGeometry": {
+    "sceneForm": "1.3",
+    "documentRev": 14,
+    "viewId": "cameraView",
+    "viewType": "camera",
+    "background": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [
+      {
+        "drawingId": "dr_01K7JJN800D95ZN959WPSA81K8",
+        "rev": 8,
+        "role": "staticUnder",
+        "opacity": 1,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN8000W4731P7M8EW4BCH",
+        "matrix": [
+          1.5999999999999988,
+          0,
+          0,
+          -1.6000000000000005,
+          640,
+          373.3333333333333
+        ]
+      },
+      {
+        "drawingId": "dr_01K7JJN800270VXNVF2ZMQA8N5",
+        "rev": 10,
+        "role": "current",
+        "opacity": 1,
+        "tint": null,
+        "shade": false,
+        "outline": false,
+        "elementId": "el_01K7JJN800S9W1H2XD9C523053",
+        "matrix": [
+          1.6,
+          0,
+          0,
+          -1.6,
+          1440,
+          540
+        ]
+      }
+    ],
+    "colours": {
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4K5": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4K6": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4K7": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4K8": [
+        17,
+        17,
+        17,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4K9": [
+        30,
+        30,
+        30,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KA": [
+        43,
+        43,
+        43,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KB": [
+        56,
+        56,
+        56,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KC": [
+        69,
+        69,
+        69,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KD": [
+        82,
+        82,
+        82,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KE": [
+        95,
+        95,
+        95,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KF": [
+        108,
+        108,
+        108,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KG": [
+        121,
+        121,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KH": [
+        134,
+        134,
+        134,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KJ": [
+        147,
+        147,
+        147,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KK": [
+        160,
+        160,
+        160,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KM": [
+        173,
+        173,
+        173,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KN": [
+        186,
+        186,
+        186,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KP": [
+        199,
+        199,
+        199,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KQ": [
+        212,
+        212,
+        212,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KR": [
+        225,
+        225,
+        225,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KS": [
+        238,
+        238,
+        238,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KT": [
+        255,
+        0,
+        0,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KV": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KW": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KX": [
+        0,
+        255,
+        255,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KY": [
+        255,
+        0,
+        255,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4KZ": [
+        255,
+        255,
+        0,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M0": [
+        251,
+        227,
+        211,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M1": [
+        243,
+        203,
+        176,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M2": [
+        232,
+        181,
+        145,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M3": [
+        214,
+        158,
+        120,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M4": [
+        188,
+        132,
+        94,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M5": [
+        154,
+        102,
+        72,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M6": [
+        120,
+        74,
+        50,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M7": [
+        85,
+        51,
+        31,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M8": [
+        246,
+        188,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4M9": [
+        236,
+        121,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MA": [
+        226,
+        54,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MB": [
+        179,
+        26,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MC": [
+        112,
+        16,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MD": [
+        246,
+        209,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4ME": [
+        236,
+        163,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MF": [
+        226,
+        117,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MG": [
+        179,
+        81,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MH": [
+        112,
+        51,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MJ": [
+        246,
+        231,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MK": [
+        236,
+        207,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MM": [
+        226,
+        183,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MN": [
+        179,
+        140,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MP": [
+        112,
+        88,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MQ": [
+        239,
+        246,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MR": [
+        222,
+        236,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MS": [
+        206,
+        226,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MT": [
+        161,
+        179,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MV": [
+        100,
+        112,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MW": [
+        217,
+        246,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MX": [
+        179,
+        236,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MY": [
+        140,
+        226,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4MZ": [
+        102,
+        179,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N0": [
+        64,
+        112,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N1": [
+        196,
+        246,
+        188,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N2": [
+        136,
+        236,
+        121,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N3": [
+        77,
+        226,
+        54,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N4": [
+        46,
+        179,
+        26,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N5": [
+        29,
+        112,
+        16,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N6": [
+        188,
+        246,
+        202,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N7": [
+        121,
+        236,
+        150,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N8": [
+        54,
+        226,
+        97,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4N9": [
+        26,
+        179,
+        64,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NA": [
+        16,
+        112,
+        40,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NB": [
+        188,
+        246,
+        223,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NC": [
+        121,
+        236,
+        192,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4ND": [
+        54,
+        226,
+        160,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NE": [
+        26,
+        179,
+        120,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NF": [
+        16,
+        112,
+        75,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NG": [
+        188,
+        246,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NH": [
+        121,
+        236,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NJ": [
+        54,
+        226,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NK": [
+        26,
+        179,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NM": [
+        16,
+        112,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NN": [
+        188,
+        224,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NP": [
+        121,
+        194,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NQ": [
+        54,
+        163,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NR": [
+        26,
+        122,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NS": [
+        16,
+        77,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NT": [
+        188,
+        202,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NV": [
+        121,
+        150,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NW": [
+        54,
+        97,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NX": [
+        26,
+        64,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NY": [
+        16,
+        40,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4NZ": [
+        195,
+        188,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P0": [
+        134,
+        121,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P1": [
+        74,
+        54,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P2": [
+        43,
+        26,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P3": [
+        27,
+        16,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P4": [
+        217,
+        188,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P5": [
+        179,
+        121,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P6": [
+        140,
+        54,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P7": [
+        102,
+        26,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P8": [
+        64,
+        16,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4P9": [
+        238,
+        188,
+        246,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4PA": [
+        220,
+        121,
+        236,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4PB": [
+        203,
+        54,
+        226,
+        255
+      ],
+      "col_01M8Z2FV8TFTWMY41Q8RFXR4PC": [
+        158,
+        26,
+        179,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WED": [
+        99,
+        16,
+        112,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEE": [
+        246,
+        188,
+        231,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEF": [
+        236,
+        121,
+        207,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEG": [
+        226,
+        54,
+        183,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEH": [
+        179,
+        26,
+        140,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEJ": [
+        112,
+        16,
+        88,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEK": [
+        246,
+        188,
+        210,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEM": [
+        236,
+        121,
+        165,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEN": [
+        226,
+        54,
+        120,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEP": [
+        179,
+        26,
+        84,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEQ": [
+        112,
+        16,
+        53,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WER": [
+        219,
+        204,
+        189,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WES": [
+        193,
+        166,
+        139,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WET": [
+        166,
+        128,
+        89,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEV": [
+        116,
+        89,
+        62,
+        255
+      ],
+      "col_01M8Z2FV8VZHNBM3G00VVZ4WEW": [
+        66,
+        51,
+        36,
+        255
+      ]
+    },
+    "paletteStamp": 8016215738275863,
+    "drawingPivot": null,
+    "selection": null,
+    "frame": 1,
+    "camera": {
+      "elementId": "el_01M8Z2FV8VZHNBM3G00VVZ4WF8",
+      "size": [
+        1920,
+        1080
+      ],
+      "cameraToView": [
+        0.35,
+        0,
+        0,
+        0.35,
+        83.50000000000006,
+        36.00000000000003
+      ]
+    },
+    "overlays": {
+      "cameraFrame": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "pivots": [
+        [
+          1440,
+          540
+        ]
+      ],
+      "selectionBoxes": [
+        [
+          1275.9690895320496,
+          455.96488653687913,
+          1604.046014770899,
+          624.0227933353397
+        ]
+      ],
+      "selectionUnion": [
+        1275.9690895320496,
+        455.96488653687913,
+        1604.046014770899,
+        624.0227933353397
+      ],
+      "otherCameras": [],
+      "selectionDisplay": {
+        "outlineOnSelection": false,
+        "boxHighlighting": true,
+        "keepSelectionVisible": false
+      },
+      "currentOnTop": false
+    },
+    "currentColour": "col_01M8Z2FV8TFTWMY41Q8RFXR4K5",
+    "staging": {
+      "paths": [
+        {
+          "nodeId": "el_01K7JJN800FS54HDDV7SWJBPYX",
+          "points": [
+            [
+              640,
+              373.3333333333333
+            ],
+            [
+              646.9565217391304,
+              369.99999999999994
+            ],
+            [
+              653.9130434782608,
+              366.66666666666663
+            ],
+            [
+              660.8695652173913,
+              363.3333333333333
+            ],
+            [
+              667.8260869565217,
+              360
+            ],
+            [
+              674.7826086956522,
+              356.6666666666667
+            ],
+            [
+              681.7391304347826,
+              353.33333333333326
+            ],
+            [
+              688.6956521739131,
+              349.99999999999994
+            ],
+            [
+              695.6521739130435,
+              346.6666666666666
+            ],
+            [
+              702.6086956521739,
+              343.3333333333333
+            ],
+            [
+              709.5652173913043,
+              339.99999999999994
+            ],
+            [
+              716.5217391304348,
+              336.66666666666663
+            ],
+            [
+              723.4782608695652,
+              333.33333333333326
+            ],
+            [
+              730.4347826086956,
+              329.9999999999999
+            ],
+            [
+              737.3913043478261,
+              326.66666666666663
+            ],
+            [
+              744.3478260869565,
+              323.33333333333326
+            ],
+            [
+              751.304347826087,
+              319.99999999999994
+            ],
+            [
+              758.2608695652175,
+              316.6666666666666
+            ],
+            [
+              765.2173913043478,
+              313.33333333333326
+            ],
+            [
+              772.1739130434784,
+              309.99999999999994
+            ],
+            [
+              779.1304347826087,
+              306.6666666666665
+            ],
+            [
+              786.0869565217392,
+              303.33333333333326
+            ],
+            [
+              793.0434782608697,
+              299.9999999999999
+            ],
+            [
+              800,
+              296.6666666666666
+            ],
+            [
+              806.9565217391305,
+              293.3333333333333
+            ],
+            [
+              813.9130434782609,
+              289.99999999999994
+            ],
+            [
+              820.8695652173914,
+              286.6666666666666
+            ],
+            [
+              827.8260869565217,
+              283.33333333333326
+            ],
+            [
+              834.7826086956522,
+              279.99999999999994
+            ],
+            [
+              841.7391304347827,
+              276.6666666666666
+            ],
+            [
+              848.6956521739131,
+              273.3333333333333
+            ],
+            [
+              855.6521739130435,
+              269.99999999999994
+            ],
+            [
+              862.608695652174,
+              266.6666666666666
+            ],
+            [
+              869.5652173913044,
+              263.3333333333333
+            ],
+            [
+              876.5217391304349,
+              259.99999999999994
+            ],
+            [
+              883.4782608695652,
+              256.66666666666663
+            ],
+            [
+              890.4347826086956,
+              253.33333333333326
+            ],
+            [
+              897.3913043478261,
+              249.99999999999997
+            ],
+            [
+              904.3478260869566,
+              246.66666666666663
+            ],
+            [
+              911.304347826087,
+              243.3333333333333
+            ],
+            [
+              918.2608695652173,
+              240
+            ],
+            [
+              925.2173913043479,
+              236.66666666666657
+            ],
+            [
+              932.1739130434783,
+              233.3333333333333
+            ],
+            [
+              939.1304347826087,
+              229.99999999999994
+            ],
+            [
+              946.0869565217391,
+              226.6666666666666
+            ],
+            [
+              953.0434782608695,
+              223.33333333333331
+            ],
+            [
+              960,
+              219.99999999999997
+            ]
+          ],
+          "motionPoints": [
+            {
+              "id": "ch_01K7JJN801F7YNY9J16ENVBW9C/mp_01K7JJN800G2ZNQK6JEC6R3BC2",
+              "kind": "key",
+              "frame": 1,
+              "at": [
+                640,
+                373.3333333333333
+              ]
+            },
+            {
+              "id": "ch_01K7JJN801F7YNY9J16ENVBW9C/mp_01K7JJN800A8N9SAK9QBN51SVP",
+              "kind": "key",
+              "frame": 24,
+              "at": [
+                960,
+                219.99999999999997
+              ]
+            }
+          ],
+          "current": [
+            640,
+            373.3333333333333
+          ]
+        }
+      ],
+      "markers": [],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": {
+        "nodeId": "el_01K7JJN800S9W1H2XD9C523053",
+        "right": {
+          "x": 0.017857142857142856,
+          "y": 0,
+          "z": 0
+        },
+        "up": {
+          "x": 0,
+          "y": 0.017857142857142856,
+          "z": 0
+        }
+      },
+      "furniture": {
+        "tool": "scene:rotate",
+        "box": [
+          530.0891813362174,
+          195.58771028790773,
+          644.9161051698146,
+          254.4079776673689
+        ],
+        "handles": [],
+        "pivot": [
+          587.5,
+          225.00000000000003
+        ],
+        "circle": {
+          "centre": [
+            587.5,
+            225.00000000000003
+          ],
+          "radius": 76.50784117391862
+        }
+      },
+      "thinned": true,
+      "capped": false,
+      "display": {
+        "allPegs": true,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": false,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      }
+    }
+  },
+  "smoothStates": [
+    {
+      "allPegs": true,
+      "pivotPath": false,
+      "pegGhosts": false,
+      "arms": false,
+      "frameMarkers": false,
+      "effects": true,
+      "envelopes": false,
+      "smoothPaths": false,
+      "antialiasToolOverlays": false
+    },
+    {
+      "allPegs": true,
+      "pivotPath": false,
+      "pegGhosts": false,
+      "arms": false,
+      "frameMarkers": false,
+      "effects": true,
+      "envelopes": false,
+      "smoothPaths": true,
+      "antialiasToolOverlays": false
+    },
+    {
+      "allPegs": true,
+      "pivotPath": false,
+      "pegGhosts": false,
+      "arms": false,
+      "frameMarkers": false,
+      "effects": true,
+      "envelopes": false,
+      "smoothPaths": false,
+      "antialiasToolOverlays": true
+    }
+  ],
+  "regions": {
+    "path": [
+      319.50000000000006,
+      109.00000000000001,
+      407.50000000000006,
+      170.66666666666669
+    ],
+    "circle": [
+      652.0078411739187,
+      195.00000000000003,
+      668.0078411739187,
+      255.00000000000003
+    ]
+  },
+  "coverage": {
+    "path": {
+      "bounds": [
+        320,
+        193,
+        408,
+        255
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "solid": [
+        83,
+        112,
+        198
+      ],
+      "intermediate": [
+        0,
+        112,
+        0
+      ],
+      "changedFromBase": [
+        0,
+        112,
+        0
+      ]
+    },
+    "circle": {
+      "bounds": [
+        652,
+        279,
+        668,
+        339
+      ],
+      "background": [
+        255,
+        255,
+        255
+      ],
+      "solid": [
+        32,
+        128,
+        255
+      ],
+      "intermediate": [
+        0,
+        0,
+        93
+      ],
+      "changedFromBase": [
+        0,
+        0,
+        93
+      ]
+    }
+  },
+  "captureSizes": [
+    [
+      1280,
+      800
+    ],
+    [
+      1280,
+      800
+    ],
+    [
+      1280,
+      800
+    ]
+  ],
+  "finalUI": [
+    {
+      "id": "cameraView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800D95ZN959WPSA81K8\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN800270VXNVF2ZMQA8N5\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":0},\"furniture\":{\"tool\":\"scene:rotate\",\"box\":[530.0891813362174,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":24164888,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "topView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"top\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:rotate\",\"box\":[299.4922723830124,153,381.5115036927248,153]},\"cameras\":[{\"elementId\":\"el_01M8Z2FV8VZHNBM3G00VVZ4WF8\",\"handles\":[[-228.93800523314133,-405.501347288377],[669.9380052331413,-405.501347288377]]}],\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8636544,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "statusBar",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 11 selectedAgent: mcp",
+      "title": ""
+    },
+    {
+      "id": "status.line",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.description",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.context",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1",
+      "title": ""
+    },
+    {
+      "id": "status.pointer",
+      "value": null,
+      "text": "1 selected",
+      "title": ""
+    },
+    {
+      "id": "status.playback",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.jobs",
+      "value": null,
+      "text": "",
+      "title": "",
+      "disabled": true
+    }
+  ]
+}
