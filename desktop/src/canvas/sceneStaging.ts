@@ -59,6 +59,39 @@ export interface StagingDelta {
   z: number;
 }
 
+/** The display options of 05 §4 as the answer carries them (`anim.display.get`'s members). */
+export interface StagingDisplay {
+  allPegs: boolean;
+  pivotPath: boolean;
+  pegGhosts: boolean;
+  arms: boolean;
+  frameMarkers: boolean;
+  effects: boolean;
+  envelopes: boolean;
+  smoothPaths: boolean;
+  antialiasToolOverlays: boolean;
+}
+
+const DISPLAY_KEYS = [
+  'allPegs',
+  'pivotPath',
+  'pegGhosts',
+  'arms',
+  'frameMarkers',
+  'effects',
+  'envelopes',
+  'smoothPaths',
+  'antialiasToolOverlays',
+] as const;
+
+function displayOf(v: unknown): StagingDisplay | null {
+  if (v === undefined || v === null) return null;
+  const o = rec(v, 'staging/display');
+  const out = {} as Record<(typeof DISPLAY_KEYS)[number], boolean>;
+  for (const k of DISPLAY_KEYS) out[k] = flag(o[k], `staging/display/${k}`);
+  return out;
+}
+
 /** §12.2: points in the view's overlay space (camera output pixels in the Camera view, view pixels in Top / Side);
  *  `furniture` in view pixels. */
 export interface StagingOverlay {
@@ -69,6 +102,9 @@ export interface StagingOverlay {
   arms: { pegId: string; from: Pt2; to: Pt2[]; elementIds: string[] }[];
   nudge: { nodeId: string; right: StagingDelta; up: StagingDelta } | null;
   furniture: StagingFurniture | null;
+  /** The display options the overlay was built with (§12.2; ruling F-44), or null in an answer that does not carry
+   *  them: the paths are smoothed by `smoothPaths`, the furniture by `antialiasToolOverlays` (F-45 item 4). */
+  display: StagingDisplay | null;
   thinned: boolean;
   /** A safety ceiling cut frame ticks the 2-pixel rule would have kept (§12.2). */
   capped: boolean;
@@ -314,6 +350,7 @@ export function stagingOf(v: unknown): StagingOverlay {
     arms,
     nudge,
     furniture: furnitureOf(o['furniture']),
+    display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),
   };

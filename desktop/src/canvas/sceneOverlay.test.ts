@@ -28,6 +28,7 @@ const staging: StagingOverlay = {
   arms: [],
   nudge: null,
   furniture: { tool: 'scene:select', box: [10, 98, 50, 104], handles: [], pivot: null, circle: null },
+  display: null,
   thinned: false,
   capped: false,
 };

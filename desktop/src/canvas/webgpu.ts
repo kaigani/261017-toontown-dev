@@ -2,7 +2,7 @@
 // decoded (12-byte vertices; the slot is the first half of a uint16x2), per-drawing slot textures (06 §6.3), gradients
 // per fragment, group opacity through an offscreen target (SI-139), cached static layers (06 §6.9), 4× MSAA.
 
-import { compose } from './geometry';
+import { compose, IDENTITY, type Affine, type ViewTris } from './geometry';
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
@@ -83,11 +83,13 @@ fn gradient(t0: f32) -> vec4f {
 }`;
 
 const VIEW_WGSL = /* wgsl */ `
-struct V { size: vec4f };
+struct V { size: vec4f, m0: vec4f, m1: vec4f };
 @group(0) @binding(0) var<uniform> v: V;
 struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f };
-@vertex fn vs(@location(0) p: vec2f, @location(1) c: vec4f) -> VOut {
+@vertex fn vs(@location(0) p0: vec2f, @location(1) c: vec4f) -> VOut {
   var o: VOut;
+  // The affine [a, b, c, d, e, f] as m0 = (a, b, c, d), m1 = (e, f): the moving part's transform (F-40 step 3).
+  let p = vec2f(v.m0.x * p0.x + v.m0.z * p0.y + v.m1.x, v.m0.y * p0.x + v.m0.w * p0.y + v.m1.y);
   o.pos = vec4f(p.x / v.size.x * 2.0 - 1.0, 1.0 - p.y / v.size.y * 2.0, 0.0, 1.0);
   o.col = c;
   return o;
@@ -303,6 +305,17 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   let samples = SAMPLES;
   /** The canvas pass's samples (display.smoothToolOverlays): the overlay is drawn there. */
   let overlaySamples = SAMPLES;
+  /** The preference's samples for the overlay; a scene view's answer decides its own (F-45 item 4). */
+  let prefOverlaySamples = SAMPLES;
+  /** The view triangles last written to the view buffer, and where (F-40 step 3: written only when they change). */
+  let written: { grid: ViewTris | null; overlay: ViewTris | null; moving: ViewTris | null; layout: string } =
+    {
+      grid: null,
+      overlay: null,
+      moving: null,
+      layout: '',
+    };
+  let movingDrawn: { tris: ViewTris; m: string; w: number; h: number; samples: number } | null = null;
 
   let uniforms = device.createBuffer({
     size: DRAW_STRIDE * 64,
@@ -320,6 +333,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
 
   const scene = new Target(device, format, textureLayout);
   const group = new Target(device, format, textureLayout);
+  // The moving part's own target (F-40 step 3).
+  const movingTarget = new Target(device, format, textureLayout);
   let canvasMsaa: GPUTexture | null = null;
   const drawings = new Map<string, GpuDrawing>();
   let colours: Record<string, FormatRgba> = {};
@@ -466,7 +481,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       samples = on ? SAMPLES : 1;
     },
     setSmoothOverlays(on) {
-      overlaySamples = on ? SAMPLES : 1;
+      prefOverlaySamples = on ? SAMPLES : 1;
     },
     finish() {
       return device.queue.onSubmittedWorkDone();
@@ -477,6 +492,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       if (W < 1 || H < 1 || input.width < 1 || input.height < 1) return;
       scene.samples = samples;
       group.samples = samples;
+      overlaySamples =
+        input.overlaySmooth === undefined ? prefOverlaySamples : input.overlaySmooth ? SAMPLES : 1;
       scene.ensure(W, H);
       group.ensure(W, H);
       const pl = pipelines(samples);
@@ -497,21 +514,34 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       let slot = 0;
       // The grid's and the overlay's triangles, written to the view buffer before any pass is encoded.
       const pad = (n: number) => Math.ceil(n / 256) * 256;
-      const gridData = input.grid && input.grid.vertexCount > 0 ? new Float32Array(input.grid.data) : null;
-      const overlayData =
-        input.overlay && input.overlay.vertexCount > 0 ? new Float32Array(input.overlay.data) : null;
+      const grid = input.grid && input.grid.vertexCount > 0 ? input.grid : null;
+      const over = input.overlay && input.overlay.vertexCount > 0 ? input.overlay : null;
+      const mv = input.moving && input.moving.tris.vertexCount > 0 ? input.moving : null;
+      const gridData = grid?.float32 ?? null;
+      const overlayData = over?.float32 ?? null;
+      const movingData = mv?.tris.float32 ?? null;
       const gridAt = 0;
       const overlayAt = pad(gridData?.byteLength ?? 0);
-      const need = overlayAt + pad(overlayData?.byteLength ?? 0);
+      const movingAt = overlayAt + pad(overlayData?.byteLength ?? 0);
+      const need = movingAt + pad(movingData?.byteLength ?? 0);
+      const layout = `${String(overlayAt)}/${String(movingAt)}`;
       if (need > viewBuffer.size) {
         viewBuffer.destroy();
         viewBuffer = device.createBuffer({
           size: Math.max(need, viewBuffer.size * 2),
           usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
         });
+        written = { grid: null, overlay: null, moving: null, layout: '' };
       }
-      if (gridData) device.queue.writeBuffer(viewBuffer, gridAt, gridData);
-      if (overlayData) device.queue.writeBuffer(viewBuffer, overlayAt, overlayData);
+      // Each part is written when its triangles changed or moved in the buffer, not at every frame (F-40 step 3).
+      const relaid = layout !== written.layout;
+      if (gridData && (relaid || written.grid !== grid))
+        device.queue.writeBuffer(viewBuffer, gridAt, gridData);
+      if (overlayData && (relaid || written.overlay !== over))
+        device.queue.writeBuffer(viewBuffer, overlayAt, overlayData);
+      if (movingData && mv && (relaid || written.moving !== mv.tris))
+        device.queue.writeBuffer(viewBuffer, movingAt, movingData);
+      written = { grid, overlay: over, moving: mv?.tris ?? null, layout };
       const ensureUniforms = (n: number) => {
         if ((n + 1) * DRAW_STRIDE <= uniforms.size) return;
         uniforms.destroy();
@@ -538,11 +568,17 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         pass?.end();
         pass = encoder.beginRenderPass({ colorAttachments: [a] });
       };
-      const viewTris = (data: Float32Array | null, offset: number, set = pl) => {
+      const viewTris = (data: Float32Array | null, offset: number, set = pl, m: Affine = IDENTITY) => {
         if (!data || !pass) return;
         const u = nextSlot((f) => {
           f[0] = input.width;
           f[1] = input.height;
+          f[4] = m[0];
+          f[5] = m[1];
+          f[6] = m[2];
+          f[7] = m[3];
+          f[8] = m[4];
+          f[9] = m[5];
         });
         pass.setPipeline(set.view);
         pass.setBindGroup(0, uniformGroup, [u]);
@@ -702,8 +738,31 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           const po = pipelines(overlaySamples);
           composite(scene, 1, false, po);
           viewTris(overlayData, overlayAt, po);
+          if (mv) composite(movingTarget, 1, true, po);
         },
       };
+      // The moving part (F-40 step 3): drawn into its own target only when it changed (a drag's frame changes its
+      // transform alone, nothing written), before the frame's other passes.
+      if (mv && movingData) {
+        movingTarget.samples = mv.smooth ? SAMPLES : 1;
+        const m = mv.transform.join(',');
+        const same =
+          movingDrawn?.tris === mv.tris &&
+          movingDrawn.m === m &&
+          movingDrawn.w === W &&
+          movingDrawn.h === H &&
+          movingDrawn.samples === movingTarget.samples;
+        movingTarget.ensure(W, H);
+        if (!same) {
+          begin(movingTarget.attachment('clear'));
+          viewTris(movingData, movingAt, pipelines(movingTarget.samples), mv.transform);
+          (pass as GPURenderPassEncoder | null)?.end();
+          pass = null;
+          movingDrawn = { tris: mv.tris, m, w: W, h: H, samples: movingTarget.samples };
+        }
+      } else {
+        movingDrawn = null;
+      }
       const redraw = input.staticDirty || fresh;
       if (redraw) {
         counters.staticRedraws++;
@@ -715,7 +774,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       device.queue.submit([encoder.finish()]);
     },
     stats(): BackendStats {
-      let residentBytes = scene.bytes() + group.bytes();
+      let residentBytes = scene.bytes() + group.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       return { kind: 'webgpu', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
     },
@@ -723,6 +782,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       for (const id of [...drawings.keys()]) drop(id);
       scene.destroy();
       group.destroy();
+      movingTarget.destroy();
       canvasMsaa?.destroy();
       uniforms.destroy();
       viewBuffer.destroy();

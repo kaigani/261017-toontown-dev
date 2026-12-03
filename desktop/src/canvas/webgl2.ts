@@ -9,7 +9,7 @@
 
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
-import { compose, type Affine, type ViewTris } from './geometry';
+import { compose, IDENTITY, type Affine, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
 import { residentKey, type SceneEntry } from './scene';
 
@@ -83,9 +83,11 @@ const VIEW_VS = `#version 300 es
 layout(location = 0) in vec2 a_pos;
 layout(location = 1) in vec4 a_col;
 uniform vec2 u_size;
+uniform mat3 u_m;
 out vec4 v_col;
 void main() {
-  gl_Position = vec4(a_pos.x / u_size.x * 2.0 - 1.0, 1.0 - a_pos.y / u_size.y * 2.0, 0.0, 1.0);
+  vec2 p = (u_m * vec3(a_pos, 1.0)).xy;
+  gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
   v_col = a_col;
 }`;
 
@@ -263,22 +265,34 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     mapKind: u(meshProg, 'u_mapKind'),
     map: u(meshProg, 'u_map'),
   };
-  const vu = { size: u(viewProg, 'u_size') };
+  const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
   const cu = { tex: u(compProg, 'u_tex'), alpha: u(compProg, 'u_alpha') };
-  const viewVao = gl.createVertexArray();
-  const viewVbo = gl.createBuffer();
+  // One vertex buffer per kind of view triangles (the grid and the overlay; the moving part, F-40 step 3), each
+  // uploaded only when its triangles change.
+  const viewBuffer = () => {
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+    gl.bindVertexArray(null);
+    return { vao, vbo, uploaded: null as ViewTris | null };
+  };
+  const viewBuf = viewBuffer();
+  const movingBuf = viewBuffer();
   const emptyVao = gl.createVertexArray();
-  gl.bindVertexArray(viewVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, viewVbo);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(1);
-  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
-  gl.bindVertexArray(null);
   const scene = new Target(gl, samples);
   const group = new Target(gl, samples);
   // The tool overlay's own target (display.smoothToolOverlays), composited over the static layers.
   const overlayTarget = new Target(gl, maxSamples);
+  // The preference's samples for the overlay; a scene view's answer decides its own (F-45 item 4).
+  let prefOverlaySamples = maxSamples;
+  // The moving part's own target (F-40 step 3), redrawn when its triangles, transform, size or samples change.
+  const movingTarget = new Target(gl, maxSamples);
+  let movingDrawn: { tris: ViewTris; m: string; w: number; h: number; samples: number } | null = null;
   // The overlay last drawn into its target: an unchanged overlay (the same triangles, size and samples) is composited
   // from the target without being uploaded or drawn again (C42B-R2-01: a committed long stroke's ink stays on screen
   // until its reload is drawn, and re-uploading 10,000 segments every frame slowed exactly those frames).
@@ -411,13 +425,17 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     drawings.set(id, d);
   };
 
-  const viewTris = (t: ViewTris | null, w: number, h: number) => {
+  const viewTris = (t: ViewTris | null, w: number, h: number, m: Affine = IDENTITY, buf = viewBuf) => {
     if (!t || t.vertexCount === 0) return;
     gl.useProgram(viewProg);
     gl.uniform2f(vu.size, w, h);
-    gl.bindVertexArray(viewVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, viewVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(t.data), gl.STREAM_DRAW);
+    gl.uniformMatrix3fv(vu.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
+    gl.bindVertexArray(buf.vao);
+    if (buf.uploaded !== t) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STREAM_DRAW);
+      buf.uploaded = t;
+    }
     gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
     gl.bindVertexArray(null);
   };
@@ -480,7 +498,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       group.samples = on ? maxSamples : 0;
     },
     setSmoothOverlays(on) {
-      overlayTarget.samples = on ? maxSamples : 0;
+      prefOverlaySamples = on ? maxSamples : 0;
+      overlayTarget.samples = prefOverlaySamples;
       overlayDrawn = null;
     },
     finish() {
@@ -590,6 +609,32 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         },
         overlay() {
           const tris = input.overlay && input.overlay.vertexCount > 0 ? input.overlay : null;
+          overlayTarget.samples =
+            input.overlaySmooth === undefined ? prefOverlaySamples : input.overlaySmooth ? maxSamples : 0;
+          // The moving part (F-40 step 3): drawn into its own target only when it changed (a drag moves it by its
+          // transform: nothing uploaded), then composited over the overlay.
+          const mv = input.moving && input.moving.tris.vertexCount > 0 ? input.moving : null;
+          if (mv) {
+            movingTarget.samples = mv.smooth ? maxSamples : 0;
+            const m = mv.transform.join(',');
+            const same =
+              movingDrawn?.tris === mv.tris &&
+              movingDrawn.m === m &&
+              movingDrawn.w === W &&
+              movingDrawn.h === H &&
+              movingDrawn.samples === movingTarget.samples;
+            movingTarget.ensure(W, H);
+            if (!same) {
+              gl.bindFramebuffer(gl.FRAMEBUFFER, movingTarget.drawFb());
+              gl.clearColor(0, 0, 0, 0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+              viewTris(mv.tris, input.width, input.height, mv.transform, movingBuf);
+              movingTarget.resolve();
+              movingDrawn = { tris: mv.tris, m, w: W, h: H, samples: movingTarget.samples };
+            }
+          } else {
+            movingDrawn = null;
+          }
           if (tris) {
             const same =
               overlayDrawn?.tris === tris &&
@@ -614,6 +659,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           composite(scene.tex, 1);
           gl.enable(gl.BLEND);
           if (tris) composite(overlayTarget.tex, 1);
+          if (mv) composite(movingTarget.tex, 1);
         },
       };
       const redraw = input.staticDirty || fresh;
@@ -624,7 +670,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       drawFrame(input.scene, ops, (id) => drawings.has(id), redraw);
     },
     stats(): BackendStats {
-      let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes();
+      let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
       const e = gl.getError();
       if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
@@ -635,6 +681,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       scene.destroy();
       group.destroy();
       overlayTarget.destroy();
+      movingTarget.destroy();
       gl.deleteProgram(meshProg);
       gl.deleteProgram(viewProg);
       gl.deleteProgram(compProg);

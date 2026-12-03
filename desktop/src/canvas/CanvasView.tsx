@@ -39,7 +39,9 @@ import { createWebGL2 } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
+import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
+import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
@@ -240,6 +242,10 @@ export function CanvasView({
       frame: null,
       selection: null,
     };
+    // The Top and Side views' overlay, built incrementally (ruling F-40 step 2; design note 4 §8.2): an item an answer
+    // left as it was keeps its triangles.
+    const orthoBuilder = new OrthoOverlayBuilder();
+    let orthoAsked = '';
     // The Drawing view's Select preview draws the current drawing as its rest and its selected objects, two payloads
     // loaded at the press (preview note §3); `ready` counts the parts resident.
     let parts: { drawingId: string; rest: string; selection: string; ready: number } | null = null;
@@ -766,6 +772,8 @@ export function CanvasView({
       const key = `${String(model.selectionVersion)}/${String(viewVersion)}/${String(model.version)}/${actingTool()}`;
       if (key !== selectionKey) {
         selectionKey = key;
+        // Only a Top or Side build asked below may still apply its result (F-40 step 2).
+        orthoAsked = '';
         const ortho = scene?.viewType === 'top' || scene?.viewType === 'side' ? scene : null;
         if (camera) {
           const c = cameraOverlay(camera, size.width, size.height, sceneFamily ? sceneTool : null);
@@ -785,14 +793,19 @@ export function CanvasView({
         } else if (ortho) {
           // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
           // A move's preview drags the selected elements edge-on and the box alone (design note 4 §3.2; M6 C6.1b).
-          const st = stagingTris(ortho, true, true);
-          selection = {
-            tris: combine(st.tris, st.moving) ?? st.tris,
-            shown: { objects: 0, handles: st.shown.handles, points: 0, pivot: false },
-            handles: [],
-          };
-          overlayParts = { frame: st.tris, selection: st.moving };
           cameraShown = null;
+          const asked = key;
+          orthoAsked = asked;
+          orthoBuilder.build(ortho, true, (b: OrthoBuilt) => {
+            // A later answer, or another view type, has replaced this one: its build is not drawn.
+            if (orthoAsked !== asked) return;
+            selection = {
+              tris: combine(b.still, b.moving) ?? b.still,
+              shown: { objects: 0, handles: b.shown.handles, points: 0, pivot: false },
+              handles: [],
+            };
+            overlayParts = { frame: b.still, selection: b.moving };
+          });
         } else {
           selection = selectionOverlay(
             scene?.selection ?? null,
@@ -875,12 +888,24 @@ export function CanvasView({
       const grab = previewKind === 'grab' && pv ? pv : null;
       const c2v = camera?.camera?.cameraToView ?? null;
       let overlayNow = selection.tris;
-      if (
-        pv &&
-        !previewElements &&
-        (previewKind === 'scene' || previewKind === 'drawing') &&
-        overlayParts.selection
-      ) {
+      // A scene view (the Camera view with a scene tool, Top, Side) draws its overlay as two parts (ruling F-40 step
+      // 3; design note 4 §8.3): the still part, and the moving part through the drag's preview, by the GPU (a drag's
+      // frame joins and uploads nothing), each smoothed by the answer's own display option (F-45 item 4).
+      const vt = scene?.viewType;
+      const sceneParts = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+      const followsPreview =
+        pv !== null && !previewElements && (previewKind === 'scene' || previewKind === 'drawing');
+      const frameParts = sceneParts
+        ? sceneFrameParts(
+            overlayParts.frame,
+            overlayParts.selection,
+            scene?.staging?.display ?? null,
+            followsPreview ? pv : null,
+          )
+        : null;
+      if (frameParts) {
+        overlayNow = frameParts.overlay;
+      } else if (followsPreview && overlayParts.selection) {
         overlayNow = combine(overlayParts.frame, mapTris(overlayParts.selection, pv));
       }
       renderer.frame({
@@ -915,6 +940,12 @@ export function CanvasView({
         grid,
         // The selection under the gesture in progress (the drag's own feedback on top).
         overlay: combine(overlayNow, ov),
+        ...(frameParts
+          ? {
+              moving: frameParts.moving,
+              ...(frameParts.overlaySmooth === undefined ? {} : { overlaySmooth: frameParts.overlaySmooth }),
+            }
+          : {}),
       });
       if (metrics) {
         const now = performance.now();

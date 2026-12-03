@@ -43,6 +43,14 @@ export interface FrameInput {
   grid: ViewTris | null;
   /** Layer 9's triangles in view pixels. */
   overlay: ViewTris | null;
+  /** The overlay's smoothing (ruling F-45 item 4): multisampled when true. A scene view gives its answer's
+   *  `display.smoothPaths`; absent, the `display.smoothToolOverlays` preference decides, as before. */
+  overlaySmooth?: boolean;
+  /** A scene view's moving part (ruling F-40 step 3; design note 4 §8.3): the selection's furniture and, in Top and
+   *  Side, the selected elements edge-on, drawn over the overlay through `transform` (a drag's preview, the identity
+   *  otherwise) into a target of their own, smoothed by `smooth` (the answer's `display.antialiasToolOverlays`). The
+   *  triangles are uploaded only when they change: a drag's frame moves them by the transform alone. */
+  moving?: { tris: ViewTris; transform: Affine; smooth: boolean } | null;
 }
 
 export interface BackendStats {

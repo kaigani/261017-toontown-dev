@@ -64,12 +64,35 @@ export function scaleOf(m: Affine): number {
  *  a growable `Float64Array` (M6 C6.1b: a Top view's overlay of 1,000 elements and 200 paths was built with a
  *  `number[]` push per float and converted again at each upload; the navigation budget's profile named it). */
 export class ViewTris {
-  private buf = new Float64Array(1536);
+  private buf: Float64Array;
   private n = 0;
+  /** The data as the GPU takes it, made once (ruling F-40 step 2: not converted again at every redraw); dropped by an
+   *  addition. A worker's build arrives with it made (`wrap`). */
+  private f32: Float32Array | null = null;
+
+  /** `capacity`: the floats first reserved (a small item of the incremental overlay starts small, F-40 step 2). */
+  constructor(capacity = 1536) {
+    this.buf = new Float64Array(Math.max(6, capacity));
+  }
+
+  /** Triangles already built (the incremental overlay's joined parts, ruling F-40 step 2): the data as it is, no copy. */
+  static wrap(data: Float64Array, float32: Float32Array | null = null): ViewTris {
+    const t = new ViewTris(6);
+    t.buf = data;
+    t.n = data.length - (data.length % 6);
+    t.f32 = float32 !== null && float32.length === t.n ? float32 : null;
+    return t;
+  }
 
   /** The vertex data (a view of the buffer; valid until the next addition). */
   get data(): Float64Array {
     return this.buf.subarray(0, this.n);
+  }
+
+  /** The vertex data in single precision, as the back ends upload it: converted once per set of triangles. */
+  get float32(): Float32Array {
+    if (this.f32?.length !== this.n) this.f32 = new Float32Array(this.data);
+    return this.f32;
   }
 
   get vertexCount(): number {
@@ -89,6 +112,7 @@ export class ViewTris {
 
   /** One vertex, its colour already 0-1. */
   vertex(x: number, y: number, r: number, g: number, b: number, a: number): void {
+    this.f32 = null;
     if (this.n + 6 > this.buf.length) this.reserve(6);
     const d = this.buf;
     const i = this.n;
@@ -103,6 +127,7 @@ export class ViewTris {
 
   /** Every vertex of `other`, after this one's. */
   append(other: ViewTris): void {
+    this.f32 = null;
     const d = other.data;
     this.reserve(d.length);
     this.buf.set(d, this.n);

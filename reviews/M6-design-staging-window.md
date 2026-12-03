@@ -242,19 +242,21 @@ paths are picked from the samples, not from the drawn points. Tests: a dense pat
 every dropped point lies within 2 view pixels of the kept polyline; a high zoom keeps them all; a cusp is kept; the
 same for the three view types; the answer stays deterministic.
 
-### 8.2 Step 2: the window builds the overlay off the page's thread, item by item (window)
+### 8.2 Step 2: the window builds the overlay incrementally (window)
 
-The overlay's build becomes a pure function, `buildOverlay(answer, cache) -> { parts, cache }`, run in a dedicated
-worker (`canvas/overlayWorker.ts`; synchronously in Vitest and where workers are absent). Each drawn item (a path with its
-motion points, a pivot path, a ghost, one node's ticks, the segments, the cameras, the arms, the furniture) is tessellated
-into its own typed array, cached by a hash of what it draws (its view-space points and its style); an answer that
-changes one node (a commit, an undo) re-tessellates that node only, and the parts are joined in one copy. Navigation
-changes every item: the worker rebuilds them while the page keeps drawing the previous triangles moved by the pending
-view change (as it does now between answers), and swaps them in on the frame after the worker answers. Answers that
-arrive while the worker is busy coalesce (only the newest is built). The parser's ceilings (F-45 item 6) live here:
-each kind (points per polyline, segments, paths, ticks, ghosts, arms) has the kernel's ceiling (`MAX_POINTS`,
-`MAX_PATH_SAMPLES`, the scene's element bound); an answer over one is refused whole, reported once on the canvas's
-summary (`lastError`) and not drawn, without throwing in the render path.
+**Built incrementally, not off the page's thread.** F-40 allows either. A worker is refused by the front end's lint
+rule of ADR-0001 ("Workers are not allowed until the IPC boundary covers worker builds", ticket M1 C1.2), and a
+structured clone of a parsed answer costs more than the build itself (measured: 15.8 ms against 11.7 ms on a synthetic
+answer of the plan's size), so the off-thread form needs a packed transfer and that ruling first (the handoff asks).
+`stagingTris` is split into one drawing function per item (`drawSegment`, `drawCamera`, `drawGhost`, `drawPivotPath`,
+`drawPath`, `drawTicks`, `drawArm`, `drawFurniture`), and `OrthoOverlayBuilder` (`canvas/overlayBuilder.ts`) keys each
+item by what it is (an element, a camera, a node's path, its ticks, a peg's arms, the furniture) and hashes what it
+draws; an item whose hash is unchanged keeps its triangles, and the parts are joined in `stagingTris`'s order (one
+copy) and equal its output. An answer that changes one node (a commit, an undo) tessellates that node only; a
+navigation step moves every item and rebuilds them all (the incremental form cannot help it). `ViewTris` converts to
+single precision once per set of triangles (`float32`), where both back ends converted at every redraw (WebGPU at every
+frame). The parser's ceilings (F-45 item 6) are R15 of the format (`CEILINGS` in `sceneStaging.ts`): an answer over
+one is refused whole, recorded as the canvas's `lastError`, not drawn, nothing thrown in the render path.
 
 ### 8.3 Step 3: two buffers, the moving one transformed by the GPU (window, both back ends)
 
