@@ -691,18 +691,18 @@ pub(crate) fn availability_in(
     }
 }
 
-/// The targets of an arrow nudge (05 line 350; design note 4 §4): the window's `anim.transform.set {relative: true}`
-/// reference with no nodes acts on the staging selection, resolved in peg-only mode by the resolution a press uses
-/// (ruling F-45 item 2, C61B-R1S-02); `None` for any other reference, an error when peg-only mode refuses a node.
+/// The targets of a nudge (05 line 350; design note 4 §4): the window's arrow nudge (`anim.transform.set {relative:
+/// true}`) and the depth nudge (`anim.depth.move`, Move Forward / Backward: its keys, menu items and the scene views'
+/// context) with no nodes act on the staging selection, resolved in peg-only mode by the resolution a press uses
+/// (ruling F-45 item 2, C61B-R1S-02; the depth nudge found by its F-41 D-39 row); `None` for any other reference, an
+/// error when peg-only mode refuses a node.
 fn nudge_targets(
     s: &crate::session::Session,
     command_id: &str,
     params: &Map<String, Value>,
 ) -> Option<Result<Vec<String>, CommandError>> {
-    if command_id != "anim.transform.set"
-        || params.contains_key("nodeIds")
-        || params.get("relative") != Some(&json!(true))
-    {
+    let arrow = command_id == "anim.transform.set" && params.get("relative") == Some(&json!(true));
+    if !(arrow || command_id == "anim.depth.move") || params.contains_key("nodeIds") {
         return None;
     }
     let doc = &s.project.as_ref()?.doc;
@@ -759,7 +759,11 @@ fn complete(
             params.insert("frame".to_owned(), json!(s.app.frame.max(1)));
         }
     }
-    if let Some(Ok(ids)) = nudge_targets(s, command_id, &params) {
+    // An empty staging selection leaves the depth nudge's own default (the selected rows, else the current element,
+    // 05 §19.1.3); the arrow nudge has no other target.
+    if let Some(Ok(ids)) = nudge_targets(s, command_id, &params)
+        && (!ids.is_empty() || command_id == "anim.transform.set")
+    {
         params.insert("nodeIds".to_owned(), json!(ids));
     }
     // The Animation menu's hierarchy items act on the staging selection (05 §7.2; design note 4 §3.4). Read only for

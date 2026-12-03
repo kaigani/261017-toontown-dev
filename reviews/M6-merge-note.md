@@ -38,6 +38,15 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-234 | withdrawn: the scene had its camera; empty drawings have no segment (F-17 investigation) | none |
 | SI-235 | the in-session `doc.diff` reports net changes only, as M1 built it (ruling F-36) | carry revision-only changes too, and make it agree with D11's cross-session form? |
 
+## 5. Other questions for the user
+
+| Question | Interim (ruling) | Where |
+|---|---|---|
+| Drawings as parents (SI-092): may a drawing element carry attached nodes, as 05 §7.4 step 2 and 10 §4.6 say, or only pegs, cameras, skeletons, bones and effects, as 04 line 517 and §9.2 say? The first open question of M6 | M3's decision stands: a limb that carries another gets its own peg (`element.notParentable`) (F-42) | `reviews/manual/M6/C6.1b-cut-out-puppet.md` |
+| The concrete key for Move Forward: `Primary+Alt+Up` | accepted for now; no collision in any mode of the default key map (F-41) | `crates/executor/src/keymap-default.json`; D-39 row "Animation keys › Move Forward" |
+| The concrete key for Move Backward: `Primary+Alt+Down` | as above (F-41) | D-39 row "Animation keys › Move Backward" |
+| The concrete key for Cycle Rotate Tools: `Shift+R` | as above (F-41) | D-39 row "Animation keys › Cycle Rotate Tools" |
+
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 
 | Test (owner) | Runs | Done |

@@ -126,6 +126,32 @@ fn a_nudge_on_a_child_without_a_peg_is_refused_with_the_reason() {
     assert!(why.contains("no parent peg"), "{why}");
 }
 
+fn depth(h: &ExecutorHandle) -> tt_executor::host::Availability {
+    h.availability(vec![("anim.depth.move".into(), params(json!({ "direction": "forward" })))]).unwrap().remove(0)
+}
+
+#[test]
+fn the_depth_nudge_acts_on_the_staging_selection_not_the_selected_rows() {
+    // Found by the F-41 D-39 row (Primary+Alt+Up in the Camera view): the key, the menu item and the scene views'
+    // context act on what the person selected in the scene view, as the arrow nudge does, peg-only resolved; the rows
+    // the Timeline has selected stay where they are.
+    let h = fixture();
+    let (bob, peg) = (id(&h, BOB), id(&h, PEG));
+    ok(&h, "edit.selection.set", json!({ "context": "timeline", "ids": [peg] }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    let a = depth(&h);
+    assert!(a.enabled, "{a:?}");
+    assert_eq!(a.params["nodeIds"], json!([bob]), "the staging selection, not the selected rows");
+    let r = ok(&h, "anim.depth.move", a.params);
+    assert_eq!(r["nodeIds"], json!([bob]), "{r}");
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    assert_eq!(depth(&h).params["nodeIds"], json!([peg]), "peg-only mode on: the child's parent peg");
+    // Nothing selected in the scene view: the command's own default (the selected rows, 05 §19.1.3) stays.
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+    let a = depth(&h);
+    assert!(a.params.get("nodeIds").is_none(), "{a:?}");
+}
+
 /// A press inside the staging selection's furniture box in the Camera view; its grab id.
 fn press_on_selection(h: &ExecutorHandle) -> u64 {
     let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();

@@ -3071,12 +3071,19 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         g = await cmd("anim.node.get", {"nodeId": tree["Ann"]})
         return {"z": json.dumps(g.get("static"), sort_keys=True)}
 
+    async def rows_elsewhere():
+        # The Timeline has the peg's row selected: the key acts on the scene view's selection, not on the rows.
+        await cmd("edit.selection.set", {"context": "timeline", "ids": [tree["FlowP"]]})
+
     for keys, vk, direction in (("Primary+Alt+Up", 0x26, "forward"), ("Primary+Alt+Down", 0x28, "backward")):
         rows.append({"name": f"Animation keys › Move {direction.title()} ({keys})",
                      "spec": f"{spec_line('anim.depth.move')}; 05 §6.4; ruling F-41 (the keys in the staging context)",
                      "action": ("key", vk, keys, "cameraView", (0x11, 0x12)),
-                     "expect": ("anim.depth.move", {"direction": direction}), "match": has({"direction": direction}),
-                     "label": f"Move {direction.title()} Element", "setup": tree_setup(staging_mode, pick("Ann")),
+                     "expect": ("anim.depth.move", {"direction": direction, "nodeIds": "the scene view's selection"}),
+                     # The kernel completes the nodes from the scene view's selection (Ann), not the selected rows.
+                     "match": lambda prm, b, d=direction: prm.get("direction") == d and prm.get("nodeIds") == [tree["Ann"]],
+                     "label": f"Move {direction.title()} Element",
+                     "setup": tree_setup(rows_elsewhere, staging_mode, pick("Ann")),
                      "state": depth_state, "effect": lambda b, a, k: a["z"] != b["z"], "after": drawing_mode,
                      "disabled": None, "family": "scene"})
 
@@ -3107,15 +3114,37 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         except ValueError:
             return {}
 
-    async def wedge_points():
-        # The camera's first field-of-view handle as the Top view draws it (its canvas summary), then a short drag.
+    def handle_inside():
+        size = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"topView.canvas\"]')"
+                        "?.getBoundingClientRect(); return b ? [b.width, b.height] : null; })()") or [0, 0]
+        cams = top_summary().get("cameras") or []
+        if not (cams and cams[0].get("handles")):
+            return size, None, False
+        hx, hy = cams[0]["handles"][0]
+        return size, (hx, hy), 24 <= hx <= size[0] - 48 and 24 <= hy <= size[1] - 24
+
+    async def top_framed():
+        # The Top view shown, and panned so the camera's first field-of-view handle lies inside its canvas (the
+        # sample's camera can lie outside the view as it opens): the state before the press reads the panned view.
+        await top_shown()
+        panned = False
         for _ in range(40):
-            cams = top_summary().get("cameras") or []
-            if cams and cams[0].get("handles"):
-                hx, hy = cams[0]["handles"][0]
-                return [(hx, hy), (hx + 8, hy), (hx + 16, hy + 2), (hx + 24, hy + 4)]
+            size, at, inside = handle_inside()
+            if inside:
+                return
+            if at and not panned:
+                await cmd("view.pan.set", {"viewId": "topView", "by": {"x": size[0] / 2 - at[0], "y": size[1] / 2 - at[1]}})
+                panned = True
             await asyncio.sleep(0.25)
-        raise RuntimeError("the Top view publishes no camera handle")
+        raise RuntimeError(f"the Top view shows no camera handle inside its canvas: {top_summary().get('cameras')}")
+
+    async def wedge_points():
+        # The handle as the Top view draws it (its canvas summary, view pixels), then a short drag from it.
+        _, at, inside = handle_inside()
+        if not inside:
+            raise RuntimeError(f"the camera handle is not inside the Top view: {at}")
+        hx, hy = at
+        return [(hx, hy), (hx + 8, hy), (hx + 16, hy + 2), (hx + 24, hy + 4)]
 
     async def wedge_state():
         return {"cameras": json.dumps(top_summary().get("cameras") or []),
@@ -3125,7 +3154,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                          "names its owner",
                  "spec": "05 §19.1 item 1 (lines 1174-1177); ruling F-3; F-46 item 2 (C61B-R1-03)",
                  "action": ("gesture", "topView", "select", wedge_points, []), "expect": None, "label": None,
-                 "setup": status_cleared(tree_setup(top_shown)), "state": wedge_state,
+                 "setup": status_cleared(tree_setup(top_framed)), "state": wedge_state,
                  "effect": lambda b, a, k: a["cameras"] == b["cameras"] and "M6 C6.2" in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene",
                  "mcpReason": "the status line is the window's: an agent's gesture answers the refusal to the agent"})

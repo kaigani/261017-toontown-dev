@@ -231,6 +231,14 @@ The default key map gains: cycle rotate tools (`anim.tool.set {cycleRotate: true
 focused scene view (window-side, from `overlays.nudge`, as above); the depth nudges and flips are menu commands with
 keys chosen in the window note. Keys in a scene view follow the text-field rule (D-69, D-73).
 
+**The depth nudge's targets (C6.1b round 1, found by the F-41 D-39 row).** Move Forward / Backward
+(`Primary+Alt+Up` / `Primary+Alt+Down`, the Animation menu items, the scene views' context) send `anim.depth.move
+{direction}` with no nodes, and the kernel's completion (the one the key dispatch and every surface read, O-10) fills
+them as the arrow nudge's: the staging selection, resolved in peg-only mode by the press's resolution, refused with its
+reason where that resolution refuses (F-45 item 2). With nothing selected in the scene views the reference stays open
+and the command's own default applies (the selected rows, else the current element, 05 §19.1.3). Before the fix the key
+moved the Timeline's selected rows whatever the scene view had selected. An agent names its nodes (05 line 1174).
+
 ## 9. Invariants (one builder test each, `crates/executor/tests/c61_tools.rs`)
 
 - **T1** every row of §6, each tool, each scene view: the command and parameters, with the spec line in the test name.
