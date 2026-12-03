@@ -39,6 +39,9 @@ export const AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([
   'draw.selection.changed',
   'edit.selection.changed',
   'shell.view',
+  // The scene views' display options and the per-node motion-path switches (05 §4; M6 C6.1b): their check marks and
+  // the toggles' completed states (the Timeline row's path switch, View › Staging Display, the scene context menu).
+  'anim.display.changed',
   // The system font list read or still being read (ruling E-43): a precheck that answered `fontsLoading` is asked again
   // (C5.1b round 1 observation; a control disabled while the fonts loaded stayed disabled until another refresh).
   'shell.fontsLoading',

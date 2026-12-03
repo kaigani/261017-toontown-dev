@@ -44,6 +44,8 @@ export class CanvasMetrics {
   readonly commitParts: { answerMs: number; drawMs: number }[] = [];
   /** Scene pulls, request to apply (E-C1). */
   readonly scenes: number[] = [];
+  /** The parse of each scene answer on the page's thread (M6 C6.1b). */
+  readonly sceneParses: number[] = [];
   readonly loads: { key: string; bytes: number; ms: number }[] = [];
   private last: number | null = null;
   private pendingInk: number | null = null;
@@ -117,8 +119,9 @@ export class CanvasMetrics {
     }
   }
 
-  scene(ms: number): void {
+  scene(ms: number, parseMs = 0): void {
     ring(this.scenes, ms, 300);
+    ring(this.sceneParses, parseMs, 300);
   }
 
   load(key: string, bytes: number, ms: number): void {
@@ -136,6 +139,7 @@ export class CanvasMetrics {
     keyToGlyphMs: Stat;
     keyStagesMs: Record<string, Stat>;
     sceneMs: Stat;
+    sceneParseMs: Stat;
     commits: number[];
     /** The raw intervals of the last frames, idle and in a gesture (ruling D-33: the share of long intervals). */
     frameIntervals: number[];
@@ -160,6 +164,7 @@ export class CanvasMetrics {
       keyToGlyphMs: stat(this.keys),
       keyStagesMs: Object.fromEntries([...this.keyStages].map(([k, v]) => [k, stat(v)])),
       sceneMs: stat(this.scenes),
+      sceneParseMs: stat(this.sceneParses),
       commits: this.commit.map((v) => Math.round(v * 100) / 100),
       frameIntervals: this.frames.map((v) => Math.round(v * 100) / 100),
       gestureIntervals: this.gestureFrames.map((v) => Math.round(v * 100) / 100),

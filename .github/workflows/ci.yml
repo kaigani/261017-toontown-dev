@@ -1253,6 +1253,44 @@ jobs:
           name: sheet-gui-${{ runner.os }}
           path: sheet-gui/
 
+  # M6 ruling F-8 (design note 4 §6): the D-39 table's scene-view rows (the rows whose family is the scene's: the scene
+  # context menu, the view chrome's slot switch, the Properties transform fields, the Timeline's motion-path switch) in a
+  # job of their own, on the product build the bundle job made; the same end-of-table check as the other two shares.
+  scene-gui:
+    name: scene gui (${{ matrix.os }})
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: desktop-artifact
+      - name: Python with the official MCP SDK
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; else PY=python3; fi
+          $PY -m venv .venv-gui
+          if [ "$RUNNER_OS" = "Windows" ]; then .venv-gui/Scripts/python -m pip install --quiet "mcp==2.0.0"; else .venv-gui/bin/python -m pip install --quiet "mcp==2.0.0"; fi
+      - name: GUI bindings table, the scene views' rows (M6 ruling F-8, D-39, MCP form)
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            app=desktop-artifact/default-build/toontown.exe; VPY=.venv-gui/Scripts/python
+          else
+            tar -xzf desktop-artifact/default-build/Toontown-macos-arm64.app.tar.gz -C desktop-artifact
+            app=desktop-artifact/Toontown.app/Contents/MacOS/toontown; VPY=.venv-gui/bin/python
+          fi
+          PYTHONIOENCODING=utf-8 $VPY scripts/c43-d39-bindings.py "$app" "scene-gui/c43-d39" --mode mcp --share scene
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scene-gui-${{ runner.os }}
+          path: scene-gui/
+
   # M5 C5.1b (plan §9, ruling E-12): the Timeline's three-way rows in the running window, on the diagnostics build the
   # bundle job made: each gesture of the plan's §6.3 made through the window's event path on the kernel's sample
   # document; the window's commit, the interpreter's replay of the samples it sent and the plan's commands run directly

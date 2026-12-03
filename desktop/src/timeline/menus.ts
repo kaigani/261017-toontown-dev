@@ -11,7 +11,7 @@
 import type { MenuGroup } from '../shell/contextMenuModel';
 import { cellDialogCommand, type CellDialog, type CellDialogItem } from '../xsheet/cellDialogs';
 import { pasteAsNewDrawings } from '../xsheet/menus';
-import { CELL_BASED, loopable, PARENTABLE, type TimelineRow } from './model';
+import { CELL_BASED, loopable, PARENTABLE, TRANSFORMABLE, type TimelineRow } from './model';
 
 /** The dialogs a menu item opens (view note section 7). */
 export type TimelineDialog =
@@ -379,6 +379,18 @@ export function rowMenu(
           check: true,
         },
         { id: 'timeline.row.addDefaultKey', label: 'Add Default Keyframe', command: '', owner: 'M6 C6.2' },
+        // The row's motion-path switch (05 §4 line 371; SI-229; M6 C6.1b): the kernel completes `visible` and marks it.
+        ...(TRANSFORMABLE.has(row.type)
+          ? [
+              {
+                id: 'timeline.row.pathDisplay',
+                label: 'Show Motion Path',
+                command: 'anim.node.pathDisplay.set',
+                params: { nodeIds: [id] },
+                check: true,
+              },
+            ]
+          : []),
       ],
     },
     {

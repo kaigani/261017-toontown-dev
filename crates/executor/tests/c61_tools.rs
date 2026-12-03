@@ -224,6 +224,22 @@ fn peg_only_picks_the_parent_peg_or_says_why_not() {
     assert_eq!(ok(&h, "edit.selection.get", json!({"context": "staging"})), selection);
 }
 
+/// M6 C6.1b (design note 4 §3.2): the press answers what it grabbed as the window's cursor and preview read it: a
+/// furniture handle by its kind and index, the box's inside, nothing.
+#[test]
+fn the_press_answers_its_grab_structured_for_the_window() {
+    let h = ready("transform");
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [BOB]}));
+    let f = furniture(&h, "cameraView");
+    let corner = f["handles"].as_array().unwrap().iter().find(|x| x["kind"] == "corner").unwrap().clone();
+    let at = (corner["at"][0].as_f64().unwrap(), corner["at"][1].as_f64().unwrap());
+    let press = h.scene_press(json!({"view": "cameraView", "x": at.0, "y": at.1})).unwrap();
+    assert_eq!(press["grab"], json!({"kind": "handle", "handle": "corner", "index": corner["index"]}), "{press}");
+    let b = bbox(&f);
+    let far = h.scene_press(json!({"view": "cameraView", "x": b[2] + 400.0, "y": b[3] + 400.0})).unwrap();
+    assert_eq!(far["grab"], json!({"kind": "empty"}), "{far}");
+}
+
 /// T4 (E-23, E-28; design note 2 §7): the window's press fixes the targets; a lock between press and release refuses
 /// the gesture with `gesture.targetChanged` and sends nothing.
 #[test]
@@ -234,7 +250,7 @@ fn a_target_changed_between_press_and_release_is_refused() {
     let c = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
     let press = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap();
     let grab = press["grabId"].as_u64().unwrap();
-    assert_eq!(press["grab"], "Inside");
+    assert_eq!(press["grab"], json!({"kind": "inside"}));
     ok(&h, "element.lock.set", json!({"elementIds": [BOB], "locked": true}));
     let before = get(&h, BOB);
     let env = h.pointer_in_window_grab(

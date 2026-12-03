@@ -10,6 +10,7 @@ import {
   grabberPreview,
   sceneHandleAt,
   scenePreview,
+  sceneToolPreview,
   SKEW_OUT_PX,
   type Box,
 } from './preview';
@@ -159,5 +160,55 @@ describe('the Grabber preview (preview note §3)', () => {
   it('pans everything drawn by the drag', () => {
     const p = grabberPreview([100, 100], [130, 80]);
     close(compose(p, [1, 0, 0, 1, 0, 0]), [1, 0, 0, 1, 30, -20], 'pan');
+  });
+});
+
+// M6 C6.1b (design note 4 §3.2): the Rotate, Skew and Scale tools' previews from the answer's furniture.
+describe('the Rotate, Skew and Scale tools preview their drags', () => {
+  const b: Box = [100, 100, 200, 160];
+  it('Rotate turns about its pivot marker wherever the drag starts, never from the marker itself', () => {
+    const pivot: [number, number] = [150, 130];
+    // A quarter turn clockwise on screen: from the right of the pivot to below it.
+    const m = must(sceneToolPreview('rotate', b, pivot, null, [250, 130], [150, 230], false));
+    const q = apply(m, 250, 130);
+    expect(q[0]).toBeCloseTo(150, 6);
+    expect(q[1]).toBeCloseTo(230, 6);
+    const fixed = apply(m, 150, 130);
+    expect(fixed[0]).toBeCloseTo(150, 6);
+    expect(fixed[1]).toBeCloseTo(130, 6);
+    expect(sceneToolPreview('rotate', b, pivot, null, [151, 131], [200, 200], false)).toBeNull();
+  });
+
+  it('Rotate snaps to 15 degrees with the constrain modifier and uses the circle centre without a marker', () => {
+    const c: [number, number] = [150, 130];
+    // 20 degrees of drag snaps to 15 (on screen, about the circle's centre).
+    const a = (20 * Math.PI) / 180;
+    const m = must(
+      sceneToolPreview(
+        'rotate',
+        b,
+        null,
+        c,
+        [250, 130],
+        [150 + 100 * Math.cos(a), 130 + 100 * Math.sin(a)],
+        true,
+      ),
+    );
+    const q = apply(m, 250, 130);
+    const turned = (Math.atan2(q[1] - 130, q[0] - 150) * 180) / Math.PI;
+    expect(turned).toBeCloseTo(15, 6);
+  });
+
+  it('Scale scales from a corner and moves from inside, but has no rotation zone; Skew shears from a side', () => {
+    const corner = must(sceneToolPreview('scale', b, null, null, [200, 160], [250, 190], false));
+    // The opposite corner stays.
+    const o = apply(corner, 100, 100);
+    expect(o[0]).toBeCloseTo(100, 6);
+    expect(o[1]).toBeCloseTo(100, 6);
+    const move = must(sceneToolPreview('scale', b, null, null, [150, 130], [160, 140], false));
+    expect(apply(move, 0, 0)).toEqual([10, 10]);
+    expect(sceneToolPreview('scale', b, null, null, [212, 90], [230, 80], false)).toBeNull();
+    const shear = must(sceneToolPreview('skew', b, null, null, [150, 100], [170, 100], false));
+    expect(shear[2]).not.toBe(0);
   });
 });

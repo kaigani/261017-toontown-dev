@@ -1322,6 +1322,204 @@
       }
     },
     {
+      "id": "properties.element.keepProportions",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "keepProportions": true
+      }
+    },
+    {
+      "id": "properties.element.offsetEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.offsetFB",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.offsetNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "position": {
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "properties.element.orientToPath",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "orientToPath": true
+      }
+    },
+    {
+      "id": "properties.element.rotation",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotation": 0
+      }
+    },
+    {
+      "id": "properties.element.rotationPivotEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotationPivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.rotationPivotNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "rotationPivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.scaleEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scale": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.scaleNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scale": {
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.element.scalePivotEW",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scalePivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.scalePivotNS",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "scalePivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.element.skew",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "target": "static",
+        "skew": 0
+      }
+    },
+    {
       "id": "properties.element.type",
       "surface": "float:properties:element",
       "commands": [
@@ -1370,6 +1568,19 @@
       "params": {
         "elementId": "el_bob",
         "role": "normal"
+      }
+    },
+    {
+      "id": "properties.element.useRotationPivot",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "rotateAboutPivot": true
       }
     },
     {
@@ -1497,6 +1708,19 @@
       }
     },
     {
+      "id": "properties.peg.compositeForExportGroup",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "compositeForExportGroup": true
+      }
+    },
+    {
       "id": "properties.peg.constantZ",
       "surface": "float:properties:peg",
       "commands": [
@@ -1508,6 +1732,32 @@
       }
     },
     {
+      "id": "properties.peg.groupOnExport",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "groupOnExport": true
+      }
+    },
+    {
+      "id": "properties.peg.keepProportions",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "keepProportions": true
+      }
+    },
+    {
       "id": "properties.peg.loops",
       "surface": "float:properties:peg",
       "commands": [
@@ -1515,6 +1765,218 @@
       ],
       "params": {
         "nodeId": "el_peg"
+      }
+    },
+    {
+      "id": "properties.peg.offsetEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.offsetFB",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.offsetNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "position": {
+          "y": -2
+        }
+      }
+    },
+    {
+      "id": "properties.peg.orientToPath",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "orientToPath": true
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ]
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.both",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "both"
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.rotation",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "rotation"
+      }
+    },
+    {
+      "id": "properties.peg.pivotAppliesTo.scaling",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "pivotAppliesTo": "scaling"
+      }
+    },
+    {
+      "id": "properties.peg.pivotEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "pivot": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.pivotNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "pivot": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "properties.peg.rotation",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "rotation": 0
+      }
+    },
+    {
+      "id": "properties.peg.scaleEW",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "scale": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.scaleNS",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "scale": {
+          "y": 1
+        }
+      }
+    },
+    {
+      "id": "properties.peg.skew",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.transform.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "target": "static",
+        "skew": 0
+      }
+    },
+    {
+      "id": "properties.peg.useChildDrawingPivot",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.node.options.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "useChildDrawingPivot": true
       }
     },
     {
@@ -2712,6 +3174,16 @@
       ]
     },
     {
+      "id": "cameraView.slot",
+      "surface": "main",
+      "commands": [
+        "anim.view.slot.select"
+      ],
+      "params": {
+        "viewId": "cameraView"
+      }
+    },
+    {
       "id": "cameraView.symmetry",
       "surface": "main",
       "commands": [
@@ -3430,6 +3902,18 @@
       }
     },
     {
+      "id": "timeline.row.el_bob.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
       "id": "timeline.row.el_bob.visible",
       "surface": "main",
       "commands": [
@@ -3484,6 +3968,18 @@
       }
     },
     {
+      "id": "timeline.row.el_grp.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_grp"
+        ]
+      }
+    },
+    {
       "id": "timeline.row.el_grp.visible",
       "surface": "main",
       "commands": [
@@ -3508,6 +4004,18 @@
           "el_peg"
         ],
         "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_peg.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ]
       }
     },
     {
@@ -5174,6 +5682,18 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ]
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.pegReset",
       "surface": "timelineContextMenu:row",
       "commands": [
@@ -5890,6 +6410,18 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ]
+      }
+    },
+    {
       "id": "timeline.rowMenu.timeline.row.pegReset",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
@@ -6352,6 +6884,26 @@
       "params": {}
     },
     {
+      "id": "cameraView.sceneMenu.attach",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.attach"
+      ],
+      "params": {
+        "parentId": "next"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.collapse",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "collapsed": true
+      }
+    },
+    {
       "id": "cameraView.sceneMenu.copy",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6382,6 +6934,142 @@
       }
     },
     {
+      "id": "cameraView.sceneMenu.detach",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.detach"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.allPegs",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.allPegs.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.antialiasToolOverlays",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.antialiasToolOverlays.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.arms",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.arms.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.envelopes",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.envelopes.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.frameMarkers",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.frameMarkers.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.pegGhosts",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.pegGhosts.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.pivotPath",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.pivotPath.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.display.smoothPaths",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.display.smoothPaths.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.sceneMenu.expand",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "collapsed": false
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.lock",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.back",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.backward",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.forward",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.order.front",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
       "id": "cameraView.sceneMenu.paste",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6392,6 +7080,56 @@
       }
     },
     {
+      "id": "cameraView.sceneMenu.select.children",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.firstChild",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.nextSibling",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.parent",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.prevSibling",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "prevSibling"
+      }
+    },
+    {
       "id": "cameraView.sceneMenu.selectAll",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -6399,6 +7137,17 @@
       ],
       "params": {
         "context": "staging"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.unlockAll",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
       }
     },
     {
@@ -8584,72 +9333,37 @@
       "reason": "navigate"
     },
     {
-      "id": "properties.element.keepProportions",
+      "id": "properties.element.offsetEW.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetEW",
+      "id": "properties.element.offsetFB.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetFB",
+      "id": "properties.element.offsetNS.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.offsetNS",
+      "id": "properties.element.rotation.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.orientToPath",
+      "id": "properties.element.scaleEW.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.rotation",
+      "id": "properties.element.scaleNS.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.rotationPivotEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.rotationPivotNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scaleEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scaleNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scalePivotEW",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.scalePivotNS",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.skew",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
-      "id": "properties.element.useRotationPivot",
+      "id": "properties.element.skew.function",
       "surface": "float:properties:element",
       "reason": "placeholder"
     },
@@ -8764,37 +9478,47 @@
       "reason": "navigate"
     },
     {
-      "id": "properties.peg.keepProportions",
+      "id": "properties.peg.offsetEW.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.orientToPath",
+      "id": "properties.peg.offsetFB.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.pivotApplication",
+      "id": "properties.peg.offsetNS.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.rotation",
+      "id": "properties.peg.pivotEW.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.scaleEW",
+      "id": "properties.peg.pivotNS.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.scaleNS",
+      "id": "properties.peg.rotation.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
     {
-      "id": "properties.peg.skew",
+      "id": "properties.peg.scaleEW.function",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.scaleNS.function",
+      "surface": "float:properties:peg",
+      "reason": "placeholder"
+    },
+    {
+      "id": "properties.peg.skew.function",
       "surface": "float:properties:peg",
       "reason": "placeholder"
     },
@@ -20974,6 +21698,16 @@
       "reason": "placeholder"
     },
     {
+      "id": "cameraView.sceneMenu.motionPoint.next",
+      "surface": "viewContextMenu:scene",
+      "reason": "placeholder"
+    },
+    {
+      "id": "cameraView.sceneMenu.motionPoint.previous",
+      "surface": "viewContextMenu:scene",
+      "reason": "placeholder"
+    },
+    {
       "id": "xsheet.cellMenu.xsheet.cell.capture",
       "surface": "xsheetContextMenu:drawingCells",
       "reason": "placeholder"
@@ -21383,6 +22117,70 @@
       "commands": [
         "window.fullScreen.set"
       ]
+    },
+    {
+      "id": "menu:View/Staging Display/Show All Pegs",
+      "surface": "menu",
+      "commands": [
+        "anim.display.allPegs.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Pivot Path",
+      "surface": "menu",
+      "commands": [
+        "anim.display.pivotPath.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Peg Ghosts",
+      "surface": "menu",
+      "commands": [
+        "anim.display.pegGhosts.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Element Arms",
+      "surface": "menu",
+      "commands": [
+        "anim.display.arms.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Frame Markers",
+      "surface": "menu",
+      "commands": [
+        "anim.display.frameMarkers.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Bone Envelopes",
+      "surface": "menu",
+      "commands": [
+        "anim.display.envelopes.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Smooth Paths",
+      "surface": "menu",
+      "commands": [
+        "anim.display.smoothPaths.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:View/Staging Display/Smooth Tool Furniture",
+      "surface": "menu",
+      "commands": [
+        "anim.display.antialiasToolOverlays.set"
+      ],
+      "params": {}
     },
     {
       "id": "menu:Drawing/Flatten",
@@ -22023,6 +22821,175 @@
       "params": {
         "revealElementId": null
       }
+    },
+    {
+      "id": "menu:Animation/Add Peg",
+      "surface": "menu",
+      "commands": [
+        "anim.peg.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Add Parent Peg",
+      "surface": "menu",
+      "commands": [
+        "anim.peg.create"
+      ],
+      "params": {
+        "wrapIds": []
+      }
+    },
+    {
+      "id": "menu:Animation/Attach to Next Object",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.attach"
+      ],
+      "params": {
+        "parentId": "next"
+      }
+    },
+    {
+      "id": "menu:Animation/Detach from Parent",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.detach"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Select/Parent",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Children",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/First Child",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Previous Sibling",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "prevSibling"
+      }
+    },
+    {
+      "id": "menu:Animation/Select/Next Sibling",
+      "surface": "menu",
+      "commands": [
+        "anim.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling"
+      }
+    },
+    {
+      "id": "menu:Animation/Flip Horizontal",
+      "surface": "menu",
+      "commands": [
+        "anim.flip.apply"
+      ],
+      "params": {
+        "axis": "horizontal"
+      }
+    },
+    {
+      "id": "menu:Animation/Flip Vertical",
+      "surface": "menu",
+      "commands": [
+        "anim.flip.apply"
+      ],
+      "params": {
+        "axis": "vertical"
+      }
+    },
+    {
+      "id": "menu:Animation/Move Forward",
+      "surface": "menu",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "forward"
+      }
+    },
+    {
+      "id": "menu:Animation/Move Backward",
+      "surface": "menu",
+      "commands": [
+        "anim.depth.move"
+      ],
+      "params": {
+        "direction": "backward"
+      }
+    },
+    {
+      "id": "menu:Animation/Reset",
+      "surface": "menu",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Stretch…",
+      "surface": "menu",
+      "commands": [
+        "anim.stretch.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Cycle Rotate Tools",
+      "surface": "menu",
+      "commands": [
+        "anim.tool.set"
+      ],
+      "params": {
+        "tool": "rotate",
+        "cycleRotate": true
+      }
+    },
+    {
+      "id": "menu:Animation/Peg-Only Mode",
+      "surface": "menu",
+      "commands": [
+        "anim.pegOnlyMode.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Snap Last Keyframe",
+      "surface": "menu",
+      "commands": [
+        "anim.snapLastKey.set"
+      ],
+      "params": {}
     },
     {
       "id": "menu:Play/Play",
@@ -23976,6 +24943,10 @@
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.evaluate",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
       "command": "anim.key.list",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
@@ -23984,12 +24955,56 @@
       "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
+      "command": "anim.node.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.node.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "anim.node.options.set",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.node.pathDisplay.set",
+      "file": "desktop/src/timeline/TimelinePanel.tsx"
+    },
+    {
       "command": "anim.path.lockDepth.set",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
+      "command": "anim.pegOnlyMode.set",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
       "command": "anim.tool.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "anim.tool.get",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.tool.set",
+      "file": "desktop/src/shell/Toolbars.tsx"
+    },
+    {
+      "command": "anim.transform.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "anim.transform.set",
+      "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "anim.view.get",
+      "file": "desktop/src/panels/ViewChrome.tsx"
+    },
+    {
+      "command": "anim.view.slot.select",
+      "file": "desktop/src/panels/ViewChrome.tsx"
     },
     {
       "command": "app.info.get",
@@ -24250,6 +25265,10 @@
     {
       "command": "prefs.get",
       "file": "desktop/src/panels/DrawingInspectorPage.tsx"
+    },
+    {
+      "command": "prefs.get",
+      "file": "desktop/src/panels/TransformFields.tsx"
     },
     {
       "command": "prefs.get",
@@ -25163,6 +26182,14 @@
     },
     {
       "surface": "float:properties:element",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:element",
+      "query": "anim.node.get"
+    },
+    {
+      "surface": "float:properties:element",
       "query": "cell.selection.get"
     },
     {
@@ -25170,6 +26197,10 @@
       "query": "element.get"
     },
     {
+      "surface": "float:properties:element",
+      "query": "prefs.get"
+    },
+    {
       "surface": "float:properties:eraser",
       "query": "agent.server.status"
     },
@@ -25331,7 +26362,15 @@
     },
     {
       "surface": "float:properties:peg",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:peg",
       "query": "anim.key.list"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "anim.node.get"
     },
     {
       "surface": "float:properties:peg",
@@ -25340,6 +26379,10 @@
     {
       "surface": "float:properties:peg",
       "query": "element.get"
+    },
+    {
+      "surface": "float:properties:peg",
+      "query": "prefs.get"
     },
     {
       "surface": "float:properties:pencil",
@@ -25747,6 +26790,10 @@
     },
     {
       "surface": "loadReport",
+      "query": "anim.view.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "app.state.get"
     },
     {
@@ -25848,6 +26895,10 @@
     {
       "surface": "main",
       "query": "anim.tool.get"
+    },
+    {
+      "surface": "main",
+      "query": "anim.view.get"
     },
     {
       "surface": "main",
@@ -26008,6 +27059,10 @@
     {
       "surface": "startScreen",
       "query": "anim.tool.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "anim.view.get"
     },
     {
       "surface": "startScreen",
@@ -26465,7 +27520,38 @@
       "command": "anim.changed",
       "files": [
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.display.changed",
+      "files": [
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "anim.evaluate",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.attach",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.detach",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchy.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {
@@ -26493,10 +27579,36 @@
       ]
     },
     {
+      "command": "anim.node.get",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
+      "command": "anim.node.options.set",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.node.pathDisplay.set",
+      "files": [
+        "desktop/src/timeline/TimelinePanel.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "anim.path.lockDepth.set",
       "files": [
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.pegOnlyMode.set",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
@@ -26518,17 +27630,56 @@
       ]
     },
     {
+      "command": "anim.stretch.apply",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "anim.tool.changed",
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
-        "desktop/src/canvas/toolFamily.ts"
+        "desktop/src/canvas/toolFamily.ts",
+        "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
       "command": "anim.tool.get",
       "files": [
         "desktop/src-tauri/src/host.rs",
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/shell/Toolbars.tsx"
+      ]
+    },
+    {
+      "command": "anim.tool.set",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
+      ]
+    },
+    {
+      "command": "anim.transform.set",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.view.get",
+      "files": [
+        "desktop/src/panels/ViewChrome.tsx"
+      ]
+    },
+    {
+      "command": "anim.view.slot.select",
+      "files": [
+        "desktop/src/panels/ViewChrome.tsx"
+      ]
+    },
+    {
+      "command": "animationTools.pegOnlyMode",
+      "files": [
+        "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
@@ -27032,6 +28183,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -27471,6 +28623,7 @@
     {
       "command": "element.collapsed.set",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/menus.ts"
       ]
@@ -27582,6 +28735,7 @@
     {
       "command": "element.lock.set",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/menus.ts"
       ]
     },
@@ -27632,6 +28786,7 @@
     {
       "command": "element.order.move",
       "files": [
+        "desktop/src/canvas/viewMenus.ts",
         "desktop/src/timeline/menus.ts",
         "desktop/src/xsheet/menus.ts"
       ]
@@ -27696,6 +28851,7 @@
       "files": [
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
       ]
@@ -28158,6 +29314,18 @@
       ]
     },
     {
+      "command": "motionPoint.next",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "motionPoint.previous",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "o.json",
       "files": [
         "desktop/src-tauri/src/diagnostics.rs"
@@ -28351,6 +29519,7 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -28365,6 +29534,7 @@
         "desktop/src/App.tsx",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -28515,6 +29685,7 @@
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
+        "desktop/src/panels/TransformFields.tsx",
         "desktop/src/panels/ViewChrome.tsx",
         "desktop/src/shell/ConfirmationSheet.tsx",
         "desktop/src/shell/LoadReportWindow.tsx",
@@ -28937,6 +30108,18 @@
       "command": "spike.unsupported",
       "files": [
         "desktop/src-tauri/src/spikes/tablet/mod.rs"
+      ]
+    },
+    {
+      "command": "staging.units.coordinate",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
+      ]
+    },
+    {
+      "command": "staging.units.showSuffix",
+      "files": [
+        "desktop/src/panels/TransformFields.tsx"
       ]
     },
     {
@@ -29566,6 +30749,12 @@
     },
     {
       "command": "timeline.row.paste",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.row.pathDisplay",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]

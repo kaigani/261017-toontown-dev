@@ -1,7 +1,8 @@
 """M4 C4.3b ruling D-39: every GUI binding added in C4.3b exercised once through the real window (Windows).
 
 Usage: python scripts/c43-d39-bindings.py <toontown binary> <out dir> [--mode os|mcp] [--only NAME[,NAME...]]
-       [--share all|xsheet|rest]  (M5 ruling E-81: CI runs the sheet's rows, by their family, in their own job)
+       [--share all|xsheet|scene|rest]  (M5 ruling E-81, M6 ruling F-8: CI runs the sheet's rows and the scene
+       views' rows, by their family, each in their own job)
 
 Two forms of the same table (rulings D-39, D-40). `--mode os` (Windows workstation): real OS input, the page's IPC
 requests observed through the webview's debugging port. `--mode mcp` (CI, both OSes): the attached MCP interface, see
@@ -1510,6 +1511,15 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                          "disabled": ("dom", f"{view}.type.{ty}"),
                          "shows": (f"{view}.type.{ty}", lambda n, a: n.get("checked") is True)})
 
+        # M6 C6.1b: the slot switch (05 §3.1 lines 306-308): the other slot of the window, shown on the button.
+        async def slot(view=view):
+            return (await cmd("anim.view.get", {"viewId": view})).get("slot")
+        rows.append({"name": f"{view} chrome › slot", "spec": f"{spec_line('anim.view.slot.select')}; 05 §3.1",
+                     "action": ("dom", f"{view}.slot"), "expect": ("anim.view.slot.select", {"viewId": view}),
+                     "label": None, "setup": into, "state": slot,
+                     "effect": lambda b, a, k: a != b and a in ("A", "B"), "disabled": ("dom", f"{view}.slot"),
+                     "shows": (f"{view}.slot", lambda n, a: n.get("value") == a), "family": "scene"})
+
     # 6. The Drawing tools palette: each tool (02 §1.3, §7).
     async def active_tool():
         return (await cmd("tool.active.get", {})).get("toolId")
@@ -2920,6 +2930,133 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "label": spec_label, "setup": scene_setup(*steps), "state": scene_state, "effect": eff,
                      "disabled": None, **({"after": after} if after else {})})
 
+    # M6 C6.1b: the scene family's own items (05 §3.2 lines 326-328; design note 4 §3.5): stacking order, collapse and
+    # expand, the hierarchy navigation, attach and detach, lock and unlock all, the display options. A peg FlowP with
+    # two children (Ann and Ann2); each row selects what its item acts on. The click sends the reference the kernel
+    # completes (the staging selection, a toggle's next state), so each row matches the command and its own members.
+    tree = {}
+
+    async def tree_ready():
+        await scene_ready()
+        # Names of their own (the sample has an Ann; a reopened project keeps what an earlier row made).
+        listed = (await e2e.run_cmd(t.s, "element.list", {})).get("result") or {}
+        listed = listed.get("elements") if isinstance(listed, dict) else listed
+        by_name = {e.get("name"): e.get("id") for e in listed or [] if isinstance(e, dict)}
+        for name in ("Ann", "Ann2", "FlowP"):
+            own = f"Tree{name}"
+            tree[name] = by_name.get(own)
+            if not tree[name]:
+                kind = "peg" if name == "FlowP" else "drawing"
+                tree[name] = ((await cmd("element.create", {"type": kind, "name": own})).get("elementIds") or [None])[0]
+        with contextlib.suppress(Exception):
+            await cmd("anim.hierarchy.attach", {"childIds": [tree["Ann"], tree["Ann2"]], "parentId": tree["FlowP"]})
+        with contextlib.suppress(Exception):
+            await cmd("element.collapsed.set", {"elementIds": [tree["FlowP"]], "collapsed": False})
+        await cmd("element.lock.set", {"locked": False, "apply": "all"})
+        await cmd("edit.selection.set", {"context": "staging", "ids": []})
+
+    def pick(*names):
+        async def go():
+            await cmd("edit.selection.set", {"context": "staging", "ids": [tree[n] for n in names]})
+            await cmd("app.context.set", {"elementId": tree[names[0]], "frame": 1})
+        return go
+
+    def order_to(to):
+        async def go():
+            await cmd("element.order.move", {"elementIds": [tree["FlowP"]], "to": to, "order": "timeline"})
+        return go
+
+    async def lock_ann():
+        await cmd("element.lock.set", {"elementIds": [tree["Ann"]], "locked": True})
+
+    async def collapse_peg():
+        await cmd("element.collapsed.set", {"elementIds": [tree["FlowP"]], "collapsed": True})
+
+    async def detach_ann():
+        with contextlib.suppress(Exception):
+            await cmd("anim.hierarchy.detach", {"nodeIds": [tree["Ann"]]})
+
+    async def tree_state():
+        rows_ = ((await e2e.run_cmd(t.s, "timeline.rows.list", {"from": 1, "to": 24})).get("result") or {}).get("rows") or []
+        sel = await cmd("edit.selection.get", {"context": "staging"})
+        display = (await e2e.run_cmd(t.s, "anim.display.get", {})).get("result") or {}
+        return {"order": [r.get("elementId") for r in rows_ if r.get("depth") == 0],
+                "rows": {r.get("elementId"): {k: r.get(k) for k in ("parentId", "collapsed", "locked")} for r in rows_},
+                "selected": sorted(sel.get("ids") or []),
+                "display": json.dumps(display, sort_keys=True)}
+
+    def row_of(state, name):
+        return state["rows"].get(tree.get(name)) or {}
+
+    def tree_setup(*steps):
+        async def go():
+            await tree_ready()
+            for st in steps:
+                await st()
+        return go
+
+    def has(members):
+        return lambda params, before: all(params.get(k) == v for k, v in members.items())
+
+    scene_items = [
+        ("order.front", "Bring to Front", "element.order.move", {"to": "front", "order": "timeline"},
+         [order_to("back"), pick("FlowP")], lambda b, a, k: a["order"] != b["order"]),
+        ("order.forward", "Bring Forward", "element.order.move", {"to": "forward", "order": "timeline"},
+         [order_to("back"), pick("FlowP")], lambda b, a, k: a["order"] != b["order"]),
+        ("order.backward", "Send Backward", "element.order.move", {"to": "backward", "order": "timeline"},
+         [order_to("front"), pick("FlowP")], lambda b, a, k: a["order"] != b["order"]),
+        ("order.back", "Send to Back", "element.order.move", {"to": "back", "order": "timeline"},
+         [order_to("front"), pick("FlowP")], lambda b, a, k: a["order"] != b["order"]),
+        ("collapse", "Collapse", "element.collapsed.set", {"collapsed": True}, [pick("FlowP")],
+         lambda b, a, k: row_of(a, "FlowP").get("collapsed") is True and row_of(b, "FlowP").get("collapsed") is False),
+        ("expand", "Expand", "element.collapsed.set", {"collapsed": False}, [collapse_peg, pick("FlowP")],
+         lambda b, a, k: row_of(a, "FlowP").get("collapsed") is False and row_of(b, "FlowP").get("collapsed") is True),
+        ("select.parent", "Select Parent", "anim.hierarchy.select", {"relation": "parent"}, [pick("Ann")],
+         lambda b, a, k: a["selected"] == [tree["FlowP"]]),
+        # The children join the selection (the peg stays selected).
+        ("select.children", "Select Children", "anim.hierarchy.select", {"relation": "children"}, [pick("FlowP")],
+         lambda b, a, k: {tree["Ann"], tree["Ann2"]} <= set(a["selected"]) and len(a["selected"]) > len(b["selected"])),
+        ("select.firstChild", "Select First Child", "anim.hierarchy.select", {"relation": "firstChild"},
+         [pick("FlowP")], lambda b, a, k: len(a["selected"]) == 1 and a["selected"][0] in (tree["Ann"], tree["Ann2"])),
+        ("select.prevSibling", "Select Previous Sibling", "anim.hierarchy.select", {"relation": "prevSibling"},
+         [pick("Ann2")], lambda b, a, k: a["selected"] != b["selected"] and len(a["selected"]) == 1),
+        ("select.nextSibling", "Select Next Sibling", "anim.hierarchy.select", {"relation": "nextSibling"},
+         [pick("Ann")], lambda b, a, k: a["selected"] != b["selected"] and len(a["selected"]) == 1),
+        ("attach", "Attach to Next Object", "anim.hierarchy.attach", {"parentId": "next"}, [detach_ann, pick("Ann")],
+         lambda b, a, k: row_of(a, "Ann").get("parentId") != row_of(b, "Ann").get("parentId")),
+        ("detach", "Detach from Parent", "anim.hierarchy.detach", {}, [pick("Ann")],
+         lambda b, a, k: row_of(a, "Ann").get("parentId") is None and row_of(b, "Ann").get("parentId") == tree["FlowP"]),
+        ("lock", "Lock", "element.lock.set", {"locked": True}, [pick("Ann")],
+         lambda b, a, k: row_of(a, "Ann").get("locked") is True),
+        ("unlockAll", "Unlock All", "element.lock.set", {"locked": False, "apply": "all"}, [lock_ann],
+         lambda b, a, k: row_of(b, "Ann").get("locked") is True and row_of(a, "Ann").get("locked") is False),
+    ]
+    for option_, label in (("allPegs", "Show All Pegs"), ("pivotPath", "Pivot Path"), ("pegGhosts", "Peg Ghosts"),
+                           ("arms", "Element Arms"), ("frameMarkers", "Frame Markers"), ("envelopes", "Bone Envelopes"),
+                           ("smoothPaths", "Smooth Paths"), ("antialiasToolOverlays", "Smooth Tool Furniture")):
+        scene_items.append((f"display.{option_}", label, f"anim.display.{option_}.set", {}, [],
+                            lambda b, a, k: a["display"] != b["display"]))
+    # The kernel's labels: the operation, then the node kind (05 §17 line 1135; one drawing element here).
+    undo = {"element.order.move": "Arrange", "anim.hierarchy.attach": "Attach Element",
+            "anim.hierarchy.detach": "Detach Element", "element.lock.set": "Lock Elements"}
+    # The items whose reference the open menu completes (the scene view's selection, a toggle's next state): the MCP
+    # form runs the parity manifest's reference, collected without a selection or a completed state, so these run in
+    # the OS form, where the real menu is opened on the selection.
+    completed = {"lock", "attach", "detach", *(f"display.{o}" for o in ("allPegs", "pivotPath", "pegGhosts", "arms",
+                                                                        "frameMarkers", "envelopes", "smoothPaths",
+                                                                        "antialiasToolOverlays"))}
+    menu_reason = ("the item's reference is completed by the menu the person opens (the scene view's selection, or a "
+                   "toggle's next state, O-10); an agent names the targets or the state in the command itself")
+    for item, label, command, members, steps, eff in scene_items:
+        rows.append({"name": f"Camera view context menu (scene tool) › {label}",
+                     "spec": f"{spec_line(command)}; 05 §3.2 lines 326-328; design note 4 §3.5",
+                     "action": ("context", "cameraView.canvas", f"cameraView.sceneMenu.{item}"),
+                     "expect": (command, members), "match": has(members),
+                     "label": "Unlock Elements" if item == "unlockAll" else undo.get(command),
+                     "setup": tree_setup(*steps), "state": tree_state, "effect": eff,
+                     "disabled": None, "family": "scene",
+                     **({"osOnly": True, "mcpReason": menu_reason} if item in completed else {})})
+
     # ----- C4.4a: the dock tab's panel checklist on the shared menu (01 §5.4 lines 387-388; design note 1 §9): each
     # panel's visibility toggled as the kernel completes the reference (shown and in front: hide; else show) -----
     async def panel_list():
@@ -3435,9 +3572,9 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.extend(await xsheet_rows(t, bob))
 
     def in_share(r: dict) -> bool:
-        """M5 ruling E-81: a row's family decides its job (a new sheet row lands in the sheet's job unedited)."""
-        sheet = r.get("family") == "xsheet"
-        return share == "all" or (share == "xsheet") == sheet
+        """M5 ruling E-81, M6 ruling F-8: a row's family decides its job (a new sheet row lands in the sheet's job
+        unedited, a scene row in the scene's); every other row is the rest's."""
+        return share == "all" or share_of(r) == share
 
     for r in rows:
         if not in_share(r):
@@ -3480,9 +3617,9 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         await e2e.run_cmd(t.s, "app.context.set", {"elementId": bob, "frame": 1})
 
     # M5 ruling E-81: the rows outside the table's list (the menus' bounds, the layout, the browser chrome, the jobs, the
-    # recent hint, the load report) are the rest's; the sheet's job closes the project and judges its own rows' disabled
-    # states as the rest's does.
-    rest_share = share != "xsheet"
+    # recent hint, the load report) are the rest's; the sheet's job (and the scene's, M6 ruling F-8) closes the project
+    # and judges its own rows' disabled states as the rest's does.
+    rest_share = share not in ("xsheet", "scene")
     if rest_share and (not only or any("context menus" in o for o in only)):
         await menu_bounds_row(t, bob)
     if rest_share and (not only or any("Timeline" in o for o in only)):
@@ -4165,6 +4302,107 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "setup": element_page(key_), "state": st, "effect": effect, "disabled": None, "osOnly": True,
                      "mcpReason": tab})
 
+    # M6 C6.1b: the transform fields and options of the Element and Peg pages (05 §8.1-§8.2; ruling F-5; design note 4
+    # §3.7): static values (`anim.transform.set {target: "static"}`), distances typed with a direction suffix (05 §1.2).
+    async def node_of(key_):
+        g = await cmd("anim.node.get", {"nodeId": ctx[key_]})
+        return {"static": g.get("static") or {}, "options": g.get("options") or {}}
+
+    def node_state(key_):
+        async def st():
+            return await node_of(key_)
+        return st
+
+    def statics(key_, members):
+        return lambda b: ("anim.transform.set", {"nodeIds": [ctx[key_]], "target": "static", **members})
+
+    def moved(path, want):
+        def get(v):
+            for part in path:
+                v = (v or {}).get(part)
+            return v
+        return lambda b, a, k: get(a["static"]) == want and get(b["static"]) != want
+
+    transform_rows = []
+    for page, key_, prefix in (("Element", "a", "properties.element"), ("Peg", "p", "properties.peg")):
+        transform_rows += [
+            ((page, "Offset EW"), typed_value(f"{prefix}.offsetEW", "1.5 W"), key_,
+             statics(key_, {"position": {"x": -1.5}}), moved(("position", "x"), -1.5)),
+            ((page, "Offset NS"), typed_value(f"{prefix}.offsetNS", "2 N"), key_,
+             statics(key_, {"position": {"y": 2}}), moved(("position", "y"), 2)),
+            ((page, "Offset FB"), typed_value(f"{prefix}.offsetFB", "1 B"), key_,
+             statics(key_, {"position": {"z": -1}}), moved(("position", "z"), -1)),
+            ((page, "Rotation"), typed_value(f"{prefix}.rotation", "30"), key_,
+             statics(key_, {"rotation": 30}), moved(("rotation",), 30)),
+            ((page, "Skew"), typed_value(f"{prefix}.skew", "10"), key_, statics(key_, {"skew": 10}),
+             moved(("skew",), 10)),
+            ((page, "Skew (invalid)"), typed_value(f"{prefix}.skew", "x"), key_, None, lambda b, a, k: a == b),
+            ((page, "Skew (out of range)"), typed_value(f"{prefix}.skew", "95"), key_, None, lambda b, a, k: a == b),
+            ((page, "Scale EW"), typed_value(f"{prefix}.scaleEW", "2"), key_, statics(key_, {"scale": {"x": 2}}),
+             moved(("scale", "x"), 2)),
+            ((page, "Scale NS"), typed_value(f"{prefix}.scaleNS", "3"), key_, statics(key_, {"scale": {"y": 3}}),
+             moved(("scale", "y"), 3)),
+        ]
+    for name, member in (("Rotation pivot EW", ("rotationPivot", "x")), ("Rotation pivot NS", ("rotationPivot", "y")),
+                         ("Scale pivot EW", ("scalePivot", "x")), ("Scale pivot NS", ("scalePivot", "y"))):
+        ident = "properties.element." + member[0] + ("EW" if member[1] == "x" else "NS")
+        transform_rows.append((("Element", name), typed_value(ident, "1 " + ("E" if member[1] == "x" else "N")), "a",
+                               statics("a", {member[0]: {member[1]: 1}}), moved(member, 1)))
+    for name, axis in (("Pivot EW", "x"), ("Pivot NS", "y")):
+        transform_rows.append((("Peg", name), typed_value(f"properties.peg.pivot{name[-2:]}", "1 " + ("E" if axis == "x" else "N")),
+                               "p", statics("p", {"pivot": {axis: 1}}), moved(("pivot", axis), 1)))
+
+    def option(key_, name_, value):
+        return lambda b: ("anim.node.options.set", {"nodeIds": [ctx[key_]], name_: value})
+
+    def option_set(name_, value):
+        return lambda b, a, k: a["options"].get(name_) == value and b["options"].get(name_) != value
+
+    for page, key_, prefix, toggles in (
+        ("Element", "a", "properties.element", (("Keep proportions", "keepProportions", "keepProportions"),
+                                               ("Use rotation pivot", "useRotationPivot", "rotateAboutPivot"),
+                                               ("Orient to path", "orientToPath", "orientToPath"))),
+        ("Peg", "p", "properties.peg", (("Keep proportions", "keepProportions", "keepProportions"),
+                                       ("Use child drawing pivot", "useChildDrawingPivot", "useChildDrawingPivot"),
+                                       ("Orient to path", "orientToPath", "orientToPath"),
+                                       ("Group on vector export", "groupOnExport", "groupOnExport"),
+                                       ("Add composite for export group", "compositeForExportGroup",
+                                        "compositeForExportGroup"))),
+    ):
+        for label_, ident, name_ in toggles:
+            transform_rows.append(((page, label_), clicked_only(f"{prefix}.{ident}"), key_, option(key_, name_, True),
+                                   option_set(name_, True)))
+    transform_rows.append((("Peg", "Apply pivot to"), choose("properties.peg.pivotAppliesTo", "scaling"), "p",
+                           option("p", "pivotAppliesTo", "scaling"), option_set("pivotAppliesTo", "scaling")))
+    option_rows = {"Keep proportions", "Use rotation pivot", "Orient to path", "Use child drawing pivot",
+                   "Group on vector export", "Add composite for export group", "Apply pivot to"}
+    def undo_label(page, what):
+        # The kernel's label (05 §17 line 1135, "the operation and the object kind"; SI-144): the one changed group's
+        # operation, then the node kind (`anim_transform::label`, `anim_node`'s options).
+        if what in option_rows:
+            op = "Set Options"
+        elif "pivot" in what.lower():
+            op = "Move Pivot"
+        elif what.startswith("Offset"):
+            op = "Move"
+        elif what == "Rotation":
+            op = "Rotate"
+        elif what.startswith("Skew"):
+            op = "Skew"
+        else:
+            op = "Scale"
+        return f"{op} {page}"
+
+    for name, flow, key_, expect, effect in transform_rows:
+        page, what = name
+        command = "anim.node.options.set" if what in option_rows else "anim.transform.set"
+        rows.append({"name": f"Properties › {page} page {what}",
+                     "spec": f"{spec_line(command)}; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+                     "action": ("none",), "custom": flow, "expect": expect,
+                     "label": undo_label(page, what) if expect else None,
+                     "setup": element_page(key_), "state": node_state(key_), "effect": effect, "disabled": None,
+                     "osOnly": True, "mcpReason": tab, "family": "scene"})
+
     # M5 ruling E-82 item 7 (C52B-R1-02; 04 lines 862 to 863, 1250 to 1256): Previous / Next Element in Exposure Sheet
     # (Alt+Shift+, and Alt+Shift+.: `order: "xsheet"` whatever has the focus) and Previous / Next Element ([ and ]: the
     # order of the view the keyboard is in, completed by the key dispatch from the window's `focusedView` fact). The
@@ -4232,9 +4470,10 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         await bob_alone()
     rows[-1]["after"] = last_row_cleanup
 
-    # M5 ruling E-81: every row defined here is the sheet's family, so it runs in the sheet's CI job.
+    # M5 ruling E-81: every row defined here is the sheet's family, so it runs in the sheet's CI job; M6 ruling F-8:
+    # the Element page's transform rows are the scene views' family (`scene gui`).
     for r in rows:
-        r["family"] = "xsheet"
+        r.setdefault("family", "xsheet")
     # The undo step each command makes: its label as the kernel declares it (as the Timeline's rows).
     labels: dict = {}
     for r in rows:
@@ -4658,6 +4897,40 @@ async def timeline_rows(t: Table, bob: str) -> list:
              lambda b, a, k: '"lockDepth": true' in a["path"] and '"lockDepth": true' not in b["path"],
              keyed("p", [1, 5]))
 
+    # M6 C6.1b: the row's motion-path switch and its row-menu item (05 §4 line 371; SI-229; design note 4 §3.9), and Peg
+    # Reset (05 §6.4). The switch's state has no query of its own: it is the mark the kernel gives the row's switch
+    # (aria-pressed; the window tree's `checked` in the MCP form), read as the Solo row reads its button.
+    async def path_state():
+        s_ = await state()
+        ident = f"timeline.row.{ctx['p']}.path"
+        if mcp:
+            answer = await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32})
+            node = McpTable.node((answer.get("result") or answer).get("root") or {}, ident) or {}
+            s_["pathShown"] = node.get("checked") is True
+        else:
+            s_["pathShown"] = t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                                       "?.getAttribute('aria-pressed')" % json.dumps(ident)) == "true"
+        g = await cmd("anim.node.get", {"nodeId": ctx["p"]})
+        s_["pegStatic"] = json.dumps(g.get("static") or {}, sort_keys=True)
+        return s_
+
+    async def path_hidden():
+        await cmd("anim.node.pathDisplay.set", {"nodeIds": [ctx["p"]], "visible": False})
+
+    async def peg_turned():
+        await cmd("anim.transform.set", {"nodeIds": [ctx["p"]], "target": "static", "rotation": 30})
+
+    menu_row("row", "pathDisplay", "Show Motion Path", "anim.node.pathDisplay.set",
+             lambda: {"nodeIds": [ctx["p"]], "visible": True}, "next", "p",
+             lambda b, a, k: a["pathShown"] and not b["pathShown"], path_hidden)
+    rows[-1].update({"state": path_state, "label": None, "family": "scene"})
+    rows[-1].pop("undoOf", None)
+    # The undo step names the node kind (05 §17; SI-144): "Reset Peg".
+    menu_row("row", "pegReset", "Peg Reset", "anim.reset.apply", lambda: {"nodeIds": [ctx["p"]]}, "next", "p",
+             lambda b, a, k: a["pegStatic"] != b["pegStatic"] and '"rotation": 30' in b["pegStatic"], peg_turned,
+             step="Reset Peg")
+    rows[-1].update({"state": path_state, "family": "scene"})
+
     # The ruler menu (04 line 706; 09 line 85): the playback range's mode and its ends at the clicked frame (60 pixels
     # in: the frame there is the window's, so the parameters are a predicate: one frame of the scene).
     async def range_free():
@@ -4920,6 +5193,12 @@ async def timeline_rows(t: Table, bob: str) -> list:
     dom_row("row visibility", lambda: f"timeline.row.{ctx['a']}.visible", "element.visibility.set",
             lambda b: {"elementIds": [ctx["a"]], "scope": "scene", "visible": not vis(b, "a")}, "a", "a",
             lambda b, a, k: vis(a, "a") != vis(b, "a"), toggle=True)
+    # M6 C6.1b: the row's motion-path switch, clicked twice (shown, then hidden), the kernel completing each next state.
+    dom_row("row motion-path switch", lambda: f"timeline.row.{ctx['p']}.path", "anim.node.pathDisplay.set",
+            lambda b: {"nodeIds": [ctx["p"]], "visible": not b["pathShown"]}, "next", "p",
+            lambda b, a, k: a["pathShown"] != b["pathShown"], path_hidden, toggle=True)
+    rows[-1].update({"state": path_state, "label": None, "family": "scene"})
+    rows[-1].pop("undoOf", None)
 
     def slider_flow(ident):
         async def flow():
@@ -5561,6 +5840,12 @@ async def recent_hint_row(t: Table) -> None:
     t.run.save("rows.json", t.rows)
 
 
+def share_of(r: dict) -> str:
+    """The CI job a row runs in (M5 ruling E-81; M6 ruling F-8): its family's (`xsheet`, `scene`), else `rest`."""
+    family = r.get("family")
+    return family if family in ("xsheet", "scene") else "rest"
+
+
 async def share_check(t: Table, rows: list, share: str, only: set) -> None:
     """D-59 item 2 with M5 ruling E-81: every row the control coverage names ran in exactly one of the two CI jobs. Both
     jobs compute the same partition of the table by the rows' family: a name in both shares fails (none in both), and
@@ -5569,14 +5854,15 @@ async def share_check(t: Table, rows: list, share: str, only: set) -> None:
     if only:
         return
     cov39 = _load("c43d39coverage", "c43_d39_coverage.py")
-    sheet = {r["name"] for r in rows if r.get("family") == "xsheet" and not r.get("skip")}
-    rest = {r["name"] for r in rows if r.get("family") != "xsheet" and not r.get("skip")}
-    both = sorted(sheet & rest)
+    shares = {k: {r["name"] for r in rows if share_of(r) == k and not r.get("skip")} for k in ("xsheet", "scene", "rest")}
+    both = sorted((shares["xsheet"] & shares["scene"]) | (shares["xsheet"] & shares["rest"])
+                  | (shares["scene"] & shares["rest"]))
     named = cov39.named_rows()
-    mine = named if share == "all" else (named & sheet if share == "xsheet" else named - sheet)
+    others = set().union(*(v for k, v in shares.items() if k != share)) if share != "all" else set()
+    mine = named if share == "all" else (named & shares[share] if share != "rest" else named - shares["xsheet"] - shares["scene"])
     ran = {r.get("name") for r in t.rows}
     missing = sorted(mine - ran)
-    strays = sorted(ran & sheet) if share == "rest" else sorted(ran - sheet) if share == "xsheet" else []
+    strays = sorted(ran & others) if share != "all" else []
     t.run.save("share.json", {"share": share, "assigned": sorted(mine), "ran": sorted(ran), "inBoth": both})
     t.run.check(not missing and not both and not strays and not cov39.problems(),
                 f"D-39 coverage ({share}): every commanded control has its rows or a reason, every row named in this "
@@ -5624,9 +5910,10 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--only", default="")
-    ap.add_argument("--share", choices=["all", "xsheet", "rest"], default="all",
-                    help="M5 ruling E-81: one CI job's share of the table: the rows whose family is the Exposure Sheet's "
-                         "(xsheet), or every other row (rest); all (default) runs the whole table")
+    ap.add_argument("--share", choices=["all", "xsheet", "scene", "rest"], default="all",
+                    help="M5 ruling E-81, M6 ruling F-8: one CI job's share of the table: the rows whose family is the "
+                         "Exposure Sheet's (xsheet), the scene views' (scene), or every other row (rest); all (default) "
+                         "runs the whole table")
     ap.add_argument("--mode", choices=["os", "mcp"], default="os",
                     help="os: real Windows input, the page's IPC observed (workstation); mcp: the attached MCP interface (CI)")
     a = ap.parse_args()

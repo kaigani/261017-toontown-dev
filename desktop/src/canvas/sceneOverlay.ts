@@ -33,6 +33,9 @@ const PIVOT_CROSS = 12;
 
 export interface StagingDrawn {
   tris: ViewTris;
+  /** With `split`: what a move drags, apart from `tris` (a Top or Side view's selected elements and the furniture),
+   *  so the preview moves these alone (design note 4 §3.2; M6 C6.1b). Empty otherwise. */
+  moving: ViewTris;
   /** What it shows, for the canvas summary (`inspect_ui`). */
   shown: {
     segments: number;
@@ -52,10 +55,15 @@ export function overlayToView(scene: Scene): Affine {
 }
 
 /** The Top and Side views' composition: each element edge-on, each camera with its wedge (§12.1). */
-export function orthoTris(scene: Scene, t: ViewTris, shown: StagingDrawn['shown']): void {
+export function orthoTris(
+  scene: Scene,
+  t: ViewTris,
+  shown: StagingDrawn['shown'],
+  moving: ViewTris = t,
+): void {
   for (const s of scene.segments ?? []) {
     const ink = s.selected ? SELECTION_ACCENT : s.locked ? LOCKED_INK : SEGMENT_INK;
-    t.polyline(s.outline, s.selected || s.current ? 2.5 : 1.5, ink, true);
+    (s.selected ? moving : t).polyline(s.outline, s.selected || s.current ? 2.5 : 1.5, ink, true);
     shown.segments++;
   }
   for (const c of scene.cameras ?? []) {
@@ -93,9 +101,11 @@ function tick(t: ViewTris, at: Pt, prev: Pt | null, next: Pt | null): void {
 }
 
 /** The staging overlays and the furniture of `scene` (§12.2), in view pixels. `furniture` false leaves the furniture
- *  to the Camera view's M4 overlay (Select and Transform, SI-150), which draws the same handles. */
-export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
+ *  to the Camera view's M4 overlay (Select and Transform, SI-150), which draws the same handles. `split` puts what a
+ *  move drags in `moving` (a Top or Side view's selected elements and the furniture). */
+export function stagingTris(scene: Scene, furniture = true, split = false): StagingDrawn {
   const t = new ViewTris();
+  const moving = split ? new ViewTris() : t;
   const shown = {
     segments: 0,
     cameras: 0,
@@ -106,9 +116,10 @@ export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
     handles: 0,
     circle: false,
   };
-  if (scene.viewType === 'top' || scene.viewType === 'side') orthoTris(scene, t, shown);
+  if (scene.viewType === 'top' || scene.viewType === 'side') orthoTris(scene, t, shown, moving);
+  const out = (): StagingDrawn => ({ tris: t, moving: split ? moving : new ViewTris(), shown });
   const st = scene.staging;
-  if (!st) return { tris: t, shown };
+  if (!st) return out();
   const v = overlayToView(scene);
   const map = (p: readonly [number, number]): Pt => apply(v, p[0], p[1]);
   for (const g of st.ghosts) {
@@ -156,7 +167,7 @@ export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
   const f = furniture ? st.furniture : null;
   if (f) {
     const b = f.box;
-    t.polyline(
+    moving.polyline(
       [
         [b[0], b[1]],
         [b[2], b[1]],
@@ -168,15 +179,15 @@ export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
       true,
     );
     for (const h of f.handles) {
-      if (h.kind === 'skew') t.disc(h.at[0], h.at[1], HANDLE_SIZE / 2, SELECTION_ACCENT);
-      else t.square(h.at[0], h.at[1], HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
+      if (h.kind === 'skew') moving.disc(h.at[0], h.at[1], HANDLE_SIZE / 2, SELECTION_ACCENT);
+      else moving.square(h.at[0], h.at[1], HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
       shown.handles++;
     }
     if (f.pivot) {
       const [px, py] = f.pivot;
       const r = PIVOT_CROSS / 2;
-      t.line(px - r, py, px + r, py, 1, SELECTION_ACCENT);
-      t.line(px, py - r, px, py + r, 1, SELECTION_ACCENT);
+      moving.line(px - r, py, px + r, py, 1, SELECTION_ACCENT);
+      moving.line(px, py - r, px, py + r, 1, SELECTION_ACCENT);
     }
     if (f.circle) {
       const { centre, radius } = f.circle;
@@ -185,9 +196,9 @@ export function stagingTris(scene: Scene, furniture = true): StagingDrawn {
         const a = (k / 64) * 2 * Math.PI;
         ring.push([centre[0] + radius * Math.cos(a), centre[1] + radius * Math.sin(a)]);
       }
-      t.polyline(ring, 1, SELECTION_ACCENT, true);
+      moving.polyline(ring, 1, SELECTION_ACCENT, true);
       shown.circle = true;
     }
   }
-  return { tris: t, shown };
+  return out();
 }

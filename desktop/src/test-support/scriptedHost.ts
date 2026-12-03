@@ -341,6 +341,17 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
             json['phase'] === 'press' ? { grabId: 1, target: { kind: 'nothing' } } : { cancelled: true },
           );
         }
+        case 'scene_gesture': {
+          // A scene view's press or abort (M6 C6.1b): recorded in `sent` as `scene_gesture`, answered by a test's
+          // handler (else a press grabs nothing under grab 1).
+          const sent: Sent = { command: 'scene_gesture', params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers['scene_gesture'];
+          if (h) return Promise.resolve(h(json, sent));
+          return Promise.resolve(
+            json['phase'] === 'press' ? { grabId: 1, tool: 'select', grab: 'Nothing' } : {},
+          );
+        }
         case 'xsheet_view_read': {
           // The Exposure Sheet's view state (M5 C5.2b): a test's handler, else the defaults.
           host.sent.push({ command: 'xsheet_view_read', params: {}, dryRun: false, token: null });

@@ -428,6 +428,15 @@ fn toggle_fill(
             "enabled",
             !s.env.pref(crate::commands::anim_display::SNAP_LAST_KEY).and_then(|v| v.as_bool()).unwrap_or(false),
         ),
+        // The Timeline's per-row motion-path switch and Show / Hide Motion Path (05 §4 line 371; SI-229; M6 C6.1b): one
+        // node's own switch, shown when hidden and hidden when shown.
+        "anim.node.pathDisplay.set" => {
+            let [one] = params.get("nodeIds").and_then(Value::as_array)?.as_slice() else { return None };
+            let id = tt_model::Id::parse(one.as_str()?).ok()?;
+            let scene = s.project.as_ref()?.doc.scene_of(&id)?;
+            let shown = s.timeline.path_display.get(scene.as_str()).is_some_and(|set| set.contains(id.as_str()));
+            ("visible", !shown)
+        }
         "anim.path.lockDepth.set" => {
             let doc = &s.project.as_ref()?.doc;
             let id = tt_model::Id::parse(params.get("nodeId").and_then(Value::as_str)?).ok()?;
@@ -1161,7 +1170,7 @@ impl ExecutorHandle {
             let rec = core
                 .with_lent_session(|cx| crate::scene_gesture::press(cx, &view, crate::shell::Point { x, y }, &tool))
                 .unwrap_or_else(|| Err(crate::cx::no_project()))?;
-            let grab = format!("{:?}", rec.grab);
+            let grab = rec.grab.to_json();
             let id = crate::gesture::store_press(core, rec).ok_or_else(crate::cx::no_project)?;
             Ok(json!({ "grabId": id, "tool": tool, "grab": grab }))
         })?

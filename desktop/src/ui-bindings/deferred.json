@@ -11,60 +11,10 @@
       "section": "05 §19.1 (item 1: FOV wedge dragging, lines 1174-1177)",
       "location": "the Top view's FOV wedge and the camera properties (C43B-R1S-01)"
     },
-    "anim.depth.move": {
-      "owner": "M6 C6.1",
-      "section": "05 §6.4 (Depth nudge, lines 490-494)",
-      "location": "Animation menu: Move Forward, Move Backward (keys); the scene views' context (wired in M6 C6.1b)"
-    },
-    "anim.display.allPegs.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 371)",
-      "location": "View > Staging Display and the scene views' context menu: Show All Pegs (wired in M6 C6.1b)"
-    },
-    "anim.display.antialiasToolOverlays.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 379)",
-      "location": "View > Staging Display and the scene views' context menu: Smooth Tool Furniture (wired in M6 C6.1b)"
-    },
-    "anim.display.arms.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 374)",
-      "location": "View > Staging Display and the scene views' context menu: Element Arms (wired in M6 C6.1b)"
-    },
-    "anim.display.envelopes.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 377)",
-      "location": "View > Staging Display and the scene views' context menu: Bone Envelopes (wired in M6 C6.1b)"
-    },
-    "anim.display.frameMarkers.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 375)",
-      "location": "View > Staging Display and the scene views' context menu: Frame Markers (wired in M6 C6.1b)"
-    },
     "anim.display.get": {
       "owner": "M6 C6.1",
       "section": "05 §19.3 (Command table, line 1229)",
       "location": "read by the scene views and the display items' check marks (wired in M6 C6.1b)"
-    },
-    "anim.display.pegGhosts.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 373)",
-      "location": "View > Staging Display and the scene views' context menu: Peg Ghosts (wired in M6 C6.1b)"
-    },
-    "anim.display.pivotPath.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 372)",
-      "location": "View > Staging Display and the scene views' context menu: Pivot Path (wired in M6 C6.1b)"
-    },
-    "anim.display.smoothPaths.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 378)",
-      "location": "View > Staging Display and the scene views' context menu: Smooth Paths (wired in M6 C6.1b)"
-    },
-    "anim.flip.apply": {
-      "owner": "M6 C6.1",
-      "section": "05 §6.3 (Flip, lines 483-488)",
-      "location": "Animation menu: Flip Horizontal, Flip Vertical; the scene views' context (wired in M6 C6.1b)"
     },
     "anim.function.curveType.set": {
       "owner": "M6 C6.2",
@@ -101,36 +51,6 @@
       "section": "05 §19.3 (Command table)",
       "location": "Function editor: Reshape"
     },
-    "anim.hierarchy.attach": {
-      "owner": "M6 C6.1",
-      "section": "05 §7.2 (Hierarchy commands, line 528)",
-      "location": "the scene views' context and the Animation menu: Attach to Next Object (wired in M6 C6.1b)"
-    },
-    "anim.hierarchy.detach": {
-      "owner": "M6 C6.1",
-      "section": "05 §7.2 (Hierarchy commands, line 529)",
-      "location": "the scene views' context and the Animation menu: Detach from Parent (wired in M6 C6.1b)"
-    },
-    "anim.hierarchy.select": {
-      "owner": "M6 C6.1",
-      "section": "05 §7.2 (Hierarchy commands, line 532)",
-      "location": "the scene views' context and the Animation menu: Select Parent, Children, First Child, Previous / Next Sibling (wired in M6 C6.1b)"
-    },
-    "anim.node.get": {
-      "owner": "M6 C6.1",
-      "section": "05 §19.3 (Command table, line 1235)",
-      "location": "read by the Properties panel's Element and Peg pages (wired in M6 C6.1b)"
-    },
-    "anim.node.options.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §8.1-§8.2 (Element and peg properties)",
-      "location": "Properties: the Element and Peg pages' options (wired in M6 C6.1b)"
-    },
-    "anim.node.pathDisplay.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §4 (Display options, line 371)",
-      "location": "the Timeline's per-row motion-path switch and row context: Show / Hide Motion Path (wired in M6 C6.1b)"
-    },
     "anim.path.point.add": {
       "owner": "M6 C6.2",
       "section": "05 §19.3 (Command table)",
@@ -145,36 +65,6 @@
       "owner": "M6 C6.2",
       "section": "05 §9.4 (motion point properties, line 690)",
       "location": "the motion point properties (C43B-R1S-01)"
-    },
-    "anim.peg.create": {
-      "owner": "M6 C6.1",
-      "section": "05 §7.1-§7.2 (Pegs; Add peg, Add parent peg)",
-      "location": "Animation menu: Add Peg, Add Parent Peg; the scene views' context (wired in M6 C6.1b)"
-    },
-    "anim.pegOnlyMode.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §6.1 (Peg-only mode, lines 470-476)",
-      "location": "Animation menu: Peg-Only Mode; the Animation tools palette (wired in M6 C6.1b)"
-    },
-    "anim.snapLastKey.set": {
-      "owner": "M6 C6.1",
-      "section": "05 §6.5 (Snap last keyframe, lines 496-500)",
-      "location": "Animation menu: Snap Last Keyframe (wired in M6 C6.1b)"
-    },
-    "anim.stretch.apply": {
-      "owner": "M6 C6.1",
-      "section": "05 §8.4 (Duration, stretching and loops, lines 620-624)",
-      "location": "Animation menu: Stretch… (wired in M6 C6.1b)"
-    },
-    "anim.view.get": {
-      "owner": "M6 C6.1",
-      "section": "05 §3.1 (Common behaviour, lines 306-308)",
-      "location": "read by the view chrome: zoom readout and slot (wired in M6 C6.1b)"
-    },
-    "anim.view.slot.select": {
-      "owner": "M6 C6.1",
-      "section": "05 §3.1 (Switch active view, lines 306-308)",
-      "location": "View > Switch Active View and the view window's switch (wired in M6 C6.1b)"
     },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",

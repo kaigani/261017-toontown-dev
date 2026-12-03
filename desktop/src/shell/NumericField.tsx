@@ -14,7 +14,7 @@
 // value, which is how C44A-R1-21's letters became a committed zero.
 import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 
-import { parseNumber, refusalOf, type CommitAnswer, type NumericRange } from './numeric';
+import { parseNumber, refusalOf, type CommitAnswer, type NumericRange, type Parsed } from './numeric';
 
 export function NumericField({
   id,
@@ -33,6 +33,8 @@ export function NumericField({
   guiOnly,
   mixed,
   disabledReason,
+  format,
+  parse,
   onSubmit,
   onCommit,
 }: {
@@ -64,6 +66,10 @@ export function NumericField({
   /** Why the field is disabled (the design note for panels §1: disabled rather than hidden): shown as its tooltip,
    *  and the field shows no value. */
   disabledReason?: string;
+  /** How the retained value shows (a distance with its direction suffix, 05 §1.2; M6 C6.1b); default: the number. */
+  format?: (v: number) => string;
+  /** How a typed entry reads, with the same strictness and range (a distance's suffix); default: `parseNumber`. */
+  parse?: (text: string, range: NumericRange) => Parsed;
   /** Enter on an unchanged value: a form outside a `<form>` element submits here (Enter in any field is its
    *  default button, 01 §2). */
   onSubmit?: () => void;
@@ -76,7 +82,9 @@ export function NumericField({
   // The value a commit handed on and is waiting for: an Enter followed by focus loss sends it once.
   const sent = useRef<{ from: number; value: number } | null>(null);
   const blank = mixed === true || (disabled === true && disabledReason !== undefined);
-  const draft = typed?.from === value ? typed.text : blank ? '' : String(value);
+  const show = format ?? String;
+  const read = parse ?? parseNumber;
+  const draft = typed?.from === value ? typed.text : blank ? '' : show(value);
   const shownProblem = problem?.from === value ? problem.text : null;
 
   const restore = (why: string | null) => {
@@ -86,7 +94,7 @@ export function NumericField({
   /** Commits the draft; `true` when it handed a changed value on (a form's Enter then does not submit yet). */
   const commit = (): boolean => {
     if (typed?.from !== value) return false;
-    const parsed = parseNumber(typed.text, range);
+    const parsed = read(typed.text, range);
     if (!parsed.ok) {
       restore(parsed.problem);
       return true;
@@ -122,12 +130,12 @@ export function NumericField({
       restore(null);
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const base = parseNumber(draft, {});
+      const base = read(draft, {});
       const by = step ?? 1;
       let next = (base.ok ? base.value : value) + (e.key === 'ArrowUp' ? by : -by);
       if (range.min !== undefined) next = Math.max(range.min, next);
       if (range.max !== undefined) next = Math.min(range.max, next);
-      setTyped({ from: value, text: String(Number(next.toFixed(6))) });
+      setTyped({ from: value, text: show(Number(next.toFixed(6))) });
     }
   };
   return (

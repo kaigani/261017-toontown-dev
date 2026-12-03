@@ -39,9 +39,18 @@ export function compose(a: Affine, b: Affine): Affine {
 export function mapTris(t: ViewTris, m: Affine): ViewTris {
   const out = new ViewTris();
   const d = t.data;
+  out.reserve(d.length);
   for (let i = 0; i + 5 < d.length; i += 6) {
-    const [x, y] = apply(m, d[i] ?? 0, d[i + 1] ?? 0);
-    out.data.push(x, y, d[i + 2] ?? 0, d[i + 3] ?? 0, d[i + 4] ?? 0, d[i + 5] ?? 0);
+    const x = d[i] ?? 0;
+    const y = d[i + 1] ?? 0;
+    out.vertex(
+      m[0] * x + m[2] * y + m[4],
+      m[1] * x + m[3] * y + m[5],
+      d[i + 2] ?? 0,
+      d[i + 3] ?? 0,
+      d[i + 4] ?? 0,
+      d[i + 5] ?? 0,
+    );
   }
   return out;
 }
@@ -51,22 +60,64 @@ export function scaleOf(m: Affine): number {
   return Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
 }
 
-/** Coloured triangles in view pixels: per vertex x, y, r, g, b, a (colour 0-1, straight alpha). */
+/** Coloured triangles in view pixels: per vertex x, y, r, g, b, a (colour 0-1, straight alpha). The vertices live in
+ *  a growable `Float64Array` (M6 C6.1b: a Top view's overlay of 1,000 elements and 200 paths was built with a
+ *  `number[]` push per float and converted again at each upload; the navigation budget's profile named it). */
 export class ViewTris {
-  readonly data: number[] = [];
+  private buf = new Float64Array(1536);
+  private n = 0;
 
-  get vertexCount(): number {
-    return this.data.length / 6;
+  /** The vertex data (a view of the buffer; valid until the next addition). */
+  get data(): Float64Array {
+    return this.buf.subarray(0, this.n);
   }
 
-  private v(x: number, y: number, c: Rgba) {
-    this.data.push(x, y, c[0] / 255, c[1] / 255, c[2] / 255, c[3] / 255);
+  get vertexCount(): number {
+    return this.n / 6;
+  }
+
+  /** Room for `floats` more values. */
+  reserve(floats: number): void {
+    const need = this.n + floats;
+    if (need <= this.buf.length) return;
+    let size = this.buf.length * 2;
+    while (size < need) size *= 2;
+    const next = new Float64Array(size);
+    next.set(this.buf.subarray(0, this.n));
+    this.buf = next;
+  }
+
+  /** One vertex, its colour already 0-1. */
+  vertex(x: number, y: number, r: number, g: number, b: number, a: number): void {
+    if (this.n + 6 > this.buf.length) this.reserve(6);
+    const d = this.buf;
+    const i = this.n;
+    d[i] = x;
+    d[i + 1] = y;
+    d[i + 2] = r;
+    d[i + 3] = g;
+    d[i + 4] = b;
+    d[i + 5] = a;
+    this.n = i + 6;
+  }
+
+  /** Every vertex of `other`, after this one's. */
+  append(other: ViewTris): void {
+    const d = other.data;
+    this.reserve(d.length);
+    this.buf.set(d, this.n);
+    this.n += d.length;
   }
 
   tri(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, c: Rgba) {
-    this.v(ax, ay, c);
-    this.v(bx, by, c);
-    this.v(cx, cy, c);
+    const r = c[0] / 255;
+    const g = c[1] / 255;
+    const b = c[2] / 255;
+    const a = c[3] / 255;
+    this.reserve(18);
+    this.vertex(ax, ay, r, g, b, a);
+    this.vertex(bx, by, r, g, b, a);
+    this.vertex(cx, cy, r, g, b, a);
   }
 
   /** A segment `width` view pixels wide. */

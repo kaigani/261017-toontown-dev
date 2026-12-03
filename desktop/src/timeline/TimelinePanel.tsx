@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContextMenu } from '../shell/ContextMenu';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { useActions } from '../shell/actionsApi';
-import type { CommandRef } from '../shell/availability';
+import type { Availability, CommandRef } from '../shell/availability';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useMessages } from '../shell/messagesApi';
 import { useShell, useStoreValue } from '../state/context';
@@ -39,6 +39,7 @@ import {
   parseTransferOptions,
   parseView,
   shownRows,
+  TRANSFORMABLE,
   type RowDisplay,
   type RowsAnswer,
   type Run,
@@ -859,6 +860,14 @@ export function TimelinePanel() {
 
   const total = (rows?.sceneLength ?? 1) + LAYOUT.emptyFramesPastEnd;
   const list = rowWindow(shown.length, scrollTop, tracksHeight);
+  // The motion-path switch of each transformable row on screen (05 §4 line 371; SI-229; M6 C6.1b): a toggle the kernel
+  // completes (`visible`, the next state) and marks (O-10), as the solo button.
+  const onScreen = shown
+    .slice(list.first, list.last + 1)
+    .filter((r) => TRANSFORMABLE.has(r.type))
+    .map((r) => r.elementId)
+    .join('|');
+  const pathAvailability = usePathAvailability(onScreen);
 
   return (
     <div
@@ -1073,6 +1082,20 @@ export function TimelinePanel() {
                       visible: !r.visibleInScene,
                     })
                   }
+                  {...(TRANSFORMABLE.has(r.type)
+                    ? {
+                        path: {
+                          facts: pathAvailability(pathRef(r.elementId)),
+                          onToggle: () => {
+                            const facts = pathAvailability(pathRef(r.elementId));
+                            void actions.run(
+                              'anim.node.pathDisplay.set',
+                              completedOf(facts, { nodeIds: [r.elementId] }),
+                            );
+                          },
+                        },
+                      }
+                    : {})}
                 />
               ))}
             </div>
@@ -1209,7 +1232,29 @@ function drawPreview(ctx: Ctx2D, p: Preview, v: ViewPosition, scrollTop: number,
   ctx.restore();
 }
 
-/** One row of the layer list: disclosure, visibility, name (double click renames in place), state glyphs. */
+/** A row's motion-path switch reference: the state left open for the kernel to complete (O-10). */
+const pathRef = (elementId: string): CommandRef => ({
+  commandId: 'anim.node.pathDisplay.set',
+  params: { nodeIds: [elementId] },
+});
+
+/** The parameters as the kernel completed them, or the reference's own while it has not answered. */
+const completedOf = (
+  facts: Availability | undefined,
+  own: Record<string, unknown>,
+): Record<string, unknown> =>
+  facts && facts.params !== null && typeof facts.params === 'object'
+    ? (facts.params as Record<string, unknown>)
+    : own;
+
+/** The kernel's answers for the path switches of the rows `ids` names (joined with `|`). */
+function usePathAvailability(ids: string): (ref: CommandRef) => Availability | undefined {
+  const refs = useMemo<readonly CommandRef[]>(() => (ids === '' ? [] : ids.split('|').map(pathRef)), [ids]);
+  return useAvailability(refs);
+}
+
+/** One row of the layer list: disclosure, visibility, path switch, name (double click renames in place), state
+ *  glyphs. */
 function LayerRow(props: {
   row: TimelineRow;
   top: number;
@@ -1226,6 +1271,9 @@ function LayerRow(props: {
   onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
   onToggleCollapsed: () => void;
   onToggleVisible: () => void;
+  /** The motion-path switch (transformable rows): the kernel's answer for `anim.node.pathDisplay.set {nodeIds: [row]}`
+   *  (its check mark, the state it completes; O-10), and the click. */
+  path?: { facts: Availability | undefined; onToggle: () => void };
 }) {
   const { row: r } = props;
   const parent = props.parent || r.collapsed;
@@ -1296,6 +1344,23 @@ function LayerRow(props: {
       >
         {r.visibleInScene ? 'o' : '-'}
       </button>
+      {props.path && (
+        <button
+          type="button"
+          className="timeline-path"
+          aria-pressed={props.path.facts?.checked === true}
+          disabled={!enabledIn(props.path.facts)}
+          title="Show or hide this node's motion path in the scene views (anim.node.pathDisplay.set)"
+          data-tt-role="button"
+          data-tt-id={`timeline.row.${r.elementId}.path`}
+          data-tt-command="anim.node.pathDisplay.set"
+          data-tt-params={JSON.stringify(completedOf(props.path.facts, { nodeIds: [r.elementId] }))}
+          onPointerDown={stop}
+          onClick={props.path.onToggle}
+        >
+          {props.path.facts?.checked === true ? 'p' : '.'}
+        </button>
+      )}
       {props.renaming !== null ? (
         <input
           ref={editor}

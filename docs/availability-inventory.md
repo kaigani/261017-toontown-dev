@@ -197,6 +197,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |
 | `anim.depth.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `anim.depth.move` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.evaluate` | `anim.frameInvalid` | parameter | a frame value the caller gives is outside 1-100000 |  |
+| `anim.evaluate` | `anim.notFound` | parameter | a node the caller names does not exist |  |
+| `anim.evaluate` | `anim.notTransformable` | parameter | a node the caller names has no transformation |  |
 | `anim.flip.apply` | `anim.channelUnsupported` | precheck | a camera among the targets (a camera is rigid, 05 §2.6) | refuse: camera-selected · pass: element |
 | `anim.flip.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 or outside the node's range |  |
 | `anim.flip.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |

@@ -12,7 +12,8 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
-        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "cell.selection.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
@@ -90,7 +91,8 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
-        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx"],
+        "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
@@ -570,6 +572,7 @@
         ],
         "anim.camera.current.get": ["desktop/src/shell/Toolbars.tsx"],
         "anim.camera.list": ["desktop/src/shell/Toolbars.tsx"],
+        "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
         "cell.selection.get": [
           "desktop/src/timeline/TimelinePanel.tsx",
@@ -817,16 +820,22 @@
     "float:properties:element": {
       "description": "the Properties panel's Element page on a drawing element (04 §6.1; M5 C5.2b): the current element and its facts",
       "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
+        "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
-        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+        "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
     "float:properties:peg": {
       "description": "the Properties panel's Element page on a peg (04 §6.3; M5 C5.2b): the current element, its facts and its motion keys (Constant Z's segment)",
       "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
         "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
-        "element.get": ["desktop/src/panels/ElementPage.tsx"]
+        "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
     "float:xsheet:lightTable": {
@@ -866,9 +875,21 @@
     }
   },
   "plumbing": {
+    "anim.node.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "Animation › Stretch… reads the node's loop when it opens, for the dialog's default (a looped node's cycle length, 05 §8.4; M6 C6.1b); the dialog is not a collected surface"
+    },
     "app.state.get": {
       "files": ["desktop/src-tauri/src/watchdog.rs"],
       "reason": "the host's engine watchdog probes the document thread"
+    },
+    "element.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
+    },
+    "job.wait": {
+      "files": ["desktop/src/shell/projectForms.tsx"],
+      "reason": "the New Project form waits for its own creation job; the progress it shows is job.list's"
     },
     "prefs.get": {
       "files": ["desktop/src-tauri/src/host.rs", "desktop/src-tauri/src/shell.rs", "desktop/src/App.tsx"],
@@ -885,14 +906,6 @@
     "window.panel.list": {
       "files": ["desktop/src-tauri/src/floats.rs"],
       "reason": "the host opens and closes the native float windows the kernel's panel list names"
-    },
-    "job.wait": {
-      "files": ["desktop/src/shell/projectForms.tsx"],
-      "reason": "the New Project form waits for its own creation job; the progress it shows is job.list's"
-    },
-    "element.get": {
-      "files": ["desktop/src/shell/makeActions.tsx"],
-      "reason": "the main menu's Element Note, Rename and Element Colours read the element when an action opens them, to prefill the dialog (C51B-R1S-05); the dialogs are not collected surfaces"
     }
   }
 }

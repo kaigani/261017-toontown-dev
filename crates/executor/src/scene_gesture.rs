@@ -106,6 +106,34 @@ pub(crate) enum Grab {
     Empty,
 }
 
+impl Grab {
+    /// What the press answers the window (design note 4 §3.2: its cursor and preview): `{kind}` with `handle` and
+    /// `index` for a furniture handle, `pegId` for an arm, `childId` for a ghost.
+    pub(crate) fn to_json(&self) -> Value {
+        match self {
+            Self::Handle(h) => {
+                let (name, index) = match *h {
+                    Handle::Corner(i) => ("corner", Some(i)),
+                    Handle::Side(i) => ("side", Some(i)),
+                    Handle::Skew(i) => ("skew", Some(i)),
+                    Handle::Rotate => ("rotate", None),
+                    Handle::Circle => ("circle", None),
+                    Handle::Pivot => ("pivot", None),
+                };
+                match index {
+                    Some(i) => json!({ "kind": "handle", "handle": name, "index": i }),
+                    None => json!({ "kind": "handle", "handle": name }),
+                }
+            }
+            Self::Inside => json!({ "kind": "inside" }),
+            Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
+            Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
+            Self::Wedge => json!({ "kind": "wedge" }),
+            Self::Empty => json!({ "kind": "empty" }),
+        }
+    }
+}
+
 /// A handle as drawn (view pixels; design note 2 §4).
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]

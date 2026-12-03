@@ -389,6 +389,8 @@ pub async fn gesture_commit(app: AppHandle, json: String) -> Result<Response, St
     // and answers the waiting agent call too.
     let agent = agent_request_of(&mut request)?;
     let generation = generation_of(&mut request)?;
+    // A scene view's gesture whose press the window recorded (`scene_gesture`, design note 2 §7; M6 C6.1b): its grab.
+    let grab = grab_of(&mut request)?;
     let events = request.get("events").and_then(Value::as_array).map_or(0, Vec::len);
     let env = tauri::async_runtime::spawn_blocking(move || {
         let host = app.state::<Host>();
@@ -397,7 +399,10 @@ pub async fn gesture_commit(app: AppHandle, json: String) -> Result<Response, St
             _ if generation != host.generation() => stale_gesture(generation, host.generation()),
             // The user's own gesture, played by this window: never routed, and its answer needs no hover hit test.
             _ => {
-                let env = host.exec().pointer_in_window(tt_executor::Origin::User, request);
+                let env = match grab {
+                    Some(g) => host.exec().pointer_in_window_grab(tt_executor::Origin::User, request, Some(g)),
+                    None => host.exec().pointer_in_window(tt_executor::Origin::User, request),
+                };
                 // Ruling D-50: a dev-only delay of the answer's delivery (the commit is made now).
                 if let Some(d) = crate::delay_hooks::commit_delay() {
                     std::thread::sleep(d);
@@ -552,6 +557,56 @@ fn engine_error(e: &tt_executor::CommandError) -> tt_engine::ErrorInfo {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct GestureAbortRequest {
     agent_request: u64,
+}
+
+/// A press or an abort in a scene view (design note 2 §7; M6 C6.1b), with the user's origin, on the generation the
+/// window follows: `{generation, phase: "press", view, x, y, modifiers}` records what the press grabs and answers
+/// `{grabId, tool, grab}` (`ExecutorHandle::scene_press`); `{generation, phase: "abort", grabId}` drops it (Escape, a
+/// lost capture). The release is `gesture_commit` with the grab id. A request of a replaced engine is refused and
+/// nothing runs (D-7b).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a request that is not JSON, lacks its generation or names no phase, of the press's
+/// refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_gesture(app: AppHandle, json: String) -> Result<Response, String> {
+    let mut request: Value = parse(&json)?;
+    let generation = generation_of(&mut request)?;
+    let phase = request.get("phase").and_then(Value::as_str).map(str::to_owned);
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(tt_executor::CommandError::with_details(
+                "command.timeout",
+                "the engine was restarted while this gesture was made; nothing of it was committed",
+                json!({ "reason": "engineRestarted", "generation": generation, "currentGeneration": host.generation() }),
+            ));
+        }
+        match phase.as_deref() {
+            Some("press") => host.exec().scene_press(request),
+            Some("abort") => {
+                let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| {
+                    tt_executor::CommandError::with_details(
+                        "arg.invalid",
+                        "`grabId` is required",
+                        json!({ "pointer": "/grabId" }),
+                    )
+                })?;
+                host.exec().scene_abort(grab).map(|()| json!({}))
+            }
+            _ => Err(tt_executor::CommandError::with_details(
+                "arg.invalid",
+                "`phase` is press or abort",
+                json!({ "pointer": "/phase" }),
+            )),
+        }
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
 }
 
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
@@ -757,6 +812,16 @@ fn generation_of(request: &mut Value) -> Result<u64, String> {
     let what = "the engine generation the gesture was made on (a non-negative integer)";
     let m = request.as_object_mut().ok_or_else(|| arg_invalid("", "an object"))?;
     m.remove("generation").and_then(|v| v.as_u64()).ok_or_else(|| arg_invalid("/generation", what))
+}
+
+/// The `grabId` member of a `gesture_commit` request, removed from it (a host-only member, never in the `pointer`
+/// schema; design note 2 §7): absent, a gesture without a recorded press; a grab id; anything else is refused.
+fn grab_of(request: &mut Value) -> Result<Option<u64>, String> {
+    let Some(m) = request.as_object_mut() else { return Ok(None) };
+    match m.remove("grabId") {
+        None => Ok(None),
+        Some(v) => v.as_u64().map(Some).ok_or_else(|| arg_invalid("/grabId", "a grab id (a non-negative integer)")),
+    }
 }
 
 /// The `agentRequest` member of a `gesture_commit` request, removed from it (D-7e): absent, a user gesture; a request

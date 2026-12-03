@@ -89,6 +89,8 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'text_input',
       // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
       'timing_gesture',
+      // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+      'scene_gesture',
       // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
       'agent_acting',
     ]);

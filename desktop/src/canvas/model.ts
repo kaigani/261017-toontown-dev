@@ -101,7 +101,9 @@ export class CanvasModel {
   /** Called after each upload: the resident key, its bytes, and request-to-upload milliseconds (measurements). */
   onLoaded: ((key: string, bytes: number, ms: number) => void) | null = null;
   /** Called when each scene answer arrives: request-to-arrival milliseconds (measurements, E-C1: delivery). */
-  onScene: ((ms: number) => void) | null = null;
+  /** A scene answer arrived: its request-to-arrival time, and the parse of the decoded answer on the page's thread
+   *  (M6 C6.1b: the Top view's navigation budget names where the time between frames goes). */
+  onScene: ((ms: number, parseMs: number) => void) | null = null;
   private sceneAskedAt = 0;
   private readonly requestedAt = new Map<string, number>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
@@ -205,9 +207,10 @@ export class CanvasModel {
     this.dirty = false;
     this.host.canvasScene(this.viewId).then(
       (v) => {
-        this.onScene?.(this.clock.now() - this.sceneAskedAt);
+        const arrived = this.clock.now();
         try {
           const answer = parseSceneAnswer(v);
+          this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           this.inbox.push({ kind: 'scene', answer });
           // The drawings this scene needs are asked for at once too; they arrive after the scene in the inbox.
           if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);

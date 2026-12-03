@@ -2,8 +2,9 @@
 // panel (drawing, image, media, annotation) and the Peg panel build the fields whose commands M5 owns: name, start and
 // duration (read-only), Type and Deformable (`element.properties.set`), the peg's loops (`anim.loop.set`, one state with
 // the Timeline's `element.timing.set {loops}`, E-3) and Constant Z (the segment at the current frame, as the Timeline's
-// toggle). The transform fields and velocity are 05's (owner M6, SI-096 unresolved): present and disabled with that
-// owner. The camera panel is M6's and the sound panel M8's (E-59). Read with the C5.1b discipline: a read gate per read,
+// toggle). The transform fields and options are 05's (M6 C6.1b: `TransformFields.tsx`, static values per SI-225's
+// interim and ruling F-5); velocity stays disabled with its owner. The camera panel is M6's and the sound panel M8's
+// (E-59). Read with the C5.1b discipline: a read gate per read,
 // the subscription made once per engine, a read again only after a notice that can change what is shown.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -16,6 +17,7 @@ import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate } from '../state/readGate';
+import { TransformFields } from './TransformFields';
 import {
   parseElement,
   SOUND_OWNER,
@@ -79,31 +81,6 @@ function ReadOnly(props: { id: string; label: string; value: string }) {
   );
 }
 
-const ELEMENT_TRANSFORM: readonly (readonly [string, string])[] = [
-  ['rotation', 'Rotation'],
-  ['skew', 'Skew'],
-  ['offsetEW', 'Offset EW'],
-  ['offsetNS', 'Offset NS'],
-  ['offsetFB', 'Offset FB'],
-  ['scaleEW', 'Scale EW'],
-  ['scaleNS', 'Scale NS'],
-  ['keepProportions', 'Keep proportions'],
-  ['rotationPivotEW', 'Rotation pivot EW'],
-  ['rotationPivotNS', 'Rotation pivot NS'],
-  ['useRotationPivot', 'Use rotation pivot'],
-  ['scalePivotEW', 'Scale pivot EW'],
-  ['scalePivotNS', 'Scale pivot NS'],
-  ['orientToPath', 'Orient to path'],
-];
-const PEG_TRANSFORM: readonly (readonly [string, string])[] = [
-  ['scaleEW', 'Scale EW'],
-  ['scaleNS', 'Scale NS'],
-  ['keepProportions', 'Keep proportions'],
-  ['skew', 'Skew'],
-  ['rotation', 'Rotation'],
-  ['pivotApplication', 'Pivot application'],
-  ['orientToPath', 'Orient to path'],
-];
 const CAMERA_FIELDS: readonly (readonly [string, string])[] = [
   ['resolution', 'Resolution'],
   ['offsetEW', 'Offset EW'],
@@ -320,9 +297,7 @@ export function ElementPage() {
           />{' '}
           Deformable
         </label>
-        {ELEMENT_TRANSFORM.map(([id, label]) => (
-          <Owned key={id} id={`properties.element.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        <TransformFields nodeId={el.id} frame={frame} prefix="properties.element" />
       </div>
     );
   }
@@ -371,9 +346,7 @@ export function ElementPage() {
           />{' '}
           Constant Z
         </label>
-        {PEG_TRANSFORM.map(([id, label]) => (
-          <Owned key={id} id={`properties.peg.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        <TransformFields nodeId={el.id} frame={frame} prefix="properties.peg" />
       </div>
     );
   }

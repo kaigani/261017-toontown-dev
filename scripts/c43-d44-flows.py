@@ -75,6 +75,8 @@ FLOW_COMMANDS = {
     # M5 C5.2b: the cell dialogs of both views (found in round 1: without them the rows' sends were not recorded).
     "cell.exposure.set", "cell.fill.apply", "cell.range.add", "cell.cycle.create", "cell.columnate.apply",
     "element.drawing.rename", "cell.note.set",
+    # M6 C6.1b: the Animation menu's Stretch dialog (found in the first OS run: its send was not recorded).
+    "anim.stretch.apply",
 }
 
 
@@ -1691,6 +1693,37 @@ def timeline_rows(t: Flows) -> list:
             (lambda c, k, v: lambda ctx: [(c, {k: v}, [])])(command, key, value),
             range_of, (lambda k, v: lambda b, a, ctx, ok: (a[k] == v) == ok and (ok or a == b))(key, value),
             cleanup=auto_range)
+
+    # ----- the Animation menu's Stretch (05 §8.4; M6 C6.1b, design note 4 §3.8) -------------------------------------
+    async def peg_keyed(ctx):
+        await base(ctx)
+        with contextlib.suppress(Exception):
+            await cmd("anim.key.remove", {"nodeIds": [ctx["peg"]], "all": True})
+        # The stretch re-times the peg's bar (05 §8.4): a 12-frame bar, so 23 moves the key at 12 to 23 (a bar already 23
+        # frames long would leave the keys where they are: found in the first OS run).
+        await cmd("element.timing.set", {"elementIds": [ctx["peg"]], "start": 1, "duration": 12, "loops": 1})
+        for frame, angle in ((1, 0), (12, 90)):
+            await cmd("anim.transform.set", {"nodeIds": [ctx["peg"]], "frame": frame, "rotation": angle})
+        await cmd("app.context.set", {"elementId": ctx["peg"], "frame": 1})
+        await asyncio.sleep(0.4)
+
+    async def rotation_keys(ctx):
+        keys = (await cmd("anim.key.list", {"nodeId": ctx["peg"]})).get("keys") or []
+        return sorted(k.get("frame") for k in keys if "rotation" in (k.get("channels") or []))
+
+    async def peg_unkeyed():
+        peg = await find("FlowPeg")
+        if peg:
+            with contextlib.suppress(Exception):
+                await cmd("anim.key.remove", {"nodeIds": [peg], "all": True})
+            # The bar as the timing rows leave it.
+            await cmd("element.timing.set", {"elementIds": [peg], "start": 1, "duration": 24, "loops": 1})
+
+    row("Stretch", f"05 §8.4; {spec_line('anim.stretch.apply')}", ["Animation", "Stretch"],
+        menu(["Animation", "Stretch"]), "animStretch", typed("animStretch.value", "23"),
+        lambda ctx: [("anim.stretch.apply", {"nodeId": ctx["peg"], "duration": 23}, [])],
+        rotation_keys, lambda b, a, ctx, ok: (23 in a) == ok and (ok or a == b), setup=peg_keyed,
+        cleanup=peg_unkeyed)
 
     # ----- the transfer options (04 §11.14) ------------------------------------------------------------------------
     def options_of(operation):

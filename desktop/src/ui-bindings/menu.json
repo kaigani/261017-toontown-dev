@@ -421,6 +421,80 @@
           "label": "Full Screen",
           "enabledWithoutProject": true,
           "check": "fullScreen"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "submenu",
+          "id": "stagingDisplay",
+          "label": "Staging Display",
+          "items": [
+            {
+              "kind": "command",
+              "command": "anim.display.allPegs.set",
+              "label": "Show All Pegs",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "allPegs"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.pivotPath.set",
+              "label": "Pivot Path",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "pivotPath"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.pegGhosts.set",
+              "label": "Peg Ghosts",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "pegGhosts"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.arms.set",
+              "label": "Element Arms",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "arms"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.frameMarkers.set",
+              "label": "Frame Markers",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "frameMarkers"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.envelopes.set",
+              "label": "Bone Envelopes",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "envelopes"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.smoothPaths.set",
+              "label": "Smooth Paths",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "smoothPaths"
+            },
+            {
+              "kind": "command",
+              "command": "anim.display.antialiasToolOverlays.set",
+              "label": "Smooth Tool Furniture",
+              "params": {},
+              "enabledWithoutProject": false,
+              "check": "antialiasToolOverlays"
+            }
+          ]
         }
       ]
     },
@@ -1087,6 +1161,185 @@
             "revealElementId": null
           },
           "enabledWithoutProject": false
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "label": "Animation",
+      "items": [
+        {
+          "kind": "command",
+          "command": "anim.peg.create",
+          "label": "Add Peg",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.peg.create",
+          "label": "Add Parent Peg",
+          "params": {
+            "wrapIds": []
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "command": "anim.hierarchy.attach",
+          "label": "Attach to Next Object",
+          "params": {
+            "parentId": "next"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.hierarchy.detach",
+          "label": "Detach from Parent",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "submenu",
+          "id": "animationSelect",
+          "label": "Select",
+          "items": [
+            {
+              "kind": "command",
+              "command": "anim.hierarchy.select",
+              "label": "Parent",
+              "params": {
+                "relation": "parent"
+              },
+              "enabledWithoutProject": false
+            },
+            {
+              "kind": "command",
+              "command": "anim.hierarchy.select",
+              "label": "Children",
+              "params": {
+                "relation": "children"
+              },
+              "enabledWithoutProject": false
+            },
+            {
+              "kind": "command",
+              "command": "anim.hierarchy.select",
+              "label": "First Child",
+              "params": {
+                "relation": "firstChild"
+              },
+              "enabledWithoutProject": false
+            },
+            {
+              "kind": "command",
+              "command": "anim.hierarchy.select",
+              "label": "Previous Sibling",
+              "params": {
+                "relation": "prevSibling"
+              },
+              "enabledWithoutProject": false
+            },
+            {
+              "kind": "command",
+              "command": "anim.hierarchy.select",
+              "label": "Next Sibling",
+              "params": {
+                "relation": "nextSibling"
+              },
+              "enabledWithoutProject": false
+            }
+          ]
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "command": "anim.flip.apply",
+          "label": "Flip Horizontal",
+          "params": {
+            "axis": "horizontal"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.flip.apply",
+          "label": "Flip Vertical",
+          "params": {
+            "axis": "vertical"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.depth.move",
+          "label": "Move Forward",
+          "params": {
+            "direction": "forward"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.depth.move",
+          "label": "Move Backward",
+          "params": {
+            "direction": "backward"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "command": "anim.reset.apply",
+          "label": "Reset",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.stretch.apply",
+          "label": "Stretch…",
+          "params": {},
+          "enabledWithoutProject": false,
+          "dialog": "animStretch"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "command": "anim.tool.set",
+          "label": "Cycle Rotate Tools",
+          "params": {
+            "tool": "rotate",
+            "cycleRotate": true
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.pegOnlyMode.set",
+          "label": "Peg-Only Mode",
+          "params": {},
+          "enabledWithoutProject": false,
+          "check": "pegOnlyMode"
+        },
+        {
+          "kind": "command",
+          "command": "anim.snapLastKey.set",
+          "label": "Snap Last Keyframe",
+          "params": {},
+          "enabledWithoutProject": false,
+          "check": "snapLastKey"
         }
       ]
     },

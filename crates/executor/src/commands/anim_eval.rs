@@ -407,7 +407,7 @@ fn node_eval(
     needs_project,
     example(title = "World transform of Bob at frame 12", params = r#"{"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frames": [12], "include": ["world"]}"#),
     example(title = "A peg at an in-between frame, everything", params = r#"{"nodeIds": ["scene:\"Intro\"/element:\"Bob-P\""], "frames": [7.5]}"#),
-    agent_only = "agents verify placement without rendering (05 §19.1.5); the Properties panel and views show these values (M6)",
+    gui = "read by the Properties panel's transform fields: F-5's hint, a channel's animated value at the current frame (M6 C6.1b; ruling F-19 item 1)",
 )]
 pub(crate) fn anim_evaluate(cx: &mut Cx, p: EvaluateParams) -> Result<EvaluateResult, CommandError> {
     let doc = cx.document()?.clone();

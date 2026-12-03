@@ -2855,6 +2855,11 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (`anim.transform.set {target: "static"}`) and never key; keys come from the keyframing tools, the keyframe commands,
   the motion point properties and the function editor.
 - **Question:** confirm 05, or should the panel key at the current frame (and then which channels: the field's only)?
+- **The hint's wording (ruling F-5; 05 gives none; M6 C6.1b):** where a field's channel is animated at the current frame
+  (its animated value from `anim.evaluate {include: ["animated"]}` is not the channel's identity, F-19 item 1), the
+  field carries one line: "Static value; the animation adds *d* at this frame." (offsets, rotation, skew, a peg's
+  pivot; *d* in the field's display unit and suffix) or "Static value; the animation multiplies it by *f* at this
+  frame." (scale). An element's rotation and scale pivots are static only and carry none.
 
 ## SI-226 — Where the scene views' display options persist (M6 C6.1 plan; interim)
 

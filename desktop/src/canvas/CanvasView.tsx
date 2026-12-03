@@ -39,7 +39,8 @@ import { createWebGL2 } from './webgl2';
 import { createWebGPU } from './webgpu';
 import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
-import { stagingTris } from './sceneOverlay';
+import { overlayToView, stagingTris } from './sceneOverlay';
+import { sceneCursor } from './sceneCursor';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
 import {
@@ -53,15 +54,17 @@ import {
   type GestureView,
 } from './gestureLifecycle';
 import { gestureOrder } from './gestureOrder';
-import { drawingPreview, grabberPreview, scenePreview, type Box } from './preview';
+import { drawingPreview, grabberPreview, scenePreview, sceneToolPreview, type Box } from './preview';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
+import { useActions } from '../shell/actionsApi';
+import { isTextEntry } from '../shell/windowHooks';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { isMac } from '../keys/sequence';
 import { sceneFamilyChosen } from './toolFamily';
-import { DRAWING_MENU, SCENE_MENU } from './viewMenus';
+import { DRAWING_MENU, sceneMenu } from './viewMenus';
 import { selectionCursor, selectionOverlay, type SelectionOverlay } from './selection';
 import {
   CLICK_SLOP_PX,
@@ -104,8 +107,8 @@ function combine(a: ViewTris | null, b: ViewTris | null): ViewTris | null {
   if (!a) return b;
   if (!b) return a;
   const t = new ViewTris();
-  t.data.push(...a.data);
-  for (const x of b.data) t.data.push(x);
+  t.append(a);
+  t.append(b);
   return t;
 }
 
@@ -127,6 +130,14 @@ const LIVE_CANVASES = new Map<string, Set<() => void>>();
 /** A secondary press dragged farther than this (CSS pixels) opens no menu at its release (design note 1 §9). */
 const MENU_DRAG_PX = 4;
 
+/** The arrow keys' directions in view pixels (right, up): the answer's nudge vectors scale them (design note 4 §4). */
+const NUDGE_KEYS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
+
 export function CanvasView({
   engine,
   viewId,
@@ -143,7 +154,12 @@ export function CanvasView({
   const host = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The view's context menu (design note 1 §9): the family the view runs when it opened.
-  const [menu, setMenu] = useState<{ at: MenuAt; family: 'drawing' | 'scene' } | null>(null);
+  const [menu, setMenu] = useState<{
+    at: MenuAt;
+    family: 'drawing' | 'scene';
+    /** The scene view's selection when the menu opened: the scene items' targets (M6 C6.1b). */
+    ids: readonly string[];
+  } | null>(null);
   const openMenu = useRef(setMenu);
   // The Text tool's editor (design note 5 §4): the session's caret place in this view, set from the frame loop.
   const [editor, setEditor] = useState<{ session: EditorSession; focused: boolean } | null>(null);
@@ -162,6 +178,12 @@ export function CanvasView({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+  // The arrow keys' nudge runs its command through the one entry point (M6 C6.1b, design note 4 §4).
+  const actions = useActions();
+  const actionsRef = useRef(actions);
+  useEffect(() => {
+    actionsRef.current = actions;
+  }, [actions]);
 
   useEffect(() => {
     const el = host.current;
@@ -410,7 +432,23 @@ export function CanvasView({
           .catch(() => undefined);
       }
     };
+    /** A scene view's press, recorded by the kernel (`scene_gesture`, design note 2 §7; M6 C6.1b): its grab id, or
+     *  null when the press was refused. The release's commit carries it; Escape and a lost capture drop it. */
+    let scenePress: Promise<number | null> | null = null;
+    /** What the press grabbed, as the kernel answered it (`{kind, pegId?, childId?, ...}`): an arm's or a ghost's drag
+     *  previews the elements it moves, not the selection (design note 4 §3.2; M6 C6.1b). */
+    let pressGrab: Record<string, unknown> | null = null;
+    /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
+    let previewElements: ReadonlySet<string> | null = null;
+    const dropScenePress = () => {
+      const pending = scenePress;
+      scenePress = null;
+      void pending?.then((grabId) => {
+        if (grabId !== null) void engine.sceneGesture({ phase: 'abort', grabId });
+      });
+    };
     const cancelGesture = () => {
+      dropScenePress();
       if (collector.cancel()) {
         overlay = null;
         // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
@@ -546,8 +584,8 @@ export function CanvasView({
             metrics.load(key, bytes, ms);
             metrics.keyStage('loaded', performance.now());
           };
-          model.onScene = (ms) => {
-            metrics.scene(ms);
+          model.onScene = (ms, parseMs) => {
+            metrics.scene(ms, parseMs);
             metrics.keyStage('scene', performance.now());
           };
         }
@@ -727,24 +765,27 @@ export function CanvasView({
           const c = cameraOverlay(camera, size.width, size.height, sceneFamily ? sceneTool : null);
           // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
           // the answer (Select and Transform keep M4's, the same handles).
-          const st = stagingTris(camera, sceneFamily && !['select', 'transform'].includes(sceneTool));
-          const both = combine(c.selection, st.tris);
+          // A drag's preview moves the selection's overlay and the furniture; the paths and markers stay (M6 C6.1b).
+          const st = stagingTris(camera, sceneFamily && !['select', 'transform'].includes(sceneTool), true);
+          const moving = combine(c.selection, st.moving);
+          const still = combine(c.frame, st.tris);
           selection = {
-            tris: combine(c.frame, both),
+            tris: combine(still, moving),
             shown: { objects: 0, handles: c.handles.length + st.shown.handles, points: 0, pivot: false },
             handles: c.handles,
           };
-          overlayParts = { frame: c.frame, selection: both };
+          overlayParts = { frame: still, selection: moving };
           cameraShown = c.shown;
         } else if (ortho) {
           // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
-          const st = stagingTris(ortho);
+          // A move's preview drags the selected elements edge-on and the box alone (design note 4 §3.2; M6 C6.1b).
+          const st = stagingTris(ortho, true, true);
           selection = {
-            tris: st.tris,
+            tris: combine(st.tris, st.moving) ?? st.tris,
             shown: { objects: 0, handles: st.shown.handles, points: 0, pivot: false },
             handles: [],
           };
-          overlayParts = { frame: null, selection: st.tris };
+          overlayParts = { frame: st.tris, selection: st.moving };
           cameraShown = null;
         } else {
           selection = selectionOverlay(
@@ -828,14 +869,20 @@ export function CanvasView({
       const grab = previewKind === 'grab' && pv ? pv : null;
       const c2v = camera?.camera?.cameraToView ?? null;
       let overlayNow = selection.tris;
-      if (pv && (previewKind === 'scene' || previewKind === 'drawing') && overlayParts.selection) {
+      if (
+        pv &&
+        !previewElements &&
+        (previewKind === 'scene' || previewKind === 'drawing') &&
+        overlayParts.selection
+      ) {
         overlayNow = combine(overlayParts.frame, mapTris(overlayParts.selection, pv));
       }
       renderer.frame({
         scene,
         drawingToView: grab ? compose(grab, d2v) : d2v,
         cameraToView: grab && c2v ? compose(grab, c2v) : c2v,
-        preview: previewKind === 'scene' && pv ? { transform: pv, elements: selectedIds } : null,
+        preview:
+          previewKind === 'scene' && pv ? { transform: pv, elements: previewElements ?? selectedIds } : null,
         split:
           previewKind === 'drawing' && pv && parts?.ready === 2
             ? { drawingId: parts.drawingId, rest: parts.rest, selection: parts.selection, transform: pv }
@@ -885,6 +932,8 @@ export function CanvasView({
         lastGesture,
         selection.shown,
         scene?.viewType ?? null,
+        scene?.staging?.furniture?.tool ?? null,
+        scene?.staging?.furniture?.box ?? null,
         previewKind,
         pv,
         ov !== null,
@@ -917,6 +966,11 @@ export function CanvasView({
         // D-50, D-53: not under another view type or mapping).
         overlay: ov !== null,
         ...(cameraShown ? { camera: cameraShown } : {}),
+        // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
+        // the measurements (the window's own picture of the answer; the kernel classifies the press).
+        ...(scene?.staging?.furniture
+          ? { furniture: { tool: scene.staging.furniture.tool, box: scene.staging.furniture.box } }
+          : {}),
         // The Contour Editor's overlay and, during a drag, its preview's changed anchors in view pixels (PV2).
         ...(contourShown ? { contours: contourShown } : {}),
         // Perspective and Reposition All: the box's handles, and during a drag the preview's map (drawing units).
@@ -978,7 +1032,11 @@ export function CanvasView({
       const tool = actingTool();
       const mapping = d2v;
       const token = gestureToken;
-      void order.commitThenEnd(req).then((env) => {
+      // A scene view's release names the grab its press recorded (design note 2 §7).
+      const grab = scenePress;
+      scenePress = null;
+      const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
+      void order.commitThenEnd(request).then((env) => {
         lastRecord = stringifyWireJson(gestureRecord('user', tool, mapping, req, env));
         metrics?.answered(performance.now());
         lastGesture =
@@ -1077,8 +1135,31 @@ export function CanvasView({
         tempSelect: mac ? e.metaKey : e.ctrlKey || e.metaKey,
       };
       const inCamera = model?.scene?.viewType === 'camera';
-      if (inCamera && sceneFamily && (sceneTool === 'select' || sceneTool === 'transform'))
-        previewKind = 'scene';
+      // A press of the scene family (a scene tool in the Camera view; the Top and Side views always): the kernel records
+      // what it grabs now, so the release acts on it even if the scene changed meanwhile (design note 2 §7).
+      const vt = model?.scene?.viewType ?? windowType.current;
+      dropScenePress();
+      previewElements = null;
+      if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') {
+        const modifiers = [
+          ...(e.shiftKey ? ['shift'] : []),
+          ...(e.altKey ? ['alt'] : []),
+          ...(e.ctrlKey ? ['ctrl'] : []),
+          ...(e.metaKey ? ['meta'] : []),
+        ];
+        pressGrab = null;
+        scenePress = engine
+          .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
+          .then((a) => {
+            if (!a.ok) return null;
+            const g = a.value['grab'];
+            pressGrab = typeof g === 'object' && g !== null ? (g as Record<string, unknown>) : null;
+            return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
+          })
+          .catch(() => null);
+      }
+      // Every scene tool previews its drag, in all three scene views (design note 4 §3.2; M6 C6.1b).
+      if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
       else if (style.tool === 'grabber') previewKind = 'grab';
       else if (boxTool()) {
         // Perspective and Reposition All (design note 4 §5): the press is classified on the kernel's box; the release's
@@ -1118,7 +1199,51 @@ export function CanvasView({
         const b = scene.selection?.bounds ?? null;
         return drawingPreview(b, scene.drawingPivot, d2v, press.p, now, press.constrain);
       }
-      if (previewKind !== 'scene' || !scene.camera || !scene.overlays?.selectionUnion) return null;
+      if (previewKind !== 'scene') return null;
+      // An element arm turns its peg's children about the peg's pivot; a peg ghost moves its child (05 lines 373-374).
+      previewElements = null;
+      const g = pressGrab;
+      const st = scene.staging ?? null;
+      if (g && st && (g['kind'] === 'arm' || g['kind'] === 'ghost')) {
+        if (g['kind'] === 'ghost' && typeof g['childId'] === 'string') {
+          previewElements = new Set([g['childId']]);
+          return [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]];
+        }
+        const arm = st.arms.find((a) => a.pegId === g['pegId']);
+        if (!arm) return null;
+        const o = overlayToView(scene);
+        const centre = apply(o, arm.from[0], arm.from[1]);
+        previewElements = new Set(arm.elementIds);
+        return sceneToolPreview('rotate', [0, 0, 0, 0], centre, null, press.p, now, press.constrain);
+      }
+      // The Top and Side views: every tool's furniture is the box, a move from inside it (design note 2 §4).
+      if (scene.viewType === 'top' || scene.viewType === 'side') {
+        const f = scene.staging?.furniture ?? null;
+        if (!f) return null;
+        const [x0, y0, x1, y1] = f.box;
+        const inside = press.p[0] >= x0 && press.p[0] <= x1 && press.p[1] >= y0 && press.p[1] <= y1;
+        return inside ? [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]] : null;
+      }
+      if (!scene.camera) return null;
+      // The Rotate, Skew and Scale tools: from the answer's furniture (M6 C6.1b).
+      const acting = press.tempSelect ? 'select' : sceneTool;
+      if (acting === 'rotate' || acting === 'skew' || acting === 'scale') {
+        const f = scene.staging?.furniture ?? null;
+        if (!f) return null;
+        const p1 = scene.overlays?.pivots.length === 1 ? scene.overlays.pivots[0] : undefined;
+        const one = p1 ? apply(scene.camera.cameraToView, p1[0], p1[1]) : null;
+        return sceneToolPreview(
+          acting,
+          f.box,
+          f.pivot,
+          f.circle?.centre ?? null,
+          press.p,
+          now,
+          press.constrain,
+          one,
+        );
+      }
+      if (!scene.overlays?.selectionUnion) return null;
       const v = scene.camera.cameraToView;
       const u = scene.overlays.selectionUnion;
       const c = [apply(v, u[0], u[1]), apply(v, u[2], u[1]), apply(v, u[2], u[3]), apply(v, u[0], u[3])];
@@ -1139,6 +1264,19 @@ export function CanvasView({
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
+        // The scene family (a scene tool in the Camera view; the Top and Side views always): the scene tools' cursor
+        // over the answer's furniture and frame markers (05 line 359; design note 4 §3.2; M6 C6.1b).
+        const sc = model?.scene ?? null;
+        const vt = sc?.viewType ?? windowType.current;
+        if ((vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side') {
+          const st = sc?.staging ?? null;
+          const toView = vt === 'camera' ? (sc?.camera?.cameraToView ?? null) : null;
+          const markers = (st?.markers ?? []).map((m) =>
+            toView ? apply(toView, m.at[0], m.at[1]) : ([m.at[0], m.at[1]] as [number, number]),
+          );
+          canvas.style.cursor = sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
+          return;
+        }
         if (style.tool === 'text' && !(model?.scene?.viewType === 'camera' && sceneFamily)) {
           // The Text tool's cursor (design note 5 §4): resize over a width handle, move over a frame, the I-beam inside.
           canvas.style.cursor = textCursor(
@@ -1221,16 +1359,22 @@ export function CanvasView({
     };
     // The `contextmenu` event: a secondary click (at release on Windows, at the press on macOS), the context-menu key or
     // Shift+F10 with the view focused. It opens the family the view runs now: the Camera view's scene family while a
-    // scene tool runs, else the Drawing family (02 §4.4 line 293).
+    // scene tool runs, the Top and Side views' always, else the Drawing family (02 §4.4 line 293).
     const onMenu = (e: MouseEvent) => {
       e.preventDefault();
       const press = secondary;
       secondary = null;
       if (collector.active) return;
       if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > MENU_DRAG_PX) return;
-      const camera = (model?.scene?.viewType ?? windowType.current) === 'camera';
-      const family = camera && sceneFamily ? 'scene' : 'drawing';
-      openMenu.current({ at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }), family });
+      const type = model?.scene?.viewType ?? windowType.current;
+      // The Top and Side views show no drawing plane: their menu is always the scene family's (M6 C6.1).
+      const family =
+        type === 'top' || type === 'side' || (type === 'camera' && sceneFamily) ? 'scene' : 'drawing';
+      openMenu.current({
+        at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }),
+        family,
+        ids: [...selectedIds],
+      });
     };
     const onUp = (e: PointerEvent) => {
       if (!collector.pressed) return;
@@ -1282,6 +1426,40 @@ export function CanvasView({
       if (e.key === 'Escape' && collector.active) {
         e.preventDefault();
         cancelGesture();
+      }
+      // The arrow keys in a focused scene view (05 line 350; design note 4 §4; M6 C6.1b): the staging selection moves
+      // by one view pixel's parent-space delta of the answer's `nudge` (ten with Shift, the coarse modifier), one step
+      // per press, keyed while a keyframing scene tool is current, else static (as the GUI's flip). The view is the
+      // active one and has the keyboard (the focus in it, or nowhere); a text field keeps its arrows (D-69).
+      const dir = NUDGE_KEYS[e.key];
+      if (dir && e.type === 'keydown' && !e.defaultPrevented && !collector.active) {
+        const vt = model?.scene?.viewType ?? windowType.current;
+        const sceneView = (vt === 'camera' && sceneFamily) || vt === 'top' || vt === 'side';
+        const target = e.target;
+        const here = target === document.body || (target instanceof Node && el.contains(target));
+        const nudge = model?.scene?.staging?.nudge ?? null;
+        if (
+          sceneView &&
+          here &&
+          activeView === viewId &&
+          !isTextEntry(target) &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          nudge &&
+          selectedIds.size > 0
+        ) {
+          e.preventDefault();
+          const k = e.shiftKey ? 10 : 1;
+          const along = (axis: 'x' | 'y' | 'z') => (dir[0] * nudge.right[axis] + dir[1] * nudge.up[axis]) * k;
+          const keyed = ['transform', 'rotate', 'skew', 'scale'].includes(sceneTool);
+          void actionsRef.current.run('anim.transform.set', {
+            nodeIds: [...selectedIds],
+            target: keyed ? 'key' : 'static',
+            relative: true,
+            position: { x: along('x'), y: along('y'), z: along('z') },
+          });
+        }
       }
       // Enter ends an open Polyline (02 §7.2.5).
       if (e.key === 'Enter' && collector.active && !collector.pressed) {
@@ -1409,7 +1587,7 @@ export function CanvasView({
           id={`${viewId}.${menu.family}Menu`}
           label={menu.family === 'scene' ? 'Scene' : 'Drawing'}
           at={menu.at}
-          groups={menu.family === 'scene' ? SCENE_MENU : DRAWING_MENU}
+          groups={menu.family === 'scene' ? sceneMenu(menu.ids) : DRAWING_MENU}
           onClose={() => {
             setMenu(null);
           }}

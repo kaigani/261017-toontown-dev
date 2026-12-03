@@ -77,6 +77,7 @@ command_registry![
     ipc::token_rect,
     ipc::text_input,
     ipc::timing_gesture,
+    ipc::scene_gesture,
     ipc::agent_acting,
 ];
 
@@ -107,6 +108,7 @@ command_registry![
     ipc::token_rect,
     ipc::text_input,
     ipc::timing_gesture,
+    ipc::scene_gesture,
     ipc::agent_acting,
     diagnostics::bench_plan,
     diagnostics::bench_report,
@@ -339,6 +341,8 @@ mod tests {
                 "text_input",
                 // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
                 "timing_gesture",
+                // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+                "scene_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
                 "agent_acting"
             ]
@@ -388,6 +392,8 @@ mod tests {
                 "text_input",
                 // M5 C5.1b (view note §3): the Timeline's presses and releases through the timing-gesture interpreter.
                 "timing_gesture",
+                // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
+                "scene_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
                 "agent_acting"
             ]

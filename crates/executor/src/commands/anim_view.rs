@@ -290,12 +290,16 @@ pub(crate) fn anim_view_slot_select(cx: &mut Cx, p: SlotParams) -> Result<SlotRe
     cx.ui().shell().view(&p.view_id)?;
     super::view::agent_may_move(cx)?;
     let w = cx.ui_mut().shell_mut().view_mut(&p.view_id)?;
+    let before = w.active_slot;
     let target = match p.slot {
         SlotChoice::A => 0,
         SlotChoice::B => 1,
         SlotChoice::Other => 1 - w.active_slot,
     };
-    if w.select_slot(target) {
+    // The active slot is the window's state (`anim.view.get`'s `slot`): a switch is announced even when both slots
+    // hold the same view (M6 C6.1b: the view chrome's slot label followed no notice after a first switch).
+    let moved = w.select_slot(target);
+    if moved || w.active_slot != before {
         super::view::announce(cx, &p.view_id);
     }
     let w = cx.ui().shell().view(&p.view_id)?.clone();

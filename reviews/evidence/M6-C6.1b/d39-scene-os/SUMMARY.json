@@ -1,0 +1,5029 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1b/d39-scene-os",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d39-bindings.py <release build> <out> --mode os --share scene",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "scene",
+  "seconds": 262.2,
+  "rows": 61,
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": true,
+   "check": "D-39 drawingView chrome › slot: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1232; 05 §3.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 cameraView chrome › slot: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1232; 05 §3.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Bring to Front: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Bring Forward: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Send Backward: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Send to Back: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Collapse: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1398; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Expand: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1398; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Select Parent: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Select Children: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Select First Child: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Select Previous Sibling: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Select Next Sibling: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Attach to Next Object: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1243; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Detach from Parent: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1244; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Lock: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1401; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Unlock All: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1401; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Show All Pegs: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1221; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Pivot Path: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1222; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Peg Ghosts: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1223; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Element Arms: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1224; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Frame Markers: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1225; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Bone Envelopes: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1226; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Smooth Paths: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1227; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view context menu (scene tool) › Smooth Tool Furniture: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1228; 05 §3.2 lines 326-328; design note 4 §3.5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline row menu › Show Motion Path: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1230; 04 lines 704-706; 09 line 85)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline row menu › Peg Reset: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1240; 04 lines 704-706; 09 line 85)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Timeline › row motion-path switch: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1230; 04 lines 604-605)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Offset EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Offset NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Offset FB: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Rotation: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Skew: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Skew (invalid): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Skew (out of range): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Scale EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Scale NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Offset EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Offset NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Offset FB: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Rotation: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Skew: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Skew (invalid): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Skew (out of range): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Scale EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Scale NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Rotation pivot EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Rotation pivot NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Scale pivot EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Scale pivot NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Pivot EW: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Pivot NS: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Keep proportions: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Use rotation pivot: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Element page Orient to path: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Keep proportions: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Use child drawing pivot: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Orient to path: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Group on vector export: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Add composite for export group: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Properties › Peg page Apply pivot to: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 drawingView chrome › slot: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 cameraView chrome › slot: disabled while the precheck refuses (no project, 01 §1.3 lines 71-75)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 coverage (scene): every commanded control has its rows or a reason, every row named in this job's share ran, no row is in both shares and none ran outside its share"
+  }
+ ],
+ "rows": [
+  {
+   "name": "drawingView chrome › slot",
+   "spec": "spec/05_scene_planning.md:1232; 05 §3.1",
+   "action": [
+    "dom",
+    "drawingView.slot"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.01
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.0
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "anim.view.slot.select",
+      "params": {
+       "viewId": "drawingView"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.view.slot.select",
+       "params": {
+        "viewId": "drawingView"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "dom",
+    "drawingView.slot"
+   ],
+   "disabled": {
+    "target": [
+     "dom",
+     "drawingView.slot"
+    ],
+    "ok": true,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "cameraView chrome › slot",
+   "spec": "spec/05_scene_planning.md:1232; 05 §3.1",
+   "action": [
+    "dom",
+    "cameraView.slot"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.01
+    ],
+    [
+     "0.stateBefore",
+     0.0
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "anim.view.slot.select",
+      "params": {
+       "viewId": "cameraView"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.view.slot.select",
+       "params": {
+        "viewId": "cameraView"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": [
+    "dom",
+    "cameraView.slot"
+   ],
+   "disabled": {
+    "target": [
+     "dom",
+     "cameraView.slot"
+    ],
+    "ok": true,
+    "unchanged": true
+   }
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Bring to Front",
+   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.order.front"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.28
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.order.move",
+      "params": {
+       "to": "front",
+       "order": "timeline"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.order.move",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "to": "front",
+        "order": "timeline"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Arrange",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Bring Forward",
+   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.order.forward"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.01
+    ],
+    [
+     "setup",
+     0.13
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.order.move",
+      "params": {
+       "to": "forward",
+       "order": "timeline"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.order.move",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "to": "forward",
+        "order": "timeline"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Arrange",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Send Backward",
+   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.order.backward"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.12
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.order.move",
+      "params": {
+       "to": "backward",
+       "order": "timeline"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.order.move",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "to": "backward",
+        "order": "timeline"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Arrange",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Send to Back",
+   "spec": "spec/04_timeline_xsheet.md:1389; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.order.back"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.13
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.order.move",
+      "params": {
+       "to": "back",
+       "order": "timeline"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.order.move",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "to": "back",
+        "order": "timeline"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Arrange",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Collapse",
+   "spec": "spec/04_timeline_xsheet.md:1398; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.collapse"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.collapsed.set",
+      "params": {
+       "collapsed": true
+      }
+     },
+     "sent": [
+      {
+       "command": "element.collapsed.set",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "collapsed": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Expand",
+   "spec": "spec/04_timeline_xsheet.md:1398; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.expand"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.11
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.collapsed.set",
+      "params": {
+       "collapsed": false
+      }
+     },
+     "sent": [
+      {
+       "command": "element.collapsed.set",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8002HM501PCBZGS8R63"
+        ],
+        "collapsed": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Select Parent",
+   "spec": "spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.select.parent"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.83
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.select",
+      "params": {
+       "relation": "parent"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.select",
+       "params": {
+        "relation": "parent"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Select Children",
+   "spec": "spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.select.children"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.select",
+      "params": {
+       "relation": "children"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.select",
+       "params": {
+        "relation": "children"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Select First Child",
+   "spec": "spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.select.firstChild"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.select",
+      "params": {
+       "relation": "firstChild"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.select",
+       "params": {
+        "relation": "firstChild"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Select Previous Sibling",
+   "spec": "spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.select.prevSibling"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.select",
+      "params": {
+       "relation": "prevSibling"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.select",
+       "params": {
+        "relation": "prevSibling"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Select Next Sibling",
+   "spec": "spec/05_scene_planning.md:1246; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.select.nextSibling"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.select",
+      "params": {
+       "relation": "nextSibling"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.select",
+       "params": {
+        "relation": "nextSibling"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Attach to Next Object",
+   "spec": "spec/05_scene_planning.md:1243; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.attach"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.12
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.attach",
+      "params": {
+       "parentId": "next"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.attach",
+       "params": {
+        "childIds": [
+         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+        ],
+        "parentId": "next"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Attach Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Detach from Parent",
+   "spec": "spec/05_scene_planning.md:1244; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.detach"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.hierarchy.detach",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.hierarchy.detach",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+        ]
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Detach Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Lock",
+   "spec": "spec/04_timeline_xsheet.md:1401; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.lock"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.1
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.lock.set",
+      "params": {
+       "locked": true
+      }
+     },
+     "sent": [
+      {
+       "command": "element.lock.set",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN8003YX5XWS7W2Y3H8AH"
+        ],
+        "locked": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Lock Elements",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Unlock All",
+   "spec": "spec/04_timeline_xsheet.md:1401; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.unlockAll"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.11
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "element.lock.set",
+      "params": {
+       "locked": false,
+       "apply": "all"
+      }
+     },
+     "sent": [
+      {
+       "command": "element.lock.set",
+       "params": {
+        "locked": false,
+        "apply": "all"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Unlock Elements",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Show All Pegs",
+   "spec": "spec/05_scene_planning.md:1221; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.allPegs"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.08
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.allPegs.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.allPegs.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Pivot Path",
+   "spec": "spec/05_scene_planning.md:1222; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.pivotPath"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.08
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.pivotPath.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.pivotPath.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Peg Ghosts",
+   "spec": "spec/05_scene_planning.md:1223; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.pegGhosts"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.09
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.pegGhosts.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.pegGhosts.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Element Arms",
+   "spec": "spec/05_scene_planning.md:1224; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.arms"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.08
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.arms.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.arms.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Frame Markers",
+   "spec": "spec/05_scene_planning.md:1225; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.frameMarkers"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.09
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.frameMarkers.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.frameMarkers.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Bone Envelopes",
+   "spec": "spec/05_scene_planning.md:1226; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.envelopes"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.08
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.8
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.03
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.envelopes.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.envelopes.set",
+       "params": {
+        "enabled": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Smooth Paths",
+   "spec": "spec/05_scene_planning.md:1227; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.smoothPaths"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.08
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.smoothPaths.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.smoothPaths.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view context menu (scene tool) › Smooth Tool Furniture",
+   "spec": "spec/05_scene_planning.md:1228; 05 §3.2 lines 326-328; design note 4 §3.5",
+   "action": [
+    "context",
+    "cameraView.canvas",
+    "cameraView.sceneMenu.display.antialiasToolOverlays"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.09
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.81
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on cameraView.canvas, then real OS click on the item",
+     "expected": {
+      "command": "anim.display.antialiasToolOverlays.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.display.antialiasToolOverlays.set",
+       "params": {
+        "enabled": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline row menu › Show Motion Path",
+   "spec": "spec/05_scene_planning.md:1230; 04 lines 704-706; 09 line 85",
+   "action": [
+    "context",
+    "timeline.row.el_01K7JJN800RX9VJJMN6W2WHC7W",
+    "timeline.rowMenu.timeline.row.pathDisplay",
+    null
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.78
+    ],
+    [
+     "0.stateBefore",
+     0.06
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.82
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.06
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.row.el_01K7JJN800RX9VJJMN6W2WHC7W, then real OS click on the item",
+     "expected": {
+      "command": "anim.node.pathDisplay.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800RX9VJJMN6W2WHC7W"
+       ],
+       "visible": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.pathDisplay.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800RX9VJJMN6W2WHC7W"
+        ],
+        "visible": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline row menu › Peg Reset",
+   "spec": "spec/05_scene_planning.md:1240; 04 lines 704-706; 09 line 85",
+   "action": [
+    "context",
+    "timeline.row.el_01K7JJN800QPKHKVZY4PBE851C",
+    "timeline.rowMenu.timeline.row.pegReset",
+    null
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.69
+    ],
+    [
+     "0.stateBefore",
+     0.07
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.78
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.06
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real secondary click on timeline.row.el_01K7JJN800QPKHKVZY4PBE851C, then real OS click on the item",
+     "expected": {
+      "command": "anim.reset.apply",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800QPKHKVZY4PBE851C"
+       ]
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.reset.apply",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800QPKHKVZY4PBE851C"
+        ]
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Reset Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Timeline › row motion-path switch",
+   "spec": "spec/05_scene_planning.md:1230; 04 lines 604-605",
+   "action": [
+    "dom",
+    "timeline.row.el_01K7JJN800D7132S5QTZHCB7SS.path"
+   ],
+   "clicks": [
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "anim.node.pathDisplay.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800D7132S5QTZHCB7SS"
+       ],
+       "visible": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.pathDisplay.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800D7132S5QTZHCB7SS"
+        ],
+        "visible": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    },
+    {
+     "input": "real OS click",
+     "expected": {
+      "command": "anim.node.pathDisplay.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800D7132S5QTZHCB7SS"
+       ],
+       "visible": false
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.pathDisplay.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800D7132S5QTZHCB7SS"
+        ],
+        "visible": false
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Offset EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.45
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.07
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.offsetEW, 1.5 W typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800MRA5TT9HT0CDT3XM"
+       ],
+       "target": "static",
+       "position": {
+        "x": -1.5
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800MRA5TT9HT0CDT3XM"
+        ],
+        "target": "static",
+        "position": {
+         "x": -1.5
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Offset NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.55
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.offsetNS, 2 N typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800ZBRS9KQA2ZZP7TD6"
+       ],
+       "target": "static",
+       "position": {
+        "y": 2
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800ZBRS9KQA2ZZP7TD6"
+        ],
+        "target": "static",
+        "position": {
+         "y": 2
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Offset FB",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.offsetFB, 1 B typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800S0N51JH750MQF6ZR"
+       ],
+       "target": "static",
+       "position": {
+        "z": -1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800S0N51JH750MQF6ZR"
+        ],
+        "target": "static",
+        "position": {
+         "z": -1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Rotation",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.55
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.rotation, 30 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800Y1FE5AE4K20SFMEB"
+       ],
+       "target": "static",
+       "rotation": 30
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800Y1FE5AE4K20SFMEB"
+        ],
+        "target": "static",
+        "rotation": 30
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Rotate Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Skew",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.0
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.skew, 10 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800NVH2ANXVCKXSS7BN"
+       ],
+       "target": "static",
+       "skew": 10
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800NVH2ANXVCKXSS7BN"
+        ],
+        "target": "static",
+        "skew": 10
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Skew Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Skew (invalid)",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.skew, x typed, Enter",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Skew (out of range)",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.56
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.skew, 95 typed, Enter",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Scale EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.51
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.scaleEW, 2 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8001VNAP209SPWHY3P9"
+       ],
+       "target": "static",
+       "scale": {
+        "x": 2
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8001VNAP209SPWHY3P9"
+        ],
+        "target": "static",
+        "scale": {
+         "x": 2
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Scale Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Scale NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.5
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.04
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.scaleNS, 3 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8005NFG90ZR9FD8PQ9E"
+       ],
+       "target": "static",
+       "scale": {
+        "y": 3
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8005NFG90ZR9FD8PQ9E"
+        ],
+        "target": "static",
+        "scale": {
+         "y": 3
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Scale Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Offset EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.53
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.07
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.offsetEW, 1.5 W typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800N2Q5AEHA4MVQ1T5D"
+       ],
+       "target": "static",
+       "position": {
+        "x": -1.5
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800N2Q5AEHA4MVQ1T5D"
+        ],
+        "target": "static",
+        "position": {
+         "x": -1.5
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Offset NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.56
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.02
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.offsetNS, 2 N typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN80069RB2YC1WCMBCEB7"
+       ],
+       "target": "static",
+       "position": {
+        "y": 2
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN80069RB2YC1WCMBCEB7"
+        ],
+        "target": "static",
+        "position": {
+         "y": 2
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Offset FB",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.55
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.02
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.07
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.offsetFB, 1 B typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800H8F5TCY08CWKD75P"
+       ],
+       "target": "static",
+       "position": {
+        "z": -1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800H8F5TCY08CWKD75P"
+        ],
+        "target": "static",
+        "position": {
+         "z": -1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Rotation",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.51
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.rotation, 30 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8000Q5F2GEPVS1PEE9V"
+       ],
+       "target": "static",
+       "rotation": 30
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8000Q5F2GEPVS1PEE9V"
+        ],
+        "target": "static",
+        "rotation": 30
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Rotate Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Skew",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.53
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.skew, 10 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800RDMVDXT1BS5X9NW4"
+       ],
+       "target": "static",
+       "skew": 10
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800RDMVDXT1BS5X9NW4"
+        ],
+        "target": "static",
+        "skew": 10
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Skew Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Skew (invalid)",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.57
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.skew, x typed, Enter",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Skew (out of range)",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.56
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.skew, 95 typed, Enter",
+     "expected": null,
+     "sent": [],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Scale EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.04
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.scaleEW, 2 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800HRTHS0N09KNGYNPP"
+       ],
+       "target": "static",
+       "scale": {
+        "x": 2
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800HRTHS0N09KNGYNPP"
+        ],
+        "target": "static",
+        "scale": {
+         "x": 2
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Scale Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Scale NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.scaleNS, 3 typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8008YTZTWKP2CHF3DNP"
+       ],
+       "target": "static",
+       "scale": {
+        "y": 3
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8008YTZTWKP2CHF3DNP"
+        ],
+        "target": "static",
+        "scale": {
+         "y": 3
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Scale Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Rotation pivot EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.53
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.rotationPivotEW, 1 E typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800X54WWYQND5B0H0QQ"
+       ],
+       "target": "static",
+       "rotationPivot": {
+        "x": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800X54WWYQND5B0H0QQ"
+        ],
+        "target": "static",
+        "rotationPivot": {
+         "x": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Rotation pivot NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.07
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.rotationPivotNS, 1 N typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN80093EEFBDCXF8RQ2KC"
+       ],
+       "target": "static",
+       "rotationPivot": {
+        "y": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN80093EEFBDCXF8RQ2KC"
+        ],
+        "target": "static",
+        "rotationPivot": {
+         "y": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Scale pivot EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.55
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.scalePivotEW, 1 E typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800SCAJGZEBQXR0D52R"
+       ],
+       "target": "static",
+       "scalePivot": {
+        "x": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800SCAJGZEBQXR0D52R"
+        ],
+        "target": "static",
+        "scalePivot": {
+         "x": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Scale pivot NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.scalePivotNS, 1 N typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800CXQ1GF2F146JHD2A"
+       ],
+       "target": "static",
+       "scalePivot": {
+        "y": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800CXQ1GF2F146JHD2A"
+        ],
+        "target": "static",
+        "scalePivot": {
+         "y": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Pivot EW",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.pivotEW, 1 E typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800RP83DS8FEK0BZVCN"
+       ],
+       "target": "static",
+       "pivot": {
+        "x": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800RP83DS8FEK0BZVCN"
+        ],
+        "target": "static",
+        "pivot": {
+         "x": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Pivot NS",
+   "spec": "spec/05_scene_planning.md:1236; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.57
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.pivotNS, 1 N typed, Enter",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN80007S9M593WG0T2KXQ"
+       ],
+       "target": "static",
+       "pivot": {
+        "y": 1
+       }
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN80007S9M593WG0T2KXQ"
+        ],
+        "target": "static",
+        "pivot": {
+         "y": 1
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Pivot Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Keep proportions",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.keepProportions",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800FQ88XN373J5XKBNK"
+       ],
+       "keepProportions": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800FQ88XN373J5XKBNK"
+        ],
+        "keepProportions": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Use rotation pivot",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.useRotationPivot",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8003N8DQ9FNGTS2BEZK"
+       ],
+       "rotateAboutPivot": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8003N8DQ9FNGTS2BEZK"
+        ],
+        "rotateAboutPivot": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Element page Orient to path",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.element.orientToPath",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN80044EY4ZVB3H6CRF3T"
+       ],
+       "orientToPath": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN80044EY4ZVB3H6CRF3T"
+        ],
+        "orientToPath": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Keep proportions",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.keepProportions",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800GFZAYWXEECAGZWWX"
+       ],
+       "keepProportions": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800GFZAYWXEECAGZWWX"
+        ],
+        "keepProportions": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Use child drawing pivot",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.79
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.useChildDrawingPivot",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN80097DTB1KR8BMYPE53"
+       ],
+       "useChildDrawingPivot": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN80097DTB1KR8BMYPE53"
+        ],
+        "useChildDrawingPivot": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Orient to path",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.02
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.orientToPath",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN8002TKMGJPB1J5E2DSE"
+       ],
+       "orientToPath": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN8002TKMGJPB1J5E2DSE"
+        ],
+        "orientToPath": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Group on vector export",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.53
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.77
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.groupOnExport",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800TBE2A3M1Y1DGCPF7"
+       ],
+       "groupOnExport": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800TBE2A3M1Y1DGCPF7"
+        ],
+        "groupOnExport": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Add composite for export group",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.53
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.78
+    ],
+    [
+     "0.observed",
+     1.0
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on properties.peg.compositeForExportGroup",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800ZPZ0GJ4D0PBNNZHY"
+       ],
+       "compositeForExportGroup": true
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800ZPZ0GJ4D0PBNNZHY"
+        ],
+        "compositeForExportGroup": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Properties › Peg page Apply pivot to",
+   "spec": "spec/05_scene_planning.md:1237; 05 §8.1-§8.2, §1.2, §17; ruling F-5",
+   "action": [
+    "none"
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.54
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.35
+    ],
+    [
+     "0.observed",
+     1.01
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real click on the list, Down, Enter (scaling)",
+     "expected": {
+      "command": "anim.node.options.set",
+      "params": {
+       "nodeIds": [
+        "el_01K7JJN800S553HRWKXK2B41VA"
+       ],
+       "pivotAppliesTo": "scaling"
+      }
+     },
+     "sent": [
+      {
+       "command": "anim.node.options.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800S553HRWKXK2B41VA"
+        ],
+        "pivotAppliesTo": "scaling"
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Set Options Peg",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 154,
+   "sha256": "78132df3f4d0fbe7b02ecf95cea5912d210eeaa2b4e84557883639959eb2627d"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 269545,
+   "sha256": "0f2621817c7c548b5eb1eec4775a4b476a3d27cc1aa51febf52756dbfa09ce39"
+  },
+  {
+   "file": "share.json",
+   "bytes": 6968,
+   "sha256": "20dc2095789c60614c07b8af8132e150c77a375a7a50f98b7fc0d81775ad5b58"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 60511,
+   "sha256": "8109979e2f89ffe4947dd69a27dfad901e7a52834f55b723e1ce8a8f9167595b"
+  }
+ ]
+}

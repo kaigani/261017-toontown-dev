@@ -143,6 +143,8 @@ export interface EngineApi {
     pointerType?: 'mouse' | 'pen' | 'penEraser';
     events: unknown[];
     agentRequest?: number;
+    /** The grab a scene view's press recorded (`sceneGesture`; design note 2 §7): the gesture acts on what it found. */
+    grabId?: number;
   }): Promise<Envelope>;
   /** `gesture_abort` (P2; SI-135): a user press interrupted the agent gesture `agentRequest` the window was playing. */
   gestureAbort(agentRequest: number): Promise<void>;
@@ -174,6 +176,10 @@ export interface EngineApi {
    *  answers `{grabId, target}`; the release `{plan, envelopes}` or `{cancelled: true, error}` (E-10, E-23, E-28); the
    *  abort `{aborted: true}`. A refusal (no project, a stale generation, an unknown grab) is `{ok: false, error}`. */
   timingGesture(request: TimingGestureRequest): Promise<TimingGestureAnswer>;
+  /** `scene_gesture` (M6 C6.1b; design note 2 §7): a press in a scene view records what it grabs and answers
+   *  `{grabId, tool, grab}` (the release is `gestureCommit` with the grab id); an abort drops the grab (Escape, a lost
+   *  capture). On the generation the window follows (D-7b); a refusal is `{ok: false, error}`. */
+  sceneGesture(request: SceneGestureRequest): Promise<TimingGestureAnswer>;
   /** `canvas_presence`: this window's canvas for `viewId` is at `rect` (view pixels), or (`null`) went away. */
   canvasPresence(
     viewId: string,
@@ -238,6 +244,17 @@ export interface TimingLayout {
 export type TimingGestureRequest =
   | { readonly phase: 'press'; readonly layout: TimingLayout; readonly sample: TimingSample }
   | { readonly phase: 'release'; readonly grabId: number; readonly samples: readonly TimingSample[] }
+  | { readonly phase: 'abort'; readonly grabId: number };
+
+/** A scene view's press (view pixels, the modifiers held) or the abort of its grab (M6 C6.1b). */
+export type SceneGestureRequest =
+  | {
+      readonly phase: 'press';
+      readonly view: string;
+      readonly x: number;
+      readonly y: number;
+      readonly modifiers: readonly string[];
+    }
   | { readonly phase: 'abort'; readonly grabId: number };
 
 export type TimingGestureAnswer =
@@ -580,6 +597,23 @@ export function createEngineApi(transport: HostTransport): EngineApi {
             code: 'ipc.invalidResponse',
             message: 'the answer to a Timeline gesture is not an object',
           },
+        };
+      } catch (error) {
+        const failure = failureOf(error).error;
+        return { ok: false, error: failure ?? { code: 'ipc.failed', message: String(error) } };
+      }
+    },
+    async sceneGesture(request) {
+      try {
+        const v = decode(
+          await transport.invoke('scene_gesture', { json: gestureJson({ ...request, generation }) }),
+        );
+        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+          return { ok: true, value: v as Record<string, unknown> };
+        }
+        return {
+          ok: false,
+          error: { code: 'ipc.invalidResponse', message: 'the answer to a scene press is not an object' },
         };
       } catch (error) {
         const failure = failureOf(error).error;

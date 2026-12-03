@@ -128,6 +128,38 @@ export function scenePreview(
   return m && anchor && !(m[0] === 1 && m[1] === 0 && m[2] === 0 && m[3] === 1) ? reanchor(m, anchor) : m;
 }
 
+/**
+ * The preview of a drag with the Rotate, Skew or Scale tool in the Camera view (05 §5.3-§5.5; design note 4 §3.2;
+ * M6 C6.1b), from the answer's furniture (view pixels): the Rotate tool turns about its pivot marker (else the circle's
+ * centre) wherever the drag starts, except on the marker (a pivot drag); the Skew tool shears from a side or a skew
+ * handle; the Scale tool scales from a corner or a side and moves from inside. `anchor`: one node's pivot (the kernel
+ * applies a handle's factor or shear about it, SI-150). Null when the drag changes no occurrence.
+ */
+export function sceneToolPreview(
+  tool: 'rotate' | 'skew' | 'scale',
+  b: Box,
+  pivot: Pt | null,
+  circleCentre: Pt | null,
+  p0: Pt,
+  pn: Pt,
+  constrain: boolean,
+  anchor: Pt | null = null,
+): Affine | null {
+  if (tool === 'rotate') {
+    if (pivot && dist(pivot, p0) <= HANDLE_PX) return null;
+    const centre = pivot ?? circleCentre ?? ([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] as Pt);
+    const a0 = Math.atan2(p0[1] - centre[1], p0[0] - centre[0]);
+    const a1 = Math.atan2(pn[1] - centre[1], pn[0] - centre[0]);
+    let deg = wrapDeg(-((a1 - a0) * 180) / Math.PI);
+    if (constrain) deg = Math.round(deg / 15) * 15;
+    return rotateAbout((-deg * Math.PI) / 180, centre);
+  }
+  if (tool === 'skew') return scenePreview(b, null, p0, pn, constrain, true, anchor);
+  const h = sceneHandleAt(b, null, p0);
+  if (!h || h.kind === 'rotate' || h.kind === 'skew' || h.kind === 'pivot') return null;
+  return scenePreview(b, null, p0, pn, constrain, false, anchor);
+}
+
 function sceneAffine(
   b: Box,
   pivot: Pt | null,

@@ -1,0 +1,142 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1b/d44-stretch",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d44-flows.py <release build> <out> --only Stretch",
+ "manifest": {
+  "kind": "toontown.c43b.d44-flows",
+  "seconds": 24.4,
+  "rows": 2,
+  "named": [],
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "D-44 Stretch › OK: the choice sends exactly its commands and has its effect (05 §8.4; spec/05_scene_planning.md:1248)"
+  },
+  {
+   "ok": true,
+   "check": "D-44 Stretch › Cancel: the choice sends exactly its commands and has its effect (05 §8.4; spec/05_scene_planning.md:1248)"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Stretch › OK",
+   "spec": "05 §8.4; spec/05_scene_planning.md:1248",
+   "path": [
+    "Animation",
+    "Stretch"
+   ],
+   "choice": "OK",
+   "input": "real native menu Animation › Stretch, a real click on OK",
+   "expected": [
+    {
+     "command": "anim.stretch.apply",
+     "must": {
+      "nodeId": "el_01K7JJN800E60266B7HKYXMFDY",
+      "duration": 23
+     },
+     "absent": []
+    }
+   ],
+   "sent": [
+    {
+     "command": "anim.stretch.apply",
+     "params": {
+      "nodeId": "el_01K7JJN800E60266B7HKYXMFDY",
+      "duration": 23
+     }
+    }
+   ],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": [
+    1.0,
+    12.0
+   ],
+   "after": [
+    1.0,
+    23.0
+   ],
+   "ok": true,
+   "observed": {}
+  },
+  {
+   "name": "Stretch › Cancel",
+   "spec": "05 §8.4; spec/05_scene_planning.md:1248",
+   "path": [
+    "Animation",
+    "Stretch"
+   ],
+   "choice": "Cancel",
+   "input": "real native menu Animation › Stretch, a real click on Cancel",
+   "expected": [],
+   "sent": [],
+   "dryRuns": [],
+   "otherSent": [
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    },
+    {
+     "command": "timeline.view.set",
+     "params": {}
+    }
+   ],
+   "exact": true,
+   "effect": true,
+   "before": [
+    1.0,
+    12.0
+   ],
+   "after": [
+    1.0,
+    12.0
+   ],
+   "ok": true,
+   "observed": {}
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 127,
+   "sha256": "81d41539012a360de9f992b169f98b03c0bf160eab01eb032f94ee80ee61faab"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 2018,
+   "sha256": "296c2c66a7582970dba4aa01adaa2046443a33db9e9767989f9080dcf06e7c2c"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 984,
+   "sha256": "09b2b289905bdde1d0c44ea95eac5e989930c0ab7d98eb3162e2c4fcaf091730"
+  }
+ ]
+}

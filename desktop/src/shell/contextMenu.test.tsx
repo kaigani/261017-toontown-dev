@@ -121,7 +121,7 @@ describe('the dock tab checklist (01 §5.4)', () => {
 });
 
 describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
-  it('the Camera view with a scene tool: the general edit items only, as the Edit menu sends them', async () => {
+  it('the Camera view with a scene tool: the edit items as the Edit menu sends them, then 05 §3.2 lines 326-328', async () => {
     const h = await app();
     const view = await waitFor(() => el('cameraView.canvas'));
     await waitFor(() => {
@@ -131,13 +131,45 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
       fireEvent.contextMenu(view, { clientX: 50, clientY: 50 });
     });
     const menu = await screen.findByRole('menu', { name: 'Scene' });
-    expect([...menu.querySelectorAll('[role="menuitem"]')].map((e) => e.textContent)).toEqual([
+    // M6 C6.1 (design note 4 §3.5): stacking order, collapse and expand, the hierarchy navigation, attach and detach,
+    // previous and next motion point (M6 C6.2's, disabled), lock and unlock all, the display options.
+    expect(
+      [...menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]')].map(
+        (e) => e.textContent.split('arrives')[0],
+      ),
+    ).toEqual([
       'Cut',
       'Copy',
       'Paste',
       'Select All',
       'Deselect All',
+      'Bring to Front',
+      'Bring Forward',
+      'Send Backward',
+      'Send to Back',
+      'Collapse',
+      'Expand',
+      'Select Parent',
+      'Select Children',
+      'Select First Child',
+      'Select Previous Sibling',
+      'Select Next Sibling',
+      'Attach to Next Object',
+      'Detach from Parent',
+      'Previous Motion Point',
+      'Next Motion Point',
+      'Lock',
+      'Unlock All',
+      'Show All Pegs',
+      'Pivot Path',
+      'Peg Ghosts',
+      'Element Arms',
+      'Frame Markers',
+      'Bone Envelopes',
+      'Smooth Paths',
+      'Smooth Tool Furniture',
     ]);
+    expect(el('cameraView.sceneMenu.motionPoint.next').getAttribute('aria-disabled')).toBe('true');
     await waitFor(() => {
       expect(el('cameraView.sceneMenu.copy').getAttribute('aria-disabled')).toBe('false');
     });

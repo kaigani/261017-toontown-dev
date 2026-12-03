@@ -44,6 +44,13 @@ async function page(current: string, elements: Record<string, unknown>): Promise
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 }),
     'element.get': (p) => ok(elements[String(p['elementId'])]),
+    // The transform fields' read (M6 C6.1b): the kind's default static values.
+    'anim.node.get': (p) =>
+      ok({
+        kind: (elements[String(p['nodeId'])] as { elementType?: string } | undefined)?.elementType,
+        static: {},
+        options: {},
+      }),
     'anim.key.list': () =>
       ok({
         keys: [
@@ -95,16 +102,13 @@ describe('the Element page', () => {
     });
   });
 
-  it('the transform fields and velocity are present and disabled with owner M6 (E-59)', async () => {
+  it('the transform fields are live (M6 C6.1b, TransformFields.test.tsx); velocity stays disabled with its owner', async () => {
     await page('el_bob', { el_bob: BOB });
     await waitFor(() => {
-      expect(el('properties.element.rotation', HTMLElement)).toBeTruthy();
+      for (const id of ['rotation', 'skew', 'offsetEW', 'scaleNS', 'orientToPath']) {
+        expect(el(`properties.element.${id}`, HTMLInputElement).disabled).toBe(false);
+      }
     });
-    for (const id of ['rotation', 'skew', 'offsetEW', 'scaleNS', 'orientToPath']) {
-      const f = el(`properties.element.${id}`, HTMLInputElement);
-      expect(f.disabled).toBe(true);
-      expect(f.title).toContain('arrives with M6');
-    }
     expect(el('properties.element.velocity', HTMLButtonElement).title).toContain('M6 C6.2');
   });
 

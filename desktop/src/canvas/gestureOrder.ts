@@ -16,8 +16,9 @@ export interface GestureOrder<Request, Answer> {
   /** Reports the modal state, after every message before it. */
   report(modal: GestureModal): void;
   /** Sends a gesture's commit after every message before it, then reports the end of the modal state once the commit
-   *  has answered (or failed). Resolves with the commit's answer. */
-  commitThenEnd(request: Request): Promise<Answer>;
+   *  has answered (or failed). Resolves with the commit's answer. A request still being completed (a scene view's
+   *  commit waits for its press's grab id, M6 C6.1b) keeps its place: nothing after it is sent before it. */
+  commitThenEnd(request: Request | PromiseLike<Request>): Promise<Answer>;
 }
 
 export function gestureOrder<Request, Answer>(
@@ -29,7 +30,7 @@ export function gestureOrder<Request, Answer>(
       chain = chain.then(() => engine.report({ modal })).catch(() => undefined);
     },
     commitThenEnd(request) {
-      const sent = chain.then(() => engine.gestureCommit(request));
+      const sent = chain.then(() => request).then((r) => engine.gestureCommit(r));
       const end = () => engine.report({ modal: null });
       chain = sent.then(end, end).catch(() => undefined);
       return sent;

@@ -18,6 +18,7 @@ import { AidGroupItem } from './toolbarGroups';
 import { AID_GROUPS, ITEM_LABELS, ITEM_OWNERS, itemRef } from './toolbarItems';
 import { enabledIn, useAvailability } from './useAvailability';
 import { useReadGate } from '../state/readGate';
+import { ANIMATION_TOOLS } from './animationTools';
 
 const INDEX = COMMAND_INDEX as unknown as Readonly<
   Record<string, { readonly label?: string; readonly milestone?: string } | undefined>
@@ -344,6 +345,97 @@ function DrawingToolButtons() {
   );
 }
 
+/** The Animation tools palette (05 §5.0; M6 C6.1, design note 4 §3.3): the scene tools in 05's order, Motion and Motion
+ *  recording disabled with their owner (ruling F-2), then peg-only mode. The pressed tool is the kernel's
+ *  (`anim.tool.get`, `anim.tool.changed`); availability is the kernel's (O-10). */
+export function AnimationToolButtons() {
+  const { engine } = useShell();
+  const actions = useActions();
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    let off: (() => void) | null = null;
+    const read = () => {
+      void engine
+        .run('anim.tool.get', {})
+        .done.then((env) => {
+          const r = (env.status === 'ok' ? (env.result ?? {}) : {}) as { tool?: string };
+          if (!stopped) setActive(r.tool ?? null);
+        })
+        .catch(() => undefined);
+    };
+    read();
+    void engine
+      .onEvent((e) => {
+        if (e.name === 'anim.tool.changed' || e.name === 'project.opened' || e.name === 'project.closed')
+          read();
+      })
+      .then((u) => {
+        if (stopped) u();
+        else off = u;
+      });
+    return () => {
+      stopped = true;
+      off?.();
+    };
+  }, [engine]);
+  const refs = useMemo(
+    () => [
+      ...ANIMATION_TOOLS.filter((t) => !t.owner).map((t) => ({
+        commandId: 'anim.tool.set',
+        params: { tool: t.tool },
+      })),
+      { commandId: 'anim.pegOnlyMode.set', params: {} },
+    ],
+    [],
+  );
+  const availability = useAvailability(refs);
+  const pegOnly = availability({ commandId: 'anim.pegOnlyMode.set', params: {} });
+  return (
+    <>
+      {ANIMATION_TOOLS.map((t) => {
+        const ref = { commandId: 'anim.tool.set', params: { tool: t.tool } };
+        const disabled = t.owner !== undefined || !enabledIn(availability(ref));
+        return (
+          <button
+            key={t.tool}
+            type="button"
+            className="tool-button"
+            disabled={disabled}
+            aria-pressed={active === t.tool}
+            title={t.owner ? `${t.label} arrives with ${t.owner}` : t.label}
+            data-tt-role="button"
+            data-tt-id={`animationTools.${t.tool}`}
+            data-tt-command="anim.tool.set"
+            data-tt-params={JSON.stringify({ tool: t.tool })}
+            {...(t.owner ? { 'data-tt-owner': t.owner } : {})}
+            onClick={() => {
+              if (!t.owner) void actions.run('anim.tool.set', { tool: t.tool });
+            }}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className="tool-button"
+        disabled={!enabledIn(pegOnly)}
+        aria-pressed={pegOnly?.checked === true}
+        title="Peg-only mode: picking an element selects its parent peg (05 §6.1)"
+        data-tt-role="button"
+        data-tt-id="animationTools.pegOnlyMode"
+        data-tt-command="anim.pegOnlyMode.set"
+        onClick={() => {
+          void actions.run('anim.pegOnlyMode.set', {});
+        }}
+      >
+        Peg-only
+      </button>
+    </>
+  );
+}
+
 /** The tool palettes, docked vertically on the left (binding convention). The Drawing tools palette holds the drawing
  *  tools (M4 C4.3b); the other palettes' tools arrive with their owners. */
 export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undefined; fullScreen: boolean }) {
@@ -375,6 +467,7 @@ export function ToolPaletteRail({ layout, fullScreen }: { layout: Layout | undef
               {(info?.title ?? p.id).slice(0, 1)}
             </span>
             {p.id === 'drawingTools' && <DrawingToolButtons />}
+            {p.id === 'animationTools' && <AnimationToolButtons />}
           </div>
         );
       })}

@@ -1128,6 +1128,58 @@ async function surfaces(): Promise<Surface[]> {
     props.handlers['element.get'] = () => ok(facts);
     props.handlers['anim.key.list'] = () =>
       ok({ keys: [{ frame: 1, channels: ['position'], constant: [] }] });
+    // The transform fields (M6 C6.1b): the node's static values and options, and its animated values (F-5's hint).
+    const isPeg = facts.elementType === 'peg';
+    props.handlers['anim.node.get'] = () =>
+      ok({
+        id: elementId,
+        kind: facts.elementType,
+        static: {
+          position: { x: 1, y: -2, z: 0 },
+          rotation: 0,
+          skew: 0,
+          scale: { x: 1, y: 1 },
+          ...(isPeg
+            ? { pivot: { x: 0, y: 0 } }
+            : { rotationPivot: { x: 0, y: 0 }, scalePivot: { x: 0, y: 0 } }),
+        },
+        options: isPeg
+          ? {
+              keepProportions: false,
+              orientToPath: false,
+              pivotAppliesTo: 'rotation',
+              useChildDrawingPivot: false,
+            }
+          : { keepProportions: false, orientToPath: false, rotateAboutPivot: false },
+        channels: [],
+        loop: { loops: 1, loopType: null, positionLoop: null, cycleLength: null },
+        parentId: null,
+        childIds: [],
+      });
+    props.handlers['anim.evaluate'] = () =>
+      ok({
+        frames: [
+          {
+            frame: 5,
+            nodes: [
+              {
+                id: elementId,
+                kind: facts.elementType,
+                localFrame: 5,
+                animated: {
+                  position: { x: isPeg ? 0.5 : 0, y: 0, z: 0 },
+                  rotation: 0,
+                  scale: { x: 1, y: 1 },
+                  skew: 0,
+                  pivot: { x: 0, y: 0 },
+                  velocity: 0,
+                  orientAngle: 0,
+                },
+              },
+            ],
+          },
+        ],
+      });
     mount(props, 'properties');
     await screen.findByText('Draw on Top Layer');
     mark(props);
@@ -1135,6 +1187,7 @@ async function surfaces(): Promise<Surface[]> {
       fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
     });
     await screen.findByText('Duration');
+    await screen.findByText('Transformation');
     out.push(await settled(surface, document.body));
     cleanup();
   }

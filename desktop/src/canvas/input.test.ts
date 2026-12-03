@@ -141,7 +141,7 @@ describe('the overlay of every tool (SI-138)', () => {
     for (let i = 0; i < d.length; i += 6) colours.add(d.slice(i + 2, i + 6).join(','));
     expect([...colours]).toEqual([[32, 128, 255, 255].map((c) => c / 255).join(',')]);
     const ink = gestureOverlay(drag, { tool: 'brush', ink: [255, 0, 0, 255], width: 6 });
-    expect(ink?.data.slice(2, 6)).toEqual([1, 0, 0, 1]);
+    expect(Array.from(ink?.data.slice(2, 6) ?? [])).toEqual([1, 0, 0, 1]);
     expect(gestureOverlay([], { tool: 'brush', ink: [0, 0, 0, 255], width: 1 })).toBeNull();
   });
 });

@@ -133,6 +133,11 @@ export function ViewPanel({ panelId }: { panelId: string }) {
   );
   // The window's current type (`view.list`), shown on the type buttons (ruling D-30, group 1).
   const [viewType, setViewType] = useState<string | null>(null);
+  // The type shown, for the notice handler (the subscription is made once per engine).
+  const shownType = useRef<string | null>(null);
+  useEffect(() => {
+    shownType.current = viewType;
+  }, [viewType]);
   useEffect(() => {
     let stopped = false;
     let off: (() => void) | null = null;
@@ -151,7 +156,13 @@ export function ViewPanel({ panelId }: { panelId: string }) {
     read();
     void engine
       .onEvent((e) => {
-        if (e.name === 'shell.view' || e.name === 'project.opened') read();
+        // A pan or a zoom changes no type: only this window's notice naming another type is read for (M6 C6.1b, the
+        // Top view's navigation budget: every view window read `view.list` at every zoom step of any of them).
+        if (e.name === 'project.opened') read();
+        if (e.name === 'shell.view') {
+          const p = (e.payload ?? {}) as { viewId?: unknown; type?: unknown };
+          if (p.viewId === panelId && p.type !== shownType.current) read();
+        }
       })
       .then((u) => {
         if (stopped) {

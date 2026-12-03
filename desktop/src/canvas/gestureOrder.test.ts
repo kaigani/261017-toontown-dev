@@ -90,4 +90,32 @@ describe('the order of a gesture window messages (SI-157)', () => {
       'send on select',
     ]);
   });
+
+  it("a commit still waiting for its press's grab id keeps its place: the next gesture's report waits for it", async () => {
+    // M6 C6.1b (design note 2 §7): a scene view's release names the grab its press recorded, answered later.
+    const f = fakeEngine();
+    const o = gestureOrder(f.engine);
+    let grab: (id: string) => void = () => undefined;
+    const completed = new Promise<string>((resolve) => {
+      grab = resolve;
+    });
+    const answered = o.commitThenEnd(completed);
+    o.report({ kind: 'gesture', title: 'rotate' });
+    await settle();
+    // Nothing goes out before the commit has its grab id.
+    expect(f.log).toEqual([]);
+    grab('drag with grab 7');
+    await settle();
+    expect(f.log).toEqual(['send commit drag with grab 7']);
+    await f.answer();
+    await expect(answered).resolves.toBe('env drag with grab 7');
+    await f.answer();
+    expect(f.log).toEqual([
+      'send commit drag with grab 7',
+      'answer commit drag with grab 7',
+      'send end',
+      'answer end',
+      'send on rotate',
+    ]);
+  });
 });

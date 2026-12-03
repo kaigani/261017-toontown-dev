@@ -152,3 +152,67 @@ declarations; `screenshot` captures the Top and Side windows.
   workstation, plus the gesture rule's refusal with an agent's lock between press and release.
 - **Budgets** (plan §11): the work per frame while panning, zooming and dragging in a Top view on the M5 §6.2 scene with
   all pegs shown (the M4 frame probe, `CadenceProbe`), receipts under `reviews/evidence/M6-C6.1b/`.
+
+## 7. As built (C6.1b, in progress; for the handoff)
+
+Where the window departs from §2-§6 or settles what they leave open:
+
+- **§3.2 the host commands.** One Tauri command, `scene_gesture {generation, phase: "press" | "abort"}`, as the
+  Timeline's `timing_gesture`, in place of two (`scene_press`, `scene_abort`); the release is `gesture_commit` with
+  `grabId` (stripped by the host, `pointer_in_window_grab`). The press answers its grab structured,
+  `{kind: "handle" | "inside" | "arm" | "ghost" | "wedge" | "empty", handle?, index?, pegId?, childId?}` (it answered
+  the Rust debug text). The commit keeps its place in the gesture order while it waits for the press's grab id
+  (`gestureOrder.ts` takes a pending request).
+- **§3.2 previews.** Select and Transform keep M4's classifier over the selection's union; Rotate, Skew and Scale preview
+  from the answer's furniture (`preview.ts` `sceneToolPreview`); the Top and Side views preview a move from inside the
+  box, dragging the selected elements edge-on and the furniture alone (`sceneOverlay.ts` `split`). An element arm's
+  drag turns its peg's children about the peg's pivot and a ghost's drag moves its child, from the press's grab (the
+  preview moves those elements, not the selection).
+- **§3.5 the scene menu's targets.** The items that act on elements (Arrange, Collapse / Expand, Attach, Detach, Lock)
+  name the scene view's selection when the menu opens: found by the D-39 rows, where Lock without ids locked the
+  command's default, a row selected in the Timeline. The D-39 rows of the items the open menu completes (those, and
+  the display toggles) run in the OS form; the MCP form names them with that reason.
+- **§3.6 the slot switch, a kernel fix.** A first switch copies the view to both slots and changes only the active
+  slot; it was not announced, so the chrome's label stayed on A (found by the D-39 rows). Every switch is announced.
+- **§3.2 cursors.** `sceneCursor.ts`: the kernel's hit order and radii over the furniture; the Rotate tool shows its
+  cursor anywhere around its circle (a drag anywhere there rotates, the kernel's `Handle::Circle`).
+- **§3.6** the slot button reads `Slot A` / `Slot B` and reports the slot as its `data-tt-value`.
+- **§3.7** three groups: Transformation (offsets, rotation, skew, scale), Controls (the options, the pivots, Apply pivot
+  to), Advanced (the peg's export group); the drawing group is the page's Type and Deformable above them. Keep
+  proportions is the panel's: a scale commit sends both values in the kept ratio (the command keeps an omitted axis).
+  Distances: the unit in the field's label, the direction suffix in its value (typed suffixes read back, either case);
+  skew refused in the field outside -89 to 89. `anim.evaluate` became a GUI read (it was agent-only): F-19 item 1's
+  hint reads it.
+- **§3.8** Stretch acts on the current element; its default is the element's duration (a looped node's cycle length is
+  not the default yet).
+- **§3.9** the kernel completes the switch's `visible` for one node and marks it (`toggle_fill`), so the row and the row
+  menu's Show Motion Path (a check item) send the next state; `anim.display.changed` now re-reads every watched
+  reference's availability (the display items' marks too). Peg Reset already sent `anim.reset.apply`.
+- **§4** the arrows act when the scene view is the active one and has the keyboard (the focus in it, or nowhere).
+- **§6** `playbackRenders.test.tsx` needs no change: `CanvasView` is on its allow-list as one component for every view
+  type. The D-39 table's share became three-way by family (`xsheet`, `scene`, rest); CI gains `scene gui` on both
+  systems (42 jobs).
+- **§6 budgets (plan §11 rows 1 and 5)** (`scripts/c61-top-measure.py`, release, this workstation, the plan's scene:
+  1,000 elements, 200 pegs keyed every 4 frames, every path shown; receipts `reviews/evidence/M6-C6.1b/
+  top-measure-handoff-{1,2}.json` on the handoff's build, the earlier ones in `earlier/`). **Idle:** work p95 0.2 ms,
+  no long interval (**meets**). **Drags** (20 a run, each committed and undone): work p95 6.2 and 6.3 ms, long
+  intervals 0.7 and 0.3 % (**meets**). **Navigation** (60 zoom steps and pans): work p95 20.9 and 20.7 ms (bound 8 ms),
+  long intervals 1.7 and 2.7 % (bound 1 %): **not met**. A CPU profile of the page during the navigation named the
+  overlay's geometry: each new Top answer rebuilt the triangles of 1,000 segments, 200 paths and their frame ticks with
+  a `number[]` push per float, copied again when the layers were combined, with garbage collection about 7 % of the
+  time; the scene answer's parse is 1.3 ms (new metric `sceneParseMs`). `ViewTris` now fills a growable typed array
+  and appends in one copy (long intervals from 5 to 20 % down to 1.3 to 3.3 %), but the build itself, about 21 ms once
+  per answer, is inside the measured frame. **Release to the frame drawing the commit (row 5, newly read in the
+  window):** p50 207 and 150 ms, p95 217 and 192 ms on this scene (the commit's answer about 31 ms, then 106 to 165
+  ms to the frame: the same per-answer rebuild and the reads after the change notice). Row 5's 50 ms is the sample
+  scene's bound; this scene has none in the plan, so the figure is reported, not described as met. After an undo the
+  canvas shows the restored box 0.29 to 0.82 s later as read through the UI tree (most about 0.3 s; the reading itself
+  takes part of it). **A fault of the measurement, found and fixed:** the earlier receipts' "12 of 20 drags committed"
+  was the script reading the furniture box 0.3 s after each undo, while the canvas still showed the dragged box, so
+  the next press landed on a neighbour and selected it (no step); it now awaits the box's return and records each
+  drag's outcome. Excluded too: the window's reads after each view notice (narrowed in the view chrome and the view
+  panel; the store's availability read after a view notice stays, since a zoom can change a reference's
+  availability). Proposed (for a ruling, not built): build the Top and Side overlay off the page's thread or
+  incrementally, thin each path's points by the 2-pixel rule in the kernel as its ticks are, and draw the still and
+  the moving overlay as two buffers so a drag's frame moves only its part; the first also shortens release to the
+  committed frame.

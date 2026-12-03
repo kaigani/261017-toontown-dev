@@ -77,6 +77,7 @@ COVERAGE: dict[str, dict] = {
     "dialog:Background Colour": {"rows": ["Background Colour (Timeline row) › OK", "Background Colour (Timeline row) › Cancel"]},
     "dialog:Change Start Frame": {"rows": ["Change Start Frame › OK", "Change Start Frame › Cancel"]},
     "dialog:Change Duration": {"rows": ["Change Duration › OK", "Change Duration › Cancel"]},
+    "dialog:Stretch": {"rows": ["Stretch › OK", "Stretch › Cancel"]},
     "dialog:Change Loops": {"rows": ["Change Loops › OK", "Change Loops › Cancel"]},
     "dialog:Extend Children Exposure": {"rows": ["Extend Children Exposure › OK", "Extend Children Exposure › Cancel"]},
     # M5 C5.2b: the cell dialogs of both views (scripts/c43-d44-flows.py `xsheet_rows`).

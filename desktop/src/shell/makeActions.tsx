@@ -150,6 +150,21 @@ export function makeActions(
     }
   };
 
+  /** A looped node's cycle length (`anim.node.get`'s `loop.cycleLength`), or null when it is not looped or the read
+   *  fails: the Stretch dialog's default (05 §8.4). */
+  const readCycle = async (nodeId: string): Promise<number | null> => {
+    try {
+      const env = await services.engine.run('anim.node.get', { nodeId }).done;
+      const r: unknown = env.status === 'ok' ? env.result : null;
+      const loop = typeof r === 'object' && r !== null ? (r as Record<string, unknown>)['loop'] : null;
+      const c =
+        typeof loop === 'object' && loop !== null ? (loop as Record<string, unknown>)['cycleLength'] : null;
+      return typeof c === 'number' && c >= 1 ? c : null;
+    } catch {
+      return null;
+    }
+  };
+
   /** Save As with the native location choice; null when the user cancels the choice. */
   const saveAs = async (): Promise<Envelope | null> => {
     const path = await pick('save', 'Save As');
@@ -320,6 +335,42 @@ export function makeActions(
             />
           ));
           return ref ? sent : null;
+        }
+        return run(command, p);
+      }
+      // Animation › Stretch… (05 §8.4; design note 4 §3.8; D-44): the new duration of the current element's animation,
+      // from its current duration. OK sends the command while the dialog stays open (E-85): taken, it closes; refused,
+      // it stays with the value and the reason under the field (E-53). Cancel and Escape send nothing.
+      case 'anim.stretch.apply': {
+        if (p['duration'] === undefined) {
+          const id = typeof p['nodeId'] === 'string' ? p['nodeId'] : state()?.element?.id;
+          if (!id) return run(command, p);
+          const current = await readElement(id);
+          // The span the command re-times (05 §8.4): a looped node's cycle, else its duration.
+          const cycle = await readCycle(id);
+          const duration =
+            cycle ?? (typeof current['duration'] === 'number' ? Math.max(1, current['duration']) : 1);
+          let sent: Envelope | null = null;
+          const render = (close: (n: number | null) => void) => (
+            <NumberDialog
+              id="animStretch"
+              title="Stretch"
+              label="New duration (frames)"
+              initial={duration}
+              min={1}
+              max={100_000}
+              command={command}
+              submit={async (n) => {
+                const answer = await sendTyped(command, { ...p, nodeId: id, duration: n });
+                sent = answer.env;
+                return answer.refusal;
+              }}
+              onDone={close}
+            />
+          );
+          // The title written where the dialog opens (the D-44 inventory, scripts/c43_d44_coverage.py).
+          const n = await dialogs.open<number>('Stretch', render);
+          return n === null ? null : sent;
         }
         return run(command, p);
       }

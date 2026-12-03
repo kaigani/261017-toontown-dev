@@ -1,0 +1,74 @@
+// The scene tools' hover cursor (05 line 359; design note 4 §3.2; M6 C6.1b): the kernel's hit order and radii over the
+// answer's furniture, in view pixels.
+import { describe, expect, it } from 'vitest';
+
+import { sceneCursor } from './sceneCursor';
+import type { StagingFurniture } from './sceneStaging';
+
+const box = [100, 100, 200, 160] as [number, number, number, number];
+const corners = [
+  [100, 100],
+  [200, 100],
+  [200, 160],
+  [100, 160],
+] as [number, number][];
+const mids = [
+  [150, 100],
+  [200, 130],
+  [150, 160],
+  [100, 130],
+] as [number, number][];
+
+const furniture = (tool: string, extra: Partial<StagingFurniture> = {}): StagingFurniture => ({
+  tool,
+  box,
+  handles: [
+    ...corners.map((at, index) => ({ kind: 'corner' as const, index, at })),
+    ...mids.map((at, index) => ({ kind: 'side' as const, index, at })),
+  ],
+  pivot: null,
+  circle: null,
+  ...extra,
+});
+
+describe('the scene hover cursor', () => {
+  it('Transform: corners and sides scale, inside moves, outside a corner rotates, the pivot moves the pivot', () => {
+    const f = furniture('scene:transform', { pivot: [150, 130] });
+    expect(sceneCursor(f, [], [101, 101])).toBe('nwse-resize');
+    expect(sceneCursor(f, [], [199, 101])).toBe('nesw-resize');
+    expect(sceneCursor(f, [], [150, 99])).toBe('ns-resize');
+    expect(sceneCursor(f, [], [201, 130])).toBe('ew-resize');
+    expect(sceneCursor(f, [], [150, 130])).toBe('crosshair');
+    expect(sceneCursor(f, [], [140, 120])).toBe('move');
+    expect(sceneCursor(f, [], [212, 90])).toBe('grab');
+    expect(sceneCursor(f, [], [260, 260])).toBe('');
+  });
+
+  it('Select shows no pivot handle; Skew has no corners nor rotation zone; skew handles shear along their side', () => {
+    expect(sceneCursor(furniture('scene:select', { pivot: [150, 130] }), [], [150, 130])).toBe('move');
+    const skew = furniture('scene:skew', {
+      handles: [
+        { kind: 'skew', index: 0, at: [150, 88] },
+        { kind: 'skew', index: 1, at: [212, 130] },
+      ],
+    });
+    expect(sceneCursor(skew, [], [150, 88])).toBe('ew-resize');
+    expect(sceneCursor(skew, [], [212, 130])).toBe('ns-resize');
+    expect(sceneCursor(skew, [], [212, 90])).toBe('');
+  });
+
+  it('Rotate: anywhere around its circle rotates, except on the pivot', () => {
+    const f = furniture('scene:rotate', {
+      handles: [],
+      pivot: [150, 130],
+      circle: { centre: [150, 130], radius: 70 },
+    });
+    expect(sceneCursor(f, [], [400, 400])).toBe('grab');
+    expect(sceneCursor(f, [], [150, 130])).toBe('crosshair');
+  });
+
+  it('a frame marker shows the pointing hand; nothing under the pointer leaves the default', () => {
+    expect(sceneCursor(null, [[50, 50]], [52, 51])).toBe('pointer');
+    expect(sceneCursor(null, [[50, 50]], [60, 60])).toBe('');
+  });
+});

@@ -140,7 +140,11 @@ fn keep_world(cx: &mut Cx, before: &[Before], frame: f64) -> Result<bool, Comman
 
 /// `anim.peg.create`: a scene to create the peg in (`element.create`'s rule), or with `wrapIds` the nodes' own.
 pub(crate) fn precheck_peg(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    if v.get("wrapIds").is_some_and(|w| !w.is_null()) {
+    if let Some(w) = v.get("wrapIds").filter(|w| !w.is_null()) {
+        // The handler's own refusal of an empty list (the Animation menu's Add Parent Peg with nothing selected).
+        if w.as_array().is_some_and(Vec::is_empty) {
+            return Err(bad("/wrapIds", "`wrapIds` names no node"));
+        }
         return Ok(());
     }
     super::timing::scene_id(cx, None).map(|_| ())

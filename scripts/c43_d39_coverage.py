@@ -77,6 +77,25 @@ DRAWING_MENU = {"flatten": "Flatten", "optimize": "Optimize", "smooth": "Smooth"
                 "rotate.90ccw": "Rotate 90° CCW", "rotate.180": "Rotate 180°", "group": "Group", "ungroup": "Ungroup",
                 "cut": "Cut", "copy": "Copy", "paste": "Paste", "selectAll": "Select All", "deselectAll": "Deselect All"}
 SCENE_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "selectAll": "Select All", "deselectAll": "Deselect All"}
+#: M6 C6.1b: the scene family's own items of the views' context menu (05 §3.2 lines 326-328; design note 4 §3.5).
+SCENE_OWN = {"order.front": "Bring to Front", "order.forward": "Bring Forward", "order.backward": "Send Backward",
+             "order.back": "Send to Back", "collapse": "Collapse", "expand": "Expand", "select.parent": "Select Parent",
+             "select.children": "Select Children", "select.firstChild": "Select First Child",
+             "select.prevSibling": "Select Previous Sibling", "select.nextSibling": "Select Next Sibling",
+             "attach": "Attach to Next Object", "detach": "Detach from Parent", "lock": "Lock", "unlockAll": "Unlock All",
+             "display.allPegs": "Show All Pegs", "display.pivotPath": "Pivot Path", "display.pegGhosts": "Peg Ghosts",
+             "display.arms": "Element Arms", "display.frameMarkers": "Frame Markers",
+             "display.envelopes": "Bone Envelopes", "display.smoothPaths": "Smooth Paths",
+             "display.antialiasToolOverlays": "Smooth Tool Furniture"}
+#: M6 C6.1b: the Element and Peg pages' transform fields and options (05 §8.1-§8.2; ruling F-5), by control id suffix.
+TRANSFORM = {"offsetEW": "Offset EW", "offsetNS": "Offset NS", "offsetFB": "Offset FB", "rotation": "Rotation",
+             "skew": "Skew", "scaleEW": "Scale EW", "scaleNS": "Scale NS", "keepProportions": "Keep proportions",
+             "orientToPath": "Orient to path"}
+ELEMENT_ONLY = {"rotationPivotEW": "Rotation pivot EW", "rotationPivotNS": "Rotation pivot NS",
+                "scalePivotEW": "Scale pivot EW", "scalePivotNS": "Scale pivot NS", "useRotationPivot": "Use rotation pivot"}
+PEG_ONLY = {"pivotEW": "Pivot EW", "pivotNS": "Pivot NS", "useChildDrawingPivot": "Use child drawing pivot",
+            "groupOnExport": "Group on vector export", "compositeForExportGroup": "Add composite for export group",
+            "pivotAppliesTo*": "Apply pivot to"}
 AGENT_ACCESS = ["port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes", "askInApp", "letAgentMoveView",
                 "highlightAgentChanges", "typedTools", "persist"]
 PEN_SLIDERS = {"minSize": "Minimum size", "maxSize": "Maximum size", "smoothness": "Smoothness", "tipAngle": "Tip angle"}
@@ -217,6 +236,9 @@ COVERAGE: dict[str, dict] = {
        for i, label in SCENE_MENU.items()},
     **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
        for i, label in SCENE_MENU.items()},
+    **{f"cameraView.sceneMenu.{i}": {"rows": [f"Camera view context menu (scene tool) › {label}"]}
+       for i, label in SCENE_OWN.items()},
+    "cameraView.slot": {"rows": both("slot")},
     # Dialog buttons: their D-44 rows.
     "checkProject.repair": {"d44": ["Check Project › Repair"]},
     "confirmSheet.accept": {"d44": ["Confirmation sheet › Accept"]},
@@ -328,14 +350,15 @@ COVERAGE: dict[str, dict] = {
     "timeline.scroll": {"rows": ["Timeline › scroll bar"]},
     "timeline.row.*.collapsed": {"rows": ["Timeline › row disclosure"]},
     "timeline.row.*.visible": {"rows": ["Timeline › row visibility"]},
+    "timeline.row.*.path": {"rows": ["Timeline › row motion-path switch"]},
+    "timeline.rowMenu.timeline.row.pathDisplay": {"rows": ["Timeline row menu › Show Motion Path"]},
     **{f"timeline.rowMenu.timeline.row.{i}": {"rows": [f"Timeline row menu › {label}"]} for i, label in TL_ROW_MENU.items()},
     **{f"timeline.cellMenu.timeline.cell.{i}": {"rows": [f"Timeline cell menu › {label}"]} for i, label in TL_CELL_MENU.items()},
     **{f"timeline.rulerMenu.timeline.ruler.{i}": {"rows": [f"Timeline ruler menu › {label}"]}
        for i, label in TL_RULER_MENU.items()},
     # Ruling E-50 item 1: the row context's Rename opens the in-place editor a double click opens (04 §4.1).
     "timeline.rowMenu.timeline.row.rename": {"rows": ["Timeline row menu › Rename (in place)"]},
-    "timeline.rowMenu.timeline.row.pegReset": {"reason": "anim.reset.apply arrives with M6 C6.1 (registered, not "
-                                                         "implemented): the item is disabled with that reason"},
+    "timeline.rowMenu.timeline.row.pegReset": {"rows": ["Timeline row menu › Peg Reset"]},
     # Ruling E-47: the items 04 lines 704-706 require whose command a later checkpoint implements (registered, not
     # implemented): each is shown disabled with the kernel's "arrives with" reason. Items whose command is deferred, or
     # that no command performs yet, render as placeholders and are not commanded controls.
@@ -388,6 +411,9 @@ COVERAGE: dict[str, dict] = {
     "properties.element.deformable": {"rows": ["Properties › Element page Deformable"]},
     "properties.peg.loops": {"rows": ["Properties › Peg page loops"]},
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
+    **{f"properties.element.{i}": {"rows": [f"Properties › Element page {label}"]}
+       for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
+    **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},
     **{c: {"d44": d44_both(n)} for c, n in XS_SUBMITS.items()},
 }
 
@@ -401,6 +427,8 @@ NUMERIC: dict[str, str] = {
     "toolOptions.thickness": "Tool options › Pencil: fixed thickness",
     "toolOptions.snapRadius": "Tool options › Polyline: snap radius",
     "properties.peg.loops": "Properties › Peg page loops",
+    "properties.element.skew": "Properties › Element page Skew",
+    "properties.peg.skew": "Properties › Peg page Skew",
     **{f"agentAccess.{k}": f"Preferences › Agent access › {k}"
        for k in ("port", "maxJobs", "maxBatchSteps", "maxInlineImagePx", "maxInlineBytes")},
 }
