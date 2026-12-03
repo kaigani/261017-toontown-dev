@@ -178,9 +178,12 @@ not a test to edit.
   not share, and, since round 1 (ruling F-30 item 1, C61P-R1S-03), **everything its structure holds alone**: its own
   entry collection trees and validated-entry map, and its object index's own entry tree, radix tables, cross-claim map,
   and the leaves and shards its neighbour does not share (`Document::structure_owned_beside`,
-  `Document::index_owned_beside`; `session::structure_weight`, also for the history's snapshot steps). On 20,000 small
-  entries a kept document holds about 3.4 MB and the estimate is 0.99 of what the allocator shows
-  (`c61p_index_weight`). **The memory total is not a running sum** (§3 item 5 said it would be): the log sums its records'
+  `Document::index_owned_beside`; `session::structure_weight`). On 20,000 small entries a kept document holds about
+  3.4 MB and the estimate is 0.99 of what the allocator shows (`c61p_index_weight`). **The history's snapshot step**
+  (a checkpoint restore) counts what the history holds alone (ruling F-38 item 1, C61P-R2-02): the replaced
+  document's entries, index and maps beside the restored one, and the collection trees each boxed clone copies; the
+  restored document is the live one, shared. Round 1 counted both documents beside each other, 1.57 times what the
+  history held; now 0.99 (the reviewer's `c61p_r2_memory`). **The memory total is not a running sum** (§3 item 5 said it would be): the log sums its records'
   weights afresh at each commit (`OpenProject::fit_log_budget`), 0.019 ms at 10,000 records
   (`c61p_measurements::log_budget_accounting_at_ten_thousand_records`), so the sum was not built (F-30 item 5).
 - **The key-list diff** (§3 item 6): **not built**; its premise does not hold for adding or removing keys (§10; ruling

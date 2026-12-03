@@ -4,8 +4,9 @@
 //! change copies radix middle tables and leaves. On a document of many small entries (20,000 pegs and
 //! the sample's entries) with 256 alternating renames of one peg, the revision log's estimate (`hooks::log_counted`)
 //! is within 1.5 times of what the counting allocator shows the log held (`hooks::log_take`, then dropped), and with a
-//! small budget the log releases records to stay within it. The undo history's snapshot step counts its documents'
-//! own index trees too.
+//! small budget the log releases records to stay within it. The undo history's snapshot step counts the replaced
+//! document's own index tree too (what the history holds alone, F-38 item 1; the reviewer's `c61p_r2_memory` measures
+//! it against the allocator).
 #![cfg(feature = "test-hooks")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::print_stdout, missing_docs, reason = "test")]
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_wrap, reason = "statistics")]
@@ -119,8 +120,9 @@ fn a_snapshot_step_counts_its_documents_own_index_trees() {
     renames(&h, &peg, 1);
     ok(&h, "checkpoint.restore", json!({ "name": "f30" }));
     let (_, after) = tt_executor::hooks::history_counted(&h).unwrap();
-    // The restore's step keeps two documents whose indexes each own a tree of every entry (about 20,000 × 64 B).
+    // The restore's step keeps the replaced document, whose index owns a tree of every entry (about 20,000 × 64 B);
+    // the restored one is the live document's (F-38 item 1).
     let step = after - before;
     println!("the snapshot step and the rename counted {step} B");
-    assert!(step > PEGS * 64, "the step counts both documents' own index trees: {step} B");
+    assert!(step > PEGS * 64, "the step counts the replaced document's own index tree: {step} B");
 }

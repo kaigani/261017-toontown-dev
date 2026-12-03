@@ -54,9 +54,13 @@ pub const MEMORY_BOUND: usize = 1 << 30;
 
 /// The memory a step's change holds in bytes, estimated once when it is recorded (M5 ruling E-73: the heap of its
 /// values, not their serialised length; [`crate::heap`]): for patches, every entry commit with its operations; for a
-/// snapshot step, the entries `before` and `after` do not share (the shared ones are the live document's at the time,
-/// copy-on-write; once later edits replace them there, the step holds them alone, which is M11 C11.1's ticket with the
-/// revision log, the merge note's known limits).
+/// snapshot step, what `before` holds beside `after`. A snapshot step is recorded by a checkpoint restore, when
+/// `after` is the live document (shared with it, and with the checkpoint, copy-on-write): the history holds alone
+/// `before`'s entries, object index and derived maps that `after` does not share, and the entry collection trees each
+/// boxed clone copies (ruling F-38 item 1, C61P-R2-02; F-30 item 1 counted both documents beside each other, 1.57
+/// times what the history held). Once later edits replace
+/// `after`'s parts in the live document, the step holds them alone too, which is M11 C11.1's ticket with the revision
+/// log (the merge note's known limits).
 pub(crate) fn edit_size(edit: &StepEdit) -> usize {
     match edit {
         StepEdit::Patches(commits) => {
@@ -64,24 +68,22 @@ pub(crate) fn edit_size(edit: &StepEdit) -> usize {
                 + commits.iter().map(|c| crate::heap::commit(c) - std::mem::size_of::<EntryCommit>()).sum::<usize>()
         }
         StepEdit::Snapshot { before, after } => {
-            let mut keys = before.entry_keys();
-            for k in after.entry_keys() {
-                if !keys.contains(&k) {
-                    keys.push(k);
-                }
-            }
-            // Each document's object index and derived maps as far as the other does not share them (ruling F-30
-            // item 1: a snapshot step counts what its documents hold alone, their indexes' own trees included).
+            // `before`'s object index (its own tree included) and derived maps as far as `after` does not share them.
             let derived = crate::session::structure_weight(before, after)
-                + crate::session::structure_weight(after, before)
-                + (before.derived_maps_not_shared_with(after) + after.derived_maps_not_shared_with(before))
-                    * crate::session::MAP_BYTES_PER_ENTRY;
+                + before.derived_maps_not_shared_with(after) * crate::session::MAP_BYTES_PER_ENTRY;
+            // The boxed `after` is a clone of the live document: its entries, index and maps are shared (`Arc`), but a
+            // clone copies the entry collection trees, so the step holds that copy alone.
+            let after_trees =
+                after.structure_owned_beside(before).collection_entries * crate::session::COLLECTION_BYTES_PER_ENTRY;
+            // The two boxed document values are the step's own; their contents are shared or counted above.
             2 * std::mem::size_of::<Document>()
+                + after_trees
                 + derived
-                + keys
+                + before
+                    .entry_keys()
                     .iter()
                     .filter(|k| !before.same_entry(after, k))
-                    .map(|k| crate::heap::entry(before, k) + crate::heap::entry(after, k))
+                    .map(|k| crate::heap::entry(before, k))
                     .sum::<usize>()
         }
     }

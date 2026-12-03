@@ -130,7 +130,7 @@ const LEAF_BYTES_PER_KEY: usize = 128;
 const CROSS_BYTES_PER_ENTRY: usize = 80;
 
 /// One entry of a document version's own entry collection tree (its ID and the entry pointer, the tree's nodes).
-const COLLECTION_BYTES_PER_ENTRY: usize = 48;
+pub(crate) const COLLECTION_BYTES_PER_ENTRY: usize = 48;
 
 /// One entry of a document version's own validated-entry map (its key and address, the hash table's share).
 const VALIDATED_BYTES_PER_ENTRY: usize = 56;
