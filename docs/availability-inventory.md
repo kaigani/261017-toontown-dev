@@ -931,6 +931,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.recovery.open` | `project.recoveryNotFound` | parameter | the recovery entry the caller names does not exist |  |
 | `project.saveAs` | `project.pathInsideProject` | parameter | the path the caller gives is inside the project |  |
 | `render.frame.run` | `anim.valueOutOfRange` | unreachable | the only site on the Top and Side views' path is the overlay's nudge vector, which drops its refusals (`if let (Ok(r), Ok(u))`) |  |
+| `render.frame.run` | `anim.pegOnlyNoPeg` | unreachable | the only site on the scene views' path is the furniture's selection (`scene_gesture::selected`), which leaves out the elements peg-only mode refuses (`if let Ok(t) = resolver.resolve(..)`) |  |
 | `render.frame.run` | `inspect.behindCamera` | unreachable | the Top and Side views' composition never projects through a camera; `camera_view::behind` is on the Camera view's paths, which a Top or Side render does not take |  |
 | `render.frame.run` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `render.frame.run` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
