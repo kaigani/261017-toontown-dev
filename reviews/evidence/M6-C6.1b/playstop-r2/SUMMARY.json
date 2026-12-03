@@ -1,0 +1,316 @@
+{
+ "what": "D-39 main toolbar › playStop (MCP form) and the page's CPU during 8 s of playback; four efficiency cores (16-19, the app and its webview inheriting the affinity), --disable-gpu; round 1's build (CI artifact of 47088760226, 12a3c8ae) against round 2's (CI artifact of 47192043416, f313089c), alternating",
+ "cores": "ecores (4 of 16)",
+ "probes": {
+  "r1-1": {
+   "pageBusyShare": 0.2,
+   "treeBytes": 104878,
+   "profileSeconds": 8.17,
+   "span": 8.0,
+   "frameAfter": 48
+  },
+  "r1-2": {
+   "pageBusyShare": 0.203,
+   "treeBytes": 104867,
+   "profileSeconds": 8.21,
+   "span": 8.1,
+   "frameAfter": 48
+  },
+  "r2-1": {
+   "pageBusyShare": 0.198,
+   "treeBytes": 105306,
+   "profileSeconds": 8.26,
+   "span": 8.1,
+   "frameAfter": 48
+  },
+  "r2-2": {
+   "pageBusyShare": 0.198,
+   "treeBytes": 105304,
+   "profileSeconds": 8.21,
+   "span": 8.1,
+   "frameAfter": 48
+  }
+ },
+ "rows": {
+  "r1-1": {
+   "ok": true,
+   "seconds": 7.56,
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.94
+    ],
+    [
+     "0.stateBefore",
+     0.11
+    ],
+    [
+     "0.position",
+     0.03
+    ],
+    [
+     "0.mark",
+     0.02
+    ],
+    [
+     "0.do",
+     0.43
+    ],
+    [
+     "0.observed",
+     0.83
+    ],
+    [
+     "0.stateAfter",
+     0.4
+    ],
+    [
+     "0.steps",
+     0.1
+    ],
+    [
+     "1.stateBefore",
+     0.48
+    ],
+    [
+     "1.position",
+     0.1
+    ],
+    [
+     "1.mark",
+     0.06
+    ],
+    [
+     "1.do",
+     2.09
+    ],
+    [
+     "1.observed",
+     0.83
+    ],
+    [
+     "1.stateAfter",
+     0.12
+    ],
+    [
+     "1.steps",
+     0.02
+    ]
+   ]
+  },
+  "r1-2": {
+   "ok": true,
+   "seconds": 7.47,
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.92
+    ],
+    [
+     "0.stateBefore",
+     0.12
+    ],
+    [
+     "0.position",
+     0.03
+    ],
+    [
+     "0.mark",
+     0.02
+    ],
+    [
+     "0.do",
+     0.37
+    ],
+    [
+     "0.observed",
+     0.83
+    ],
+    [
+     "0.stateAfter",
+     0.41
+    ],
+    [
+     "0.steps",
+     0.09
+    ],
+    [
+     "1.stateBefore",
+     0.51
+    ],
+    [
+     "1.position",
+     0.09
+    ],
+    [
+     "1.mark",
+     0.04
+    ],
+    [
+     "1.do",
+     2.09
+    ],
+    [
+     "1.observed",
+     0.81
+    ],
+    [
+     "1.stateAfter",
+     0.12
+    ],
+    [
+     "1.steps",
+     0.02
+    ]
+   ]
+  },
+  "r2-1": {
+   "ok": true,
+   "seconds": 7.71,
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     2.0
+    ],
+    [
+     "0.stateBefore",
+     0.13
+    ],
+    [
+     "0.position",
+     0.02
+    ],
+    [
+     "0.mark",
+     0.01
+    ],
+    [
+     "0.do",
+     0.42
+    ],
+    [
+     "0.observed",
+     0.85
+    ],
+    [
+     "0.stateAfter",
+     0.53
+    ],
+    [
+     "0.steps",
+     0.09
+    ],
+    [
+     "1.stateBefore",
+     0.47
+    ],
+    [
+     "1.position",
+     0.11
+    ],
+    [
+     "1.mark",
+     0.05
+    ],
+    [
+     "1.do",
+     2.09
+    ],
+    [
+     "1.observed",
+     0.82
+    ],
+    [
+     "1.stateAfter",
+     0.1
+    ],
+    [
+     "1.steps",
+     0.02
+    ]
+   ]
+  },
+  "r2-2": {
+   "ok": true,
+   "seconds": 7.59,
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.92
+    ],
+    [
+     "0.stateBefore",
+     0.13
+    ],
+    [
+     "0.position",
+     0.02
+    ],
+    [
+     "0.mark",
+     0.01
+    ],
+    [
+     "0.do",
+     0.37
+    ],
+    [
+     "0.observed",
+     0.84
+    ],
+    [
+     "0.stateAfter",
+     0.46
+    ],
+    [
+     "0.steps",
+     0.08
+    ],
+    [
+     "1.stateBefore",
+     0.57
+    ],
+    [
+     "1.position",
+     0.1
+    ],
+    [
+     "1.mark",
+     0.04
+    ],
+    [
+     "1.do",
+     2.11
+    ],
+    [
+     "1.observed",
+     0.82
+    ],
+    [
+     "1.stateAfter",
+     0.1
+    ],
+    [
+     "1.steps",
+     0.02
+    ]
+   ]
+  }
+ }
+}
