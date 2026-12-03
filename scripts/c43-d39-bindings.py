@@ -763,7 +763,8 @@ class Table:
                 steps = await self.steps_since(pos)
                 at = phase(f"{k}.steps", at)
                 label = r.get("label")
-                expect_steps = [] if label is None else [[label, self.WHO]]
+                # A row whose flow includes an agent's change names its steps (`expectSteps`, M6 C6.1b round 1).
+                expect_steps = r["expectSteps"] if "expectSteps" in r else [] if label is None else [[label, self.WHO]]
                 got_steps = [list(s) for s in steps]
                 effect = bool(r["effect"](before, after, k))
                 # D-61: an expectation of None is a refused entry: nothing may be sent.
@@ -3206,6 +3207,118 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  and " — " in (a["seen"].get("title") or ""),
                  "disabled": None, "osOnly": True, "family": "scene",
                  "mcpReason": "a disabled item's reason is the window's tooltip; an agent's call answers the refusal"})
+
+    # ----- M6 C6.1b round 1 (ruling F-47 "now"): the paths the MCP form cannot reach, with real input. A press with
+    # Peg-Only Mode on, on an element with no parent peg (F-46 item 1); a lost pointer capture while an agent's change
+    # is asked (F-45 item 1). Ann gets a square of its own so a press can pick it.
+    hand: dict = {}
+
+    async def ann_square():
+        drawings = (await cmd("element.drawing.list", {"elementId": tree["Ann"]})).get("drawings") or []
+        if not drawings:
+            await cmd("element.drawing.create", {"elementId": tree["Ann"], "name": "1", "exposeFrom": 1, "exposeTo": 24})
+        await cmd("app.context.set", {"elementId": tree["Ann"], "frame": 1})
+        if not hand.get("square"):
+            await cmd("draw.rectangle.add", {"from": {"x": -60, "y": -40}, "to": {"x": 60, "y": 40}, "layer": "new"})
+            hand["square"] = True
+
+    def camera_summary():
+        v = t.cdp.js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]')?.getAttribute('data-tt-value') ?? '{}'")
+        try:
+            return json.loads(v or "{}")
+        except ValueError:
+            return {}
+
+    async def ann_box_centre():
+        # Ann selected in the Camera view (Select): the furniture box's centre, view pixels, as the window draws it.
+        await cmd("anim.tool.set", {"tool": "select"})
+        await cmd("edit.selection.set", {"context": "staging", "ids": [tree["Ann"]]})
+        for _ in range(40):
+            box = (camera_summary().get("furniture") or {}).get("box")
+            if box:
+                hand["centre"] = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+                return
+            await asyncio.sleep(0.25)
+        raise RuntimeError(f"the Camera view shows no furniture for Ann: {camera_summary()}")
+
+    async def peg_only_on():
+        await cmd("anim.pegOnlyMode.set", {"enabled": True})
+        await asyncio.sleep(0.3)
+
+    async def peg_only_off():
+        with contextlib.suppress(Exception):
+            await cmd("anim.pegOnlyMode.set", {"enabled": False})
+
+    async def ann_static_and_status():
+        g = await cmd("anim.node.get", {"nodeId": tree["Ann"]})
+        return {"static": json.dumps(g.get("static"), sort_keys=True),
+                "status": t.cdp.js("document.querySelector('[data-tt-id=\"status.line\"]')?.textContent ?? ''"),
+                "seen": dict(hand.get("seen") or {})}
+
+    async def ann_points():
+        x, y = hand["centre"]
+        return [(x, y), (x + 10, y), (x + 20, y + 3), (x + 30, y + 6)]
+
+    rows.append({"name": "Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the "
+                         "status line says why",
+                 "spec": "05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input)",
+                 "action": ("gesture", "cameraView", "select", ann_points, []), "expect": None, "label": None,
+                 "setup": status_cleared(tree_setup(detach_ann, ann_square, ann_box_centre, peg_only_on)),
+                 "state": ann_static_and_status,
+                 "effect": lambda b, a, k: a["static"] == b["static"] and "no parent peg" in (a["status"] or ""),
+                 "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
+                 "mcpReason": "the status line is the window's: an agent's press answers the refusal to the agent"})
+
+    async def lost_capture_flow():
+        # A real press on Ann's furniture, held and moved; an agent asks to move Ann meanwhile (user priority: the
+        # change waits while the person's gesture lasts, 11 §6.4, D-12); then the canvas loses its pointer capture
+        # while the real button is still down (the browser's own `releasePointerCapture`: bringing another window to
+        # the front leaves the capture with the webview, found on the workstation), and the button is released.
+        # Recorded: whether the agent's call was waiting when the capture was lost, its answer, and the status line.
+        seen: dict = {}
+        hand["seen"] = seen
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
+                       "?.getBoundingClientRect(); return b ? {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1} : null; })()")
+        x, y = hand["centre"]
+        sx, sy = origin.x + (box["x"] + x) * box["dpr"], origin.y + (box["y"] + y) * box["dpr"]
+        u32.SetCursorPos(int(sx), int(sy))
+        await asyncio.sleep(0.1)
+        e6._send_button(True)
+        for k in range(1, 6):
+            await asyncio.sleep(0.05)
+            u32.SetCursorPos(int(sx + 6 * k), int(sy + 2 * k))
+        await asyncio.sleep(0.3)
+        agent = asyncio.ensure_future(e2e.run_cmd(t.s, "anim.transform.set", {
+            "nodeIds": [tree["Ann"]], "target": "static", "relative": True, "position": {"x": 5.0, "y": 0.0}}))
+        await asyncio.sleep(0.8)
+        seen["agentWaitingAtLoss"] = not agent.done()
+        seen["captureReleased"] = t.cdp.js(
+            "(() => { const c = document.querySelector('[data-tt-id=\"cameraView.canvas\"] canvas'); if (!c) return null;"
+            " const had = c.hasPointerCapture(1); if (had) c.releasePointerCapture(1); return had; })()")
+        await asyncio.sleep(0.6)
+        e6._send_button(False)
+        env = await asyncio.wait_for(agent, 30)
+        seen["agentStatus"] = env.get("status")
+        seen["agentCode"] = (env.get("error") or {}).get("code")
+        await asyncio.sleep(0.5)
+        return "a real press held on Ann's furniture; an agent's move asked; the canvas's capture released; the release"
+
+    rows.append({"name": "Camera view › a lost pointer capture while an agent's change waits: nothing sent, the agent's "
+                         "change applies after the gesture",
+                 "spec": "11 §6.4 (user priority); D-12; plan lines 225-228; E-86 item 1; ruling F-45 item 1 "
+                         "(C61B-R1S-01); F-47 (by real input)",
+                 "action": ("none",), "custom": lost_capture_flow, "expect": None, "label": None,
+                 # Only the agent's move: the person's drag commits nothing.
+                 "expectSteps": [["Move Element", "agent"]],
+                 "setup": status_cleared(tree_setup(ann_square, ann_box_centre)), "state": ann_static_and_status,
+                 "effect": lambda b, a, k: (a["static"] != b["static"] and a["seen"].get("agentWaitingAtLoss") is True
+                                            and a["seen"].get("captureReleased") is True
+                                            and a["seen"].get("agentStatus") == "ok"),
+                 "disabled": None, "osOnly": True, "family": "scene",
+                 "mcpReason": "a lost capture is the operating system's: an agent's gesture has no capture to lose"})
 
     # ----- C4.4a: the dock tab's panel checklist on the shared menu (01 §5.4 lines 387-388; design note 1 §9): each
     # panel's visibility toggled as the kernel completes the reference (shown and in front: hide; else show) -----

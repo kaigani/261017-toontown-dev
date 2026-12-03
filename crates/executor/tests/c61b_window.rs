@@ -152,6 +152,77 @@ fn the_depth_nudge_acts_on_the_staging_selection_not_the_selected_rows() {
     assert!(a.params.get("nodeIds").is_none(), "{a:?}");
 }
 
+fn camera_furniture(h: &ExecutorHandle) -> Option<[f64; 4]> {
+    let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let b = s["staging"]["furniture"]["box"].as_array()?.clone();
+    Some([0, 1, 2, 3].map(|i| b[i].as_f64().unwrap()))
+}
+
+/// A person's drag in the Camera view (the `pointer` path the window's gestures take), from `a` to `b`.
+fn camera_drag(h: &ExecutorHandle, a: (f64, f64), b: (f64, f64)) -> tt_executor::Envelope {
+    let mid = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+    let events: Vec<Value> = [("down", a), ("move", mid), ("up", b)]
+        .iter()
+        .map(|(ty, p)| json!({ "type": ty, "x": p.0, "y": p.1, "modifiers": [] }))
+        .collect();
+    h.pointer(tt_executor::Origin::User, json!({ "view": "cameraView", "events": events }))
+}
+
+#[test]
+fn after_a_peg_only_pick_the_nudge_moves_the_selected_peg() {
+    // The peg a peg-only pick selected is its own target: the nudge does not climb to its parent or refuse it.
+    let h = fixture();
+    let peg = id(&h, PEG);
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [peg] }));
+    let a = nudge(&h);
+    assert!(a.enabled, "{a:?}");
+    assert_eq!(a.params["nodeIds"], json!([peg]));
+    assert_eq!(depth(&h).params["nodeIds"], json!([peg]));
+}
+
+#[test]
+fn a_drag_of_the_selection_in_peg_only_mode_moves_the_parent_peg_as_the_nudge_does() {
+    // Found by the F-47 real-input check (design note 2 §7): Peg-Only Mode turned on after Bob was selected; a drag
+    // inside the furniture moves Bob's peg, the target the arrow nudge takes, and Bob's own offset stays.
+    let h = fixture();
+    let (bob, peg) = (id(&h, BOB), id(&h, PEG));
+    ok(&h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));
+    ok(&h, "anim.tool.set", json!({ "tool": "select" }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    let b = camera_furniture(&h).expect("the peg's furniture (its shown descendants' box)");
+    let c = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
+    let bob_before = get(&h, BOB)["transform"].clone();
+    let env = camera_drag(&h, c, (c.0 + 30.0, c.1));
+    assert!(env.is_ok(), "{env:?}");
+    let cmds = env.result.unwrap()["commands"].as_array().unwrap().clone();
+    let moved: Vec<Value> = cmds.iter().map(|c| c["params"]["nodeIds"].clone()).collect();
+    assert_eq!(moved, vec![json!([peg])], "{cmds:?}");
+    assert_eq!(get(&h, BOB)["transform"], bob_before, "the child stays");
+}
+
+#[test]
+fn a_selection_without_a_parent_peg_has_no_furniture_and_its_drag_says_why() {
+    // The same, for an element with no parent peg: nothing to drag (no furniture); a drag over it is the pick's
+    // refusal, `anim.pegOnlyNoPeg`, and nothing changes.
+    let h = fixture();
+    let bob = id(&h, BOB);
+    ok(&h, "app.context.set", json!({ "elementId": BOB, "frame": 1 }));
+    ok(&h, "anim.tool.set", json!({ "tool": "select" }));
+    ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [bob] }));
+    let b = camera_furniture(&h).expect("Bob's furniture");
+    let c = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
+    ok(&h, "anim.hierarchy.detach", json!({ "nodeIds": [bob] }));
+    ok(&h, "anim.pegOnlyMode.set", json!({ "enabled": true }));
+    assert_eq!(camera_furniture(&h), None, "no target to drag");
+    let before = get(&h, BOB)["transform"].clone();
+    let env = camera_drag(&h, c, (c.0 + 30.0, c.1));
+    let e = env.error.unwrap_or_else(|| panic!("not refused"));
+    assert_eq!(e.code, "anim.pegOnlyNoPeg", "{e:?}");
+    assert_eq!(get(&h, BOB)["transform"], before);
+}
+
 /// A press inside the staging selection's furniture box in the Camera view; its grab id.
 fn press_on_selection(h: &ExecutorHandle) -> u64 {
     let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();

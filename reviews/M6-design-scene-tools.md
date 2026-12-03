@@ -61,6 +61,14 @@ parent peg the pick is refused `anim.pegOnlyNoPeg` (kind info, 05 line 1161): no
 refusal line shows the message ("peg-only mode: this element has no parent peg"). A rubber band in peg-only mode
 selects the parent pegs of the touched elements (each once) and skips elements without one; when none remains it
 sends nothing and says why. Arrow nudges, flips and depth nudges act on the selection the pick made (the pegs).
+**The selection in peg-only mode (C6.1b round 1, found by the F-47 real-input check).** One resolution
+(`scene_gesture::peg_only_resolve`) serves the pick, the rubber band, a drag of the selection (its furniture and press
+record) and the arrow and depth nudges: an element resolves to its direct parent peg; a peg or a camera is its own
+target (a peg-only pick leaves the peg selected, and resolving it again must not climb to its parent); an element with
+no parent peg is refused. When the mode is turned on with an element already selected, the furniture is its peg's and
+a drag moves the peg, as a nudge does; a selected element with no parent peg has no furniture, so a press on it is a
+pick, refused with the reason. Before the fix a drag moved the child while a nudge moved its peg, and a nudge right
+after a peg-only pick refused the selected peg.
 
 **A peg's box** (extends SI-150): the furniture box of a selected peg is the union of its visible descendants' boxes
 (and a point box at its pivot when it has none), so a peg selected through a child, or in the Timeline, can be moved,

@@ -327,8 +327,26 @@ fn shown_boxes(cx: &Cx, m: &SceneMapping) -> Result<Shown, CommandError> {
     }
 }
 
+/// The targets of a drag on the furniture: the staging selection, resolved in peg-only mode by the pick's resolution
+/// (design note 2 §7: "the staging selection after the peg-only resolution"; 05 §6.1), each target once, the elements
+/// without a parent peg left out. The arrow and depth nudges resolve the same selection the same way (host
+/// `nudge_targets`, ruling F-45 item 2); found by the F-47 real-input check: a drag after the mode was turned on moved
+/// the child while a nudge moved its peg.
 fn selected(cx: &Cx) -> Vec<Id> {
-    cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect()
+    let raw = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok());
+    let doc = match cx.document() {
+        Ok(d) if crate::commands::anim_display::peg_only(cx) => d,
+        _ => return raw.collect(),
+    };
+    let mut out: Vec<Id> = Vec::new();
+    for id in raw {
+        if let Ok(t) = peg_only_resolve(doc, &id)
+            && !out.contains(&t)
+        {
+            out.push(t);
+        }
+    }
+    out
 }
 
 fn locked(doc: &Document, id: &Id) -> bool {
@@ -493,11 +511,12 @@ fn peg_only_target(doc: &Document, id: &Id) -> Option<Id> {
     (doc.element(&parent).map(|e| *e.element_type()) == Some(ElementType::Peg)).then_some(parent)
 }
 
-/// The node a scene action acts on in peg-only mode (05 §6.1 lines 472-476): an element's parent peg, a camera itself;
-/// an element with no parent peg is refused. One resolution for a press, a rubber band and an arrow nudge (ruling F-45
-/// item 2, C61B-R1S-02).
+/// The node a scene action acts on in peg-only mode (05 §6.1 lines 472-476): an element's parent peg; a peg or a camera
+/// itself (a peg-only pick leaves the peg selected: resolving it again would climb to its parent); an element with no
+/// parent peg is refused. One resolution for a press, a rubber band, a drag of the selection and the arrow and depth
+/// nudges (ruling F-45 item 2, C61B-R1S-02).
 pub(crate) fn peg_only_resolve(doc: &Document, id: &Id) -> Result<Id, CommandError> {
-    if doc.element(id).map(|e| *e.element_type()) == Some(ElementType::Camera) {
+    if matches!(doc.element(id).map(|e| *e.element_type()), Some(ElementType::Camera | ElementType::Peg)) {
         return Ok(id.clone());
     }
     peg_only_target(doc, id).ok_or_else(|| peg_only_refusal(id))
