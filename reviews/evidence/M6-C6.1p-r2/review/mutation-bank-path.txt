@@ -1,0 +1,110 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+     Running tests\c61p_commit_path.rs (target\debug\deps\c61p_commit_path-ba13c3132bd71c10.exe)
+
+running 7 tests
+test hash_order_child ... ok
+toontown: system fonts read in 7 ms (169 faces)
+toontown: contained handler panic #1 in `colour.palette.create`: c61p: a staged handler panics; the call failed and nothing was changed
+test the_added_operations_commit_on_the_fixture ... FAILED
+test sharing_does_not_leak_between_the_documents_the_session_keeps ... ok
+test observable_outputs_are_the_same_in_two_processes ... ok
+test random_sequences_keep_every_index_equal_to_the_full_derivation ... FAILED
+test the_cross_entry_check_keeps_a_linear_shape ... ok
+test the_verified_diffs_fallback_is_rare ... ok
+
+failures:
+
+---- the_added_operations_commit_on_the_fixture stdout ----
+
+thread 'the_added_operations_commit_on_the_fixture' (86752) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+---- random_sequences_keep_every_index_equal_to_the_full_derivation stdout ----
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+doc.import.json: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:296:5:
+element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}
+proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+proptest: Saving this and future failures in C:\Users\kaiga\work\review\m6-c61p-r1\crates\executor\tests\c61p_commit_path.proptest-regressions
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc f4985af734b8c845d89ba70ff26b6042511464457a642e47b15ac604964c2497
+
+thread 'random_sequences_keep_every_index_equal_to_the_full_derivation' (86400) panicked at crates\executor\tests\c61p_commit_path.rs:492:1:
+Test failed: element.create: {"error":{"code":"internal","details":{"first":"the bank \xe2\u2020\u2019 users map"}},"result":null}.
+minimal failing input: ops = [
+    CreateDrawing,
+]
+	successes: 0
+	local rejects: 0
+	global rejects: 0
+
+
+
+failures:
+    random_sequences_keep_every_index_equal_to_the_full_derivation
+    the_added_operations_commit_on_the_fixture
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+error: test failed, to rerun pass `-p tt-executor --test c61p_commit_path`

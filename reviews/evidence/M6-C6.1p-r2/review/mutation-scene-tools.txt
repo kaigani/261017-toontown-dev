@@ -1,0 +1,46 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.61s
+     Running tests\c61_tools.rs (target\debug\deps\c61_tools-9268f332157d7369.exe)
+
+running 15 tests
+toontown: system fonts read in 10 ms (169 faces)
+test the_rotation_centre_is_the_position_plus_the_pivot ... FAILED
+test a_move_of_nodes_under_different_parents_moves_each_with_the_pointer ... FAILED
+test a_wedge_handle_says_its_owner ... ok
+test top_view_rotation_outside_the_box_refuses ... ok
+test a_frame_marker_click_sets_the_frame ... ok
+test rotate_turns_about_the_pivot_and_keys_rotation ... ok
+test skew_shears_from_a_side_and_nothing_from_a_corner ... ok
+test the_nudge_vector_moves_one_view_pixel ... ok
+test peg_only_picks_the_parent_peg_or_says_why_not ... ok
+test scale_keys_the_axes_its_handle_changes ... ok
+test a_release_of_an_unknown_grab_is_refused ... ok
+test a_ghost_drag_moves_the_childs_static_offset ... ok
+test a_target_changed_between_press_and_release_is_refused ... ok
+test top_and_side_moves_change_only_their_two_axes ... ok
+test a_mirrored_node_turns_with_the_pointer ... ok
+
+failures:
+
+---- the_rotation_centre_is_the_position_plus_the_pivot stdout ----
+
+thread 'the_rotation_centre_is_the_position_plus_the_pivot' (82180) panicked at crates\executor\tests\common\mod.rs:60:5:
+assertion `left == right` failed: element.create {"type":"peg","name":"Wide"}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: the element \xe2\u2020\u2019 scene map", details: Object {"first": String("the element \xe2\u2020\u2019 scene map")}, hint: None }), dry_run: false, steps: None, committed: false }
+  left: Error
+ right: Ok
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_move_of_nodes_under_different_parents_moves_each_with_the_pointer stdout ----
+
+thread 'a_move_of_nodes_under_different_parents_moves_each_with_the_pointer' (82600) panicked at crates\executor\tests\common\mod.rs:60:5:
+assertion `left == right` failed: element.create {"type":"peg","name":"Turned"}: envelope Envelope { status: Error, result: None, targets: None, changes: [], changes_truncated: false, changes_since: None, undo: None, warnings: [], document_rev: Some(1), error: Some(CommandError { code: "internal", message: "the incremental derivation differs from the full one: the element \xe2\u2020\u2019 scene map", details: Object {"first": String("the element \xe2\u2020\u2019 scene map")}, hint: None }), dry_run: false, steps: None, committed: false }
+  left: Error
+ right: Ok
+
+
+failures:
+    a_move_of_nodes_under_different_parents_moves_each_with_the_pointer
+    the_rotation_centre_is_the_position_plus_the_pivot
+
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p tt-executor --test c61_tools`
