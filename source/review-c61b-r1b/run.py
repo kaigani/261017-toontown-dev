@@ -34,6 +34,7 @@ async def test(t,n):
   if n==2:
    for label in ['Move Forward','Move Backward','Move Backward']:await menu(label);await snap(label)
    out['keymap']=await c('keymap.list',{})
+   for direction,keys in [('forward','Ctrl+Alt+Up'),('backward','Ctrl+Alt+Down')]:await c('keymap.set',{'commandId':'anim.depth.move','params':{'direction':direction},'keys':keys,'context':'global'})
    for vk in [0x26,0x28]:old.key(vk,0x11,0x12);await asyncio.sleep(.6);await snap('CtrlAlt'+str(vk))
   if n==3:
    await menu('Add Parent Peg');await snap('parent');await select('Alice');await menu('Detach from Parent');await snap('detach');await menu('Attach to Next Object');await snap('attach')
