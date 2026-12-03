@@ -358,7 +358,7 @@ mod tests {
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
         assert_eq!(
-            &names[..26],
+            &names[..27],
             [
                 "ping",
                 "app_info",

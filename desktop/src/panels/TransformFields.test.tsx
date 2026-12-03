@@ -96,12 +96,21 @@ async function page(opts: {
   options?: Record<string, unknown>;
   animated?: Record<string, unknown>;
   prefs?: Record<string, unknown>;
+  /** The current frame `cell.selection.get` answers (a test moves it). */
+  at?: { frame: number };
 }): Promise<ScriptedHost> {
   const id = opts.kind === 'peg' ? 'el_peg' : 'el_bob';
   const h = createScriptedHost({
     'app.state.get': () => ok(STATE),
     'cell.selection.get': () =>
-      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: id, currentFrame: 5 }),
+      ok({
+        elementIds: [],
+        from: 0,
+        to: 0,
+        rowsSelected: 0,
+        currentElementId: id,
+        currentFrame: opts.at?.frame ?? 5,
+      }),
     'element.get': () => ok(facts(id, opts.kind)),
     'anim.key.list': () => ok({ keys: [] }),
     'anim.node.get': () => ok(node(opts.kind, opts.options)),
@@ -251,6 +260,41 @@ describe('the transform fields', () => {
     );
     expect(document.querySelector('[data-tt-id="properties.element.skew.hint"]')).toBeNull();
     expect(sent(h, 'anim.evaluate')[0]).toEqual({ nodeIds: ['el_bob'], frames: [5], include: ['animated'] });
+  });
+
+  it('playback queues no read per frame: the node is read without a frame, the hint once the frame settles', async () => {
+    // CI's D-39 Play/Stop row (run 47041121239): each frame change re-read the node and the hint, doubling the
+    // engine's work per played frame.
+    const at = { frame: 5 };
+    const h = await page({ kind: 'drawing', animated: { rotation: 15 }, at });
+    await waitFor(() => {
+      expect(el('properties.element.rotation.hint', HTMLElement).textContent).toContain('adds 15');
+    });
+    expect(sent(h, 'anim.node.get')[0]).toEqual({ nodeId: 'el_bob' });
+    const nodes = sent(h, 'anim.node.get').length;
+    const hints = sent(h, 'anim.evaluate').length;
+    const selections = sent(h, 'cell.selection.get').length;
+    for (let f = 6; f <= 10; f++) {
+      at.frame = f;
+      h.event('timeline.currentFrame.changed', { sceneId: 'sc_1', frame: f, source: 'playback' });
+    }
+    await waitFor(() => {
+      expect(sent(h, 'cell.selection.get').length).toBeGreaterThan(selections);
+    });
+    expect(sent(h, 'anim.node.get').length).toBe(nodes);
+    expect(sent(h, 'anim.evaluate').length).toBe(hints);
+    await waitFor(
+      () => {
+        expect(sent(h, 'anim.evaluate').length).toBe(hints + 1);
+      },
+      { timeout: 2000 },
+    );
+    expect(sent(h, 'anim.evaluate').at(-1)).toEqual({
+      nodeIds: ['el_bob'],
+      frames: [10],
+      include: ['animated'],
+    });
+    expect(sent(h, 'anim.node.get').length).toBe(nodes);
   });
 
   it('every animatable field has the function editor beside it, disabled with its owner', async () => {

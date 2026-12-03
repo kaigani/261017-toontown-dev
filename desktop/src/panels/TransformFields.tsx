@@ -42,6 +42,9 @@ const UNIT_PREFS = ['staging.units.coordinate', 'staging.units.showSuffix'];
 
 /** Events after which the node is read again. */
 const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
+/** How long the current frame stays put before the hint is read again (a frame change during playback comes every
+ *  frame's duration, about 42 ms at 24 fps). */
+const HINT_SETTLE_MS = 200;
 
 /** One numeric field: what it shows, how a commit is sent, its hint's channel. */
 interface Field {
@@ -218,15 +221,17 @@ export function TransformFields({
   const animatedGate = useReadGate();
   const unitsGate = useReadGate();
 
+  // The fields show static values and options, which no frame changes: the node is read without one, so a frame change
+  // (ten a second during playback) reads nothing here (found by CI's D-39 Play/Stop row, run 47041121239).
   const readNode = useCallback(() => {
     const live = nodeGate();
     void engine
-      .run('anim.node.get', { nodeId, frame })
+      .run('anim.node.get', { nodeId })
       .done.then((env) => {
         if (live()) setNode(env.status === 'ok' ? parseNode(env.result) : null);
       })
       .catch(() => undefined);
-  }, [engine, nodeGate, nodeId, frame]);
+  }, [engine, nodeGate, nodeId]);
   const readAnimated = useCallback(() => {
     const live = animatedGate();
     void engine
@@ -281,8 +286,21 @@ export function TransformFields({
   }, [engine]);
   useEffect(() => {
     readNode();
-    readAnimated();
-  }, [readNode, readAnimated]);
+  }, [readNode]);
+  // The hint is the animation at the current frame: read at once for a new node, and once the frame has stayed put for
+  // HINT_SETTLE_MS after a frame change, so playback and scrubbing queue no read per frame.
+  const hintNode = useRef<string | null>(null);
+  useEffect(() => {
+    if (hintNode.current !== nodeId) {
+      hintNode.current = nodeId;
+      readAnimated();
+      return;
+    }
+    const t = setTimeout(readAnimated, HINT_SETTLE_MS);
+    return () => {
+      clearTimeout(t);
+    };
+  }, [readAnimated, nodeId]);
   useEffect(() => {
     readUnits();
   }, [readUnits]);
