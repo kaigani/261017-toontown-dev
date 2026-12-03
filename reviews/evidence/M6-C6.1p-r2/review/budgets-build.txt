@@ -1,0 +1,18 @@
+   Compiling tt-model v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\model)
+   Compiling tt-anim v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\anim)
+   Compiling tt-vector v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\vector)
+   Compiling tt-colour v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\colour)
+   Compiling tt-persist v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\persist)
+   Compiling tt-registry v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\registry)
+   Compiling tt-fx v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\fx)
+   Compiling tt-render v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\render)
+   Compiling tt-io v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\io)
+   Compiling tt-executor v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\executor)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 19s
+     Running `target\release\examples\c61_budgets.exe`
+toontown: system fonts read in 7 ms (169 faces)
+stage: drawings exposed at 27 s
+stage: 25 key frames at 57 s
+stage: 50 key frames at 170 s
+stage: 75 key frames at 355 s
+stage: 100 key frames at 653 s
