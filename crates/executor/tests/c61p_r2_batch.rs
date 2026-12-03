@@ -15,7 +15,7 @@ fn internal(v: &Value) -> bool {
 fn deletion_only_inside_atomic_batch_carries_internal() {
     let h = fixture();
     let id = first(&h, "element");
-    let e = batch(&h,json!({"atomic":true,"steps":[{"id":"element.delete","params":{"elementIds":[id]}}]}));
+    let e = batch(&h,json!({"label":"R2 delete","atomic":true,"steps":[{"id":"element.delete","params":{"elementIds":[id]}}]}));
     println!("{e:?}");
     // F-30 item 3: the deliberately corrupted candidate must be refused with internal even inside a batch.
     assert!(internal(&json!({"result":e.result,"error":e.error,"steps":e.steps})));
