@@ -283,6 +283,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   };
   const viewBuf = viewBuffer();
   const movingBuf = viewBuffer();
+  const gestureBuf = viewBuffer();
   const emptyVao = gl.createVertexArray();
   const scene = new Target(gl, samples);
   const group = new Target(gl, samples);
@@ -660,6 +661,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           gl.enable(gl.BLEND);
           if (tris) composite(overlayTarget.tex, 1);
           if (mv) composite(movingTarget.tex, 1);
+          // The gesture's own feedback, small, straight onto the frame (F-40 step 3).
+          const g = input.gesture && input.gesture.vertexCount > 0 ? input.gesture : null;
+          if (g) viewTris(g, input.width, input.height, IDENTITY, gestureBuf);
         },
       };
       const redraw = input.staticDirty || fresh;

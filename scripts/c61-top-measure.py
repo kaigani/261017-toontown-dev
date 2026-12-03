@@ -218,6 +218,9 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                            "the Top view publishes the selection's furniture box", run)
         box = (s.get("furniture") or {}).get("box")
         committed = 0
+        # The page's CPU profile over the drags too (ruling F-40: where a drag's frame goes), with --profile.
+        if cdp is not None:
+            cdp.call("Profiler.start", {})
         if box:
             for _ in range(drags):
                 s = await summary(session)
@@ -267,9 +270,14 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                     record["dragSteps"][-1]["undoShownS"] = back
         await asyncio.sleep(1.0)
         m = await metrics(session)
+        if cdp is not None:
+            prof = ((cdp.call("Profiler.stop", {}).get("result") or {}).get("profile")) or {}
+            record["dragsProfile"] = profile_summary(prof)
         record["drags"] = {**phase(m, "gestureWork", "gestureIntervals"), "asked": drags, "committed": committed,
                            # Release to the frame drawing the committed scene (plan §11 row 5), and its parts.
-                           "commitMs": m.get("commitMs"), "commitParts": m.get("commitParts")}
+                           "commitMs": m.get("commitMs"), "commitParts": m.get("commitParts"),
+                           # A document change's notice to its drawn frame (the undos and the commits; F-40's 150 ms).
+                           "changeMs": m.get("changeMs")}
 
 
 def assess(record: dict, bounds: dict, run) -> None:

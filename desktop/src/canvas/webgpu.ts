@@ -520,10 +520,12 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       const gridData = grid?.float32 ?? null;
       const overlayData = over?.float32 ?? null;
       const movingData = mv?.tris.float32 ?? null;
+      const gestureData = input.gesture && input.gesture.vertexCount > 0 ? input.gesture.float32 : null;
       const gridAt = 0;
       const overlayAt = pad(gridData?.byteLength ?? 0);
       const movingAt = overlayAt + pad(overlayData?.byteLength ?? 0);
-      const need = movingAt + pad(movingData?.byteLength ?? 0);
+      const gestureAt = movingAt + pad(movingData?.byteLength ?? 0);
+      const need = gestureAt + pad(gestureData?.byteLength ?? 0);
       const layout = `${String(overlayAt)}/${String(movingAt)}`;
       if (need > viewBuffer.size) {
         viewBuffer.destroy();
@@ -542,6 +544,8 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       if (movingData && mv && (relaid || written.moving !== mv.tris))
         device.queue.writeBuffer(viewBuffer, movingAt, movingData);
       written = { grid, overlay: over, moving: mv?.tris ?? null, layout };
+      // The gesture's own feedback: small, written every frame it is drawn.
+      if (gestureData) device.queue.writeBuffer(viewBuffer, gestureAt, gestureData);
       const ensureUniforms = (n: number) => {
         if ((n + 1) * DRAW_STRIDE <= uniforms.size) return;
         uniforms.destroy();
@@ -739,6 +743,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           composite(scene, 1, false, po);
           viewTris(overlayData, overlayAt, po);
           if (mv) composite(movingTarget, 1, true, po);
+          viewTris(gestureData, gestureAt, po);
         },
       };
       // The moving part (F-40 step 3): drawn into its own target only when it changed (a drag's frame changes its

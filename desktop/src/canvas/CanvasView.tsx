@@ -721,6 +721,8 @@ export function CanvasView({
           return;
         }
         metricsRef.current?.keyStage('event', performance.now());
+        // A document change (an undo, an agent's change, a commit) to the frame that draws it (F-40's 150 ms).
+        if (event.name === 'doc.changed') metricsRef.current?.changed(performance.now(), model?.version ?? 0);
         model?.markDirty();
       })
       .then((u) => {
@@ -938,10 +940,12 @@ export function CanvasView({
         dpr,
         staticDirty,
         grid,
-        // The selection under the gesture in progress (the drag's own feedback on top).
-        overlay: combine(overlayNow, ov),
+        // The selection under the gesture in progress (the drag's own feedback on top). A scene view keeps the
+        // feedback apart: joined with the overlay it would rebuild and re-upload the whole overlay at every drag frame.
+        overlay: frameParts ? overlayNow : combine(overlayNow, ov),
         ...(frameParts
           ? {
+              gesture: ov,
               moving: frameParts.moving,
               ...(frameParts.overlaySmooth === undefined ? {} : { overlaySmooth: frameParts.overlaySmooth }),
             }

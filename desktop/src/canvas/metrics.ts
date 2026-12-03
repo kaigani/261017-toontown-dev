@@ -50,6 +50,9 @@ export class CanvasMetrics {
   private last: number | null = null;
   private pendingInk: number | null = null;
   private release: { t: number; version: number; answered: number | null } | null = null;
+  /** A document change's notice to the frame drawing it (an undo, an agent's change; ruling F-40's 150 ms). */
+  readonly changes: number[] = [];
+  private change: { t: number; version: number } | null = null;
   /** Keystroke to glyph (design note 5 §8): a key's timeStamp to the frame drawing a newer model. */
   readonly keys: number[] = [];
   private key: { t: number; version: number; seen: Set<string> } | null = null;
@@ -101,8 +104,17 @@ export class CanvasMetrics {
     if (this.release?.answered === null) this.release.answered = now;
   }
 
+  /** A document change was announced at `t` (`doc.changed`), with the model at `version`; the first is timed. */
+  changed(t: number, version: number): void {
+    this.change ??= { t, version };
+  }
+
   /** A frame drew the model at `version` at `now`: the committed drawing, when newer than at the release. */
   drawn(version: number, now: number): void {
+    if (this.change && version > this.change.version) {
+      ring(this.changes, Math.max(0, now - this.change.t), 50);
+      this.change = null;
+    }
     if (this.key && version > this.key.version) {
       ring(this.keys, Math.max(0, now - this.key.t), 50);
       this.key = null;
@@ -140,6 +152,7 @@ export class CanvasMetrics {
     keyStagesMs: Record<string, Stat>;
     sceneMs: Stat;
     sceneParseMs: Stat;
+    changeMs: Stat;
     commits: number[];
     /** The raw intervals of the last frames, idle and in a gesture (ruling D-33: the share of long intervals). */
     frameIntervals: number[];
@@ -165,6 +178,7 @@ export class CanvasMetrics {
       keyStagesMs: Object.fromEntries([...this.keyStages].map(([k, v]) => [k, stat(v)])),
       sceneMs: stat(this.scenes),
       sceneParseMs: stat(this.sceneParses),
+      changeMs: stat(this.changes),
       commits: this.commit.map((v) => Math.round(v * 100) / 100),
       frameIntervals: this.frames.map((v) => Math.round(v * 100) / 100),
       gestureIntervals: this.gestureFrames.map((v) => Math.round(v * 100) / 100),
