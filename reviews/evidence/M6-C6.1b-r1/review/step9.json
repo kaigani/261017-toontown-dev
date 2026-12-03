@@ -1,0 +1,3850 @@
+{
+  "step": 9,
+  "checks": [
+    {
+      "label": "fixture",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800ZESCQT5DTJX5HXNF"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "pegBob",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800D2R5PZAVGM4H7EQ1"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800D2R5PZAVGM4H7EQ1"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "pegAlice",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [],
+        "kinds": []
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "locked",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [],
+        "kinds": []
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "extended",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800P14V588YT13GHCGS",
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800P14V588YT13GHCGS",
+            "el_01K7JJN800ZESCQT5DTJX5HXNF"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    },
+    {
+      "label": "rubber",
+      "anim.node.get": {
+        "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 3.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "anim.evaluate": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+                "kind": "peg",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800P14V588YT13GHCGS",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              },
+              {
+                "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "world": {
+                  "matrix": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    3.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "position": {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "edit.selection.get": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800P14V588YT13GHCGS",
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "edit.history.get": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "Delete Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.229Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.251Z",
+            "objectCount": 2
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fe0a",
+            "agentName": "mcp",
+            "time": "2026-12-03T12:38:50.274Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "anim.tool.get": {
+        "tool": "select"
+      },
+      "app.state.get": {
+        "project": {
+          "id": "pr_01M8XYM8YW17D917JBY6KK88YG",
+          "name": "C61BReview",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M8XYM8YW17D917JBY6KK892M",
+          "name": "Scene-1",
+          "frameCount": 24
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "name": "Alice",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "sideView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800P14V588YT13GHCGS",
+            "el_01K7JJN800ZESCQT5DTJX5HXNF"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fe0a",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fe0a",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "bob": {
+        "id": "el_01K7JJN800P14V588YT13GHCGS",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": "el_01K7JJN800D2R5PZAVGM4H7EQ1",
+        "childIds": []
+      },
+      "keys": {
+        "keys": []
+      },
+      "timelineSelection": {
+        "context": "timeline",
+        "ids": [
+          "el_01K7JJN800ZESCQT5DTJX5HXNF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "click": [
+        448.2093742114154,
+        308.9978439776383
+      ]
+    },
+    {
+      "click": [
+        616.2093742114153,
+        308.9978439776383
+      ]
+    },
+    {
+      "click": [
+        616.2093742114153,
+        308.9978439776383
+      ]
+    },
+    {
+      "click": [
+        448.2093742114154,
+        308.9978439776383
+      ]
+    },
+    {
+      "click": [
+        616.2093742114153,
+        308.9978439776383
+      ]
+    },
+    {
+      "drag": [
+        [
+          337.08918133621745,
+          254.58771028790773
+        ],
+        [
+          669.9161051698146,
+          363.40797766736887
+        ]
+      ],
+      "escape": false
+    }
+  ],
+  "initialUI": [
+    {
+      "id": "cameraView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800CZ5Q33VXG2T3J426\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN80054HHR00PTWC7V5JH\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":12,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":1,\"boxes\":1,\"otherCameras\":0,\"handles\":12},\"furniture\":{\"tool\":\"scene:select\",\"box\":[530.0891813362174,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "topView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"top\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:select\",\"box\":[299.4922723830124,153,381.5115036927248,153]},\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "sideView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"side\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:select\",\"box\":[220.5,123.5877102879077,220.5,182.40797766736887]},\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "statusBar",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 11 selectedAgent: mcp",
+      "title": ""
+    },
+    {
+      "id": "status.line",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.description",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.context",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1",
+      "title": ""
+    },
+    {
+      "id": "status.pointer",
+      "value": null,
+      "text": "1 selected",
+      "title": ""
+    },
+    {
+      "id": "status.playback",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.jobs",
+      "value": null,
+      "text": "",
+      "title": "",
+      "disabled": true
+    }
+  ],
+  "scene": {
+    "cameraView": {
+      "sceneForm": "1.3",
+      "documentRev": 11,
+      "viewId": "cameraView",
+      "viewType": "camera",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [
+        {
+          "drawingId": "dr_01K7JJN800CZ5Q33VXG2T3J426",
+          "rev": 8,
+          "role": "staticUnder",
+          "opacity": 1,
+          "tint": null,
+          "shade": false,
+          "outline": false,
+          "elementId": "el_01K7JJN800P14V588YT13GHCGS",
+          "matrix": [
+            1.6,
+            0,
+            0,
+            -1.6,
+            960,
+            540
+          ]
+        },
+        {
+          "drawingId": "dr_01K7JJN80054HHR00PTWC7V5JH",
+          "rev": 10,
+          "role": "current",
+          "opacity": 1,
+          "tint": null,
+          "shade": false,
+          "outline": false,
+          "elementId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "matrix": [
+            1.6,
+            0,
+            0,
+            -1.6,
+            1440,
+            540
+          ]
+        }
+      ],
+      "colours": {
+        "col_01M8XYM8YW17D917JBY6KK88YK": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YM": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YN": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YP": [
+          17,
+          17,
+          17,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YQ": [
+          30,
+          30,
+          30,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YR": [
+          43,
+          43,
+          43,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YS": [
+          56,
+          56,
+          56,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YT": [
+          69,
+          69,
+          69,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YV": [
+          82,
+          82,
+          82,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YW": [
+          95,
+          95,
+          95,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YX": [
+          108,
+          108,
+          108,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YY": [
+          121,
+          121,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88YZ": [
+          134,
+          134,
+          134,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z0": [
+          147,
+          147,
+          147,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z1": [
+          160,
+          160,
+          160,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z2": [
+          173,
+          173,
+          173,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z3": [
+          186,
+          186,
+          186,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z4": [
+          199,
+          199,
+          199,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z5": [
+          212,
+          212,
+          212,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z6": [
+          225,
+          225,
+          225,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z7": [
+          238,
+          238,
+          238,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z8": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88Z9": [
+          0,
+          255,
+          0,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZA": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZB": [
+          0,
+          255,
+          255,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZC": [
+          255,
+          0,
+          255,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZD": [
+          255,
+          255,
+          0,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZE": [
+          251,
+          227,
+          211,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZF": [
+          243,
+          203,
+          176,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZG": [
+          232,
+          181,
+          145,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZH": [
+          214,
+          158,
+          120,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZJ": [
+          188,
+          132,
+          94,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZK": [
+          154,
+          102,
+          72,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZM": [
+          120,
+          74,
+          50,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZN": [
+          85,
+          51,
+          31,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZP": [
+          246,
+          188,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZQ": [
+          236,
+          121,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZR": [
+          226,
+          54,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZS": [
+          179,
+          26,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZT": [
+          112,
+          16,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZV": [
+          246,
+          209,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZW": [
+          236,
+          163,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZX": [
+          226,
+          117,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZY": [
+          179,
+          81,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK88ZZ": [
+          112,
+          51,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8900": [
+          246,
+          231,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8901": [
+          236,
+          207,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8902": [
+          226,
+          183,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8903": [
+          179,
+          140,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8904": [
+          112,
+          88,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8905": [
+          239,
+          246,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8906": [
+          222,
+          236,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8907": [
+          206,
+          226,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8908": [
+          161,
+          179,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8909": [
+          100,
+          112,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890A": [
+          217,
+          246,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890B": [
+          179,
+          236,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890C": [
+          140,
+          226,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890D": [
+          102,
+          179,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890E": [
+          64,
+          112,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890F": [
+          196,
+          246,
+          188,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890G": [
+          136,
+          236,
+          121,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890H": [
+          77,
+          226,
+          54,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890J": [
+          46,
+          179,
+          26,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890K": [
+          29,
+          112,
+          16,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890M": [
+          188,
+          246,
+          202,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890N": [
+          121,
+          236,
+          150,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890P": [
+          54,
+          226,
+          97,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890Q": [
+          26,
+          179,
+          64,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890R": [
+          16,
+          112,
+          40,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890S": [
+          188,
+          246,
+          223,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890T": [
+          121,
+          236,
+          192,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890V": [
+          54,
+          226,
+          160,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890W": [
+          26,
+          179,
+          120,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890X": [
+          16,
+          112,
+          75,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890Y": [
+          188,
+          246,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK890Z": [
+          121,
+          236,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8910": [
+          54,
+          226,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8911": [
+          26,
+          179,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8912": [
+          16,
+          112,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8913": [
+          188,
+          224,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8914": [
+          121,
+          194,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8915": [
+          54,
+          163,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8916": [
+          26,
+          122,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8917": [
+          16,
+          77,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8918": [
+          188,
+          202,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8919": [
+          121,
+          150,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891A": [
+          54,
+          97,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891B": [
+          26,
+          64,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891C": [
+          16,
+          40,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891D": [
+          195,
+          188,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891E": [
+          134,
+          121,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891F": [
+          74,
+          54,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891G": [
+          43,
+          26,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891H": [
+          27,
+          16,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891J": [
+          217,
+          188,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891K": [
+          179,
+          121,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891M": [
+          140,
+          54,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891N": [
+          102,
+          26,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891P": [
+          64,
+          16,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891Q": [
+          238,
+          188,
+          246,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891R": [
+          220,
+          121,
+          236,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891S": [
+          203,
+          54,
+          226,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891T": [
+          158,
+          26,
+          179,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891V": [
+          99,
+          16,
+          112,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891W": [
+          246,
+          188,
+          231,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891X": [
+          236,
+          121,
+          207,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891Y": [
+          226,
+          54,
+          183,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK891Z": [
+          179,
+          26,
+          140,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8920": [
+          112,
+          16,
+          88,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8921": [
+          246,
+          188,
+          210,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8922": [
+          236,
+          121,
+          165,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8923": [
+          226,
+          54,
+          120,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8924": [
+          179,
+          26,
+          84,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8925": [
+          112,
+          16,
+          53,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8926": [
+          219,
+          204,
+          189,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8927": [
+          193,
+          166,
+          139,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8928": [
+          166,
+          128,
+          89,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK8929": [
+          116,
+          89,
+          62,
+          255
+        ],
+        "col_01M8XYM8YW17D917JBY6KK892A": [
+          66,
+          51,
+          36,
+          255
+        ]
+      },
+      "paletteStamp": 8016215738275863,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "camera": {
+        "elementId": "el_01M8XYM8YW17D917JBY6KK892P",
+        "size": [
+          1920,
+          1080
+        ],
+        "cameraToView": [
+          0.35,
+          0,
+          0,
+          0.35,
+          83.50000000000006,
+          36.00000000000003
+        ]
+      },
+      "overlays": {
+        "cameraFrame": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "pivots": [
+          [
+            1440,
+            540
+          ]
+        ],
+        "selectionBoxes": [
+          [
+            1275.9690895320496,
+            455.96488653687913,
+            1604.046014770899,
+            624.0227933353397
+          ]
+        ],
+        "selectionUnion": [
+          1275.9690895320496,
+          455.96488653687913,
+          1604.046014770899,
+          624.0227933353397
+        ],
+        "otherCameras": [],
+        "selectionDisplay": {
+          "outlineOnSelection": false,
+          "boxHighlighting": true,
+          "keepSelectionVisible": false
+        },
+        "currentOnTop": false
+      },
+      "currentColour": "col_01M8XYM8YW17D917JBY6KK88YK",
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "right": {
+            "x": 0.017857142857142856,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0.017857142857142856,
+            "z": 0
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            530.0891813362174,
+            195.58771028790773,
+            644.9161051698146,
+            254.4079776673689
+          ],
+          "handles": [
+            {
+              "kind": "corner",
+              "index": 0,
+              "at": [
+                530.0891813362174,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 1,
+              "at": [
+                644.9161051698146,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 2,
+              "at": [
+                644.9161051698146,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "corner",
+              "index": 3,
+              "at": [
+                530.0891813362174,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 0,
+              "at": [
+                587.502643253016,
+                195.58771028790773
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 1,
+              "at": [
+                644.9161051698146,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 2,
+              "at": [
+                587.502643253016,
+                254.4079776673689
+              ]
+            },
+            {
+              "kind": "side",
+              "index": 3,
+              "at": [
+                530.0891813362174,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 0,
+              "at": [
+                587.502643253016,
+                183.58771028790773
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 1,
+              "at": [
+                656.9161051698146,
+                224.9978439776383
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 2,
+              "at": [
+                587.502643253016,
+                266.40797766736887
+              ]
+            },
+            {
+              "kind": "skew",
+              "index": 3,
+              "at": [
+                518.0891813362174,
+                224.9978439776383
+              ]
+            }
+          ],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false
+      }
+    },
+    "topView": {
+      "sceneForm": "1.3",
+      "documentRev": 11,
+      "viewId": "topView",
+      "viewType": "top",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [],
+      "colours": {},
+      "paletteStamp": 0,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "ortho": {
+        "planeToView": [
+          40,
+          0,
+          0,
+          -40,
+          220.5,
+          153
+        ],
+        "pixelsPerField": 160
+      },
+      "segments": [
+        {
+          "elementId": "el_01K7JJN800P14V588YT13GHCGS",
+          "outline": [
+            [
+              179.49227238301242,
+              153
+            ],
+            [
+              261.5115036927248,
+              153
+            ],
+            [
+              261.5115036927248,
+              153
+            ],
+            [
+              179.49227238301242,
+              153
+            ]
+          ],
+          "selected": false,
+          "locked": false,
+          "current": false
+        },
+        {
+          "elementId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "outline": [
+            [
+              299.4922723830124,
+              153
+            ],
+            [
+              381.5115036927248,
+              153
+            ],
+            [
+              381.5115036927248,
+              153
+            ],
+            [
+              299.4922723830124,
+              153
+            ]
+          ],
+          "selected": true,
+          "locked": false,
+          "current": true
+        }
+      ],
+      "cameras": [
+        {
+          "elementId": "el_01M8XYM8YW17D917JBY6KK892P",
+          "current": true,
+          "selected": false,
+          "position": [
+            220.5,
+            793
+          ],
+          "wedge": [
+            [
+              -228.93800523314133,
+              -405.501347288377
+            ],
+            [
+              669.9380052331413,
+              -405.501347288377
+            ]
+          ],
+          "handles": [
+            [
+              -228.93800523314133,
+              -405.501347288377
+            ],
+            [
+              669.9380052331413,
+              -405.501347288377
+            ]
+          ]
+        }
+      ],
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "right": {
+            "x": 0.025,
+            "y": 0,
+            "z": 0
+          },
+          "up": {
+            "x": 0,
+            "y": 0,
+            "z": -0.025
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            299.4922723830124,
+            153,
+            381.5115036927248,
+            153
+          ],
+          "handles": [],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false
+      }
+    },
+    "sideView": {
+      "sceneForm": "1.3",
+      "documentRev": 11,
+      "viewId": "sideView",
+      "viewType": "side",
+      "background": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "grid": {
+        "visible": false,
+        "type": "normal",
+        "overlay": false
+      },
+      "entries": [],
+      "colours": {},
+      "paletteStamp": 0,
+      "drawingPivot": null,
+      "selection": null,
+      "frame": 1,
+      "ortho": {
+        "planeToView": [
+          56,
+          0,
+          0,
+          -56,
+          220.5,
+          153
+        ],
+        "pixelsPerField": 160
+      },
+      "segments": [
+        {
+          "elementId": "el_01K7JJN800P14V588YT13GHCGS",
+          "outline": [
+            [
+              220.5,
+              182.40797766736887
+            ],
+            [
+              220.5,
+              182.40797766736887
+            ],
+            [
+              220.5,
+              123.5877102879077
+            ],
+            [
+              220.5,
+              123.5877102879077
+            ]
+          ],
+          "selected": false,
+          "locked": false,
+          "current": false
+        },
+        {
+          "elementId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "outline": [
+            [
+              220.5,
+              182.40797766736887
+            ],
+            [
+              220.5,
+              182.40797766736887
+            ],
+            [
+              220.5,
+              123.5877102879077
+            ],
+            [
+              220.5,
+              123.5877102879077
+            ]
+          ],
+          "selected": true,
+          "locked": false,
+          "current": true
+        }
+      ],
+      "cameras": [
+        {
+          "elementId": "el_01M8XYM8YW17D917JBY6KK892P",
+          "current": true,
+          "selected": false,
+          "position": [
+            -675.5,
+            153
+          ],
+          "wedge": [
+            [
+              1077.915735978693,
+              -216.86113180800544
+            ],
+            [
+              1077.915735978693,
+              522.8611318080054
+            ]
+          ],
+          "handles": [
+            [
+              1077.915735978693,
+              -216.86113180800544
+            ],
+            [
+              1077.915735978693,
+              522.8611318080054
+            ]
+          ]
+        }
+      ],
+      "staging": {
+        "paths": [],
+        "markers": [],
+        "pivotPaths": [],
+        "ghosts": [],
+        "arms": [],
+        "nudge": {
+          "nodeId": "el_01K7JJN800ZESCQT5DTJX5HXNF",
+          "right": {
+            "x": 0,
+            "y": 0,
+            "z": -0.017857142857142856
+          },
+          "up": {
+            "x": 0,
+            "y": 0.017857142857142856,
+            "z": 0
+          }
+        },
+        "furniture": {
+          "tool": "scene:select",
+          "box": [
+            220.5,
+            123.5877102879077,
+            220.5,
+            182.40797766736887
+          ],
+          "handles": [],
+          "pivot": null,
+          "circle": null
+        },
+        "thinned": false,
+        "capped": false
+      }
+    }
+  },
+  "pegUI": [
+    {
+      "id": "cameraView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800CZ5Q33VXG2T3J426\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN80054HHR00PTWC7V5JH\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":{\"status\":\"error\",\"code\":\"anim.pegOnlyNoPeg\"},\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":0,\"boxes\":0,\"otherCameras\":0,\"handles\":0},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null,\"lastGesture\":{\"origin\":\"user\",\"tool\":\"select\",\"view\":\"cameraView\",\"pointerType\":\"mouse\",\"drawingToView\":[0.5599999999999999,0,0,-0.5599999999999999,587.5,225.00000000000003],\"events\":[{\"type\":\"down\",\"x\":616,\"y\":224,\"modifiers\":[],\"dt\":0,\"pressure\":1,\"button\":\"left\"},{\"type\":\"up\",\"x\":616,\"y\":224,\"modifiers\":[],\"dt\":60,\"pressure\":1}],\"eventCount\":2,\"status\":\"error\",\"code\":\"anim.pegOnlyNoPeg\",\"commands\":[]}}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "topView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"top\",\"overlay\":false,\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "sideView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"side\",\"overlay\":false,\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "statusBar",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1Agent: mcp",
+      "title": ""
+    },
+    {
+      "id": "status.line",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.description",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.context",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1",
+      "title": ""
+    },
+    {
+      "id": "status.pointer",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.playback",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.jobs",
+      "value": null,
+      "text": "",
+      "title": "",
+      "disabled": true
+    }
+  ],
+  "pegStatus": {
+    "visible": true,
+    "description": "",
+    "context": "Scene-1 \u00b7 frame 1",
+    "pointer": "",
+    "playback": "",
+    "agentIndicator": "Agent: mcp"
+  },
+  "finalUI": [
+    {
+      "id": "cameraView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "cameraView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[{\"id\":\"dr_01K7JJN800CZ5Q33VXG2T3J426\",\"rev\":8,\"bucket\":0},{\"id\":\"dr_01K7JJN80054HHR00PTWC7V5JH\",\"rev\":10,\"bucket\":0}],\"failures\":[],\"gesture\":{\"status\":\"ok\"},\"selection\":{\"objects\":0,\"handles\":12,\"points\":0,\"pivot\":false},\"viewType\":\"camera\",\"overlay\":false,\"camera\":{\"frame\":true,\"pivots\":2,\"boxes\":2,\"otherCameras\":0,\"handles\":12},\"furniture\":{\"tool\":\"scene:select\",\"box\":[362.08918133621745,195.58771028790773,644.9161051698146,254.4079776673689]},\"drawn\":2,\"residentDrawings\":2,\"residentBytes\":22654688,\"lastError\":null,\"lastGesture\":{\"origin\":\"user\",\"tool\":\"select\",\"view\":\"cameraView\",\"pointerType\":\"mouse\",\"drawingToView\":[0.5599999999999999,0,0,-0.5599999999999999,587.5,225.00000000000003],\"events\":[{\"type\":\"down\",\"x\":337,\"y\":170,\"modifiers\":[],\"dt\":0,\"pressure\":1,\"button\":\"left\"},{\"type\":\"move\",\"x\":420,\"y\":197,\"modifiers\":[],\"dt\":466,\"pressure\":1},{\"type\":\"move\",\"x\":503,\"y\":224,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":586,\"y\":252,\"modifiers\":[],\"dt\":450,\"pressure\":1},{\"type\":\"move\",\"x\":586,\"y\":252,\"modifiers\":[],\"dt\":184,\"pressure\":1},{\"type\":\"move\",\"x\":669,\"y\":279,\"modifiers\":[],\"dt\":266,\"pressure\":1},{\"type\":\"up\",\"x\":669,\"y\":279,\"modifiers\":[],\"dt\":146,\"pressure\":1}],\"eventCount\":7,\"status\":\"ok\",\"code\":null,\"commands\":[{\"commandId\":\"edit.selection.set\",\"params\":{\"context\":\"staging\",\"ids\":[\"el_01K7JJN800P14V588YT13GHCGS\",\"el_01K7JJN800ZESCQT5DTJX5HXNF\"],\"mode\":\"replace\"}}]}}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "topView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "topView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"top\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:select\",\"box\":[179.49227238301242,153,381.5115036927248,153]},\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "sideView.type.drawing",
+      "value": null,
+      "text": "Drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.camera",
+      "value": null,
+      "text": "Camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.side",
+      "value": null,
+      "text": "Side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.type.top",
+      "value": null,
+      "text": "Top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false
+    },
+    {
+      "id": "sideView.canvas",
+      "value": "{\"backend\":\"webgl2\",\"generation\":0,\"drawings\":[],\"failures\":[],\"gesture\":null,\"selection\":{\"objects\":0,\"handles\":0,\"points\":0,\"pivot\":false},\"viewType\":\"side\",\"overlay\":false,\"furniture\":{\"tool\":\"scene:select\",\"box\":[220.5,123.5877102879077,220.5,182.40797766736887]},\"drawn\":0,\"residentDrawings\":0,\"residentBytes\":8096760,\"lastError\":null}",
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "statusBar",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 12 selectedAgent acting: mcp (Get the scene tool)",
+      "title": ""
+    },
+    {
+      "id": "status.line",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.description",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.context",
+      "value": null,
+      "text": "Scene-1 \u00b7 frame 1",
+      "title": ""
+    },
+    {
+      "id": "status.pointer",
+      "value": null,
+      "text": "2 selected",
+      "title": ""
+    },
+    {
+      "id": "status.playback",
+      "value": null,
+      "text": "",
+      "title": ""
+    },
+    {
+      "id": "status.jobs",
+      "value": null,
+      "text": "",
+      "title": "",
+      "disabled": true
+    }
+  ]
+}
