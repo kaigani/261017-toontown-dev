@@ -41,12 +41,19 @@ const WITH_ANIMATION_TOOLS = {
 
 /** Engine event subscriptions made while `hold` is on wait until `release()`; every other call goes through. */
 function holding(h: HostTransport) {
-  let release = () => {};
+  let open: (() => void) | null = null;
   const gate = new Promise<void>((r) => {
-    release = r;
+    open = r;
   });
-  const s = { hold: false, waiting: 0, release: () => release() };
+  const s = {
+    hold: false,
+    waiting: 0,
+    release: () => {
+      open?.();
+    },
+  };
   const transport: HostTransport = {
+    kind: h.kind,
     invoke: (command, args) => h.invoke(command, args),
     listen: (event, handler) => {
       if (event !== ENGINE_EVENT || !s.hold) return h.listen(event, handler);
@@ -62,7 +69,7 @@ const pressed = (tool: string) =>
 
 describe('read on mount and once subscribed (F-45 item 5)', () => {
   it('the Animation tools show a tool chosen before their subscription was made', async () => {
-    const now = { tool: 'select', layout: DEFAULT_LAYOUT as typeof WITH_ANIMATION_TOOLS };
+    const now: { tool: string; layout: typeof DEFAULT_LAYOUT } = { tool: 'select', layout: DEFAULT_LAYOUT };
     const h = createScriptedHost({
       'app.state.get': () => ok(STATE),
       'anim.tool.get': () => ok({ tool: now.tool }),
