@@ -71,6 +71,13 @@ async def test(t,n):
     await asyncio.sleep(.8);await snap(field);out[field+'UI']=tree();out[field+'Text']=t.cdp.js('document.body.innerText.slice(-5000)')
   if n==8:
    await select('Peg-A');await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':12});await snap('duration12');await menu('Stretch...');out['dialog']=tree();t.click('animStretch.value');old.key(0x41,0x11);old.text('23');t.click('animStretch.submit');await asyncio.sleep(.8);await snap('stretch');await menu('Stretch...');t.click('animStretch.cancel');await snap('cancel')
+  if n==9:
+   await c('anim.display.allPegs.set',{'enabled':False});await c('anim.node.pathDisplay.set',{'nodeIds':[els['Peg-A']],'visible':False});await asyncio.sleep(.6);out['pathsBefore']=scene()['staging']['paths']
+   t.click('timeline.row.'+els['Peg-A']+'.path');await asyncio.sleep(.8);out['pathsAfter']=scene()['staging']['paths'];await snap('pathSwitch')
+   t.click('cameraView.slot');await asyncio.sleep(.6);await snap('slotB');t.click('cameraView.type.top');await asyncio.sleep(.6)
+   r=t.rect('cameraView.canvas');h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));D.u32.SetCursorPos(int(o.x+r['x']*r['dpr']),int(o.y+r['y']*r['dpr']));D.u32.mouse_event(0x800,0,0,120,0);await asyncio.sleep(.8);await snap('topZoom')
+   t.click('cameraView.slot');await asyncio.sleep(.8);await snap('restoreA');t.click('cameraView.slot');await asyncio.sleep(.8);await snap('restoreB')
+   await select('Peg-A');await menu('Reset');await snap('reset');out['pegAfterReset']=await c('anim.node.get',{'nodeId':els['Peg-A']})
   if n==10:
    await select('Bob');r=t.rect('cameraView.canvas');h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));D.right_click_screen(o.x+r['x']*r['dpr'],o.y+r['y']*r['dpr']);await asyncio.sleep(.7);out['contextMenu']=tree();t.click('cameraView.sceneMenu.lock');await asyncio.sleep(.5);out['lockedBob']=await c('element.get',{'elementId':els['Bob']});out['lockedAlice']=await c('element.get',{'elementId':els['Alice']});await snap('lock')
   out['finalUI']=tree()
