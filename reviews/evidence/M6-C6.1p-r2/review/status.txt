@@ -1,1 +1,3 @@
 profile exit 0
+builder memory exit 0
+reviewer memory exit 101
