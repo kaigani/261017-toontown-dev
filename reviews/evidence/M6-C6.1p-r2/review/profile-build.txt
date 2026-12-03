@@ -1,4 +1,3 @@
-   Compiling tt-executor v0.0.1 (C:\Users\kaiga\work\review\m6-c61p-r1\crates\executor)
     Finished `release` profile [optimized + debuginfo] target(s) in 2.12s
      Running `target\release\examples\c61p_commit_profile.exe`
 toontown: system fonts read in 6 ms (169 faces)
