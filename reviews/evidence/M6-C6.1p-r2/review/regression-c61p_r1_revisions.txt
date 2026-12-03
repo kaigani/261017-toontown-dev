@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running tests\c61p_r1_revisions.rs (target\debug\deps\c61p_r1_revisions-347f7dbff5d34171.exe)
+
+running 2 tests
+toontown: system fonts read in 6 ms (169 faces)
+test stale_and_current_revision_guards ... ok
+test fifty_commits_ten_bases_replay_and_stale_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+

@@ -12,3 +12,12 @@ builder ordering exit 0
 r1 ordering 1 exit 0
 r1 ordering 2 exit 0
 r2 revisions exit 0
+c61p_r1_random exit 0
+c61p_r1_revisions exit 0
+c61p_r1_memory exit 0
+c61a_r1_cache exit 0
+c61a_r2_reopen exit 0
+c52a_r1_history exit 0
+c12_r2_scale exit 0
+c21_r1_retention exit 0
+c12_invalidation_property exit 0

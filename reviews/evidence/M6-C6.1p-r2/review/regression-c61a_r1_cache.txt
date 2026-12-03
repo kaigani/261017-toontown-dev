@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests\c61a_r1_cache.rs (target\debug\deps\c61a_r1_cache-0eb1750937957b71.exe)
+
+running 1 test
+toontown: system fonts read in 7 ms (169 faces)
+test mixed_168_steps_match_fresh_opened_documents ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.73s
+
