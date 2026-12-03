@@ -1,7 +1,6 @@
 # M6 C6.2a design note 5: the typed channel edit (ruling F-29; F-32's targets)
 
-Status: design, before code (C6.2a starts with it, F-35). §1's breakdown is measured first; the change of §3 follows
-what it shows. Plan: `reviews/M6-C6.2-plan.md` §4.
+Status: design; §1 measured; F-52 ruled on §6's question (§3.1). C6.2a starts with it (F-35). Plan: `reviews/M6-C6.2-plan.md` §4.
 
 ## 1. What a key add costs now, and where (measured before any change)
 
@@ -70,6 +69,32 @@ Timeline's key operations, the reviewer suites that pin `anim.key.*`), plus §4'
    "key"`; keyed flips; reset; stretch; loop; `anim.path.*`; `anim.function.*`; `anim.camera.set` (dynamic field of
    view); the Timeline's key copy, paste and drag; and from C6.2 recording and `anim.channel.*`. Each call site keeps
    its logic; only `ChannelEdit`'s read, its key operations and its `stage` change.
+
+### 3.1 Ruled (F-52) and the order of the steps
+
+F-52 allows `finish` to change under conditions: the typed edit and the model's fast path cross-checked against the
+general path in every debug test (documents and change records byte for byte), as the stroke-append fast path is;
+`finish` may take the fast path's change records with the commit oracle left on for it; the suites that pin change
+records, revisions, `doc.diff` and the history run unchanged (a builder test that needs a change goes to the
+orchestrator first). The steps, each measured pinned both ways before the next:
+
+1. **The model's fast path** (`Document::keyed_element_ops`, beside `appended_strokes`): element entries whose
+   operations are only `add`, `remove` or `replace` of whole keys at `/channels/<name>/keys/<i>`, or `add` / `remove`
+   of a whole channel. The element is cloned typed; each new or replacing key passes the object input path on its own
+   (`from_json`), keys are inserted or removed at their positions, the element is checked whole (`Check`), and the
+   derived data rebuilt as the general path does. The undo is built as the general path's `verified_diff` builds it
+   for these shapes (per channel in the entry's map order: one `remove` per added key in descending index carrying the
+   committed key's canonical JSON, the kept keys' field `replace`s in ascending position, one `add` per removed key),
+   and **debug builds run the general path too and require the same document and the same commits**.
+2. **`ChannelEdit::stage` emits those operations** for a channel that existed and still exists (keys compared by id
+   with the channel as read): removes in descending original index, adds in ascending final index, whole-key replaces
+   at the final index; a created or removed channel stays one operation. Shapes the fast path does not take go to the
+   general path unchanged.
+3. **A typed, lazy read.** `ChannelEdit` converts a channel to JSON only when a call site asks for it (most commands
+   touch a few channels), not the whole entry.
+4. **`finish` takes the fast path's change records** (the objects the operations created, removed and modified, built
+   from the typed values) for a commit made only through the fast path; the commit oracle (the structural
+   `change::diff` of the two documents) stays on in debug builds and must agree byte for byte.
 
 ## 4. The oracle (not optional)
 
