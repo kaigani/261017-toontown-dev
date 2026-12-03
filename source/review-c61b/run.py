@@ -32,7 +32,7 @@ async def test(t,n):
  def box(v):
   a=canvas(v)['furniture']['box'];r=t.cdp.js("document.querySelector('[data-tt-id='+JSON.stringify(%s)+']').getBoundingClientRect().toJSON()"%json.dumps(v+'.canvas'));return [r['x']+a[0],r['y']+a[1],r['x']+a[2],r['y']+a[3]]
  def inside(v):
-  b=box(v);return [b[0]+(b[2]-b[0])*.7,b[1]+(b[3]-b[1])*.6]
+  b=box(v);return [b[0]+(b[2]-b[0])*.75,b[1]+(b[3]-b[1])*.5]
  async def tool(name):await c('anim.tool.set',{'tool':name});await asyncio.sleep(.8)
  frame={3:5,5:8,6:10}.get(n,1)
  els={}
@@ -79,9 +79,24 @@ async def test(t,n):
    for active,mod in [('rotate',0x11),('transform',0x12)]:
     await tool(active);hold(mod,True);await state(active+'held')
     await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);a=inside('cameraView');await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);click(a);await state(active+'click');hold(mod,False);await state(active+'released')
+  if n==9:
+   await c('edit.selection.set',{'context':'staging','ids':[els['Bob']]});await asyncio.sleep(.8);bob=inside('cameraView')
+   await c('edit.selection.set',{'context':'staging','ids':[els['Alice']]});await asyncio.sleep(.8);alice=inside('cameraView')
+   await c('anim.pegOnlyMode.set',{'enabled':True});click(bob);await state('pegBob');click(alice);await state('pegAlice');out['pegStatus']=await c('ui.statusBar.get',{})
+   await c('anim.pegOnlyMode.set',{'enabled':False});await c('element.lock.set',{'elementIds':[els['Alice']],'locked':True});click(alice);await state('locked')
+   await c('element.lock.set',{'elementIds':[els['Alice']],'locked':False});click(bob);hold(0x10,True);click(alice);hold(0x10,False);await state('extended')
+   b=box('cameraView');drag([b[0]-25,b[1]-25],[b[2]+25,b[3]+25]);await state('rubber')
+  if n==10:
+   await c('window.toolPalette.set',{'paletteId':'animationTools','visible':True});await asyncio.sleep(1)
+   out['palette']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=animationTools]')].map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled}))")
+   for name in ('record','motion'):t.click('animationTools.'+name);await state(name+'clicked')
+   sc=scene('topView');a=point('topView',sc['cameras'][0]['handles'][0]);drag(a,[a[0]+20,a[1]-20]);await state('wedge');out['wedgeStatus']=await c('ui.statusBar.get',{})
   if n==8:
    for v,vk in [('cameraView',0x27),('topView',0x26)]:
     click(inside(v));await state(v+'focus');old.key(vk);await state(v+'fine');old.key(vk,0x10);await state(v+'coarse')
+  if n==8:
+   ident='timeline.row.'+els['Alice']+'.name';t.click(ident);t.click(ident);await asyncio.sleep(.5)
+   out['renameFocus']=t.cdp.js('document.activeElement.outerHTML');old.key(0x27);old.key(0x26);await state('textArrows');old.key(0x1b)
   out['finalUI']=ui()
  except Exception as ex:out['error']=str(ex);print('ERROR',str(ex),flush=True)
  finally:
