@@ -1,0 +1,15 @@
+start 2026-12-02T23:39:12-08:00
+0.29 cores busy
+kept budgets 2026-12-02T23:43:55-08:00
+0.09 cores busy
+fresh build 2026-12-02T23:44:38-08:00
+0.11 cores busy
+phases 2026-12-02T23:56:40-08:00
+0.40 cores busy
+phases start 2026-12-02T23:58:33-08:00
+restored; PROF lines left: 0
+phases end 2026-12-03T00:02:08-08:00 build 0
+old build start 2026-12-03T00:03:26-08:00
+old build exit 0 2026-12-03T00:11:09-08:00
+new build exit 0 2026-12-03T00:14:31-08:00
+ab end 2026-12-03T00:15:12-08:00
