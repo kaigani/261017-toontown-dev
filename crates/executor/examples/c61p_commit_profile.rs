@@ -64,5 +64,7 @@ fn main() {
         out.insert(case.to_owned(), json!({"p50Ms": ms[15], "p95Ms": ms[28], "maxMs": ms[29]}));
     }
     eprintln!("CASE end");
+    // The core type the run was pinned to (ruling F-39: `scripts/pinned-receipt.ps1` sets it), else `unpinned`.
+    out.insert("cores".to_owned(), json!(std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned())));
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
 }

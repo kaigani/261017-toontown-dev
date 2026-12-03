@@ -26,6 +26,7 @@ import argparse
 import asyncio
 import importlib.util
 import json
+import os
 import platform
 import shutil
 import sys
@@ -304,7 +305,6 @@ def main() -> int:
                     help="record the page's CPU profile over the navigation (the webview's debugging port, this run only)")
     a = ap.parse_args()
     if a.profile:
-        import os
         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = f"--remote-debugging-port={d39.CDP_PORT}"
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -335,7 +335,8 @@ def main() -> int:
         shutil.rmtree(user, ignore_errors=True)
         if discovery.exists():
             discovery.unlink()
-    receipt = {"kind": "toontown.c61.top-measure", "machine": {"platform": sys.platform, "machine": platform.machine(),
+    # The core type the run was pinned to (ruling F-39: scripts/pinned-receipt.ps1 sets TT_CORES), else unpinned.
+    receipt = {"kind": "toontown.c61.top-measure", "cores": os.environ.get("TT_CORES", "unpinned"), "machine": {"platform": sys.platform, "machine": platform.machine(),
                "processor": platform.processor(), "release": platform.release()},
                "seconds": round(time.monotonic() - started, 1), "record": record, "bounds": BOUNDS[a.bounds],
                "failures": run.failures}

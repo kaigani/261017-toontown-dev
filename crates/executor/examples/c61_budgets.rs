@@ -153,6 +153,8 @@ fn main() {
     let out = json!({
         "tool": "c61_budgets",
         "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+        // The core type the run was pinned to (ruling F-39: `scripts/pinned-receipt.ps1` sets it), else `unpinned`.
+        "cores": std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned()),
         "scene": { "sceneLength": rows, "pegs": pegs.len(), "drawings": drawings.len(), "buildSeconds": build_s },
         "plan62Scene": big,
         "sampleFixture": fixture,

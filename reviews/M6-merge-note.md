@@ -8,8 +8,9 @@ completed at the merge.
 
 | Checkpoint | Scope | Closure |
 |---|---|---|
-| C6.1a | kernel: the 30 C6.1 commands, the Top / Side mapping, the scene answer form 1.3, the new tools in the gesture kernel | in progress |
-| C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | not started |
+| C6.1a | kernel: the 30 C6.1 commands, the Top / Side mapping, the scene answer form 1.3, the new tools in the gesture kernel | passed (ruling F-26) |
+| C6.1p | kernel: the commit path (E-44, E-73 pulled forward from M11 C11.1 by F-13): the shared object index, stamping in place, the memory bounds counting what a kept document holds alone, the commit oracle | passed (ruling F-39, on the kernel jobs of run 47065986389): round 1 one P1 and four P2, round 2 one P2 fixed and one closed by explanation, one finding withdrawn (F-36); reviewer file edited under ruling: `c61p_r1_revisions.rs` (F-36) |
+| C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | in progress (handoff pending a 42-green run) |
 | C6.2a / C6.2b | motion paths, keyframes, function editor, velocity, easing, cameras UI, motion recording | not started |
 | C6.3a / C6.3b | bones, skinning, IK, skeleton properties; E4 interactive | not started |
 
