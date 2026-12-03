@@ -1,0 +1,62 @@
+import asyncio,sys,json,ctypes,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'source/review-c52b'))
+import live as old
+D=old.d
+async def test(t,n):
+ c=t.cmd; out={'step':n,'checks':[]}
+ async def snap(label):
+  r={'label':label}
+  for cmd,p in [('anim.node.get',{'nodeId':els['Alice']}),('anim.key.list',{'nodeId':els['Alice']}),('anim.hierarchy.get',{}),('anim.display.get',{}),('anim.view.get',{'viewId':'cameraView'}),('edit.history.get',{'limit':5}),('edit.selection.get',{}),('app.state.get',{}),('anim.evaluate',{'nodeIds':list(els.values()),'frames':[1,6,12],'include':['world']})]:r[cmd]=await c(cmd,p)
+  r['pegKeys']=await c('anim.key.list',{'nodeId':els['Peg-A']});out['checks'].append(r)
+ async def menu(label,root='Animation'):
+  D.front();D.choose_menu([root,label]);await asyncio.sleep(.8)
+ async def select(name):
+  await c('app.context.set',{'elementId':els[name],'frame':1});await c('edit.selection.set',{'context':'staging','ids':[els[name]]});await c('edit.selection.set',{'context':'timeline','ids':[els[name]]});await asyncio.sleep(.6)
+ def tree():return t.cdp.js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/properties|Menu|slot|cameraView/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,title:e.title}))")
+ try:
+  await c('project.create',{'name':'C61BPartB','onUnsaved':'fail'});els={}
+  found=await c('doc.object.find',{'type':'element','name':'Drawing'})
+  for it in found.get('items',found.get('matches',[])):await c('element.delete',{'elementIds':[it['id']]})
+  for name,typ in [('Peg-A','peg'),('Bob','drawing'),('Alice','drawing')]:els[name]=(await c('element.create',{'type':typ,'name':name}))['elementIds'][0]
+  await c('element.parent.set',{'elementIds':[els['Bob']],'parentId':els['Peg-A']})
+  for name in ('Bob','Alice'):
+   await c('element.drawing.create',{'elementId':els[name],'name':'1','exposeFrom':1,'exposeTo':24})
+   await c('draw.stroke.add',{'elementId':els[name],'frame':1,'kind':'brush','points':[{'x':-100,'y':-50},{'x':100,'y':50}],'pen':{'tipShape':'round','minSize':5,'maxSize':5,'tipAngle':0}})
+  await c('anim.transform.set',{'nodeIds':[els['Alice']],'target':'static','position':{'x':3,'y':0,'z':0}})
+  await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':24})
+  for f,x in [(1,0),(12,2)]:await c('anim.transform.set',{'nodeIds':[els['Peg-A']],'target':'key','frame':f,'position':{'x':x,'y':0,'z':0}})
+  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['properties'],'current':'properties','size':340}],'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
+  await c('anim.tool.set',{'tool':'select'});await select('Alice');await asyncio.sleep(2);t.cdp=D.Cdp(D.CDP_PORT);D.front();await snap('fixture')
+  if n==1:
+   await menu('Flip Horizontal');await snap('staticFlip');await c('anim.tool.set',{'tool':'transform'});await c('app.context.set',{'frame':6});await menu('Flip Horizontal');await snap('keyFlip')
+  if n==2:
+   for label in ['Move Forward','Move Backward','Move Backward']:await menu(label);await snap(label)
+   out['keymap']=await c('keymap.list',{})
+   for vk in [0x26,0x28]:old.key(vk,0x11,0x12);await asyncio.sleep(.6);await snap('CtrlAlt'+str(vk))
+  if n==3:
+   await menu('Add Parent Peg');await snap('parent');await select('Alice');await menu('Detach from Parent');await snap('detach');await menu('Attach to Next Object');await snap('attach')
+  if n==4:
+   await select('Bob')
+   for label in ['Select Parent','Select Children','Select First Child','Select Previous Sibling','Select Next Sibling']:await menu(label);await snap(label)
+  if n==5:
+   for label in ['Show All Pegs','Pivot Path','Peg Ghosts','Element Arms','Frame Markers']:
+    D.choose_menu(['View','Staging Display',label]);await asyncio.sleep(.6);await snap(label)
+  if n==7:
+   t.click('properties.page.element');await asyncio.sleep(.8);out['fields']=tree()
+   for field,value,enter in [('rotation','30',True),('skew','95',True),('scaleX','2',True),('offsetX','5',False)]:
+    if field=='scaleX':t.click('properties.element.keepProportions');await asyncio.sleep(.5)
+    t.click('properties.element.'+field);old.key(0x41,0x11);old.text(value)
+    old.key(0x0d) if enter else t.click('properties.element.rotation')
+    await asyncio.sleep(.8);await snap(field);out[field+'UI']=tree()
+  if n==8:
+   await select('Peg-A');await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':12});await snap('duration12');await menu('Stretch...');out['dialog']=tree();t.click('animStretch.value');old.key(0x41,0x11);old.text('23');t.click('animStretch.submit');await asyncio.sleep(.8);await snap('stretch');await menu('Stretch...');t.click('animStretch.cancel');await snap('cancel')
+  if n==10:
+   await select('Bob');r=t.rect('cameraView.canvas');h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));D.right_click_screen(o.x+r['x']*r['dpr'],o.y+r['y']*r['dpr']);await asyncio.sleep(.7);out['contextMenu']=tree();t.click('cameraView.sceneMenu.lock');await asyncio.sleep(.5);out['lockedBob']=await c('element.get',{'elementId':els['Bob']});out['lockedAlice']=await c('element.get',{'elementId':els['Alice']});await snap('lock')
+  out['finalUI']=tree()
+ except Exception as ex:out['error']=str(ex);print('ERROR',str(ex),flush=True)
+ finally:
+  p=ROOT/'reviews/evidence/M6-C6.1b-r1b/review'/('step%d.json'%n);p.write_text(json.dumps(out,ensure_ascii=True,separators=(',',':'))+'\n',encoding='utf-8',newline='\n');print('saved',n,p.stat().st_size,flush=True)
+old.test=test
+if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
