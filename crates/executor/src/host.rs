@@ -708,11 +708,15 @@ fn nudge_targets(
     let doc = &s.project.as_ref()?.doc;
     let key = crate::commands::anim_display::PEG_ONLY_KEY;
     let peg_only = s.env.pref(key).and_then(|v| v.as_bool()).unwrap_or(false);
+    // Every availability pass completes these references, with every element selected on a large project too (the
+    // `c41` availability budget): the targets are kept once each through a set, never by a search of the list.
     let mut out: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut resolver = crate::scene_gesture::PegOnly::new(doc);
     for k in s.app.selection_list("staging") {
         let Ok(id) = tt_model::Id::parse(k) else { continue };
         let target = if peg_only {
-            match crate::scene_gesture::peg_only_resolve(doc, &id) {
+            match resolver.resolve(&id) {
                 Ok(t) => t,
                 Err(e) => return Some(Err(e)),
             }
@@ -720,7 +724,7 @@ fn nudge_targets(
             id
         };
         let t = target.as_str().to_owned();
-        if !out.contains(&t) {
+        if seen.insert(t.clone()) {
             out.push(t);
         }
     }

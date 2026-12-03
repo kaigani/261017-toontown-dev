@@ -338,10 +338,12 @@ fn selected(cx: &Cx) -> Vec<Id> {
         Ok(d) if crate::commands::anim_display::peg_only(cx) => d,
         _ => return raw.collect(),
     };
+    let mut resolver = PegOnly::new(doc);
+    let mut seen = std::collections::HashSet::new();
     let mut out: Vec<Id> = Vec::new();
     for id in raw {
-        if let Ok(t) = peg_only_resolve(doc, &id)
-            && !out.contains(&t)
+        if let Ok(t) = resolver.resolve(&id)
+            && seen.insert(t.clone())
         {
             out.push(t);
         }
@@ -504,22 +506,45 @@ pub(crate) fn target_state(doc: &Document, ids: &[Id]) -> Value {
     )
 }
 
-/// Resolves a picked element under peg-only mode (05 §6.1): its direct parent peg; `None` without one.
-fn peg_only_target(doc: &Document, id: &Id) -> Option<Id> {
-    let sc = doc.scene_of(id).and_then(|s| doc.scene(s))?;
-    let parent = tt_anim::hierarchy::parents(sc.tree()).get(id).cloned().flatten()?;
-    (doc.element(&parent).map(|e| *e.element_type()) == Some(ElementType::Peg)).then_some(parent)
-}
-
 /// The node a scene action acts on in peg-only mode (05 §6.1 lines 472-476): an element's parent peg; a peg or a camera
 /// itself (a peg-only pick leaves the peg selected: resolving it again would climb to its parent); an element with no
 /// parent peg is refused. One resolution for a press, a rubber band, a drag of the selection and the arrow and depth
 /// nudges (ruling F-45 item 2, C61B-R1S-02).
 pub(crate) fn peg_only_resolve(doc: &Document, id: &Id) -> Result<Id, CommandError> {
-    if matches!(doc.element(id).map(|e| *e.element_type()), Some(ElementType::Camera | ElementType::Peg)) {
-        return Ok(id.clone());
+    PegOnly::new(doc).resolve(id)
+}
+
+/// [`peg_only_resolve`] over many nodes: each scene's parents are read once (a selection of every element of a large
+/// scene is resolved in one walk of its tree, not one walk per node).
+pub(crate) struct PegOnly<'a> {
+    doc: &'a Document,
+    parents: std::collections::HashMap<Id, std::collections::BTreeMap<Id, Option<Id>>>,
+}
+
+impl<'a> PegOnly<'a> {
+    pub(crate) fn new(doc: &'a Document) -> Self {
+        Self { doc, parents: std::collections::HashMap::new() }
     }
-    peg_only_target(doc, id).ok_or_else(|| peg_only_refusal(id))
+
+    /// The node `id` resolves to, or the refusal.
+    pub(crate) fn resolve(&mut self, id: &Id) -> Result<Id, CommandError> {
+        let doc = self.doc;
+        if matches!(doc.element(id).map(|e| *e.element_type()), Some(ElementType::Camera | ElementType::Peg)) {
+            return Ok(id.clone());
+        }
+        let parent = doc.scene_of(id).and_then(|s| {
+            let map = match self.parents.entry(s.clone()) {
+                std::collections::hash_map::Entry::Occupied(o) => o.into_mut(),
+                std::collections::hash_map::Entry::Vacant(v) => {
+                    v.insert(doc.scene(s).map(|sc| tt_anim::hierarchy::parents(sc.tree())).unwrap_or_default())
+                }
+            };
+            map.get(id).cloned().flatten()
+        });
+        parent
+            .filter(|p| doc.element(p).map(|e| *e.element_type()) == Some(ElementType::Peg))
+            .ok_or_else(|| peg_only_refusal(id))
+    }
 }
 
 fn peg_only_refusal(id: &Id) -> CommandError {
@@ -879,16 +904,18 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
         let r = [p0.x.min(pn.v.x), p0.y.min(pn.v.y), p0.x.max(pn.v.x), p0.y.max(pn.v.y)];
         let (boxes, _, _) = shown_boxes(cx, &pr.mapping)?;
         let mut out: Vec<String> = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut resolver = PegOnly::new(doc);
         let mut refused = None;
         for (id, b) in &boxes {
             if !(b[0] <= r[2] && b[2] >= r[0] && b[1] <= r[3] && b[3] >= r[1]) || locked(doc, id) {
                 continue;
             }
-            let t = if peg_only { peg_only_resolve(doc, id) } else { Ok(id.clone()) };
+            let t = if peg_only { resolver.resolve(id) } else { Ok(id.clone()) };
             match t {
                 Ok(t) => {
                     let k = t.as_str().to_owned();
-                    if !out.contains(&k) {
+                    if seen.insert(k.clone()) {
                         out.push(k);
                     }
                 }
