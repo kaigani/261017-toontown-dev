@@ -76,6 +76,8 @@ async def test(t,n):
    else:
     a=point(v,next(h['at'] for h in f['handles'] if h['kind']=='corner'));drag(a,[a[0]-20,a[1]-20]);await state('scaled')
     await tool('skew');f=scene(v)['staging']['furniture'];a=point(v,next(h['at'] for h in f['handles'] if h['kind']=='skew' and h['index']==0));drag(a,[a[0]+25,a[1]]);await state('skewed')
+    out['keymap']=await c('keymap.list',{})
+    out['keyFocus']=t.cdp.js('document.activeElement.outerHTML.slice(0,600)')
     for i in range(2):old.key(0x52,0x10);await state('cycle'+str(i))
   if n==7:
    for active,mod in [('rotate',0x11),('transform',0x12)]:
@@ -89,7 +91,7 @@ async def test(t,n):
    await c('element.lock.set',{'elementIds':[els['Alice']],'locked':False});click(bob);hold(0x10,True);click(alice);hold(0x10,False);await state('extended')
    b=box('cameraView');drag([b[0]-25,b[1]-25],[b[2]+25,b[3]+25]);await state('rubber')
   if n==10:
-   await c('window.toolPalette.set',{'paletteId':'animationTools','visible':True});await asyncio.sleep(1)
+   await c('window.toolbar.set',{'toolbarId':'animationTools','visible':True});await asyncio.sleep(1)
    out['palette']=t.cdp.js("[...document.querySelectorAll('[data-tt-id^=animationTools]')].map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled}))")
    for name in ('record','motion'):t.click('animationTools.'+name);await state(name+'clicked')
    sc=scene('topView');a=point('topView',sc['cameras'][0]['handles'][0]);drag(a,[a[0]+20,a[1]-20]);await state('wedge');out['wedgeStatus']=await c('ui.statusBar.get',{})
