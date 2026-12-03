@@ -64,11 +64,11 @@ async def test(t,n):
    D.e6._send_button(False);await asyncio.sleep(1);out['bobAfter']=await c('anim.node.get',{'nodeId':els['Bob']});await snap('ghostDrag')
   if n==7:
    t.click('properties.page.element');await asyncio.sleep(.8);out['fields']=tree()
-   for field,value,enter in [('rotation','30',True),('skew','95',True),('scaleX','2',True),('offsetX','5',False)]:
-    if field=='scaleX':t.click('properties.element.keepProportions');await asyncio.sleep(.5)
+   for field,value,enter in [('rotation','30',True),('skew','95',True),('scaleEW','2',True),('offsetEW','5',False)]:
+    if field=='scaleEW':t.click('properties.element.keepProportions');await asyncio.sleep(.5)
     t.click('properties.element.'+field);old.key(0x41,0x11);old.text(value)
     old.key(0x0d) if enter else t.click('properties.element.rotation')
-    await asyncio.sleep(.8);await snap(field);out[field+'UI']=tree()
+    await asyncio.sleep(.8);await snap(field);out[field+'UI']=tree();out[field+'Text']=t.cdp.js('document.body.innerText.slice(-5000)')
   if n==8:
    await select('Peg-A');await c('element.timing.set',{'elementIds':[els['Peg-A']],'duration':12});await snap('duration12');await menu('Stretch...');out['dialog']=tree();t.click('animStretch.value');old.key(0x41,0x11);old.text('23');t.click('animStretch.submit');await asyncio.sleep(.8);await snap('stretch');await menu('Stretch...');t.click('animStretch.cancel');await snap('cancel')
   if n==10:
