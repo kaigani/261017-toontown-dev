@@ -22,6 +22,11 @@ completed at the merge.
 
 At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milestones (M5 merge note §3).
 
+- **Owned by M6 C6.1c (ruling F-49):** three of the Top / Side view budgets C6.1b did not meet on the plan's scene,
+  pinned both ways (performance / efficiency cores): navigation work p95 20.1 / 31.1 ms and long intervals 1.0 / 6.7 %
+  (8 ms, 1 %), release to frame p95 175.9 / 312.3 ms (100 ms), an undo's frame p95 202.7 / 317.0 ms (150 ms)
+  (`reviews/M6-C6.1b-handoff-r2.md` §3). Drags meet (0.5 / 0.6 ms).
+
 ## 4. The spec issues M6 raised (SI-225 onward)
 
 | SI | Interim decision | Question for the user |
