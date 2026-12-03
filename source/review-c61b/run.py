@@ -99,7 +99,9 @@ async def test(t,n):
    for v,vk in [('cameraView',0x27),('topView',0x26)]:
     click(inside(v));await state(v+'focus');old.key(vk);await state(v+'fine');old.key(vk,0x10);await state(v+'coarse')
   if n==8:
-   ident='timeline.row.'+els['Alice']+'.name';t.click(ident);t.click(ident);await asyncio.sleep(.5)
+   ident='timeline.row.'+els['Alice']+'.label';r=t.rect(ident);move([r['x'],r['y']]);
+   for _ in range(2):D.e6._send_button(True);time.sleep(.03);D.e6._send_button(False);time.sleep(.07)
+   await asyncio.sleep(.5)
    out['renameFocus']=t.cdp.js('document.activeElement.outerHTML');old.key(0x27);old.key(0x26);await state('textArrows');old.key(0x1b)
   out['finalUI']=ui()
  except Exception as ex:out['error']=str(ex);print('ERROR',str(ex),flush=True)
