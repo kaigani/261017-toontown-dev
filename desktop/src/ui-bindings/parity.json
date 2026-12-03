@@ -28291,6 +28291,7 @@
       "command": "doc.changed",
       "files": [
         "desktop/src-tauri/src/menu.rs",
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
