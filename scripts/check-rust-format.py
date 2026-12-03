@@ -19,6 +19,10 @@ REVIEWER_FILES = {
     'crates/executor/tests/c52a_r1_thumbnails.rs': 'M5 C5.2a round 1 (dynamic)',
     'crates/executor/tests/c52a_r2_cells.rs': 'M5 C5.2a round 2 (dynamic)',
     'crates/executor/tests/c52a_r2_fixes.rs': 'M5 C5.2a round 2 (dynamic)',
+    # Merged unchanged under ruling F-38 (M6 C6.1p round 2, headless; `review/m6-c61p-r2` at `62c2b2ba`).
+    'crates/executor/tests/c61p_r2_batch.rs': 'M6 C6.1p round 2 (headless)',
+    'crates/executor/tests/c61p_r2_memory.rs': 'M6 C6.1p round 2 (headless)',
+    'crates/executor/tests/c61p_r2_revisions.rs': 'M6 C6.1p round 2 (headless)',
 }
 
 
