@@ -1,0 +1,12 @@
+test key_add_on_two_hundred_pegs ... MEASURE {"what":"keyAdd200","keyedPegs":200,"withTheirKeys":{"samples":5,"p50Ms":11865.836099999999,"p95Ms":12200.9761,"maxMs":12200.9761},"newPegsWithoutKeys":{"samples":5,"p50Ms":215.33550000000002,"p95Ms":501.9939,"maxMs":501.9939}}
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 114.05s
+PROFK nodes 200 data_of 57.7 read 992.6 keys 644.3 edit_stage 239.2 model_stage 5076.6 emit 108.1 total 7119.0
+PROFK nodes 200 data_of 71.9 read 1143.9 keys 670.9 edit_stage 273.1 model_stage 5104.2 emit 107.4 total 7372.0
+PROFK nodes 200 data_of 70.8 read 1094.2 keys 661.4 edit_stage 255.6 model_stage 5186.2 emit 106.3 total 7374.9
+PROFK nodes 200 data_of 73.0 read 1176.2 keys 684.6 edit_stage 287.8 model_stage 5185.1 emit 109.7 total 7516.9
+PROFK nodes 200 data_of 86.9 read 1334.0 keys 701.3 edit_stage 318.9 model_stage 5247.2 emit 110.1 total 7799.0
+PROFK nodes 200 data_of 25.5 read 1.4 keys 10.4 edit_stage 3.6 model_stage 90.4 emit 1.2 total 132.9
+PROFK nodes 200 data_of 25.4 read 1.4 keys 10.8 edit_stage 3.5 model_stage 91.0 emit 1.6 total 134.3
+PROFK nodes 200 data_of 30.2 read 1.7 keys 10.9 edit_stage 3.8 model_stage 91.1 emit 1.2 total 139.3
+PROFK nodes 200 data_of 25.3 read 1.4 keys 10.7 edit_stage 3.7 model_stage 91.4 emit 1.2 total 134.1
+PROFK nodes 200 data_of 25.6 read 1.4 keys 10.8 edit_stage 3.6 model_stage 93.2 emit 1.2 total 136.2
