@@ -18,6 +18,7 @@ async def test(t,n):
  def move(p):
   h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));r=t.cdp.js('devicePixelRatio');D.u32.SetCursorPos(int(o.x+p[0]*r),int(o.y+p[1]*r))
  def click(p):
+  out['inputs'].append({'click':p})
   move(p);D.e6._send_button(True);time.sleep(.06);D.e6._send_button(False);time.sleep(.6)
  def hold(vk,down):
   D.front();i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(vk,0),8 if down else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
