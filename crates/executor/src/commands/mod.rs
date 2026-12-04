@@ -6,6 +6,7 @@
 
 pub(crate) mod agent;
 pub(crate) mod anim_camera;
+pub(crate) mod anim_clipboard;
 pub(crate) mod anim_common;
 pub(crate) mod anim_display;
 pub(crate) mod anim_eval;
@@ -14,7 +15,6 @@ pub(crate) mod anim_hierarchy;
 pub(crate) mod anim_key;
 pub(crate) mod anim_node;
 pub(crate) mod anim_path;
-pub(crate) mod anim_clipboard;
 pub(crate) mod anim_record;
 pub(crate) mod anim_tool;
 pub(crate) mod anim_transform;
