@@ -33,7 +33,9 @@ jobs:
     # every step green until the cancellation); the race, liveness and measurement suites and the SDK step need 60.
     # M4 C4.1 round 1 (ruling O-4): formatting and clippy run in `lint`; limits are hang guards with at least 30 per cent
     # over the measured cold duration (reviews/M4-C4.1-r1-response.md lists cold and warm durations per job).
-    timeout-minutes: 65
+    # M6 ruling F-63: 85 (from 65) after a cold Windows run (rust-cache's environment hash changed) built for 30 min and
+    # was cancelled in its tests (run 47380086739); a warm Windows run past 55 min splits the test step instead.
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v7
         with:

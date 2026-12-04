@@ -75,7 +75,18 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | the builder's D-39 row "main toolbar › playStop" on `desktop gui (windows-latest)`: past its 60 s bound (70.3 s, then 148.3 s; 39.4 s on the run before C6.1b), its reads during playback waiting (13 s before C6.1b, 25 s, then 51 s) | 47041121239 (on `68a731a1`), 47065986389 (on `b2f914d2`) | **the row passes on 47088760226 (`12a3c8ae`) under 30 s, with no rerun of a failed job.** Found in C6.1b's code: the Properties transform fields re-read the node and the hint on every frame change during playback (fixed in `43383432`, Vitest); the second failure came after that fix. Not reproduced on the workstation in any form (full speed, the GPU off, four efficiency cores, the row alone and the whole share: the build before C6.1b and C6.1b's within 5 %, Play/Stop 4 to 8 s). The Windows runner's own speed varied: the same share took 1,344.7, 1,428.4, 1,494.9 and 975.9 s on the four runs (macOS 952 to 1,032 s); the playback row is the most sensitive to it (its history: 18.5 s, 385 s, 507 s, 39.4 s). Cause beyond the fixed reads not established |
 | the `lint` format gate on both systems: the three C6.1p round 2 reviewer files are not rustfmt-clean | 47065986389 (on `b2f914d2`) | merged unchanged under F-38; named in `scripts/check-rust-format.py`'s reviewer list (`7bd5c50d`, declared CI edit) |
 
-## 8. Known limits
+## 7. CI: the long jobs' durations (ruling F-63)
+
+`check (windows-latest)`, the longest job: its limit is 85 minutes since F-63 (from 65, O-4's hang guard). When a warm
+Windows run passes 55 minutes, its test step is split into two jobs by crate or test-binary prefix (F-63 condition 1).
+
+| Run | Cache | Build (to the first test binary) | Test step | Job | Result |
+|---|---|---|---|---|---|
+| 47301977966 (`7f0452ab`) | warm (`0a449f5a`) | about 13 min | 40.9 min | 44.8 min | green |
+| 47380086739 (`dc266554`) | cold (rust-cache's environment hash changed to `e1b6a3b4`, same `rustc 1.98.1`) | about 30 min | over 31 min, cancelled | 65 min (the old limit) | cancelled, no test failed |
+| the first run after F-63 | cold | (to be recorded) | (to be recorded) | (to be recorded) | |
+
+
 
 (at the merge; M5's §8 limits stand: the commit cost on heavy scenes, keying cost as keys accumulate)
 
