@@ -272,3 +272,67 @@ fn the_options_are_one_state_with_their_defaults_and_ranges() {
     );
     assert_eq!(out["lastFrame"].as_f64(), Some(30.0 + r.floor()));
 }
+
+/// A recording of `seconds` at 60 pointer samples a second, a circle of radius 3 fields (translate).
+fn long_samples(seconds: f64) -> Value {
+    let n = (seconds * 60.0) as usize;
+    json!(
+        (0..=n)
+            .map(|i| {
+                let t = i as f64 / 60.0;
+                let a = t * std::f64::consts::TAU / 4.0;
+                json!({"t": t, "x": 3.0 * a.cos() - 3.0, "y": 3.0 * a.sin()})
+            })
+            .collect::<Vec<_>>()
+    )
+}
+
+/// The times of `n` recordings of `seconds` at capture speed 10 onto `peg`, each undone before the next (ms, sorted).
+fn record_times(h: &ExecutorHandle, peg: &str, seconds: f64, n: usize) -> Vec<f64> {
+    let samples = long_samples(seconds);
+    let mut out = Vec::with_capacity(n);
+    for _ in 0..n {
+        let params =
+            json!({"nodeId": peg, "kind": "translate", "startFrame": 1, "samples": samples, "captureSpeed": 10});
+        let t = std::time::Instant::now();
+        ok(h, "anim.record.run", params);
+        out.push(t.elapsed().as_secs_f64() * 1000.0);
+        ok(h, "edit.undo", json!({}));
+    }
+    out.sort_by(f64::total_cmp);
+    out
+}
+
+fn quantile(v: &[f64], q: f64) -> f64 {
+    v[((v.len() as f64 - 1.0) * q).round() as usize]
+}
+
+/// The plan's §12 receipt: `anim.record.run` of 60 s at capture speed 10 (about 14,400 keys), 20 runs, p50 and p95
+/// (release, pinned both ways; bound 1 s p95).
+#[test]
+#[ignore = "release measurement"]
+fn record_budget_receipt() {
+    let h = fixture();
+    let peg = new_peg(&h);
+    record_times(&h, &peg, 60.0, 2);
+    let t = record_times(&h, &peg, 60.0, 20);
+    let keys = (60.0 * rate(&h) * 10.0).floor() + 1.0;
+    println!(
+        "MEASURE {}",
+        json!({"what": "recordRun60sSpeed10", "keys": keys, "p50Ms": quantile(&t, 0.5), "p95Ms": quantile(&t, 0.95)})
+    );
+}
+
+/// The plan's §12 CI shape (D-45): a 6 s recording at capture speed 10 (about 1,440 keys) against a 0.6 s one keeps a
+/// linear ratio (at most 20; measured 6.0 to 6.7 in debug), the 6 s one under a ceiling that catches only a gross regression (10 s;
+/// the pinned receipt is `record_budget_receipt`).
+#[test]
+fn the_recording_keeps_its_shape() {
+    let h = fixture();
+    let peg = new_peg(&h);
+    let long = quantile(&record_times(&h, &peg, 6.0, 3), 0.5);
+    let short = quantile(&record_times(&h, &peg, 0.6, 3), 0.5);
+    println!("SHAPE {}", json!({"sixSecondsMs": long, "sixTenthsMs": short, "ratio": long / short}));
+    assert!(long / short <= 20.0, "6 s {long:.1} ms over 0.6 s {short:.1} ms");
+    assert!(long <= 10_000.0, "6 s {long:.1} ms");
+}
