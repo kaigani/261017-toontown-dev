@@ -251,6 +251,24 @@ impl Channel {
     }
 }
 
+impl Channel {
+    /// The channel without its keys and points (the key edits' change records build its own view from it).
+    #[must_use]
+    pub(crate) fn shell_clone(&self) -> Channel {
+        Channel {
+            id: self.id.clone(),
+            ty: self.ty,
+            rev: self.rev,
+            name: self.name.clone(),
+            curve_type: self.curve_type,
+            keys: None,
+            points: None,
+            meta: self.meta.clone(),
+            ext: self.ext.clone(),
+        }
+    }
+}
+
 /// Clamps spline handle frame offsets as 05 §10.3 requires (10 §4.12): the right handle of key `k` to
 /// `0 ≤ dt ≤ t(k+1) − t(k)`, the left handle of key `k` to `−(t(k) − t(k−1)) ≤ dt ≤ 0`; the outer handles of the first
 /// and last key keep only the sign rule. Keys out of frame order are left alone (validation rejects them).

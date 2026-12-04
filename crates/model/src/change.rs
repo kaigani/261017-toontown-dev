@@ -414,12 +414,33 @@ fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec
             }
             any = true;
             let mut was = Vec::new();
-            collect(crate::object::to_json(bch)?, ObjectType::Channel, Some(key), i, ("", ""), &mut was);
+            if bch.points == ach.points {
+                // The keys that differ only (added, removed, or changed), and the channel's own view: the unchanged
+                // keys would compare equal in the general diff and give no record.
+                let by_id: HashMap<&str, &crate::entities::channel::Key> =
+                    bch.keys.iter().flatten().map(|k| (k.id.as_str(), k)).collect();
+                let now: std::collections::HashSet<&str> = ach.keys.iter().flatten().map(|k| k.id.as_str()).collect();
+                let mut differ: std::collections::HashSet<&str> = std::collections::HashSet::new();
+                for k in ach.keys.iter().flatten() {
+                    if by_id.get(k.id.as_str()).is_none_or(|b| *b != k) {
+                        differ.insert(k.id.as_str());
+                    }
+                }
+                for k in bch.keys.iter().flatten() {
+                    if !now.contains(k.id.as_str()) {
+                        differ.insert(k.id.as_str());
+                    }
+                }
+                channel_objects(key, i, bch, &differ, &mut was)?;
+                channel_objects(key, i, ach, &differ, &mut new)?;
+            } else {
+                collect(crate::object::to_json(bch)?, ObjectType::Channel, Some(key), i, ("", ""), &mut was);
+                collect(crate::object::to_json(ach)?, ObjectType::Channel, Some(key), i, ("", ""), &mut new);
+            }
             for o in was {
                 old_order.push(o.key.clone());
                 old.insert(o.key.clone(), o);
             }
-            collect(crate::object::to_json(ach)?, ObjectType::Channel, Some(key), i, ("", ""), &mut new);
         }
     }
     if !any {
@@ -446,6 +467,55 @@ fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec
         }
     }
     Ok(Some(out))
+}
+
+/// The own objects of channel `c` (element `element`'s channel at `index`) as `collect` gives them, but of the keys in
+/// `keys` only (the others are left out: the caller compares only what differs): those keys in their order, then the
+/// channel's own view (its fields without `rev`, its keys and points as stubs).
+fn channel_objects(
+    element: &str,
+    index: usize,
+    c: &crate::entities::channel::Channel,
+    keys: &std::collections::HashSet<&str>,
+    out: &mut Vec<OwnObject>,
+) -> Result<(), ModelError> {
+    let cid = c.id.as_str();
+    for (j, k) in c.keys.iter().flatten().enumerate() {
+        if keys.contains(k.id.as_str()) {
+            let mut json = crate::object::to_json(k)?;
+            if let Value::Object(m) = &mut json {
+                m.shift_remove("rev");
+            }
+            out.push(OwnObject {
+                key: format!("{cid}/{}", k.id.as_str()),
+                ty: ObjectType::Key,
+                parent: Some(cid.to_owned()),
+                index: j,
+                json,
+            });
+        }
+    }
+    let shell = crate::entities::channel::Channel { keys: None, points: None, ..c.shell_clone() };
+    let mut own = crate::object::to_json(&shell)?;
+    if let Value::Object(m) = &mut own {
+        m.shift_remove("rev");
+        if let Some(keys) = &c.keys {
+            let stubs = keys.iter().map(|k| json!({ "id": k.id.as_str(), "type": ObjectType::Key.as_str() }));
+            m.insert("keys".into(), Value::Array(stubs.collect()));
+        }
+        if let Some(points) = &c.points {
+            let stubs = points.iter().map(|p| json!({ "id": p.id.as_str(), "type": ObjectType::MotionPoint.as_str() }));
+            m.insert("points".into(), Value::Array(stubs.collect()));
+        }
+    }
+    out.push(OwnObject {
+        key: cid.to_owned(),
+        ty: ObjectType::Channel,
+        parent: Some(element.to_owned()),
+        index,
+        json: own,
+    });
+    Ok(())
 }
 
 fn general_diff(before: &Document, after: &Document) -> Result<Vec<(OwnChange, OwnObject)>, ModelError> {
