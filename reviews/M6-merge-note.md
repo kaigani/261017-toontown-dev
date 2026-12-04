@@ -27,6 +27,13 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   pinned both ways (performance / efficiency cores): navigation work p95 20.1 / 31.1 ms and long intervals 1.0 / 6.7 %
   (8 ms, 1 %), release to frame p95 175.9 / 312.3 ms (100 ms), an undo's frame p95 202.7 / 317.0 ms (150 ms)
   (`reviews/M6-C6.1b-handoff-r2.md` §3). Drags meet (0.5 / 0.6 ms).
+- **Owned by M11 C11.1 (ruling F-59; with F-28 and F-37, one family: sharing inside an entry between versions):** F-32's
+  bound for `anim.key.add` and `anim.key.remove` on the plan's 200 pegs of 75 to 100 keys (500 ms p95 and 1.5 times the
+  unkeyed case), not met; F-29's result accepted as it stands (§8). The five candidates of design note 5 §7.3, with
+  their estimates on the performance cores: channels shared between an element's versions (about 290 ms; a model change
+  under every channel reader), checks local to the keys changed (about 100 ms), an incremental index update for key
+  operations (about 80 ms), change records without serialising each new key twice (about 60 ms), dropped snapshots
+  freed off the document thread (up to 97 ms).
 
 ## 4. The spec issues M6 raised (SI-225 onward)
 
@@ -103,6 +110,24 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   fixed fan-out, copy on write per page, no new dependency), so a commit copies only the pages it touches and a kept
   revision holds only those. **For the user:** a document of about 200,000 entries pays about 26 ms a commit for these
   copies today.
+- **Keying many heavily keyed pegs at once takes a second or two (ruling F-59; M11 C11.1, beside F-28 and F-37).** In
+  plain words: keying 200 pegs that each hold about 100 keys takes about one second on the performance cores and two on
+  the efficiency cores; one peg takes 5 to 10 ms. Removing a key on those 200 pegs takes about 1.4 s and 2.5 s; moving a
+  key on one of them 13 and 24 ms; undoing or redoing any of these costs no more than the edit (F-59 item 3). Measured
+  (release, the plan's scene, pinned, p50 / p95 ms; `reviews/M6-design-channel-edit.md` §7):
+
+  | Command on the 200 keyed pegs | Performance cores | Efficiency cores | Before C6.2a (performance / efficiency, p50) |
+  |---|---|---|---|
+  | `anim.key.add` | 992 / 1,077 | 1,816 / 1,996 | 7,216 / 11,866 |
+  | `anim.key.remove` | 1,315 / 1,360 | 2,383 / 2,473 | not measured |
+  | `anim.key.move`, one peg | 13.0 / 13.9 | 22.8 / 25.5 | not measured |
+
+  F-32's bound (500 ms p95, 1.5 times the unkeyed case) is not met for add and remove. The time left grows with the keys
+  each peg holds, not with the keys touched: each commit copies every channel of each element it touches (the fast
+  path's edit, revision stamping, the key edits), checks whole channels and rebuilds the element's index entries. The
+  five candidates are listed in §3 under M11 C11.1; with all five the efficiency cores would still take about 730 ms.
+  A CI shape test (`c62a_key_shape`) and a debug test that the key fast path is taken keep the result from slipping
+  back.
 
 ## 9. Checks only a person can make
 

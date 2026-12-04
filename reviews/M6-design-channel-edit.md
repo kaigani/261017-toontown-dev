@@ -242,10 +242,9 @@ Together about 630 ms: about 400 ms would remain on the performance cores, about
 performance cores' 500 ms is within reach of items 1 to 3; the efficiency cores' is not without more than these (the
 per-node work of the handler: evaluation data, staging). Not started: F-58 asks for the ruling first.
 
-**Found while measuring, outside F-32's three commands:** the undo of the 200-peg key add takes about 3.4 s in the
-handler (performance cores). The undo replays through the same fast path entry point (`cx.rs` replay), so the time is
-before it (`prepare` aligning each entry's patch against the live entry) or the fast path declines the undo's shape;
-not yet traced.
+**Found while measuring, outside F-32's three commands:** the undo of the 200-peg key add took about 3.4 s (traced
+and fixed under F-59 item 3: §7.5). **F-59 accepts F-29's result as it stands** and records the bound as not met; the
+five candidates go to M11 C11.1 with F-28 and F-37 (the merge note's §3 and §8).
 
 ### 7.4 The differential property test, as built (§4)
 
@@ -261,3 +260,46 @@ is the old edit's semantics and has no reference left to compare with). 64 cases
 with `commit-oracle` in the properties job (12.5 s). About 40 per cent of the generated commands commit; the rest are
 the commands' own refusals (no key at the frame, a channel the node cannot have). It fails when the keyed diff's record
 index is off by one (debug and release) and when `anim.changed` leaves a channel out (mutation checks, reverted).
+
+### 7.5 The undo and the redo of key edits (ruling F-59 item 3), and the shape test (item 2)
+
+**The trace** (performance cores, the undo of the 200-peg add): `align::prepare` 1,330 ms, the model's patch 1,750 ms,
+the change records 135 to 168 ms, stamping 67 to 95 ms. Two causes:
+
+1. The replay's precondition check read the whole element as JSON and, since a key edit's undo inserts into or removes
+   from arrays, applied each operation to a working copy of the whole entry before checking the next.
+2. The key fast path declined every replay: an add stages a motion path whole, but its stored undo and redo are the
+   path's point operations (`/channels/position/points/<i>`), and a key move's replay replaces one member
+   (`/channels/<name>/keys/<i>/frame`); the fast path took whole keys and whole channels only.
+
+**The fix, local to the two places:** the fast path takes whole motion points and an operation on one member of a key
+or point (applied to that item's JSON, which passes the input path again; the oracle compares the result with the
+general path's). The check takes, in order: the typed route (whole-item removes and replaces, member replaces and
+whole-channel removes and replaces, each item serialised alone, positions mapped back through the patch's earlier
+removals, an item addressed twice declined); else one working copy per channel; else the whole entry as before, which
+also reports every refusal. Test builds and `commit-oracle` compare each success with the whole entry's check, a
+difference refusing with `internal`.
+
+Measured beside the commands (release, the plan's scene, pinned; p50 / p95 ms; receipts
+`reviews/evidence/M6-C6.2a/f59-undo`):
+
+| On the 200 keyed pegs | Performance cores: command / undo / redo | Efficiency cores: command / undo / redo |
+|---|---|---|
+| `anim.key.add` | 913 / 641 / 697 (p95 940 / 782 / 709) | 1,729 / 1,238 / 1,281 (p95 1,756 / 1,481 / 1,336) |
+| `anim.key.remove` | 1,384 / 613 / 611 (p95 1,445 / 638 / 754) | 2,373 / 1,130 / 1,128 (p95 2,456 / 1,138 / 1,301) |
+| `anim.key.move`, one peg a call | 13.1 / 7.9 / 7.9 (p95 14.0 / 8.3 / 8.4) | 22.9 / 13.9 / 13.8 (p95 24.5 / 14.6 / 14.5) |
+
+Before the fix (performance cores, p50): the undo of the add 3,518 ms, its redo 2,257; the undo of the remove 2,164, its
+redo 3,225; the move's undo and redo 17.7 and 17.6. On new pegs every undo and redo was and stays within a few
+milliseconds of its command.
+
+**The shape test** (`tests/c62a_key_shape.rs`, release, CI's properties job; D-45): at a tenth of the plan's scene (20
+pegs of six spline channels of 75 to 100 keys, beside 20 new pegs), the keyed add over the new pegs' at most 36
+(measured 21.4 to 22.8 on the performance cores, 21.6 to 22.1 on the efficiency cores, three runs each; receipts
+`reviews/evidence/M6-C6.2a/f59-shape`), the undo of the keyed add over the add at most 1.35 (measured 0.94 to 0.96;
+the check before the fix gives 1.71, which fails it), the keyed add at most 2,000 ms (measured 106 to 109 and 196 to
+198 ms). **What the ratio does not see:** with the key fast path switched off, the new pegs' add (which creates its
+channels through it) slows as much as the keyed one and the ratio falls to 16; a read of the same pegs as a reference
+slowed too. So a debug test requires the path itself: the model counts the key fast path's commits in test builds, and
+a keyed add, remove and move, and the undo and the redo of each, must each add one (it fails at the first step with the
+fast path off).
