@@ -3016,6 +3016,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** which key should the add-key modifier be (and the function editor's remove, duplicate and timing
   modifiers, 05 §11.3, which have none either)?
 
+## SI-238 — The recording options have no 01 §7.3 keys (M6 C6.2a design note 7; interim)
+
+- **Sections:** 05 §14.2 (the Record tool's options: capture speed, smoothness, auto-extend exposure, with defaults and
+  ranges); 01 §7.3 (the preference keys' catalogue, which lists none of them).
+- **Problem:** 05 gives the options and their defaults without saying where they persist; 01's catalogue has no key for
+  them.
+- **Interim decision (ruling F-64):** as SI-209 and SI-226: per user in the settings store with the user's view settings,
+  read and written by `anim.record.options.get` and `.set`, with 05's defaults and ranges; no key added to the
+  catalogue. The options panel and an agent read the same values.
+- **Question:** should 01 §7.3 gain three keys (for example `staging.recording.captureSpeed`, `.smoothness`,
+  `.autoExtendExposure`)?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
