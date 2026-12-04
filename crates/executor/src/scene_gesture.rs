@@ -107,8 +107,8 @@ pub(crate) enum Grab {
     Arm { peg: Id },
     /// A peg ghost (05 line 373): its child.
     Ghost { child: Id },
-    /// A camera's field-of-view handle (dragged from M6 C6.2, ruling F-3).
-    Wedge,
+    /// A camera's field-of-view handle in a Top or Side view (05 §12.4; design note 9).
+    Wedge { camera: Id },
     /// The Motion tool: a motion point (`<channelId>/<pointId>`) of `node` (05 §5.6).
     MotionPoint { node: Id, point: String },
     /// The Motion tool: a selected node's current-frame indicator on its path.
@@ -141,7 +141,7 @@ impl Grab {
             Self::Inside => json!({ "kind": "inside" }),
             Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
             Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
-            Self::Wedge => json!({ "kind": "wedge" }),
+            Self::Wedge { camera } => json!({ "kind": "wedge", "cameraId": camera.as_str() }),
             Self::MotionPoint { node, point } => {
                 json!({ "kind": "motionPoint", "nodeId": node.as_str(), "pointId": point })
             }
@@ -261,8 +261,6 @@ pub(crate) struct Press {
     pub pivot: Option<Point>,
     /// The targets' outcome state (E-23).
     pub state: Value,
-    /// The press's refusal, reported at the release (peg-only without a parent peg, a wedge handle).
-    pub refusal: Option<CommandError>,
     /// The Motion tool: the first selected node's current-frame indicator, view pixels (where a click with the add-key
     /// modifier moves it from).
     pub indicator: Option<Point>,
@@ -274,7 +272,7 @@ impl Press {
         let mut t = self.selection.clone();
         match &self.grab {
             Grab::Arm { peg } => t.push(peg.clone()),
-            Grab::Ghost { child } => t.push(child.clone()),
+            Grab::Ghost { child } | Grab::Wedge { camera: child } => t.push(child.clone()),
             Grab::MotionPoint { node, .. } | Grab::Indicator { node } | Grab::PathAt { node, .. } => {
                 t.push(node.clone())
             }
@@ -660,7 +658,6 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
         Some(k) if !ortho && !sel.is_empty() => pivot_marker(cx, &m, &sel[0], k)?,
         _ => None,
     };
-    let mut refusal = None;
     // 05 line 354: handle of the current tool > motion point of the selected node (C6.2) > frame marker > motion point
     // of another node (C6.2) > path (C6.2; a peg ghost is an element's path) > bone (C6.3) > content > camera. A drag
     // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
@@ -707,19 +704,14 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
                 }
             }
         }
-        // The cameras' wedge handles (Top / Side; ruling F-3: drawn, not dragged, until C6.2).
+        // The cameras' wedge handles (Top / Side; 05 §12.4, design note 9): a drag sets the field of view.
         if grab == Grab::Empty && ortho {
             let on_handle = composition
                 .iter()
                 .flat_map(|s| s.cameras.iter().flatten())
-                .any(|c| c.handles.iter().any(|h| dist(Point { x: h[0], y: h[1] }, v) <= HANDLE_PX));
-            if on_handle {
-                grab = Grab::Wedge;
-                refusal = Some(CommandError::with_details(
-                    tt_registry::codes::COMMAND_NOT_IMPLEMENTED,
-                    "the field-of-view handles are dragged from M6 C6.2 (anim.camera.set sets the field of view)",
-                    json!({ "owner": "M6 C6.2" }),
-                ));
+                .find(|c| c.handles.iter().any(|h| dist(Point { x: h[0], y: h[1] }, v) <= HANDLE_PX));
+            if let Some(camera) = on_handle.and_then(|c| Id::parse(&c.element_id).ok()) {
+                grab = Grab::Wedge { camera };
             }
         }
         if grab == Grab::Empty
@@ -766,7 +758,6 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
         bbox,
         pivot,
         state: Value::Null,
-        refusal,
         indicator,
     };
     p.state = target_state(doc, &p.targets());
@@ -910,15 +901,38 @@ fn position(d: [f64; 3], ortho: bool) -> Value {
 /// The command of a scene-tool gesture (design note 2 §6's table), or none.
 ///
 /// # Errors
-/// The press's refusal (peg-only without a peg, a wedge handle); `gesture.targetChanged`; the mapping's and the
-/// evaluator's refusals.
+/// The field of view a wedge handle dragged to view point `v` gives (design note 9 §2): the angle between the camera's
+/// viewing direction and the line from the camera to the pointer in the view's plane (Top: the horizontal field of
+/// view; Side: the vertical one, converted back through the output aspect), clamped to 1…179; the command is
+/// `anim.camera.set`, whose handler writes the static value or keys `fov` at the frame shown (05 §12.4).
+fn wedge_command(cx: &Cx, m: &SceneMapping, camera: &Id, v: Point) -> Result<Command, CommandError> {
+    let SceneMapping::Ortho(o) = m else { return Err(not_here()) };
+    let doc = cx.document()?;
+    let mut ev = evaluator(doc, "dragging a camera's field of view");
+    let at = ev.camera(camera, f64::from(o.frame)).map_err(eval_error)?;
+    let c = o.to_plane(at.position);
+    let q = crate::camera_view::apply(&o.view_to_plane, v);
+    let side = o.ty == ViewType::Side;
+    let (along, lateral) = if side { (q.x - c.x, q.y - c.y) } else { (q.y - c.y, q.x - c.x) };
+    let half = lateral.abs().atan2(along);
+    // At or past 90° (an edge dragged level with or behind the camera) the field of view is the widest.
+    let half_h = if half >= std::f64::consts::FRAC_PI_2 {
+        std::f64::consts::FRAC_PI_2
+    } else if side {
+        let (w, h) = crate::commands::render::output_size(doc, None, None, 1.0)?;
+        (half.tan() * f64::from(w) / f64::from(h.max(1))).atan()
+    } else {
+        half
+    };
+    let fov = tt_anim::num::tidy((2.0 * half_h).to_degrees().clamp(1.0, 179.0));
+    Ok(("anim.camera.set".to_owned(), json!({ "cameraId": camera.as_str(), "fov": fov, "frame": o.frame })))
+}
+
+/// `gesture.targetChanged`; the mapping's and the evaluator's refusals.
 pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandError> {
     let Some(st) = g.strokes.first() else { return Ok(Vec::new()) };
     let Some(pn) = st.samples.last().copied() else { return Ok(Vec::new()) };
     let Some(pr) = press_of(cx, g)? else { return Ok(Vec::new()) };
-    if let Some(e) = &pr.refusal {
-        return Err(e.clone());
-    }
     let doc = cx.document()?;
     // E-23 / E-28: the targets as the press found them, or nothing.
     let present = target_state(doc, &pr.targets());
@@ -953,6 +967,9 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
             let fields = json!({ "position": position(d, ortho), "relative": true });
             return Ok(vec![transform(false, frame, &[child], fields)]);
+        }
+        Grab::Wedge { camera } if !is_click => {
+            return Ok(vec![wedge_command(cx, &pr.mapping, &camera, pn.v)?]);
         }
         Grab::Arm { peg } if !is_click => {
             let about = pivot_marker(cx, &pr.mapping, &peg, PivotKind::Rotation)?.unwrap_or(p0);

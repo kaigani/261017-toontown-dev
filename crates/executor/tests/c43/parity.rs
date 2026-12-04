@@ -324,7 +324,9 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
     let mut out: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
     let mut put = |view: &str, tool: &str, cmds: Vec<String>| {
         for c in cmds {
-            let row = if matches!(c.as_str(), "tool.active.set" | "anim.tool.set") { "*" } else { tool };
+            // The tool choice, and the wedge drag (any scene tool, design note 9), are every tool's.
+            let row =
+                if matches!(c.as_str(), "tool.active.set" | "anim.tool.set" | "anim.camera.set") { "*" } else { tool };
             out.entry((view.to_owned(), row.to_owned())).or_default().insert(c);
         }
     };
@@ -475,6 +477,13 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
                 json!({ "view": req, "events": [{ "type": "wheel", "x": 400.0, "y": 300.0, "wheelDelta": -1.0 }] }),
             ),
         );
+        // M6 C6.2a (design note 9): a camera's wedge handle dragged outward sets its field of view.
+        let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+        let cam = &s["cameras"][0];
+        let (p, a) = (&cam["position"], &cam["handles"][0]);
+        let a = (a[0].as_f64().unwrap(), a[1].as_f64().unwrap());
+        let out = (a.0 + (a.0 - p[0].as_f64().unwrap()) * 0.3, a.1 + (a.1 - p[1].as_f64().unwrap()) * 0.3);
+        put(view, "*", answered(&h, json!({ "view": req, "events": drag(&[a, out], &[]) })));
         for tool in ["select", "transform", "skew", "rotate", "scale"] {
             let row = format!("scene:{tool}");
             let h = ready();

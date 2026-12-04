@@ -3151,14 +3151,17 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         return {"cameras": json.dumps(top_summary().get("cameras") or []),
                 "status": t.cdp.js("document.querySelector('[data-tt-id=\"status.line\"]')?.textContent ?? ''")}
 
-    rows.append({"name": "Top view › a press on the camera's field-of-view handle: nothing changes, the status line "
-                         "names its owner",
-                 "spec": "05 §19.1 item 1 (lines 1174-1177); ruling F-3; F-46 item 2 (C61B-R1-03)",
+    # M6 C6.2a (design note 9): the drag sets the field of view (anim.camera.set); before C6.2a the press named its
+    # owner on the status line (F-46 item 2).
+    rows.append({"name": "Top view › a drag of the camera's field-of-view handle: the wedge changes, no refusal on the "
+                         "status line",
+                 "spec": "05 §12.4 (line 903), §19.1 item 1 (lines 1174-1177); ruling F-3; design note 9",
                  "action": ("gesture", "topView", "select", wedge_points, []), "expect": None, "label": None,
                  "setup": status_cleared(tree_setup(top_framed)), "state": wedge_state,
-                 "effect": lambda b, a, k: a["cameras"] == b["cameras"] and "M6 C6.2" in (a["status"] or ""),
+                 "effect": lambda b, a, k: a["cameras"] != b["cameras"] and "M6 C6.2" not in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene",
-                 "mcpReason": "the status line is the window's: an agent's gesture answers the refusal to the agent"})
+                 "mcpReason": "the drag is the window's real input; an agent sets the field of view with anim.camera.set "
+                              "(c62a_wedge's three-way row)"})
 
     attach_seen: dict = {}
 

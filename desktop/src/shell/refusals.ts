@@ -35,7 +35,7 @@ export const REFUSALS: ReadonlySet<string> = new Set([
   'drawing.nameDuplicate',
   'drawing.nameTooLong',
   // The scene views (M6 C6.1b round 1): a pick peg-only mode ignores says why (05 lines 475-476, ruling F-46 item 1); a
-  // press on something a later checkpoint builds names its owner (the camera wedge's handles, F-3, F-46 item 2); a
+  // press on something a later checkpoint builds names its owner (as the camera wedge's handles did until M6 C6.2a, F-3, F-46 item 2); a
   // value outside a field's declared range (05 lines 563-565, E-82 item 5, F-45 item 3).
   'anim.pegOnlyNoPeg',
   'command.notImplemented',

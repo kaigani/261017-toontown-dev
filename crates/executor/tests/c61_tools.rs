@@ -274,17 +274,17 @@ fn a_target_changed_between_press_and_release_is_refused() {
     assert_eq!(last["params"]["nodeIds"], json!([id(&h, BOB)]));
 }
 
-/// F-3: a press on a camera's wedge handle in the Top view says its owner and sends nothing.
+/// F-3, from M6 C6.2a (design note 9): a drag of a camera's wedge handle in the Top view sets its field of view
+/// (`tests/c62a_wedge.rs` checks the value); before C6.2a the press said its owner and sent nothing.
 #[test]
-fn a_wedge_handle_says_its_owner() {
+fn a_wedge_handle_drag_sets_the_field_of_view() {
     let h = ready("select");
     let a = answer(&h, "topView");
     let c = &a["cameras"][0]["handles"][0];
     let at = (c[0].as_f64().unwrap(), c[1].as_f64().unwrap());
-    let before = rev(&h);
-    let e = refusal(&h, "topView", &[at, (at.0 + 10.0, at.1)]);
-    assert_eq!((e.code.as_str(), e.details["owner"].as_str()), ("command.notImplemented", Some("M6 C6.2")));
-    assert_eq!(rev(&h), before);
+    let cmd = last(&gesture(&h, "topView", &[at, (at.0 + 10.0, at.1)], &[]));
+    assert_eq!(cmd["commandId"], "anim.camera.set", "{cmd}");
+    assert!(cmd["params"]["fov"].is_number(), "{cmd}");
 }
 
 /// T8 (design note 2 §6): a mirrored node turns with the pointer: after a horizontal flip the same on-screen turn gives

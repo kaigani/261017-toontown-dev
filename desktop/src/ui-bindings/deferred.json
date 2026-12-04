@@ -6,11 +6,6 @@
       "section": "05 §19.3 (Command table)",
       "location": "Scene views, Element menu: Add Camera"
     },
-    "anim.camera.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.1 (item 1: FOV wedge dragging, lines 1174-1177)",
-      "location": "the Top view's FOV wedge and the camera properties (C43B-R1S-01)"
-    },
     "anim.function.curveType.set": {
       "owner": "M6 C6.2",
       "section": "05 §19.3 (Command table)",

@@ -261,7 +261,7 @@ pub struct SceneOrthoCamera {
     pub position: [f64; 2],
     /// The ends of the field-of-view wedge's two edges (horizontal FOV in Top, vertical in Side), view pixels.
     pub wedge: [[f64; 2]; 2],
-    /// The wedge handles (dragged from M6 C6.2, ruling F-3), at the edges' ends.
+    /// The wedge handles, at the edges' ends: a drag sets the field of view (M6 C6.2a, design note 9; ruling F-3).
     pub handles: [[f64; 2]; 2],
 }
 

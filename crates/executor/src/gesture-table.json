@@ -483,7 +483,8 @@
       "tool": "*",
       "commands": [
         "anim.tool.set",
-        "view.zoom.set"
+        "view.zoom.set",
+        "anim.camera.set"
       ]
     },
     {
@@ -548,7 +549,8 @@
       "tool": "*",
       "commands": [
         "anim.tool.set",
-        "view.zoom.set"
+        "view.zoom.set",
+        "anim.camera.set"
       ]
     },
     {
