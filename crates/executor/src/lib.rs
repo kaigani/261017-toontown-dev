@@ -1446,6 +1446,13 @@ pub mod hooks {
         })?
     }
 
+    /// One entry of `doc` weighed both ways (ruling F-58): `(the typed estimate, the JSON estimate)`, the bytes the
+    /// memory bounds count for it held alone.
+    #[must_use]
+    pub fn entry_estimates(doc: &tt_model::document::Document, key: &tt_model::document::EntryKey) -> (usize, usize) {
+        (crate::heap::entry(doc, key), crate::heap::entry_json(doc, key))
+    }
+
     /// Pause points (ruling E-74's forced interleavings): a point armed by [`arm`] stops the next thread that reaches
     /// it until [`release`]; [`wait_reached`] waits (bounded) until a thread has reached a point. A point never armed
     /// passes at once.

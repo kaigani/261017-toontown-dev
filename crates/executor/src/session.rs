@@ -153,19 +153,15 @@ pub(crate) fn index_weight(o: tt_model::document::IndexOwned) -> usize {
         + o.shard_objects * INDEX_BYTES_PER_OBJECT
 }
 
-/// A kept document holds its replaced entries typed; [`crate::heap::entry`] estimates them as JSON value trees, about
-/// 5/3 of the typed size (measured by `crates/executor/tests/c52a_history_size.rs` on the crowded fixture once the index
-/// stopped dominating the weight, M6 C6.1p): the weight takes 3/5 of the JSON estimate.
-const TYPED_OVER_JSON: (usize, usize) = (3, 5);
-
 /// What keeping `before` costs beside `after`, in bytes: the entries `before` holds that `after` does not share
 /// (copy-on-write; [`crate::heap::entry`]), everything its object index holds alone ([`index_weight`]: its own entry tree
 /// and tables, the leaves and shards `after` does not share, a shard replaced for a derived parent only included; ruling
 /// F-30 item 1), and the derived maps it does not share.
 pub(crate) fn snapshot_weight(before: &Document, after: &Document) -> usize {
     let replaced: Vec<EntryKey> = before.entry_keys().into_iter().filter(|k| !before.same_entry(after, k)).collect();
-    let entries: usize =
-        replaced.iter().map(|k| crate::heap::entry(before, k)).sum::<usize>() * TYPED_OVER_JSON.0 / TYPED_OVER_JSON.1;
+    // The replaced entries as `before` holds them typed (ruling F-58: the typed estimate, as the undo history's
+    // snapshot steps count them).
+    let entries: usize = replaced.iter().map(|k| crate::heap::entry(before, k)).sum();
     let index = structure_weight(before, after);
     let maps = before.derived_maps_not_shared_with(after) * MAP_BYTES_PER_ENTRY;
     std::mem::size_of::<Document>() + entries + index + maps
