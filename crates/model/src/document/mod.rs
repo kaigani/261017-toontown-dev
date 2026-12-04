@@ -147,6 +147,46 @@ pub struct EntryCommit {
     pub redo: Vec<crate::change::PatchOp>,
 }
 
+/// An operation on a channel's keys or motion points at `tail` (`<index>` or `<index>/<member…>`): a whole item
+/// ([`whole_item`]), or a member of one item, applied to the item's JSON, which passes the object input path again.
+fn item_op<T: crate::entities::ModelObject + crate::validate::Check>(
+    list: &mut Vec<T>,
+    tail: &str,
+    op: &crate::change::PatchOp,
+) -> Option<()> {
+    let (index, rest) = match tail.split_once('/') {
+        Some((i, r)) => (i, Some(r)),
+        None => (tail, None),
+    };
+    let index = crate::pointer::array_index(index)?;
+    let Some(rest) = rest else { return whole_item(list, index, op.op, op.value.as_ref()) };
+    let item = list.get_mut(index)?;
+    let json = crate::object::to_json(&*item).ok()?;
+    let inner = crate::change::PatchOp { path: format!("/{rest}"), ..op.clone() };
+    let next = crate::change::apply(&json, std::slice::from_ref(&inner)).ok()?;
+    *item = crate::object::from_json(&next).ok()?;
+    Some(())
+}
+
+/// One whole item of a channel's keys or motion points added (`index` at most the length), removed or replaced at its
+/// position, a new item through the object input path on its own; `None` for any other operation or a refused item.
+fn whole_item<T: crate::entities::ModelObject + crate::validate::Check>(
+    list: &mut Vec<T>,
+    index: usize,
+    op: &str,
+    value: Option<&serde_json::Value>,
+) -> Option<()> {
+    match op {
+        "add" if index <= list.len() => list.insert(index, crate::object::from_json(value?).ok()?),
+        "remove" if index < list.len() => {
+            list.remove(index);
+        }
+        "replace" if index < list.len() => *list.get_mut(index)? = crate::object::from_json(value?).ok()?,
+        _ => return None,
+    }
+    Some(())
+}
+
 /// Whether two channels are equal but for their keys (the key fast path's undo, design note 5 §3.1).
 fn shell_eq(a: &crate::entities::channel::Channel, b: &crate::entities::channel::Channel) -> bool {
     a.id == b.id
@@ -1056,9 +1096,11 @@ impl Document {
                 let tokens = crate::pointer::parse(&format!("/{escaped}")).ok()?;
                 let [name] = tokens.as_slice() else { return None };
                 // Whole values only, within the entry's depth limit (an element, its channels map, the channel, its
-                // keys list, the key: five levels above a key's own fields).
+                // keys list, the key: five levels above a key's own fields); a member of one key or point (a key
+                // move's undo and redo replace its `frame`, ruling F-59 item 3) any value within that limit.
+                let member = tail.is_some_and(|t| t.splitn(3, '/').count() == 3);
                 if let Some(v) = &op.value
-                    && (!v.is_object() || 5 + crate::input::depth(v, limit) > limit)
+                    && ((!member && !v.is_object()) || 5 + crate::input::depth(v, limit) > limit)
                 {
                     return None;
                 }
@@ -1075,23 +1117,15 @@ impl Document {
                     (None, "remove") if channels.contains_key(name) => {
                         channels.remove(name);
                     }
-                    (Some(t), kind) => {
-                        let index = crate::pointer::array_index(t.strip_prefix("keys/")?)?;
+                    // A whole key, or a whole motion point (the undo and redo of a motion path staged whole are its
+                    // points' operations, ruling F-59 item 3), added, removed or replaced at its position.
+                    (Some(t), _) if t.starts_with("keys/") => {
                         let list = channels.get_mut(name)?.keys.as_mut()?;
-                        match kind {
-                            "add" if index <= list.len() => {
-                                let k: Key = crate::object::from_json(op.value.as_ref()?).ok()?;
-                                list.insert(index, k);
-                            }
-                            "remove" if index < list.len() => {
-                                list.remove(index);
-                            }
-                            "replace" if index < list.len() => {
-                                let k: Key = crate::object::from_json(op.value.as_ref()?).ok()?;
-                                *list.get_mut(index)? = k;
-                            }
-                            _ => return None,
-                        }
+                        item_op::<Key>(list, t.strip_prefix("keys/")?, op)?;
+                    }
+                    (Some(t), _) => {
+                        let list = channels.get_mut(name)?.points.as_mut()?;
+                        item_op::<crate::entities::channel::MotionPoint>(list, t.strip_prefix("points/")?, op)?;
                     }
                     _ => return None,
                 }
