@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 use tt_anim::eval::{EvalError, Evaluator};
 use tt_anim::exposure as x;
 use tt_anim::node::NodeData;
+use tt_model::change::PatchOp;
 use tt_model::document::{Document, EntryKey};
 use tt_model::entities::channel::{CurveType, Easing, Key};
 use tt_model::entities::element::{Element, ElementType};
@@ -350,13 +351,18 @@ impl ChannelEdit {
         Ok(())
     }
 
-    /// Adds the changed channels to `changes`.
+    /// Adds the changed channels to `changes`: a channel that existed and still exists, with only its keys changed, as
+    /// operations on its keys (ruling F-29, design note 5 §3.1 step 2: the model's key fast path takes them); any other
+    /// change as the whole channel.
     pub(crate) fn stage(&self, changes: &mut Changes) {
         let mut ops = Vec::new();
         for name in &self.changed {
             let path = format!("/channels/{}", tt_model::pointer::escape(name));
             match self.channels.get(name) {
-                Some(c) => ops.push(op("add", &path, Some(c.clone()))),
+                Some(c) => match self.original.get(name).and_then(|o| key_ops(&path, o, c)) {
+                    Some(keyed) => ops.extend(keyed),
+                    None => ops.push(op("add", &path, Some(c.clone()))),
+                },
                 None if self.existed.contains(name) => ops.push(op("remove", &path, None)),
                 None => {}
             }
@@ -365,6 +371,51 @@ impl ChannelEdit {
             changes.push(EntryKey::Element(self.id.clone()), ops);
         }
     }
+}
+
+/// The operations that turn channel `old` into `new` when only their keys differ (every other member equal) and the
+/// keys both keep are in the same order: removes in descending original index, adds at their final index in ascending
+/// order, whole-key replaces at their final index (design note 5 §3.1 step 2). `None` otherwise (the whole channel).
+fn key_ops(path: &str, old: &Value, new: &Value) -> Option<Vec<PatchOp>> {
+    let (o, n) = (old.as_object()?, new.as_object()?);
+    let (ok, nk) = (o.get("keys")?.as_array()?, n.get("keys")?.as_array()?);
+    if o.len() != n.len() || o.iter().any(|(k, v)| k != "keys" && n.get(k) != Some(v)) {
+        return None;
+    }
+    let id = |k: &Value| k.get("id").and_then(Value::as_str).map(str::to_owned);
+    let old_ids: Vec<String> = ok.iter().map(id).collect::<Option<_>>()?;
+    let new_ids: Vec<String> = nk.iter().map(id).collect::<Option<_>>()?;
+    let in_old: std::collections::HashMap<&str, usize> =
+        old_ids.iter().enumerate().map(|(i, k)| (k.as_str(), i)).collect();
+    let in_new: std::collections::HashSet<&str> = new_ids.iter().map(String::as_str).collect();
+    if in_old.len() != old_ids.len() || in_new.len() != new_ids.len() {
+        return None;
+    }
+    // The kept keys in the same order in both lists.
+    let kept_old: Vec<&str> = old_ids.iter().map(String::as_str).filter(|k| in_new.contains(k)).collect();
+    let kept_new: Vec<&str> = new_ids.iter().map(String::as_str).filter(|k| in_old.contains_key(k)).collect();
+    if kept_old != kept_new {
+        return None;
+    }
+    let mut out = Vec::new();
+    for (i, k) in old_ids.iter().enumerate().rev() {
+        if !in_new.contains(k.as_str()) {
+            out.push(op("remove", &format!("{path}/keys/{i}"), None));
+        }
+    }
+    for (j, k) in new_ids.iter().enumerate() {
+        if !in_old.contains_key(k.as_str()) {
+            out.push(op("add", &format!("{path}/keys/{j}"), nk.get(j).cloned()));
+        }
+    }
+    for (j, k) in new_ids.iter().enumerate() {
+        if let Some(i) = in_old.get(k.as_str())
+            && ok.get(*i) != nk.get(j)
+        {
+            out.push(op("replace", &format!("{path}/keys/{j}"), nk.get(j).cloned()));
+        }
+    }
+    Some(out)
 }
 
 /// `anim.changed` (05 §19.4): coalesced into one event per undo step when the call is accepted. `frames` is the scene

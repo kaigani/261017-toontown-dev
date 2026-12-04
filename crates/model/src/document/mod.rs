@@ -789,6 +789,38 @@ impl Document {
             }
             return fast;
         }
+        if let Some(fast) = self.keyed_element_ops(changes) {
+            // As the append path (F-52): debug builds run the general path too and require the same elements and the
+            // same commits, byte for byte, so every test that edits keys checks the fast path against it.
+            #[cfg(debug_assertions)]
+            {
+                let slow = self.staged_commit(changes, false);
+                let differs: Option<String> = match (&slow, &fast) {
+                    (Ok((sd, sc)), Ok((fd, fc))) => changes
+                        .iter()
+                        .find_map(|(k, _)| match k {
+                            EntryKey::Element(id) if sd.element(id) != fd.element(id) => {
+                                let json = |d: &Document| d.entry_raw_json(k).unwrap_or_default();
+                                let paths: Vec<String> = crate::change::diff_json(
+                                    &json(sd),
+                                    &json(fd),
+                                    "",
+                                    crate::types::ObjectType::Element,
+                                )
+                                .into_iter()
+                                .map(|o| format!("{} {} {:?} -> {:?}", o.op, o.path, o.old_value, o.value))
+                                .collect();
+                                Some(format!("element {id}, general -> fast: {paths:?}"))
+                            }
+                            _ => None,
+                        })
+                        .or_else(|| (sc != fc).then(|| format!("commits: general {sc:?} / fast {fc:?}"))),
+                    (s, f) => Some(format!("outcome: general {:?} / fast {:?}", s.as_ref().err(), f.as_ref().err())),
+                };
+                debug_assert!(differs.is_none(), "the key fast path differs from the general path: {differs:?}");
+            }
+            return fast;
+        }
         self.staged_commit(changes, false)
     }
 
@@ -889,6 +921,156 @@ impl Document {
             return None;
         }
         Some(Ok((next, vec![EntryCommit { key: key.clone(), undo, redo: Vec::new() }])))
+    }
+
+    /// The fast path of the animation commands' key edits (ruling F-29, design note 5 §3.1 step 1; F-52): element entries
+    /// whose patches only add, remove or replace whole keys of a channel (`/channels/<name>/keys/<i>`) or add or remove a
+    /// whole channel (`/channels/<name>`). The general path serialises, patches, re-parses and diffs every touched
+    /// element whole (3 to 4 s for `anim.key.add` on 200 pegs of 75 to 100 keys); here each new key or channel passes the
+    /// object input path on its own (`from_json`: depth, normalisation, schema, checks), the typed element is edited at
+    /// the positions given and checked whole (`Check`: ordered unique frames, finite values, unique ids), and the undo
+    /// is what the general path's verified diff gives for these shapes: per channel in the element's channel order, the
+    /// diff of the committed channel against the channel as it was (`change::diff_json` under `/channels/<name>`), a
+    /// channel created by the patch removed, one removed added back. `None` when the patch has any other shape or
+    /// anything would be refused: the general path then runs and reports exactly. Debug builds run both and require the
+    /// same documents and commits (`with_patched_entries_undo_only`).
+    fn keyed_element_ops(&self, changes: &[(EntryKey, Vec<crate::change::PatchOp>)]) -> Option<StagedCommit> {
+        use crate::entities::channel::{Channel, Key};
+        if changes.is_empty() {
+            return None;
+        }
+        let limit = crate::input::MAX_MODEL_DEPTH;
+        let mut next = self.clone();
+        let mut keys: BTreeSet<EntryKey> = BTreeSet::new();
+        let mut commits = Vec::with_capacity(changes.len());
+        for (key, ops) in changes {
+            let EntryKey::Element(id) = key else { return None };
+            if ops.is_empty() || !keys.insert(key.clone()) {
+                return None;
+            }
+            let before: &Element = self.elements.get(id)?;
+            let mut element: Element = before.clone();
+            let channels = element.channels.as_mut()?;
+            let mut touched: BTreeSet<String> = BTreeSet::new();
+            for op in ops {
+                if op.from.is_some() || op.range.is_some() {
+                    return None;
+                }
+                let rest = op.path.strip_prefix("/channels/")?;
+                let (escaped, tail) = match rest.split_once('/') {
+                    Some((n, t)) => (n, Some(t)),
+                    None => (rest, None),
+                };
+                let tokens = crate::pointer::parse(&format!("/{escaped}")).ok()?;
+                let [name] = tokens.as_slice() else { return None };
+                // Whole values only, within the entry's depth limit (an element, its channels map, the channel, its
+                // keys list, the key: five levels above a key's own fields).
+                if let Some(v) = &op.value
+                    && (!v.is_object() || 5 + crate::input::depth(v, limit) > limit)
+                {
+                    return None;
+                }
+                match (tail, op.op) {
+                    (None, "add") if !channels.contains_key(name) => {
+                        let channel: Channel = crate::object::from_json(op.value.as_ref()?).ok()?;
+                        channels.insert(name.clone(), channel);
+                    }
+                    (None, "remove") if channels.contains_key(name) => {
+                        channels.remove(name);
+                    }
+                    (Some(t), kind) => {
+                        let index = crate::pointer::array_index(t.strip_prefix("keys/")?)?;
+                        let list = channels.get_mut(name)?.keys.as_mut()?;
+                        match kind {
+                            "add" if index <= list.len() => {
+                                let k: Key = crate::object::from_json(op.value.as_ref()?).ok()?;
+                                list.insert(index, k);
+                            }
+                            "remove" if index < list.len() => {
+                                list.remove(index);
+                            }
+                            "replace" if index < list.len() => {
+                                let k: Key = crate::object::from_json(op.value.as_ref()?).ok()?;
+                                *list.get_mut(index)? = k;
+                            }
+                            _ => return None,
+                        }
+                    }
+                    _ => return None,
+                }
+                touched.insert(name.clone());
+            }
+            // The canonical form the general path gives the whole element on input (`Canonicalize for Element`): a
+            // spline channel's handles clamped to its key spacing, which an inserted or removed key changes.
+            for name in &touched {
+                if let Some(ch) = channels.get_mut(name)
+                    && ch.curve_type == Some(crate::entities::channel::CurveType::Spline)
+                    && let Some(list) = ch.keys.as_mut()
+                {
+                    crate::entities::channel::clamp_handles(list);
+                }
+            }
+            let mut issues = Issues::new(crate::object::MAX_ERRORS);
+            element.check("", &mut issues);
+            if !issues.is_empty() {
+                return None;
+            }
+            // The undo, as the general path's verified diff of the committed entry against the entry as it was gives it
+            // (its object diff walks the channels map in order, so the channels' operations come in that order).
+            let was = before.channels.as_ref()?;
+            let now = element.channels.as_ref()?;
+            let mut undo: Vec<crate::change::PatchOp> = Vec::new();
+            for (name, c) in now {
+                if !touched.contains(name) {
+                    continue;
+                }
+                let path = format!("/channels/{}", crate::pointer::escape(name));
+                let committed = crate::object::to_json(c).ok()?;
+                match was.get(name) {
+                    Some(b) => {
+                        let old = crate::object::to_json(b).ok()?;
+                        undo.extend(crate::change::diff_json(
+                            &committed,
+                            &old,
+                            &path,
+                            crate::types::ObjectType::Element,
+                        ));
+                    }
+                    None => undo.push(crate::change::PatchOp {
+                        op: "remove",
+                        from: None,
+                        path,
+                        range: None,
+                        value: None,
+                        old_value: Some(committed),
+                        elided: false,
+                    }),
+                }
+            }
+            for (name, b) in was {
+                if touched.contains(name) && !now.contains_key(name) {
+                    undo.push(crate::change::PatchOp {
+                        op: "add",
+                        from: None,
+                        path: format!("/channels/{}", crate::pointer::escape(name)),
+                        range: None,
+                        value: Some(crate::object::to_json(b).ok()?),
+                        old_value: None,
+                        elided: false,
+                    });
+                }
+            }
+            next.elements.insert(id.clone(), Arc::new(element));
+            next.mark_validated(key);
+            commits.push(EntryCommit { key: key.clone(), undo, redo: Vec::new() });
+        }
+        if let Err(e) = next.rebuild_derived_from(self, keys) {
+            return Some(Err(vec![e]));
+        }
+        if next.issues().iter().any(|i| i.severity == Severity::Error) {
+            return None;
+        }
+        Some(Ok((next, commits)))
     }
 
     fn staged_commit(
