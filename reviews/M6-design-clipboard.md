@@ -1,6 +1,6 @@
 # M6 C6.2a design note 8: the motion-point and channel clipboard (05 §15; F-35's fourth step)
 
-Status: built (`commands/anim_clipboard.rs`; the dialogs are C6.2b's). Plan: `reviews/M6-C6.2-plan.md` §1.1, §3, §10, §11 (paste special's choices and Paste Special Again:
+Status: built (`commands/anim_clipboard.rs`; the dialogs are C6.2b's); §8's question ruled (F-66; SI-239). Plan: `reviews/M6-C6.2-plan.md` §1.1, §3, §10, §11 (paste special's choices and Paste Special Again:
 the kernel's last choice, one state). Questions: §8.
 
 ## 1. Scope (kernel; the dialogs are C6.2b's)
@@ -141,7 +141,7 @@ files `c12_r2_contracts`, `c41_r3_review` and `c41` pass unchanged.
 
 The document format; the clipboard kinds; the cell, element and drawing clipboards.
 
-## 8. Questions for the orchestrator
+## 8. Questions for the orchestrator (ruled: F-66 accepted the proposal; SI-239 for the user)
 
 1. **`anim.point.paste`'s result.** Spec A gives `{applied[], skipped[]}` without item types (the generated
    declaration guesses `applied: [bool]`, `skipped: [[id]]`). Proposed, as the owning section reads (05 §15:

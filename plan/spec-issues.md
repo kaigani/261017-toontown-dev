@@ -3028,6 +3028,17 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** should 01 §7.3 gain three keys (for example `staging.recording.captureSpeed`, `.smoothness`,
   `.autoExtendExposure`)?
 
+## SI-239 — `anim.point.paste`'s result: the element types of `applied[]` and `skipped[]` (M6 C6.2a design note 8; interim)
+
+- **Sections:** 05 line 1306 (spec A line 588: `anim.point.paste` answers `{applied[], skipped[]}`); 05 line 1104
+  ("unavailable properties are disabled in the interface and, for commands, skipped and reported in the result").
+- **Problem:** the row gives the two arrays without element types.
+- **Interim decision (ruling F-66):** `applied` lists the property names written to at least one target (the
+  command's own `properties` enum, in 05 §15's table order); `skipped` lists `{property, reason, pointIds}`, one entry
+  per property and reason with the targets it was skipped on. The reasons are a closed set: `copiedControlPoint`,
+  `notCopied`, `targetControlPoint`, `targetChannel`, `pivotNotForRotation`, `pivotNotForScaling`.
+- **Question:** confirm the shape (or give the row its element types).
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
