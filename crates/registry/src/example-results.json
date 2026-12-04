@@ -1403,6 +1403,18 @@
       "varies": []
     }
   ],
+  "anim.path.point.select": [
+    {
+      "title": "Select the next motion point of Bob",
+      "result": {
+        "pointIds": [
+          "ch_01K742SG1XFEFQMBCSQ7D6AX3G/mp_01K742SG1Z9PEPA9753ZZ77JT4"
+        ],
+        "frame": 12.0
+      },
+      "varies": []
+    }
+  ],
   "anim.path.point.set": [
     {
       "title": "Move Bob's last keyframe and sharpen it",
