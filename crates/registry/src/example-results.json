@@ -866,6 +866,61 @@
       "varies": []
     }
   ],
+  "anim.functionEditor.get": [
+    {
+      "title": "The function editor's state",
+      "result": {
+        "nodeId": "el_01K742SG0ZZYY8HE4MW501XMJV",
+        "channel": "position",
+        "projection": "x",
+        "selectedFrames": [],
+        "syncFrame": false,
+        "view": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "varies": []
+    }
+  ],
+  "anim.functionEditor.open": [
+    {
+      "title": "Edit Bob's rotation",
+      "result": {
+        "editorId": "functionEditor"
+      },
+      "varies": []
+    }
+  ],
+  "anim.functionEditor.syncFrame.set": [
+    {
+      "title": "Sync the editor with the current frame",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.functionEditor.view.set": [
+    {
+      "title": "Fit the curve and show the grid",
+      "result": {
+        "state": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "varies": []
+    }
+  ],
   "anim.hierarchy.attach": [
     {
       "title": "Attach Bob to Bob-P",

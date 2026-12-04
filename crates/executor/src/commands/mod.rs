@@ -46,6 +46,7 @@ pub(crate) mod edit_ops;
 pub(crate) mod element;
 pub(crate) mod element_bank;
 pub(crate) mod element_read;
+pub(crate) mod function_editor;
 pub(crate) mod inspect;
 pub(crate) mod job;
 pub(crate) mod keymap;
@@ -509,6 +510,10 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_path::ANIM_PATH_POINT_SET,
     &anim_path::ANIM_PATH_POINT_REMOVE,
     &anim_path::ANIM_PATH_POINT_SELECT,
+    &function_editor::ANIM_FUNCTION_EDITOR_OPEN,
+    &function_editor::ANIM_FUNCTION_EDITOR_GET,
+    &function_editor::ANIM_FUNCTION_EDITOR_SYNC_FRAME_SET,
+    &function_editor::ANIM_FUNCTION_EDITOR_VIEW_SET,
     &anim_path::ANIM_PATH_LOCK_DEPTH_SET,
     &anim_function::ANIM_FUNCTION_LIST,
     &anim_function::ANIM_FUNCTION_GET,

@@ -830,6 +830,8 @@ pub(crate) struct LightItem {
 /// Timeline and Exposure Sheet view state of the session (never document content, never undoable).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TimelineState {
+    /// The function editor's state (05 §11; M6 C6.2a, design note 6 §4).
+    pub function_editor: super::function_editor::EditorState,
     /// Solo mode: the soloed elements while on (04 §10.3).
     pub solo: Option<Vec<Id>>,
     /// Static light tables by scene ID, in stacking order (04 §15; saved with the scene in `session.json`, 04 §15.3,

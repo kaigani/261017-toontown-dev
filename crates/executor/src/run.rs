@@ -282,6 +282,8 @@ pub(crate) struct Observed {
     range: Option<(crate::commands::timeline::RangeMode, u32, u32)>,
     /// The Timeline's view state as the host-only notice `shell.timelineView` carries it (SI-210).
     view: Value,
+    /// The function editor's state as the host-only notice `shell.functionEditor` carries it (design note 6 §4).
+    editor: Value,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -312,6 +314,7 @@ pub(crate) fn observe(s: &Session) -> Observed {
             _ => None,
         },
         view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
+        editor: crate::commands::function_editor::notice(s),
     }
 }
 
@@ -1047,6 +1050,7 @@ fn install_into(s: &mut Session, _grant: LoadGrant, inst: Install, origin: &Orig
     s.app = AppContext::for_document(&project.doc);
     s.timeline.ranges.clear();
     s.timeline.views.clear();
+    s.timeline.function_editor = crate::commands::function_editor::EditorState::default();
     if let Some(v) = &restore {
         crate::persistence::restore_session(&mut s.app, &mut s.timeline, &project.doc, v);
     }
@@ -1372,6 +1376,11 @@ impl Core {
             before.range,
             &before.view,
         );
+        // The function editor follows the selection and the document (05 §11.1): the window reads it again on a change.
+        let editor = crate::commands::function_editor::notice(s);
+        if editor != before.editor {
+            s.emit("shell.functionEditor", editor);
+        }
         if after.history != before.history
             && let Some(p) = &s.project
         {

@@ -1,6 +1,6 @@
 # M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
 
-Status: §2 built (the gestures, and the preview read `ExecutorHandle::scene_path_preview`; its Tauri binding is the window's, C6.2b), §3 built; §4 and §5 next. Plan:
+Status: §2 built (the gestures, and the preview read `ExecutorHandle::scene_path_preview`; its Tauri binding is the window's, C6.2b), §3 built, §4 built (below: as built); §5 next. Plan:
 `reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order); §8's questions ruled by
 F-60 to F-62.
 
@@ -83,6 +83,15 @@ scroll and the editor's selected frame beside it, saved with the workspace's oth
   window reported); answers `{state}`, the view state object (F-61).
 - **`shell.functionEditor`** announces each change; the window reads `anim.functionEditor.get` again (the Timeline's
   pattern).
+
+**As built (§4).** `crates/executor/src/commands/function_editor.rs`; the state is the session's (`TimelineState`,
+cleared when a project is installed), as the Timeline's view state is (it is not saved to disk either). The zooms are
+magnifications of the fitted view (1: the whole curve fits; `fit` sets both to 1), so no plot size is needed to fit.
+The default node (for `open` without `nodeId`, and when the selection changed since `open`): the first selected node in
+the views, else in the Timeline, else the current element. A project always has a current element (a new one's
+camera), so the editor shows nothing only when that node has no channels (a sound element): `.get` then refuses
+`anim.notFound`. `projection` is `""` for a channel that is not the motion path (the declared type is a string). Tests:
+`tests/c62a_function_editor.rs`.
 
 ## 5. The plot answer (F-33)
 

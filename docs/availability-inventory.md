@@ -75,6 +75,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.set` | `anim.channelUnsupported` | parameter | a value the caller gives does not apply to the camera |  |
 | `anim.camera.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.camera.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
+| `anim.functionEditor.get` | `anim.notFound` | precheck | the editor shows no node: the selected or current node has no channels | refuse: sound-current {} · pass: element {} |
+| `anim.functionEditor.open` | `anim.channelUnsupported` | parameter | the channel the caller names is not one the editor lists for the node |  |
+| `anim.functionEditor.open` | `anim.notFound` | precheck | no node given and none selected or current (or the node the caller names does not exist) | untestable: a project always has a current element (a new one's camera), so a node is always there by default; the node the caller names is the parameter case |
+| `anim.functionEditor.open` | `arg.invalid` | parameter | a projection the caller gives for a channel that is not the motion path |  |
+| `anim.functionEditor.view.set` | `arg.invalid` | parameter | a zoom the caller gives outside 0.01-1000 |  |
 | `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |

@@ -810,7 +810,6 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M6 C6.2",
   },
   "anim.functionEditor.open": {
     kind: "ui",
@@ -820,10 +819,10 @@ export const COMMAND_INDEX = {
     result: "anim.functionEditor.open.result",
     examples: [
       {
-        channel: "example",
+        nodeId: "scene:\"Intro\"/element:\"Bob\"",
+        channel: "rotation",
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.functionEditor.syncFrame.set": {
     kind: "ui",
@@ -836,7 +835,6 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.functionEditor.view.set": {
     kind: "ui",
@@ -845,9 +843,11 @@ export const COMMAND_INDEX = {
     params: "anim.functionEditor.view.set.params",
     result: "anim.functionEditor.view.set.result",
     examples: [
-      {},
+      {
+        fit: true,
+        grid: true,
+      },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.hierarchy.attach": {
     kind: "action",
@@ -15464,170 +15464,15 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.functionEditor.get.params": {
-    title: "anim.functionEditor.get parameters",
+    title: "GetParams",
+    description: "`anim.functionEditor.get` parameters (none).",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "—",
-  },
-  "anim.functionEditor.get.result": {
-    title: "anim.functionEditor.get result",
-    type: "object",
-    properties: {
-      nodeId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      channel: {
-        type: "string",
-        maxLength: 65536,
-      },
-      projection: {
-        type: "string",
-      },
-      selectedFrames: {
-        type: "array",
-        items: {
-          type: "number",
-        },
-        maxItems: 100000,
-      },
-      syncFrame: {
-        type: "boolean",
-      },
-      view: {
-        type: "object",
-        properties: {
-          grid: {
-            type: "boolean",
-          },
-          zoomX: {
-            type: "number",
-          },
-          zoomY: {
-            type: "number",
-          },
-          showPanel: {
-            type: "boolean",
-          },
-          showToolbars: {
-            type: "boolean",
-          },
-          panelSide: {
-            type: "string",
-            enum: [
-              "left",
-              "right",
-              "top",
-              "bottom",
-            ],
-          },
-        },
-        required: [
-          "grid",
-          "zoomX",
-          "zoomY",
-          "showPanel",
-          "showToolbars",
-          "panelSide",
-        ],
-        additionalProperties: false,
-      },
-    },
-    required: [
-      "nodeId",
-      "channel",
-      "projection",
-      "selectedFrames",
-      "syncFrame",
-      "view",
-    ],
-    "x-spec": "`{nodeId, channel, projection, selectedFrames[], syncFrame, view}`",
     additionalProperties: false,
   },
-  "anim.functionEditor.open.params": {
-    title: "anim.functionEditor.open parameters",
+  "anim.functionEditor.get.EditorView": {
+    description: "The editor's view (ruling F-61: what `anim.functionEditor.view.set` answers as `state` and `.get` as `view`). The\nzooms magnify the fitted view (1: the whole curve fits the plot; `fit` sets both to 1).",
     type: "object",
     properties: {
-      nodeId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      channel: {
-        type: "string",
-        maxLength: 65536,
-      },
-      projection: {
-        type: "string",
-        enum: [
-          "x",
-          "y",
-          "z",
-        ],
-      },
-    },
-    required: [
-      "channel",
-    ],
-    additionalProperties: false,
-    "x-spec": "`nodeId?: id; channel: string; projection?: enum \"x\"|\"y\"|\"z\"`",
-  },
-  "anim.functionEditor.open.result": {
-    title: "anim.functionEditor.open result",
-    type: "object",
-    properties: {
-      editorId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-    },
-    required: [
-      "editorId",
-    ],
-    "x-spec": "`{editorId}`",
-    additionalProperties: false,
-  },
-  "anim.functionEditor.syncFrame.set.params": {
-    title: "anim.functionEditor.syncFrame.set parameters",
-    type: "object",
-    properties: {
-      enabled: {
-        type: "boolean",
-      },
-    },
-    required: [
-      "enabled",
-    ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
-  },
-  "anim.functionEditor.syncFrame.set.result": {
-    title: "anim.functionEditor.syncFrame.set result",
-    type: "object",
-    properties: {
-      enabled: {
-        type: "boolean",
-      },
-    },
-    required: [
-      "enabled",
-    ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
-  },
-  "anim.functionEditor.view.set.params": {
-    title: "anim.functionEditor.view.set parameters",
-    type: "object",
-    properties: {
-      fit: {
-        type: "boolean",
-      },
       grid: {
         type: "boolean",
       },
@@ -15644,66 +15489,319 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "boolean",
       },
       panelSide: {
+        $ref: "#/$defs/anim.functionEditor.get.PanelSide",
+      },
+    },
+    required: [
+      "grid",
+      "zoomX",
+      "zoomY",
+      "showPanel",
+      "showToolbars",
+      "panelSide",
+    ],
+  },
+  "anim.functionEditor.get.PanelSide": {
+    description: "The side the editing panel docks to (05 §11.2 readout row).",
+    oneOf: [
+      {
+        description: "Left of the plot.",
         type: "string",
-        enum: [
-          "left",
-          "right",
-          "top",
-          "bottom",
+        const: "left",
+      },
+      {
+        description: "Right of the plot.",
+        type: "string",
+        const: "right",
+      },
+      {
+        description: "Above the plot.",
+        type: "string",
+        const: "top",
+      },
+      {
+        description: "Below the plot.",
+        type: "string",
+        const: "bottom",
+      },
+    ],
+  },
+  "anim.functionEditor.get.result": {
+    title: "EditorGet",
+    description: "`anim.functionEditor.get` result (ruling F-61).",
+    type: "object",
+    properties: {
+      nodeId: {
+        description: "The node shown.",
+        type: "string",
+      },
+      channel: {
+        description: "The channel shown.",
+        type: "string",
+      },
+      projection: {
+        description: "The motion path's coordinate (`x`, `y`, `z`), `\"\"` for another channel.",
+        type: "string",
+      },
+      selectedFrames: {
+        description: "The selected key frames.",
+        type: "array",
+        items: {
+          type: "number",
+        },
+      },
+      syncFrame: {
+        description: "Sync current frame (05 §11.2): what `anim.functionEditor.syncFrame.set` sets.",
+        type: "boolean",
+      },
+      view: {
+        description: "The view: what `anim.functionEditor.view.set` answers as `state`.",
+        $ref: "#/$defs/anim.functionEditor.get.EditorView",
+      },
+    },
+    required: [
+      "nodeId",
+      "channel",
+      "projection",
+      "selectedFrames",
+      "syncFrame",
+      "view",
+    ],
+  },
+  "anim.functionEditor.open.Projection": {
+    description: "A motion path's coordinate (05 §11.2's projection selector).",
+    oneOf: [
+      {
+        description: "East-west.",
+        type: "string",
+        const: "x",
+      },
+      {
+        description: "Up-down.",
+        type: "string",
+        const: "y",
+      },
+      {
+        description: "Back-front.",
+        type: "string",
+        const: "z",
+      },
+    ],
+  },
+  "anim.functionEditor.open.params": {
+    title: "OpenParams",
+    description: "`anim.functionEditor.open` parameters.",
+    type: "object",
+    properties: {
+      nodeId: {
+        description: "The node; default: the selected node (in the views, else in the Timeline), else the current element.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
+      },
+      channel: {
+        description: "A channel the channel picker lists for the node (`anim.function.list`).",
+        type: "string",
+      },
+      projection: {
+        description: "The motion path's coordinate (default: the one set before, else `x`); only for the motion path (`position`).",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.functionEditor.open.Projection",
+          },
+          {
+            type: "null",
+          },
         ],
       },
     },
     additionalProperties: false,
-    "x-spec": "`fit?: bool; grid?: bool; zoomX?: number; zoomY?: number; showPanel?: bool; showToolbars?: bool; panelSide?: enum \"left\"|\"right\"|\"top\"|\"bottom\"`",
+    required: [
+      "channel",
+    ],
+  },
+  "anim.functionEditor.open.result": {
+    title: "OpenResult",
+    description: "`anim.functionEditor.open` result.",
+    type: "object",
+    properties: {
+      editorId: {
+        description: "The editor: the window's function editor panel.",
+        type: "string",
+      },
+    },
+    required: [
+      "editorId",
+    ],
+  },
+  "anim.functionEditor.syncFrame.set.params": {
+    title: "SyncParams",
+    description: "`anim.functionEditor.syncFrame.set` parameters.",
+    type: "object",
+    properties: {
+      enabled: {
+        description: "Keep the editor's selected frame and the scene's current frame synchronised.",
+        type: "boolean",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "enabled",
+    ],
+  },
+  "anim.functionEditor.syncFrame.set.result": {
+    title: "SyncResult",
+    description: "`{enabled}`.",
+    type: "object",
+    properties: {
+      enabled: {
+        type: "boolean",
+      },
+    },
+    required: [
+      "enabled",
+    ],
+  },
+  "anim.functionEditor.view.set.PanelSide": {
+    description: "The side the editing panel docks to (05 §11.2 readout row).",
+    oneOf: [
+      {
+        description: "Left of the plot.",
+        type: "string",
+        const: "left",
+      },
+      {
+        description: "Right of the plot.",
+        type: "string",
+        const: "right",
+      },
+      {
+        description: "Above the plot.",
+        type: "string",
+        const: "top",
+      },
+      {
+        description: "Below the plot.",
+        type: "string",
+        const: "bottom",
+      },
+    ],
+  },
+  "anim.functionEditor.view.set.params": {
+    title: "ViewParams",
+    description: "`anim.functionEditor.view.set` parameters.",
+    type: "object",
+    properties: {
+      fit: {
+        description: "Fit the curve to the plot (both zooms back to 1).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
+      },
+      grid: {
+        description: "The grid.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
+      },
+      zoomX: {
+        description: "Horizontal magnification of the fitted view (0.01-1000).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      zoomY: {
+        description: "Vertical magnification of the fitted view (0.01-1000).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      showPanel: {
+        description: "The editing panel shown.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
+      },
+      showToolbars: {
+        description: "The tool bars shown.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
+      },
+      panelSide: {
+        description: "The side the editing panel docks to.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.functionEditor.view.set.PanelSide",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
+  },
+  "anim.functionEditor.view.set.EditorView": {
+    description: "The editor's view (ruling F-61: what `anim.functionEditor.view.set` answers as `state` and `.get` as `view`). The\nzooms magnify the fitted view (1: the whole curve fits the plot; `fit` sets both to 1).",
+    type: "object",
+    properties: {
+      grid: {
+        type: "boolean",
+      },
+      zoomX: {
+        type: "number",
+      },
+      zoomY: {
+        type: "number",
+      },
+      showPanel: {
+        type: "boolean",
+      },
+      showToolbars: {
+        type: "boolean",
+      },
+      panelSide: {
+        $ref: "#/$defs/anim.functionEditor.view.set.PanelSide",
+      },
+    },
+    required: [
+      "grid",
+      "zoomX",
+      "zoomY",
+      "showPanel",
+      "showToolbars",
+      "panelSide",
+    ],
   },
   "anim.functionEditor.view.set.result": {
-    title: "anim.functionEditor.view.set result",
+    title: "ViewResult",
+    description: "`anim.functionEditor.view.set` result (ruling F-61).",
     type: "object",
     properties: {
       state: {
-        type: "object",
-        properties: {
-          grid: {
-            type: "boolean",
-          },
-          zoomX: {
-            type: "number",
-          },
-          zoomY: {
-            type: "number",
-          },
-          showPanel: {
-            type: "boolean",
-          },
-          showToolbars: {
-            type: "boolean",
-          },
-          panelSide: {
-            type: "string",
-            enum: [
-              "left",
-              "right",
-              "top",
-              "bottom",
-            ],
-          },
-        },
-        required: [
-          "grid",
-          "zoomX",
-          "zoomY",
-          "showPanel",
-          "showToolbars",
-          "panelSide",
-        ],
-        additionalProperties: false,
+        description: "The view after the change.",
+        $ref: "#/$defs/anim.functionEditor.view.set.EditorView",
       },
     },
     required: [
       "state",
     ],
-    "x-spec": "`{state}`",
-    additionalProperties: false,
   },
   "anim.hierarchy.attach.params": {
     title: "AttachParams",
@@ -88786,64 +88884,103 @@ export interface anim_function_set_result {
   keyCount: number;
 }
 
+/** `anim.functionEditor.get` parameters (none). */
 export type anim_functionEditor_get_params = Record<string, unknown>;
 
+/** The editor's view (ruling F-61: what `anim.functionEditor.view.set` answers as `state` and `.get` as `view`). The zooms magnify the fitted view (1: the whole curve fits the plot; `fit` sets both to 1). */
+export interface anim_functionEditor_get_EditorView {
+  grid: boolean;
+  zoomX: number;
+  zoomY: number;
+  showPanel: boolean;
+  showToolbars: boolean;
+  panelSide: anim_functionEditor_get_PanelSide;
+}
+
+/** The side the editing panel docks to (05 §11.2 readout row). */
+export type anim_functionEditor_get_PanelSide = 'left' | 'right' | 'top' | 'bottom';
+
+/** `anim.functionEditor.get` result (ruling F-61). */
 export interface anim_functionEditor_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The node shown. */
   nodeId: string;
+  /** The channel shown. */
   channel: string;
+  /** The motion path's coordinate (`x`, `y`, `z`), `""` for another channel. */
   projection: string;
+  /** The selected key frames. */
   selectedFrames: number[];
+  /** Sync current frame (05 §11.2): what `anim.functionEditor.syncFrame.set` sets. */
   syncFrame: boolean;
-  view: {
-    grid: boolean;
-    zoomX: number;
-    zoomY: number;
-    showPanel: boolean;
-    showToolbars: boolean;
-    panelSide: 'left' | 'right' | 'top' | 'bottom';
-  };
+  /** The view: what `anim.functionEditor.view.set` answers as `state`. */
+  view: anim_functionEditor_get_EditorView;
 }
 
+/** A motion path's coordinate (05 §11.2's projection selector). */
+export type anim_functionEditor_open_Projection = 'x' | 'y' | 'z';
+
+/** `anim.functionEditor.open` parameters. */
 export interface anim_functionEditor_open_params {
-  /** object ID or path reference (10 §3) */
-  nodeId?: string;
+  /** The node; default: the selected node (in the views, else in the Timeline), else the current element. */
+  nodeId?: string | null;
+  /** A channel the channel picker lists for the node (`anim.function.list`). */
   channel: string;
-  projection?: 'x' | 'y' | 'z';
+  /** The motion path's coordinate (default: the one set before, else `x`); only for the motion path (`position`). */
+  projection?: anim_functionEditor_open_Projection | null;
 }
 
+/** `anim.functionEditor.open` result. */
 export interface anim_functionEditor_open_result {
-  /** object ID or path reference (10 §3) */
+  /** The editor: the window's function editor panel. */
   editorId: string;
 }
 
+/** `anim.functionEditor.syncFrame.set` parameters. */
 export interface anim_functionEditor_syncFrame_set_params {
+  /** Keep the editor's selected frame and the scene's current frame synchronised. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface anim_functionEditor_syncFrame_set_result {
   enabled: boolean;
 }
 
+/** The side the editing panel docks to (05 §11.2 readout row). */
+export type anim_functionEditor_view_set_PanelSide = 'left' | 'right' | 'top' | 'bottom';
+
+/** `anim.functionEditor.view.set` parameters. */
 export interface anim_functionEditor_view_set_params {
-  fit?: boolean;
-  grid?: boolean;
-  zoomX?: number;
-  zoomY?: number;
-  showPanel?: boolean;
-  showToolbars?: boolean;
-  panelSide?: 'left' | 'right' | 'top' | 'bottom';
+  /** Fit the curve to the plot (both zooms back to 1). */
+  fit?: boolean | null;
+  /** The grid. */
+  grid?: boolean | null;
+  /** Horizontal magnification of the fitted view (0.01-1000). */
+  zoomX?: number | null;
+  /** Vertical magnification of the fitted view (0.01-1000). */
+  zoomY?: number | null;
+  /** The editing panel shown. */
+  showPanel?: boolean | null;
+  /** The tool bars shown. */
+  showToolbars?: boolean | null;
+  /** The side the editing panel docks to. */
+  panelSide?: anim_functionEditor_view_set_PanelSide | null;
 }
 
+/** The editor's view (ruling F-61: what `anim.functionEditor.view.set` answers as `state` and `.get` as `view`). The zooms magnify the fitted view (1: the whole curve fits the plot; `fit` sets both to 1). */
+export interface anim_functionEditor_view_set_EditorView {
+  grid: boolean;
+  zoomX: number;
+  zoomY: number;
+  showPanel: boolean;
+  showToolbars: boolean;
+  panelSide: anim_functionEditor_view_set_PanelSide;
+}
+
+/** `anim.functionEditor.view.set` result (ruling F-61). */
 export interface anim_functionEditor_view_set_result {
-  state: {
-    grid: boolean;
-    zoomX: number;
-    zoomY: number;
-    showPanel: boolean;
-    showToolbars: boolean;
-    panelSide: 'left' | 'right' | 'top' | 'bottom';
-  };
+  /** The view after the change. */
+  state: anim_functionEditor_view_set_EditorView;
 }
 
 /** `anim.hierarchy.attach` parameters. */

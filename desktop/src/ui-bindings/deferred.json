@@ -46,6 +46,26 @@
       "section": "05 §19.3 (Command table)",
       "location": "Function editor: Reshape"
     },
+    "anim.functionEditor.get": {
+      "owner": "M6 C6.2",
+      "section": "05 §11 (the panel reads its state)",
+      "location": "the function editor panel (window M6 C6.2b)"
+    },
+    "anim.functionEditor.open": {
+      "owner": "M6 C6.2",
+      "section": "05 §11.1 (window commands, Velocity…, the field controls)",
+      "location": "the function editor panel and its openers (window M6 C6.2b)"
+    },
+    "anim.functionEditor.syncFrame.set": {
+      "owner": "M6 C6.2",
+      "section": "05 §11.2 (Sync current frame)",
+      "location": "the function editor's Sync check box (window M6 C6.2b)"
+    },
+    "anim.functionEditor.view.set": {
+      "owner": "M6 C6.2",
+      "section": "05 §11.2 (tools, panel and tool bars, panel side)",
+      "location": "the function editor's tools (window M6 C6.2b)"
+    },
     "anim.path.point.remove": {
       "owner": "M6 C6.2",
       "section": "05 §9.4 (line 704), §9.6 (lines 720-725)",
