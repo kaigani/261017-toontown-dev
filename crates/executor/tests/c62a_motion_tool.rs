@@ -245,3 +245,60 @@ fn the_press_answers_the_motion_grab() {
     let press = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap();
     assert_eq!(press["grab"], json!({"kind": "indicator", "nodeId": bob}), "{press}");
 }
+
+/// Ruling F-62 (a three-way row): the Motion drag's preview is a host read of the path as the release would leave it;
+/// previews commit nothing; the window's release with the press's grab and the agent's command each give the path the
+/// last preview showed.
+#[test]
+fn the_drag_preview_equals_the_committed_path() {
+    let h = ready(5);
+    let (_, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    let to = (at.0 + 30.0, at.1 + 18.0);
+    let grab = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap()["grabId"].as_u64().unwrap();
+    let preview = |x: f64, y: f64| {
+        h.scene_path_preview(json!({"view": "topView", "grabId": grab, "x": x, "y": y})).unwrap()["path"].clone()
+    };
+    let before = (points(&h), ok(&h, "edit.history.get", json!({}))["entries"].clone());
+    let midway = preview(at.0 + 10.0, at.1 + 6.0);
+    let last = preview(to.0, to.1);
+    assert_ne!(midway["motionPoints"], last["motionPoints"], "the preview follows the pointer");
+    assert_eq!(
+        (points(&h), ok(&h, "edit.history.get", json!({}))["entries"].clone()),
+        before,
+        "previews commit nothing"
+    );
+    // The window's release, with the press's grab.
+    let env = h.pointer_in_window_grab(
+        Origin::User,
+        json!({"view": "topView", "events": events(&[at, (at.0 + 10.0, at.1 + 6.0), to], &[])}),
+        Some(grab),
+    );
+    assert!(env.is_ok(), "{env:?}");
+    let sent = env.result.unwrap()["commands"].as_array().unwrap().last().cloned().unwrap();
+    assert_eq!(sent["commandId"], "anim.path.point.set");
+    let committed = path(&h, "topView");
+    assert_eq!(committed["motionPoints"], last["motionPoints"], "the committed points are the last preview's");
+    assert_eq!(committed["points"], last["points"], "the committed curve is the last preview's");
+    // The agent's command, after an undo, gives the same path.
+    ok(&h, "edit.undo", json!({}));
+    ok(&h, "anim.path.point.set", sent["params"].clone());
+    let agent = path(&h, "topView");
+    assert_eq!(
+        (agent["motionPoints"].clone(), agent["points"].clone()),
+        (last["motionPoints"].clone(), last["points"].clone())
+    );
+}
+
+/// F-62's read answers only a Motion tool point drag: another press is `arg.invalid`, an unknown grab is
+/// `gesture.targetChanged` as a release would be.
+#[test]
+fn the_preview_refuses_other_presses_and_unknown_grabs() {
+    let h = ready(6);
+    let at = xy(&path(&h, "topView")["current"]);
+    let grab = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap()["grabId"].as_u64().unwrap();
+    let e = h.scene_path_preview(json!({"view": "topView", "grabId": grab, "x": at.0 + 5.0, "y": at.1})).unwrap_err();
+    assert_eq!(e.code, "arg.invalid", "an indicator press: {e:?}");
+    h.scene_abort(grab).unwrap();
+    let e = h.scene_path_preview(json!({"view": "topView", "grabId": grab, "x": at.0, "y": at.1})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("gesture.targetChanged", Some("unknownGrab")));
+}

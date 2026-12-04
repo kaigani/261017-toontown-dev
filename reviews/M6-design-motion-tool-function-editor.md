@@ -1,6 +1,6 @@
 # M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
 
-Status: §2 built (the gestures; the preview read follows), §3 built; §4 and §5 next. Plan:
+Status: §2 built (the gestures, and the preview read `ExecutorHandle::scene_path_preview`; its Tauri binding is the window's, C6.2b), §3 built; §4 and §5 next. Plan:
 `reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order); §8's questions ruled by
 F-60 to F-62.
 
@@ -39,9 +39,10 @@ Each release is one command, one undo step; the press records its grab (design n
 the gesture waits (D-12), as C6.1's tools. Locked nodes, nodes without a path where a point is needed, and frames out of
 the node's range refuse with the commands' own codes (`anim.frameInvalid`, `anim.keyExists`, `anim.pathEndConverted`
 as a warning). **The drag's preview** follows F-33's rule for the plot: the window moves the grabbed square in view
-pixels and reads the path as it would be (`scene_path_preview {viewId, nodeId, pointId, to}`, a host read answering the
-path's polyline and points as the overlay draws them, the point moved); never a command per move; the committed path
-equals the last preview (a three-way row; ruling F-62).
+pixels and reads the path as it would be (`scene_path_preview {view, grabId, x, y}` answers `{path}`: the release's
+own command for the press, run as a dry run, and the path drawn from its staged document by the scene answer's
+builder); never a command per move; the committed path equals the last preview (a three-way row in
+`c62a_motion_tool`: the preview, the window's release with the grab, the agent's command; ruling F-62).
 
 ## 3. Motion-point selection (`anim.path.point.select`, 05 §9.6)
 

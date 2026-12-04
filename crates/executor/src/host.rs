@@ -1234,6 +1234,61 @@ impl ExecutorHandle {
         })?
     }
 
+    /// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{view, grabId, x, y}` answers `{path}`, the
+    /// dragged motion point's node's path as the scene answer would draw it after a release at `{x, y}`. The release's
+    /// own command runs as a dry run and the path is drawn from its staged document, so the committed path equals the
+    /// last preview; nothing is committed. A press that is no Motion tool point drag refuses `arg.invalid`; an unknown
+    /// grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the command's own refusals, `command.timeout`.
+    pub fn scene_path_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            let built = core
+                .with_lent_session(|cx| crate::scene_gesture::motion_point_drag(cx, &press, crate::shell::Point { x, y }))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let Some((node, (command, params))) = built else {
+                return Err(bad("the path preview reads a Motion tool drag of a motion point".into()));
+            };
+            let entry = core
+                .registry()
+                .get(&command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let mapping = press.mapping.clone();
+            let env = core.run_staged(&crate::types::Origin::User, &command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                let size = cx.ui().shell().view(&view)?.size;
+                let path = crate::scene_overlay::path_of_node(cx, &mapping, [size.width, size.height], &node)?;
+                Ok(json!({ "path": path }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
     /// Drops a scene press (Escape, a lost capture, an engine restart: nothing runs; design note 2 §7).
     ///
     /// # Errors

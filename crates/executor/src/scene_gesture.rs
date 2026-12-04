@@ -1037,6 +1037,21 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
     Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
 }
 
+/// A command and its parameters, as a gesture sends it.
+pub(crate) type Command = (String, Value);
+
+/// The command a Motion tool point drag released at `to` would send, with the dragged point's node (ruling F-62: the
+/// preview runs it as a dry run); `None` for any other press.
+///
+/// # Errors
+/// The mapping's and the path's refusals.
+pub(crate) fn motion_point_drag(cx: &Cx, pr: &Press, to: Point) -> Result<Option<(Id, Command)>, CommandError> {
+    let Grab::MotionPoint { node, .. } = &pr.grab else { return Ok(None) };
+    let ortho = matches!(pr.mapping, SceneMapping::Ortho(_));
+    let built = motion_commands(cx, pr, false, false, to, pr.mapping.frame(), ortho)?;
+    Ok(built.and_then(|v| v.into_iter().next()).map(|c| (node.clone(), c)))
+}
+
 /// The Motion tool's commands at the release (05 §5.6; design note 6 §2; rulings F-60, F-62), or `None` for a click
 /// that selects content as Select does:
 ///

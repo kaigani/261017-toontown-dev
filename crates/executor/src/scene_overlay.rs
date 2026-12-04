@@ -926,6 +926,15 @@ pub(crate) fn build_for_motion_pick(cx: &Cx, m: &SceneMapping, view: [f64; 2]) -
     build_with(cx, m, view, true)
 }
 
+/// Node `id`'s path as the scene answer draws it from the document `cx` reads (its staged document during a dry run:
+/// ruling F-62's preview, so the committed path equals the last preview).
+///
+/// # Errors
+/// As [`build_for_motion_pick`].
+pub(crate) fn path_of_node(cx: &Cx, m: &SceneMapping, view: [f64; 2], id: &Id) -> Result<Option<PathAt>, CommandError> {
+    Ok(build_with(cx, m, view, true)?.paths.into_iter().find(|p| p.node_id == id.as_str()))
+}
+
 /// The frame of node `id`'s motion path nearest view point `v` within `tolerance` view pixels: the path sampled four
 /// times a frame (at most 4,000 samples) strictly between its first and last keyframes, where a control point can lie,
 /// placed as the overlay places it; a keyframe's own frame is skipped (a control point cannot share it). The Motion
