@@ -1327,6 +1327,54 @@ impl ExecutorHandle {
         })?
     }
 
+    /// The Record tool's dots (ruling F-34; design note 7 §4): `{view, grabId, samples: [{t, x, y}]}` (seconds from the
+    /// press, view pixels) answers `{dots: [{frame, at}]}`, one dot per frame the release would key: 05 §14.4 step 1's
+    /// resampling at the scene's frame rate × the stored capture speed, from the press's frame, at the pointer's view
+    /// position at each recorded time. A press that is not a Record tool recording refuses `arg.invalid`; an unknown
+    /// grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `anim.samplesInvalid`, `gesture.targetChanged`, `command.timeout`.
+    pub fn record_dots(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let samples: Vec<(f64, f64, f64)> = request
+            .get("samples")
+            .and_then(Value::as_array)
+            .ok_or_else(|| bad("`samples` is required".into()))?
+            .iter()
+            .map(|s| -> Option<(f64, f64, f64)> {
+                Some((s.get("t")?.as_f64()?, s.get("x")?.as_f64()?, s.get("y")?.as_f64()?))
+            })
+            .collect::<Option<_>>()
+            .ok_or_else(|| bad("each sample is {t, x, y}".into()))?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            if press.tool != crate::scene_gesture::SCENE_RECORD || crate::scene_gesture::record_kind(&press).is_none() {
+                return Err(bad("the dots read a Record tool recording".into()));
+            }
+            let rate = core
+                .with_lent_session(|cx| -> Result<f64, CommandError> {
+                    Ok(*cx.document()?.project().frame_rate() * cx.ui().drawing().recording.capture_speed)
+                })
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let first = press.mapping.frame();
+            let points = crate::commands::anim_record::resampled(&samples, rate)?;
+            let dots: Vec<Value> = points
+                .iter()
+                .enumerate()
+                .map(|(k, p)| json!({ "frame": u64::from(first) + k as u64, "at": [p[0], p[1]] }))
+                .collect();
+            Ok(json!({ "dots": dots }))
+        })?
+    }
+
     /// Drops a scene press (Escape, a lost capture, an engine restart: nothing runs; design note 2 §7).
     ///
     /// # Errors

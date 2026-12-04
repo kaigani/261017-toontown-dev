@@ -581,6 +581,49 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
         ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
         put(view, row, answered(&h, json!({ "view": req, "events": click(current, &[]) })));
     }
+    // M6 C6.2a (design note 7 §3): the Record tool in the Camera view: a drag inside the box records, a click on content
+    // selects, a frame-marker click sets the frame.
+    {
+        let row = "scene:record";
+        let fresh = || {
+            let h = ready();
+            ok(&h, "app.context.set", json!({ "elementId": crate::camera::BOB, "frame": 30 }));
+            ok(&h, "anim.tool.set", json!({ "tool": "record" }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            h
+        };
+        let h = fresh();
+        let (bx, _) = furniture(&h);
+        let c = centre(&bx);
+        let events: Vec<Value> = (0..=10)
+            .map(|i| {
+                let ty = match i {
+                    0 => "down",
+                    10 => "up",
+                    _ => "move",
+                };
+                json!({ "type": ty, "x": c.0 + 6.0 * f64::from(i), "y": c.1, "dt": if i == 0 { 0.0 } else { 50.0 } })
+            })
+            .collect();
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": events })));
+        let h = fresh();
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": click(c, &[]) })));
+        let h = fresh();
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let bob = crate::camera::id_of(&h, crate::camera::BOB);
+        let mk = s["staging"]["markers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+            .max_by_key(|m| m["frame"].as_u64())
+            .cloned()
+            .unwrap();
+        let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
+        put("camera", row, answered(&h, json!({ "view": "cameraView", "events": click(at, &[]) })));
+    }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).
     for (view, req) in [("drawing", "drawingView"), ("camera", "cameraView")] {

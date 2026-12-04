@@ -80,11 +80,10 @@ pub(crate) struct ToolResult {
     tool: String,
 }
 
-/// The checkpoint that builds a scene tool C6.1 does not (ruling F-2: Record with C6.2, Motion built in C6.2a; the bone
-/// tools with C6.3).
+/// The checkpoint that builds a scene tool C6.1 does not (ruling F-2: Motion and Record built in C6.2a; the bone tools
+/// with C6.3).
 fn owner_of(tool: &str) -> Option<&'static str> {
     match tool {
-        "record" => Some("M6 C6.2"),
         t if t.starts_with("bone") => Some("M6 C6.3"),
         _ => None,
     }

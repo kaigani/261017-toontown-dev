@@ -393,6 +393,15 @@
       ]
     },
     {
+      "view": "camera",
+      "tool": "scene:record",
+      "commands": [
+        "edit.selection.set",
+        "anim.record.run",
+        "timeline.currentFrame.set"
+      ]
+    },
+    {
       "view": "drawing",
       "tool": "*",
       "commands": [

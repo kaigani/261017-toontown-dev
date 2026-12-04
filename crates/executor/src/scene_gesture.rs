@@ -34,9 +34,11 @@ pub(crate) const SCENE_ROTATE: &str = "scene:rotate";
 pub(crate) const SCENE_SCALE: &str = "scene:scale";
 /// The Motion tool (05 §5.6; M6 C6.2a, design note 6 §2).
 pub(crate) const SCENE_MOTION: &str = "scene:motion";
+/// The Motion recording tool (05 §14.3; M6 C6.2a, design note 7 §3).
+pub(crate) const SCENE_RECORD: &str = "scene:record";
 /// Every scene gesture tool.
 pub(crate) const SCENE_GESTURE_TOOLS: &[&str] =
-    &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE, SCENE_MOTION];
+    &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE, SCENE_MOTION, SCENE_RECORD];
 
 /// The pick tolerance in view pixels (05 §3.5).
 pub(crate) const PICK_PX: f64 = 4.0;
@@ -68,6 +70,7 @@ pub(crate) fn acting_tool(stored: &str, mods: Mods) -> &'static str {
         "skew" => SCENE_SKEW,
         "scale" => SCENE_SCALE,
         "motion" => SCENE_MOTION,
+        "record" => SCENE_RECORD,
         _ => SCENE_SELECT,
     }
 }
@@ -208,7 +211,9 @@ pub(crate) fn furniture(
         _ => None,
     };
     let mut handles = Vec::new();
-    if !ortho {
+    // The Motion tool shows the path, not handles (05 §5.6); the Record tool scale handles and the rotation zone, no
+    // skew handles (05 §14.3 item 1).
+    if !ortho && tool != SCENE_MOTION {
         if !matches!(tool, SCENE_SKEW | SCENE_ROTATE) {
             for (i, c) in corners(&b).iter().enumerate() {
                 handles.push(HandleAt { kind: "corner".into(), index: i, at: [c.x, c.y] });
@@ -219,7 +224,7 @@ pub(crate) fn furniture(
                 handles.push(HandleAt { kind: "side".into(), index: i, at: [c.x, c.y] });
             }
         }
-        if !matches!(tool, SCENE_SCALE | SCENE_ROTATE) {
+        if !matches!(tool, SCENE_SCALE | SCENE_ROTATE | SCENE_RECORD) {
             for (i, c) in skew_handles(&b).iter().enumerate() {
                 handles.push(HandleAt { kind: "skew".into(), index: i, at: [c.x, c.y] });
             }
@@ -489,8 +494,11 @@ pub(crate) fn handle_at(tool: &str, ortho: bool, b: &[f64; 4], pivot: Option<Poi
     if tool == SCENE_SCALE {
         return None;
     }
+    // The Record tool's box has scale handles and the rotation zone, no skew handles (05 §14.3 item 1).
     let k = skew_handles(b);
-    if let Some(i) = (0..4).find(|&i| dist(k[i], p) <= HANDLE_PX) {
+    if tool != SCENE_RECORD
+        && let Some(i) = (0..4).find(|&i| dist(k[i], p) <= HANDLE_PX)
+    {
         return Some(Handle::Skew(i));
     }
     if tool == SCENE_SKEW {
@@ -937,6 +945,9 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
     {
         return Ok(c);
     }
+    if tool == SCENE_RECORD && !is_click {
+        return record_commands(cx, &pr, &st.samples);
+    }
     match pr.grab.clone() {
         Grab::Ghost { child } if !is_click => {
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
@@ -1039,6 +1050,68 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
 
 /// A command and its parameters, as a gesture sends it.
 pub(crate) type Command = (String, Value);
+
+/// What a Record tool press records (05 §14.3 item 2): `(kind, handle, the pivot it turns or scales about)`, or `None`
+/// for a press that records nothing (no box, nothing under it).
+pub(crate) fn record_kind(pr: &Press) -> Option<(&'static str, &'static str, Option<PivotKind>)> {
+    match &pr.grab {
+        Grab::Inside => Some(("translate", "corner", None)),
+        Grab::Handle(Handle::Corner(_)) => Some(("scale", "corner", Some(PivotKind::Scale))),
+        // Sides 1 and 3 (right, left) scale X; 0 and 2 (top, bottom) Y.
+        Grab::Handle(Handle::Side(i)) => {
+            Some(("scale", if i % 2 == 1 { "horizontal" } else { "vertical" }, Some(PivotKind::Scale)))
+        }
+        Grab::Handle(Handle::Rotate) => Some(("rotate", "corner", Some(PivotKind::Rotation))),
+        _ => None,
+    }
+}
+
+/// The Record tool's release (05 §14.3; design note 7 §3): the drag's samples as `anim.record.run` takes them, each
+/// sample's time from the press in seconds and its point in the node's parent space (for translate the drag's offset
+/// from the press; for rotate and scale the pivot's parent-space point plus the offset from the pivot's view point), the
+/// start frame the current frame. The Camera view only: a Top or Side view shows the depth axis the recording does not
+/// take (`arg.invalid`, reason `orthographicView`).
+///
+/// # Errors
+/// The mapping's and the evaluator's refusals.
+fn record_commands(cx: &Cx, pr: &Press, samples: &[crate::gesture::Sample]) -> Result<Vec<Command>, CommandError> {
+    let Some((kind, handle, pivot)) = record_kind(pr) else { return Ok(Vec::new()) };
+    let Some(node) = pr.selection.first() else { return Ok(Vec::new()) };
+    if matches!(pr.mapping, SceneMapping::Ortho(_)) {
+        return Err(CommandError::with_details(
+            tt_registry::codes::ARG_INVALID,
+            "motion recording acts in the Camera view: a Top or Side view shows the depth axis, and a recording takes X and \
+             Y in the parent space (05 §14.4)",
+            json!({ "reason": "orthographicView" }),
+        ));
+    }
+    let frame = pr.mapping.frame();
+    let (from_view, from_parent) = match pivot {
+        None => (pr.at, [0.0, 0.0]),
+        Some(k) => {
+            let at = pivot_marker(cx, &pr.mapping, node, k)?.unwrap_or(pr.at);
+            let doc = cx.document()?;
+            let mut ev = crate::commands::anim_common::evaluator(doc, "recording motion");
+            let l = ev.local(node, f64::from(frame)).map_err(crate::commands::anim_common::eval_error)?;
+            let off = if k == PivotKind::Scale { l.scale_pivot } else { l.rotation_pivot };
+            (at, [l.position[0] + off[0], l.position[1] + off[1]])
+        }
+    };
+    let t0 = samples.first().map_or(0.0, |s| s.t_ms);
+    let mut out = Vec::with_capacity(samples.len());
+    for s in samples {
+        let d = pr.mapping.delta_to_parent(cx, node, from_view, s.v)?;
+        out.push(json!({
+            "t": ((s.t_ms - t0) / 1000.0).max(0.0),
+            "x": tt_anim::num::tidy(from_parent[0] + d[0]),
+            "y": tt_anim::num::tidy(from_parent[1] + d[1]),
+        }));
+    }
+    Ok(vec![(
+        "anim.record.run".to_owned(),
+        json!({ "nodeId": node.as_str(), "kind": kind, "handle": handle, "startFrame": frame, "samples": out }),
+    )])
+}
 
 /// The command a Motion tool point drag released at `to` would send, with the dragged point's node (ruling F-62: the
 /// preview runs it as a dry run); `None` for any other press.

@@ -1,6 +1,6 @@
 # M6 C6.2a design note 7: motion recording (05 §14; F-35's third step)
 
-Status: design; §7's questions ruled (F-64, F-65). Plan: `reviews/M6-C6.2-plan.md` §9; ruling F-34 (the dots from the kernel's resampling,
+Status: built (§2 `anim.record.run` and the options, §3 the Record tool, §4 the dots read `ExecutorHandle::record_dots`; the window's tool, panel and dots are C6.2b's); §7's questions ruled (F-64, F-65). Plan: `reviews/M6-C6.2-plan.md` §9; ruling F-34 (the dots from the kernel's resampling,
 read as the drag goes; at the release the committed keys equal the dots of the last read on the full sample list, a
 three-way row). Questions: §7.
 
@@ -61,6 +61,16 @@ the frames F0 + k and, for each, the pointer's view position at k ÷ r (§14.4 s
 mapping): one dot per recorded keyframe (slow movement, dense dots). At the release the keys the command writes are at
 exactly those frames, and their values are §14.4 step 2 on the same p_k (a three-way row: the last read's dots, the
 window's release, the agent's command on the same samples).
+
+**As built.** The Record tool acts in the Camera view only (a Top or Side view refuses `arg.invalid`, reason
+`orthographicView`: it shows the depth axis, and a recording takes X and Y in the parent space). Its furniture is the
+box's corners and sides and the rotation zone, no skew handles; the Motion tool's furniture has no handles. A drawing's
+range is its exposure: with auto-extend on, the last exposed drawing (of the node itself when it is a drawing, and of a
+peg's drawing descendants) is held out to the last recorded frame (`cell.fill.apply`); a last exposed cell that is blank
+holds nothing and is left; a peg's duration is extended with `element.timing.set` keeping its keys. The motion path
+before the start frame is kept up to its last keyframe before it (the control points after that keyframe shaped the
+segment toward the keys replaced). Tests: `tests/c62a_record.rs` (05 §14.4 read independently in the test, F-65's
+test), `tests/c62a_record_tool.rs` (the tool, F-34's row).
 
 ## 5. Tests
 
