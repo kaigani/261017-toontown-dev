@@ -124,18 +124,35 @@ fn typed<T: serde::Serialize>(v: &T) -> usize {
 /// it sees (each field of a struct at its exact size, as the derived implementations pass them; a number at its width;
 /// a string, a vector or a map at its header; tuples summed; a field the derived implementation skipped, an empty
 /// option, map or metadata, at [`SKIPPED`]). An object ID's text is shared by the entry's versions (`Arc<str>`): the
-/// walk counts its pointer, not its text, as the memory bounds count what a version holds alone beside the others. Two kinds of value serialise as text and are held as numbers: a colour and a
-/// time stamp (`collect_str`, eight bytes inline, no heap).
+/// walk counts its pointer, not its text, as the memory bounds count what a version holds alone beside the others. A
+/// zero-sized value (a type tag) holds nothing, whatever it serialises. Two kinds of value serialise as text and are
+/// held as numbers: a colour and a time stamp (`collect_str`, eight bytes inline, no heap).
 #[derive(Default)]
 struct Walk {
     heap: usize,
     /// The inline size of the value being walked, as far as walked.
     inline: usize,
-    /// Whether the map about to be walked keeps insertion order (its field's declared type), not a B-tree.
-    ordered: bool,
-    /// Whether the string about to be walked is an object ID ([`tt_model::id::Id`]): its text is shared by every clone
-    /// (`Arc<str>`), so another version of the entry holds it as well and it is not held alone.
-    id: bool,
+    /// The declared type of the value being walked ([`std::any::type_name`]), read only where it matters: whether a
+    /// map keeps insertion order rather than a B-tree, and whether a string is an object ID ([`tt_model::id::Id`],
+    /// whose text every clone shares).
+    name: &'static str,
+}
+
+impl Walk {
+    /// The declared type without references and an option around it.
+    fn bare(&self) -> &'static str {
+        self.name.trim_start_matches('&').trim_start_matches("core::option::Option<")
+    }
+
+    /// Whether the string being walked is an object ID.
+    fn is_id(&self) -> bool {
+        self.bare().strip_prefix(std::any::type_name::<tt_model::id::Id>()).is_some_and(|r| r.is_empty() || r == ">")
+    }
+
+    /// Whether the map being walked keeps insertion order.
+    fn is_ordered(&self) -> bool {
+        self.bare().starts_with("indexmap::")
+    }
 }
 
 /// A vector's room beyond its length, in quarters of the length: vectors built by parsing grow by doubling, cloned
@@ -174,19 +191,22 @@ fn btree(n: usize, kv: usize) -> usize {
 fn sized<T: ?Sized + serde::Serialize>(walk: &mut Walk, v: &T) -> Result<usize, WalkError> {
     let name = std::any::type_name::<T>();
     let outer = std::mem::take(&mut walk.inline);
-    let bare = name.trim_start_matches('&').trim_start_matches("core::option::Option<");
-    walk.ordered = bare.starts_with("indexmap::");
-    walk.id =
-        bare.strip_prefix(std::any::type_name::<tt_model::id::Id>()).is_some_and(|rest| rest.is_empty() || rest == ">");
+    let heap = walk.heap;
+    walk.name = name;
     let walked = v.serialize(&mut *walk);
     let seen = std::mem::replace(&mut walk.inline, outer);
     walked?;
+    let reference = name.starts_with('&');
+    let exact = std::mem::size_of_val(v);
+    if !reference && exact == 0 {
+        walk.heap = heap;
+    }
     Ok(if name.trim_start_matches('&') == std::any::type_name::<Value>() {
         size_of::<Value>()
-    } else if name.starts_with('&') {
+    } else if reference {
         seen
     } else {
-        std::mem::size_of_val(v).max(seen)
+        exact.max(seen)
     })
 }
 
@@ -309,7 +329,7 @@ impl<'a> serde::Serializer for &'a mut Walk {
         self.scalar(4)
     }
     fn serialize_str(self, v: &str) -> Walked {
-        if std::mem::take(&mut self.id) {
+        if self.is_id() {
             return self.scalar(size_of::<tt_model::id::Id>());
         }
         self.heap += v.len();
@@ -366,7 +386,7 @@ impl<'a> serde::Serializer for &'a mut Walk {
         Ok(Inline::new(self, size_of::<usize>()))
     }
     fn serialize_map(self, _: Option<usize>) -> Result<Table<'a>, WalkError> {
-        let ordered = std::mem::take(&mut self.ordered);
+        let ordered = self.is_ordered();
         Ok(Table { walk: self, len: 0, kv: 0, key: 0, json: false, ordered })
     }
     fn serialize_struct(self, _: &'static str, _: usize) -> Result<Inline<'a>, WalkError> {
