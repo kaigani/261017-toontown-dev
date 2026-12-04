@@ -873,9 +873,11 @@ impl Document {
             return fast;
         }
         if let Some(fast) = self.keyed_element_ops(changes) {
-            // As the append path (F-52): debug builds run the general path too and require the same elements and the
-            // same commits, byte for byte, so every test that edits keys checks the fast path against it.
-            #[cfg(debug_assertions)]
+            // As the append path (F-52), with the commit oracle's form (F-21; ruling F-58's differential test runs it in
+            // release): test builds (`debug_assertions`, or the `commit-oracle` feature) run the general path too and
+            // require the same elements and the same commits, byte for byte, or the same refusal; a difference refuses
+            // the commit with `internal`, naming it. Every test that edits keys checks the fast path against it.
+            #[cfg(any(debug_assertions, feature = "commit-oracle"))]
             {
                 let slow = self.staged_commit(changes, false);
                 let differs: Option<String> = match (&slow, &fast) {
@@ -898,9 +900,16 @@ impl Document {
                             _ => None,
                         })
                         .or_else(|| (sc != fc).then(|| format!("commits: general {sc:?} / fast {fc:?}"))),
+                    (Err(_), Err(_)) => None,
                     (s, f) => Some(format!("outcome: general {:?} / fast {:?}", s.as_ref().err(), f.as_ref().err())),
                 };
-                debug_assert!(differs.is_none(), "the key fast path differs from the general path: {differs:?}");
+                if let Some(d) = differs {
+                    return Err(vec![ModelError::with_details(
+                        codes::INTERNAL,
+                        format!("the key fast path differs from the general path: {d}"),
+                        json!({ "first": d }),
+                    )]);
+                }
             }
             return fast;
         }

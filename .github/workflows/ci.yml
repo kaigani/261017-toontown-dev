@@ -417,6 +417,14 @@ jobs:
         if: runner.os == 'Windows'
         run: cargo test --release --locked -p tt-executor --features test-hooks --test c61p_index_weight -- --test-threads 1
 
+      # M6 C6.2a (design note 5 §4, ruling F-58): the typed channel edit's differential property test at 256 cases, the
+      # key fast path's and the keyed diff's oracles kept on in release by `commit-oracle`; Windows only, as above.
+      - name: Typed channel edit differential properties (release)
+        if: runner.os == 'Windows'
+        env:
+          PROPTEST_CASES: "256"
+        run: cargo test --release --locked -p tt-executor --features test-hooks,commit-oracle --test c62a_key_differential
+
   headless:
     name: headless release (${{ matrix.os }})
     strategy:

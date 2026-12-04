@@ -217,3 +217,109 @@ fn log_budget_accounting_at_ten_thousand_records() {
     );
     assert!(records >= 10_000, "{records}");
 }
+
+/// The plan's scene (`TT_BUDGETS_SCENE`) open, with its 200 keyed pegs and 200 new pegs without keys (F-32's two
+/// cases); `None` (and a skipped line) when the scene is not given.
+fn plan_scene(what: &str) -> Option<(ExecutorHandle, Vec<Value>, Vec<Value>)> {
+    let Ok(path) = std::env::var("TT_BUDGETS_SCENE") else {
+        println!("MEASURE {}", json!({"what": what, "skipped": "TT_BUDGETS_SCENE unset"}));
+        return None;
+    };
+    let h = ExecutorHandle::spawn(ExecutorConfig { budget: Duration::from_secs(600) }).unwrap();
+    let opened = ok(&h, "project.open", json!({"path": path, "onUnsaved": "fail"}));
+    if let Some(job) = opened.get("jobId").and_then(Value::as_str) {
+        ok(&h, "job.wait", json!({"jobId": job, "timeoutMs": 600_000}));
+    }
+    let list = ok(&h, "element.list", json!({}));
+    let keyed: Vec<Value> = list["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|e| e["type"] == "peg" && e["name"].as_str().is_some_and(|n| n.starts_with('P')))
+        .map(|e| e["id"].clone())
+        .collect();
+    let mut fresh: Vec<Value> = Vec::new();
+    for batch in 0.. {
+        if fresh.len() >= 200 {
+            break;
+        }
+        let n = (200 - fresh.len()).min(99);
+        let made = ok(&h, "element.create", json!({"type": "peg", "count": n, "name": format!("Fresh{batch}")}));
+        fresh.extend(made["elementIds"].as_array().unwrap().iter().cloned());
+    }
+    Some((h, keyed, fresh))
+}
+
+/// F-32 (ruling F-58): `anim.key.remove` on the 200 pegs at one frame, on the plan's scene, against the 200 new pegs:
+/// each sample keys the frame first (not timed), then times the removal.
+#[test]
+#[ignore = "release measurement"]
+fn key_remove_on_two_hundred_pegs() {
+    let Some((h, keyed, fresh)) = plan_scene("keyRemove200") else { return };
+    let time = |ids: &[Value]| {
+        let mut v = Vec::new();
+        for _ in 0..5 {
+            ok(&h, "anim.key.add", json!({"nodeIds": ids, "frame": 401}));
+            let t = Instant::now();
+            ok(&h, "anim.key.remove", json!({"nodeIds": ids, "frame": 401}));
+            v.push(ms(t));
+        }
+        stats(v)
+    };
+    let with_keys = time(&keyed);
+    let without = time(&fresh);
+    println!(
+        "MEASURE {}",
+        json!({"what": "keyRemove200", "keyedPegs": keyed.len(), "withTheirKeys": with_keys, "newPegsWithoutKeys": without})
+    );
+}
+
+/// F-32 (ruling F-58): `anim.key.move` (one node a call) on each of the 200 pegs, from a frame keyed first (not timed)
+/// to another, on the plan's scene, against the 200 new pegs: one sample a peg.
+#[test]
+#[ignore = "release measurement"]
+fn key_move_on_two_hundred_pegs() {
+    let Some((h, keyed, fresh)) = plan_scene("keyMove200") else { return };
+    let time = |ids: &[Value]| {
+        ok(&h, "anim.key.add", json!({"nodeIds": ids, "frame": 401}));
+        let mut v = Vec::new();
+        for id in ids {
+            let t = Instant::now();
+            ok(&h, "anim.key.move", json!({"nodeId": id, "fromFrame": 401, "toFrame": 403}));
+            v.push(ms(t));
+        }
+        let total: f64 = v.iter().sum();
+        (stats(v), total)
+    };
+    let (with_keys, with_total) = time(&keyed);
+    let (without, without_total) = time(&fresh);
+    println!(
+        "MEASURE {}",
+        json!({"what": "keyMove200", "keyedPegs": keyed.len(), "withTheirKeys": with_keys, "withTheirKeysTotalMs": with_total,
+            "newPegsWithoutKeys": without, "newPegsTotalMs": without_total})
+    );
+}
+
+/// F-32 (ruling F-58): the 1,000-key `anim.function.key.set` sequence: a new peg's rotation keyed at 1,000 frames (not
+/// timed), then one `anim.function.key.set` a key, each changing its value, on the plan's scene.
+#[test]
+#[ignore = "release measurement"]
+fn function_key_set_sequence_on_a_thousand_keys() {
+    let Some((h, _, fresh)) = plan_scene("functionKeySet1000") else { return };
+    let peg = fresh[0].clone();
+    for f in 1..=1000 {
+        ok(&h, "anim.key.add", json!({"nodeIds": [peg], "frame": f, "channels": ["rotation"]}));
+    }
+    let mut v = Vec::new();
+    for f in 1..=1000 {
+        let t = Instant::now();
+        ok(
+            &h,
+            "anim.function.key.set",
+            json!({"nodeId": peg, "channel": "rotation", "frame": f, "value": f64::from(f) * 0.5}),
+        );
+        v.push(ms(t));
+    }
+    let total: f64 = v.iter().sum();
+    println!("MEASURE {}", json!({"what": "functionKeySet1000", "keys": 1000, "calls": stats(v), "totalMs": total}));
+}

@@ -329,14 +329,27 @@ pub fn diff(before: &Document, after: &Document) -> Result<Vec<(OwnChange, OwnOb
         return Ok(fast);
     }
     if let Some(fast) = keyed_elements_diff(before, after)? {
-        // As the appended-nodes diff (F-52: the commit oracle left on for it): debug builds require the general diff's
-        // records, byte for byte.
-        #[cfg(debug_assertions)]
-        debug_assert_eq!(
-            as_records(&fast),
-            as_records(&general_diff(before, after)?),
-            "the keyed-elements diff's records equal the general diff's"
-        );
+        // As the appended-nodes diff (F-52: the commit oracle left on for it), with the commit oracle's form (F-21;
+        // ruling F-58's differential test runs it in release): test builds (`debug_assertions`, or the
+        // `commit-oracle` feature) require the general diff's records, byte for byte; a difference is `internal`.
+        #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+        {
+            let general = as_records(&general_diff(before, after)?);
+            let ours = as_records(&fast);
+            if ours != general {
+                let first =
+                    ours.iter().zip(&general).position(|(a, b)| a != b).unwrap_or(ours.len().min(general.len()));
+                return Err(ModelError::with_details(
+                    codes::INTERNAL,
+                    format!(
+                        "the keyed-elements diff's records differ from the general diff's at record {first}: {:?} / {:?}",
+                        ours.get(first),
+                        general.get(first)
+                    ),
+                    json!({ "first": first }),
+                ));
+            }
+        }
         return Ok(fast);
     }
     general_diff(before, after)
@@ -561,7 +574,7 @@ fn keys_only_records(
 
 /// What a change record carries of a computed change: its kind and patch, the object's key, type, parent and index
 /// (not its own view's JSON, which no record holds). The debug oracle of the fast diffs compares these.
-#[cfg(debug_assertions)]
+#[cfg(any(debug_assertions, feature = "commit-oracle"))]
 fn as_records(v: &[(OwnChange, OwnObject)]) -> Vec<(OwnChange, String, ObjectType, Option<String>, usize)> {
     v.iter().map(|(c, o)| (c.clone(), o.key.clone(), o.ty, o.parent.clone(), o.index)).collect()
 }
