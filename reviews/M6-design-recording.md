@@ -1,6 +1,6 @@
 # M6 C6.2a design note 7: motion recording (05 §14; F-35's third step)
 
-Status: design, before code. Plan: `reviews/M6-C6.2-plan.md` §9; ruling F-34 (the dots from the kernel's resampling,
+Status: design; §7's questions ruled (F-64, F-65). Plan: `reviews/M6-C6.2-plan.md` §9; ruling F-34 (the dots from the kernel's resampling,
 read as the drag goes; at the release the committed keys equal the dots of the last read on the full sample list, a
 three-way row). Questions: §7.
 
@@ -8,7 +8,7 @@ three-way row). Questions: §7.
 
 | Part | What lands in C6.2a |
 |---|---|
-| `anim.record.options.get` / `.set` | the three options (05 §14.2), persisted user settings (SI-238: no 01 §7.3 key names them) |
+| `anim.record.options.get` / `.set` | the three options (05 §14.2) per user in the settings store with the user's view settings, as SI-226's display options (F-64; SI-238 open for the user: no 01 §7.3 key) |
 | `anim.record.run` | 05 §14.4 exactly, one undo step, `anim.record.completed {nodeId, firstFrame, lastFrame}` |
 | The Record tool | `anim.tool.set {tool: "record"}` accepted; its press (translate inside the box, scale on a box handle, rotate on the rotation zone) and its release, which turns the window's samples into `anim.record.run` (parent space through the press's mapping) |
 | The dots (F-34) | a host read `record_dots {view, grabId, samples}`: the frames and view positions §14.4's resampling gives for the samples so far, the ones the release would key |
