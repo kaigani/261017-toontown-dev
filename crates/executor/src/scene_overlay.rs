@@ -236,16 +236,15 @@ fn keyed_span(
     id: &Id,
 ) -> Result<Option<(f64, f64)>, CommandError> {
     let bar = ev.node(id).map_err(eval_error)?.bar;
-    let edit = crate::commands::anim_common::ChannelEdit::read(doc, id)?;
+    // The keys' and keyframes' frames, read typed (F-29: no element serialised for a read).
     let mut span: Option<(f64, f64)> = None;
-    for c in edit.channels.values() {
-        for list in ["keys", "points"] {
-            for k in c.get(list).and_then(serde_json::Value::as_array).into_iter().flatten() {
-                if let Some(f) = k.get("frame").and_then(serde_json::Value::as_f64) {
-                    let f = bar.scene(f);
-                    span = Some(span.map_or((f, f), |(a, b)| (a.min(f), b.max(f))));
-                }
-            }
+    let channels = doc.element(id).and_then(|e| e.channels().as_ref());
+    for c in channels.into_iter().flat_map(|m| m.values()) {
+        let keys = c.keys().iter().flatten().map(|k| f64::from(*k.frame()));
+        let points = c.points().iter().flatten().filter_map(|p| p.frame().map(f64::from));
+        for f in keys.chain(points) {
+            let f = bar.scene(f);
+            span = Some(span.map_or((f, f), |(a, b)| (a.min(f), b.max(f))));
         }
     }
     Ok(span)

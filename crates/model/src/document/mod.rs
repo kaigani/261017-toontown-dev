@@ -706,6 +706,11 @@ impl Document {
     pub fn scenes(&self) -> impl Iterator<Item = &Scene> {
         self.project.scenes.ids().iter().filter_map(|id| self.scene(id))
     }
+    /// An element, shared (a typed edit reads it without copying, F-29).
+    #[must_use]
+    pub fn element_arc(&self, id: &Id) -> Option<Arc<Element>> {
+        self.elements.get(id).cloned()
+    }
 
     /// An element by ID.
     #[must_use]

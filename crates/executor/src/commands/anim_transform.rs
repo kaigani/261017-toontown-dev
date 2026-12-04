@@ -334,7 +334,7 @@ pub(crate) fn anim_transform_set(cx: &mut Cx, p: TransformParams) -> Result<Tran
                         one(cx, &mut edit, "pivot.y", add_or(p.relative, l.animated.pivot[1], v))?;
                     }
                 }
-                edit.stage(&mut changes);
+                edit.stage(&mut changes)?;
                 edits.push((data, edit));
             }
         }

@@ -68,6 +68,10 @@ pub(crate) fn put_key(
     value: f64,
 ) -> Result<(), CommandError> {
     check_channel(e, channel)?;
+    // A channel held typed takes the key by a typed edit (ruling F-29, design note 5 §3.1 step 3).
+    if edit.put_typed(cx, channel, local, value, default_shape(cx))? {
+        return Ok(());
+    }
     let mut keys = edit.keys(channel);
     edit.touch(local);
     match keys.iter_mut().find(|k| frame_of(k) == Some(local)) {
@@ -281,13 +285,7 @@ pub(crate) fn anim_function_get(cx: &mut Cx, p: ChannelParams) -> Result<Functio
     let mut out = FunctionResult {
         node_id: id.as_str().to_owned(),
         channel: p.channel.clone(),
-        curve_type: edit
-            .channels
-            .get(&p.channel)
-            .and_then(|c| c.get("curveType"))
-            .cloned()
-            .and_then(|v| serde_json::from_value(v).ok())
-            .unwrap_or(CurveType::Interpolation),
+        curve_type: edit.curve_type(&p.channel).unwrap_or(CurveType::Interpolation),
         keys: Vec::new(),
         pins: Vec::new(),
     };
@@ -486,11 +484,13 @@ pub(crate) fn anim_function_set(cx: &mut Cx, p: FunctionSetParams) -> Result<Fun
     clamp_handles(&mut keys);
     let count = keys.len();
     edit.set_keys(cx, &p.channel, keys)?;
-    if let (Some(c), Some(ch)) = (p.curve_type, edit.channels.get_mut(&p.channel)) {
+    if let Some(c) = p.curve_type
+        && let Some(ch) = edit.channel_mut(&p.channel)?
+    {
         ch["curveType"] = json!(c);
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(FunctionSetResult { node_id: id.as_str().to_owned(), channel: p.channel, key_count: as_u32(count) })
@@ -571,7 +571,7 @@ pub(crate) fn anim_function_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<Fram
         put_key(cx, &mut edit, e, &p.channel, local, value)?;
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(FrameValue { frame: tidy(p.frame), value: tidy(value) })
@@ -790,7 +790,7 @@ pub(crate) fn anim_function_key_set(cx: &mut Cx, p: KeySetParams) -> Result<Fram
     clamp_handles(&mut keys);
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(FrameValue { frame: tidy(frame), value: tidy(value) })
@@ -856,7 +856,7 @@ pub(crate) fn anim_function_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Resul
     }
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(RemovedResult { removed: as_u32(removed) })
@@ -925,7 +925,7 @@ pub(crate) fn anim_function_key_duplicate(cx: &mut Cx, p: KeyDuplicateParams) ->
     edit.touch(to);
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(FrameResult { frame: p.to_frame })
@@ -974,12 +974,18 @@ pub(crate) fn anim_function_curve_type_set(cx: &mut Cx, p: CurveTypeParams) -> R
     let mut budget = Budget::new("changing a curve type");
     let data = data_of(&doc, &id, &mut budget)?;
     let mut edit = ChannelEdit::read(&doc, &id)?;
-    if let Some(c) = edit.channels.get_mut(&p.channel) {
-        c["curveType"] = json!(p.curve_type);
+    let found = match edit.channel_mut(&p.channel)? {
+        Some(c) => {
+            c["curveType"] = json!(p.curve_type);
+            true
+        }
+        None => false,
+    };
+    if found {
         edit.changed.insert(p.channel.clone());
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(CurveTypeResult { channel: p.channel, curve_type: p.curve_type })
@@ -1046,13 +1052,7 @@ pub(crate) fn anim_function_preset_apply(cx: &mut Cx, p: PresetParams) -> Result
         return Err(curve_unsupported("velocity", "constant"));
     }
     let mut edit = ChannelEdit::read(&doc, &id)?;
-    let curve: CurveType = edit
-        .channels
-        .get(&p.channel)
-        .and_then(|c| c.get("curveType"))
-        .cloned()
-        .and_then(|v| serde_json::from_value(v).ok())
-        .unwrap_or(CurveType::Interpolation);
+    let curve: CurveType = edit.curve_type(&p.channel).unwrap_or(CurveType::Interpolation);
     if curve == CurveType::VelocityBased {
         return Err(curve_unsupported(&p.channel, "an easing preset on a velocityBased curve"));
     }
@@ -1117,7 +1117,7 @@ pub(crate) fn anim_function_preset_apply(cx: &mut Cx, p: PresetParams) -> Result
     }
     edit.set_keys(cx, &p.channel, keys)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(PresetResult { segments: as_u32(chosen.len()) })

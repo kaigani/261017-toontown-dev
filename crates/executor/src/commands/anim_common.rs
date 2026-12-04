@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use tt_anim::eval::{EvalError, Evaluator};
 use tt_anim::exposure as x;
 use tt_anim::node::NodeData;
@@ -216,35 +216,105 @@ pub(crate) fn frame_of(v: &Value) -> Option<u32> {
     v.get("frame").and_then(Value::as_u64).and_then(|f| u32::try_from(f).ok())
 }
 
-/// The staged edit of one element's `channels` map: channels are read, changed as JSON (keeping channel, key and point
-/// IDs) and written back one channel at a time; a channel left with no keys is removed (10 §4.12).
+/// The staged edit of one element's `channels` map (keeping channel, key and point IDs); a channel left with no keys is
+/// removed (10 §4.12). Ruling F-29 (design note 5 §3.1 step 3): the channels are held typed as read (no serialisation
+/// of the element), a 1-D key is put by a typed edit ([`ChannelEdit::put_typed`]), and a channel becomes JSON only when
+/// a call site asks for it as JSON (`keys`, `points`, `set_keys`, `set_points`, `channel_mut`); `stage` serialises only
+/// the keys a typed channel added or changed.
 pub(crate) struct ChannelEdit {
     pub id: Id,
-    pub channels: Map<String, Value>,
+    /// The element as read (shared with the document: nothing copied).
+    src: std::sync::Arc<Element>,
+    /// The current channels held typed.
+    typed: std::collections::BTreeMap<String, tt_model::entities::channel::Channel>,
+    /// The current channels a call site took as JSON.
+    json: std::collections::BTreeMap<String, Value>,
     pub changed: BTreeSet<String>,
     /// The channels the element had when read: a channel made and removed within the call stages nothing.
     existed: BTreeSet<String>,
-    /// The channels as read, for the affected frame range of `anim.changed`.
-    original: Map<String, Value>,
     /// The local frames touched.
     pub from: Option<u32>,
     pub to: Option<u32>,
 }
 
+/// A typed channel's keys and points as JSON (what the JSON view of a channel holds).
+fn channel_value(c: &tt_model::entities::channel::Channel) -> Result<Value, CommandError> {
+    tt_model::object::to_json(c).map_err(internal)
+}
+
 impl ChannelEdit {
     /// Reads the channels of `id`.
     pub(crate) fn read(doc: &Document, id: &Id) -> Result<Self, CommandError> {
-        let v = doc.entry_raw_json(&EntryKey::Element(id.clone())).map_err(internal)?;
-        let channels = v.get("channels").and_then(Value::as_object).cloned().unwrap_or_default();
-        let existed = channels.keys().cloned().collect();
-        let original = channels.clone();
-        Ok(Self { id: id.clone(), channels, changed: BTreeSet::new(), existed, original, from: None, to: None })
+        let src = doc.element_arc(id).ok_or_else(|| internal("the element to edit"))?;
+        let typed = src.channels().clone().unwrap_or_default();
+        let existed = typed.keys().cloned().collect();
+        Ok(Self {
+            id: id.clone(),
+            src,
+            typed,
+            json: std::collections::BTreeMap::new(),
+            changed: BTreeSet::new(),
+            existed,
+            from: None,
+            to: None,
+        })
     }
 
     /// Records a touched local frame.
     pub(crate) fn touch(&mut self, frame: u32) {
         self.from = Some(self.from.map_or(frame, |f| f.min(frame)));
         self.to = Some(self.to.map_or(frame, |f| f.max(frame)));
+    }
+
+    /// The names of the current channels, in order.
+    pub(crate) fn names(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.typed.keys().chain(self.json.keys()).cloned().collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// The curve type of channel `name` now (`None` when it does not exist or states none).
+    pub(crate) fn curve_type(&self, name: &str) -> Option<CurveType> {
+        match self.json.get(name) {
+            Some(c) => c.get("curveType").cloned().and_then(|v| serde_json::from_value(v).ok()),
+            None => self.typed.get(name).and_then(|c| *c.curve_type()),
+        }
+    }
+
+    /// Whether channel `name` exists now.
+    pub(crate) fn has(&self, name: &str) -> bool {
+        self.typed.contains_key(name) || self.json.contains_key(name)
+    }
+
+    /// Channel `name` as JSON (a copy; `None` when it does not exist).
+    pub(crate) fn channel_json(&self, name: &str) -> Option<Value> {
+        match self.json.get(name) {
+            Some(v) => Some(v.clone()),
+            None => self.typed.get(name).and_then(|c| channel_value(c).ok()),
+        }
+    }
+
+    /// Channel `name` as JSON to change in place (`None` when it does not exist); the caller marks it changed.
+    pub(crate) fn channel_mut(&mut self, name: &str) -> Result<Option<&mut Value>, CommandError> {
+        self.as_json(name)?;
+        Ok(self.json.get_mut(name))
+    }
+
+    /// Removes channel `name` and marks it changed.
+    pub(crate) fn remove(&mut self, name: &str) {
+        self.typed.remove(name);
+        self.json.remove(name);
+        self.changed.insert(name.to_owned());
+    }
+
+    /// Moves channel `name` from its typed form to JSON (once).
+    fn as_json(&mut self, name: &str) -> Result<(), CommandError> {
+        if let Some(c) = self.typed.remove(name) {
+            let v = channel_value(&c)?;
+            self.json.insert(name.to_owned(), v);
+        }
+        Ok(())
     }
 
     /// The local frames whose evaluated values the edit can change, `None` when that is not one finite range of the
@@ -261,14 +331,11 @@ impl ChannelEdit {
         if bar.cycle.is_some() {
             return None;
         }
-        let frames_of = |c: Option<&Value>| -> Vec<f64> {
-            let list = |k: &str| c.and_then(|c| c.get(k)).and_then(Value::as_array).cloned().unwrap_or_default();
-            list("keys").iter().chain(list("points").iter()).filter_map(|k| k.get("frame")?.as_f64()).collect()
-        };
-        let velocity_based = [&self.original, &self.channels]
-            .iter()
-            .flat_map(|m| m.values())
-            .any(|c| c.get("curveType").and_then(Value::as_str) == Some("velocityBased"));
+        let velocity = Some(CurveType::VelocityBased);
+        let json_velocity = |c: &Value| c.get("curveType").and_then(Value::as_str) == Some("velocityBased");
+        let velocity_based = self.src.channels().iter().flat_map(|m| m.values()).any(|c| *c.curve_type() == velocity)
+            || self.typed.values().any(|c| *c.curve_type() == velocity)
+            || self.json.values().any(json_velocity);
         let (mut a, mut b) = (lo, hi);
         for name in &self.changed {
             let motion = name == "position" || name == "velocity";
@@ -277,11 +344,9 @@ impl ChannelEdit {
             }
             let reach = if name == "position" { 2 } else { 1 };
             let mut frames = Vec::new();
-            for map in [&self.original, &self.channels] {
-                frames.extend(frames_of(map.get(name)));
-                if name == "velocity" {
-                    frames.extend(frames_of(map.get("position")));
-                }
+            for n in std::iter::once(name.as_str()).chain((name == "velocity").then_some("position")) {
+                frames.extend(self.frames_read(n));
+                frames.extend(self.frames_now(n));
             }
             frames.sort_by(f64::total_cmp);
             frames.dedup();
@@ -295,33 +360,108 @@ impl ChannelEdit {
         (a > 1.0 && b < bar.duration).then_some((a, b))
     }
 
-    /// The keys of a 1-D channel (empty when it does not exist).
+    /// The key and keyframe frames of a typed channel.
+    fn typed_frames(c: &tt_model::entities::channel::Channel) -> Vec<f64> {
+        let keys = c.keys().iter().flatten().map(|k| f64::from(*k.frame()));
+        let points = c.points().iter().flatten().filter_map(|p| p.frame().map(f64::from));
+        keys.chain(points).collect()
+    }
+
+    /// The frames of channel `name` as read.
+    fn frames_read(&self, name: &str) -> Vec<f64> {
+        self.src.channels().as_ref().and_then(|m| m.get(name)).map(Self::typed_frames).unwrap_or_default()
+    }
+
+    /// The frames of channel `name` now.
+    fn frames_now(&self, name: &str) -> Vec<f64> {
+        if let Some(c) = self.typed.get(name) {
+            return Self::typed_frames(c);
+        }
+        let Some(c) = self.json.get(name) else { return Vec::new() };
+        let list = |k: &str| c.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+        list("keys").iter().chain(list("points").iter()).filter_map(|k| k.get("frame")?.as_f64()).collect()
+    }
+
+    /// The keys of a 1-D channel as JSON (empty when it does not exist).
     pub(crate) fn keys(&self, name: &str) -> Vec<Value> {
-        self.channels.get(name).and_then(|c| c.get("keys")).and_then(Value::as_array).cloned().unwrap_or_default()
+        if let Some(c) = self.json.get(name) {
+            return c.get("keys").and_then(Value::as_array).cloned().unwrap_or_default();
+        }
+        let Some(c) = self.typed.get(name) else { return Vec::new() };
+        c.keys().iter().flatten().filter_map(|k| tt_model::object::to_json(k).ok()).collect()
     }
 
-    /// The points of the motion path (empty when there is none).
+    /// The points of the motion path as JSON (empty when there is none).
     pub(crate) fn points(&self) -> Vec<Value> {
-        self.channels
-            .get("position")
-            .and_then(|c| c.get("points"))
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default()
+        if let Some(c) = self.json.get("position") {
+            return c.get("points").and_then(Value::as_array).cloned().unwrap_or_default();
+        }
+        let Some(c) = self.typed.get("position") else { return Vec::new() };
+        c.points().iter().flatten().filter_map(|p| tt_model::object::to_json(p).ok()).collect()
     }
 
-    /// Writes the keys of a 1-D channel, creating or removing it as needed.
+    /// Puts a key of a 1-D channel held typed at `local` (its value replaced when a key is there, else a new key with
+    /// the default shape), creating the channel when it does not exist: `false` when the channel is held as JSON or is
+    /// not 1-D (the caller edits the JSON).
+    pub(crate) fn put_typed(
+        &mut self,
+        cx: &mut Cx,
+        name: &str,
+        local: u32,
+        value: f64,
+        shape: Easing,
+    ) -> Result<bool, CommandError> {
+        if self.json.contains_key(name) {
+            return Ok(false);
+        }
+        match self.typed.get_mut(name) {
+            Some(c) => {
+                let Some(keys) = c.keys_mut() else { return Ok(false) };
+                match keys.binary_search_by(|k| k.frame().cmp(&local)) {
+                    Ok(i) => {
+                        if let Some(k) = keys.get_mut(i) {
+                            k.set_value(value);
+                        }
+                    }
+                    Err(i) => {
+                        let id = cx.new_id(ObjectType::Key)?;
+                        keys.insert(i, Key::shaped(id, local, value, shape, constant_default(cx)));
+                    }
+                }
+            }
+            None => {
+                // The key's id first, then the channel's: the order the JSON path allocates them in.
+                let id = cx.new_id(ObjectType::Key)?;
+                let key = Key::shaped(id, local, value, shape, constant_default(cx));
+                let cid = cx.new_id(ObjectType::Channel)?;
+                let c = tt_model::entities::channel::Channel::one_d(
+                    cid,
+                    name.to_owned(),
+                    CurveType::Interpolation,
+                    vec![key],
+                );
+                self.typed.insert(name.to_owned(), c);
+            }
+        }
+        self.changed.insert(name.to_owned());
+        self.touch(local);
+        Ok(true)
+    }
+
+    /// Writes the keys of a 1-D channel as JSON, creating or removing it as needed.
     pub(crate) fn set_keys(&mut self, cx: &mut Cx, name: &str, keys: Vec<Value>) -> Result<(), CommandError> {
         self.changed.insert(name.to_owned());
         if keys.is_empty() {
-            self.channels.remove(name);
+            self.typed.remove(name);
+            self.json.remove(name);
             return Ok(());
         }
-        match self.channels.get_mut(name) {
+        self.as_json(name)?;
+        match self.json.get_mut(name) {
             Some(c) => c["keys"] = Value::Array(keys),
             None => {
                 let cid = cx.new_id(ObjectType::Channel)?;
-                self.channels.insert(
+                self.json.insert(
                     name.to_owned(),
                     json!({ "id": cid.as_str(), "type": "channel", "rev": 0, "name": name,
                             "curveType": CurveType::Interpolation, "keys": keys }),
@@ -331,18 +471,20 @@ impl ChannelEdit {
         Ok(())
     }
 
-    /// Writes the motion path, creating or removing the channel as needed.
+    /// Writes the motion path as JSON, creating or removing the channel as needed.
     pub(crate) fn set_points(&mut self, cx: &mut Cx, points: Vec<Value>) -> Result<(), CommandError> {
         self.changed.insert("position".to_owned());
         if points.is_empty() {
-            self.channels.remove("position");
+            self.typed.remove("position");
+            self.json.remove("position");
             return Ok(());
         }
-        match self.channels.get_mut("position") {
+        self.as_json("position")?;
+        match self.json.get_mut("position") {
             Some(c) => c["points"] = Value::Array(points),
             None => {
                 let cid = cx.new_id(ObjectType::Channel)?;
-                self.channels.insert(
+                self.json.insert(
                     "position".to_owned(),
                     json!({ "id": cid.as_str(), "type": "channel", "rev": 0, "name": "position", "points": points }),
                 );
@@ -352,25 +494,91 @@ impl ChannelEdit {
     }
 
     /// Adds the changed channels to `changes`: a channel that existed and still exists, with only its keys changed, as
-    /// operations on its keys (ruling F-29, design note 5 §3.1 step 2: the model's key fast path takes them); any other
-    /// change as the whole channel.
-    pub(crate) fn stage(&self, changes: &mut Changes) {
+    /// operations on its keys (design note 5 §3.1 step 2: the model's key fast path takes them; a typed channel's
+    /// serialises only its added or changed keys); any other change as the whole channel.
+    pub(crate) fn stage(&self, changes: &mut Changes) -> Result<(), CommandError> {
         let mut ops = Vec::new();
+        let read = self.src.channels().as_ref();
         for name in &self.changed {
             let path = format!("/channels/{}", tt_model::pointer::escape(name));
-            match self.channels.get(name) {
-                Some(c) => match self.original.get(name).and_then(|o| key_ops(&path, o, c)) {
+            let was = read.and_then(|m| m.get(name));
+            if let Some(c) = self.typed.get(name) {
+                match was.and_then(|o| typed_key_ops(&path, o, c)) {
+                    Some(keyed) => ops.extend(keyed?),
+                    None => ops.push(op("add", &path, Some(channel_value(c)?))),
+                }
+            } else if let Some(c) = self.json.get(name) {
+                let old = was.map(channel_value).transpose()?;
+                match old.as_ref().and_then(|o| key_ops(&path, o, c)) {
                     Some(keyed) => ops.extend(keyed),
                     None => ops.push(op("add", &path, Some(c.clone()))),
-                },
-                None if self.existed.contains(name) => ops.push(op("remove", &path, None)),
-                None => {}
+                }
+            } else if self.existed.contains(name) {
+                ops.push(op("remove", &path, None));
             }
         }
         if !ops.is_empty() {
             changes.push(EntryKey::Element(self.id.clone()), ops);
         }
+        Ok(())
     }
+}
+
+/// [`key_ops`] for a typed channel against the channel as read: the same operations (removes in descending original
+/// index, adds at their final index in ascending order, whole-key replaces at their final index), each key serialised
+/// only when it is added or changed. `None` when the channels differ otherwise or the kept keys are reordered.
+fn typed_key_ops(
+    path: &str,
+    old: &tt_model::entities::channel::Channel,
+    new: &tt_model::entities::channel::Channel,
+) -> Option<Result<Vec<PatchOp>, CommandError>> {
+    let (ok, nk) = (old.keys().as_ref()?, new.keys().as_ref()?);
+    if old.id() != new.id()
+        || old.name() != new.name()
+        || old.curve_type() != new.curve_type()
+        || old.points() != new.points()
+        || old.meta() != new.meta()
+        || old.ext() != new.ext()
+    {
+        return None;
+    }
+    let in_old: std::collections::HashMap<&str, usize> =
+        ok.iter().enumerate().map(|(i, k)| (k.id().as_str(), i)).collect();
+    let in_new: std::collections::HashSet<&str> = nk.iter().map(|k| k.id().as_str()).collect();
+    if in_old.len() != ok.len() || in_new.len() != nk.len() {
+        return None;
+    }
+    let kept_old: Vec<&str> = ok.iter().map(|k| k.id().as_str()).filter(|k| in_new.contains(k)).collect();
+    let kept_new: Vec<&str> = nk.iter().map(|k| k.id().as_str()).filter(|k| in_old.contains_key(k)).collect();
+    if kept_old != kept_new {
+        return None;
+    }
+    let mut out = Vec::new();
+    for (i, k) in ok.iter().enumerate().rev() {
+        if !in_new.contains(k.id().as_str()) {
+            out.push(op("remove", &format!("{path}/keys/{i}"), None));
+        }
+    }
+    let json = |k: &Key| tt_model::object::to_json(k).map_err(internal);
+    for (j, k) in nk.iter().enumerate() {
+        if !in_old.contains_key(k.id().as_str()) {
+            match json(k) {
+                Ok(v) => out.push(op("add", &format!("{path}/keys/{j}"), Some(v))),
+                Err(e) => return Some(Err(e)),
+            }
+        }
+    }
+    for (j, k) in nk.iter().enumerate() {
+        if let Some(i) = in_old.get(k.id().as_str())
+            && ok.get(*i) != Some(k)
+        {
+            match json(k) {
+                Ok(v) => out.push(op("replace", &format!("{path}/keys/{j}"), Some(v))),
+                Err(e) => return Some(Err(e)),
+            }
+        }
+    }
+    Some(Ok(out))
 }
 
 /// The operations that turn channel `old` into `new` when only their keys differ (every other member equal) and the

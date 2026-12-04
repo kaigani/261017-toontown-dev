@@ -427,7 +427,7 @@ pub(crate) fn anim_camera_set(cx: &mut Cx, p: SetParams) -> Result<CameraResult,
     if !ops.is_empty() {
         changes.push(EntryKey::Element(id.clone()), ops);
     }
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     emit_static(cx, &id, &["camera"]);

@@ -38,8 +38,8 @@ fn pose_channels(e: &Element) -> Vec<&'static str> {
 /// Every local frame a node has a key at, across channels.
 fn keyed_frames(edit: &ChannelEdit) -> Vec<u32> {
     let mut out: Vec<u32> = edit.points().iter().filter_map(frame_of).collect();
-    for name in edit.channels.keys() {
-        out.extend(edit.keys(name).iter().filter_map(frame_of));
+    for name in edit.names() {
+        out.extend(edit.keys(&name).iter().filter_map(frame_of));
     }
     out.sort_unstable();
     out.dedup();
@@ -211,7 +211,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 out.push(AddedKeys { node_id: id.as_str().to_owned(), frame: tidy(scene), channels: keyed });
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -277,11 +277,10 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
         let data = data_of(&doc, id, &mut budget)?;
         let mut edit = ChannelEdit::read(&doc, id)?;
         if p.all {
-            let names: Vec<String> = edit.channels.keys().cloned().collect();
-            for name in names {
-                removed += edit.keys(&name).len() + edit.channels[&name]["points"].as_array().map_or(0, Vec::len);
-                edit.channels.remove(&name);
-                edit.changed.insert(name);
+            for name in edit.names() {
+                let points = edit.channel_json(&name).and_then(|c| c["points"].as_array().map(Vec::len)).unwrap_or(0);
+                removed += edit.keys(&name).len() + points;
+                edit.remove(&name);
             }
         } else {
             let local = key_frame(&data, scene)?;
@@ -306,7 +305,7 @@ pub(crate) fn anim_key_remove(cx: &mut Cx, p: KeyRemoveParams) -> Result<KeyRemo
                 }
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit, id.clone()));
     }
     changes.stage(cx)?;
@@ -396,8 +395,8 @@ pub(crate) fn anim_key_list(cx: &mut Cx, p: KeyListParams) -> Result<KeyListResu
             }
         }
     }
-    for name in edit.channels.keys() {
-        for key in edit.keys(name) {
+    for name in edit.names() {
+        for key in edit.keys(&name) {
             if let Some(f) = frame_of(&key) {
                 budget.spend(1)?;
                 let k = entry(&mut map, data.bar.scene(f64::from(f)));
@@ -477,13 +476,12 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
         Some(c) => channel_names(c),
         None => {
             let mut v: Vec<String> = edit
-                .channels
-                .keys()
+                .names()
+                .into_iter()
                 .filter(|n| {
                     edit.keys(n).iter().any(|k| frame_of(k) == Some(from))
                         || (n.as_str() == "position" && edit.points().iter().any(|q| frame_of(q) == Some(from)))
                 })
-                .cloned()
                 .collect();
             // A velocity record at a moved pin travels with the pin below.
             if v.iter().any(|c| c == "position") {
@@ -562,7 +560,7 @@ pub(crate) fn anim_key_move(cx: &mut Cx, p: KeyMoveParams) -> Result<KeyMoveResu
         edit.touch(to);
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(KeyMoveResult { node_id: id.as_str().to_owned(), to_frame: p.to_frame })
@@ -620,7 +618,7 @@ pub(crate) fn anim_segment_set(cx: &mut Cx, p: SegmentSetParams) -> Result<Segme
         let explicit = wanted.is_some();
         let names: Vec<String> = match &wanted {
             Some(w) => w.clone(),
-            None => edit.channels.keys().filter(|n| n.as_str() != "velocity").cloned().collect(),
+            None => edit.names().into_iter().filter(|n| n.as_str() != "velocity").collect(),
         };
         for c in &names {
             check_channel(e, c)?;
@@ -657,7 +655,7 @@ pub(crate) fn anim_segment_set(cx: &mut Cx, p: SegmentSetParams) -> Result<Segme
                 touched.push(c.clone());
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -735,11 +733,10 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
         Some(c) => channel_names(c),
         None => {
             let mut v: Vec<String> = edit
-                .channels
-                .keys()
+                .names()
+                .into_iter()
                 .filter(|n| n.as_str() != "position" && n.as_str() != "velocity")
                 .filter(|n| edit.keys(n).iter().any(|k| frame_of(k) == Some(local)))
-                .cloned()
                 .collect();
             if at_motion_key {
                 v.push("velocity".to_owned());
@@ -778,14 +775,14 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
             let at = keys.iter().position(|k| frame_of(k) == Some(f0 as u32));
             if let Some(a) = at {
                 straighten(&mut keys, a);
-            } else if edit.channels.contains_key("velocity") {
+            } else if edit.has("velocity") {
                 let shape = default_shape(cx);
                 let mut k = new_key(cx, f0 as u32, 0.0, shape)?;
                 k["easing"] = json!(Easing::Linear);
                 let pos = keys.partition_point(|o| frame_of(o).is_some_and(|x| f64::from(x) < f0));
                 keys.insert(pos, k);
             }
-            if edit.channels.contains_key("velocity") {
+            if edit.has("velocity") {
                 edit.set_keys(cx, "velocity", keys)?;
             }
         } else if c == "position" {
@@ -809,7 +806,7 @@ pub(crate) fn anim_segment_uniform_apply(cx: &mut Cx, p: UniformParams) -> Resul
         done.push(c.clone());
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(UniformResult { node_id: id.as_str().to_owned(), channels: done })

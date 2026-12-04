@@ -184,7 +184,8 @@ pub(crate) fn anim_node_get(cx: &mut Cx, p: NodeGetParams) -> Result<NodeGetResu
     let l = if *e.element_type() == ElementType::Bone { None } else { Some(ev.local(&id, frame).map_err(eval_error)?) };
     let edit = ChannelEdit::read(&doc, &id)?;
     let mut channels = Vec::new();
-    for (name, c) in &edit.channels {
+    for name in edit.names() {
+        let Some(c) = edit.channel_json(&name) else { continue };
         let count = |k: &str| c.get(k).and_then(Value::as_array).map(Vec::len);
         let (keys, controls) = if name == "position" {
             let pts = c.get("points").and_then(Value::as_array).cloned().unwrap_or_default();
@@ -556,7 +557,7 @@ pub(crate) fn anim_flip_apply(cx: &mut Cx, p: FlipParams) -> Result<NodeIdsResul
                 let v = -l.animated.scale[i];
                 check_value(channel, v)?;
                 put_key(cx, &mut edit, e, channel, local, v)?;
-                edit.stage(&mut changes);
+                edit.stage(&mut changes)?;
                 edits.push((data, edit));
             }
         }
@@ -695,8 +696,7 @@ pub(crate) fn anim_reset_apply(cx: &mut Cx, p: ResetParams) -> Result<NodeIdsRes
         changes.push(EntryKey::Element(id.clone()), vec![op("replace", "/transform", Some(t))]);
         let data = data_of(&doc, id, &mut budget)?;
         let mut edit = ChannelEdit::read(&doc, id)?;
-        let names: Vec<String> = edit.channels.keys().cloned().collect();
-        for name in names {
+        for name in edit.names() {
             budget.spend(1)?;
             if name == "position" {
                 edit.set_points(cx, Vec::new())?;
@@ -704,7 +704,7 @@ pub(crate) fn anim_reset_apply(cx: &mut Cx, p: ResetParams) -> Result<NodeIdsRes
                 edit.set_keys(cx, &name, Vec::new())?;
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -787,8 +787,7 @@ pub(crate) fn anim_stretch_apply(cx: &mut Cx, p: StretchParams) -> Result<Stretc
     let mut moved = 0;
     let mut merged = 0;
     let mut budget = Budget::new("stretching");
-    let names: Vec<String> = edit.channels.keys().cloned().collect();
-    for name in names {
+    for name in edit.names() {
         if name == "position" {
             let pts = edit.points();
             budget.spend(pts.len())?;
@@ -841,7 +840,7 @@ pub(crate) fn anim_stretch_apply(cx: &mut Cx, p: StretchParams) -> Result<Stretc
         }
     }
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     // The node's duration (pegs, cameras, effects, skeletons, bones have a bar; a drawing element's timing is its
     // cells, 04, and stays).
     let mut ops = Vec::new();

@@ -39,7 +39,7 @@ pub(crate) fn path_of(points: &[Value], lock: bool) -> Result<Path, CommandError
 
 /// The velocity channel as the curve reads it.
 pub(crate) fn velocity_of(edit: &ChannelEdit) -> Result<Velocity, CommandError> {
-    let Some(c) = edit.channels.get("velocity") else { return Ok(Velocity::default()) };
+    let Some(c) = edit.channel_json("velocity") else { return Ok(Velocity::default()) };
     let curve = c
         .get("curveType")
         .cloned()
@@ -520,12 +520,12 @@ pub(crate) fn anim_path_set(cx: &mut Cx, p: PathSetParams) -> Result<PathSetResu
             _ => false,
         })
         .collect();
-    if edit.channels.contains_key("velocity") {
+    if edit.has("velocity") {
         edit.set_keys(cx, "velocity", kept)?;
     }
     edit.set_points(cx, out)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     if let Some(lock) = p.lock_depth {
         changes.push(
             EntryKey::Element(id.clone()),
@@ -737,7 +737,7 @@ pub(crate) fn anim_path_point_add(cx: &mut Cx, p: PointAddParams) -> Result<Poin
         }
     };
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     let cid = cx
@@ -932,7 +932,7 @@ pub(crate) fn anim_path_point_set(cx: &mut Cx, p: PointSetParams) -> Result<Poin
                 }
             }
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit));
     }
     changes.stage(cx)?;
@@ -1008,7 +1008,7 @@ pub(crate) fn remove_point(
     if !next.iter().any(|q| frame_of(q).is_some()) {
         // Deleting the last remaining keyframe removes the animation entirely (05 §9.6).
         edit.set_points(cx, Vec::new())?;
-        if edit.channels.contains_key("velocity") {
+        if edit.has("velocity") {
             edit.set_keys(cx, "velocity", Vec::new())?;
         }
         return Ok(());
@@ -1079,7 +1079,7 @@ pub(crate) fn anim_path_point_remove(cx: &mut Cx, p: PointRemoveParams) -> Resul
             remove_point(cx, &mut edit, &data, pid, &mut warnings, &mut budget)?;
             removed += 1;
         }
-        edit.stage(&mut changes);
+        edit.stage(&mut changes)?;
         edits.push((data, edit, id.clone()));
     }
     changes.stage(cx)?;
@@ -1140,7 +1140,7 @@ pub(crate) fn anim_path_lock_depth_set(cx: &mut Cx, p: LockDepthParams) -> Resul
     edit.touch(local);
     edit.set_points(cx, points)?;
     let mut changes = Changes::default();
-    edit.stage(&mut changes);
+    edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
     Ok(LockDepthResult { node_id: id.as_str().to_owned(), frame: p.frame })
