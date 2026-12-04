@@ -105,14 +105,17 @@ pub(crate) fn prepare(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Re
 }
 
 /// A patch that only removes or replaces whole keys or motion points of an element's channels, or replaces a member of
-/// one (the undo of a key add, the redo of a key remove, a key move's replay), no removal shifting a later operation's
-/// item, checked against the typed items themselves: each item serialised alone (as in the entry) and compared modulo
-/// revisions. `None` for any other patch, or when an item differs (the whole entry's check then reports it).
+/// one (the undo of a key add, the redo of a key remove, a key move's replay), each item addressed once, checked against
+/// the typed items themselves (a position mapped back through the patch's earlier removals): each item serialised alone
+/// (as in the entry) and compared modulo revisions. `None` for any other patch, or when an item differs (the whole
+/// entry's check then reports it).
 fn typed_items(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Option<Vec<PatchOp>> {
     let EntryKey::Element(id) = entry else { return None };
     let held = doc.element(id)?.channels().as_ref()?;
-    // The lowest position each list has had an item removed at so far.
-    let mut removed: Vec<(&str, usize)> = Vec::new();
+    // Per list: the original positions of the items removed so far (ascending), and of every item addressed so far.
+    let mut lists: Vec<(&str, Vec<usize>, Vec<usize>)> = Vec::new();
+    // The channels addressed whole.
+    let mut whole: Vec<&str> = Vec::new();
     let mut out = Vec::with_capacity(patch.len());
     for op in patch {
         if !matches!(op.op, "remove" | "replace") || op.from.is_some() || op.range.is_some() {
@@ -120,8 +123,34 @@ fn typed_items(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Option<Ve
         }
         let old = op.old_value.as_ref()?;
         let rest = op.path.strip_prefix("/channels/")?;
-        let (escaped, tail) = rest.split_once('/')?;
+        let (escaped, tail) = match rest.split_once('/') {
+            Some((e, t)) => (e, Some(t)),
+            None => (rest, None),
+        };
         let name = tt_model::pointer::parse(&format!("/{escaped}")).ok()?.into_iter().next()?;
+        // A whole channel removed or replaced (the undo of a key add that created the node's motion path): that channel
+        // alone serialised, and no other operation of the patch may reach it.
+        let channel_scope = &op.path[..op.path.len() - tail.map_or(0, |t| t.len() + 1)];
+        if whole.contains(&channel_scope) {
+            return None;
+        }
+        let Some(tail) = tail else {
+            if lists
+                .iter()
+                .any(|(s, _, _)| s.starts_with(channel_scope) && s.as_bytes().get(channel_scope.len()) == Some(&b'/'))
+            {
+                return None;
+            }
+            whole.push(channel_scope);
+            let live = serde_json::to_value(held.get(&name)?).ok()?;
+            if without_revs(&live) != without_revs(old) {
+                return None;
+            }
+            let mut op = op.clone();
+            op.old_value = Some(live);
+            out.push(op);
+            continue;
+        };
         let (list, at) = tail.split_once('/')?;
         let (index, member) = match at.split_once('/') {
             Some((i, m)) => (i, Some(m)),
@@ -133,28 +162,41 @@ fn typed_items(doc: &Document, entry: &EntryKey, patch: &[PatchOp]) -> Option<Ve
         if member.is_some_and(|m| op.op != "replace" || m == "rev" || m.ends_with("/rev")) {
             return None;
         }
+        // The item's position before the patch: each earlier removal at or below it shifted it down by one.
+        let scope = &op.path[..op.path.len() - tail.len() + list.len()];
+        let slot = match lists.iter().position(|(s, _, _)| *s == scope) {
+            Some(i) => i,
+            None => {
+                lists.push((scope, Vec::new(), Vec::new()));
+                lists.len() - 1
+            }
+        };
+        let (_, removed, addressed) = lists.get_mut(slot)?;
+        let mut original = index;
+        for r in removed.iter() {
+            if *r <= original {
+                original += 1;
+            }
+        }
+        // An item addressed twice (its value changed by the earlier operation) is the whole entry's to check.
+        if addressed.contains(&original) {
+            return None;
+        }
+        addressed.push(original);
+        if op.op == "remove" && member.is_none() {
+            let at = removed.partition_point(|r| *r < original);
+            removed.insert(at, original);
+        }
         let channel = held.get(&name)?;
         let item = match list {
-            "keys" => serde_json::to_value(channel.keys().as_ref()?.get(index)?).ok()?,
-            "points" => serde_json::to_value(channel.points().as_ref()?.get(index)?).ok()?,
+            "keys" => serde_json::to_value(channel.keys().as_ref()?.get(original)?).ok()?,
+            "points" => serde_json::to_value(channel.points().as_ref()?.get(original)?).ok()?,
             _ => return None,
         };
         let live = match member {
             Some(m) => item.pointer(&format!("/{m}"))?.clone(),
             None => item,
         };
-        // Every index must name the item as it is now: no earlier removal in the list at or below it.
-        let scope = &op.path[..op.path.len() - tail.len() + list.len()];
-        let floor = removed.iter_mut().find(|(s, _)| *s == scope);
-        if floor.as_ref().is_some_and(|(_, f)| index >= *f) {
-            return None;
-        }
-        if op.op == "remove" && member.is_none() {
-            match floor {
-                Some((_, f)) => *f = index,
-                None => removed.push((scope, index)),
-            }
-        }
         if without_revs(&live) != without_revs(old) {
             return None;
         }

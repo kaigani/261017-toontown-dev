@@ -147,6 +147,18 @@ pub struct EntryCommit {
     pub redo: Vec<crate::change::PatchOp>,
 }
 
+/// The commits the key fast path has made, in test builds (ruling F-59 item 2: tests require that it is taken).
+#[cfg(any(debug_assertions, feature = "commit-oracle"))]
+static KEY_FAST_COMMITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many commits the key fast path has made in this process (test builds only: `debug_assertions` or the
+/// `commit-oracle` feature), so that a test can require a key edit, its undo and its redo to take it.
+#[cfg(any(debug_assertions, feature = "commit-oracle"))]
+#[must_use]
+pub fn key_fast_path_commits() -> u64 {
+    KEY_FAST_COMMITS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// An operation on a channel's keys or motion points at `tail` (`<index>` or `<index>/<member…>`): a whole item
 /// ([`whole_item`]), or a member of one item, applied to the item's JSON, which passes the object input path again.
 fn item_op<T: crate::entities::ModelObject + crate::validate::Check>(
@@ -950,6 +962,10 @@ impl Document {
                         json!({ "first": d }),
                     )]);
                 }
+            }
+            #[cfg(any(debug_assertions, feature = "commit-oracle"))]
+            if fast.is_ok() {
+                KEY_FAST_COMMITS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }
             return fast;
         }
