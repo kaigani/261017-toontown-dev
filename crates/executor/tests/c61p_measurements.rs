@@ -323,3 +323,50 @@ fn function_key_set_sequence_on_a_thousand_keys() {
     let total: f64 = v.iter().sum();
     println!("MEASURE {}", json!({"what": "functionKeySet1000", "keys": 1000, "calls": stats(v), "totalMs": total}));
 }
+
+/// Ruling F-59 item 3: the undo and the redo of `anim.key.add`, `anim.key.remove` (200 pegs at one frame) and
+/// `anim.key.move` (one node a call, 50 pegs) beside the commands themselves, on the plan's scene, the keyed pegs and the
+/// new ones: an undo or a redo of a key edit costs about what the edit costs.
+#[test]
+#[ignore = "release measurement"]
+fn key_edit_undo_and_redo_on_two_hundred_pegs() {
+    let Some((h, keyed, fresh)) = plan_scene("keyEditUndoRedo") else { return };
+    let timed = |id: &str, params: Value| {
+        let t = Instant::now();
+        ok(&h, id, params);
+        ms(t)
+    };
+    let mut out = serde_json::Map::new();
+    for (case, ids) in [("withTheirKeys", &keyed), ("newPegsWithoutKeys", &fresh)] {
+        let (mut add, mut add_undo, mut add_redo) = (Vec::new(), Vec::new(), Vec::new());
+        for _ in 0..5 {
+            add.push(timed("anim.key.add", json!({"nodeIds": ids, "frame": 401})));
+            add_undo.push(timed("edit.undo", json!({})));
+            add_redo.push(timed("edit.redo", json!({})));
+            ok(&h, "edit.undo", json!({}));
+        }
+        let (mut remove, mut remove_undo, mut remove_redo) = (Vec::new(), Vec::new(), Vec::new());
+        for _ in 0..5 {
+            ok(&h, "anim.key.add", json!({"nodeIds": ids, "frame": 401}));
+            remove.push(timed("anim.key.remove", json!({"nodeIds": ids, "frame": 401})));
+            remove_undo.push(timed("edit.undo", json!({})));
+            remove_redo.push(timed("edit.redo", json!({})));
+        }
+        ok(&h, "anim.key.add", json!({"nodeIds": ids, "frame": 401}));
+        let (mut mv, mut mv_undo, mut mv_redo) = (Vec::new(), Vec::new(), Vec::new());
+        for id in ids.iter().take(50) {
+            mv.push(timed("anim.key.move", json!({"nodeId": id, "fromFrame": 401, "toFrame": 403})));
+            mv_undo.push(timed("edit.undo", json!({})));
+            mv_redo.push(timed("edit.redo", json!({})));
+        }
+        out.insert(
+            case.to_owned(),
+            json!({
+                "add": stats(add), "addUndo": stats(add_undo), "addRedo": stats(add_redo),
+                "remove": stats(remove), "removeUndo": stats(remove_undo), "removeRedo": stats(remove_redo),
+                "movePerCall": stats(mv), "moveUndo": stats(mv_undo), "moveRedo": stats(mv_redo),
+            }),
+        );
+    }
+    println!("MEASURE {}", json!({"what": "keyEditUndoRedo", "pegs": keyed.len(), "cases": out}));
+}
