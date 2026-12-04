@@ -86,6 +86,7 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47301977966 (`7f0452ab`) | warm (`0a449f5a`) | about 13 min | 40.9 min | 44.8 min | green |
 | 47380086739 (`dc266554`) | cold (rust-cache's environment hash changed to `e1b6a3b4`, same `rustc 1.98.1`) | about 30 min | over 31 min, cancelled | 65 min (the old limit) | cancelled, no test failed |
 | 47396925888 (`9706ad83`), the first after F-63 | cold (`e1b6a3b4`, saved after it in 2.7 min) | in the test step | 52.8 min (the build and the tests) | 59.9 min | green |
+| 47409294395 (`e0804f4c`) | warm (`e1b6a3b4`) | 17.0 min | stopped after 27.1 min: `c31_r1_selection_budget` failed (the read after a 100,000-cell selection took 76 ms on the workstation: the function editor's default node parsed every cell reference of the Timeline selection, before and after each command; fixed by skipping cell references, the binary passes four runs out of four) | 30.9 min | red, fixed |
 | the next warm run | warm | (to be recorded) | (to be recorded) | (to be recorded) | |
 
 

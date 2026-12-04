@@ -92,9 +92,12 @@ pub(crate) struct Shown {
 /// in the views (the staging selection), else in the Timeline, else the current element.
 fn default_node(app: &AppContext, doc: &Document) -> Option<Id> {
     let exists = |id: &Id| doc.element(id).is_some();
+    // Settling reads this before and after every command: a Timeline selection of cells (100,000 references) is
+    // skipped by its prefix, never parsed (c31_r1_selection_budget).
     app.selection_of("staging")
         .iter()
         .chain(app.selection_of("timeline").iter())
+        .filter(|k| crate::app::cell_ref_parts(k).is_none())
         .filter_map(|k| Id::parse(k).ok())
         .find(|id| exists(id))
         .or_else(|| app.element.clone().filter(|id| exists(id)))
