@@ -10,7 +10,8 @@ completed at the merge.
 |---|---|---|
 | C6.1a | kernel: the 30 C6.1 commands, the Top / Side mapping, the scene answer form 1.3, the new tools in the gesture kernel | passed (ruling F-26) |
 | C6.1p | kernel: the commit path (E-44, E-73 pulled forward from M11 C11.1 by F-13): the shared object index, stamping in place, the memory bounds counting what a kept document holds alone, the commit oracle | passed (ruling F-39, on the kernel jobs of run 47065986389): round 1 one P1 and four P2, round 2 one P2 fixed and one closed by explanation, one finding withdrawn (F-36); reviewer file edited under ruling: `c61p_r1_revisions.rs` (F-36) |
-| C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | in progress (handoff pending a 42-green run) |
+| C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | passed (ruling F-55; head `ad602a6e`, run 47243645273 42 of 42): round 1 seven P2 and one P3, round 2 four P2 (three fixed, one closed as consistent), no P1; two round 1 findings rejected as the brief's misreadings; the builder's own OS-form runs found five product defects across the two handoffs; rulings F-40 to F-55; reviewer file edited under ruling: `c44a-r1-live.py` (F-11). **Not met, owner C6.1c (F-49):** the Top / Side navigation, release to the frame showing the commit, an undo's frame (§3) |
+| C6.1c | kernel and window: F-40's fourth step (the scene answer's trip; the Top / Side overlay in scene units), and the status bar's description for every native menu item (F-55) | not started (after C6.2a's F-29) |
 | C6.2a / C6.2b | motion paths, keyframes, function editor, velocity, easing, cameras UI, motion recording | not started |
 | C6.3a / C6.3b | bones, skinning, IK, skeleton properties; E4 interactive | not started |
 

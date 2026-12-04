@@ -273,3 +273,80 @@ the smoothed ones multisampled.
 **If the efficiency cores still miss after the three steps**, the numbers and a fourth step: the Top and Side answer
 in table coordinates with the mapping as a uniform, so a pan or zoom redraws without an answer or a rebuild, the
 kernel's 2-pixel rule then applied per zoom band.
+
+### 8.4 C6.1c: F-40's fourth step (ruling F-49)
+
+C6.1b left three of F-40's figures not met on the plan's scene, pinned both ways (performance / efficiency cores):
+navigation work p95 20.1 / 31.1 ms with 1.0 / 6.7 % long intervals (target 8 ms, 1 %), release to frame p95 175.9 /
+312.3 ms (100 ms), an undo's frame p95 202.7 / 317.0 ms (150 ms). C6.1c is a part of its own, kernel and window, in two
+steps, each measured before and after with the sample scene's figures beside the plan scene's.
+
+**Step (b) first, measured before it is built: the scene answer's trip.** In C6.1b's receipts the window received a
+scene answer 110.4 / 208.8 ms p95 after asking (`sceneMs`, drags phase) against a parse of 2.0 / 3.2 ms and 0.5 / 0.6 ms
+of frame work. The trip is split into its parts, each timed on both sides of the IPC with one clock per side and the
+request's id:
+
+1. the window's ask (`canvas_scene` sent) to the host's receipt of it;
+2. the wait in the engine's queue (the host's enqueue to the document thread taking it): the panels' reads after a
+   `doc.changed` are queued in front of it today;
+3. the kernel's build of the answer (`canvas::scene`, the Top / Side composition, the staging overlay);
+4. serialisation and the transfer to the page (the host's send to the page's receipt);
+5. the page's parse and the model's swap.
+
+The receipt names each part's p50 / p95 per core type. The fix follows the largest part: if (2), a view's scene
+request is served before panel reads waiting at the same time (a priority lane in the host's queue: the scene answer of
+the active view first, the reads after it in their order; nothing reorders writes); if (3) or (4), the commit's answer
+carries the views' scene answers (the window asks nothing after its own commit), or the answer is cut down to what
+changed. The step is decided by the numbers, written here before it is built.
+
+**Step (a): the Top and Side overlay in scene units, the view's mapping applied by the GPU.** Today every pan or zoom
+step is a new mapping, so every overlay item is new, the window rebuilds the still part (about 20 / 31 ms) and asks the
+kernel again. With the overlay's geometry in the view plane's units (the plane the Top or Side view projects onto, in
+fields) and the view's affine (`planeToView`) applied in the vertex shader, as step 3 already does for the moving
+part's preview affine:
+
+- a pan, or a zoom by less than a factor of two from the zoom the answer was thinned at, redraws the uploaded parts with
+  a new uniform: no answer is asked, nothing is rebuilt or uploaded;
+- past a factor of two (the kernel's 2-pixel thinning, F-40 step 1, and the ticks' 2-pixel rule would keep different
+  points) the window asks for a new answer, thinned at the new zoom, as today;
+- the furniture, the camera wedges' handles, the ticks and the discs keep a constant size in view pixels: their centres
+  are in plane units, their size a per-vertex offset in view pixels (the shader adds it after the mapping);
+- the pick stays the kernel's (it maps the press with the view's current mapping, which the window reports with the
+  pan, as now).
+
+The canvas format's Top / Side answer changes (`docs/canvas-format.md` §12: R11 to R14): the geometry in plane units,
+the mapping stated once, the thinning zoom stated, each sized mark's offset declared. Declared in the format before the
+code. The Camera view is unchanged (its answer is in camera output pixels and its mapping is already a uniform).
+
+**Targets and receipts.** F-40's targets, pinned both ways, the worse compared: navigation 8 ms work p95 and at most
+1 % long intervals; release to frame 100 ms p95; an undo's frame 150 ms p95 (the change notice to the frame, read in
+the window, and through the UI tree for reference); the sample scene's figures beside them. Handoff
+`reviews/M6-C6.1c-handoff.md`; review: a short static reading and a short live check. It lands before C6.2b's handoff.
+
+**Item 3 (ruling F-55): the status bar's description for every native menu item.** 01 §9.1's description segment is
+fed today by nothing from the native menu (and the kernel's shell report already has a `description` the host may
+set, `ShellReport::description`, which `ui.statusBar.get` answers). The host's platform hook that serves Open Recent
+(`menu_hint.rs`, ruling D-48 item 8) grows to every native item:
+
+- **The text.** An item with a command reference: its long description, the command's declared label in the registry
+  (`label`, e.g. "Enable or disable effect display in interactive views"), and for a disabled item its reason after it
+  (`— arrives with M7 C7.2`, the availability's `reason`, the same text the window tree and the context menu show).
+  Open Recent's entries keep their full path. A submenu or a separator: none (the segment clears).
+- **Windows:** `WM_MENUSELECT` names the highlighted item; the host maps it to the item's id through the menu model it
+  built (`menu_model`), takes the text from the model and the last availability facts, and reports
+  `{description: text}` (cleared when nothing is highlighted or the menu closes); the existing `menu-hint` event keeps
+  feeding the status line for Open Recent only, so nothing changes there.
+- **macOS:** the hook today sets Open Recent's tool tips. For the status bar it needs the highlight: an `NSMenuDelegate`
+  `menu:willHighlightItem:` on the menu bar's menus (question 1 below), reporting the same text; the tool tips stay.
+- **Tests:** the text function (item, facts → text) and the mapping from a native id to the item, headless, in
+  `tt-desktop`'s tests; `ui.statusBar.get` answering what a report set (kernel); OS-form D-39 rows on Windows: hover
+  View › Staging Display › Effects in Views (disabled, M7 C7.2) and an enabled item (View › Status Bar), reading
+  `status.description` and `ui.statusBar.get`'s `description`. macOS runs only in CI's MCP form, which cannot hover a
+  native menu: its path is covered by the headless tests and the person's macOS manual script.
+
+**Questions before code.**
+
+1. macOS: an `NSMenuDelegate` for the highlight (the status bar on both systems), keeping the tool tips? Or tool tips
+   on every native item on macOS (no status bar text there)?
+2. The long description: the command's registry `label` (the only description every command declares), or a new
+   per-item text in `menu.json`? I propose the registry label: one source, no second list to keep.
