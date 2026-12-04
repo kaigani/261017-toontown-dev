@@ -1049,7 +1049,12 @@ impl Document {
                     return None;
                 }
                 match (tail, op.op) {
-                    (None, "add") if !channels.contains_key(name) => {
+                    // A whole channel added, or put in place of the one there (JSON Patch's `add` on a member that
+                    // exists replaces it; a motion path's points are staged whole).
+                    (None, "add" | "replace") => {
+                        if op.op == "replace" && !channels.contains_key(name) {
+                            return None;
+                        }
                         let channel: Channel = crate::object::from_json(op.value.as_ref()?).ok()?;
                         channels.insert(name.clone(), channel);
                     }
