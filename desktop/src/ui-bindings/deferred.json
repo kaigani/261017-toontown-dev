@@ -56,6 +56,11 @@
       "section": "05 §9.4 (line 704), §9.6 (lines 720-725)",
       "location": "the motion path's remove point and Delete (C43B-R1S-01)"
     },
+    "anim.path.point.select": {
+      "owner": "M6 C6.2",
+      "section": "05 §5.6, §9.6 (lines 717, 1254)",
+      "location": "Motion tool: click a motion point; scene views' menu: Previous / Next Motion Point (window M6 C6.2b)"
+    },
     "anim.path.point.set": {
       "owner": "M6 C6.2",
       "section": "05 §9.4 (motion point properties, line 690)",

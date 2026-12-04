@@ -2992,6 +2992,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** should `doc.diff` also carry revision-only changes (an object whose `rev` moved with no net change, so an
   agent can refresh its revisions without a conflict), and should the in-session and cross-session forms agree?
 
+## SI-236 — A click on a keyframe in the scene views: does the current frame move? (M6 C6.2a design note 6; interim)
+
+- **Sections:** 05 §5.6 (the Motion tool: "Click a motion point → select it (its properties are shown, §9.4)"); 05 §9.6
+  line 717 (Previous / Next: "when the newly selected point is a keyframe, the current frame moves to its frame"); 05
+  line 1254 (`anim.path.point.select`: `moveCurrentFrame: bool = true`).
+- **Problem:** §5.6 says what a click does without saying whether the current frame moves; §9.6 says it for Previous and
+  Next; the command both use defaults to moving it.
+- **Interim decision (ruling F-60):** one behaviour for selecting a keyframe point, by a click or by Previous and Next:
+  the current frame moves to its frame (the command's declared default); a control point has no frame of its own and
+  moves nothing; an agent may pass `moveCurrentFrame: false`.
+- **Question:** should a click on a keyframe in the scene views leave the current frame where it is?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

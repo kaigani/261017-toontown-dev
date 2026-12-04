@@ -508,6 +508,7 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_path::ANIM_PATH_POINT_ADD,
     &anim_path::ANIM_PATH_POINT_SET,
     &anim_path::ANIM_PATH_POINT_REMOVE,
+    &anim_path::ANIM_PATH_POINT_SELECT,
     &anim_path::ANIM_PATH_LOCK_DEPTH_SET,
     &anim_function::ANIM_FUNCTION_LIST,
     &anim_function::ANIM_FUNCTION_GET,

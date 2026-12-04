@@ -4291,11 +4291,45 @@
      "maxItems": 100000
     },
     "syncFrame": {
-     "type": "number"
+     "type": "boolean"
     },
     "view": {
-     "type": "string",
-     "maxLength": 65536
+     "type": "object",
+     "properties": {
+      "grid": {
+       "type": "boolean"
+      },
+      "zoomX": {
+       "type": "number"
+      },
+      "zoomY": {
+       "type": "number"
+      },
+      "showPanel": {
+       "type": "boolean"
+      },
+      "showToolbars": {
+       "type": "boolean"
+      },
+      "panelSide": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+       ]
+      }
+     },
+     "required": [
+      "grid",
+      "zoomX",
+      "zoomY",
+      "showPanel",
+      "showToolbars",
+      "panelSide"
+     ],
+     "additionalProperties": false
     }
    },
    "required": [
@@ -4318,8 +4352,15 @@
     "selectedFrames": [
      1
     ],
-    "syncFrame": 1,
-    "view": "example"
+    "syncFrame": true,
+    "view": {
+     "grid": true,
+     "zoomX": 1,
+     "zoomY": 1,
+     "showPanel": true,
+     "showToolbars": true,
+     "panelSide": "left"
+    }
    }
   },
   "placeholders": [],
@@ -4475,8 +4516,42 @@
    "type": "object",
    "properties": {
     "state": {
-     "type": "string",
-     "maxLength": 65536
+     "type": "object",
+     "properties": {
+      "grid": {
+       "type": "boolean"
+      },
+      "zoomX": {
+       "type": "number"
+      },
+      "zoomY": {
+       "type": "number"
+      },
+      "showPanel": {
+       "type": "boolean"
+      },
+      "showToolbars": {
+       "type": "boolean"
+      },
+      "panelSide": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+       ]
+      }
+     },
+     "required": [
+      "grid",
+      "zoomX",
+      "zoomY",
+      "showPanel",
+      "showToolbars",
+      "panelSide"
+     ],
+     "additionalProperties": false
     }
    },
    "required": [
@@ -4496,90 +4571,14 @@
     "panelSide": "left"
    },
    "result": {
-    "state": "example"
-   }
-  },
-  "placeholders": [],
-  "specExamples": []
- },
- {
-  "id": "anim.path.point.select",
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "title": "anim.path.point.select parameters",
-   "type": "object",
-   "properties": {
-    "pointIds": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 4096,
-      "description": "object ID or path reference (10 §3)"
-     },
-     "maxItems": 100000
-    },
-    "nodeId": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096,
-     "description": "object ID or path reference (10 §3)"
-    },
-    "relation": {
-     "type": "string",
-     "enum": [
-      "next",
-      "prev"
-     ]
-    },
-    "moveCurrentFrame": {
-     "type": "boolean",
-     "default": true
+    "state": {
+     "grid": true,
+     "zoomX": 1,
+     "zoomY": 1,
+     "showPanel": true,
+     "showToolbars": true,
+     "panelSide": "left"
     }
-   },
-   "additionalProperties": false,
-   "x-spec": "`pointIds?: [id]; nodeId?: id; relation?: enum \"next\"|\"prev\"; moveCurrentFrame: bool = true`"
-  },
-  "result": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "title": "anim.path.point.select result",
-   "type": "object",
-   "properties": {
-    "pointIds": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 4096,
-      "description": "object ID or path reference (10 §3)"
-     },
-     "maxItems": 100000
-    },
-    "frame": {
-     "type": "number"
-    }
-   },
-   "required": [
-    "pointIds",
-    "frame"
-   ],
-   "x-spec": "`{pointIds, frame}`",
-   "additionalProperties": false
-  },
-  "samples": {
-   "params": {
-    "pointIds": [
-     "scene:#1"
-    ],
-    "nodeId": "scene:#1",
-    "relation": "next",
-    "moveCurrentFrame": true
-   },
-   "result": {
-    "pointIds": [
-     "scene:#1"
-    ],
-    "frame": 1
    }
   },
   "placeholders": [],

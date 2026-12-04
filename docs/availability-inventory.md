@@ -47,7 +47,7 @@ selected in the Timeline); `cell-selected` (Bob's cell at frame 1 selected); `pe
 selected); `camera-selected` (the scene's only camera selected); `sound-current` (a sound element current, which has no
 transformation); `no-camera` (a new project with a drawing element and no camera); `clipboard-empty` (nothing
 copied); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
-the Camera view focused); `frame-3` (Bob current at frame 3); `no-project` (no project open); `drawing-view` (the
+the Camera view focused); `frame-3` (Bob current at frame 3); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
 Camera view type; M4 C4.2); `top-view` (the Top view window made active; M4 C4.3a); `drawing-view-as-top` (the
@@ -80,6 +80,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.path.point.remove` | `anim.notFound` | parameter | the motion point the caller names does not exist |  |
+| `anim.path.point.select` | `anim.notFound` | precheck | no motion point in the given direction from the selected point or the current frame (or a point or path the caller names does not exist) | refuse: frame-60 {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} |
+| `anim.path.point.select` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.path.point.select` | `arg.invalid` | parameter | neither points nor a node and a relation, points of two nodes, or a node alone |  |
 | `anim.path.point.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.path.point.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.path.point.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |

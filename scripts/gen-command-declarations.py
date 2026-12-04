@@ -905,9 +905,21 @@ def _pref_map():
             "propertyNames": {"minLength": 1, "maxLength": 256}, "description": "preference key → value (01 §7)"}
 
 
-def overrides(e: dict, ps: dict, rs: dict):
+def overrides(e: dict, ps: dict, rs: dict, raw: dict | None = None):
     """Shapes the owning sections define for positions spec A leaves untyped (C12-R3-01)."""
     cid = e["id"]
+    view_set = (raw or {}).get("anim.functionEditor.view.set")
+    if cid in ("anim.functionEditor.view.set", "anim.functionEditor.get") and view_set:
+        # 05 §11.2, spec A's rows read together (ruling F-61): the editor's state names the flag that
+        # `syncFrame.set {enabled}` sets as `syncFrame`, and as `view` the view state that `view.set` answers as
+        # `state`: the fields `view.set` sets that persist (its parameters but the one-shot `fit`), each present.
+        props = {k: copy.deepcopy(v) for k, v in (view_set[0].get("properties") or {}).items() if k != "fit"}
+        state = {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+        target = "state" if cid == "anim.functionEditor.view.set" else "view"
+        if target in rs.get("properties", {}):
+            rs["properties"][target] = state
+        if cid == "anim.functionEditor.get" and "syncFrame" in rs.get("properties", {}):
+            rs["properties"]["syncFrame"] = dict(ct.BOOLEAN)
     if cid == "prefs.list" and rs.get("type") == "array":
         for k in ("value", "default"):
             rs["items"]["properties"][k] = dict(PREF_VALUE)
@@ -1148,7 +1160,7 @@ def main() -> int:
                 ps["properties"][field] = {"x-specType": tname}
         rs = results[e["id"]] or result_schema(e, results)
         results[e["id"]] = rs
-        overrides(e, ps, rs)
+        overrides(e, ps, rs, raw)
         fields = field_index(e, raw)
         closer = cs.Closer(e["id"], fields)
         ps = closer.finish(closer.close(ps, "/params"))

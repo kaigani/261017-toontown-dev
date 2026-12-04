@@ -373,6 +373,152 @@ fn control_segment(path: &Path, i: usize) -> usize {
     path.key_indices().partition_point(|k| *k < i).saturating_sub(1)
 }
 
+// ----- anim.path.point.select ---------------------------------------------------------------------------------------
+
+/// The neighbour `anim.path.point.select` steps to along the path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Relation {
+    /// The next point.
+    Next,
+    /// The previous point.
+    Prev,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// `anim.path.point.select` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct PointSelectParams {
+    /// The points to select (one node's); with `relation`, the point to step from.
+    #[serde(default)]
+    point_ids: Option<Vec<String>>,
+    /// The node whose next or previous point is selected (default: the node of `pointIds`).
+    #[serde(default)]
+    node_id: Option<String>,
+    /// Step to the next or previous point along the path: from `pointIds`, else from the node's selected point, else
+    /// from the current frame.
+    #[serde(default)]
+    relation: Option<Relation>,
+    /// When the newly selected point is a keyframe, the current frame moves to it (05 §9.6).
+    #[serde(default = "yes")]
+    move_current_frame: bool,
+}
+
+/// `anim.path.point.select` result.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PointSelectResult {
+    /// The selected points (`<channelId>/<pointId>`).
+    point_ids: Vec<String>,
+    /// The (first) selected point's scene frame: a keyframe's, or a control point's derived passage frame.
+    frame: f64,
+}
+
+/// The step a `relation` takes from position `at` (a point's index, or a frame between points) along `points`.
+fn neighbour(points: &[PathPoint], from: Result<usize, f64>, relation: Relation) -> Option<usize> {
+    match (from, relation) {
+        (Ok(i), Relation::Next) => (i + 1 < points.len()).then_some(i + 1),
+        (Ok(i), Relation::Prev) => i.checked_sub(1),
+        (Err(f), Relation::Next) => points.iter().position(|q| q.frame > f),
+        (Err(f), Relation::Prev) => points.iter().rposition(|q| q.frame < f),
+    }
+}
+
+/// The points `anim.path.point.select` selects, the first one's frame and whether it is a keyframe: the one resolution
+/// the precheck and the handler share (ruling O-24).
+fn resolve_selection(cx: &Cx, p: &PointSelectParams) -> Result<(Vec<String>, f64, bool), CommandError> {
+    let doc = cx.document()?;
+    let invalid = |pointer: &str, message: &str| err("arg.invalid", message.to_owned(), json!({ "pointer": pointer }));
+    // The given points, each with its element; one node's.
+    let mut given: Vec<(Id, String)> = Vec::new();
+    for r in p.point_ids.iter().flatten() {
+        let (element, _) = point_ref(cx, doc, r)?;
+        let key = cx.resolve_as(r, ObjectType::MotionPoint).map_err(|_| not_found("motion point", r))?;
+        given.push((element, key));
+    }
+    let node = match (&p.node_id, given.first()) {
+        (Some(n), _) => node_id(cx, n)?,
+        (None, Some((e, _))) => e.clone(),
+        (None, None) => return Err(invalid("", "give the points to select (pointIds) or a node and a relation")),
+    };
+    if given.iter().any(|(e, _)| *e != node) {
+        return Err(invalid("/pointIds", "the points to select belong to one node (nodeId's)"));
+    }
+    let path = path_result(doc, &node)?;
+    if path.points.is_empty() {
+        return Err(not_found("motion path of node", node.as_str()));
+    }
+    let index_of = |key: &str| path.points.iter().position(|q| q.id == key);
+    let chosen: Vec<usize> = match p.relation {
+        None => {
+            if given.is_empty() {
+                return Err(invalid("/relation", "a node alone selects nothing: give pointIds or a relation"));
+            }
+            given
+                .iter()
+                .map(|(_, k)| index_of(k).ok_or_else(|| not_found("motion point", k)))
+                .collect::<Result<_, _>>()?
+        }
+        Some(relation) => {
+            // From: the given point, else the node's selected point, else the current frame.
+            let selected = cx.app().selection_of(super::common::EditContext::FunctionEditor.as_str());
+            let from = given
+                .last()
+                .map(|(_, k)| k.clone())
+                .or_else(|| selected.iter().rev().find(|k| index_of(k).is_some()).cloned())
+                .and_then(|k| index_of(&k))
+                .ok_or_else(|| f64::from(cx.app().frame));
+            let word = if relation == Relation::Next { "next" } else { "prev" };
+            let next = neighbour(&path.points, from, relation).ok_or_else(|| {
+                err(
+                    "anim.notFound",
+                    format!("no {} motion point", if relation == Relation::Next { "next" } else { "previous" }),
+                    json!({ "nodeId": node.as_str(), "relation": word }),
+                )
+            })?;
+            vec![next]
+        }
+    };
+    let ids: Vec<String> = chosen.iter().filter_map(|i| path.points.get(*i)).map(|q| q.id.clone()).collect();
+    let first = chosen.first().and_then(|i| path.points.get(*i)).ok_or_else(|| not_found("motion point", ""))?;
+    Ok((ids, first.frame, first.kind == "key"))
+}
+
+/// `anim.path.point.select`'s precheck: the handler's resolution, without selecting (ruling O-24).
+pub(crate) fn precheck_point_select(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<PointSelectParams>(v.clone()) else { return Ok(()) };
+    resolve_selection(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.path.point.select",
+    precheck = precheck_point_select,
+    kind = ui,
+    label = "Select a motion point, or the previous/next one",
+    scopes = [ui],
+    needs_project,
+    example(title = "Select the next motion point of Bob", params = r#"{"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"}"#),
+    gui = "Motion tool: click a motion point; scene views' menu: Previous / Next Motion Point (05 §5.6, §9.6; window M6 C6.2b)",
+)]
+pub(crate) fn anim_path_point_select(cx: &mut Cx, p: PointSelectParams) -> Result<PointSelectResult, CommandError> {
+    let (ids, frame, key) = resolve_selection(cx, &p)?;
+    cx.app_mut().set_selection(super::common::EditContext::FunctionEditor.as_str(), ids.clone());
+    // A keyframe's frame is a whole scene frame (1…100 000); a control point has none of its own and moves nothing.
+    if p.move_current_frame && key && frame >= 1.0 && frame <= f64::from(u32::MAX) {
+        let doc = cx.document()?.clone();
+        let mut next = cx.app().clone();
+        next.frame = frame.round() as u32;
+        next.drawing = None;
+        next.repair(&doc);
+        *cx.app_mut() = next;
+    }
+    Ok(PointSelectResult { point_ids: ids, frame })
+}
+
 // ----- anim.path.set -----------------------------------------------------------------------------------------------
 
 /// A point of `anim.path.set`.

@@ -1,7 +1,8 @@
 # M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
 
 Status: design, before code (F-35's second step: the Motion tool and the editor's state and plot). Plan:
-`reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order). Questions: §8.
+`reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order); §8's questions ruled by
+F-60 to F-62.
 
 ## 1. Scope
 
@@ -26,7 +27,7 @@ indicator on the selected node's path. New grabs:
 
 | Grab | Picked by | Click (no move past the drag threshold) | Drag |
 |---|---|---|---|
-| `Point {node, point, kind}` | within the handle distance of a drawn point | `anim.path.point.select {pointIds: [point], moveCurrentFrame: false}` | `anim.path.point.set {pointIds: [point], x, y, z}`: the point moved in the view's two axes (Top X/Z, Side Z/Y, Camera in the node's own depth plane, as C6.1's moves) |
+| `Point {node, point, kind}` | within the handle distance of a drawn point | `anim.path.point.select {pointIds: [point]}` (the declared default: a keyframe moves the current frame to it, F-60; SI-236) | `anim.path.point.set {pointIds: [point], x, y, z}`: the point moved in the view's two axes (Top X/Z, Side Z/Y, Camera in the node's own depth plane, as C6.1's moves) |
 | `PathAt {node, segment, s}` | within the pick distance of the path, between points | `anim.path.point.add {nodeId, kind: "control", at: {segment, s}}` | none (a drag from the path is a rubber band, as an empty press) |
 | `Indicator {node}` | the current-frame indicator | `anim.path.point.add {nodeId, kind: "key"}` at the current frame and position | as a node drag |
 | (the add-key modifier, anywhere) | the modifier held at the press | `anim.path.point.add {nodeId, kind: "key", position}` at the current frame, at the clicked position in the view's two axes | none |
@@ -38,7 +39,7 @@ the node's range refuse with the commands' own codes (`anim.frameInvalid`, `anim
 as a warning). **The drag's preview** follows F-33's rule for the plot: the window moves the grabbed square in view
 pixels and reads the path as it would be (`scene_path_preview {viewId, nodeId, pointId, to}`, a host read answering the
 path's polyline and points as the overlay draws them, the point moved); never a command per move; the committed path
-equals the last preview (a test).
+equals the last preview (a three-way row; ruling F-62).
 
 ## 3. Motion-point selection (`anim.path.point.select`, 05 §9.6)
 
@@ -48,15 +49,17 @@ none is selected) to the next or previous one along the path. When the newly sel
 `moveCurrentFrame` holds, the current frame moves to it (05 §9.6's design decision). The selection is the
 `functionEditor` edit context's motion-point selection, so cut, copy, paste and delete act on it (01 §6.2; `edit_ops`
 already reads it); it is announced as other selections are (`shell.selection`). Spec A declares no refusal
-codes for it; the existing ones apply: an unknown point (`ref.notFound`), points of two nodes, or neither `pointIds`
-nor `nodeId` (`arg.invalid`), a node without a motion path or no point in the given direction (`anim.notFound`, 05's
-code).
+codes for it; the existing ones apply, as `anim.path.point.set` answers them: an unknown point, a node without a motion
+path, or no point in the given direction (`anim.notFound`); points of two nodes, or neither `pointIds` nor `nodeId`
+(`arg.invalid`).
 
 ## 4. The function editor's state (05 §11.1-§11.2)
 
 One editor per window, the shell's state (`ui`, not the document):
-`{nodeId, channel, projection, selectedFrames, syncFrame, sync, view: {zoomX, zoomY, scrollX, scrollY, grid,
-showPanel, showToolbars, panelSide}}`, saved with the workspace's other panel state as the Timeline's view is (M5).
+`{nodeId, channel, projection, selectedFrames, syncFrame, view: {grid, zoomX, zoomY, showPanel, showToolbars,
+panelSide}}` (F-61: `syncFrame` the sync flag; `view` the view state `view.set` answers as `state`), with the plot's
+scroll and the editor's selected frame beside it, saved with the workspace's other panel state as the Timeline's view is
+(M5).
 
 - **`anim.functionEditor.open {nodeId?, channel, projection?}`**: the node (default: the current element), the channel
   (one the channel picker lists for the node, 05 §11.2's table; else `anim.channelUnsupported`), the projection (`x`,
@@ -66,14 +69,15 @@ showPanel, showToolbars, panelSide}}`, saved with the workspace's other panel st
 - **Following the selection** (05 §11.1): when the selected node changes, `nodeId` follows; the channel stays if the new
   node has it, else the first the picker lists; the projection stays where it applies. A document change that removes
   the node or the channel leaves the editor showing nothing (`nodeId` empty; the header says so).
-- **`anim.functionEditor.get`** answers the declared `{nodeId, channel, projection, selectedFrames, syncFrame, view}`:
-  `syncFrame` is the editor's selected frame (the scene's current frame while Sync is on), `view` the view state as a
-  JSON string (the declared type), which also carries `sync` (§8 question 2).
+- **`anim.functionEditor.get`** answers `{nodeId, channel, projection, selectedFrames, syncFrame, view}`: `syncFrame`
+  the sync flag, `view` the view state object (ruling F-61; the generator's inference had typed them a number and a
+  string by their names; `scripts/gen-command-declarations.py`'s `overrides` now makes them follow the sibling rows,
+  and `view.set`'s `state` is the same object; no other declaration changes).
 - **`anim.functionEditor.syncFrame.set {enabled}`**: Sync on or off (05 §11.2); on, the editor's frame follows the
   current frame and a click in the plot sets the current frame (`anim.frame.set` from the window).
 - **`anim.functionEditor.view.set {fit?, grid?, zoomX?, zoomY?, showPanel?, showToolbars?, panelSide?}`**: `fit` sets the
   zoom and scroll so the curve fills the plot (computed by the kernel from the curve's extent and the last plot size the
-  window reported); answers `{state}` (the view state as a JSON string).
+  window reported); answers `{state}`, the view state object (F-61).
 - **`shell.functionEditor`** announces each change; the window reads `anim.functionEditor.get` again (the Timeline's
   pattern).
 

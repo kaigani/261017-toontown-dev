@@ -543,6 +543,7 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
         }
         "drawing" | "element" | "clipboard-empty" => {}
         "frame-3" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 3 })),
+        "frame-60" => ok(h, "app.context.set", json!({ "elementId": BOB, "frame": 60 })),
         "locked-drawing" => ok(h, "element.drawingLock.set", json!({ "locked": true })),
         "drawing-selected" => {
             let s = stroke(h, json!({}));
