@@ -190,6 +190,21 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.record.options.set` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
+| `anim.record.run` | `anim.channelUnsupported` | parameter | the node the caller names has no channel of the recorded kind |  |
+| `anim.record.run` | `anim.frameInvalid` | parameter | the start frame the caller gives (or the current frame chosen by default) outside 1-100000 or inside a repeated loop cycle, or a recording that would end past frame 100000, or a drawing recorded past its range with auto-extend off |  |
+| `anim.record.run` | `anim.frameNotInteger` | unreachable | the start frame is an integer (its type, or the current frame) |  |
+| `anim.record.run` | `anim.notFound` | parameter | the node the caller names does not exist |  |
+| `anim.record.run` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
+| `anim.record.run` | `anim.samplesInvalid` | parameter | the sample list the caller gives: empty, not starting at t = 0, times decreasing, a value not finite, or a scale whose press lies on the pivot |  |
+| `anim.record.run` | `anim.valueOutOfRange` | execution | an evaluated value of the node out of range, known once the node is evaluated |  |
+| `anim.record.run` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
+| `anim.record.run` | `cell.frameBeforeSelection` | unreachable | the exposure is extended only from a last exposed frame before the last recorded one |  |
+| `anim.record.run` | `cell.frameOutOfRange` | parameter | a recording on a drawing (or a peg with drawing descendants) with auto-extend on that ends past frame 9999, the exposure commands' bound |  |
+| `anim.record.run` | `cell.noTarget` | unreachable | the exposure extension names its element explicitly |  |
+| `anim.record.run` | `cell.notApplicable` | unreachable | a drawing whose last exposed cell is blank is skipped (the refusal is caught: nothing to hold) |  |
+| `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
+| `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
 | `anim.segment.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |

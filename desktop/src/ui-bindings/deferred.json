@@ -66,6 +66,21 @@
       "section": "05 §11.2 (tools, panel and tool bars, panel side)",
       "location": "the function editor's tools (window M6 C6.2b)"
     },
+    "anim.record.options.get": {
+      "owner": "M6 C6.2",
+      "section": "05 §14.1-§14.2 (the options panel)",
+      "location": "the motion recording options panel (window M6 C6.2b)"
+    },
+    "anim.record.options.set": {
+      "owner": "M6 C6.2",
+      "section": "05 §14.2",
+      "location": "the motion recording options panel (window M6 C6.2b)"
+    },
+    "anim.record.run": {
+      "owner": "M6 C6.2",
+      "section": "05 §14.3-§14.4",
+      "location": "the Record tool's drag (the kernel's gesture: design note 7 §3; window M6 C6.2b)"
+    },
     "anim.path.point.remove": {
       "owner": "M6 C6.2",
       "section": "05 §9.4 (line 704), §9.6 (lines 720-725)",

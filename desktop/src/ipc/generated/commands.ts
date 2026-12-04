@@ -1320,33 +1320,45 @@ export const COMMAND_INDEX = {
     examples: [
       {},
     ],
-    milestone: "M6 C6.2",
   },
   "anim.record.options.set": {
     kind: "ui",
-    label: "Motion-recording options",
+    label: "Motion-recording options (persisted user settings)",
     summary: "Motion-recording options (persisted user settings)",
     params: "anim.record.options.set.params",
     result: "anim.record.options.set.result",
     examples: [
-      {},
+      {
+        captureSpeed: 2,
+        smoothness: 20,
+      },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.record.run": {
     kind: "action",
-    label: "Record motion from a sample list",
+    label: "Record motion from a sample list (§14.4)",
     summary: "Record motion from a sample list (§14.4)",
     params: "anim.record.run.params",
     result: "anim.record.run.result",
     examples: [
       {
-        nodeId: "scene:#1",
+        nodeId: "scene:\"Intro\"/element:\"Bob\"",
         kind: "translate",
-        samples: [],
+        startFrame: 30,
+        samples: [
+          {
+            t: 0,
+            x: 0,
+            y: 0,
+          },
+          {
+            t: 0.5,
+            x: 3,
+            y: 1,
+          },
+        ],
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.reset.apply": {
     kind: "action",
@@ -18319,168 +18331,238 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.record.options.get.params": {
-    title: "anim.record.options.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "anim.record.options.get.result": {
-    title: "anim.record.options.get result",
+    title: "RecordOptions",
+    description: "The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64;\nSI-238), read and written by `anim.record.options.get` and `.set`.",
     type: "object",
     properties: {
       captureSpeed: {
+        description: "Frames recorded per second of real time = the scene's frame rate × this (0.1-10; default 1).",
         type: "number",
-        minimum: 0.1,
-        maximum: 10,
+        default: 1,
       },
       smoothness: {
+        description: "Smoothing of the recorded values (0-100; default 50).",
         type: "integer",
+        maximum: 2147483647,
         minimum: 0,
-        maximum: 100,
+        default: 50,
       },
       autoExtendExposure: {
+        description: "Extend the animated drawings' exposures to cover the recorded frames (default on).",
         type: "boolean",
+        default: true,
       },
     },
-    required: [
-      "captureSpeed",
-      "smoothness",
-      "autoExtendExposure",
-    ],
-    "x-spec": "`{captureSpeed, smoothness, autoExtendExposure}`",
-    additionalProperties: false,
   },
   "anim.record.options.set.params": {
-    title: "anim.record.options.set parameters",
+    title: "OptionsParams",
+    description: "`anim.record.options.set` parameters.",
     type: "object",
     properties: {
       captureSpeed: {
-        type: "number",
-        minimum: 0.1,
-        maximum: 10,
+        description: "Frames per second of real time = the scene's frame rate × this (0.1-10).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       smoothness: {
-        type: "integer",
-        minimum: 0,
-        maximum: 100,
+        description: "Smoothing of the recorded values (0-100).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       autoExtendExposure: {
-        type: "boolean",
+        description: "Extend the animated drawings' exposures over the recorded frames.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`captureSpeed?: number (0.1..10); smoothness?: int (0..100); autoExtendExposure?: bool`",
+  },
+  "anim.record.options.set.RecordOptions": {
+    description: "The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64;\nSI-238), read and written by `anim.record.options.get` and `.set`.",
+    type: "object",
+    properties: {
+      captureSpeed: {
+        description: "Frames recorded per second of real time = the scene's frame rate × this (0.1-10; default 1).",
+        type: "number",
+        default: 1,
+      },
+      smoothness: {
+        description: "Smoothing of the recorded values (0-100; default 50).",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+        default: 50,
+      },
+      autoExtendExposure: {
+        description: "Extend the animated drawings' exposures to cover the recorded frames (default on).",
+        type: "boolean",
+        default: true,
+      },
+    },
   },
   "anim.record.options.set.result": {
-    title: "anim.record.options.set result",
+    title: "OptionsResult",
+    description: "`{options}`.",
     type: "object",
     properties: {
       options: {
-        type: "object",
-        properties: {
-          captureSpeed: {
-            type: "number",
-            minimum: 0.1,
-            maximum: 10,
-          },
-          smoothness: {
-            type: "integer",
-            minimum: 0,
-            maximum: 100,
-          },
-          autoExtendExposure: {
-            type: "boolean",
-          },
-        },
-        required: [
-          "captureSpeed",
-          "smoothness",
-          "autoExtendExposure",
-        ],
-        additionalProperties: false,
+        $ref: "#/$defs/anim.record.options.set.RecordOptions",
       },
     },
     required: [
       "options",
     ],
-    "x-spec": "`{options}`",
+  },
+  "anim.record.run.RecordKind": {
+    description: "What a recording captures (05 §14.3 item 2).",
+    oneOf: [
+      {
+        description: "A drag from inside the box: the position.",
+        type: "string",
+        const: "translate",
+      },
+      {
+        description: "The rotation handle or zone: the rotation.",
+        type: "string",
+        const: "rotate",
+      },
+      {
+        description: "A box handle: the scale.",
+        type: "string",
+        const: "scale",
+      },
+    ],
+  },
+  "anim.record.run.ScaleHandle": {
+    description: "The scale handle a recording drags (05 §14.3 item 2: a corner scales both axes, a side one).",
+    oneOf: [
+      {
+        description: "Both axes.",
+        type: "string",
+        const: "corner",
+      },
+      {
+        description: "X only.",
+        type: "string",
+        const: "horizontal",
+      },
+      {
+        description: "Y only.",
+        type: "string",
+        const: "vertical",
+      },
+    ],
+  },
+  "anim.record.run.Sample": {
+    description: "One pointer sample: seconds from the press, and the point in the target's parent space.",
+    type: "object",
+    properties: {
+      t: {
+        type: "number",
+      },
+      x: {
+        type: "number",
+      },
+      y: {
+        type: "number",
+      },
+    },
     additionalProperties: false,
+    required: [
+      "t",
+      "x",
+      "y",
+    ],
   },
   "anim.record.run.params": {
-    title: "anim.record.run parameters",
+    title: "RunParams",
+    description: "`anim.record.run` parameters.",
     type: "object",
     properties: {
       nodeId: {
+        description: "The node.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       kind: {
-        type: "string",
-        enum: [
-          "translate",
-          "rotate",
-          "scale",
-        ],
+        description: "What the recording captures.",
+        $ref: "#/$defs/anim.record.run.RecordKind",
       },
       handle: {
-        type: "string",
-        enum: [
-          "corner",
-          "horizontal",
-          "vertical",
-        ],
-        default: "corner",
+        description: "The scale handle (for `scale`).",
+        $ref: "#/$defs/anim.record.run.ScaleHandle",
       },
       startFrame: {
-        type: "integer",
+        description: "The first recorded frame; default: the current frame.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       samples: {
+        description: "The pointer samples: `t` seconds from the press, `x`/`y` in the node's parent space.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            t: {
-              type: "number",
-            },
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-          },
-          required: [
-            "t",
-            "x",
-            "y",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.record.run.Sample",
         },
         maxItems: 100000,
       },
       captureSpeed: {
-        type: "number",
+        description: "Overrides the stored capture speed (0.1-10).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       smoothness: {
-        type: "integer",
+        description: "Overrides the stored smoothness (0-100).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       autoExtendExposure: {
-        type: "boolean",
+        description: "Overrides the stored auto-extend exposure option.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "nodeId",
       "kind",
       "samples",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeId: id; kind: enum \"translate\"|\"rotate\"|\"scale\"; handle?: enum \"corner\"|\"horizontal\"|\"vertical\" = \"corner\"; startFrame?: int; samples: [object {t, x, y}]; captureSpeed?: number; smoothness?: int; autoExtendExposure?: bool`",
   },
   "anim.record.run.result": {
-    title: "anim.record.run result",
+    title: "RunResult",
+    description: "`anim.record.run` result.",
     type: "object",
     properties: {
       firstFrame: {
@@ -18496,9 +18578,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -18507,8 +18587,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "keyCount",
       "channels",
     ],
-    "x-spec": "`{firstFrame, lastFrame, keyCount, channels[]}`",
-    additionalProperties: false,
   },
   "anim.reset.apply.params": {
     title: "ResetParams",
@@ -89723,44 +89801,78 @@ export interface anim_record_completed_result {
   lastFrame: number;
 }
 
+/** No parameters. */
 export type anim_record_options_get_params = Record<string, unknown>;
 
+/** The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64; SI-238), read and written by `anim.record.options.get` and `.set`. */
 export interface anim_record_options_get_result {
-  captureSpeed: number;
-  smoothness: number;
-  autoExtendExposure: boolean;
-}
-
-export interface anim_record_options_set_params {
+  /** Frames recorded per second of real time = the scene's frame rate × this (0.1-10; default 1). */
   captureSpeed?: number;
+  /** Smoothing of the recorded values (0-100; default 50). */
   smoothness?: number;
+  /** Extend the animated drawings' exposures to cover the recorded frames (default on). */
   autoExtendExposure?: boolean;
 }
 
-export interface anim_record_options_set_result {
-  options: {
-    captureSpeed: number;
-    smoothness: number;
-    autoExtendExposure: boolean;
-  };
+/** `anim.record.options.set` parameters. */
+export interface anim_record_options_set_params {
+  /** Frames per second of real time = the scene's frame rate × this (0.1-10). */
+  captureSpeed?: number | null;
+  /** Smoothing of the recorded values (0-100). */
+  smoothness?: number | bigint | null;
+  /** Extend the animated drawings' exposures over the recorded frames. */
+  autoExtendExposure?: boolean | null;
 }
 
-export interface anim_record_run_params {
-  /** object ID or path reference (10 §3) */
-  nodeId: string;
-  kind: 'translate' | 'rotate' | 'scale';
-  handle?: 'corner' | 'horizontal' | 'vertical';
-  startFrame?: number | bigint;
-  samples: ({
-    t: number;
-    x: number;
-    y: number;
-  })[];
+/** The motion recording options (05 §14.2): kept per user with the view settings, as [`StagingDisplay`] (M6 ruling F-64; SI-238), read and written by `anim.record.options.get` and `.set`. */
+export interface anim_record_options_set_RecordOptions {
+  /** Frames recorded per second of real time = the scene's frame rate × this (0.1-10; default 1). */
   captureSpeed?: number;
-  smoothness?: number | bigint;
+  /** Smoothing of the recorded values (0-100; default 50). */
+  smoothness?: number;
+  /** Extend the animated drawings' exposures to cover the recorded frames (default on). */
   autoExtendExposure?: boolean;
 }
 
+/** `{options}`. */
+export interface anim_record_options_set_result {
+  options: anim_record_options_set_RecordOptions;
+}
+
+/** What a recording captures (05 §14.3 item 2). */
+export type anim_record_run_RecordKind = 'translate' | 'rotate' | 'scale';
+
+/** The scale handle a recording drags (05 §14.3 item 2: a corner scales both axes, a side one). */
+export type anim_record_run_ScaleHandle = 'corner' | 'horizontal' | 'vertical';
+
+/** One pointer sample: seconds from the press, and the point in the target's parent space. */
+export interface anim_record_run_Sample {
+  t: number;
+  x: number;
+  y: number;
+}
+
+/** `anim.record.run` parameters. */
+export interface anim_record_run_params {
+  /** The node. */
+  nodeId: string;
+  /** What the recording captures. */
+  kind: anim_record_run_RecordKind;
+  /** The scale handle (for `scale`). */
+  handle?: anim_record_run_ScaleHandle;
+  /** The first recorded frame; default: the current frame. */
+  startFrame?: number | bigint | null;
+  /** The pointer samples: `t` seconds from the press, `x`/`y` in the node's parent space. */
+  samples: anim_record_run_Sample[];
+  /** Overrides the stored capture speed (0.1-10). */
+  captureSpeed?: number | null;
+  /** Overrides the stored smoothness (0-100). */
+  smoothness?: number | bigint | null;
+  /** Overrides the stored auto-extend exposure option. */
+  autoExtendExposure?: boolean | null;
+}
+
+/** `anim.record.run` result. */
 export interface anim_record_run_result {
   firstFrame: number;
   lastFrame: number;

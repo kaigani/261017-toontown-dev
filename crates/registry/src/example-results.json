@@ -1680,6 +1680,44 @@
       "varies": []
     }
   ],
+  "anim.record.options.get": [
+    {
+      "title": "The motion recording options",
+      "result": {
+        "captureSpeed": 1.0,
+        "smoothness": 50,
+        "autoExtendExposure": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.record.options.set": [
+    {
+      "title": "Record at double speed with light smoothing",
+      "result": {
+        "options": {
+          "captureSpeed": 2.0,
+          "smoothness": 20,
+          "autoExtendExposure": true
+        }
+      },
+      "varies": []
+    }
+  ],
+  "anim.record.run": [
+    {
+      "title": "Record Bob moving right over half a second",
+      "result": {
+        "firstFrame": 30.0,
+        "lastFrame": 41.0,
+        "keyCount": 12.0,
+        "channels": [
+          "position"
+        ]
+      },
+      "varies": []
+    }
+  ],
   "anim.reset.apply": [
     {
       "title": "Reset Bob: no keys, identity, pivots at 0",

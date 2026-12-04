@@ -14,6 +14,7 @@ pub(crate) mod anim_hierarchy;
 pub(crate) mod anim_key;
 pub(crate) mod anim_node;
 pub(crate) mod anim_path;
+pub(crate) mod anim_record;
 pub(crate) mod anim_tool;
 pub(crate) mod anim_transform;
 pub(crate) mod anim_view;
@@ -514,6 +515,9 @@ pub(crate) static ALL: &[&Command] = &[
     &function_editor::ANIM_FUNCTION_EDITOR_GET,
     &function_editor::ANIM_FUNCTION_EDITOR_SYNC_FRAME_SET,
     &function_editor::ANIM_FUNCTION_EDITOR_VIEW_SET,
+    &anim_record::ANIM_RECORD_OPTIONS_GET,
+    &anim_record::ANIM_RECORD_OPTIONS_SET,
+    &anim_record::ANIM_RECORD_RUN,
     &anim_path::ANIM_PATH_LOCK_DEPTH_SET,
     &anim_function::ANIM_FUNCTION_LIST,
     &anim_function::ANIM_FUNCTION_GET,
