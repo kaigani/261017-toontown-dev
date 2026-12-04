@@ -1289,6 +1289,44 @@ impl ExecutorHandle {
         })?
     }
 
+    /// The function editor's plot (ruling F-33; design note 6 §5): `{width, height}` for the editor's node, channel and
+    /// projection, or with `nodeId`, `channel` (and `projection`, `frames: [from, to]`) for another reading; it answers
+    /// the curve sampled once a pixel column, the key points with their handles, the control points of a path projection,
+    /// the current frame and the rulers, in plot pixels. With `preview` (`anim.function.key.set`'s parameters but the
+    /// node and channel: `frame`, `newFrame`, `value`, `left`, `right`) it answers the plot as if that edit were made: the
+    /// command runs as a dry run and the plot is read from its staged document, so a drag previews through this read and
+    /// the committed curve equals the last preview. Nothing is committed.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `anim.notFound` when the editor shows nothing; the reads' and the previewed command's refusals;
+    /// `command.timeout`.
+    pub fn function_plot(&self, request: Value) -> Result<Value, CommandError> {
+        let req: crate::commands::function_editor::PlotRequest = serde_json::from_value(request).map_err(|e| {
+            CommandError::with_details(tt_registry::codes::ARG_INVALID, e.to_string(), json!({ "pointer": "" }))
+        })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let preview = core
+                .with_lent_session(|cx| crate::commands::function_editor::preview_command(cx, &req))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let command = if preview.is_some() { "anim.function.key.set" } else { "anim.functionEditor.get" };
+            let entry = core
+                .registry()
+                .get(command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, command, entry.id(), "plot", true, |cx| {
+                if let Some(params) = preview {
+                    crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                }
+                crate::commands::function_editor::plot(cx, &req)
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
     /// Drops a scene press (Escape, a lost capture, an engine restart: nothing runs; design note 2 §7).
     ///
     /// # Errors

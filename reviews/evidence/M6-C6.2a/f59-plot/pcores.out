@@ -1,0 +1,7 @@
+
+running 1 test
+test plot_budget_receipt ... MEASURE {"what":"functionPlot1000Columns","thousandKeys":{"p50Ms":6.9261,"p95Ms":7.321700000000001},"tenKeys":{"p50Ms":0.41750000000000004,"p95Ms":0.4559},"ratioP50":16.58946107784431}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.34s
+

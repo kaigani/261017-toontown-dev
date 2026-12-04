@@ -1,6 +1,6 @@
 # M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
 
-Status: §2 built (the gestures, and the preview read `ExecutorHandle::scene_path_preview`; its Tauri binding is the window's, C6.2b), §3 built, §4 built (below: as built); §5 next. Plan:
+Status: §2 built (the gestures, and the preview read `ExecutorHandle::scene_path_preview`; its Tauri binding is the window's, C6.2b), §3 built, §4 built, §5 built (each with its as-built paragraph). Plan:
 `reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order); §8's questions ruled by
 F-60 to F-62.
 
@@ -114,6 +114,20 @@ view state (zoom, scroll):
 
 Budget (the plan's §12): a 1,000-key channel at 1,000 columns at most 20 ms p95 (release, pinned both ways); at most 50
 times the 10-key channel; CI shape 200 ms ceiling.
+
+**As built (§5).** `ExecutorHandle::function_plot` (`crates/executor/src/commands/function_editor.rs` `plot`); the
+Tauri binding is the window's (C6.2b). The curve, the key points and the control points come from
+`anim.function.sample`'s evaluation, `anim.function.get` (whose path projections are `position.x`, `.y`, `.z`, keyframes
+as key points) and `anim.path.get`: one implementation of 05 §10.3. Columns before frame 1 are gaps (`null`). The frame
+range is the request's, else the keys' extent with a 5 % margin magnified by the view's horizontal zoom; the value
+range the curve's, the keys' and a spline's handle tips with a 10 % margin, magnified by the vertical zoom. Ruler steps
+are the nearest of 1, 2 and 5 times a power of ten to about 80 pixels (frames) and 40 pixels (values); the value labels
+follow the Properties fields' rules (1 field = 1 inch = 2.54 cm, a direction letter for the sign when suffixes are
+shown; degrees or radians). A preview runs `anim.function.key.set` as a dry run and plots its staged document, so the
+committed curve equals the last preview (`c62a_function_plot`). **Budget** (release, pinned; receipts
+`reviews/evidence/M6-C6.2a/f59-plot`): the 1,000-key channel at 1,000 columns 6.9 / 7.3 ms p50 / p95 on the performance
+cores and 13.0 / 15.5 ms on the efficiency cores (at most 20 ms: met), 16.6 and 16.3 times the 10-key channel (at most
+50: met). The CI shape (release, the properties job): at most 50 times, at most 200 ms.
 
 ## 6. Tests
 

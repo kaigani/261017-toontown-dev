@@ -429,10 +429,10 @@ jobs:
 
       # M6 C6.2a (ruling F-59 item 2, D-45): the shape of the keyed key add at a tenth of the plan's scene (keyed against
       # new pegs; its undo against it), in release without the oracles (they would run the general path too); Windows
-      # only, as above.
+      # only, as above. With it the function plot's shape (design note 6 §5: 1,000 keys against 10 at 1,000 columns).
       - name: Keyed key add shape (release)
         if: runner.os == 'Windows'
-        run: cargo test --release --locked -p tt-executor --test c62a_key_shape -- --test-threads 1
+        run: cargo test --release --locked -p tt-executor --test c62a_key_shape --test c62a_function_plot -- --test-threads 1
 
   headless:
     name: headless release (${{ matrix.os }})

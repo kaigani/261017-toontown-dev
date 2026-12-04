@@ -404,3 +404,311 @@ pub(crate) fn anim_function_editor_view_set(cx: &mut Cx, p: ViewParams) -> Resul
     }
     Ok(ViewResult { state: *v })
 }
+
+// ----- the plot answer (F-33; design note 6 §5) -----------------------------------------------------------------------
+
+/// What a key or handle drag would change, for the plot's preview: `anim.function.key.set`'s parameters but the node
+/// and channel (the plot's). The plot answers as if it were committed (a dry run): the committed curve equals the last
+/// preview (F-33).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct PlotPreview {
+    frame: f64,
+    #[serde(default)]
+    new_frame: Option<f64>,
+    #[serde(default)]
+    value: Option<f64>,
+    #[serde(default)]
+    left: Option<Value>,
+    #[serde(default)]
+    right: Option<Value>,
+}
+
+/// The plot's request: the plot size in pixels, and optionally another node, channel, projection or frame range than
+/// the editor's, and a preview.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct PlotRequest {
+    #[serde(default)]
+    node_id: Option<String>,
+    #[serde(default)]
+    channel: Option<String>,
+    #[serde(default)]
+    projection: Option<String>,
+    #[serde(default)]
+    frames: Option<[f64; 2]>,
+    width: f64,
+    height: f64,
+    #[serde(default)]
+    pub preview: Option<PlotPreview>,
+}
+
+/// The largest plot side, pixels.
+const MAX_PLOT_PX: f64 = 10_000.0;
+
+/// The nearest (on a log scale) of 1, 2, 5 times a power of ten to `raw`: a ruler step.
+fn nice_step(raw: f64) -> f64 {
+    if !(raw.is_finite() && raw > 0.0) {
+        return 1.0;
+    }
+    let p = 10f64.powf(raw.log10().floor());
+    [1.0, 2.0, 5.0, 10.0]
+        .iter()
+        .map(|m| m * p)
+        .min_by(|a, b| (a.ln() - raw.ln()).abs().total_cmp(&(b.ln() - raw.ln()).abs()))
+        .unwrap_or(p)
+}
+
+/// A number as the Properties fields show it: at most six decimals, no float noise.
+fn tidy_text(v: f64) -> String {
+    let r = (v * 1e6).round() / 1e6;
+    if r == 0.0 { "0".to_owned() } else { format!("{r}") }
+}
+
+/// A value's ruler label in the units the staging preferences choose (05 §11.2; 05 §1.2: 1 field = 1 inch = 2.54 cm;
+/// a distance shows its direction letter in place of the minus sign when suffixes are shown, as the Properties fields).
+fn value_label(cx: &Cx, channel: &str, projection: &str, v: f64) -> String {
+    let pref = |k: &str| cx.pref(k);
+    let suffix = pref("staging.units.showSuffix").and_then(|x| x.as_bool()).unwrap_or(true);
+    let axis = match (channel, projection) {
+        (PATH, "x") | ("pivot.x", _) => Some(("E", "W")),
+        (PATH, "y") | ("pivot.y", _) => Some(("N", "S")),
+        (PATH, "z") => Some(("F", "B")),
+        _ => None,
+    };
+    if let Some((pos, neg)) = axis {
+        let factor = if pref("staging.units.coordinate").as_ref().and_then(Value::as_str) == Some("centimetres") {
+            2.54
+        } else {
+            1.0
+        };
+        let d = v * factor;
+        return if !suffix || d == 0.0 {
+            tidy_text(d)
+        } else {
+            format!("{} {}", tidy_text(d.abs()), if d < 0.0 { neg } else { pos })
+        };
+    }
+    if matches!(channel, "rotation" | "skew" | "fov") {
+        return if pref("staging.units.angle").as_ref().and_then(Value::as_str) == Some("radians") {
+            format!("{} rad", tidy_text(v.to_radians()))
+        } else {
+            format!("{}°", tidy_text(v))
+        };
+    }
+    tidy_text(v)
+}
+
+fn internal(e: impl std::fmt::Display) -> CommandError {
+    CommandError::internal(e.to_string())
+}
+
+/// The function editor's plot (F-33: the kernel samples the curve, the window draws it): the curve sampled once a pixel
+/// column through the channel's evaluation (`anim.function.sample`'s), the key points (`anim.function.get`'s) with their
+/// handles for a spline, the motion path's control points on a path projection (`anim.path.get`'s), the current frame
+/// and the rulers, all in plot pixels (y down). The frame range is the request's, else the keys' extent with a margin
+/// magnified by the view's horizontal zoom; the value range the curve's and the keys' with a margin, magnified by the
+/// vertical zoom.
+///
+/// # Errors
+/// `arg.invalid` for a plot size outside 1-10,000 pixels or a range not in order; `anim.notFound` when the editor shows
+/// nothing; the reused reads' refusals.
+pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> {
+    let bad = |pointer: &str, m: &str| err("arg.invalid", m.to_owned(), json!({ "pointer": pointer }));
+    for (k, v) in [("/width", r.width), ("/height", r.height)] {
+        if !(v.is_finite() && (1.0..=MAX_PLOT_PX).contains(&v)) {
+            return Err(bad(k, "the plot side must be 1-10,000 pixels"));
+        }
+    }
+    let (node, channel, projection) = match (&r.node_id, &r.channel) {
+        (Some(n), Some(c)) => {
+            let projection = match (c.as_str(), &r.projection) {
+                (PATH, Some(q)) if matches!(q.as_str(), "x" | "y" | "z") => q.clone(),
+                (PATH, None) => "x".to_owned(),
+                (PATH, Some(_)) => return Err(bad("/projection", "a projection is x, y or z")),
+                _ => String::new(),
+            };
+            (node_id(cx, n)?, c.clone(), projection)
+        }
+        (None, None) => {
+            let st = cx.session().timeline.function_editor.clone();
+            let sh = shown(&st, cx.app(), cx.document()?).ok_or_else(nothing_shown)?;
+            (sh.node, sh.channel, sh.projection)
+        }
+        _ => return Err(bad("", "give both nodeId and channel, or neither (the editor's)")),
+    };
+    let function = if channel == PATH { format!("position.{projection}") } else { channel.clone() };
+    let nid = node.as_str().to_owned();
+    let got = serde_json::to_value(super::anim_function::anim_function_get(
+        cx,
+        serde_json::from_value(json!({ "nodeId": nid, "channel": function })).map_err(internal)?,
+    )?)
+    .map_err(internal)?;
+    let keys = got["keys"].as_array().cloned().unwrap_or_default();
+    let spline = got["curveType"] == "spline";
+    let view = cx.session().timeline.function_editor.view;
+    let key_frames: Vec<f64> = keys.iter().filter_map(|k| k["frame"].as_f64()).collect();
+    let (from, to) = match r.frames {
+        Some([a, b]) if a.is_finite() && b.is_finite() && b > a => (a, b),
+        Some(_) => return Err(bad("/frames", "the frame range is [from, to] with from before to")),
+        None => {
+            let (a, b) = match (key_frames.first(), key_frames.last()) {
+                (Some(a), Some(b)) if b > a => (*a, *b),
+                (Some(a), _) => (*a - 12.0, *a + 12.0),
+                _ => (1.0, 48.0),
+            };
+            let pad = (b - a) * 0.05;
+            let (mid, half) = ((a + b) / 2.0, ((b - a) / 2.0 + pad) / view.zoom_x);
+            (mid - half, mid + half)
+        }
+    };
+    let columns = r.width.round().max(1.0);
+    let step = (to - from) / columns;
+    // The columns the channel is evaluated at (1-100,000, the evaluation's range); the others are gaps.
+    let first = ((1.0 - from) / step).ceil().max(0.0);
+    let count = columns as usize + 1;
+    let mut values: Vec<Option<f64>> = vec![None; count];
+    let a = from + first * step;
+    let b = to.min(tt_anim::exposure::MAX_FRAMES as f64);
+    if b >= a {
+        let start = a;
+        let sampled = serde_json::to_value(super::anim_eval::anim_function_sample(
+            cx,
+            serde_json::from_value(json!({ "nodeId": nid, "channel": function, "from": start, "to": b, "step": step }))
+                .map_err(internal)?,
+        )?)
+        .map_err(internal)?;
+        for s in sampled["samples"].as_array().into_iter().flatten() {
+            let (Some(f), Some(v)) = (s["frame"].as_f64(), s["value"].as_f64()) else { continue };
+            let i = ((f - from) / step).round();
+            if (0.0..count as f64).contains(&i) {
+                values[i as usize] = Some(v);
+            }
+        }
+    }
+    let handle_tip = |k: &Value, side: &str| -> Option<(f64, f64)> {
+        Some((k["frame"].as_f64()? + k[side]["dt"].as_f64()?, k["value"].as_f64()? + k[side]["dv"].as_f64()?))
+    };
+    let mut seen: Vec<f64> = values.iter().flatten().copied().collect();
+    seen.extend(keys.iter().filter_map(|k| k["value"].as_f64()));
+    if spline {
+        seen.extend(keys.iter().flat_map(|k| [handle_tip(k, "left"), handle_tip(k, "right")]).flatten().map(|t| t.1));
+    }
+    let (mut lo, mut hi) = seen.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(l, h), v| (l.min(*v), h.max(*v)));
+    if !(lo.is_finite() && hi.is_finite()) {
+        (lo, hi) = (-1.0, 1.0);
+    }
+    if hi - lo < 1e-9 {
+        (lo, hi) = (lo - 1.0, hi + 1.0);
+    }
+    let (mid, half) = ((lo + hi) / 2.0, (hi - lo) * 0.55 / view.zoom_y);
+    let (lo, hi) = (mid - half, mid + half);
+    let x_of = |f: f64| (f - from) / (to - from) * r.width;
+    let y_of = |v: f64| r.height - (v - lo) / (hi - lo) * r.height;
+    let px = |f: f64, v: f64| json!([tidy_px(x_of(f)), tidy_px(y_of(v))]);
+    let curve: Vec<Value> = values.iter().map(|v| v.map_or(Value::Null, |v| json!(tidy_px(y_of(v))))).collect();
+    let key_points: Vec<Value> = keys
+        .iter()
+        .filter_map(|k| {
+            let (f, v) = (k["frame"].as_f64()?, k["value"].as_f64()?);
+            let mut o = json!({ "frame": f, "value": v, "at": px(f, v), "constant": k["constantSegment"] });
+            if spline {
+                if let Some((hf, hv)) = handle_tip(k, "left") {
+                    o["left"] = px(hf, hv);
+                }
+                if let Some((hf, hv)) = handle_tip(k, "right") {
+                    o["right"] = px(hf, hv);
+                }
+            }
+            Some(o)
+        })
+        .collect();
+    let mut control_points = Vec::new();
+    if channel == PATH {
+        let axis = match projection.as_str() {
+            "x" => 0,
+            "y" => 1,
+            _ => 2,
+        };
+        let path = super::anim_path::path_result(cx.document()?, &node)?;
+        for q in path.points.iter().filter(|q| q.kind == "control") {
+            let v = [q.x, q.y, q.z][axis];
+            control_points.push(json!({ "id": q.id, "frame": q.frame, "value": v, "at": px(q.frame, v) }));
+        }
+    }
+    let now = f64::from(cx.app().frame);
+    let frame_step = nice_step((to - from) / (r.width / 80.0).max(1.0)).max(1.0);
+    let frame_ticks: Vec<Value> = {
+        let mut out = Vec::new();
+        let mut f = (from / frame_step).ceil() * frame_step;
+        while f <= to && out.len() < 200 {
+            out.push(json!({ "frame": f, "x": tidy_px(x_of(f)), "label": tidy_text(f) }));
+            f += frame_step;
+        }
+        out
+    };
+    let value_step = nice_step((hi - lo) / (r.height / 40.0).max(1.0));
+    let value_ticks: Vec<Value> = {
+        let mut out = Vec::new();
+        let mut v = (lo / value_step).ceil() * value_step;
+        while v <= hi && out.len() < 200 {
+            out.push(
+                json!({ "value": tidy_px(v), "y": tidy_px(y_of(v)), "label": value_label(cx, &channel, &projection, v) }),
+            );
+            v += value_step;
+        }
+        out
+    };
+    Ok(json!({
+        "nodeId": nid,
+        "channel": channel,
+        "projection": projection,
+        "frames": [tidy_px(from), tidy_px(to)],
+        "values": [tidy_px(lo), tidy_px(hi)],
+        "width": r.width,
+        "height": r.height,
+        "columns": columns,
+        "curve": curve,
+        "keys": key_points,
+        "controlPoints": control_points,
+        "currentFrame": { "frame": now, "x": tidy_px(x_of(now)) },
+        "rulers": { "frames": frame_ticks, "values": value_ticks },
+    }))
+}
+
+/// A plot coordinate to 1/1000 pixel (stable answers).
+fn tidy_px(v: f64) -> f64 {
+    let r = (v * 1000.0).round() / 1000.0;
+    if r == 0.0 { 0.0 } else { r }
+}
+
+/// The parameters of the `anim.function.key.set` a plot preview stands for, on the plot's node and channel.
+///
+/// # Errors
+/// As [`plot`]'s choice of node and channel.
+pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<Value>, CommandError> {
+    let Some(p) = &r.preview else { return Ok(None) };
+    let (node, channel, projection) = match (&r.node_id, &r.channel) {
+        (Some(n), Some(c)) => (node_id(cx, n)?, c.clone(), r.projection.clone().unwrap_or_else(|| "x".to_owned())),
+        _ => {
+            let st = cx.session().timeline.function_editor.clone();
+            let sh = shown(&st, cx.app(), cx.document()?).ok_or_else(nothing_shown)?;
+            (sh.node, sh.channel, sh.projection)
+        }
+    };
+    let function = if channel == PATH { format!("position.{projection}") } else { channel };
+    let mut params = json!({ "nodeId": node.as_str(), "channel": function, "frame": p.frame });
+    if let Some(v) = p.new_frame {
+        params["newFrame"] = json!(v);
+    }
+    if let Some(v) = p.value {
+        params["value"] = json!(v);
+    }
+    if let Some(v) = &p.left {
+        params["left"] = v.clone();
+    }
+    if let Some(v) = &p.right {
+        params["right"] = v.clone();
+    }
+    Ok(Some(params))
+}
