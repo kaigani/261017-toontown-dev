@@ -344,7 +344,13 @@ set, `ShellReport::description`, which `ui.statusBar.get` answers). The host's p
   `status.description` and `ui.statusBar.get`'s `description`. macOS runs only in CI's MCP form, which cannot hover a
   native menu: its path is covered by the headless tests and the person's macOS manual script.
 
-**Questions before code.**
+**Ruled (F-56, F-57; the section approved).** macOS: the menu delegate's highlight feeds the status bar as
+`WM_MENUSELECT` does on Windows, the tool tips stay. The text: the registry's `label`, a disabled item's reason after it
+in the availability's own words, no second list. Conditions: step (a)'s format write-up comes first and says that an
+older answer form is refused, not half-read, and R15's ceilings hold for the new form; a priority lane in step (b)
+reorders reads only (never a write past a read queued before it), with a test.
+
+**Questions before code (answered above).**
 
 1. macOS: an `NSMenuDelegate` for the highlight (the status bar on both systems), keeping the tool tips? Or tool tips
    on every native item on macOS (no status bar text there)?
