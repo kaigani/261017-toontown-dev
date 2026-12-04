@@ -1119,9 +1119,11 @@ export const COMMAND_INDEX = {
     params: "anim.path.point.select.params",
     result: "anim.path.point.select.result",
     examples: [
-      {},
+      {
+        nodeId: "scene:\"Intro\"/element:\"Bob\"",
+        relation: "next",
+      },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.path.point.set": {
     kind: "action",
@@ -15493,11 +15495,45 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         maxItems: 100000,
       },
       syncFrame: {
-        type: "number",
+        type: "boolean",
       },
       view: {
-        type: "string",
-        maxLength: 65536,
+        type: "object",
+        properties: {
+          grid: {
+            type: "boolean",
+          },
+          zoomX: {
+            type: "number",
+          },
+          zoomY: {
+            type: "number",
+          },
+          showPanel: {
+            type: "boolean",
+          },
+          showToolbars: {
+            type: "boolean",
+          },
+          panelSide: {
+            type: "string",
+            enum: [
+              "left",
+              "right",
+              "top",
+              "bottom",
+            ],
+          },
+        },
+        required: [
+          "grid",
+          "zoomX",
+          "zoomY",
+          "showPanel",
+          "showToolbars",
+          "panelSide",
+        ],
+        additionalProperties: false,
       },
     },
     required: [
@@ -15625,8 +15661,42 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       state: {
-        type: "string",
-        maxLength: 65536,
+        type: "object",
+        properties: {
+          grid: {
+            type: "boolean",
+          },
+          zoomX: {
+            type: "number",
+          },
+          zoomY: {
+            type: "number",
+          },
+          showPanel: {
+            type: "boolean",
+          },
+          showToolbars: {
+            type: "boolean",
+          },
+          panelSide: {
+            type: "string",
+            enum: [
+              "left",
+              "right",
+              "top",
+              "bottom",
+            ],
+          },
+        },
+        required: [
+          "grid",
+          "zoomX",
+          "zoomY",
+          "showPanel",
+          "showToolbars",
+          "panelSide",
+        ],
+        additionalProperties: false,
       },
     },
     required: [
@@ -16959,56 +17029,78 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "warnings",
     ],
   },
+  "anim.path.point.select.Relation": {
+    description: "The neighbour `anim.path.point.select` steps to along the path.",
+    oneOf: [
+      {
+        description: "The next point.",
+        type: "string",
+        const: "next",
+      },
+      {
+        description: "The previous point.",
+        type: "string",
+        const: "prev",
+      },
+    ],
+  },
   "anim.path.point.select.params": {
-    title: "anim.path.point.select parameters",
+    title: "PointSelectParams",
+    description: "`anim.path.point.select` parameters.",
     type: "object",
     properties: {
       pointIds: {
-        type: "array",
+        description: "The points to select (one node's); with `relation`, the point to step from.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        default: null,
       },
       nodeId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The node whose next or previous point is selected (default: the node of `pointIds`).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       relation: {
-        type: "string",
-        enum: [
-          "next",
-          "prev",
+        description: "Step to the next or previous point along the path: from `pointIds`, else from the node's selected point, else\nfrom the current frame.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.path.point.select.Relation",
+          },
+          {
+            type: "null",
+          },
         ],
       },
       moveCurrentFrame: {
+        description: "When the newly selected point is a keyframe, the current frame moves to it (05 §9.6).",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`pointIds?: [id]; nodeId?: id; relation?: enum \"next\"|\"prev\"; moveCurrentFrame: bool = true`",
   },
   "anim.path.point.select.result": {
-    title: "anim.path.point.select result",
+    title: "PointSelectResult",
+    description: "`anim.path.point.select` result.",
     type: "object",
     properties: {
       pointIds: {
+        description: "The selected points (`<channelId>/<pointId>`).",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       frame: {
+        description: "The (first) selected point's scene frame: a keyframe's, or a control point's derived passage frame.",
         type: "number",
       },
     },
@@ -17016,8 +17108,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "pointIds",
       "frame",
     ],
-    "x-spec": "`{pointIds, frame}`",
-    additionalProperties: false,
   },
   "anim.path.point.set.Xy": {
     description: "A partial 2-D point parameter.",
@@ -88704,8 +88794,15 @@ export interface anim_functionEditor_get_result {
   channel: string;
   projection: string;
   selectedFrames: number[];
-  syncFrame: number;
-  view: string;
+  syncFrame: boolean;
+  view: {
+    grid: boolean;
+    zoomX: number;
+    zoomY: number;
+    showPanel: boolean;
+    showToolbars: boolean;
+    panelSide: 'left' | 'right' | 'top' | 'bottom';
+  };
 }
 
 export interface anim_functionEditor_open_params {
@@ -88739,7 +88836,14 @@ export interface anim_functionEditor_view_set_params {
 }
 
 export interface anim_functionEditor_view_set_result {
-  state: string;
+  state: {
+    grid: boolean;
+    zoomX: number;
+    zoomY: number;
+    showPanel: boolean;
+    showToolbars: boolean;
+    panelSide: 'left' | 'right' | 'top' | 'bottom';
+  };
 }
 
 /** `anim.hierarchy.attach` parameters. */
@@ -89147,16 +89251,26 @@ export interface anim_path_point_remove_result {
   warnings: string[];
 }
 
+/** The neighbour `anim.path.point.select` steps to along the path. */
+export type anim_path_point_select_Relation = 'next' | 'prev';
+
+/** `anim.path.point.select` parameters. */
 export interface anim_path_point_select_params {
-  pointIds?: string[];
-  /** object ID or path reference (10 §3) */
-  nodeId?: string;
-  relation?: 'next' | 'prev';
+  /** The points to select (one node's); with `relation`, the point to step from. */
+  pointIds?: string[] | null;
+  /** The node whose next or previous point is selected (default: the node of `pointIds`). */
+  nodeId?: string | null;
+  /** Step to the next or previous point along the path: from `pointIds`, else from the node's selected point, else from the current frame. */
+  relation?: anim_path_point_select_Relation | null;
+  /** When the newly selected point is a keyframe, the current frame moves to it (05 §9.6). */
   moveCurrentFrame?: boolean;
 }
 
+/** `anim.path.point.select` result. */
 export interface anim_path_point_select_result {
+  /** The selected points (`<channelId>/<pointId>`). */
   pointIds: string[];
+  /** The (first) selected point's scene frame: a keyframe's, or a control point's derived passage frame. */
   frame: number;
 }
 
