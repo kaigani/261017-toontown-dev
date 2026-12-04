@@ -1098,8 +1098,18 @@ impl Document {
                     crate::entities::channel::clamp_handles(list);
                 }
             }
+            // The element was valid and only these channels changed: their checks are the element's (`Check for
+            // Element` checks each channel on its own: allowed for the kind, named by its key, its own invariants).
             let mut issues = Issues::new(crate::object::MAX_ERRORS);
-            element.check("", &mut issues);
+            let allowed = element.element_type.allowed_channels();
+            for name in &touched {
+                if let Some(ch) = element.channels.as_ref().and_then(|m| m.get(name)) {
+                    if !allowed.contains(&name.as_str()) || &ch.name != name {
+                        return None;
+                    }
+                    ch.check(&format!("/channels/{}", crate::pointer::escape(name)), &mut issues);
+                }
+            }
             if !issues.is_empty() {
                 return None;
             }

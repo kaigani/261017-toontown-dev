@@ -121,3 +121,31 @@ fast path (§3 item 3) also returns the change records of its operations, and `f
 instead of diffing the entries again (C6.1p's commit path, `reviews/M6-design-commit-path.md`, changed only there:
 the general path keeps its diff). The bound is not reachable with the handler's phases alone (`finish` alone is above
 it).
+
+## 7. As built so far (measured after each step, pinned both ways)
+
+`anim.key.add` on the plan's 200 pegs of 75 to 100 keys, release, `c61p_measurements::key_add_on_two_hundred_pegs`
+(p50 / p95 ms; receipts `reviews/evidence/M6-C6.2a/f29-*`):
+
+| Step | Performance cores | Efficiency cores | Unkeyed, P / E (p50) |
+|---|---|---|---|
+| Before (§1) | 7,216 / 7,416 | 11,866 / 12,201 | 129 / 215 |
+| 1, 2: the model's key fast path; key operations staged | 5,721 / 5,956 | 9,691 / 9,905 | 92 / 166 |
+| 3a: the fast path's undo from the keys that differ | 5,820 / 5,932 | 9,722 / 9,873 | 96 / 162 |
+| the fast path taking a whole channel put in place (a motion path staged whole; it had declined every call) | 4,157 / 4,490 | 6,919 / 7,308 | 88 / 158 |
+| 4: the keyed-elements diff (the changed channels' objects) | 3,956 / 4,027 | 6,828 / 7,176 | 89 / 155 |
+| 4: the records from the keys that differ and the channel's own view | 2,873 / 3,021 | 4,929 / 4,978 | 91 / 158 |
+| 3: `ChannelEdit` typed (no element serialised on read; typed key puts; only added or changed keys serialised) | 1,616 / 1,660 | 2,944 / 2,995 | 81 / 145 |
+| 4 completed: the channel's record from its key ids (no stub lists built); typed key checks | 1,161 / 1,209 | 2,032 / 2,110 | 84 / 148 |
+| the fast path checks only the touched channels | 1,180 / 1,219 | 2,049 / 2,260 | 88 / 146 |
+
+**Where the remaining 1.2 s goes** (performance cores, one call, instrumented): the model's fast path 360 to 410 ms
+(the touched channels' checks 120, the derived data's rebuild 95 to 115, the element's typed clone and the new keys'
+input path the rest); the revision log's weight in `accept` 183 ms (`heap::entry` serialises each replaced element to
+estimate it; its numbers are the memory budget's, pinned by `c52a_history_size` and the reviewer's `c61p_r2_memory`);
+`finish` 260 to 270 ms (the change records 135, stamping 80); the key edits 85 to 95 ms; staging 55 ms; the evaluation
+data 30 ms.
+
+**Oracles in force:** every debug test runs the general patch path beside the key fast path (documents and commits
+byte for byte) and the general diff beside the keyed-elements diff (the change records: kind, key, type, parent, index
+and patch). 61 animation test binaries (346 tests) and `tt-model` pass with both on.
