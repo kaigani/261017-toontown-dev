@@ -83,8 +83,9 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
     assert!(get("print.run").scopes.contains(&Scope::Print));
     assert!(DECLARED.iter().all(|c| c.decl.id != "prefs.set"), "implemented in M4 C4.1");
     // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a,
-    // `anim.flip.apply` until M6 C6.1a.
-    assert!(get("anim.channel.paste").needs_project);
+    // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a.
+    assert!(get("anim.bone.delete").needs_project);
+    assert!(DECLARED.iter().all(|c| c.decl.id != "anim.channel.paste"), "implemented in M6 C6.2a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.flip.apply"), "implemented in M6 C6.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "xsheet.display.set"), "implemented in M5 C5.2a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "timeline.rows.list"), "implemented in M5 C5.1a");

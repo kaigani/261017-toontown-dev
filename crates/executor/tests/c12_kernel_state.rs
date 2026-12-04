@@ -419,6 +419,17 @@ fn clipboard_for(h: &ExecutorHandle, id: &str) {
         // A scene keeps at least one camera (05 §12.1): the example deletes a second one.
         ok(h, "anim.camera.create", json!({ "name": "Wide" }));
     }
+    // M6 C6.2a (design note 8): the motion point and channel pastes paste what a copy put on the clipboard.
+    if id == "anim.point.paste" {
+        ok(
+            h,
+            "anim.point.copy",
+            json!({ "pointId": "scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"24\"" }),
+        );
+    }
+    if id == "anim.channel.paste" {
+        ok(h, "anim.channel.copy", json!({ "nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["rotation"] }));
+    }
     if matches!(id, "edit.paste" | "edit.pasteSpecial" | "edit.pasteAsNewElement") {
         ok(h, "edit.copy", json!({ "context": "xsheet", "objectIds": ["scene:#1/element:\"Bob\"/cell:#1"] }));
     }

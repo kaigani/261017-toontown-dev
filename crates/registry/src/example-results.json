@@ -310,6 +310,33 @@
       "varies": []
     }
   ],
+  "anim.channel.copy": [
+    {
+      "title": "Copy Bob's rotation keys",
+      "result": {
+        "keyCount": 3
+      },
+      "varies": []
+    }
+  ],
+  "anim.channel.cut": [
+    {
+      "title": "Cut Bob's rotation and scale keys",
+      "result": {
+        "keyCount": 4
+      },
+      "varies": []
+    }
+  ],
+  "anim.channel.paste": [
+    {
+      "title": "Paste copied keys onto Bob from frame 20",
+      "result": {
+        "keyCount": 3
+      },
+      "varies": []
+    }
+  ],
   "anim.depth.move": [
     {
       "title": "Bob one step forward",
@@ -1602,6 +1629,29 @@
       "title": "Pick elements' parent pegs in the scene views",
       "result": {
         "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.point.copy": [
+    {
+      "title": "Copy Bob's keyframe at frame 24",
+      "result": {
+        "pointId": "ch_01K742SG1XFEFQMBCSQ7D6AX3G/mp_01K742SG20TE2N53WY0C9CNKZR",
+        "isKeyframe": true
+      },
+      "varies": []
+    }
+  ],
+  "anim.point.paste": [
+    {
+      "title": "Paste a copied point's X and tension onto Bob's first keyframe",
+      "result": {
+        "applied": [
+          "x",
+          "tension"
+        ],
+        "skipped": []
       },
       "varies": []
     }

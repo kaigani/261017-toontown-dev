@@ -175,6 +175,48 @@ pub(crate) struct MotionPointPasteOptions {
     scale_pivot: bool,
 }
 
+impl MotionPointPasteOptions {
+    /// The properties these options choose, in 05 §15's order (`anim.point.paste`'s names).
+    pub(crate) fn chosen(&self) -> Vec<super::anim_clipboard::Property> {
+        use super::anim_clipboard::Property as P;
+        [
+            (self.x, P::X),
+            (self.y, P::Y),
+            (self.z, P::Z),
+            (self.tension, P::Tension),
+            (self.continuity, P::Continuity),
+            (self.bias, P::Bias),
+            (self.angle, P::Rotation),
+            (self.rotation_pivot, P::RotationPivot),
+            (self.scale_x, P::ScaleX),
+            (self.scale_y, P::ScaleY),
+            (self.scale_pivot, P::ScalePivot),
+        ]
+        .into_iter()
+        .filter_map(|(on, p)| on.then_some(p))
+        .collect()
+    }
+
+    /// The options that choose exactly `chosen`.
+    pub(crate) fn of(chosen: &[super::anim_clipboard::Property]) -> Self {
+        use super::anim_clipboard::Property as P;
+        let on = |p: P| chosen.contains(&p);
+        Self {
+            x: on(P::X),
+            y: on(P::Y),
+            z: on(P::Z),
+            tension: on(P::Tension),
+            continuity: on(P::Continuity),
+            bias: on(P::Bias),
+            angle: on(P::Rotation),
+            rotation_pivot: on(P::RotationPivot),
+            scale_x: on(P::ScaleX),
+            scale_y: on(P::ScaleY),
+            scale_pivot: on(P::ScalePivot),
+        }
+    }
+}
+
 impl Default for MotionPointPasteOptions {
     fn default() -> Self {
         Self {
@@ -207,7 +249,7 @@ fn stored_key(operation: &str) -> Option<&'static str> {
 /// Remembers an operation's options (and that it ran this session, for paste special again): the members the caller
 /// gave are stored in the one store (ruling E-19: the dialog gives every member it shows, so confirming it stores them
 /// all); the motion-point set is stored whole.
-fn remember(
+pub(crate) fn remember(
     cx: &mut Cx,
     operation: &str,
     options: Map<String, Value>,
@@ -234,7 +276,7 @@ fn remember(
     Ok(())
 }
 
-fn merged<T: Default + Serialize + for<'de> Deserialize<'de>>(
+pub(crate) fn merged<T: Default + Serialize + for<'de> Deserialize<'de>>(
     cx: &Cx,
     operation: &str,
     given: Option<&Map<String, Value>>,
@@ -495,12 +537,9 @@ fn copy_content(
             (ClipboardKind::Keyframes, items)
         }
         Picked::Points(keys) => {
+            // One clipboard with `anim.point.copy` (design note 8 §1): the point and, for a keyframe, its values.
             let Some(k) = keys.first() else { return Err(nothing_selected(context)) };
-            let (channel, element, _) = channel_of(doc, k)?;
-            (
-                ClipboardKind::MotionPoint,
-                vec![obj(json!({ "channel": channel, "elementId": element, "point": doc.object_raw_json(k)?.1 }))],
-            )
+            (ClipboardKind::MotionPoint, vec![super::anim_clipboard::point_item(doc, k)?.0])
         }
         Picked::Library(keys) => {
             (ClipboardKind::Templates, top_level_library(doc, keys).iter().map(|k| raw(k)).collect::<Result<_, _>>()?)
@@ -1424,6 +1463,10 @@ fn paste(
             if context != EditContext::FunctionEditor && dest.function.is_none() {
                 return Err(not_allowed(clip.kind, context, "keys paste into a function"));
             }
+            if items.iter().any(|it| it.contains_key("point")) {
+                return Err(not_allowed(clip.kind, context, "motion keyframes paste onto nodes")
+                    .hint("paste channel keys that include the motion path with anim.channel.paste"));
+            }
             let base = dest.frame.unwrap_or(cx.app().frame).max(1);
             let first = items
                 .iter()
@@ -1508,9 +1551,11 @@ fn paste(
             }
         }
         ClipboardKind::MotionPoint => {
-            let opts = match special {
-                Special::MotionPoint(o) => o,
-                _ => MotionPointPasteOptions::default(),
+            // One paste with `anim.point.paste` (design note 8 §1): a plain paste takes every property, paste special
+            // its options; the properties skipped are reported as `edit.optionNotApplied` for paste special.
+            let chosen = match special {
+                Special::MotionPoint(o) => o.chosen(),
+                _ => super::anim_clipboard::ALL.to_vec(),
             };
             let targets: Vec<String> = match &dest.objects {
                 Some(ids) => ids.clone(),
@@ -1526,42 +1571,16 @@ fn paste(
                 return Err(not_allowed(clip.kind, context, "select motion points to paste onto"));
             }
             cx.set_targets(json!({ "context": context.as_str(), "destination": { "objectIds": points } }));
-            let src = items.first().and_then(|it| it.get("point")).cloned().unwrap_or(Value::Null);
-            let mut ops = Vec::new();
-            for (flag, path) in [
-                (opts.x, "/position/x"),
-                (opts.y, "/position/y"),
-                (opts.z, "/position/z"),
-                (opts.tension, "/tension"),
-                (opts.continuity, "/continuity"),
-                (opts.bias, "/bias"),
-            ] {
-                if flag && let Some(v) = src.pointer(path) {
-                    ops.push(op("replace", path, Some(v.clone())));
+            let pasted = super::anim_clipboard::paste_point(cx, clip, &points, &chosen)?;
+            if matches!(special, Special::MotionPoint(_)) {
+                for s in pasted.skipped {
+                    out.warnings.push(Warning {
+                        code: "edit.optionNotApplied".into(),
+                        message: format!("option {} was not pasted ({})", s.property.as_str(), s.reason.as_str()),
+                        object_ids: s.point_ids,
+                    });
                 }
             }
-            let inapplicable: Vec<&str> = [
-                (opts.angle, "angle"),
-                (opts.rotation_pivot, "rotationPivot"),
-                (opts.scale_x, "scaleX"),
-                (opts.scale_y, "scaleY"),
-                (opts.scale_pivot, "scalePivot"),
-            ]
-            .into_iter()
-            .filter(|(f, _)| *f && matches!(special, Special::MotionPoint(_)))
-            .map(|(_, n)| n)
-            .collect();
-            if !inapplicable.is_empty() {
-                out.warnings.push(Warning {
-                    code: "edit.optionNotApplied".into(),
-                    message: format!(
-                        "options {} do not apply to a motion point without time-locked rotation/scale keys",
-                        inapplicable.join(", ")
-                    ),
-                    object_ids: points.clone(),
-                });
-            }
-            cx.patch_objects(points.iter().map(|p| (p.clone(), ops.clone())).collect())?;
             out.modified_ids.extend(points);
             return Ok(out);
         }

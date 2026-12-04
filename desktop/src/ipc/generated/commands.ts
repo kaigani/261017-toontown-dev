@@ -420,44 +420,51 @@ export const COMMAND_INDEX = {
   },
   "anim.channel.copy": {
     kind: "ui",
-    label: "Copy chosen channels' keys of a node",
+    label: "Copy channel keys",
     summary: "Copy chosen channels' keys of a node",
     params: "anim.channel.copy.params",
     result: "anim.channel.copy.result",
     examples: [
       {
-        nodeId: "scene:#1",
-        channels: [],
+        nodeId: "scene:\"Intro\"/element:\"Bob\"",
+        channels: [
+          "rotation",
+        ],
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.channel.cut": {
     kind: "action",
-    label: "Cut special: copy then remove chosen channels' keys",
+    label: "Cut Special (channels)",
     summary: "Cut special: copy then remove chosen channels' keys",
     params: "anim.channel.cut.params",
     result: "anim.channel.cut.result",
     examples: [
       {
-        channels: [],
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        channels: [
+          "rotation",
+          "scale",
+        ],
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.channel.paste": {
     kind: "action",
-    label: "Paste copied channel keys at a frame",
+    label: "Paste channel keys",
     summary: "Paste copied channel keys at a frame",
     params: "anim.channel.paste.params",
     result: "anim.channel.paste.result",
     examples: [
       {
-        nodeIds: [],
-        frame: 1,
+        nodeIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+        frame: 20,
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.depth.move": {
     kind: "action",
@@ -1227,29 +1234,33 @@ export const COMMAND_INDEX = {
   },
   "anim.point.copy": {
     kind: "ui",
-    label: "Copy a motion point to the clipboard",
+    label: "Copy motion point",
     summary: "Copy a motion point to the clipboard",
     params: "anim.point.copy.params",
     result: "anim.point.copy.result",
     examples: [
       {
-        pointId: "scene:#1",
+        pointId: "scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"24\"",
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.point.paste": {
     kind: "action",
-    label: "Paste a copied point",
+    label: "Paste motion point",
     summary: "Paste a copied point (all properties, or chosen ones = paste special; `again` repeats the last choice)",
     params: "anim.point.paste.params",
     result: "anim.point.paste.result",
     examples: [
       {
-        targetPointIds: [],
+        targetPointIds: [
+          "scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\"",
+        ],
+        properties: [
+          "x",
+          "tension",
+        ],
       },
     ],
-    milestone: "M6 C6.2",
   },
   "anim.prefs.get": {
     kind: "query",
@@ -13319,154 +13330,204 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.channel.copy.params": {
-    title: "anim.channel.copy parameters",
+    title: "ChannelCopyParams",
+    description: "`anim.channel.copy` parameters.",
     type: "object",
     properties: {
       nodeId: {
+        description: "The node.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       channels: {
+        description: "The channels (`scale` and `pivot` stand for both axes).",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
         maxItems: 100000,
       },
       from: {
-        type: "integer",
+        description: "First scene frame (default: the first key).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       to: {
-        type: "integer",
+        description: "Last scene frame (default: the last key).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "nodeId",
       "channels",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeId: id; channels: [string]; from?: int; to?: int`",
   },
   "anim.channel.copy.result": {
-    title: "anim.channel.copy result",
+    title: "KeyCountResult",
+    description: "`{keyCount}`.",
     type: "object",
     properties: {
       keyCount: {
-        type: "number",
+        description: "Keys and motion points copied, cut or pasted.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "keyCount",
     ],
-    "x-spec": "`{keyCount}`",
-    additionalProperties: false,
   },
   "anim.channel.cut.params": {
-    title: "anim.channel.cut parameters",
+    title: "ChannelCutParams",
+    description: "`anim.channel.cut` parameters.",
     type: "object",
     properties: {
       nodeIds: {
-        type: "array",
+        description: "The nodes (default: the selected rows, else the current element).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
+        default: null,
       },
       channels: {
+        description: "The channels (`scale` and `pivot` stand for both axes).",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
         maxItems: 100000,
       },
       from: {
-        type: "integer",
+        description: "First scene frame (default: the first key).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
       to: {
-        type: "integer",
+        description: "Last scene frame (default: the last key).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 9223372036854775807n,
+        default: null,
+        minimum: -9223372036854775808n,
       },
     },
+    additionalProperties: false,
     required: [
       "channels",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds?: [id]; channels: [string]; from?: int; to?: int`",
   },
   "anim.channel.cut.result": {
-    title: "anim.channel.cut result",
+    title: "KeyCountResult",
+    description: "`{keyCount}`.",
     type: "object",
     properties: {
       keyCount: {
-        type: "number",
+        description: "Keys and motion points copied, cut or pasted.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "keyCount",
     ],
-    "x-spec": "`{keyCount}`",
-    additionalProperties: false,
+  },
+  "anim.channel.paste.PasteMode": {
+    description: "`anim.channel.paste`'s mode.",
+    oneOf: [
+      {
+        description: "A pasted key replaces a key at its frame; other keys stay.",
+        type: "string",
+        const: "merge",
+      },
+      {
+        description: "The target's keys over the pasted span are removed first.",
+        type: "string",
+        const: "replace",
+      },
+    ],
   },
   "anim.channel.paste.params": {
-    title: "anim.channel.paste parameters",
+    title: "ChannelPasteParams",
+    description: "`anim.channel.paste` parameters.",
     type: "object",
     properties: {
       nodeIds: {
+        description: "The nodes to paste onto.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
       },
       frame: {
+        description: "The scene frame the earliest copied key lands on.",
         type: "integer",
+        maximum: 9223372036854775807n,
+        minimum: -9223372036854775808n,
       },
       channels: {
-        type: "array",
+        description: "Only these of the copied channels (default: all).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          maxLength: 65536,
         },
         maxItems: 100000,
+        default: null,
       },
       mode: {
-        type: "string",
-        enum: [
-          "merge",
-          "replace",
-        ],
-        default: "merge",
+        description: "Merge with the target's keys, or replace them over the pasted span.",
+        $ref: "#/$defs/anim.channel.paste.PasteMode",
       },
     },
+    additionalProperties: false,
     required: [
       "nodeIds",
       "frame",
     ],
-    additionalProperties: false,
-    "x-spec": "`nodeIds: [id]; frame: int; channels?: [string]; mode: enum \"merge\"|\"replace\" = \"merge\"`",
   },
   "anim.channel.paste.result": {
-    title: "anim.channel.paste result",
+    title: "KeyCountResult",
+    description: "`{keyCount}`.",
     type: "object",
     properties: {
       keyCount: {
-        type: "number",
+        description: "Keys and motion points copied, cut or pasted.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "keyCount",
     ],
-    "x-spec": "`{keyCount}`",
-    additionalProperties: false,
   },
   "anim.depth.move.Direction": {
     description: "Forward (+Z) or backward (−Z).",
@@ -17727,31 +17788,27 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.point.copy.params": {
-    title: "anim.point.copy parameters",
+    title: "PointCopyParams",
+    description: "`anim.point.copy` parameters.",
     type: "object",
     properties: {
       pointId: {
+        description: "The motion point.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "pointId",
     ],
-    additionalProperties: false,
-    "x-spec": "`pointId: id`",
   },
   "anim.point.copy.result": {
-    title: "anim.point.copy result",
+    title: "PointCopyResult",
+    description: "`{pointId, isKeyframe}`.",
     type: "object",
     properties: {
       pointId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       isKeyframe: {
         type: "boolean",
@@ -17761,86 +17818,188 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "pointId",
       "isKeyframe",
     ],
-    "x-spec": "`{pointId, isKeyframe}`",
-    additionalProperties: false,
+  },
+  "anim.point.paste.Property": {
+    description: "A property of a motion point paste (05 §15's table, spec A line 588).",
+    oneOf: [
+      {
+        description: "Position X.",
+        type: "string",
+        const: "x",
+      },
+      {
+        description: "Position Y.",
+        type: "string",
+        const: "y",
+      },
+      {
+        description: "Position Z.",
+        type: "string",
+        const: "z",
+      },
+      {
+        description: "TCB tension.",
+        type: "string",
+        const: "tension",
+      },
+      {
+        description: "TCB continuity.",
+        type: "string",
+        const: "continuity",
+      },
+      {
+        description: "TCB bias.",
+        type: "string",
+        const: "bias",
+      },
+      {
+        description: "The rotation at the keyframe.",
+        type: "string",
+        const: "rotation",
+      },
+      {
+        description: "The pivot, where it applies to rotation.",
+        type: "string",
+        const: "rotationPivot",
+      },
+      {
+        description: "The horizontal scale at the keyframe.",
+        type: "string",
+        const: "scaleX",
+      },
+      {
+        description: "The vertical scale at the keyframe.",
+        type: "string",
+        const: "scaleY",
+      },
+      {
+        description: "The pivot, where it applies to scaling.",
+        type: "string",
+        const: "scalePivot",
+      },
+    ],
   },
   "anim.point.paste.params": {
-    title: "anim.point.paste parameters",
+    title: "PointPasteParams",
+    description: "`anim.point.paste` parameters.",
     type: "object",
     properties: {
       targetPointIds: {
+        description: "The points to paste onto.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
       },
       properties: {
-        type: "array",
+        description: "Paste special: only these properties (remembered as the last choice).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
-          type: "string",
-          enum: [
-            "x",
-            "y",
-            "z",
-            "tension",
-            "continuity",
-            "bias",
-            "rotation",
-            "rotationPivot",
-            "scaleX",
-            "scaleY",
-            "scalePivot",
-          ],
+          $ref: "#/$defs/anim.point.paste.Property",
         },
         maxItems: 100000,
+        default: null,
       },
       again: {
+        description: "Paste special again: the last choice.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "targetPointIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`targetPointIds: [id]; properties?: [enum \"x\"|\"y\"|\"z\"|\"tension\"|\"continuity\"|\"bias\"|\"rotation\"|\"rotationPivot\"|\"scaleX\"|\"scaleY\"|\"scalePivot\"]; again: bool = false`",
+  },
+  "anim.point.paste.Skipped": {
+    description: "A property skipped on some targets, and why (design note 8 §2's table).",
+    type: "object",
+    properties: {
+      property: {
+        description: "The property.",
+        $ref: "#/$defs/anim.point.paste.Property",
+      },
+      reason: {
+        description: "Why.",
+        $ref: "#/$defs/anim.point.paste.SkipReason",
+      },
+      pointIds: {
+        description: "The targets it was skipped on.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "property",
+      "reason",
+      "pointIds",
+    ],
+  },
+  "anim.point.paste.SkipReason": {
+    description: "Why a property was not written on a target (design note 8 §2's table).",
+    oneOf: [
+      {
+        description: "The copied point is a control point: it has no rotation, scale or pivot values.",
+        type: "string",
+        const: "copiedControlPoint",
+      },
+      {
+        description: "The source node kind has no such channel.",
+        type: "string",
+        const: "notCopied",
+      },
+      {
+        description: "The target is a control point: its keys need a frame.",
+        type: "string",
+        const: "targetControlPoint",
+      },
+      {
+        description: "The target node kind has no such channel.",
+        type: "string",
+        const: "targetChannel",
+      },
+      {
+        description: "The target's pivot does not apply to rotation.",
+        type: "string",
+        const: "pivotNotForRotation",
+      },
+      {
+        description: "The target's pivot does not apply to scaling.",
+        type: "string",
+        const: "pivotNotForScaling",
+      },
+    ],
   },
   "anim.point.paste.result": {
-    title: "anim.point.paste result",
+    title: "PointPasteResult",
+    description: "`{applied, skipped}`.",
     type: "object",
     properties: {
       applied: {
+        description: "The properties written to at least one target.",
         type: "array",
         items: {
-          type: "boolean",
+          $ref: "#/$defs/anim.point.paste.Property",
         },
-        maxItems: 100000,
       },
       skipped: {
+        description: "The properties skipped, by reason, with the targets.",
         type: "array",
         items: {
-          type: "array",
-          items: {
-            type: "string",
-            minLength: 1,
-            maxLength: 4096,
-            description: "object ID or path reference (10 §3)",
-          },
-          maxItems: 100000,
+          $ref: "#/$defs/anim.point.paste.Skipped",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "applied",
       "skipped",
     ],
-    "x-spec": "`{applied[], skipped[]}`",
-    additionalProperties: false,
   },
   "anim.prefs.get.params": {
     title: "NoParams",
@@ -88334,37 +88493,60 @@ export interface anim_changed_result {
   frames?: anim_changed_FrameSpan | null;
 }
 
+/** `anim.channel.copy` parameters. */
 export interface anim_channel_copy_params {
-  /** object ID or path reference (10 §3) */
+  /** The node. */
   nodeId: string;
+  /** The channels (`scale` and `pivot` stand for both axes). */
   channels: string[];
-  from?: number | bigint;
-  to?: number | bigint;
+  /** First scene frame (default: the first key). */
+  from?: number | bigint | null;
+  /** Last scene frame (default: the last key). */
+  to?: number | bigint | null;
 }
 
+/** `{keyCount}`. */
 export interface anim_channel_copy_result {
+  /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
 }
 
+/** `anim.channel.cut` parameters. */
 export interface anim_channel_cut_params {
-  nodeIds?: string[];
+  /** The nodes (default: the selected rows, else the current element). */
+  nodeIds?: string[] | null;
+  /** The channels (`scale` and `pivot` stand for both axes). */
   channels: string[];
-  from?: number | bigint;
-  to?: number | bigint;
+  /** First scene frame (default: the first key). */
+  from?: number | bigint | null;
+  /** Last scene frame (default: the last key). */
+  to?: number | bigint | null;
 }
 
+/** `{keyCount}`. */
 export interface anim_channel_cut_result {
+  /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
 }
 
+/** `anim.channel.paste`'s mode. */
+export type anim_channel_paste_PasteMode = 'merge' | 'replace';
+
+/** `anim.channel.paste` parameters. */
 export interface anim_channel_paste_params {
+  /** The nodes to paste onto. */
   nodeIds: string[];
+  /** The scene frame the earliest copied key lands on. */
   frame: number | bigint;
-  channels?: string[];
-  mode?: 'merge' | 'replace';
+  /** Only these of the copied channels (default: all). */
+  channels?: string[] | null;
+  /** Merge with the target's keys, or replace them over the pasted span. */
+  mode?: anim_channel_paste_PasteMode;
 }
 
+/** `{keyCount}`. */
 export interface anim_channel_paste_result {
+  /** Keys and motion points copied, cut or pasted. */
   keyCount: number;
 }
 
@@ -89626,26 +89808,50 @@ export interface anim_pegOnlyMode_set_result {
   enabled: boolean;
 }
 
+/** `anim.point.copy` parameters. */
 export interface anim_point_copy_params {
-  /** object ID or path reference (10 §3) */
+  /** The motion point. */
   pointId: string;
 }
 
+/** `{pointId, isKeyframe}`. */
 export interface anim_point_copy_result {
-  /** object ID or path reference (10 §3) */
   pointId: string;
   isKeyframe: boolean;
 }
 
+/** A property of a motion point paste (05 §15's table, spec A line 588). */
+export type anim_point_paste_Property = 'x' | 'y' | 'z' | 'tension' | 'continuity' | 'bias' | 'rotation' | 'rotationPivot' | 'scaleX' | 'scaleY' | 'scalePivot';
+
+/** `anim.point.paste` parameters. */
 export interface anim_point_paste_params {
+  /** The points to paste onto. */
   targetPointIds: string[];
-  properties?: ('x' | 'y' | 'z' | 'tension' | 'continuity' | 'bias' | 'rotation' | 'rotationPivot' | 'scaleX' | 'scaleY' | 'scalePivot')[];
+  /** Paste special: only these properties (remembered as the last choice). */
+  properties?: anim_point_paste_Property[] | null;
+  /** Paste special again: the last choice. */
   again?: boolean;
 }
 
+/** A property skipped on some targets, and why (design note 8 §2's table). */
+export interface anim_point_paste_Skipped {
+  /** The property. */
+  property: anim_point_paste_Property;
+  /** Why. */
+  reason: anim_point_paste_SkipReason;
+  /** The targets it was skipped on. */
+  pointIds: string[];
+}
+
+/** Why a property was not written on a target (design note 8 §2's table). */
+export type anim_point_paste_SkipReason = 'copiedControlPoint' | 'notCopied' | 'targetControlPoint' | 'targetChannel' | 'pivotNotForRotation' | 'pivotNotForScaling';
+
+/** `{applied, skipped}`. */
 export interface anim_point_paste_result {
-  applied: boolean[];
-  skipped: string[][];
+  /** The properties written to at least one target. */
+  applied: anim_point_paste_Property[];
+  /** The properties skipped, by reason, with the targets. */
+  skipped: anim_point_paste_Skipped[];
 }
 
 /** No parameters. */

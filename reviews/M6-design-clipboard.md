@@ -1,6 +1,6 @@
 # M6 C6.2a design note 8: the motion-point and channel clipboard (05 §15; F-35's fourth step)
 
-Status: design. Plan: `reviews/M6-C6.2-plan.md` §1.1, §3, §10, §11 (paste special's choices and Paste Special Again:
+Status: built (`commands/anim_clipboard.rs`; the dialogs are C6.2b's). Plan: `reviews/M6-C6.2-plan.md` §1.1, §3, §10, §11 (paste special's choices and Paste Special Again:
 the kernel's last choice, one state). Questions: §8.
 
 ## 1. Scope (kernel; the dialogs are C6.2b's)
@@ -128,6 +128,15 @@ paths giving the same document; channel copy, cut (undo restores, the clipboard 
 replace on 1-D keys and on the path, offsets, n-to-n and one-to-many, refusals); a Timeline key copy pasted by
 `anim.channel.paste`; prechecks against handlers.
 
+**As built.** The paste writes through one narrow function (`put_values`: the point's own members, then the 1-D
+keys at a keyframe target's frame through `put_key`, the key fast path's), one channel edit per node and one
+transaction for all targets, rather than calling `anim.path.point.set` per target (whose time moves and unlocking a
+paste never needs). A copied value outside its channel's domain (a spline passing through scale 0 between keys) is left
+out of the copy, so the clipboard validates; `edit.clipboard.set` refuses such a value (`edit.clipboardInvalid`). The
+availability inventory has the five commands' rows (three new sweep states: `clipboard-point`, `clipboard-keys`,
+`point-pasted-special`). Tests: `tests/c62a_clipboard.rs` (10); `c12_edit_ops` updated as §5 says; the reviewer
+files `c12_r2_contracts`, `c41_r3_review` and `c41` pass unchanged.
+
 ## 7. What does not change
 
 The document format; the clipboard kinds; the cell, element and drawing clipboards.
@@ -137,4 +146,5 @@ The document format; the clipboard kinds; the cell, element and drawing clipboar
 1. **`anim.point.paste`'s result.** Spec A gives `{applied[], skipped[]}` without item types (the generated
    declaration guesses `applied: [bool]`, `skipped: [[id]]`). Proposed, as the owning section reads (05 §15:
    "unavailable properties are … skipped and reported in the result"): `applied: [property]`, `skipped: [{property,
-   reason, pointIds}]`, through a generator override for this command alone (as F-61's). Built on the proposal meanwhile.
+   reason, pointIds}]` (the handler's schema; the generated declaration falls away once the command is implemented).
+   Built on the proposal meanwhile.

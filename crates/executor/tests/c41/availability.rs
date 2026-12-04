@@ -635,6 +635,16 @@ fn apply_state(h: &ExecutorHandle, part: &str, vars: &mut BTreeMap<&'static str,
             ok(h, "edit.copy", json!({ "context": "drawing", "objectIds": [format!("{d}/{s}")] }));
         }
         "clipboard-elements" => ok(h, "edit.copy", json!({ "context": "staging", "objectIds": [BOB] })),
+        // M6 C6.2a (design note 8): a motion point, channel keys, and a paste special done in the session.
+        "clipboard-point" => {
+            ok(h, "anim.point.copy", json!({ "pointId": format!("{BOB}/channel:\"position\"/key:\"24\"") }))
+        }
+        "clipboard-keys" => ok(h, "anim.channel.copy", json!({ "nodeId": BOB, "channels": ["rotation"] })),
+        "point-pasted-special" => ok(
+            h,
+            "anim.point.paste",
+            json!({ "targetPointIds": [format!("{BOB}/channel:\"position\"/key:\"1\"")], "properties": ["x"] }),
+        ),
         "clipboard-elements-gone" => {
             let peg = created_id(h, "peg");
             ok(h, "edit.copy", json!({ "context": "staging", "objectIds": [peg] }));

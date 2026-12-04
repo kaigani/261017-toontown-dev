@@ -46,7 +46,9 @@ All on the sample document (scene `Intro`, drawing element `Bob`) unless named o
 selected in the Timeline); `cell-selected` (Bob's cell at frame 1 selected); `peg-selected` (a peg selected in the Timeline); `locked-element-selected` (Bob locked and
 selected); `camera-selected` (the scene's only camera selected); `sound-current` (a sound element current, which has no
 transformation); `no-camera` (a new project with a drawing element and no camera); `clipboard-empty` (nothing
-copied); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
+copied); `clipboard-point` (Bob's keyframe at frame 24 copied, `anim.point.copy`; M6 C6.2a); `clipboard-keys` (Bob's
+rotation keys copied, `anim.channel.copy`; M6 C6.2a); `point-pasted-special` (a paste special of the copied point's X
+onto Bob's first keyframe, `anim.point.paste {properties}`; M6 C6.2a); `clipboard-cells` (Bob's frame-1 cell copied, Bob current); `clipboard-cells-no-element` (cells copied, then
 the Camera view focused); `frame-3` (Bob current at frame 3); `frame-60` (Bob current at frame 60, after his motion path's last point); `no-project` (no project open); `drawing-view` (the
 Drawing view window made active, M4 C4.2); `painted-zone-selected` (a closed rectangle on a new layer, its zone
 painted and selected, no brush stroke; M4 C4.2); `drawing-view-as-camera` (the Drawing view window switched to the
@@ -205,6 +207,31 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.record.run` | `cell.notApplicable` | unreachable | a drawing whose last exposed cell is blank is skipped (the refusal is caught: nothing to hold) |  |
 | `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
 | `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
+| `anim.point.paste` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
+| `anim.point.paste` | `anim.pasteIncompatible` | precheck | the clipboard holds something other than a motion point (or a target the caller names is not a motion point) | refuse: clipboard-cells {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} · pass: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} |
+| `anim.point.paste` | `arg.invalid` | parameter | both properties and again, or no target |  |
+| `anim.point.paste` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} · pass: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} |
+| `anim.point.paste` | `edit.noPreviousPasteSpecial` | precheck | paste special again before any paste special in the session | refuse: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""], "again": true} · pass: clipboard-point+point-pasted-special {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""], "again": true} |
+| `anim.point.copy` | `anim.notFound` | parameter | the motion point the caller names does not exist |  |
+| `anim.point.copy` | `edit.clipboardInvalid` | unreachable | the point is the document's own and its values are kept inside their domains (`point_item`) |  |
+| `anim.channel.paste` | `anim.frameInvalid` | precheck | the frame, or the end of the pasted keys from it, is outside the target's range | refuse: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 40} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 20} |
+| `anim.channel.paste` | `anim.frameNotInteger` | unreachable | the frame parameter is an integer (its type) |  |
+| `anim.channel.paste` | `anim.notFound` | parameter | a node the caller names does not exist |  |
+| `anim.channel.paste` | `anim.notTransformable` | parameter | a node the caller names has no transformation |  |
+| `anim.channel.paste` | `anim.pasteIncompatible` | precheck | the clipboard holds no channel keys, none of the chosen channels, keys of a number of nodes other than 1 or the targets', or a channel a target kind does not have | refuse: clipboard-cells {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} |
+| `anim.channel.paste` | `arg.invalid` | parameter | no node named |  |
+| `anim.channel.paste` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 1} |
+| `anim.channel.paste` | `element.notFound` | unreachable | `nodeIds` is required: the selection fallback of `nodes` is not taken |  |
+| `anim.channel.cut` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of a node kind's (or a motion path projection) |  |
+| `anim.channel.cut` | `anim.frameInvalid` | execution | removing the copied motion points converts a control point left beyond an end and finds no free frame for it (`remove_point`) |  |
+| `anim.channel.cut` | `anim.notFound` | precheck | the chosen channels have no keys in the range on any node (or a node the caller names does not exist) | refuse: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["skew"]} · pass: element {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "channels": ["rotation"]} |
+| `anim.channel.cut` | `arg.invalid` | parameter | no channel named, or from after to |  |
+| `anim.channel.cut` | `edit.clipboardInvalid` | unreachable | the copied keys and motion points are the document's own objects, valid by construction (`keyframes_clipboard`) |  |
+| `anim.channel.cut` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
+| `anim.channel.copy` | `anim.channelUnsupported` | parameter | a channel the caller names is not one of the node kind's (or a motion path projection) |  |
+| `anim.channel.copy` | `anim.notFound` | precheck | the chosen channels have no keys in the range (or the node the caller names does not exist) | refuse: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["skew"]} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "channels": ["rotation"]} |
+| `anim.channel.copy` | `arg.invalid` | parameter | no channel named, or from after to |  |
+| `anim.channel.copy` | `edit.clipboardInvalid` | unreachable | the copied keys and motion points are the document's own objects, valid by construction (`keyframes_clipboard`) |  |
 | `anim.segment.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.segment.set` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.set` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
@@ -306,6 +333,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.clipboard.apply` | `edit.wrongElementType` | unreachable | `paste_elements` pastes an elements clipboard: this is a refusal of another kind's branch of `paste` |  |
 | `cell.clipboard.apply` | `element.notCellBased` | unreachable | `applicable` admits only cell-based kinds before the column lookup, and every cell-based element is a column of its scene (04 §13.20: a peg reports `cell.notApplicable`, E-67) |  |
 | `cell.clipboard.apply` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `cell.clipboard.apply` | `anim.notFound` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
+| `cell.clipboard.apply` | `anim.pasteIncompatible` | unreachable | it pastes a cells or elements clipboard only (`clipboard_cells`): the motion point branch of `paste` is not taken |  |
 | `cell.blank.add` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `cell.blank.add` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `cell.blank.add` | `cell.noTarget` | precheck | no cell selection and no current element (or a blank current cell) | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
@@ -790,6 +819,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.copy` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
 | `edit.copy` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.copy` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
+| `edit.copy` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cut` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cut` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.cut` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -798,6 +828,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cut` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.cut` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cut` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cutSpecial` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cutSpecial` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -806,6 +837,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cutSpecial` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.cutSpecial` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cutSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.cutSpecial` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.delete` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.delete` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -824,6 +856,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.paste` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-cells · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.paste` | `edit.wrongElementType` | precheck | the target or a selected element has no exposure | refuse: clipboard-cells+peg-current {"context": "xsheet"} · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.paste` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.paste` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
+| `edit.paste` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
 | `edit.pasteAsNewElement` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `edit.pasteAsNewElement` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty · pass: clipboard-cells |
 | `edit.pasteAsNewElement` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-elements · pass: clipboard-cells |
@@ -838,6 +872,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.pasteSpecial` | `edit.pasteNotAllowed` | precheck | the clipboard's kind does not paste here | refuse: clipboard-cells · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.pasteSpecial` | `edit.wrongElementType` | precheck | the target or a selected element has no exposure | refuse: clipboard-cells+peg-current {"context": "xsheet"} · pass: clipboard-cells {"context": "xsheet"} |
 | `edit.pasteSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `edit.pasteSpecial` | `anim.notFound` | unreachable | the targets are resolved and filtered to motion points before the paste (`resolve_objects`) |  |
+| `edit.pasteSpecial` | `anim.pasteIncompatible` | unreachable | the motion point branch runs on a motion point clipboard, onto targets filtered to motion points |  |
 | `edit.undo` | `undo.notTop` | parameter | the step the caller names (`ifTop`) is not the most recent one |  |
 | `element.annotation.set` | `element.notDrawing` | parameter | the element the caller names is not a drawing element |  |
 | `element.annotation.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |

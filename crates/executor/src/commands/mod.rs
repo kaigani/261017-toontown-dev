@@ -14,6 +14,7 @@ pub(crate) mod anim_hierarchy;
 pub(crate) mod anim_key;
 pub(crate) mod anim_node;
 pub(crate) mod anim_path;
+pub(crate) mod anim_clipboard;
 pub(crate) mod anim_record;
 pub(crate) mod anim_tool;
 pub(crate) mod anim_transform;
@@ -518,6 +519,11 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_record::ANIM_RECORD_OPTIONS_GET,
     &anim_record::ANIM_RECORD_OPTIONS_SET,
     &anim_record::ANIM_RECORD_RUN,
+    &anim_clipboard::ANIM_POINT_COPY,
+    &anim_clipboard::ANIM_POINT_PASTE,
+    &anim_clipboard::ANIM_CHANNEL_COPY,
+    &anim_clipboard::ANIM_CHANNEL_CUT,
+    &anim_clipboard::ANIM_CHANNEL_PASTE,
     &anim_path::ANIM_PATH_LOCK_DEPTH_SET,
     &anim_function::ANIM_FUNCTION_LIST,
     &anim_function::ANIM_FUNCTION_GET,

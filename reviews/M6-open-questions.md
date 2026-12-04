@@ -8,4 +8,4 @@ ledger of `reviews/M6-C6.1-plan.md`.
 
 `anim.point.paste`'s result: spec A gives `{applied[], skipped[]}` untyped (the generated declaration guesses
 `applied: [bool]`, `skipped: [[id]]`). Proposed: `applied: [property]`, `skipped: [{property, reason, pointIds}]`
-through a generator override for this command alone, as F-61's. Details: `reviews/M6-design-clipboard.md` §2, §8.
+(the handler's schema). Details: `reviews/M6-design-clipboard.md` §2, §8.
