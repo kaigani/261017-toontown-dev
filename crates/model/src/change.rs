@@ -332,7 +332,11 @@ pub fn diff(before: &Document, after: &Document) -> Result<Vec<(OwnChange, OwnOb
         // As the appended-nodes diff (F-52: the commit oracle left on for it): debug builds require the general diff's
         // records, byte for byte.
         #[cfg(debug_assertions)]
-        debug_assert_eq!(fast, general_diff(before, after)?, "the keyed-elements diff equals the general diff");
+        debug_assert_eq!(
+            as_records(&fast),
+            as_records(&general_diff(before, after)?),
+            "the keyed-elements diff's records equal the general diff's"
+        );
         return Ok(fast);
     }
     general_diff(before, after)
@@ -387,17 +391,21 @@ fn appended_nodes_diff(before: &Document, after: &Document) -> Result<Option<Vec
 /// The change records of the animation commands' key edits without serialising whole elements (ruling F-29, design
 /// note 5 §3.1 step 4; F-52): the snapshots differ in element entries only, each kept everything but some of its
 /// channels, and the set of channels is the same. The general diff then finds records only inside the channels that
-/// differ (the element's own view holds its channels' stubs, unchanged), so their own objects alone are collected,
-/// on each side, in the element's channel order, and compared as the general diff compares them. `None` for any other
-/// change.
+/// differ (the element's own view holds its channels' stubs, unchanged). For each such channel, in the element's
+/// channel order: a channel whose keys alone changed, with its kept keys in order, gives a record per key added,
+/// removed or changed (its JSON only) and, when its keys' membership changed, the channel's record with the stub
+/// patch the general diff computes for its `keys` list; any other changed channel is diffed object by object as the
+/// general diff does. The records come in the general diff's order (each changed object in collect order; every
+/// deletion at the end, in the old order). A record's object JSON is the general diff's only where it was computed;
+/// the change records (kind, key, type, parent, index, patch) are the same, which the debug oracle checks. `None` for
+/// any other change.
 fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec<(OwnChange, OwnObject)>>, ModelError> {
     let keys: Vec<EntryKey> = after.entry_keys();
     if keys != before.entry_keys() {
         return Ok(None);
     }
-    let mut old: HashMap<String, OwnObject> = HashMap::new();
-    let mut old_order: Vec<String> = Vec::new();
-    let mut new: Vec<OwnObject> = Vec::new();
+    let mut out: Vec<(OwnChange, OwnObject)> = Vec::new();
+    let mut deleted: Vec<(OwnChange, OwnObject)> = Vec::new();
     let mut any = false;
     for k in keys.iter().filter(|k| !before.same_entry(after, k)) {
         let EntryKey::Element(id) = k else { return Ok(None) };
@@ -413,42 +421,33 @@ fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec
                 continue;
             }
             any = true;
-            let mut was = Vec::new();
-            if bch.points == ach.points {
-                // The keys that differ only (added, removed, or changed), and the channel's own view: the unchanged
-                // keys would compare equal in the general diff and give no record.
-                let by_id: HashMap<&str, &crate::entities::channel::Key> =
-                    bch.keys.iter().flatten().map(|k| (k.id.as_str(), k)).collect();
-                let now: std::collections::HashSet<&str> = ach.keys.iter().flatten().map(|k| k.id.as_str()).collect();
-                let mut differ: std::collections::HashSet<&str> = std::collections::HashSet::new();
-                for k in ach.keys.iter().flatten() {
-                    if by_id.get(k.id.as_str()).is_none_or(|b| *b != k) {
-                        differ.insert(k.id.as_str());
-                    }
-                }
-                for k in bch.keys.iter().flatten() {
-                    if !now.contains(k.id.as_str()) {
-                        differ.insert(k.id.as_str());
-                    }
-                }
-                channel_objects(key, i, bch, &differ, &mut was)?;
-                channel_objects(key, i, ach, &differ, &mut new)?;
-            } else {
+            if !keys_only_records(key, i, bch, ach, &mut out, &mut deleted)? {
+                let (mut was, mut now) = (Vec::new(), Vec::new());
                 collect(crate::object::to_json(bch)?, ObjectType::Channel, Some(key), i, ("", ""), &mut was);
-                collect(crate::object::to_json(ach)?, ObjectType::Channel, Some(key), i, ("", ""), &mut new);
-            }
-            for o in was {
-                old_order.push(o.key.clone());
-                old.insert(o.key.clone(), o);
+                collect(crate::object::to_json(ach)?, ObjectType::Channel, Some(key), i, ("", ""), &mut now);
+                compare_objects(was, now, &mut out, &mut deleted);
             }
         }
     }
     if !any {
         return Ok(None);
     }
-    let mut out = Vec::new();
+    out.extend(deleted);
+    Ok(Some(out))
+}
+
+/// The general diff's comparison of two lists of own objects: each new object created or modified, in its order; the
+/// old objects not in the new list deleted (appended to `deleted`, in the old order).
+fn compare_objects(
+    was: Vec<OwnObject>,
+    now: Vec<OwnObject>,
+    out: &mut Vec<(OwnChange, OwnObject)>,
+    deleted: &mut Vec<(OwnChange, OwnObject)>,
+) {
+    let order: Vec<String> = was.iter().map(|o| o.key.clone()).collect();
+    let mut old: HashMap<String, OwnObject> = was.into_iter().map(|o| (o.key.clone(), o)).collect();
     let mut seen = std::collections::HashSet::new();
-    for o in new {
+    for o in now {
         seen.insert(o.key.clone());
         match old.get(&o.key) {
             None => out.push((OwnChange::Created, o)),
@@ -459,63 +458,112 @@ fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec
             Some(_) => {}
         }
     }
-    for k in old_order {
+    for k in order {
         if !seen.contains(&k)
             && let Some(o) = old.remove(&k)
         {
-            out.push((OwnChange::Deleted, o));
+            deleted.push((OwnChange::Deleted, o));
         }
     }
-    Ok(Some(out))
 }
 
-/// The own objects of channel `c` (element `element`'s channel at `index`) as `collect` gives them, but of the keys in
-/// `keys` only (the others are left out: the caller compares only what differs): those keys in their order, then the
-/// channel's own view (its fields without `rev`, its keys and points as stubs).
-fn channel_objects(
+/// The records of a channel whose keys alone changed (its other fields and points equal, its kept keys in order):
+/// `false` when that does not hold (the caller compares the channel's objects).
+fn keys_only_records(
     element: &str,
     index: usize,
-    c: &crate::entities::channel::Channel,
-    keys: &std::collections::HashSet<&str>,
-    out: &mut Vec<OwnObject>,
-) -> Result<(), ModelError> {
-    let cid = c.id.as_str();
-    for (j, k) in c.keys.iter().flatten().enumerate() {
-        if keys.contains(k.id.as_str()) {
-            let mut json = crate::object::to_json(k)?;
-            if let Value::Object(m) = &mut json {
-                m.shift_remove("rev");
+    was: &crate::entities::channel::Channel,
+    now: &crate::entities::channel::Channel,
+    out: &mut Vec<(OwnChange, OwnObject)>,
+    deleted: &mut Vec<(OwnChange, OwnObject)>,
+) -> Result<bool, ModelError> {
+    use crate::entities::channel::Key;
+    let (Some(ka), Some(kb)) = (was.keys.as_deref(), now.keys.as_deref()) else { return Ok(false) };
+    if was.shell_clone() != now.shell_clone() || was.points != now.points {
+        return Ok(false);
+    }
+    let old_ids: HashMap<&str, usize> = ka.iter().enumerate().map(|(i, k)| (k.id.as_str(), i)).collect();
+    let new_ids: HashMap<&str, usize> = kb.iter().enumerate().map(|(j, k)| (k.id.as_str(), j)).collect();
+    if old_ids.len() != ka.len() || new_ids.len() != kb.len() {
+        return Ok(false);
+    }
+    let kept_old = ka.iter().filter(|k| new_ids.contains_key(k.id.as_str())).map(|k| k.id.as_str());
+    let kept_new = kb.iter().filter(|k| old_ids.contains_key(k.id.as_str())).map(|k| k.id.as_str());
+    if !kept_old.eq(kept_new) {
+        return Ok(false);
+    }
+    let cid = now.id.as_str();
+    let own = |k: &Key| -> Result<Value, ModelError> {
+        let mut v = crate::object::to_json(k)?;
+        if let Value::Object(m) = &mut v {
+            m.shift_remove("rev");
+        }
+        Ok(v)
+    };
+    let object = |k: &Key, j: usize, json: Value| OwnObject {
+        key: format!("{cid}/{}", k.id.as_str()),
+        ty: ObjectType::Key,
+        parent: Some(cid.to_owned()),
+        index: j,
+        json,
+    };
+    // The keys, in the new order: created, or modified where their content changed.
+    for (j, k) in kb.iter().enumerate() {
+        match old_ids.get(k.id.as_str()).and_then(|i| ka.get(*i)) {
+            None => out.push((OwnChange::Created, object(k, j, own(k)?))),
+            Some(prev) if prev != k => {
+                let next = own(k)?;
+                let patch = diff_json(&own(prev)?, &next, "", ObjectType::Key);
+                out.push((OwnChange::Modified(patch), object(k, j, next)));
             }
-            out.push(OwnObject {
+            Some(_) => {}
+        }
+    }
+    // The channel, after its keys: its own view changed only if the keys' membership did (the stub list's patch, as
+    // `diff_collection` gives it for kept items in order: removes from the end, then the additions at their indices).
+    let stub = |k: &Key| json!({ "id": k.id.as_str(), "type": ObjectType::Key.as_str() });
+    let mut patch = Vec::new();
+    for (i, k) in ka.iter().enumerate().rev() {
+        if !new_ids.contains_key(k.id.as_str()) {
+            patch.push(PatchOp::remove(format!("/keys/{i}"), stub(k)));
+        }
+    }
+    for (j, k) in kb.iter().enumerate() {
+        if !old_ids.contains_key(k.id.as_str()) {
+            patch.push(PatchOp::add(format!("/keys/{j}"), stub(k)));
+        }
+    }
+    if !patch.is_empty() {
+        let channel = OwnObject {
+            key: cid.to_owned(),
+            ty: ObjectType::Channel,
+            parent: Some(element.to_owned()),
+            index,
+            json: Value::Null,
+        };
+        out.push((OwnChange::Modified(patch), channel));
+    }
+    // The removed keys, in the old order.
+    for (i, k) in ka.iter().enumerate() {
+        if !new_ids.contains_key(k.id.as_str()) {
+            let o = OwnObject {
                 key: format!("{cid}/{}", k.id.as_str()),
                 ty: ObjectType::Key,
                 parent: Some(cid.to_owned()),
-                index: j,
-                json,
-            });
+                index: i,
+                json: own(k)?,
+            };
+            deleted.push((OwnChange::Deleted, o));
         }
     }
-    let shell = crate::entities::channel::Channel { keys: None, points: None, ..c.shell_clone() };
-    let mut own = crate::object::to_json(&shell)?;
-    if let Value::Object(m) = &mut own {
-        m.shift_remove("rev");
-        if let Some(keys) = &c.keys {
-            let stubs = keys.iter().map(|k| json!({ "id": k.id.as_str(), "type": ObjectType::Key.as_str() }));
-            m.insert("keys".into(), Value::Array(stubs.collect()));
-        }
-        if let Some(points) = &c.points {
-            let stubs = points.iter().map(|p| json!({ "id": p.id.as_str(), "type": ObjectType::MotionPoint.as_str() }));
-            m.insert("points".into(), Value::Array(stubs.collect()));
-        }
-    }
-    out.push(OwnObject {
-        key: cid.to_owned(),
-        ty: ObjectType::Channel,
-        parent: Some(element.to_owned()),
-        index,
-        json: own,
-    });
-    Ok(())
+    Ok(true)
+}
+
+/// What a change record carries of a computed change: its kind and patch, the object's key, type, parent and index
+/// (not its own view's JSON, which no record holds). The debug oracle of the fast diffs compares these.
+#[cfg(debug_assertions)]
+fn as_records(v: &[(OwnChange, OwnObject)]) -> Vec<(OwnChange, String, ObjectType, Option<String>, usize)> {
+    v.iter().map(|(c, o)| (c.clone(), o.key.clone(), o.ty, o.parent.clone(), o.index)).collect()
 }
 
 fn general_diff(before: &Document, after: &Document) -> Result<Vec<(OwnChange, OwnObject)>, ModelError> {

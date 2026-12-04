@@ -179,7 +179,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                 budget.spend(1)?;
                 match c.as_str() {
                     "position" => {
-                        if !edit.points().iter().any(|q| frame_of(q) == Some(local)) {
+                        if !edit.has_point_at(local) {
                             put_motion_key(cx, &mut edit, &data, local, [None; 3])?;
                             keyed.push(c.clone());
                         }
@@ -187,7 +187,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                     "velocity" => {
                         let path = edit_path(&edit, &data)?;
                         if !motion_frames(&path).contains(&f)
-                            && !edit.keys("velocity").iter().any(|k| frame_of(k) == Some(local))
+                            && !edit.has_key_at("velocity", local)
                             && path.key_indices().len() >= 2
                         {
                             let j = tt_anim::tcb::key_segment(&path, f);
@@ -199,7 +199,7 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                         }
                     }
                     channel => {
-                        if !edit.keys(channel).iter().any(|k| frame_of(k) == Some(local)) {
+                        if !edit.has_key_at(channel, local) {
                             let v = pose_value(&data, channel, f);
                             put_key(cx, &mut edit, e, channel, local, v)?;
                             keyed.push(c.clone());

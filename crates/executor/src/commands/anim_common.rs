@@ -382,6 +382,22 @@ impl ChannelEdit {
         list("keys").iter().chain(list("points").iter()).filter_map(|k| k.get("frame")?.as_f64()).collect()
     }
 
+    /// Whether channel `name` has a key at `local` (read typed where the channel is held typed).
+    pub(crate) fn has_key_at(&self, name: &str, local: u32) -> bool {
+        match self.typed.get(name) {
+            Some(c) => c.keys().iter().flatten().any(|k| *k.frame() == local),
+            None => self.keys(name).iter().any(|k| frame_of(k) == Some(local)),
+        }
+    }
+
+    /// Whether the motion path has a point at `local` (read typed where the channel is held typed).
+    pub(crate) fn has_point_at(&self, local: u32) -> bool {
+        match self.typed.get("position") {
+            Some(c) => c.points().iter().flatten().any(|p| *p.frame() == Some(local)),
+            None => self.points().iter().any(|q| frame_of(q) == Some(local)),
+        }
+    }
+
     /// The keys of a 1-D channel as JSON (empty when it does not exist).
     pub(crate) fn keys(&self, name: &str) -> Vec<Value> {
         if let Some(c) = self.json.get(name) {
