@@ -1,0 +1,130 @@
+# M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
+
+Status: design, before code (F-35's second step: the Motion tool and the editor's state and plot). Plan:
+`reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order). Questions: §8.
+
+## 1. Scope
+
+| Part | What lands in C6.2a (kernel) | Left to C6.2b (window) |
+|---|---|---|
+| The Motion tool | `anim.tool.set {tool: "motion"}` enabled; its press, drag and release in the gesture kernel in all three scene views (05 §5.6) | drawing the points and the indicator, the cursor |
+| Motion-point selection | `anim.path.point.select` (05 §9.6), the selection in the `functionEditor` edit context's motion points (`edit_ops`) | Previous / Next Motion Point in the views' menu |
+| The function editor's state | `anim.functionEditor.open`, `.get`, `.syncFrame.set`, `.view.set` (05 §11.1-§11.2), saved with the workspace's panel state, `shell.functionEditor` on change | the panel |
+| The plot answer | a host read of what the plot shows (F-33), with a drag preview through the same read | drawing it |
+
+The commands keep the schemas Spec A declares (`crates/registry/src/declared.json`); prechecks equal the handlers
+(O-24); each gets its availability row (`docs/availability-inventory.md`) and its examples. The wedge drag, recording
+and the clipboard commands are later steps (F-35).
+
+## 2. The Motion tool in the gesture kernel (05 §5.6)
+
+**Press** (`scene_gesture::press`, the priority of 05 line 354 that C6.1 already reserves): the current tool's handle
+(Motion has none) > **a motion point of the selected node** > a frame marker > **a motion point of another node** >
+**the selected node's path** (between points) > content > camera. The overlay the press reads (`build_for_pick`) gains
+each shown path's motion points in view pixels with their kind (keyframe, control point) and ID, and the current-frame
+indicator on the selected node's path. New grabs:
+
+| Grab | Picked by | Click (no move past the drag threshold) | Drag |
+|---|---|---|---|
+| `Point {node, point, kind}` | within the handle distance of a drawn point | `anim.path.point.select {pointIds: [point], moveCurrentFrame: false}` | `anim.path.point.set {pointIds: [point], x, y, z}`: the point moved in the view's two axes (Top X/Z, Side Z/Y, Camera in the node's own depth plane, as C6.1's moves) |
+| `PathAt {node, segment, s}` | within the pick distance of the path, between points | `anim.path.point.add {nodeId, kind: "control", at: {segment, s}}` | none (a drag from the path is a rubber band, as an empty press) |
+| `Indicator {node}` | the current-frame indicator | `anim.path.point.add {nodeId, kind: "key"}` at the current frame and position | as a node drag |
+| (the add-key modifier, anywhere) | the modifier held at the press | `anim.path.point.add {nodeId, kind: "key", position}` at the current frame, at the clicked position in the view's two axes | none |
+| `Node {node}` | the node's content or camera symbol | selects it (as Select) | the keyframe at the current frame moved (`anim.path.point.set`), or one created there at the new position (`anim.path.point.add {kind: "key", position}`) |
+
+Each release is one command, one undo step; the press records its grab (design note 2 §7) and an agent's change during
+the gesture waits (D-12), as C6.1's tools. Locked nodes, nodes without a path where a point is needed, and frames out of
+the node's range refuse with the commands' own codes (`anim.frameInvalid`, `anim.keyExists`, `anim.pathEndConverted`
+as a warning). **The drag's preview** follows F-33's rule for the plot: the window moves the grabbed square in view
+pixels and reads the path as it would be (`scene_path_preview {viewId, nodeId, pointId, to}`, a host read answering the
+path's polyline and points as the overlay draws them, the point moved); never a command per move; the committed path
+equals the last preview (a test).
+
+## 3. Motion-point selection (`anim.path.point.select`, 05 §9.6)
+
+`{pointIds?, nodeId?, relation?, moveCurrentFrame = true}`: `pointIds` selects those points (one node's; `channelId/
+pointId` compound IDs, ID-03); `nodeId` with `relation` steps from the selected point (or from the current frame when
+none is selected) to the next or previous one along the path. When the newly selected point is a keyframe and
+`moveCurrentFrame` holds, the current frame moves to it (05 §9.6's design decision). The selection is the
+`functionEditor` edit context's motion-point selection, so cut, copy, paste and delete act on it (01 §6.2; `edit_ops`
+already reads it); it is announced as other selections are (`shell.selection`). Spec A declares no refusal
+codes for it; the existing ones apply: an unknown point (`ref.notFound`), points of two nodes, or neither `pointIds`
+nor `nodeId` (`arg.invalid`), a node without a motion path or no point in the given direction (`anim.notFound`, 05's
+code).
+
+## 4. The function editor's state (05 §11.1-§11.2)
+
+One editor per window, the shell's state (`ui`, not the document):
+`{nodeId, channel, projection, selectedFrames, syncFrame, sync, view: {zoomX, zoomY, scrollX, scrollY, grid,
+showPanel, showToolbars, panelSide}}`, saved with the workspace's other panel state as the Timeline's view is (M5).
+
+- **`anim.functionEditor.open {nodeId?, channel, projection?}`**: the node (default: the current element), the channel
+  (one the channel picker lists for the node, 05 §11.2's table; else `anim.channelUnsupported`), the projection (`x`,
+  `y` or `z` for the motion path, `x` or `y` for the pivot path; required there and refused elsewhere with
+  `arg.invalid`); shows the panel (`window.panel.show functionEditor`). Result `{editorId}`: the window's editor
+  (`functionEditor:<windowId>`).
+- **Following the selection** (05 §11.1): when the selected node changes, `nodeId` follows; the channel stays if the new
+  node has it, else the first the picker lists; the projection stays where it applies. A document change that removes
+  the node or the channel leaves the editor showing nothing (`nodeId` empty; the header says so).
+- **`anim.functionEditor.get`** answers the declared `{nodeId, channel, projection, selectedFrames, syncFrame, view}`:
+  `syncFrame` is the editor's selected frame (the scene's current frame while Sync is on), `view` the view state as a
+  JSON string (the declared type), which also carries `sync` (§8 question 2).
+- **`anim.functionEditor.syncFrame.set {enabled}`**: Sync on or off (05 §11.2); on, the editor's frame follows the
+  current frame and a click in the plot sets the current frame (`anim.frame.set` from the window).
+- **`anim.functionEditor.view.set {fit?, grid?, zoomX?, zoomY?, showPanel?, showToolbars?, panelSide?}`**: `fit` sets the
+  zoom and scroll so the curve fills the plot (computed by the kernel from the curve's extent and the last plot size the
+  window reported); answers `{state}` (the view state as a JSON string).
+- **`shell.functionEditor`** announces each change; the window reads `anim.functionEditor.get` again (the Timeline's
+  pattern).
+
+## 5. The plot answer (F-33)
+
+A host read on the document thread, as the Timeline's and the Exposure Sheet's views (`ExecutorHandle::function_plot`,
+a Tauri command beside `xsheet_view`): `{windowId, width, height}` for the window's editor, or `{nodeId, channel,
+projection, frames: [from, to], width, height}` for a test or an agent's reading. It answers, in plot pixels from the
+view state (zoom, scroll):
+
+- `curve`: one sample a pixel column (frame → value through 05 §10.3's evaluation, the kernel's `anim_eval`, the
+  path's projected coordinate for a path projection: the effective position, static offset plus animated, 05 §11.2);
+  gaps where the node holds no value; constant segments flagged;
+- `keys`: each key point's frame, value and pixel position, with its left and right handles in pixels (from the
+  `{dt, dv}` offsets, `spline` only) and whether its segment is constant;
+- `controlPoints` (path projections): each control point at its derived passage frame and value (only the value is
+  editable, 05 §11.4);
+- `currentFrame` and `selectedFrames` in pixels; the rulers' labels (frames; values in `staging.units.*`, degrees for
+  angles, W/E, S/N, B/F on path projections);
+- `preview` (optional parameter `{key | handle | controlPoint, to}`): the same answer as if the grabbed item were at
+  `to`, so a drag previews through the read and the committed curve equals the last preview (F-33, a test).
+
+Budget (the plan's §12): a 1,000-key channel at 1,000 columns at most 20 ms p95 (release, pinned both ways); at most 50
+times the 10-key channel; CI shape 200 ms ceiling.
+
+## 6. Tests
+
+- The Motion tool: each row of §2's table in each of the three views (press → grab, release → the command's effect on
+  the document), with a locked node and a node without a path; the D-12 hold during a Motion drag; the preview equals the
+  commit.
+- `anim.path.point.select`: by IDs, next and previous from a point and from the current frame, the current frame moving
+  only to a keyframe and only with `moveCurrentFrame`; the edit context's delete then removes the selected point.
+- The editor: open on each channel kind (and the refusals), the selection following (the channel kept, replaced, the
+  node removed), Sync, view.set's fit against the curve's extent, the state saved and restored with the workspace.
+- The plot: the samples equal `anim.evaluate` at the columns' frames (a property test over random channels), the key
+  and handle pixels equal the model's offsets mapped, the preview equals the commit; the budget's receipt.
+- Three-way rows (agent command = gesture = expected document) for each Motion gesture; availability rows; the
+  parity gate (`reads.json`) for the new reads.
+
+## 7. What does not change
+
+The commands' semantics (`anim.path.point.*`, `anim.function.*`: M3 C3.2's), the document format, the other tools'
+gestures and priorities.
+
+## 8. Questions for the orchestrator
+
+1. **A click on a keyframe in the views.** 05 §5.6 says a click selects the point; 05 §9.6 moves the current frame when
+   Previous / Next lands on a keyframe. Proposed: a click selects without moving the current frame
+   (`moveCurrentFrame: false`); Previous / Next move it. Agree?
+2. **The declared `anim.functionEditor.get` result** has no field for Sync and types `view` as a string (Spec A). Proposed:
+   `view` is the view state as a JSON string that also carries `sync`, and `syncFrame` is the editor's selected frame.
+   Or should a spec issue ask for `sync: bool` and `view` as an object (Spec A is the user's to edit)?
+3. **The Motion drag's preview** through a host read (`scene_path_preview`) as F-33 rules for the plot, rather than the
+   window moving only the square until the release. Agree?
