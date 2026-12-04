@@ -586,3 +586,39 @@ pub(crate) fn coalesce_changed(effects: &mut Vec<crate::cx::Effect>) {
         effects.remove(i);
     }
 }
+
+// ----- anim.camera.select ------------------------------------------------------------------------------------------------
+
+/// The current scene's current camera (`anim.notFound` when the scene has none).
+fn current_camera(cx: &Cx) -> Result<Id, CommandError> {
+    let doc = cx.document()?;
+    let scene = scene_id(cx, None)?;
+    doc.scene(&scene)
+        .and_then(|s| s.current_camera_id().clone())
+        .filter(|c| doc.element(c).is_some())
+        .ok_or_else(|| not_found("current camera", scene.as_str()))
+}
+
+/// `anim.camera.select`'s precheck: the handler's check (the current scene has a current camera).
+pub(crate) fn precheck_select(cx: &Cx, _v: &Value) -> Result<(), CommandError> {
+    current_camera(cx).map(|_| ())
+}
+
+#[command(
+    id = "anim.camera.select",
+    precheck = precheck_select,
+    kind = ui,
+    label = "Select Current Camera",
+    scopes = [ui],
+    needs_project,
+    example(title = "Select the current scene's camera", params = "{}"),
+    gui = "Animation menu: Select Current Camera (05 §6.2; window M6 C6.2b)",
+)]
+pub(crate) fn anim_camera_select(cx: &mut Cx, _p: NoParams) -> Result<CameraResult, CommandError> {
+    // 05 §6.2: selected in the views and in the Timeline (the window shows its properties from the selection).
+    let camera = current_camera(cx)?;
+    let ids = vec![camera.as_str().to_owned()];
+    cx.app_mut().set_selection(super::common::EditContext::Staging.as_str(), ids.clone());
+    cx.app_mut().set_selection(super::common::EditContext::Timeline.as_str(), ids);
+    Ok(CameraResult { camera_id: camera.as_str().to_owned() })
+}

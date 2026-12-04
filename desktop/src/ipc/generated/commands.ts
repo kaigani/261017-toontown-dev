@@ -384,14 +384,13 @@ export const COMMAND_INDEX = {
   },
   "anim.camera.select": {
     kind: "ui",
-    label: "Select the current camera",
+    label: "Select Current Camera",
     summary: "Select the current camera",
     params: "anim.camera.select.params",
     result: "anim.camera.select.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.2",
   },
   "anim.camera.set": {
     kind: "action",
@@ -1312,14 +1311,13 @@ export const COMMAND_INDEX = {
   },
   "anim.record.completed": {
     kind: "event",
-    label: "A motion recording",
+    label: "Motion recording completed",
     summary: "A motion recording (interactive or by command) finished",
     params: "anim.record.completed.params",
     result: "anim.record.completed.result",
     examples: [
       {},
     ],
-    milestone: "M6 C6.2",
     event: true,
   },
   "anim.record.options.get": {
@@ -13128,28 +13126,24 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.camera.select.params": {
-    title: "anim.camera.select parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "anim.camera.select.result": {
-    title: "anim.camera.select result",
+    title: "CameraResult",
+    description: "`{cameraId}`.",
     type: "object",
     properties: {
       cameraId: {
+        description: "The camera.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "cameraId",
     ],
-    "x-spec": "`{cameraId}`",
-    additionalProperties: false,
   },
   "anim.camera.set.Xyz": {
     description: "A partial 3-D point parameter.",
@@ -18456,28 +18450,31 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.record.completed.params": {
-    title: "anim.record.completed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "anim.record.completed.result": {
-    title: "anim.record.completed result",
+    title: "RecordCompleted",
+    description: "`anim.record.completed` payload (05 §14; spec A line 592).",
     type: "object",
     properties: {
       nodeId: {
+        description: "The recorded node.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       firstFrame: {
-        type: "number",
+        description: "The first recorded scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       lastFrame: {
-        type: "number",
+        description: "The last recorded scene frame.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -18485,9 +18482,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "firstFrame",
       "lastFrame",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{nodeId, firstFrame, lastFrame}`",
-    additionalProperties: false,
   },
   "anim.record.options.get.params": {
     title: "NoParams",
@@ -88434,10 +88428,12 @@ export interface anim_camera_list_result {
   cameras: anim_camera_list_ListedCamera[];
 }
 
+/** No parameters. */
 export type anim_camera_select_params = Record<string, unknown>;
 
+/** `{cameraId}`. */
 export interface anim_camera_select_result {
-  /** object ID or path reference (10 §3) */
+  /** The camera. */
   cameraId: string;
 }
 
@@ -89996,14 +89992,16 @@ export interface anim_projection_get_result {
   nodes: anim_projection_get_ProjectedNode[];
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type anim_record_completed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `anim.record.completed` payload (05 §14; spec A line 592). */
 export interface anim_record_completed_result {
-  /** object ID or path reference (10 §3) */
+  /** The recorded node. */
   nodeId: string;
+  /** The first recorded scene frame. */
   firstFrame: number;
+  /** The last recorded scene frame. */
   lastFrame: number;
 }
 

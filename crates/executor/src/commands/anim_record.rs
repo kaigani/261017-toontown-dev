@@ -536,3 +536,32 @@ pub(crate) fn anim_record_run(cx: &mut Cx, p: RunParams) -> Result<RunResult, Co
         channels: channels.iter().map(|c| (*c).to_owned()).collect(),
     })
 }
+
+// ----- anim.record.completed -------------------------------------------------------------------------------------------
+
+/// `anim.record.completed` payload (05 §14; spec A line 592).
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RecordCompleted {
+    /// The recorded node.
+    node_id: String,
+    /// The first recorded scene frame.
+    first_frame: u32,
+    /// The last recorded scene frame.
+    last_frame: u32,
+}
+
+#[command(
+    id = "anim.record.completed",
+    kind = event,
+    label = "Motion recording completed",
+    scopes = [read],
+    example(title = "Subscribe (events take no parameters)", params = "{}"),
+    agent_only = "an event delivered to subscribers",
+)]
+pub(crate) fn anim_record_completed(
+    _cx: &mut Cx,
+    _p: super::common::NoParams,
+) -> Result<RecordCompleted, CommandError> {
+    Err(super::common::event_not_invocable("anim.record.completed"))
+}

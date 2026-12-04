@@ -71,6 +71,11 @@
       "section": "05 §14.2",
       "location": "the motion recording options panel (window M6 C6.2b)"
     },
+    "anim.camera.select": {
+      "owner": "M6 C6.2",
+      "section": "05 §6.2",
+      "location": "Animation menu: Select Current Camera (window M6 C6.2b)"
+    },
     "anim.point.copy": {
       "owner": "M6 C6.2",
       "section": "05 §15 (cut / copy / paste point); 01 §6.3",

@@ -301,6 +301,15 @@
       "varies": []
     }
   ],
+  "anim.camera.select": [
+    {
+      "title": "Select the current scene's camera",
+      "result": {
+        "cameraId": "el_01K742SG0ZZYY8HE4MW501XMJV"
+      },
+      "varies": []
+    }
+  ],
   "anim.camera.set": [
     {
       "title": "Widen and roll the Intro camera",

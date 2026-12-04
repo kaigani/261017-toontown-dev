@@ -147,3 +147,21 @@ fn the_window_release_and_the_agents_command_give_the_same_document() {
     let press = window.scene_press(json!({"view": "sideView", "x": now.0, "y": now.1})).unwrap();
     assert_eq!(press["grab"], json!({"kind": "wedge", "cameraId": camera_id(&window)}), "{press}");
 }
+
+/// 05 §6.2 (`anim.camera.select`, the plan's pair "Select Current Camera and the scene's current camera"): the current
+/// camera selected in the views and the Timeline, the same one `anim.camera.current.get` names.
+#[test]
+fn select_current_camera_selects_the_scenes_current_camera_in_the_views_and_the_timeline() {
+    let h = ready("select");
+    let current = ok(&h, "anim.camera.current.get", json!({}))["cameraId"].clone();
+    let r = ok(&h, "anim.camera.select", json!({}));
+    assert_eq!(r["cameraId"], current);
+    for context in ["staging", "timeline"] {
+        let sel = ok(&h, "edit.selection.get", json!({"context": context}));
+        assert_eq!(sel["ids"], json!([current.clone()]), "{context}: {sel}");
+    }
+    // Another camera made current is the one selected.
+    let wide = ok(&h, "anim.camera.create", json!({"name": "Wide"}))["cameraId"].clone();
+    ok(&h, "anim.camera.current.set", json!({"cameraId": wide}));
+    assert_eq!(ok(&h, "anim.camera.select", json!({}))["cameraId"], wide);
+}

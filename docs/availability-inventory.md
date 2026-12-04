@@ -131,6 +131,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.current.get` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `anim.camera.current.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.list` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.select` | `anim.notFound` | precheck | the current scene has no current camera | untestable: every scene is created with a camera that is current (05 §2.7), and a scene's last camera cannot be deleted (`anim.lastCamera`) |
+| `anim.camera.select` | `command.disabled` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `anim.function.curveType.set` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.function.curveType.set` | `anim.curveTypeUnsupported` | parameter | the curve type the caller names does not apply |  |
 | `anim.function.curveType.set` | `anim.notFound` | parameter | the function the caller names does not exist |  |

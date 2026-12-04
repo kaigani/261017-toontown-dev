@@ -519,6 +519,8 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_record::ANIM_RECORD_OPTIONS_GET,
     &anim_record::ANIM_RECORD_OPTIONS_SET,
     &anim_record::ANIM_RECORD_RUN,
+    &anim_record::ANIM_RECORD_COMPLETED,
+    &anim_camera::ANIM_CAMERA_SELECT,
     &anim_clipboard::ANIM_POINT_COPY,
     &anim_clipboard::ANIM_POINT_PASTE,
     &anim_clipboard::ANIM_CHANNEL_COPY,
