@@ -824,6 +824,7 @@
         "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
         "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
         "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
@@ -835,6 +836,7 @@
         "anim.node.get": ["desktop/src/panels/TransformFields.tsx"],
         "cell.selection.get": ["desktop/src/panels/ElementPage.tsx"],
         "element.get": ["desktop/src/panels/ElementPage.tsx"],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
         "prefs.get": ["desktop/src/panels/TransformFields.tsx"]
       }
     },
