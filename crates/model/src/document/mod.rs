@@ -147,6 +147,84 @@ pub struct EntryCommit {
     pub redo: Vec<crate::change::PatchOp>,
 }
 
+/// Whether two channels are equal but for their keys (the key fast path's undo, design note 5 §3.1).
+fn shell_eq(a: &crate::entities::channel::Channel, b: &crate::entities::channel::Channel) -> bool {
+    a.id == b.id
+        && a.ty == b.ty
+        && a.rev == b.rev
+        && a.name == b.name
+        && a.curve_type == b.curve_type
+        && a.points == b.points
+        && a.meta == b.meta
+        && a.ext == b.ext
+}
+
+/// The undo of a channel's key edit as `change::diff_json` gives it for the channel's `keys` (committed `ka` against
+/// the keys as they were, `kb`), built from the keys that differ only: lists of different lengths are diffed by key id
+/// (one `remove` per added key in descending index, the content diff of each kept pair at its position among the
+/// kept, one `add` per removed key), lists of equal length key by key. `None` where the general diff would take
+/// another form (repeated ids, kept keys reordered): the caller then diffs the whole channel.
+fn keys_undo(
+    path: &str,
+    ka: &[crate::entities::channel::Key],
+    kb: &[crate::entities::channel::Key],
+) -> Option<Vec<crate::change::PatchOp>> {
+    use crate::change::PatchOp;
+    let ty = crate::types::ObjectType::Element;
+    let json = |k: &crate::entities::channel::Key| crate::object::to_json(k).ok();
+    let mut out = Vec::new();
+    if ka.len() == kb.len() {
+        for (i, (x, y)) in ka.iter().zip(kb).enumerate() {
+            if x != y {
+                out.extend(crate::change::diff_json(&json(x)?, &json(y)?, &format!("{path}/{i}"), ty));
+            }
+        }
+        return Some(out);
+    }
+    let in_a: HashMap<&str, usize> = ka.iter().enumerate().map(|(i, k)| (k.id.as_str(), i)).collect();
+    let in_b: HashMap<&str, usize> = kb.iter().enumerate().map(|(i, k)| (k.id.as_str(), i)).collect();
+    if in_a.len() != ka.len() || in_b.len() != kb.len() {
+        return None;
+    }
+    let kept_a: Vec<&crate::entities::channel::Key> = ka.iter().filter(|k| in_b.contains_key(k.id.as_str())).collect();
+    let kept_b: Vec<&crate::entities::channel::Key> = kb.iter().filter(|k| in_a.contains_key(k.id.as_str())).collect();
+    if kept_a.len() != kept_b.len() || kept_a.iter().zip(&kept_b).any(|(x, y)| x.id != y.id) {
+        return None;
+    }
+    for (i, k) in ka.iter().enumerate().rev() {
+        if !in_b.contains_key(k.id.as_str()) {
+            out.push(PatchOp {
+                op: "remove",
+                from: None,
+                path: format!("{path}/{i}"),
+                range: None,
+                value: None,
+                old_value: Some(json(k)?),
+                elided: false,
+            });
+        }
+    }
+    for (pos, (x, y)) in kept_a.iter().zip(&kept_b).enumerate() {
+        if x != y {
+            out.extend(crate::change::diff_json(&json(x)?, &json(y)?, &format!("{path}/{pos}"), ty));
+        }
+    }
+    for (j, k) in kb.iter().enumerate() {
+        if !in_a.contains_key(k.id.as_str()) {
+            out.push(PatchOp {
+                op: "add",
+                from: None,
+                path: format!("{path}/{j}"),
+                range: None,
+                value: Some(json(k)?),
+                old_value: None,
+                elided: false,
+            });
+        }
+    }
+    Some(out)
+}
+
 /// A patch from `from` to `to`, verified to reproduce `to` exactly; a whole-entry `replace` otherwise.
 /// The verified diffs that fell back to the whole-entry replace, since the process started (M6 C6.1p, ruling F-23:
 /// a test shows the fallback is rare, not the usual path).
@@ -1025,9 +1103,18 @@ impl Document {
                     continue;
                 }
                 let path = format!("/channels/{}", crate::pointer::escape(name));
-                let committed = crate::object::to_json(c).ok()?;
                 match was.get(name) {
+                    // Only the keys changed: their diff built from the keys that differ (step 3a), as the object diff
+                    // walks the channel and reaches its `keys` alone.
+                    Some(b)
+                        if shell_eq(b, c)
+                            && let (Some(ka), Some(kb)) = (c.keys.as_deref(), b.keys.as_deref())
+                            && let Some(ops) = keys_undo(&format!("{path}/keys"), ka, kb) =>
+                    {
+                        undo.extend(ops);
+                    }
                     Some(b) => {
+                        let committed = crate::object::to_json(c).ok()?;
                         let old = crate::object::to_json(b).ok()?;
                         undo.extend(crate::change::diff_json(
                             &committed,
@@ -1042,7 +1129,7 @@ impl Document {
                         path,
                         range: None,
                         value: None,
-                        old_value: Some(committed),
+                        old_value: Some(crate::object::to_json(c).ok()?),
                         elided: false,
                     }),
                 }
