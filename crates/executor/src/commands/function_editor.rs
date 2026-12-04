@@ -92,12 +92,12 @@ pub(crate) struct Shown {
 /// in the views (the staging selection), else in the Timeline, else the current element.
 fn default_node(app: &AppContext, doc: &Document) -> Option<Id> {
     let exists = |id: &Id| doc.element(id).is_some();
-    // Settling reads this before and after every command: a Timeline selection of cells (100,000 references) is
-    // skipped by its prefix, never parsed (c31_r1_selection_budget).
-    app.selection_of("staging")
+    // Settling reads this before and after every command: the selections are borrowed, never copied, and a Timeline
+    // selection of cells (100,000 references) is skipped by its prefix, never parsed (c31_r1_selection_budget).
+    app.selection_list("staging")
         .iter()
-        .chain(app.selection_of("timeline").iter())
-        .filter(|k| crate::app::cell_ref_parts(k).is_none())
+        .chain(app.selection_list("timeline").iter())
+        .filter(|k| !k.starts_with(crate::app::CELL_REF_PREFIX))
         .filter_map(|k| Id::parse(k).ok())
         .find(|id| exists(id))
         .or_else(|| app.element.clone().filter(|id| exists(id)))
@@ -106,9 +106,9 @@ fn default_node(app: &AppContext, doc: &Document) -> Option<Id> {
 /// What the editor shows in the document `doc` with the application state `app` (05 §11.1: it follows the selection),
 /// or `None` when no node with channels is selected or current.
 pub(crate) fn shown(st: &EditorState, app: &AppContext, doc: &Document) -> Option<Shown> {
-    let selection = app.selection_of("staging");
+    let selection = app.selection_list("staging");
     let node = match &st.opened {
-        Some((n, at)) if *at == selection && doc.element(n).is_some() => n.clone(),
+        Some((n, at)) if at.as_slice() == selection && doc.element(n).is_some() => n.clone(),
         _ => default_node(app, doc)?,
     };
     let allowed = doc.element(&node)?.element_type().allowed_channels();
