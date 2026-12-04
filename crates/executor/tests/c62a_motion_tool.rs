@@ -1,0 +1,247 @@
+//! M6 C6.2a (builder), design note 6 §2: the Motion tool in the scene views (05 §5.6; rulings F-60, F-62): each gesture
+//! row's command and its effect on the document, the pick order (a point of the selected node, its current-frame
+//! indicator, the path between points), the temporary Select, locked nodes, and the press's grab for the window.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+
+mod common;
+
+use common::*;
+use serde_json::{Value, json};
+use tt_executor::{ExecutorHandle, Origin};
+
+const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+
+fn id(h: &ExecutorHandle, r: &str) -> String {
+    get(h, r)["id"].as_str().unwrap().to_owned()
+}
+
+/// The fixture with the Motion tool, Bob current and selected at `frame`, his path shown.
+fn ready(frame: u32) -> ExecutorHandle {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": frame}));
+    ok(&h, "anim.tool.set", json!({"tool": "motion"}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [BOB]}));
+    ok(&h, "anim.node.pathDisplay.set", json!({"nodeIds": [BOB], "visible": true}));
+    ok(&h, "anim.display.frameMarkers.set", json!({"enabled": false}));
+    h
+}
+
+/// Bob's path in a view's answer.
+fn path(h: &ExecutorHandle, view: &str) -> Value {
+    let bob = id(h, BOB);
+    let a = serde_json::to_value(h.canvas_scene(view).unwrap()).unwrap();
+    a["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).cloned().unwrap()
+}
+
+fn xy(v: &Value) -> (f64, f64) {
+    (v[0].as_f64().unwrap(), v[1].as_f64().unwrap())
+}
+
+fn events(points: &[(f64, f64)], mods: &[&str]) -> Vec<Value> {
+    let n = points.len();
+    points
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let ty = if i == 0 {
+                "down"
+            } else if i + 1 == n {
+                "up"
+            } else {
+                "move"
+            };
+            json!({"type": ty, "x": p.0, "y": p.1, "modifiers": mods})
+        })
+        .collect()
+}
+
+/// The last command a `pointer` gesture sent.
+fn gesture(h: &ExecutorHandle, view: &str, points: &[(f64, f64)], mods: &[&str]) -> Value {
+    let env = h.pointer(Origin::User, json!({"view": view, "events": events(points, mods)}));
+    assert!(env.is_ok(), "{env:?}");
+    env.result.unwrap()["commands"].as_array().unwrap().last().cloned().unwrap_or(Value::Null)
+}
+
+fn refusal(h: &ExecutorHandle, view: &str, points: &[(f64, f64)], mods: &[&str]) -> tt_registry::CommandError {
+    let env = h.pointer(Origin::User, json!({"view": view, "events": events(points, mods)}));
+    let shown = format!("{env:?}");
+    env.error.unwrap_or_else(|| panic!("the gesture was not refused: {shown}"))
+}
+
+/// Bob's motion points: `(id, kind, frame, x, y, z)`.
+fn points(h: &ExecutorHandle) -> Vec<(String, String, f64, [f64; 3])> {
+    ok(h, "anim.path.get", json!({"nodeId": BOB}))["points"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| {
+            (
+                p["id"].as_str().unwrap().to_owned(),
+                p["kind"].as_str().unwrap().to_owned(),
+                p["frame"].as_f64().unwrap(),
+                [p["x"].as_f64().unwrap(), p["y"].as_f64().unwrap(), p["z"].as_f64().unwrap()],
+            )
+        })
+        .collect()
+}
+
+fn frame(h: &ExecutorHandle) -> u64 {
+    ok(h, "app.state.get", json!({}))["frame"].as_u64().unwrap()
+}
+
+/// A drawn motion point of Bob's path in `view`, by kind (`key` or `control`) and, for a keyframe, its frame.
+fn drawn_point(h: &ExecutorHandle, view: &str, kind: &str, frame: Option<f64>) -> (String, (f64, f64)) {
+    let p = path(h, view);
+    let q = p["motionPoints"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["kind"] == kind && frame.is_none_or(|f| q["frame"].as_f64() == Some(f)))
+        .cloned()
+        .unwrap_or_else(|| panic!("no {kind} point at {frame:?} in {p}"));
+    (q["id"].as_str().unwrap().to_owned(), xy(&q["at"]))
+}
+
+/// 05 §5.6 line 449 and F-60: a click on a keyframe selects it and moves the current frame to its frame; a click on a
+/// control point selects it and moves nothing.
+#[test]
+fn a_click_selects_a_motion_point_and_a_keyframe_moves_the_frame() {
+    let h = ready(5);
+    let (key, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.select", "{cmd}");
+    assert_eq!(cmd["params"], json!({"pointIds": [key]}));
+    assert_eq!(frame(&h), 24, "the keyframe's frame (F-60)");
+    assert_eq!(ok(&h, "edit.selection.get", json!({"context": "functionEditor"}))["ids"], json!([key]));
+    ok(&h, "app.context.set", json!({"frame": 5}));
+    let (control, at) = drawn_point(&h, "topView", "control", None);
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["params"], json!({"pointIds": [control]}));
+    assert_eq!(frame(&h), 5, "a control point moves nothing");
+}
+
+/// 05 line 450: a drag of a motion point moves it in the view's two axes: Top X/Z, Side Z/Y.
+#[test]
+fn a_point_drag_moves_it_in_the_views_two_axes() {
+    let h = ready(5);
+    let (key, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    let before = points(&h).into_iter().find(|p| p.0 == key).unwrap().3;
+    // Diagonally in the Top view: X and Z change, Y does not (the key then stands apart from the others in the Side
+    // view, where Bob's path, laid along X, draws its points on one spot).
+    let cmd = gesture(&h, "topView", &[at, (at.0 + 12.0, at.1 + 12.0), (at.0 + 24.0, at.1 + 24.0)], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.set", "{cmd}");
+    assert_eq!(cmd["params"]["pointIds"], json!([key]));
+    assert!(cmd["params"].get("y").is_none(), "the Top view leaves Y: {cmd}");
+    let after = points(&h).into_iter().find(|p| p.0 == key).unwrap().3;
+    assert!(after[0] > before[0], "moved east: {before:?} -> {after:?}");
+    assert_ne!(after[2], before[2], "Z changed: {before:?} -> {after:?}");
+    assert_eq!(after[1], before[1], "Y unchanged");
+    // The Side view's vertical is the parent's Y; Bob's parent peg is not axis-aligned at this frame, so X takes a
+    // small share as it does for the Transform tool's moves (the delta in the parent's space).
+    let (side_key, at) = drawn_point(&h, "sideView", "key", Some(24.0));
+    assert_eq!(side_key, key);
+    let cmd = gesture(&h, "sideView", &[at, (at.0, at.1 - 12.0), (at.0, at.1 - 24.0)], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.set", "{cmd}");
+    assert_eq!(cmd["params"]["pointIds"], json!([key]));
+    let side = points(&h).into_iter().find(|p| p.0 == key).unwrap().3;
+    assert!(side[1] > after[1], "moved up: {after:?} -> {side:?}");
+    assert!((side[0] - after[0]).abs() < (side[1] - after[1]).abs() / 10.0, "X barely: {after:?} -> {side:?}");
+}
+
+/// 05 line 452: a click on the current-frame indicator adds a keyframe at the current frame where the node is.
+#[test]
+fn a_click_on_the_indicator_adds_a_keyframe_at_the_current_frame() {
+    let h = ready(6);
+    let at = xy(&path(&h, "topView")["current"]);
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.add", "{cmd}");
+    assert!(points(&h).iter().any(|p| p.1 == "key" && p.2 == 6.0), "{:?}", points(&h));
+}
+
+/// 05 line 451: a click on the path between points inserts a control point there; the keyframes keep their frames.
+#[test]
+fn a_click_on_the_path_inserts_a_control_point() {
+    let h = ready(30);
+    let p = path(&h, "topView");
+    let before = points(&h);
+    let pts = p["points"].as_array().unwrap();
+    // A polyline sample a third of the way along, away from the drawn points.
+    let at = xy(&pts[pts.len() / 3]);
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.add", "{cmd}");
+    assert_eq!(cmd["params"]["kind"], "control");
+    let after = points(&h);
+    assert_eq!(after.len(), before.len() + 1, "{before:?} -> {after:?}");
+    let keys =
+        |v: &[(String, String, f64, [f64; 3])]| v.iter().filter(|p| p.1 == "key").map(|p| p.2).collect::<Vec<_>>();
+    assert_eq!(keys(&after), keys(&before), "keyframe frames unchanged (05 §9.5)");
+}
+
+/// 05 line 453 (the add-key modifier: the alternate modifier, interim SI-237): a click anywhere adds a keyframe at the
+/// current frame at the clicked position; where a keyframe is, `anim.keyExists`.
+#[test]
+fn an_add_key_click_keys_the_clicked_position_at_the_current_frame() {
+    let h = ready(6);
+    let at = xy(&path(&h, "topView")["current"]);
+    let to = (at.0 + 30.0, at.1);
+    let cmd = gesture(&h, "topView", &[to, to], &["alt"]);
+    assert_eq!(cmd["commandId"], "anim.transform.set", "{cmd}");
+    assert_eq!(cmd["params"]["target"], "key");
+    assert_eq!(cmd["params"]["frame"], 6);
+    assert!(points(&h).iter().any(|p| p.1 == "key" && p.2 == 6.0), "{:?}", points(&h));
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    let e = refusal(&h, "topView", &[to, to], &["alt"]);
+    assert_eq!(e.code, "anim.keyExists");
+}
+
+/// 05 line 454: a drag of the node itself moves the motion keyframe at the current frame or creates one there.
+#[test]
+fn a_node_drag_keys_the_new_position_at_the_current_frame() {
+    let h = ready(6);
+    let at = xy(&path(&h, "topView")["current"]);
+    // Drag from the indicator (the node's place at the current frame).
+    let cmd = gesture(&h, "topView", &[at, (at.0 + 12.0, at.1), (at.0 + 24.0, at.1)], &[]);
+    assert_eq!(cmd["commandId"], "anim.transform.set", "{cmd}");
+    assert_eq!(cmd["params"]["target"], "key");
+    assert!(points(&h).iter().any(|p| p.1 == "key" && p.2 == 6.0), "a keyframe created at frame 6");
+    let before = points(&h).into_iter().find(|p| p.2 == 6.0).unwrap().3;
+    let at = xy(&path(&h, "topView")["current"]);
+    gesture(&h, "topView", &[at, (at.0 + 12.0, at.1), (at.0 + 24.0, at.1)], &[]);
+    let after = points(&h).into_iter().find(|p| p.2 == 6.0).unwrap().3;
+    assert!(after[0] > before[0], "the keyframe at frame 6 moved: {before:?} -> {after:?}");
+    assert_eq!(points(&h).iter().filter(|p| p.2 == 6.0).count(), 1, "moved, not added");
+}
+
+/// 05 §5.0 line 394: the temporary-select modifier makes the Motion tool act as Select (a click on a point does not
+/// select it as a motion point).
+#[test]
+fn the_temporary_select_modifier_acts_as_select() {
+    let h = ready(5);
+    let (_, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    let cmd = gesture(&h, "topView", &[at, at], &["ctrl"]);
+    assert_ne!(cmd["commandId"], "anim.path.point.select", "{cmd}");
+}
+
+/// 05 §5.0 line 401: a locked node's points are not picked.
+#[test]
+fn a_locked_nodes_points_are_not_picked() {
+    let h = ready(5);
+    let (_, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    ok(&h, "element.lock.set", json!({"elementIds": [BOB], "locked": true}));
+    let press = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap();
+    assert_ne!(press["grab"]["kind"], "motionPoint", "{press}");
+}
+
+/// Design note 6 §2: the press answers its grab for the window (cursor, preview): a motion point, the indicator, the path.
+#[test]
+fn the_press_answers_the_motion_grab() {
+    let h = ready(6);
+    let bob = id(&h, BOB);
+    let (key, at) = drawn_point(&h, "topView", "key", Some(24.0));
+    let press = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap();
+    assert_eq!(press["tool"], "scene:motion");
+    assert_eq!(press["grab"], json!({"kind": "motionPoint", "nodeId": bob, "pointId": key}), "{press}");
+    let at = xy(&path(&h, "topView")["current"]);
+    let press = h.scene_press(json!({"view": "topView", "x": at.0, "y": at.1})).unwrap();
+    assert_eq!(press["grab"], json!({"kind": "indicator", "nodeId": bob}), "{press}");
+}

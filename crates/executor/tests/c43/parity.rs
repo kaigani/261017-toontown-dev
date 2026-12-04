@@ -504,6 +504,83 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
             put(view, &row, answered(&h, json!({ "view": req, "events": click(c, &[]) })));
         }
     }
+    // M6 C6.2a (design note 6 §2): the Motion tool in the three views: a frame-marker click, a click and a drag on a
+    // keyframe, a click on the current-frame indicator and on the path between points, a drag from the indicator (the
+    // node), a click on content with nothing selected.
+    for (view, req) in [("camera", "cameraView"), ("top", "topView"), ("side", "sideView")] {
+        let row = "scene:motion";
+        let fresh = |frame: u32| {
+            let h = ready();
+            ok(&h, "app.context.set", json!({ "elementId": crate::camera::BOB, "frame": frame }));
+            ok(&h, "anim.tool.set", json!({ "tool": "motion" }));
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+            ok(&h, "anim.node.pathDisplay.set", json!({ "nodeIds": [crate::camera::BOB], "visible": true }));
+            // Bob's path lies along X; its last keyframe moved in Z spreads it in the Side view too.
+            let last = ok(&h, "anim.path.get", json!({ "nodeId": crate::camera::BOB }))["points"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .rev()
+                .find(|q| q["kind"] == "key")
+                .cloned()
+                .unwrap();
+            ok(&h, "anim.path.point.set", json!({ "pointIds": [last["id"]], "z": last["z"].as_f64().unwrap() + 6.0 }));
+            let s = serde_json::to_value(h.canvas_scene(req).unwrap()).unwrap();
+            let bob = crate::camera::id_of(&h, crate::camera::BOB);
+            let to_view = |a: &Value| {
+                let (x, y) = (a[0].as_f64().unwrap(), a[1].as_f64().unwrap());
+                if req == "cameraView" {
+                    crate::camera::apply(&crate::camera::matrix(&s["camera"]["cameraToView"]), x, y)
+                } else {
+                    (x, y)
+                }
+            };
+            let path =
+                s["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).cloned().unwrap();
+            let key =
+                path["motionPoints"].as_array().unwrap().iter().rev().find(|q| q["kind"] == "key").cloned().unwrap();
+            let pts = path["points"].as_array().unwrap();
+            let on_path = to_view(&pts[pts.len() / 3]);
+            let current = to_view(&path["current"]);
+            let key_at = to_view(&key["at"]);
+            // A tick of Bob's away from his drawn points and indicator (those outrank a marker, 05 line 354).
+            let drawn: Vec<(f64, f64)> =
+                path["motionPoints"].as_array().unwrap().iter().map(|q| to_view(&q["at"])).chain([current]).collect();
+            let marker = s["staging"]["markers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|m| m["nodeId"] == json!(bob) && m["frame"] != s["frame"])
+                .map(|m| to_view(&m["at"]))
+                .find(|a| drawn.iter().all(|d| (d.0 - a.0).hypot(d.1 - a.1) > 12.0));
+            (h, key_at, current, on_path, marker)
+        };
+        let (h, _, _, _, marker) = fresh(6);
+        if let Some(at) = marker {
+            put(view, row, answered(&h, json!({ "view": req, "events": click(at, &[]) })));
+        }
+        let (h, key_at, _, _, _) = fresh(6);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(key_at, &[]) })));
+        let (h, key_at, _, _, _) = fresh(6);
+        put(
+            view,
+            row,
+            answered(&h, json!({ "view": req, "events": drag(&[key_at, (key_at.0 + 24.0, key_at.1 + 24.0)], &[]) })),
+        );
+        let (h, _, current, _, _) = fresh(6);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(current, &[]) })));
+        let (h, _, _, on_path, _) = fresh(30);
+        put(view, row, answered(&h, json!({ "view": req, "events": click(on_path, &[]) })));
+        let (h, _, current, _, _) = fresh(6);
+        put(
+            view,
+            row,
+            answered(&h, json!({ "view": req, "events": drag(&[current, (current.0 + 24.0, current.1 + 10.0)], &[]) })),
+        );
+        let (h, _, current, _, _) = fresh(6);
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [] }));
+        put(view, row, answered(&h, json!({ "view": req, "events": click(current, &[]) })));
+    }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).
     for (view, req) in [("drawing", "drawingView"), ("camera", "cameraView")] {

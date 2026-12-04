@@ -3004,6 +3004,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   moves nothing; an agent may pass `moveCurrentFrame: false`.
 - **Question:** should a click on a keyframe in the scene views leave the current frame where it is?
 
+## SI-237 — The *add-key modifier* has no key (M6 C6.2a design note 6; interim)
+
+- **Sections:** 05 §5.6 line 453 (the Motion tool: "click with the *add-key modifier* anywhere → add a keyframe at the
+  current frame"); 05 §11.3 line 847 (the function editor: "Click on the curve with the *add-key modifier*"); 01 §8 and
+  02 §5.2 name the physical keys of the constrain, alternate and temporary-select modifiers, not this one.
+- **Problem:** no section says which key is the add-key modifier.
+- **Interim decision:** the alternate modifier (Alt / Option): with the Motion tool active it has no other meaning (the
+  temporary Skew is the Transform tool's alone, 05 §5.0 line 395); Shift stays the extend and constrain modifier and
+  Ctrl / Meta the temporary Select (05 line 394).
+- **Question:** which key should the add-key modifier be (and the function editor's remove, duplicate and timing
+  modifiers, 05 §11.3, which have none either)?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

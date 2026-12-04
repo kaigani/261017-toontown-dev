@@ -272,9 +272,9 @@ pub(crate) struct PathPoint {
     pub(crate) kind: String,
     /// Keyframe: its scene frame. Control point: the derived passage frame, 3 decimals.
     pub(crate) frame: f64,
-    x: f64,
-    y: f64,
-    z: f64,
+    pub(crate) x: f64,
+    pub(crate) y: f64,
+    pub(crate) z: f64,
     tension: f64,
     continuity: f64,
     bias: f64,

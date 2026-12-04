@@ -24686,6 +24686,18 @@
       ]
     },
     {
+      "view": "camera",
+      "tool": "scene:motion",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
       "view": "drawing",
       "tool": "*",
       "commands": [
@@ -24816,6 +24828,18 @@
       ]
     },
     {
+      "view": "top",
+      "tool": "scene:motion",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
+      ]
+    },
+    {
       "view": "side",
       "tool": "*",
       "commands": [
@@ -24866,6 +24890,18 @@
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
+      ]
+    },
+    {
+      "view": "side",
+      "tool": "scene:motion",
+      "commands": [
+        "edit.selection.set",
+        "anim.transform.set",
+        "timeline.currentFrame.set",
+        "anim.path.point.select",
+        "anim.path.point.set",
+        "anim.path.point.add"
       ]
     }
   ],

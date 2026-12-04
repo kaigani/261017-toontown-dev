@@ -32,8 +32,11 @@ pub(crate) const SCENE_SKEW: &str = "scene:skew";
 pub(crate) const SCENE_ROTATE: &str = "scene:rotate";
 /// The Scale tool (05 §5.5; M6 C6.1).
 pub(crate) const SCENE_SCALE: &str = "scene:scale";
+/// The Motion tool (05 §5.6; M6 C6.2a, design note 6 §2).
+pub(crate) const SCENE_MOTION: &str = "scene:motion";
 /// Every scene gesture tool.
-pub(crate) const SCENE_GESTURE_TOOLS: &[&str] = &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE];
+pub(crate) const SCENE_GESTURE_TOOLS: &[&str] =
+    &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE, SCENE_MOTION];
 
 /// The pick tolerance in view pixels (05 §3.5).
 pub(crate) const PICK_PX: f64 = 4.0;
@@ -58,12 +61,13 @@ pub(crate) fn is_scene(tool: &str) -> bool {
 #[must_use]
 pub(crate) fn acting_tool(stored: &str, mods: Mods) -> &'static str {
     match stored {
-        "transform" | "rotate" | "skew" | "scale" if mods.temp_select => SCENE_SELECT,
+        "transform" | "rotate" | "skew" | "scale" | "motion" if mods.temp_select => SCENE_SELECT,
         "transform" if mods.alternate => SCENE_SKEW,
         "transform" => SCENE_TRANSFORM,
         "rotate" => SCENE_ROTATE,
         "skew" => SCENE_SKEW,
         "scale" => SCENE_SCALE,
+        "motion" => SCENE_MOTION,
         _ => SCENE_SELECT,
     }
 }
@@ -102,6 +106,12 @@ pub(crate) enum Grab {
     Ghost { child: Id },
     /// A camera's field-of-view handle (dragged from M6 C6.2, ruling F-3).
     Wedge,
+    /// The Motion tool: a motion point (`<channelId>/<pointId>`) of `node` (05 §5.6).
+    MotionPoint { node: Id, point: String },
+    /// The Motion tool: a selected node's current-frame indicator on its path.
+    Indicator { node: Id },
+    /// The Motion tool: a selected node's path between its points, at the frame of the place picked.
+    PathAt { node: Id, frame: f64 },
     /// Nothing a drag acts on (a rubber band).
     Empty,
 }
@@ -129,6 +139,11 @@ impl Grab {
             Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
             Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
             Self::Wedge => json!({ "kind": "wedge" }),
+            Self::MotionPoint { node, point } => {
+                json!({ "kind": "motionPoint", "nodeId": node.as_str(), "pointId": point })
+            }
+            Self::Indicator { node } => json!({ "kind": "indicator", "nodeId": node.as_str() }),
+            Self::PathAt { node, frame } => json!({ "kind": "path", "nodeId": node.as_str(), "frame": frame }),
             Self::Empty => json!({ "kind": "empty" }),
         }
     }
@@ -243,6 +258,9 @@ pub(crate) struct Press {
     pub state: Value,
     /// The press's refusal, reported at the release (peg-only without a parent peg, a wedge handle).
     pub refusal: Option<CommandError>,
+    /// The Motion tool: the first selected node's current-frame indicator, view pixels (where a click with the add-key
+    /// modifier moves it from).
+    pub indicator: Option<Point>,
 }
 
 impl Press {
@@ -252,6 +270,9 @@ impl Press {
         match &self.grab {
             Grab::Arm { peg } => t.push(peg.clone()),
             Grab::Ghost { child } => t.push(child.clone()),
+            Grab::MotionPoint { node, .. } | Grab::Indicator { node } | Grab::PathAt { node, .. } => {
+                t.push(node.clone())
+            }
             _ => {}
         }
         if let Some(c) = &self.content {
@@ -637,7 +658,9 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
     // a frame marker, else content (design note 2 §3).
     let mut grab = Grab::Empty;
-    if let Some(b) = bbox
+    // The Motion tool shows the path, not the box's furniture (05 §5.6).
+    if tool != SCENE_MOTION
+        && let Some(b) = bbox
         && let Some(h) = handle_at(tool, ortho, &b, pivot, v)
     {
         grab = Grab::Handle(h);
@@ -648,13 +671,22 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let now = m.frame();
     // The nearest kept tick within the pick distance (ticks may lie 2 view pixels apart, F-19 item 5).
     let ticks: &[crate::scene_overlay::MarkerAt] = ov.kept_ticks.as_ref().map_or(&ov.markers, |k| &k.0);
-    let marker = ticks
+    let mut marker = ticks
         .iter()
         .filter(|mk| mk.frame != now)
         .map(|mk| (dist(overlay_to_view(&m, mk.at), v), mk.frame))
         .filter(|(d, _)| *d <= PICK_PX)
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, f)| f);
+    let mut indicator = None;
+    if tool == SCENE_MOTION {
+        let (g, at, outranks) = motion_pick(cx, &m, [w.size.width, w.size.height], &sel, marker.is_some(), v)?;
+        indicator = at;
+        if outranks {
+            marker = None;
+        }
+        grab = g;
+    }
     if grab == Grab::Empty {
         // Arms are the Rotate tool's handles (05 line 426).
         if tool == SCENE_ROTATE {
@@ -688,7 +720,7 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
         {
             grab = Grab::Inside;
         }
-        if grab == Grab::Empty {
+        if grab == Grab::Empty && tool != SCENE_MOTION {
             for g in &ov.ghosts {
                 let pts: Vec<[f64; 2]> = g.points.iter().map(|a| overlay_to_view(&m, *a)).map(|q| [q.x, q.y]).collect();
                 if crate::scene_pick::near_polyline(&pts, [v.x, v.y], PICK_PX)
@@ -727,9 +759,73 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
         pivot,
         state: Value::Null,
         refusal,
+        indicator,
     };
     p.state = target_state(doc, &p.targets());
     Ok(p)
+}
+
+/// The Motion tool's pick at view point `v` (05 §5.6, line 354's order; design note 6 §2): a motion point of a selected
+/// node, then a selected node's current-frame indicator (both above a frame marker); below a marker, a motion point of
+/// another displayed node, then a selected node's path between its points (at the frame of the place picked). Locked
+/// nodes are not picked. Answers the grab, the first selected node's indicator in view pixels, and whether the grab
+/// outranks a frame marker.
+fn motion_pick(
+    cx: &Cx,
+    m: &SceneMapping,
+    view: [f64; 2],
+    sel: &[Id],
+    marker: bool,
+    v: Point,
+) -> Result<(Grab, Option<Point>, bool), CommandError> {
+    use crate::scene_overlay::PathAt;
+    let doc = cx.document()?;
+    let ov = crate::scene_overlay::build_for_motion_pick(cx, m, view)?;
+    let is_selected = |p: &PathAt| sel.iter().any(|s| s.as_str() == p.node_id);
+    let node_of = |p: &PathAt| Id::parse(&p.node_id).ok().filter(|id| !locked(doc, id));
+    let indicator = sel
+        .first()
+        .and_then(|s| ov.paths.iter().find(|p| p.node_id == s.as_str()))
+        .and_then(|p| p.current)
+        .map(|a| overlay_to_view(m, a));
+    let point_near = |p: &PathAt| {
+        p.motion_points
+            .iter()
+            .map(|q| (dist(overlay_to_view(m, q.at), v), q))
+            .filter(|(d, _)| *d <= HANDLE_PX)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, q)| q.id.clone())
+    };
+    for p in ov.paths.iter().filter(|p| is_selected(p)) {
+        if let (Some(node), Some(point)) = (node_of(p), point_near(p)) {
+            return Ok((Grab::MotionPoint { node, point }, indicator, true));
+        }
+    }
+    for p in ov.paths.iter().filter(|p| is_selected(p)) {
+        if let (Some(node), Some(c)) = (node_of(p), p.current)
+            && dist(overlay_to_view(m, c), v) <= HANDLE_PX
+        {
+            return Ok((Grab::Indicator { node }, indicator, true));
+        }
+    }
+    if marker {
+        return Ok((Grab::Empty, indicator, false));
+    }
+    for p in ov.paths.iter().filter(|p| !is_selected(p)) {
+        if let (Some(node), Some(point)) = (node_of(p), point_near(p)) {
+            return Ok((Grab::MotionPoint { node, point }, indicator, false));
+        }
+    }
+    for p in ov.paths.iter().filter(|p| is_selected(p)) {
+        let Some(node) = node_of(p) else { continue };
+        let pts: Vec<[f64; 2]> = p.points.iter().map(|a| overlay_to_view(m, *a)).map(|q| [q.x, q.y]).collect();
+        if crate::scene_pick::near_polyline(&pts, [v.x, v.y], PICK_PX)
+            && let Some(frame) = crate::scene_overlay::path_frame_near(cx, m, &node, v, PICK_PX)?
+        {
+            return Ok((Grab::PathAt { node, frame }, indicator, false));
+        }
+    }
+    Ok((Grab::Empty, indicator, false))
 }
 
 /// The press record of gesture `g`: the one its press stored (the window's grab, or the `pointer` request's down), else
@@ -836,6 +932,11 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
     if is_click && let Some(frame) = pr.marker {
         return Ok(vec![("timeline.currentFrame.set".to_owned(), json!({ "frame": frame }))]);
     }
+    if tool == SCENE_MOTION
+        && let Some(c) = motion_commands(cx, &pr, is_click, st.mods.alternate, pn.v, frame, ortho)?
+    {
+        return Ok(c);
+    }
     match pr.grab.clone() {
         Grab::Ghost { child } if !is_click => {
             let d = pr.mapping.delta_to_parent(cx, &child, p0, pn.v)?;
@@ -934,6 +1035,111 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
         return Ok(Vec::new());
     }
     Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
+}
+
+/// The Motion tool's commands at the release (05 §5.6; design note 6 §2; rulings F-60, F-62), or `None` for a click
+/// that selects content as Select does:
+///
+/// - a click on a motion point selects it (`anim.path.point.select`, its declared default: a keyframe moves the current
+///   frame, F-60); a drag moves it in the view's two axes (`anim.path.point.set`, absolute values: Top X/Z, Side Z/Y,
+///   the Camera view at the node's depth);
+/// - a click on the current-frame indicator adds a keyframe there (`anim.path.point.add {kind: "key"}`: the current
+///   frame, the node's position); a click on the path between points inserts a control point at that place's frame;
+/// - a click with the add-key modifier (the alternate modifier, interim: SI-237) adds a keyframe at the current frame at
+///   the clicked position: the first selected node moved from its indicator to the click, keyed (`anim.keyExists` when
+///   a keyframe is there already, as `anim.path.point.add`);
+/// - a drag of the node itself (its content, its indicator, the selection's box) moves the motion keyframe at the
+///   current frame, or creates one there at the new position: the keyframing tools' move (`anim.transform.set {target:
+///   "key", position, relative}`), one undo step.
+fn motion_commands(
+    cx: &Cx,
+    pr: &Press,
+    is_click: bool,
+    add_key: bool,
+    to: Point,
+    frame: u32,
+    ortho: bool,
+) -> Result<Option<Vec<(String, Value)>>, CommandError> {
+    let p0 = pr.at;
+    let doc = cx.document()?;
+    match &pr.grab {
+        Grab::MotionPoint { point, .. } if is_click && !add_key => {
+            return Ok(Some(vec![("anim.path.point.select".to_owned(), json!({ "pointIds": [point] }))]));
+        }
+        Grab::MotionPoint { node, point } if !is_click => {
+            let d = pr.mapping.delta_to_parent(cx, node, p0, to)?;
+            let path = crate::commands::anim_path::path_result(doc, node)?;
+            let Some(q) = path.points.iter().find(|q| q.id == *point) else { return Ok(Some(Vec::new())) };
+            let at = [q.x, q.y, q.z];
+            let mut params = json!({ "pointIds": [point] });
+            // Only the axes the view moves (05 §3.5).
+            let axes: Vec<usize> = if ortho { (0..3).filter(|i| d[*i] != 0.0).collect() } else { vec![0, 1] };
+            if axes.is_empty() {
+                return Ok(Some(Vec::new()));
+            }
+            for i in axes {
+                params[["x", "y", "z"][i]] = json!(tt_anim::num::tidy(at[i] + d[i]));
+            }
+            return Ok(Some(vec![("anim.path.point.set".to_owned(), params)]));
+        }
+        Grab::Indicator { node } if is_click && !add_key => {
+            return Ok(Some(vec![(
+                "anim.path.point.add".to_owned(),
+                json!({ "nodeId": node.as_str(), "kind": "key" }),
+            )]));
+        }
+        Grab::PathAt { node, frame: f } if is_click && !add_key => {
+            return Ok(Some(vec![(
+                "anim.path.point.add".to_owned(),
+                json!({ "nodeId": node.as_str(), "kind": "control", "frame": f }),
+            )]));
+        }
+        Grab::PathAt { .. } if !is_click => return Ok(Some(Vec::new())),
+        _ => {}
+    }
+    if is_click && add_key {
+        let Some(node) = pr.selection.first().cloned() else { return Ok(Some(Vec::new())) };
+        let path = crate::commands::anim_path::path_result(doc, &node)?;
+        if path.points.iter().any(|q| q.kind == "key" && q.frame == f64::from(frame)) {
+            return Err(crate::commands::anim_path::key_exists(f64::from(frame)));
+        }
+        // Out of the node's range there is no indicator: the add refuses as `anim.path.point.add` does.
+        let Some(from) = pr.indicator else {
+            return Ok(Some(vec![(
+                "anim.path.point.add".to_owned(),
+                json!({ "nodeId": node.as_str(), "kind": "key" }),
+            )]));
+        };
+        let d = pr.mapping.delta_to_parent(cx, &node, from, p0)?;
+        return Ok(Some(vec![transform(
+            true,
+            frame,
+            &[node],
+            json!({ "position": position(d, ortho), "relative": true }),
+        )]));
+    }
+    if is_click {
+        return Ok(None);
+    }
+    let nodes: Vec<Id> = match &pr.grab {
+        Grab::Indicator { node } => vec![node.clone()],
+        Grab::Inside => pr.selection.clone(),
+        _ => pr.content.iter().cloned().collect(),
+    };
+    let mut groups: Vec<(Value, Vec<Id>)> = Vec::new();
+    for id in &nodes {
+        let d = position(pr.mapping.delta_to_parent(cx, id, p0, to)?, ortho);
+        match groups.iter_mut().find(|(g, _)| *g == d) {
+            Some((_, ids)) => ids.push(id.clone()),
+            None => groups.push((d, vec![id.clone()])),
+        }
+    }
+    Ok(Some(
+        groups
+            .into_iter()
+            .map(|(d, ids)| transform(true, frame, &ids, json!({ "position": d, "relative": true })))
+            .collect(),
+    ))
 }
 
 /// The undo label of a scene gesture's several `anim.transform.set` commands committed as one step: the label of one

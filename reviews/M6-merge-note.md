@@ -51,6 +51,7 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-234 | withdrawn: the scene had its camera; empty drawings have no segment (F-17 investigation) | none |
 | SI-235 | the in-session `doc.diff` reports net changes only, as M1 built it (ruling F-36) | carry revision-only changes too, and make it agree with D11's cross-session form? |
 | SI-236 | a click on a keyframe moves the current frame to it, as Previous / Next do (ruling F-60; `moveCurrentFrame` defaults to true) | should a click leave the current frame? |
+| SI-237 | the add-key modifier is the alternate modifier (Alt / Option) | which key, and the function editor's remove, duplicate and timing modifiers? |
 
 ## 5. Other questions for the user
 

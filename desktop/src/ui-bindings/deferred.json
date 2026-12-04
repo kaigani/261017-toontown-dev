@@ -46,25 +46,10 @@
       "section": "05 §19.3 (Command table)",
       "location": "Function editor: Reshape"
     },
-    "anim.path.point.add": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Motion tool, motion point properties: add point"
-    },
     "anim.path.point.remove": {
       "owner": "M6 C6.2",
       "section": "05 §9.4 (line 704), §9.6 (lines 720-725)",
       "location": "the motion path's remove point and Delete (C43B-R1S-01)"
-    },
-    "anim.path.point.select": {
-      "owner": "M6 C6.2",
-      "section": "05 §5.6, §9.6 (lines 717, 1254)",
-      "location": "Motion tool: click a motion point; scene views' menu: Previous / Next Motion Point (window M6 C6.2b)"
-    },
-    "anim.path.point.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §9.4 (motion point properties, line 690)",
-      "location": "the motion point properties (C43B-R1S-01)"
     },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",

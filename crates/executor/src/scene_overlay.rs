@@ -920,6 +920,55 @@ pub(crate) fn build_for_pick(cx: &Cx, m: &SceneMapping, view: [f64; 2]) -> Resul
     build_with(cx, m, view, false)
 }
 
+/// The overlay a Motion tool press picks from (05 §5.6; design note 6 §2): the paths with their motion points and
+/// current-frame indicators as drawn, besides what [`build_for_pick`] gives.
+pub(crate) fn build_for_motion_pick(cx: &Cx, m: &SceneMapping, view: [f64; 2]) -> Result<StagingOverlay, CommandError> {
+    build_with(cx, m, view, true)
+}
+
+/// The frame of node `id`'s motion path nearest view point `v` within `tolerance` view pixels: the path sampled four
+/// times a frame (at most 4,000 samples) strictly between its first and last keyframes, where a control point can lie,
+/// placed as the overlay places it; a keyframe's own frame is skipped (a control point cannot share it). The Motion
+/// tool's insert on the path (05 §9.5; design note 6 §2). `None` when no sample is that near.
+///
+/// # Errors
+/// `anim.notTransformable`; an evaluation or work-budget refusal.
+pub(crate) fn path_frame_near(
+    cx: &Cx,
+    m: &SceneMapping,
+    id: &Id,
+    v: Point,
+    tolerance: f64,
+) -> Result<Option<f64>, CommandError> {
+    let doc = cx.document()?;
+    let path = crate::commands::anim_path::path_result(doc, id)?;
+    let keys: Vec<f64> = path.points.iter().filter(|p| p.kind == "key").map(|p| p.frame).collect();
+    let (Some(first), Some(last)) = (keys.first().copied(), keys.last().copied()) else { return Ok(None) };
+    if last <= first {
+        return Ok(None);
+    }
+    let mut ev = evaluator(doc, "picking a motion path");
+    let parent = ev.parent_world(id, f64::from(m.frame())).map_err(eval_error)?;
+    let step = ((last - first) / 4000.0).max(0.25);
+    let mut best: Option<(f64, f64)> = None;
+    let mut f = first + step;
+    while f < last {
+        if !keys.contains(&f) {
+            ev.charge(16)?;
+            let p = sample_point(&mut ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?;
+            if let Some(a) = place(m, parent.apply(p)) {
+                let q = crate::scene_gesture::overlay_to_view(m, a);
+                let d = (q.x - v.x).hypot(q.y - v.y);
+                if d <= tolerance && best.is_none_or(|(bd, _)| d < bd) {
+                    best = Some((d, f));
+                }
+            }
+        }
+        f += step;
+    }
+    Ok(best.map(|(_, f)| (f * 1000.0).round() / 1000.0))
+}
+
 fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<StagingOverlay, CommandError> {
     let doc = cx.document()?;
     let display = crate::commands::anim_display::display(cx);

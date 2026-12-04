@@ -1,6 +1,6 @@
 # M6 C6.2a design note 6: the Motion tool, motion-point selection, the function editor's state and plot
 
-Status: design, before code (F-35's second step: the Motion tool and the editor's state and plot). Plan:
+Status: §2 built (the gestures; the preview read follows), §3 built; §4 and §5 next. Plan:
 `reviews/M6-C6.2-plan.md` §5, §6, §7; rulings F-33 (the plot's computation), F-35 (order); §8's questions ruled by
 F-60 to F-62.
 
@@ -28,11 +28,13 @@ indicator on the selected node's path. New grabs:
 | Grab | Picked by | Click (no move past the drag threshold) | Drag |
 |---|---|---|---|
 | `Point {node, point, kind}` | within the handle distance of a drawn point | `anim.path.point.select {pointIds: [point]}` (the declared default: a keyframe moves the current frame to it, F-60; SI-236) | `anim.path.point.set {pointIds: [point], x, y, z}`: the point moved in the view's two axes (Top X/Z, Side Z/Y, Camera in the node's own depth plane, as C6.1's moves) |
-| `PathAt {node, segment, s}` | within the pick distance of the path, between points | `anim.path.point.add {nodeId, kind: "control", at: {segment, s}}` | none (a drag from the path is a rubber band, as an empty press) |
+| `PathAt {node, frame}` | within the pick distance of the path, between points | `anim.path.point.add {nodeId, kind: "control", frame}`: the frame of the place picked (the path sampled four times a frame, as drawn), so the point lies on the curve where clicked and nothing is re-fitted (05 §9.5) | nothing |
 | `Indicator {node}` | the current-frame indicator | `anim.path.point.add {nodeId, kind: "key"}` at the current frame and position | as a node drag |
-| (the add-key modifier, anywhere) | the modifier held at the press | `anim.path.point.add {nodeId, kind: "key", position}` at the current frame, at the clicked position in the view's two axes | none |
-| `Node {node}` | the node's content or camera symbol | selects it (as Select) | the keyframe at the current frame moved (`anim.path.point.set`), or one created there at the new position (`anim.path.point.add {kind: "key", position}`) |
+| (the add-key modifier, anywhere: the alternate modifier, interim SI-237) | the modifier held | a keyframe at the current frame at the clicked position: the keyframing move of the first selected node from its indicator to the click (`anim.transform.set {target: "key", position, relative}`); `anim.keyExists` where a keyframe is (as `anim.path.point.add`) | none |
+| (the node: its content, its indicator, the selection's box) | the content or the box under the press | selects it (as Select) | the keyframing tools' move (`anim.transform.set {target: "key", position, relative}`): the motion keyframe at the current frame moved, or created there at the new position (05 line 454) |
 
+The temporary-select modifier makes the Motion tool act as Select (05 line 394); the Motion tool draws no box
+furniture. Among coincident points (a path laid along the axis a view does not show) the first in path order is picked.
 Each release is one command, one undo step; the press records its grab (design note 2 §7) and an agent's change during
 the gesture waits (D-12), as C6.1's tools. Locked nodes, nodes without a path where a point is needed, and frames out of
 the node's range refuse with the commands' own codes (`anim.frameInvalid`, `anim.keyExists`, `anim.pathEndConverted`
