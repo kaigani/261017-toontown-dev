@@ -328,6 +328,13 @@ pub fn diff(before: &Document, after: &Document) -> Result<Vec<(OwnChange, OwnOb
         debug_assert_eq!(fast, general_diff(before, after)?, "the appended-nodes diff equals the general diff");
         return Ok(fast);
     }
+    if let Some(fast) = keyed_elements_diff(before, after)? {
+        // As the appended-nodes diff (F-52: the commit oracle left on for it): debug builds require the general diff's
+        // records, byte for byte.
+        #[cfg(debug_assertions)]
+        debug_assert_eq!(fast, general_diff(before, after)?, "the keyed-elements diff equals the general diff");
+        return Ok(fast);
+    }
     general_diff(before, after)
 }
 
@@ -374,6 +381,70 @@ fn appended_nodes_diff(before: &Document, after: &Document) -> Result<Option<Vec
         .and_then(|x| x.drawings().ids().iter().position(|d| d == id))
         .unwrap_or(0);
     out.push((OwnChange::Modified(patch), OwnObject { key, ty: ObjectType::Drawing, parent, index, json: next }));
+    Ok(Some(out))
+}
+
+/// The change records of the animation commands' key edits without serialising whole elements (ruling F-29, design
+/// note 5 §3.1 step 4; F-52): the snapshots differ in element entries only, each kept everything but some of its
+/// channels, and the set of channels is the same. The general diff then finds records only inside the channels that
+/// differ (the element's own view holds its channels' stubs, unchanged), so their own objects alone are collected,
+/// on each side, in the element's channel order, and compared as the general diff compares them. `None` for any other
+/// change.
+fn keyed_elements_diff(before: &Document, after: &Document) -> Result<Option<Vec<(OwnChange, OwnObject)>>, ModelError> {
+    let keys: Vec<EntryKey> = after.entry_keys();
+    if keys != before.entry_keys() {
+        return Ok(None);
+    }
+    let mut old: HashMap<String, OwnObject> = HashMap::new();
+    let mut old_order: Vec<String> = Vec::new();
+    let mut new: Vec<OwnObject> = Vec::new();
+    let mut any = false;
+    for k in keys.iter().filter(|k| !before.same_entry(after, k)) {
+        let EntryKey::Element(id) = k else { return Ok(None) };
+        let (Some(b), Some(a)) = (before.element(id), after.element(id)) else { return Ok(None) };
+        let (Some(bc), Some(ac)) = (b.channels.as_ref(), a.channels.as_ref()) else { return Ok(None) };
+        if !bc.keys().eq(ac.keys()) || !b.same_but_channels(a) {
+            return Ok(None);
+        }
+        let key = id.as_str();
+        for (i, (name, ach)) in ac.iter().enumerate() {
+            let Some(bch) = bc.get(name) else { return Ok(None) };
+            if ach == bch {
+                continue;
+            }
+            any = true;
+            let mut was = Vec::new();
+            collect(crate::object::to_json(bch)?, ObjectType::Channel, Some(key), i, ("", ""), &mut was);
+            for o in was {
+                old_order.push(o.key.clone());
+                old.insert(o.key.clone(), o);
+            }
+            collect(crate::object::to_json(ach)?, ObjectType::Channel, Some(key), i, ("", ""), &mut new);
+        }
+    }
+    if !any {
+        return Ok(None);
+    }
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for o in new {
+        seen.insert(o.key.clone());
+        match old.get(&o.key) {
+            None => out.push((OwnChange::Created, o)),
+            Some(prev) if prev.json != o.json || prev.ty != o.ty => {
+                let patch = diff_json(&prev.json, &o.json, "", o.ty);
+                out.push((OwnChange::Modified(patch), o));
+            }
+            Some(_) => {}
+        }
+    }
+    for k in old_order {
+        if !seen.contains(&k)
+            && let Some(o) = old.remove(&k)
+        {
+            out.push((OwnChange::Deleted, o));
+        }
+    }
     Ok(Some(out))
 }
 

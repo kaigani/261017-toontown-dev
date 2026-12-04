@@ -712,6 +712,15 @@ model_struct! {
 
 impl_object!(Element, Element, name);
 
+impl Element {
+    /// Whether two elements are equal in everything but their channels (the key edits' change records, ruling F-29).
+    #[must_use]
+    pub(crate) fn same_but_channels(&self, other: &Element) -> bool {
+        let strip = |e: &Element| Element { channels: None, ..e.clone() };
+        strip(self) == strip(other)
+    }
+}
+
 /// Inputs of [`Element::new`].
 #[derive(Debug, Clone)]
 pub struct ElementInit {
