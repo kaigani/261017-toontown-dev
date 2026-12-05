@@ -1,6 +1,115 @@
 {
   "step": 9,
-  "stops": [],
+  "stops": [
+    {
+      "at": "keyboard item 0",
+      "kernel": {
+        "visible": true,
+        "description": "Set working mode",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 1",
+      "kernel": {
+        "visible": true,
+        "description": "Set working mode",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 2",
+      "kernel": {
+        "visible": true,
+        "description": "Set view type",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 3",
+      "kernel": {
+        "visible": true,
+        "description": "Zoom",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 4",
+      "kernel": {
+        "visible": true,
+        "description": "Zoom",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 5",
+      "kernel": {
+        "visible": true,
+        "description": "Reset view",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 6",
+      "kernel": {
+        "visible": true,
+        "description": "Rotate view",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard item 7",
+      "kernel": {
+        "visible": true,
+        "description": "Rotate view",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "at": "keyboard escape",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    }
+  ],
   "menus": [
     "File",
     "Edit",
@@ -37,6 +146,5 @@
     "Full Screen",
     "",
     "Staging Display"
-  ],
-  "error": "no answer to Runtime.evaluate"
+  ]
 }
