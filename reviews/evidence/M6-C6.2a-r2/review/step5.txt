@@ -1,0 +1,25 @@
+   Compiling tt-executor v0.0.1 (C:\Users\kaiga\work\review\m6-c62a-r1\crates\executor)
+warning: constant `BOB` is never used
+  --> crates\executor\tests\c62a_r2_record.rs:20:7
+   |
+20 | const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+   |       ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `PEG` is never used
+  --> crates\executor\tests\c62a_r2_record.rs:21:7
+   |
+21 | const PEG: &str = "scene:\"Intro\"/element:\"Bob-P\"";
+   |       ^^^
+
+warning: `tt-executor` (test "c62a_r2_record") generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running tests\c62a_r2_record.rs (target\debug\deps\c62a_r2_record-e098856e64253e06.exe)
+
+running 1 test
+toontown: system fonts read in 6 ms (169 faces)
+test a_recording_onto_a_velocity_based_channel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
