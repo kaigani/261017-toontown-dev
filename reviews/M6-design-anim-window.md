@@ -1,0 +1,148 @@
+# M6 C6.2b design note 10: the animation window (the function editor panel, the motion path UI, cameras, motion recording, paste and cut special, Add Default Keyframe)
+
+Status: before code. Plan: `reviews/M6-C6.2-plan.md` §2 (C6.2b's row), §3 (the commands and where the window sends
+them), §6 to §10; the kernel parts are built and passed (C6.2a, F-72): design notes 6 (the Motion tool, motion-point
+selection, the function editor's state and plot), 7 (motion recording), 8 (the clipboard) and 9 (the wedge drag).
+Spec: 05 §9.4 to §9.6, §10, §11, §12.3 and §12.4, §14.3, §15; 01 §8 (modifiers), §7.3 (settings). Written during C6.1c's
+GUI hold (rulings F-74 to F-79): what needs no application run is built during the hold; the D-39, D-44 and three-way
+rows and the OS-form runs wait for it to lift, and C6.2b's handoff (a window handoff) comes after them.
+
+## 1. The rules every part follows
+
+- **The kernel computes, the window draws (CV3, the Timeline's rule since M5 C5.1b).** The plot's curve, the motion
+  path's preview while a point is dragged, and the recording's dots are host reads of the kernel; the window computes
+  no curve, no path and no resampling. A drag previews in pixels; the release sends one command (one undo step).
+- **Every mutation is a registry command through the executor** (the plan's §3 table names each one and where the
+  window sends it). No new command and no command's parameters or result change (D-57). Where a command is missing for
+  something a part needs, the part stops and the question goes to `reviews/M6-open-questions.md`.
+- **Availability from the kernel (O-10):** each control's enabled state, check mark and reason come from `availability`;
+  a disabled control shows the reason as its tool tip and in the status bar's description (01 §9.1).
+- **Refusals** under the field or on the one refusal line (E-53, D-73, SI-224); a dialog's refusal keeps the dialog
+  open with the value (D-44).
+- **Each surface reads once at mount and re-reads on the events that change it** (D-86 item 2: read again once
+  subscribed), and only what changed (the dock-remount lesson: a panel shown or hidden remounts its canvas).
+
+## 2. Host bindings (the three C6.2a reads)
+
+C6.2a built three reads on `ExecutorHandle` whose Tauri bindings are the window's:
+
+| Read (`crates/executor/src/host.rs`) | Tauri command | Used by |
+|---|---|---|
+| `function_plot` | `function_plot` | the function editor's plot (§3) |
+| `scene_path_preview` | `scene_path_preview` | the Motion tool's drag preview (§4) |
+| `record_dots` | `record_dots` | the recording's dots while dragging (§6) |
+
+Each binding is a read run off the main thread (`spawn_blocking`), named by the generation the window follows (a read
+of a replaced engine is refused, D-7b), answered as the kernel's JSON. They join the host's invoke handler list, the
+diagnostics gating list (`gating.build.test.ts`) and the engine API's typed surface; these are host reads, not
+registry commands, so the registry, the generated command files and Spec A do not change.
+
+## 3. The function editor panel (05 §11; plan §6)
+
+- **Where:** the `functionEditor` panel of the catalogue (dockable, docked beside the Timeline in the default
+  workspace, 05 §11.1); Window › Function Editor, Velocity… (on `velocity`) and each field's function-editor control
+  open it through `anim.functionEditor.open` (which shows the panel and sets its channel).
+- **State:** `anim.functionEditor.get` (the node and channel shown, the projection, the view, the selected key, the
+  sync check box) read at mount and on the host-only notice `shell.functionEditor` (the `.get` answer itself, or `null`
+  when nothing is shown; `function_editor.rs`), `doc.changed` and the selection's event; the
+  header names the channel and the node, or that nothing is selected (05 §11.1).
+- **The plot:** a canvas 2D drawing of `function_plot`'s answer for the panel's size (the curve per plot column, the
+  key and control points, the handles in plot pixels, the current-frame line, the rulers and their labels, the constant
+  segments, W/E, S/N, B/F on path projections), asked again when the state, the document, the current frame or the
+  size changes (one read in flight; the newest wins, the canvas read gate).
+- **Gestures (05 §11.3, the modifiers of 01 §8):** select and vertical drag of a key (`anim.function.key.set`), a
+  handle's angle and length (`anim.function.key.set` with the handle), add on the curve (`anim.function.key.add`),
+  remove (`anim.function.key.remove`), duplicate by horizontal drag (`anim.function.key.duplicate`), timing by
+  horizontal drag stopping one frame short of the neighbours (`anim.function.key.set` with `frame`; the preview clamps
+  to the neighbours the answer gives). A drag previews in plot pixels and commits once at the release.
+- **Toolbar and panels:** the channel picker (`anim.function.list`), the curve type selector
+  (`anim.function.curveType.set`, the types the answer allows enabled), the projection selector, the tools (select, pan,
+  zoom, grid, fit, add, delete, lock in time) through `anim.functionEditor.view.set` and the key commands, Reshape
+  (`anim.function.preset.apply`, `scope: "all"` with the whole-curve modifier), the values panel (frame, value, handle
+  angle and length for `spline`; the one numeric field, D-60; commit on confirm or focus loss), Constant segment,
+  Sync current frame (`anim.functionEditor.syncFrame.set`), the readout, the panel side and the toolbars' visibility.
+- **Budget (plan §12):** the plot's read and draw at the plan scene's densest channel, pinned both ways (F-39).
+
+## 4. The motion path UI (05 §9.4 to §9.6; plan §7)
+
+- **The Motion tool** in the three scene views: the press and release go through `scene_gesture` and `gesture_commit`
+  with the press's grab, as C6.1's tools do (the kernel's Motion tool decides select, move, insert, add key and the
+  node drag, design note 6 §2). While a point is dragged the window asks `scene_path_preview` for the path through the
+  dragged point (one read in flight, the newest wins) and draws it in the moving part of the overlay (F-40 step 3); the
+  release's answer, then the scene, replace it.
+- **The points** (05 line 446: filled squares for keyframes, hollow smaller squares for control points) are already
+  drawn from the scene answer; the selection (`anim.path.point.select`, kept by the kernel) is drawn in the selection
+  accent.
+- **The motion point properties** (05 §9.4): a Properties page shown when a motion point is selected (owner, frame,
+  lock in time, constant segment, position, scale, rotation, pivot, tension / continuity / bias) through
+  `anim.path.point.set`; the TCB sliders preview through `scene_path_preview` while dragged and commit one step on
+  release (05 line 702); with several points selected a change applies to all.
+- **Delete, Previous / Next Motion Point** (scene context menu and Animation menu) through `anim.path.point.remove`
+  and `anim.path.point.select`; Edit › Copy / Paste / Paste Special / Paste Special Again on a selected motion point
+  (`anim.point.copy`, `anim.point.paste`; §7).
+
+## 5. Velocity, cameras, Add Default Keyframe
+
+- **Velocity** (05 §10.3): the Element page's Velocity… (disabled with owner M6 C6.2 until now, E-59) and the peg and
+  camera pages' open the function editor on `velocity`.
+- **The camera page** (05 §12.3): name and resolution read-only, offset, roll, FOV mode, FOV through
+  `anim.camera.set`; **Add Camera** (Element menu, scene views' context menu) through `anim.camera.create` (not
+  current, 05 line 880); **Select Current Camera** (Animation menu) through `anim.camera.select`; in the Camera view a
+  selected non-current camera's frame is drawn as a thin outline at the table plane (05 §12.4), from the scene answer
+  (a member the kernel adds if the answer lacks it: a canvas format change, declared in `docs/canvas-format.md` before
+  its code).
+- **The wedge drag** in the Top and Side views is the kernel's (design note 9); the window gives its handles their
+  cursor and previews the wedge in the moving part.
+- **Add Default Keyframe** (the Timeline's row and cell menus, the keys beside the Timeline's toolbar): `anim.key.add` at
+  the current frame on the row's node (labelled M6 C6.2 since M5).
+
+## 6. Motion recording (05 §14; plan §9)
+
+- **The tool** (Animation tools palette): with a drawing element or peg selected, its box with scale handles and the
+  rotation handle (05 §14.3 item 1) from the scene answer's furniture; the press records the grab and the kind (translate,
+  scale, rotate) as the kernel's Record tool decides (design note 7 §3).
+- **While dragging:** the samples `(t, x, y)` at the capture rate are kept by the window; every few frames it asks
+  `record_dots` with the samples so far and draws one dot per recorded frame (the kernel's resampling, so the dots are
+  what will be keyed) and shows the current frame advancing; other scene interaction is blocked (05 line 1056: the
+  views' other presses, the tools, the timeline's scrub answer `ui.busy` with the recording named).
+- **The release** sends the sample list through `gesture_commit` (the kernel's Record tool makes `anim.record.run`, one
+  step); the committed keys equal the dots of the last read on the full list (a three-way row, design note 7).
+- **The options panel** (`motionRecording`): `anim.record.options.get` and `.set` (the options design note 7 §2 names),
+  its position remembered by the workspace.
+
+## 7. Paste special and cut special (05 §15; plan §10; D-44)
+
+Paste Special opens the property dialog (the table of 05 lines 1095-1101, the unavailable rows disabled with the
+reason); OK sends `anim.point.paste {properties}` while the dialog stays open (E-85); Paste Special Again sends
+`again: true`. Cut Special opens the channel dialog and sends `anim.channel.cut`. Both dialogs get D-44 flows (OK,
+Cancel, Escape, Tab past the last control, a refusal then a corrected value).
+
+## 8. Tests and rows
+
+- **Vitest (built during the hold, run after it):** the plot's parse and draw (operation counts), its gestures (a drag
+  previews and sends one command; timing stops one frame short), the values panel (the one numeric field, refusals),
+  the channel picker and curve types from the answer; the motion point page; the recording's sample collection and
+  its dots read gate; the dialogs' flows; the host bindings' generation checks (scripted host).
+- **Rust:** the three bindings answer the kernel's reads for the generation and refuse a stale one (the host crate's
+  unit tests).
+- **D-39 rows (OS and MCP forms), D-44 flows, three-way rows** (the window, the MCP tools, the kernel agreeing) for every
+  control of §3 to §7, in the `scene gui` share; the coverage scripts name each commanded control.
+- **Budgets (plan §12), pinned both ways (F-39):** the plot's read and draw; the motion preview per move; the record
+  dots read; the release of a recording.
+- **Manual (`reviews/manual/M6/`):** the function editor with a mouse and a trackpad; recording a motion; the camera
+  page; macOS's native menu items of the new commands.
+
+## 9. Order of work
+
+1. The three host bindings and their tests (Rust; compile and the host crate's checks during the hold).
+2. The function editor panel (§3), the largest part.
+3. The motion path UI (§4) and the motion point page.
+4. Velocity, the camera page, Add Camera, Select Current Camera, Add Default Keyframe (§5).
+5. Motion recording (§6).
+6. Paste special and cut special (§7).
+7. After the hold: the window's checks, the rows, the OS-form runs, the receipts; the handoff.
+
+## 10. Questions
+
+None that stop work. If the scene answer lacks the selected non-current camera's frame (§5), the canvas format change is
+written in `docs/canvas-format.md` before its code (F-56's rule) and named in the handoff.
