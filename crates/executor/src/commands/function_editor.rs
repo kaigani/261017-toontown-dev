@@ -583,6 +583,37 @@ fn internal(e: impl std::fmt::Display) -> CommandError {
 /// # Errors
 /// `arg.invalid` for a plot size outside 1-10,000 pixels or a range not in order; `anim.notFound` when the editor shows
 /// nothing; the reused reads' refusals.
+/// Each key's object id (`<channelId>/<keyId>`, 10 ID-03) by its scene frame (ruling F-80): the plot's click selects
+/// these in the `functionEditor` context (`follow` reads them back as the selected frames). A path projection's keys are
+/// the `position` channel's motion keyframes (its points with a frame).
+fn key_ids(doc: &Document, node: &Id, channel: &str) -> std::collections::HashMap<i64, String> {
+    let mut out = std::collections::HashMap::new();
+    let Some(c) = doc.element(node).and_then(|e| e.channels().as_ref().and_then(|cs| cs.get(channel)).cloned()) else {
+        return out;
+    };
+    let Ok(data) = super::anim_common::data_of(doc, node, &mut super::timing::Budget::new("the plot's keys")) else {
+        return out;
+    };
+    let cid = c.id().as_str().to_owned();
+    let mut add = |frame: u32, id: &str| {
+        out.insert(frame_key(data.bar.scene(f64::from(frame))), format!("{cid}/{id}"));
+    };
+    for k in c.keys().iter().flatten() {
+        add(*k.frame(), k.id().as_str());
+    }
+    for q in c.points().iter().flatten() {
+        if let Some(f) = q.frame() {
+            add(*f, q.id().as_str());
+        }
+    }
+    out
+}
+
+/// A scene frame as a lookup key (to 1e-6 frame: the same evaluation gives the same frame).
+fn frame_key(f: f64) -> i64 {
+    (f * 1e6).round() as i64
+}
+
 pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> {
     let bad = |pointer: &str, m: &str| err("arg.invalid", m.to_owned(), json!({ "pointer": pointer }));
     for (k, v) in [("/width", r.width), ("/height", r.height)] {
@@ -686,11 +717,15 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
     let y_of = |v: f64| r.height - (v - lo) / (hi - lo) * r.height;
     let px = |f: f64, v: f64| json!([tidy_px(x_of(f)), tidy_px(y_of(v))]);
     let curve: Vec<Value> = values.iter().map(|v| v.map_or(Value::Null, |v| json!(tidy_px(y_of(v))))).collect();
+    let ids = key_ids(cx.document()?, &node, if channel == PATH { PATH } else { function.as_str() });
     let key_points: Vec<Value> = keys
         .iter()
         .filter_map(|k| {
             let (f, v) = (k["frame"].as_f64()?, k["value"].as_f64()?);
             let mut o = json!({ "frame": f, "value": v, "at": px(f, v), "constant": k["constantSegment"] });
+            if let Some(id) = ids.get(&frame_key(f)) {
+                o["id"] = json!(id);
+            }
             if spline {
                 if let Some((hf, hv)) = handle_tip(k, "left") {
                     o["left"] = px(hf, hv);
