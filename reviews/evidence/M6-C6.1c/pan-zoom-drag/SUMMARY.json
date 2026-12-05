@@ -1,0 +1,128 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1c/pan-zoom-drag",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d39-bindings.py target/release/toontown.exe <out> --mode os --share scene --only \"after a real pan and zoom\"",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "scene",
+  "seconds": 11.7,
+  "rows": 1,
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Top view › after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 §5.1, §3.1; ruling F-81 item 3 (round 1's step 3))"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Top view › after a real pan and zoom, a Select drag from inside the box moves the picked element (one step)",
+   "spec": "05 §5.1, §3.1; ruling F-81 item 3 (round 1's step 3)",
+   "action": [
+    "gesture",
+    "topView",
+    "select",
+    "<function build_and_run.<locals>.box_drag at 0x000001AA011EEDE0>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     4.82
+    ],
+    [
+     "0.stateBefore",
+     0.03
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.81
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 4 points",
+     "expected": {
+      "command": "anim.transform.set",
+      "params": {}
+     },
+     "sent": [
+      {
+       "command": "anim.transform.set",
+       "params": {
+        "nodeIds": [
+         "el_01K7JJN800ZDR1QM6G04YNS601"
+        ],
+        "target": "static",
+        "position": {
+         "x": 0.125,
+         "z": 0.03333333333333333
+        },
+        "relative": true
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [
+      [
+       "Move Element",
+       "user"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 152,
+   "sha256": "59da454ca1aedf249f23dc27a21c98ddeab8a70fe52c6ffe8b8d64e58d23808c"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 4233,
+   "sha256": "fbac28a1548b79ee54de73ab82af4dfde2f87ea1c3ab33056d6b22d753609649"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 1321,
+   "sha256": "b03172e71473cf981f84139c3d1b12332b851fd2d9b5eb4d822a369a5e204ccc"
+  }
+ ]
+}

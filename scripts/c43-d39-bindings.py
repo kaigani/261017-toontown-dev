@@ -3265,6 +3265,65 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "effect": panned, "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
                      "mcpReason": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"})
 
+    # F-81 item 3 (round 1's step 3): after a real pan and a real zoom of the Top view, the picked element moves by a real
+    # Select drag from inside its furniture box: the drag's place is the panned and zoomed view's.
+    async def real_pan_and_zoom():
+        await top_shown()
+        await cmd("tool.active.set", {"toolId": "grabber"})
+        cx, cy = canvas_mid("topView")
+        await t.input_gesture("topView", "grabber", [(cx, cy), (cx + 30, cy + 12), (cx + 60, cy + 24)], [])
+        await asyncio.sleep(0.8)
+        await cmd("tool.active.set", {"toolId": "zoom"})
+        await t.input_gesture("topView", "zoom", [(cx, cy), (cx, cy)], [])
+        await asyncio.sleep(0.8)
+        await cmd("anim.tool.set", {"tool": "select"})
+        await asyncio.sleep(0.8)
+
+    async def box_drag():
+        box = None
+        for _ in range(40):
+            box = (top_summary().get("furniture") or {}).get("box")
+            if box:
+                break
+            await asyncio.sleep(0.25)
+        if not box:
+            raise RuntimeError(f"no furniture box in the Top view: {top_summary().get('furniture')}")
+        bx, by = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        return [(bx, by), (bx + 10, by), (bx + 20, by + 4), (bx + 30, by + 8)]
+
+    sample_ann: dict = {}
+
+    async def pick_sample_ann():
+        # TreeAnn with a drawing and a square of its own (as the Camera view rows give it), so it has a furniture box.
+        drawings = (await cmd("element.drawing.list", {"elementId": tree["Ann"]})).get("drawings") or []
+        if not drawings:
+            await cmd("element.drawing.create", {"elementId": tree["Ann"], "name": "1", "exposeFrom": 1, "exposeTo": 24})
+        await cmd("app.context.set", {"elementId": tree["Ann"], "frame": 1})
+        strokes = await cmd("doc.object.find", {"type": "stroke", "within": tree["Ann"], "limit": 1})
+        if not (strokes.get("items") or []):
+            await cmd("draw.rectangle.add", {"from": {"x": -60, "y": -40}, "to": {"x": 60, "y": 40}, "layer": "new"})
+        sample_ann["id"] = tree["Ann"]
+        await cmd("edit.selection.set", {"context": "staging", "ids": [tree["Ann"]]})
+
+    async def ann_state():
+        node = await cmd("anim.node.get", {"nodeId": sample_ann.get("id") or tree["Ann"]})
+        doc = await cmd("doc.state.get", {})
+        tr = await cmd("view.transform.get", {"viewId": "topView"})
+        return {"position": json.dumps(((node.get("static") or {}).get("position"))), "rev": doc.get("documentRev"),
+                "view": json.dumps(tr)}
+
+    rows.append({"name": "Top view › after a real pan and zoom, a Select drag from inside the box moves the picked element "
+                         "(one step)",
+                 "spec": "05 §5.1, §3.1; ruling F-81 item 3 (round 1's step 3)",
+                 "action": ("gesture", "topView", "select", box_drag, []),
+                 "expect": ("anim.transform.set", {}), "match": has({}), "label": "Move Element",
+                 "setup": tree_setup(staging_mode, real_pan_and_zoom, pick_sample_ann), "state": ann_state,
+                 "effect": lambda b, a, k: a["position"] != b["position"] and a["rev"] == (b["rev"] or 0) + 1
+                 and a["view"] == b["view"],
+                 "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the pan, the zoom and the drag are the person's real input on the panned view; an agent "
+                              "moves an element with anim.transform.set"})
+
     attach_seen: dict = {}
 
     async def attach_disabled_flow():
