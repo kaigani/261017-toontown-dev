@@ -343,6 +343,8 @@ export class CanvasModel {
         }
         // The selection and the drawing pivot are overlay (layer 9): compared apart from the static composition, so a
         // selection change rebuilds the overlay and never redraws layers 1-8 (frame-loop note §7.1).
+        // The plane-unit parts (form 1.5) repeat the view-pixel ones and the mapping: not compared (their text would be
+        // the paths' whole points again).
         const { selection, drawingPivot, ...composition } = scene;
         const selectionText = stringifyWireJson({ selection, drawingPivot });
         if (selectionText !== this.selectionText) {
@@ -353,6 +355,7 @@ export class CanvasModel {
         const staging = composition.staging;
         const text = stringifyWireJson({
           ...composition,
+          plane: null,
           staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
           segments: composition.segmentsStamp ?? composition.segments,
         });

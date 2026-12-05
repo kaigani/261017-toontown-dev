@@ -374,7 +374,7 @@ view pixels (its picks, renders and screenshots are unchanged); only the window'
 zoom's power-of-two bucket (`Ortho::thinned_at`: `pixelsPerField × 2^floor(log2 zoom)`, the zoom table's values two by
 two), so a pan or a zoom within the bucket changes no part and §13's stamps keep them all: a navigation answer carries
 the new mapping and the few small members. The window maps the answer once to view pixels on reading it (the kernel's
-`planeToView`, applied as given); the anchored triangles redrawn by a uniform (§14.3) are the next part, measured
+`planeToView`, applied as given); the anchored triangles redrawn by a uniform (§14.3) are the next part (below), measured
 against what this one gives.
 
 Measured alone (no build running; pinned both ways, `reviews/evidence/M6-C6.1c/stepa-plane`; p50 / p95 ms, the
@@ -395,6 +395,36 @@ mapping, which is the anchored part's to remove. The stamps now cost most of the
 serialised to be hashed, 10 / 21 ms); hashing by walking the value is the candidate fix, measured after the anchored
 part. Release to frame and the undo on the efficiency cores stay over their targets; the undo on the performance cores
 meets its target.
+
+**Step (a), the anchored part (as built).** The scene keeps the answer's plane-unit parts beside their view-pixel copy
+(`scene.plane`; the copy is what picks, cursors and the UI tree read, as before). The overlay builder draws the still
+part from the plane parts as anchored triangles (`AnchorTris`: per vertex the anchor in plane units, its offset in view
+pixels and the colour), the offsets' directions taken through the mapping's rotation without its scale
+(`unitLinear`); each item is hashed by its plane-unit content, so a pan or a zoom within the bucket keeps every item
+and the joined part is the same object. Both back ends draw it as `planeToView × anchor + offset` (a second vertex
+stage beside the view-pixel one, 32-byte vertices), uploading only when the triangles change: a navigation step's
+frame sets a uniform. The moving part (the selected elements edge-on, the arms, the furniture) stays in view pixels,
+moved by a drag's transform as before, and is redrawn at a navigation step (a few items). The draw functions take a
+`Pen` (`ViewPen` writes view pixels through a map, `AnchorPen` anchored triangles), so the Camera view's overlay and
+the moving part are unchanged; a tick, the pivot cross and the rotate circle are strokes about a point. Through the
+mapping the anchored part equals `stagingTris`'s view-pixel output within a millionth of a pixel, in its order
+(`overlayBuilder.test.ts`).
+
+Measured alone (pinned both ways, `reviews/evidence/M6-C6.1c/stepa-anchored`; p50 / p95 ms, form 1.5 without the
+anchored part in brackets). A first receipt found the model's comparison text taking in the plane parts (the paths'
+points again, 10 / 17 ms a swap); the plane parts are left out of it (they repeat the view parts and the mapping) and
+the receipt was taken again:
+
+| | P cores | E cores | target |
+|---|---|---|---|
+| navigation work per frame p95, long intervals | 8.9, 0 % (10.3, 0 %) | 14.2, 0 % (13.9, 0 %) | 8, 1 % |
+| navigation trip, ask to swapped | 34.9 / 40.5 (35 / 42) | 52.5 / 70.7 (61 / 73) | |
+| release to frame | 83.9 / 106.7 (116.7 / 135.2) | 113.4 / 172.4 (205.6 / 224.4) | 100 p95 |
+| an undo's frame | 60.1 / 124.1 (97.6 / 132.6) | 74.9 / 133.3 (167.5 / 227.6) | 150 p95 |
+
+An undo's frame now meets its target on both core types; the release to frame comes down by a third but stays over
+100 ms p95 (107 / 172); the navigation work per frame is still over 8 ms (8.9 / 14.2): what remains in a navigation
+frame is profiled next.
 
 **Item 3, as built (Windows).** `menu_model::description_for` finds the native menu by its items' labels (as Open Recent
 is found) and gives the highlighted item's description: its command's registry `label`, a disabled item's reason after

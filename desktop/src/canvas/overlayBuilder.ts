@@ -1,13 +1,23 @@
 // Ruling F-40 step 2 (design note 4 §8.2): a Top or Side view's overlay built incrementally. Each item the answer draws
 // (an element edge-on, a camera, a ghost, a pivot path, a path with its motion points, one node's ticks, an arm, the
 // furniture) is keyed by what it is and hashed by what it draws; an item whose hash is unchanged keeps its triangles,
-// so an answer that changes one node (a commit, an undo) tessellates that node only. The parts are joined in
-// `stagingTris`'s order and equal its output. (Off the page's thread is the other form F-40 allows: workers are refused
+// so an answer that changes one node (a commit, an undo) tessellates that node only. Form 1.5 (canvas format §14.3; M6
+// C6.1c step (a)): the still part is built from the answer's plane-unit parts as anchored triangles, drawn through its
+// mapping by the GPU, so a pan or a zoom within the thinning bucket keeps every still triangle; the moving part stays
+// in view pixels. Through the mapping the parts equal `stagingTris`'s output, in its order. (Off the page's thread is the other form F-40 allows: workers are refused
 // by ADR-0001 until the IPC boundary covers worker builds, ticket M1 C1.2; the handoff asks.)
-import { apply, ViewTris } from './geometry';
+import {
+  AnchorPen,
+  AnchorTris,
+  IDENTITY,
+  unitLinear,
+  ViewPen,
+  ViewTris,
+  type Affine,
+  type Pen,
+} from './geometry';
 import type { Scene } from './scene';
 import {
-  stagingTris,
   drawArm,
   drawCamera,
   drawFurniture,
@@ -17,14 +27,18 @@ import {
   drawPivotPath,
   drawSegment,
   drawTicks,
-  overlayToView,
   tickGroups,
   type StagingDrawn,
 } from './sceneOverlay';
-import type { Pt } from './selection';
+import type { PlaneParts, StagingFurniture } from './sceneStaging';
 
 export interface OrthoBuilt {
-  readonly still: ViewTris;
+  /** The still part, anchored in the view plane's units (form 1.5, canvas format §14.3): drawn through `planeToView`,
+   *  so a pan or a zoom within the thinning bucket keeps it (the same object: nothing rebuilt or uploaded). */
+  readonly still: AnchorTris;
+  readonly planeToView: Affine;
+  /** The moving part (the selected elements edge-on, the arms, the furniture) in view pixels: a drag's preview moves
+   *  it by its own transform (F-40 step 3). */
   readonly moving: ViewTris;
   readonly shown: StagingDrawn['shown'];
 }
@@ -57,20 +71,18 @@ class Hash {
   }
 }
 
-interface Kept {
+interface Kept<T> {
   readonly hash: number;
-  readonly tris: ViewTris;
-}
-
-/** The mapping an answer's view-pixel points depend on: a navigation step changes it and moves every item. */
-function mappingOf(scene: Scene): string {
-  const o = (scene as { ortho?: { planeToView?: readonly number[] } | null }).ortho;
-  return `${scene.viewType}:${o?.planeToView ? o.planeToView.join(',') : ''}`;
+  readonly tris: T;
 }
 
 export class OrthoOverlayBuilder {
-  private kept = new Map<string, Kept>();
-  private mapping = '';
+  private still = new Map<string, Kept<AnchorTris>>();
+  private moving = new Map<string, Kept<ViewTris>>();
+  /** The directions the anchored items' offsets were taken at (the view type and the mapping's unit linear part). */
+  private directions = '';
+  private joinedStill: { order: number; tris: AnchorTris } | null = null;
+  private joinedMoving: { order: number; tris: ViewTris } | null = null;
   /** Items tessellated by the last build (the test's measure of what an answer re-drew). */
   rebuilt = 0;
 
@@ -81,20 +93,33 @@ export class OrthoOverlayBuilder {
 
   /** The overlay of a Top or Side answer, the unchanged items' triangles reused. */
   buildNow(scene: Scene, split: boolean): OrthoBuilt {
-    // A navigation step (a new mapping) moves every item: drawn at once into one buffer, and the cache starts again
-    // (measured: keying and joining every item cost more than the direct build when nothing can be reused).
-    const mapping = mappingOf(scene);
-    if (mapping !== this.mapping) {
-      this.mapping = mapping;
-      this.kept = new Map();
-      const st = stagingTris(scene, true, split);
-      this.rebuilt = -1;
-      return { still: st.tris, moving: st.moving, shown: st.shown };
+    // The plane-unit parts (form 1.5) are anchored through the answer's mapping; an answer without them (view pixels)
+    // is its own plane, drawn through the identity.
+    const mapped = scene.plane && scene.ortho ? scene.ortho.planeToView : null;
+    const planeToView: Affine = mapped ?? IDENTITY;
+    const plane: PlaneParts = scene.plane ?? {
+      segments: scene.segments ?? [],
+      cameras: scene.cameras ?? [],
+      staging: scene.staging ?? null,
+    };
+    const dir = unitLinear(planeToView);
+    // A new rotation (or view type) changes the offsets' directions: every item is drawn again (§14.3).
+    const directions = `${scene.viewType}:${dir.map((x) => x.toFixed(9)).join(',')}`;
+    if (directions !== this.directions) {
+      this.directions = directions;
+      this.still = new Map();
+      this.moving = new Map();
+      this.joinedStill = null;
+      this.joinedMoving = null;
     }
-    const next = new Map<string, Kept>();
+    const nextStill = new Map<string, Kept<AnchorTris>>();
+    const nextMoving = new Map<string, Kept<ViewTris>>();
     this.rebuilt = 0;
-    const still: ViewTris[] = [];
-    const moving: ViewTris[] = [];
+    const stillParts: AnchorTris[] = [];
+    const movingParts: ViewTris[] = [];
+    // The order of the items and their hashes: unchanged, the joined part of the last build is reused as it is.
+    const stillOrder = new Hash();
+    const movingOrder = new Hash();
     const shown = {
       segments: 0,
       cameras: 0,
@@ -105,116 +130,157 @@ export class OrthoOverlayBuilder {
       handles: 0,
       circle: false,
     };
-    const item = (key: string, hash: number, draw: (t: ViewTris) => void): ViewTris => {
-      const old = this.kept.get(key);
+    /** An item of the still part, hashed by its plane-unit content. */
+    const still = (key: string, hash: number, draw: (pen: Pen) => void): void => {
+      const old = this.still.get(key);
+      let tris: AnchorTris;
+      if (old?.hash === hash) {
+        tris = old.tris;
+      } else {
+        tris = new AnchorTris(128);
+        draw(new AnchorPen(tris, dir));
+        this.rebuilt++;
+      }
+      nextStill.set(key, { hash, tris });
+      stillParts.push(tris);
+      stillOrder.s(key).n(hash);
+    };
+    /** An item of the moving part, hashed by its view-pixel content. */
+    const moving = (key: string, hash: number, draw: (pen: Pen) => void): void => {
+      const old = this.moving.get(key);
       let tris: ViewTris;
       if (old?.hash === hash) {
         tris = old.tris;
       } else {
         tris = new ViewTris(96);
-        draw(tris);
+        draw(new ViewPen(tris));
         this.rebuilt++;
       }
-      next.set(key, { hash, tris });
-      return tris;
+      nextMoving.set(key, { hash, tris });
+      movingParts.push(tris);
+      movingOrder.s(key).n(hash);
     };
     const orthogonal = scene.viewType === 'top' || scene.viewType === 'side';
     if (orthogonal) {
-      for (const s of scene.segments ?? []) {
-        const h = new Hash().s(s.elementId).ps(s.outline).b(s.selected).b(s.locked).b(s.current).h;
-        const t = item(`s:${s.elementId}`, h, (x) => {
-          drawSegment(x, s);
-        });
-        (s.selected && split ? moving : still).push(t);
+      const view = scene.segments ?? [];
+      plane.segments.forEach((s, i) => {
+        const v = view[i];
+        if (s.selected && split && v) {
+          moving(`s:${s.elementId}`, segmentHash(v), (x) => {
+            drawSegment(x, v);
+          });
+        } else {
+          still(`s:${s.elementId}`, segmentHash(s), (x) => {
+            drawSegment(x, s);
+          });
+        }
         shown.segments++;
-      }
-      for (const c of scene.cameras ?? []) {
+      });
+      for (const c of plane.cameras) {
         const h = new Hash().p(c.position).ps(c.wedge).ps(c.handles).b(c.selected).b(c.current).h;
-        still.push(
-          item(`c:${c.elementId}`, h, (x) => {
-            drawCamera(x, c);
-          }),
-        );
+        still(`c:${c.elementId}`, h, (x) => {
+          drawCamera(x, c);
+        });
         shown.cameras++;
       }
     }
-    const st = scene.staging;
+    const st = plane.staging;
+    // The moving part is drawn from the view-pixel parts (the same items, mapped once at parse).
+    const vst = scene.staging ?? null;
     if (st) {
-      const v = overlayToView(scene);
-      const vh = new Hash().n(v[0]).n(v[1]).n(v[2]).n(v[3]).n(v[4]).n(v[5]).h;
-      const map = (p: readonly [number, number]): Pt => apply(v, p[0], p[1]);
       for (const g of st.ghosts) {
-        const h = new Hash().n(vh).ps(g.points).h;
-        still.push(
-          item(`g:${g.elementId}/${g.pegId}`, h, (x) => {
-            drawGhost(x, g, map);
-          }),
-        );
+        still(`g:${g.elementId}/${g.pegId}`, new Hash().ps(g.points).h, (x) => {
+          drawGhost(x, g);
+        });
         shown.ghosts++;
       }
       for (const p of st.pivotPaths) {
-        const h = new Hash().n(vh).ps(p.points).h;
-        still.push(
-          item(`v:${p.nodeId}`, h, (x) => {
-            drawPivotPath(x, p, map);
-          }),
-        );
+        still(`v:${p.nodeId}`, new Hash().ps(p.points).h, (x) => {
+          drawPivotPath(x, p);
+        });
       }
       for (const p of st.paths) {
-        const hash = new Hash().n(vh).ps(p.points);
+        const hash = new Hash().ps(p.points);
         for (const m of p.motionPoints) hash.s(m.kind).p(m.at);
-        still.push(
-          item(`p:${p.nodeId}`, hash.h, (x) => {
-            drawPath(x, p, map);
-          }),
-        );
+        still(`p:${p.nodeId}`, hash.h, (x) => {
+          drawPath(x, p);
+        });
         // The node at the current frame, its own item: playback moves it alone.
-        const ch = p.current ? new Hash().n(vh).p(p.current).h : 0;
-        still.push(
-          item(`pc:${p.nodeId}`, ch, (x) => {
-            drawPathCurrent(x, p, map);
-          }),
-        );
+        still(`pc:${p.nodeId}`, p.current ? new Hash().p(p.current).h : 0, (x) => {
+          drawPathCurrent(x, p);
+        });
         shown.paths++;
       }
-      for (const [node, list] of tickGroups(st, map)) {
+      for (const [node, list] of tickGroups(st)) {
         const hash = new Hash();
         for (const m of list) hash.n(m.frame).p(m.at);
-        still.push(
-          item(`t:${node}`, hash.h, (x) => {
-            drawTicks(x, list);
-          }),
-        );
+        still(`t:${node}`, hash.h, (x) => {
+          drawTicks(x, list);
+        });
         shown.markers += list.length;
       }
       // The arms are furniture (F-53 item 3): in the moving part when split, as `stagingTris` draws them.
-      for (const a of st.arms) {
-        const h = new Hash().n(vh).p(a.from).ps(a.to).h;
-        (split ? moving : still).push(
-          item(`a:${a.pegId}`, h, (x) => {
-            drawArm(x, a, map);
-          }),
-        );
+      st.arms.forEach((a, i) => {
+        const va = vst?.arms[i];
+        if (split && va) {
+          moving(`a:${a.pegId}`, new Hash().p(va.from).ps(va.to).h, (x) => {
+            drawArm(x, va);
+          });
+        } else {
+          still(`a:${a.pegId}`, new Hash().p(a.from).ps(a.to).h, (x) => {
+            drawArm(x, a);
+          });
+        }
         shown.arms++;
-      }
-      const f = st.furniture;
+      });
+      const f = split ? (vst?.furniture ?? null) : inViewOrder(st.furniture, planeToView);
       if (f) {
         const hash = new Hash().s(f.tool).n(f.box[0]).n(f.box[1]).n(f.box[2]).n(f.box[3]);
         for (const hd of f.handles) hash.s(hd.kind).n(hd.index).p(hd.at);
         if (f.pivot) hash.p(f.pivot);
         if (f.circle) hash.p(f.circle.centre).n(f.circle.radius);
-        const t = item('f:', hash.h, (x) => {
+        (split ? moving : still)('f:', hash.h, (x) => {
           drawFurniture(x, f);
         });
         // What `drawFurniture` counts: every handle, and the circle when there is one.
         shown.handles += f.handles.length;
         shown.circle = f.circle !== null;
-        (split ? moving : still).push(t);
       }
     }
-    this.kept = next;
-    return { still: joined(still), moving: joined(moving), shown };
+    this.still = nextStill;
+    this.moving = nextMoving;
+    const so = stillOrder.n(stillParts.length).h;
+    const mo = movingOrder.n(movingParts.length).h;
+    if (this.joinedStill?.order !== so) this.joinedStill = { order: so, tris: joinedAnchored(stillParts) };
+    if (this.joinedMoving?.order !== mo) this.joinedMoving = { order: mo, tris: joined(movingParts) };
+    return { still: this.joinedStill.tris, planeToView, moving: this.joinedMoving.tris, shown };
   }
+}
+
+/** The furniture with its box's ends in the order the view's box has them (the smaller view coordinate first): its
+ *  corners are then drawn in the same order through a flipping mapping. */
+function inViewOrder(f: StagingFurniture | null, m: Affine): StagingFurniture | null {
+  if (!f) return null;
+  const [x0, y0, x1, y1] = f.box;
+  const box: StagingFurniture['box'] = [m[0] < 0 ? x1 : x0, m[3] < 0 ? y1 : y0, m[0] < 0 ? x0 : x1, m[3] < 0 ? y0 : y1];
+  return { ...f, box };
+}
+
+function segmentHash(s: PlaneParts['segments'][number]): number {
+  return new Hash().s(s.elementId).ps(s.outline).b(s.selected).b(s.locked).b(s.current).h;
+}
+
+/** The anchored parts as one set of triangles, in order (one copy). */
+function joinedAnchored(parts: readonly AnchorTris[]): AnchorTris {
+  let n = 0;
+  for (const p of parts) n += p.data.length;
+  const out = new Float64Array(n);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p.data, at);
+    at += p.data.length;
+  }
+  return AnchorTris.wrap(out);
 }
 
 /** The parts as one set of triangles, in order (one copy). */

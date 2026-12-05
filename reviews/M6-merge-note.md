@@ -98,6 +98,7 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47440993699 (`8fdf36ac`) | warm (`e1b6a3b4`, full match) | 16.5 min | 48.5 min | 52.0 min | green (under F-63's 55 minutes, close to it) |
 | 47450550508 (`613f1055`, C6.2a's product head) | warm (`e1b6a3b4`, full match) | (not read) | 43.3 min | 47.5 min | green |
 | 47471687036 (`c6af0ff0`, C6.2a round 1's fixes) | warm | (not read) | (not read) | 50.9 min | green |
+| 47481626884 (`c5fbd39a`, F-72's merge of round 2 and its record) | warm | (not read) | (not read) | 53.7 min | green, 42 of 42 (under F-63's 55 minutes) |
 | the next warm run | warm | (to be recorded) | (to be recorded) | (to be recorded) | |
 
 

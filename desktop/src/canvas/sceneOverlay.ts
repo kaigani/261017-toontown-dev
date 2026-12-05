@@ -4,7 +4,7 @@
 // and go through `cameraToView`; a Top or Side view's are view pixels already; the furniture is view pixels in every
 // view. Only the window draws these: a render never has them (CV4).
 
-import { apply, ViewTris, type Affine } from './geometry';
+import { ViewPen, ViewTris, type Affine, type Pen } from './geometry';
 import type { Rgba } from './format';
 import type { Scene } from './scene';
 import type {
@@ -62,25 +62,25 @@ export function overlayToView(scene: Scene): Affine {
 }
 
 /** One element edge-on (§12.1): its outline, wider when selected or current. */
-export function drawSegment(t: ViewTris, s: SceneSegment): void {
+export function drawSegment(t: Pen, s: SceneSegment): void {
   const ink = s.selected ? SELECTION_ACCENT : s.locked ? LOCKED_INK : SEGMENT_INK;
   t.polyline(s.outline, s.selected || s.current ? 2.5 : 1.5, ink, true);
 }
 
 /** One camera of a Top or Side view (§12.1): its wedge, its symbol, and its handles drawn without a grab (F-3). */
-export function drawCamera(t: ViewTris, c: SceneOrthoCamera): void {
+export function drawCamera(t: Pen, c: SceneOrthoCamera): void {
   const ink = c.selected ? SELECTION_ACCENT : CAMERA_INK;
-  for (const e of c.wedge) t.line(c.position[0], c.position[1], e[0], e[1], 1, ink);
-  t.square(c.position[0], c.position[1], c.current ? 11 : 9, ink, ink);
-  for (const h of c.handles) t.disc(h[0], h[1], HANDLE_SIZE / 2, ink);
+  for (const e of c.wedge) t.line(c.position, e, 1, ink);
+  t.square(c.position, c.current ? 11 : 9, ink, ink);
+  for (const h of c.handles) t.disc(h, HANDLE_SIZE / 2, ink);
 }
 
 /** The Top and Side views' composition: each element edge-on, each camera with its wedge (§12.1). */
 export function orthoTris(
   scene: Scene,
-  t: ViewTris,
+  t: Pen,
   shown: StagingDrawn['shown'],
-  moving: ViewTris = t,
+  moving: Pen = t,
 ): void {
   for (const s of scene.segments ?? []) {
     drawSegment(s.selected ? moving : t, s);
@@ -92,12 +92,9 @@ export function orthoTris(
   }
 }
 
-/** A tick across the path at `at`, perpendicular to the neighbouring points' direction. */
-function tick(t: ViewTris, at: Pt, prev: Pt | null, next: Pt | null): void {
-  const a = prev ?? at;
-  const b = next ?? at;
-  let dx = b[0] - a[0];
-  let dy = b[1] - a[1];
+/** A tick across the path at `at`, perpendicular to the neighbouring points' direction (taken in view pixels). */
+function tick(t: Pen, at: Pt, prev: Pt | null, next: Pt | null): void {
+  let [dx, dy] = t.direction(prev ?? at, next ?? at);
   const n = Math.hypot(dx, dy);
   if (n < 1e-9) {
     dx = 1;
@@ -106,58 +103,48 @@ function tick(t: ViewTris, at: Pt, prev: Pt | null, next: Pt | null): void {
     dx /= n;
     dy /= n;
   }
-  t.line(
-    at[0] - dy * MARKER_HALF,
-    at[1] + dx * MARKER_HALF,
-    at[0] + dy * MARKER_HALF,
-    at[1] - dx * MARKER_HALF,
-    1,
-    MARKER_INK,
-  );
+  t.stroke(at, [-dy * MARKER_HALF, dx * MARKER_HALF], [dy * MARKER_HALF, -dx * MARKER_HALF], 1, MARKER_INK);
 }
 
-type ToView = (p: readonly [number, number]) => Pt;
-
 /** A peg ghost (05 line 373). */
-export function drawGhost(t: ViewTris, g: StagingOverlay['ghosts'][number], map: ToView): void {
-  t.polyline(g.points.map(map), 1, GHOST_INK, false);
+export function drawGhost(t: Pen, g: StagingOverlay['ghosts'][number]): void {
+  t.polyline(g.points, 1, GHOST_INK, false);
 }
 
 /** A pivot path (05 line 372). */
-export function drawPivotPath(t: ViewTris, p: StagingOverlay['pivotPaths'][number], map: ToView): void {
-  t.polyline(p.points.map(map), 1, PIVOT_PATH_INK, false);
+export function drawPivotPath(t: Pen, p: StagingOverlay['pivotPaths'][number]): void {
+  t.polyline(p.points, 1, PIVOT_PATH_INK, false);
 }
 
 /** A motion path with its keyframes and control points (05 lines 371, 446). */
-export function drawPath(t: ViewTris, p: StagingPath, map: ToView): void {
-  t.polyline(p.points.map(map), 1.5, PATH_INK, false);
+export function drawPath(t: Pen, p: StagingPath): void {
+  t.polyline(p.points, 1.5, PATH_INK, false);
   for (const m of p.motionPoints) {
-    const [x, y] = map(m.at);
-    if (m.kind === 'key') t.square(x, y, KEY_SIZE, PATH_INK, PATH_INK);
-    else t.square(x, y, CONTROL_SIZE, HANDLE_FILL, PATH_INK);
+    if (m.kind === 'key') t.square(m.at, KEY_SIZE, PATH_INK, PATH_INK);
+    else t.square(m.at, CONTROL_SIZE, HANDLE_FILL, PATH_INK);
   }
 }
 
 /** A path's node at the current frame (drawn after its path; a frame change moves this alone, F-40 step 2). */
-export function drawPathCurrent(t: ViewTris, p: StagingPath, map: ToView): void {
+export function drawPathCurrent(t: Pen, p: StagingPath): void {
   if (!p.current) return;
-  const [x, y] = map(p.current);
-  t.disc(x, y, 3.5, SELECTION_ACCENT);
+  t.disc(p.current, 3.5, SELECTION_ACCENT);
 }
 
-/** One node's frame ticks (05 line 375), `list` in view pixels in frame order: the neighbours give each its direction. */
-export function drawTicks(t: ViewTris, list: readonly { frame: number; at: Pt }[]): void {
+/** One node's frame ticks (05 line 375), `list` in the pen's space in frame order: the neighbours give each its
+ *  direction. */
+export function drawTicks(t: Pen, list: readonly { frame: number; at: Pt }[]): void {
   list.forEach((m, i) => {
     tick(t, m.at, list[i - 1]?.at ?? null, list[i + 1]?.at ?? null);
   });
 }
 
-/** The markers grouped by node in view pixels, each group in frame order. */
-export function tickGroups(st: StagingOverlay, map: ToView): Map<string, { frame: number; at: Pt }[]> {
+/** The markers grouped by node, each group in frame order. */
+export function tickGroups(st: StagingOverlay): Map<string, { frame: number; at: Pt }[]> {
   const byNode = new Map<string, { frame: number; at: Pt }[]>();
   for (const m of st.markers) {
     const list = byNode.get(m.nodeId) ?? [];
-    list.push({ frame: m.frame, at: map(m.at) });
+    list.push({ frame: m.frame, at: m.at });
     byNode.set(m.nodeId, list);
   }
   for (const list of byNode.values()) list.sort((a, b) => a.frame - b.frame);
@@ -165,17 +152,16 @@ export function tickGroups(st: StagingOverlay, map: ToView): Map<string, { frame
 }
 
 /** A peg's element arms (05 line 374): a line to each attached element ending in a handle; the furniture's part. */
-export function drawArm(t: ViewTris, a: StagingOverlay['arms'][number], map: ToView): void {
-  const from = map(a.from);
+export function drawArm(t: Pen, a: StagingOverlay['arms'][number]): void {
   for (const q of a.to) {
-    const to = map(q);
-    t.line(from[0], from[1], to[0], to[1], 1, ARM_INK);
-    t.disc(to[0], to[1], HANDLE_SIZE / 2, ARM_INK);
+    t.line(a.from, q, 1, ARM_INK);
+    t.disc(q, HANDLE_SIZE / 2, ARM_INK);
   }
 }
 
-/** The scene tool's furniture over the selection (§12.2), view pixels: its box, handles, pivot cross and circle. */
-export function drawFurniture(moving: ViewTris, f: StagingFurniture): { handles: number; circle: boolean } {
+/** The scene tool's furniture over the selection (§12.2): its box, handles, pivot cross and circle (sizes in view
+ *  pixels). */
+export function drawFurniture(moving: Pen, f: StagingFurniture): { handles: number; circle: boolean } {
   const b = f.box;
   moving.polyline(
     [
@@ -190,25 +176,27 @@ export function drawFurniture(moving: ViewTris, f: StagingFurniture): { handles:
   );
   let handles = 0;
   for (const h of f.handles) {
-    if (h.kind === 'skew') moving.disc(h.at[0], h.at[1], HANDLE_SIZE / 2, SELECTION_ACCENT);
-    else moving.square(h.at[0], h.at[1], HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
+    if (h.kind === 'skew') moving.disc(h.at, HANDLE_SIZE / 2, SELECTION_ACCENT);
+    else moving.square(h.at, HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
     handles++;
   }
   if (f.pivot) {
-    const [px, py] = f.pivot;
     const r = PIVOT_CROSS / 2;
-    moving.line(px - r, py, px + r, py, 1, SELECTION_ACCENT);
-    moving.line(px, py - r, px, py + r, 1, SELECTION_ACCENT);
+    moving.stroke(f.pivot, [-r, 0], [r, 0], 1, SELECTION_ACCENT);
+    moving.stroke(f.pivot, [0, -r], [0, r], 1, SELECTION_ACCENT);
   }
   let circle = false;
   if (f.circle) {
     const { centre, radius } = f.circle;
+    // 64 sides, each a stroke about the centre (the radius in view pixels; 1 pixel wide, no joins, as a polyline).
     const ring: Pt[] = [];
     for (let k = 0; k < 64; k++) {
       const a = (k / 64) * 2 * Math.PI;
-      ring.push([centre[0] + radius * Math.cos(a), centre[1] + radius * Math.sin(a)]);
+      ring.push([radius * Math.cos(a), radius * Math.sin(a)]);
     }
-    moving.polyline(ring, 1, SELECTION_ACCENT, true);
+    ring.forEach((o, k) => {
+      moving.stroke(centre, o, ring[(k + 1) % 64] ?? o, 1, SELECTION_ACCENT);
+    });
     circle = true;
   }
   return { handles, circle };
@@ -230,35 +218,39 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     handles: 0,
     circle: false,
   };
-  if (scene.viewType === 'top' || scene.viewType === 'side') orthoTris(scene, t, shown, moving);
+  // Segments, cameras and the furniture are view pixels already; the staging overlays go through `overlayToView`.
+  const still = new ViewPen(t);
+  const movingPen = new ViewPen(moving);
+  if (scene.viewType === 'top' || scene.viewType === 'side') orthoTris(scene, still, shown, movingPen);
   const out = (): StagingDrawn => ({ tris: t, moving: split ? moving : new ViewTris(), shown });
   const st = scene.staging;
   if (!st) return out();
   const v = overlayToView(scene);
-  const map = (p: readonly [number, number]): Pt => apply(v, p[0], p[1]);
+  const mapped = new ViewPen(t, v);
   for (const g of st.ghosts) {
-    drawGhost(t, g, map);
+    drawGhost(mapped, g);
     shown.ghosts++;
   }
-  for (const p of st.pivotPaths) drawPivotPath(t, p, map);
+  for (const p of st.pivotPaths) drawPivotPath(mapped, p);
   for (const p of st.paths) {
-    drawPath(t, p, map);
-    drawPathCurrent(t, p, map);
+    drawPath(mapped, p);
+    drawPathCurrent(mapped, p);
     shown.paths++;
   }
-  for (const list of tickGroups(st, map).values()) {
-    drawTicks(t, list);
+  for (const list of tickGroups(st).values()) {
+    drawTicks(mapped, list);
     shown.markers += list.length;
   }
   // The arms are the Rotate tool's handles over the selected pegs (05 lines 374, 426): furniture, in its part, smoothed
   // by Smooth Tool Furniture (line 379) and moved with a drag's preview (ruling F-53 item 3, C61B-R2S-03).
+  const movingMapped = new ViewPen(moving, v);
   for (const a of st.arms) {
-    drawArm(moving, a, map);
+    drawArm(movingMapped, a);
     shown.arms++;
   }
   const f = furniture ? st.furniture : null;
   if (f) {
-    const drawn = drawFurniture(moving, f);
+    const drawn = drawFurniture(movingPen, f);
     shown.handles += drawn.handles;
     shown.circle = drawn.circle;
   }

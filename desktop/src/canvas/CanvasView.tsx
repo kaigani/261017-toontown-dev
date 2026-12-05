@@ -22,6 +22,7 @@ import {
   scaleOf,
   ViewTris,
   type Affine,
+  type AnchorTris,
 } from './geometry';
 import {
   ACCENT,
@@ -246,6 +247,9 @@ export function CanvasView({
     // left as it was keeps its triangles.
     const orthoBuilder = new OrthoOverlayBuilder();
     let orthoAsked = '';
+    // Its still part, anchored in plane units and drawn through the answer's mapping by the GPU (form 1.5, canvas
+    // format §14.3): a pan or a zoom within the bucket keeps the same triangles. Null outside Top and Side.
+    let anchoredStill: { tris: AnchorTris; planeToView: Affine } | null = null;
     // The Drawing view's Select preview draws the current drawing as its rest and its selected objects, two payloads
     // loaded at the press (preview note §3); `ready` counts the parts resident.
     let parts: { drawingId: string; rest: string; selection: string; ready: number } | null = null;
@@ -805,6 +809,7 @@ export function CanvasView({
             handles: c.handles,
           };
           overlayParts = { frame: still, selection: moving };
+          anchoredStill = null;
           cameraShown = c.shown;
         } else if (ortho) {
           // The Top and Side views (design note 1 §7): the elements edge-on, the cameras and the overlays.
@@ -816,11 +821,12 @@ export function CanvasView({
             // A later answer, or another view type, has replaced this one: its build is not drawn.
             if (orthoAsked !== asked) return;
             selection = {
-              tris: combine(b.still, b.moving) ?? b.still,
+              tris: b.moving,
               shown: { objects: 0, handles: b.shown.handles, points: 0, pivot: false },
               handles: [],
             };
-            overlayParts = { frame: b.still, selection: b.moving };
+            overlayParts = { frame: null, selection: b.moving };
+            anchoredStill = { tris: b.still, planeToView: b.planeToView };
           });
         } else {
           selection = selectionOverlay(
@@ -830,6 +836,7 @@ export function CanvasView({
             d2v,
           );
           overlayParts = { frame: null, selection: selection.tris };
+          anchoredStill = null;
           cameraShown = null;
         }
         toolShown = null;
@@ -879,6 +886,7 @@ export function CanvasView({
           else {
             selection = { tris: c.tris, shown: { ...selection.shown, objects: 0 }, handles: [] };
             overlayParts = { frame: null, selection: selection.tris };
+            anchoredStill = null;
           }
         }
       }
@@ -961,6 +969,7 @@ export function CanvasView({
           ? {
               gesture: ov,
               moving: frameParts.moving,
+              anchored: vt === 'top' || vt === 'side' ? anchoredStill : null,
               ...(frameParts.overlaySmooth === undefined ? {} : { overlaySmooth: frameParts.overlaySmooth }),
             }
           : {}),

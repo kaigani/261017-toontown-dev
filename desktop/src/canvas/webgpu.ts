@@ -2,7 +2,7 @@
 // decoded (12-byte vertices; the slot is the first half of a uint16x2), per-drawing slot textures (06 §6.3), gradients
 // per fragment, group opacity through an offscreen target (SI-139), cached static layers (06 §6.9), 4× MSAA.
 
-import { compose, IDENTITY, type Affine, type ViewTris } from './geometry';
+import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
@@ -90,6 +90,14 @@ struct VOut { @builtin(position) pos: vec4f, @location(0) col: vec4f };
   var o: VOut;
   // The affine [a, b, c, d, e, f] as m0 = (a, b, c, d), m1 = (e, f): the moving part's transform (F-40 step 3).
   let p = vec2f(v.m0.x * p0.x + v.m0.z * p0.y + v.m1.x, v.m0.y * p0.x + v.m0.w * p0.y + v.m1.y);
+  o.pos = vec4f(p.x / v.size.x * 2.0 - 1.0, 1.0 - p.y / v.size.y * 2.0, 0.0, 1.0);
+  o.col = c;
+  return o;
+}
+// The anchored overlay (form 1.5, canvas format §14.3): the anchor through the view's mapping, then its offset.
+@vertex fn vsa(@location(0) p0: vec2f, @location(1) c: vec4f, @location(2) off: vec2f) -> VOut {
+  var o: VOut;
+  let p = vec2f(v.m0.x * p0.x + v.m0.z * p0.y + v.m1.x, v.m0.y * p0.x + v.m0.w * p0.y + v.m1.y) + off;
   o.pos = vec4f(p.x / v.size.x * 2.0 - 1.0, 1.0 - p.y / v.size.y * 2.0, 0.0, 1.0);
   o.col = c;
   return o;
@@ -242,6 +250,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     {
       mesh: GPURenderPipeline;
       view: GPURenderPipeline;
+      anchor: GPURenderPipeline;
       compBlend: GPURenderPipeline;
       compCopy: GPURenderPipeline;
     }
@@ -285,6 +294,25 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       fragment: { module: viewModule, entryPoint: 'fs', targets: [{ format, blend: premul }] },
       multisample: { count },
     });
+    const anchorPipeline = device.createRenderPipeline({
+      layout: device.createPipelineLayout({ bindGroupLayouts: [uniformLayout] }),
+      vertex: {
+        module: viewModule,
+        entryPoint: 'vsa',
+        buffers: [
+          {
+            arrayStride: 32,
+            attributes: [
+              { shaderLocation: 0, offset: 0, format: 'float32x2' },
+              { shaderLocation: 2, offset: 8, format: 'float32x2' },
+              { shaderLocation: 1, offset: 16, format: 'float32x4' },
+            ],
+          },
+        ],
+      },
+      fragment: { module: viewModule, entryPoint: 'fs', targets: [{ format, blend: premul }] },
+      multisample: { count },
+    });
     const compPipeline = (blend: boolean) =>
       device.createRenderPipeline({
         layout: device.createPipelineLayout({ bindGroupLayouts: [uniformLayout, textureLayout] }),
@@ -298,7 +326,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       });
     const compBlend = compPipeline(true);
     const compCopy = compPipeline(false);
-    const set = { mesh: meshPipeline, view: viewPipeline, compBlend, compCopy };
+    const set = { mesh: meshPipeline, view: viewPipeline, anchor: anchorPipeline, compBlend, compCopy };
     pipelineSets.set(count, set);
     return set;
   };
@@ -308,13 +336,19 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   /** The preference's samples for the overlay; a scene view's answer decides its own (F-45 item 4). */
   let prefOverlaySamples = SAMPLES;
   /** The view triangles last written to the view buffer, and where (F-40 step 3: written only when they change). */
-  let written: { grid: ViewTris | null; overlay: ViewTris | null; moving: ViewTris | null; layout: string } =
-    {
-      grid: null,
-      overlay: null,
-      moving: null,
-      layout: '',
-    };
+  let written: {
+    grid: ViewTris | null;
+    overlay: ViewTris | null;
+    moving: ViewTris | null;
+    anchored: AnchorTris | null;
+    layout: string;
+  } = {
+    grid: null,
+    overlay: null,
+    moving: null,
+    anchored: null,
+    layout: '',
+  };
   let movingDrawn: { tris: ViewTris; m: string; w: number; h: number; samples: number } | null = null;
 
   let uniforms = device.createBuffer({
@@ -524,16 +558,21 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       const gridAt = 0;
       const overlayAt = pad(gridData?.byteLength ?? 0);
       const movingAt = overlayAt + pad(overlayData?.byteLength ?? 0);
-      const gestureAt = movingAt + pad(movingData?.byteLength ?? 0);
+      // A Top or Side view's anchored still part (form 1.5, §14.3): written when its triangles change, drawn through the
+      // answer's mapping (a pan writes nothing).
+      const an = input.anchored && input.anchored.tris.vertexCount > 0 ? input.anchored : null;
+      const anchoredData = an?.tris.float32 ?? null;
+      const anchoredAt = movingAt + pad(movingData?.byteLength ?? 0);
+      const gestureAt = anchoredAt + pad(anchoredData?.byteLength ?? 0);
       const need = gestureAt + pad(gestureData?.byteLength ?? 0);
-      const layout = `${String(overlayAt)}/${String(movingAt)}`;
+      const layout = `${String(overlayAt)}/${String(movingAt)}/${String(anchoredAt)}`;
       if (need > viewBuffer.size) {
         viewBuffer.destroy();
         viewBuffer = device.createBuffer({
           size: Math.max(need, viewBuffer.size * 2),
           usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
         });
-        written = { grid: null, overlay: null, moving: null, layout: '' };
+        written = { grid: null, overlay: null, moving: null, anchored: null, layout: '' };
       }
       // Each part is written when its triangles changed or moved in the buffer, not at every frame (F-40 step 3).
       const relaid = layout !== written.layout;
@@ -543,7 +582,9 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         device.queue.writeBuffer(viewBuffer, overlayAt, overlayData);
       if (movingData && mv && (relaid || written.moving !== mv.tris))
         device.queue.writeBuffer(viewBuffer, movingAt, movingData);
-      written = { grid, overlay: over, moving: mv?.tris ?? null, layout };
+      if (anchoredData && an && (relaid || written.anchored !== an.tris))
+        device.queue.writeBuffer(viewBuffer, anchoredAt, anchoredData);
+      written = { grid, overlay: over, moving: mv?.tris ?? null, anchored: an?.tris ?? null, layout };
       // The gesture's own feedback: small, written every frame it is drawn.
       if (gestureData) device.queue.writeBuffer(viewBuffer, gestureAt, gestureData);
       const ensureUniforms = (n: number) => {
@@ -588,6 +629,24 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         pass.setBindGroup(0, uniformGroup, [u]);
         pass.setVertexBuffer(0, viewBuffer, offset, data.byteLength);
         pass.draw(data.length / 6);
+      };
+      const anchoredTris = (set: typeof pl) => {
+        if (!anchoredData || !an || !pass) return;
+        const m = an.planeToView;
+        const u = nextSlot((f) => {
+          f[0] = input.width;
+          f[1] = input.height;
+          f[4] = m[0];
+          f[5] = m[1];
+          f[6] = m[2];
+          f[7] = m[3];
+          f[8] = m[4];
+          f[9] = m[5];
+        });
+        pass.setPipeline(set.anchor);
+        pass.setBindGroup(0, uniformGroup, [u]);
+        pass.setVertexBuffer(0, viewBuffer, anchoredAt, anchoredData.byteLength);
+        pass.draw(anchoredData.length / 8);
       };
       const composite = (t: Target, alpha: number, blend: boolean, set = pl) => {
         if (!pass || !t.group) return;
@@ -741,6 +800,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           );
           const po = pipelines(overlaySamples);
           composite(scene, 1, false, po);
+          anchoredTris(po);
           viewTris(overlayData, overlayAt, po);
           if (mv) composite(movingTarget, 1, true, po);
           viewTris(gestureData, gestureAt, po);

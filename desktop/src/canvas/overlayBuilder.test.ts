@@ -1,34 +1,62 @@
 // @vitest-environment node
-// Ruling F-40 step 2 (design note 4 §8.2): the Top and Side overlay built incrementally equals `stagingTris`, and an
-// answer that changes one node re-draws that node only.
+// Ruling F-40 step 2 (design note 4 §8.2) and form 1.5 (canvas format §14.3; M6 C6.1c step (a)): the Top and Side
+// overlay built incrementally, its still part anchored in plane units, draws through the answer's mapping what
+// `stagingTris` draws from the view-pixel answer; an answer that changes one node re-draws that node only; a pan or a
+// zoom keeps every still triangle (the same object, nothing re-drawn or uploaded).
 import { describe, expect, it } from 'vitest';
 
+import type { Affine, ViewTris } from './geometry';
 import { OrthoOverlayBuilder } from './overlayBuilder';
 import type { Scene } from './scene';
 import { stagingTris } from './sceneOverlay';
-import type { SceneSegment, StagingOverlay, StagingPath } from './sceneStaging';
+import {
+  toViewPixels,
+  type SceneOrthoCamera,
+  type SceneSegment,
+  type StagingOverlay,
+  type StagingPath,
+} from './sceneStaging';
 
+// Plane units (fields, y up), as a form 1.5 answer gives them.
 const segment = (i: number, selected = false): SceneSegment => ({
   elementId: `el_${String(i)}`,
   outline: [
-    [i * 30, 100],
-    [i * 30 + 20, 100],
-    [i * 30 + 20, 102],
-    [i * 30, 102],
+    [i * 0.3, 1],
+    [i * 0.3 + 0.2, 1],
+    [i * 0.3 + 0.2, 1.02],
+    [i * 0.3, 1.02],
   ],
   selected,
   locked: false,
   current: false,
 });
 
+const camera: SceneOrthoCamera = {
+  elementId: 'cam',
+  current: true,
+  selected: false,
+  position: [0.5, -1],
+  wedge: [
+    [0.2, 0],
+    [0.8, 0],
+  ],
+  handles: [
+    [0.3, -0.4],
+    [0.7, -0.4],
+  ],
+};
+
 const path = (k: number, dy = 0): StagingPath => ({
   nodeId: `p_${String(k)}`,
   points: Array.from(
     { length: 30 },
-    (_, i) => [k * 40 + i * 3, 50 + dy + Math.sin(i / 4) * 10] as [number, number],
+    (_, i) => [k * 0.4 + i * 0.03, 0.5 + dy + Math.sin(i / 4) * 0.1] as [number, number],
   ),
-  motionPoints: [{ id: 'm', kind: 'key', frame: 1, at: [k * 40, 50 + dy] }],
-  current: [k * 40 + 6, 50 + dy],
+  motionPoints: [
+    { id: 'm', kind: 'key', frame: 1, at: [k * 0.4, 0.5 + dy] },
+    { id: 'c', kind: 'control', frame: 2, at: [k * 0.4 + 0.1, 0.55 + dy] },
+  ],
+  current: [k * 0.4 + 0.06, 0.5 + dy],
 });
 
 const staging = (paths: StagingPath[]): StagingOverlay => ({
@@ -36,34 +64,59 @@ const staging = (paths: StagingPath[]): StagingOverlay => ({
   markers: paths.flatMap((p) =>
     [1, 2, 3].map((f) => ({ nodeId: p.nodeId, frame: f, at: p.points[f] ?? [0, 0] })),
   ),
-  pivotPaths: [],
+  pivotPaths: [{ nodeId: 'piv', points: [[0, 0], [0.1, 0.2], [0.3, 0.1]] }],
   ghosts: [],
-  arms: [],
+  arms: [{ pegId: 'peg', from: [0.1, 0.1], to: [[0.4, 0.3]], elementIds: ['el_0'] }],
   nudge: null,
-  furniture: { tool: 'scene:select', box: [10, 98, 50, 104], handles: [], pivot: null, circle: null },
+  furniture: {
+    tool: 'scene:rotate',
+    box: [0.1, 0.98, 0.5, 1.04],
+    handles: [{ kind: 'corner', index: 0, at: [0.1, 0.98] }],
+    pivot: [0.3, 1.01],
+    circle: { centre: [0.3, 1.01], radius: 40 },
+  },
   display: null,
   thinned: false,
   capped: false,
 });
 
-const scene = (paths: StagingPath[], segments = [segment(0, true), segment(1), segment(2)], dx = 0): Scene =>
-  ({
-    viewType: 'top',
-    ortho: { planeToView: [1, 0, 0, 1, dx, 0], pixelsPerField: 1 },
-    segments,
-    cameras: [],
-    staging: staging(paths),
-  }) as unknown as Scene;
+/** A Top view 200 view pixels per field, y flipped, panned by `dx` and zoomed by `zoom`. */
+const mapping = (dx = 0, zoom = 1): Affine => [200 * zoom, 0, 0, -200 * zoom, 300 + dx, 400];
 
-describe('the incremental Top / Side overlay (ruling F-40 step 2)', () => {
-  it('equals stagingTris, split and unsplit, built directly (a new view) and incrementally (the same view)', () => {
+/** A form 1.5 answer as `parseScene` gives it: the plane parts, and the same in view pixels. */
+const scene = (
+  paths: StagingPath[],
+  segments = [segment(0, true), segment(1), segment(2)],
+  m: Affine = mapping(),
+  viewType: 'top' | 'side' = 'top',
+): Scene => {
+  const plane = { segments, cameras: [camera], staging: staging(paths) };
+  const view = toViewPixels(m, plane);
+  return {
+    viewType,
+    ortho: { planeToView: m, pixelsPerField: 200, thinnedAt: 200 },
+    ...view,
+    plane,
+  } as unknown as Scene;
+};
+
+/** `a` and `b` vertex by vertex, positions within a millionth of a pixel (the GPU's arithmetic aside). */
+function near(a: ViewTris, b: ViewTris, what: string): void {
+  expect(a.data.length, what).toBe(b.data.length);
+  let worst = 0;
+  for (let i = 0; i < a.data.length; i++) worst = Math.max(worst, Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)));
+  expect(worst, what).toBeLessThan(1e-6);
+}
+
+describe('the incremental Top / Side overlay (ruling F-40 step 2, form 1.5)', () => {
+  it("draws stagingTris's triangles through the mapping, split and unsplit, built afresh and incrementally", () => {
     const s = scene([path(0), path(1), path(2)]);
     for (const split of [true, false]) {
       const want = stagingTris(s, true, split);
       const b = new OrthoOverlayBuilder();
-      for (const pass of ['direct', 'incremental']) {
+      for (const pass of ['afresh', 'incremental']) {
         const got = b.buildNow(s, split);
-        expect(Array.from(got.still.data), pass).toEqual(Array.from(want.tris.data));
+        near(got.still.toView(got.planeToView), want.tris, `${pass} still`);
         expect(Array.from(got.moving.data), pass).toEqual(Array.from(want.moving.data));
         expect(got.shown, pass).toEqual(want.shown);
       }
@@ -72,35 +125,52 @@ describe('the incremental Top / Side overlay (ruling F-40 step 2)', () => {
 
   it('within one view, an unchanged answer re-draws nothing; one moved path re-draws that path only', () => {
     const b = new OrthoOverlayBuilder();
-    b.buildNow(scene([path(0), path(1), path(2)]), true);
-    b.buildNow(scene([path(0), path(1), path(2)]), true);
-    b.buildNow(scene([path(0), path(1), path(2)]), true);
+    const first = b.buildNow(scene([path(0), path(1), path(2)]), true);
+    const again = b.buildNow(scene([path(0), path(1), path(2)]), true);
     expect(b.rebuilt).toBe(0);
-    const moved = scene([path(0), path(1, 7), path(2)]);
+    expect(again.still).toBe(first.still);
+    expect(again.moving).toBe(first.moving);
+    const moved = scene([path(0), path(1, 0.07), path(2)]);
     const got = b.buildNow(moved, true);
     // Its line with its motion points, its node at the current frame, and its ticks.
     expect(b.rebuilt).toBe(3);
-    const want = stagingTris(moved, true, true);
-    expect(Array.from(got.still.data)).toEqual(Array.from(want.tris.data));
+    near(got.still.toView(got.planeToView), stagingTris(moved, true, true).tris, 'moved');
   });
 
   it('playback moves the nodes at the current frame alone: the paths keep their triangles', () => {
     const b = new OrthoOverlayBuilder();
     const at = (d: number) =>
-      scene([0, 1, 2].map((k) => ({ ...path(k), current: [k * 40 + 6 + d, 50] as [number, number] })));
+      scene([0, 1, 2].map((k) => ({ ...path(k), current: [k * 0.4 + 0.06 + d, 0.5] as [number, number] })));
     b.buildNow(at(0), true);
-    b.buildNow(at(0), true);
-    b.buildNow(at(1), true);
+    b.buildNow(at(0.01), true);
     expect(b.rebuilt).toBe(3);
   });
 
-  it('a navigation step (a new mapping) is drawn directly into one buffer, as stagingTris draws it', () => {
+  it('a pan and a zoom keep the still part whole (the same triangles); sizes stay in view pixels', () => {
+    const b = new OrthoOverlayBuilder();
+    const first = b.buildNow(scene([path(0), path(1)]), true);
+    for (const m of [mapping(37), mapping(37, 1.5), mapping(-12, 3)]) {
+      const s = scene([path(0), path(1)], undefined, m);
+      const got = b.buildNow(s, true);
+      expect(got.still, m.join(',')).toBe(first.still);
+      expect(got.planeToView).toEqual(m);
+      // Only the moving part, in view pixels, is drawn again: the selected element, the arm and the furniture.
+      expect(b.rebuilt, m.join(',')).toBe(3);
+      near(got.still.toView(m), stagingTris(s, true, true).tris, `still at ${m.join(',')}`);
+      expect(Array.from(got.moving.data)).toEqual(Array.from(stagingTris(s, true, true).moving.data));
+    }
+  });
+
+  it('another direction (the Side view, a flip) draws every item again', () => {
     const b = new OrthoOverlayBuilder();
     b.buildNow(scene([path(0), path(1)]), true);
-    b.buildNow(scene([path(0), path(1)]), true);
-    const panned = scene([path(0), path(1)], undefined, 12);
-    const got = b.buildNow(panned, true);
-    expect(b.rebuilt).toBe(-1);
-    expect(Array.from(got.still.data)).toEqual(Array.from(stagingTris(panned, true, true).tris.data));
+    const side = scene([path(0), path(1)], undefined, mapping(), 'side');
+    b.buildNow(side, true);
+    expect(b.rebuilt).toBeGreaterThan(10);
+    const flipped: Affine = [200, 0, 0, 200, 300, 400];
+    const s = scene([path(0), path(1)], undefined, flipped, 'side');
+    const got = b.buildNow(s, true);
+    expect(b.rebuilt).toBeGreaterThan(10);
+    near(got.still.toView(flipped), stagingTris(s, true, true).tris, 'flipped');
   });
 });

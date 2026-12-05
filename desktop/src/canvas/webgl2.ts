@@ -9,7 +9,7 @@
 
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
-import { compose, IDENTITY, type Affine, type ViewTris } from './geometry';
+import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
 import { residentKey, type SceneEntry } from './scene';
 
@@ -87,6 +87,21 @@ uniform mat3 u_m;
 out vec4 v_col;
 void main() {
   vec2 p = (u_m * vec3(a_pos, 1.0)).xy;
+  gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
+  v_col = a_col;
+}`;
+
+// The anchored overlay (form 1.5, canvas format §14.3): the anchor through the view's mapping, then its offset in view
+// pixels.
+const ANCHOR_VS = `#version 300 es
+layout(location = 0) in vec2 a_pos;
+layout(location = 1) in vec4 a_col;
+layout(location = 2) in vec2 a_off;
+uniform vec2 u_size;
+uniform mat3 u_m;
+out vec4 v_col;
+void main() {
+  vec2 p = (u_m * vec3(a_pos, 1.0)).xy + a_off;
   gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
   v_col = a_col;
 }`;
@@ -266,6 +281,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     map: u(meshProg, 'u_map'),
   };
   const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
+  const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
+  const au = { size: u(anchorProg, 'u_size'), m: u(anchorProg, 'u_m') };
   const cu = { tex: u(compProg, 'u_tex'), alpha: u(compProg, 'u_alpha') };
   // One vertex buffer per kind of view triangles (the grid and the overlay; the moving part, F-40 step 3), each
   // uploaded only when its triangles change.
@@ -284,6 +301,21 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   const viewBuf = viewBuffer();
   const movingBuf = viewBuffer();
   const gestureBuf = viewBuffer();
+  // The anchored overlay's buffer: x, y, ox, oy, r, g, b, a per vertex (32 bytes).
+  const anchorBuf = (() => {
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 8);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+    gl.bindVertexArray(null);
+    return { vao, vbo, uploaded: null as AnchorTris | null };
+  })();
   const emptyVao = gl.createVertexArray();
   const scene = new Target(gl, samples);
   const group = new Target(gl, samples);
@@ -297,7 +329,14 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   // The overlay last drawn into its target: an unchanged overlay (the same triangles, size and samples) is composited
   // from the target without being uploaded or drawn again (C42B-R2-01: a committed long stroke's ink stays on screen
   // until its reload is drawn, and re-uploading 10,000 segments every frame slowed exactly those frames).
-  let overlayDrawn: { tris: ViewTris; w: number; h: number; samples: number } | null = null;
+  let overlayDrawn: {
+    tris: ViewTris | null;
+    anchored: AnchorTris | null;
+    m: string;
+    w: number;
+    h: number;
+    samples: number;
+  } | null = null;
   const drawings = new Map<string, GpuDrawing>();
   let colours: Record<string, FormatRgba> = {};
   const counters = { drawn: 0, staticRedraws: 0, staticReuses: 0 };
@@ -436,6 +475,21 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STREAM_DRAW);
       buf.uploaded = t;
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
+    gl.bindVertexArray(null);
+  };
+
+  const anchorTris = (t: AnchorTris, w: number, h: number, m: Affine) => {
+    if (t.vertexCount === 0) return;
+    gl.useProgram(anchorProg);
+    gl.uniform2f(au.size, w, h);
+    gl.uniformMatrix3fv(au.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
+    gl.bindVertexArray(anchorBuf.vao);
+    if (anchorBuf.uploaded !== t) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, anchorBuf.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, t.float32, gl.STATIC_DRAW);
+      anchorBuf.uploaded = t;
     }
     gl.drawArrays(gl.TRIANGLES, 0, t.vertexCount);
     gl.bindVertexArray(null);
@@ -636,9 +690,15 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           } else {
             movingDrawn = null;
           }
-          if (tris) {
+          // A Top or Side view's anchored still part, under the overlay's other triangles in the same target: an
+          // unchanged set redrawn through a new mapping uploads nothing (form 1.5, canvas format §14.3).
+          const an = input.anchored && input.anchored.tris.vertexCount > 0 ? input.anchored : null;
+          const am = an ? an.planeToView.join(',') : '';
+          if (tris || an) {
             const same =
               overlayDrawn?.tris === tris &&
+              overlayDrawn.anchored === (an?.tris ?? null) &&
+              overlayDrawn.m === am &&
               overlayDrawn.w === W &&
               overlayDrawn.h === H &&
               overlayDrawn.samples === overlayTarget.samples;
@@ -647,9 +707,17 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
               gl.bindFramebuffer(gl.FRAMEBUFFER, overlayTarget.drawFb());
               gl.clearColor(0, 0, 0, 0);
               gl.clear(gl.COLOR_BUFFER_BIT);
+              if (an) anchorTris(an.tris, input.width, input.height, an.planeToView);
               viewTris(tris, input.width, input.height);
               overlayTarget.resolve();
-              overlayDrawn = { tris, w: W, h: H, samples: overlayTarget.samples };
+              overlayDrawn = {
+                tris,
+                anchored: an?.tris ?? null,
+                m: am,
+                w: W,
+                h: H,
+                samples: overlayTarget.samples,
+              };
             }
           } else {
             overlayDrawn = null;
@@ -659,7 +727,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           gl.disable(gl.BLEND);
           composite(scene.tex, 1);
           gl.enable(gl.BLEND);
-          if (tris) composite(overlayTarget.tex, 1);
+          if (tris || an) composite(overlayTarget.tex, 1);
           if (mv) composite(movingTarget.tex, 1);
           // The gesture's own feedback, small, straight onto the frame (F-40 step 3).
           const g = input.gesture && input.gesture.vertexCount > 0 ? input.gesture : null;
@@ -688,6 +756,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       movingTarget.destroy();
       gl.deleteProgram(meshProg);
       gl.deleteProgram(viewProg);
+      gl.deleteProgram(anchorProg);
       gl.deleteProgram(compProg);
     },
   };

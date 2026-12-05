@@ -15,6 +15,7 @@ import {
   stampOf,
   toViewPixels,
   stagingOf,
+  type PlaneParts,
   type SceneOrtho,
   type SceneOrthoCamera,
   type SceneSegment,
@@ -113,6 +114,9 @@ export interface Scene {
   cameras?: SceneOrthoCamera[] | null;
   /** Form 1.3, the scene views: the staging overlays and the tool's furniture (§12.2); `null` when absent. */
   staging?: StagingOverlay | null;
+  /** Form 1.5, Top and Side: the geometry as the answer gave it, in plane units (§14), the overlay's anchored
+   *  triangles built from it; `segments`, `cameras` and `staging` above are the same in view pixels. */
+  plane?: PlaneParts | null;
 }
 
 /** The Text tool's edit session (§11.10), drawing units. */
@@ -570,7 +574,8 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     s['staging'] == null || viewTypeRaw === 'drawing'
       ? null
       : stagingOf(s['staging'], formMinor(sceneForm) >= 4);
-  if (ortho && segments && cameras) toViewPixels(ortho.planeToView, segments, cameras, staging);
+  const plane: PlaneParts | null = ortho && segments && cameras ? { segments, cameras, staging } : null;
+  const view = ortho && plane ? toViewPixels(ortho.planeToView, plane) : null;
   const coloursRaw = obj(s['colours']);
   if (!coloursRaw) throw new TypeError('colours: not an object');
   const colours: Record<string, Rgba> = {};
@@ -607,11 +612,12 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       textBoxes: textBoxesOf(s['textBoxes']),
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,
       ortho,
-      segments,
+      segments: view ? view.segments : segments,
       // R18: a form 1.4 Top or Side answer's segments carry their stamp.
       segmentsStamp: orthographic ? stampOf(s['segmentsStamp'], 'segmentsStamp') : null,
-      cameras,
-      staging,
+      cameras: view ? view.cameras : cameras,
+      staging: view ? view.staging : staging,
+      plane,
     },
   };
 }

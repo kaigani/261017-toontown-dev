@@ -200,41 +200,56 @@ export function orthoOf(v: unknown): SceneOrtho {
 /** Form 1.5 (docs/canvas-format.md §14): a Top or Side answer's geometry from plane units to view pixels by its
  *  `planeToView` (the window applies the kernel's mapping; it computes no projection). The furniture's sizes (a
  *  handle's, `circle.radius`) are view pixels already. */
-export function toViewPixels(
-  m: Affine6,
-  segments: SceneSegment[],
-  cameras: SceneOrthoCamera[],
-  staging: StagingOverlay | null,
-): void {
+export function toViewPixels(m: Readonly<Affine6>, plane: PlaneParts): PlaneParts {
   const p = (q: Pt2): Pt2 => [m[0] * q[0] + m[2] * q[1] + m[4], m[1] * q[0] + m[3] * q[1] + m[5]];
-  for (const s of segments) s.outline = s.outline.map(p) as [Pt2, Pt2, Pt2, Pt2];
-  for (const c of cameras) {
-    c.position = p(c.position);
-    c.wedge = c.wedge.map(p) as [Pt2, Pt2];
-    c.handles = c.handles.map(p) as [Pt2, Pt2];
-  }
-  if (!staging) return;
-  for (const path of staging.paths) {
-    path.points = path.points.map(p);
-    for (const q of path.motionPoints) q.at = p(q.at);
-    if (path.current) path.current = p(path.current);
-  }
-  for (const k of staging.markers) k.at = p(k.at);
-  for (const v of staging.pivotPaths) v.points = v.points.map(p);
-  for (const g of staging.ghosts) g.points = g.points.map(p);
-  for (const a of staging.arms) {
-    a.from = p(a.from);
-    a.to = a.to.map(p);
-  }
-  const f = staging.furniture;
+  const segments = plane.segments.map((s) => ({
+    ...s,
+    outline: s.outline.map(p) as [Pt2, Pt2, Pt2, Pt2],
+  }));
+  const cameras = plane.cameras.map((c) => ({
+    ...c,
+    position: p(c.position),
+    wedge: c.wedge.map(p) as [Pt2, Pt2],
+    handles: c.handles.map(p) as [Pt2, Pt2],
+  }));
+  const st = plane.staging;
+  if (!st) return { segments, cameras, staging: null };
+  const f = st.furniture;
+  let furniture: StagingFurniture | null = null;
   if (f) {
     const [x0, y0] = p([f.box[0], f.box[1]]);
     const [x1, y1] = p([f.box[2], f.box[3]]);
-    f.box = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
-    for (const h of f.handles) h.at = p(h.at);
-    if (f.pivot) f.pivot = p(f.pivot);
-    if (f.circle) f.circle = { ...f.circle, centre: p(f.circle.centre) };
+    furniture = {
+      ...f,
+      box: [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)],
+      handles: f.handles.map((h) => ({ ...h, at: p(h.at) })),
+      pivot: f.pivot ? p(f.pivot) : null,
+      circle: f.circle ? { ...f.circle, centre: p(f.circle.centre) } : null,
+    };
   }
+  const staging: StagingOverlay = {
+    ...st,
+    paths: st.paths.map((path) => ({
+      ...path,
+      points: path.points.map(p),
+      motionPoints: path.motionPoints.map((q) => ({ ...q, at: p(q.at) })),
+      current: path.current ? p(path.current) : null,
+    })),
+    markers: st.markers.map((k) => ({ ...k, at: p(k.at) })),
+    pivotPaths: st.pivotPaths.map((v) => ({ ...v, points: v.points.map(p) })),
+    ghosts: st.ghosts.map((g) => ({ ...g, points: g.points.map(p) })),
+    arms: st.arms.map((a) => ({ ...a, from: p(a.from), to: a.to.map(p) })),
+    furniture,
+  };
+  return { segments, cameras, staging };
+}
+
+/** A Top or Side answer's geometry as read (form 1.5, canvas format §14): plane units, what the overlay's anchored
+ *  triangles are built from (§14.3), so a pan or a zoom within the bucket keeps them. */
+export interface PlaneParts {
+  segments: SceneSegment[];
+  cameras: SceneOrthoCamera[];
+  staging: StagingOverlay | null;
 }
 
 export function segmentsOf(v: unknown): SceneSegment[] {
