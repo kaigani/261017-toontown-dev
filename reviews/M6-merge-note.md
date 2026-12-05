@@ -46,8 +46,10 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   text directly instead of through a JSON value (8 / 19 ms on the plan's scene), not contained while the plane
   conversion and the cut are transforms of the value.
 - **Owned by M11 C11.1 (ruling F-75 item 6):** release to frame on the plan's scene. With the scene answer in the
-  commit's trip (F-75; design note 4 §8.5) it is 72.7 to 111.6 / 152.7 to 216.8 ms p95 (P / E cores, five receipts,
-  the person's input) against 100 ms, and an undo's frame is 88.7 / 163.6 ms against 150 ms. The sample scene is at
+  commit's trip (F-75; design note 4 §8.5) it is 72.7 to 111.6 / 122.5 to 216.8 ms p95 (P / E cores, eight receipts,
+  the person's input) against 100 ms. **An undo's frame on the plan scene: not reliably met on either core type**
+  (ruling F-83 item 4): 83.1 to 150.1 / 104.0 to 210.4 ms p95 against 150 ms, over the builder's four receipts on the
+  final build and the round 2 reviewer's one (`reviews/M6-C6.1c-handoff-r3.md` §4). The sample scene is at
   its 50 ms target: 34.5 / 47.7 and 32.6 / 55.1 ms over two receipts. What remains is the window applying the scene's
   answer after it arrives: on the plan scene 54 to 88 / 120 to 172 ms p95 (`reviews/M6-C6.1c-handoff-r2.md` §7).
 - **Owned by M11 C11.1 (ruling F-59; with F-28 and F-37, one family: sharing inside an entry between versions):** F-32's
@@ -150,8 +152,9 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
   runner the D-39 playStop row's time ranged from 9.7 to 503.1 s. C6.2b bounds the queue (one read in flight per
   component and kind, F-82 item 3); this item is the cut in the reads themselves.
 - **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
-  frame while navigating is 8.4 / 12.9 ms p95 (performance / efficiency cores) against 8 ms, long intervals 0 %
-  (`reviews/M6-C6.1c-handoff.md` §4; design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;
+  frame while navigating is **not reliably met on either core type** (ruling F-83 item 4): 6.4 to 9.0 / 9.7 to 15.7 ms
+  p95 (performance / efficiency cores) against 8 ms. That spans the builder's receipts (C6.1c handoff §4: 8.4 / 12.9;
+  handoff r3 §4: four receipts) and the round 2 reviewer's 9.0 / 15.7. No long intervals (design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;
   a zoom that crosses a power-of-two bucket (half the measured zoom steps, by design, `docs/canvas-format.md` §14.2)
   rebuilds, joins and uploads every still item, about 4 ms of such a frame (the navigation profile). No Worker
   (F-50); an incremental join is the ticket's.
