@@ -18,6 +18,12 @@ path = "src/main.rs"
 name = "c03_r2_encoder"
 path = "../../tests/adversarial/c03-r2-encoder.rs"
 
+# Ruling F-73 item 4 (M6 C6.1c item 3): the macOS menu delegate driven with real AppKit objects. Without the harness
+# the test runs on the process's main thread, as AppKit's menus require; on other systems it is empty.
+[[test]]
+name = "f73_macos_menu_delegate"
+harness = false
+
 [features]
 # M0 diagnostics (--ipc-bench, --spike tablet|canvas and their commands). Off in the default build; enabled by
 # tauri.diagnostics.conf.json for CI's measurement steps and the manual spike tests (C0.4).

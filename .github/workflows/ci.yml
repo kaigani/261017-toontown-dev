@@ -266,7 +266,7 @@ jobs:
           $PY -I scripts/check-rust-format.py
 
       # Ruling D-59 (C44A-R1S-03): product code gains no lint `allow` the inventory (`scripts/product-allows.json`) does not
-      # name, loses none silently, and the total stays at or below 97; a NEW ALLOW fails this job.
+      # name, loses none silently, and the total stays at or below 98 (F-73); a NEW ALLOW fails this job.
       - name: Product allow inventory
         run: |
           PY=python3

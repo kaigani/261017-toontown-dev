@@ -43,8 +43,9 @@ def scan():
     return found
 
 
-#: Ruling D-59: the inventory's total stays at or below this many allowed lints.
-MAX_TOTAL = 97
+#: Ruling D-59: the inventory's total stays at or below this many allowed lints (F-73: the count after the macOS menu
+#: delegate, 97, plus one).
+MAX_TOTAL = 98
 
 
 def counts(entry):
