@@ -563,5 +563,13 @@
       "title": "Grid",
       "disabled": false
     }
-  }
+  },
+  "hoverEvents": [
+    "cameraView.type.drawing",
+    "toolPalettes",
+    "mainToolbar.drawAid.grid.set",
+    "toolPalettes",
+    "cameraView.canvas",
+    "cameraView.canvas"
+  ]
 }
