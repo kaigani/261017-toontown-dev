@@ -17,6 +17,8 @@ async def check(t,n,D,old):
    kernel=await c('ui.statusBar.get',{});await asyncio.sleep(.5)
    drawn=None if n==9 and 'escape' not in label else t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")
    out['stops'].append({'at':label,'kernel':kernel,'drawn':drawn})
+   if n==8 and not label.startswith('choose'):
+    clip=t.cdp.js('({x:0,y:innerHeight-24,width:Math.min(innerWidth,700),height:24,scale:1})');raw=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'];print('STATUS '+label,flush=True);print('REVIEW_IMAGE:'+raw,flush=True)
   h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);out['menus']=labels;view=D.u32.GetSubMenu(bar,labels.index('View'));items=D.menu_labels(view);out['viewItems']=items
   if n==9:
    old.key(0x12)
