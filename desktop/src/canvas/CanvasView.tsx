@@ -43,6 +43,7 @@ import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
+import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
 import { activeViewOf } from './activeView';
@@ -203,6 +204,8 @@ export function CanvasView({
     // ends (the commit's trip brings the committed scene first, F-75); one read in flight, the newest position wins.
     let motionOverlay: ViewTris | null = null;
     let motionAsk: LatestAsk<[number, number], unknown> | null = null;
+    // The motion point page's TCB drag (design note 10 §4): the same path preview, asked with the slider's value.
+    let pageAsk: LatestAsk<Record<string, unknown>, unknown> | null = null;
     // D-53 (C43B-R4-01; preview note PV5): the view the current gesture was made in. Its preview and overlay are drawn
     // only there, with that view's mapping: not under the Camera type after a Drawing-type press, again on return.
     let owner: GestureView | null = null;
@@ -1431,6 +1434,23 @@ export function CanvasView({
     };
     /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
      *  refused or malformed answer draws none (the release still commits or refuses on its own). */
+    const showMotion = (a: unknown) => {
+      const sc = model?.scene;
+      let next: ViewTris | null;
+      try {
+        next = a !== null && sc ? motionPreviewTris(a, overlayToView(sc)) : null;
+      } catch {
+        next = null;
+      }
+      motionOverlay = next;
+      // The path is the drag's feedback: no marquee beside it.
+      if (next) overlay = null;
+      viewVersion++;
+    };
+    const clearMotion = () => {
+      if (motionOverlay) viewVersion++;
+      motionOverlay = null;
+    };
     const motionAsker = (pressed: Promise<number | null>) =>
       new LatestAsk<[number, number], unknown>(
         async ([x, y]) => {
@@ -1438,24 +1458,27 @@ export function CanvasView({
           if (grabId === null || !engine.scenePathPreview) return null;
           return engine.scenePathPreview({ view: viewId, grabId, x, y });
         },
-        (a) => {
-          const sc = model?.scene;
-          let next: ViewTris | null;
-          try {
-            next = a !== null && sc ? motionPreviewTris(a, overlayToView(sc)) : null;
-          } catch {
-            next = null;
-          }
-          motionOverlay = next;
-          // The path is the drag's feedback: no marquee beside it.
-          if (next) overlay = null;
-          viewVersion++;
-        },
-        () => {
-          if (motionOverlay) viewVersion++;
-          motionOverlay = null;
-        },
+        showMotion,
+        clearMotion,
       );
+    /** The motion point page's TCB drag (`tt-path-preview`): a scene view previews the path with the slider's value;
+     *  `null` (the release, the page closed) drops it. */
+    const onPathPreview = (e: Event) => {
+      const set = e instanceof CustomEvent ? (e.detail as Record<string, unknown> | null) : null;
+      const vt = model?.scene?.viewType;
+      if (!set || !engine.scenePathPreview || !(vt === 'top' || vt === 'side' || vt === 'camera')) {
+        pageAsk?.stop();
+        pageAsk = null;
+        if (!motionAsk) clearMotion();
+        return;
+      }
+      pageAsk ??= new LatestAsk<Record<string, unknown>, unknown>(
+        (members) => engine.scenePathPreview?.({ view: viewId, set: members }) ?? Promise.resolve(null),
+        showMotion,
+        clearMotion,
+      );
+      pageAsk.ask(set);
+    };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
       if (!collector.active) {
@@ -1744,6 +1767,7 @@ export function CanvasView({
       if (typeof g === 'number') adoptGeneration(g);
     };
     window.addEventListener(GENERATION_EVENT, onGeneration);
+    window.addEventListener(PATH_PREVIEW_EVENT, onPathPreview);
     refreshTool();
     refreshSceneTool();
     refreshActiveView();
@@ -1784,6 +1808,8 @@ export function CanvasView({
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('keydown', onSpace, true);
+      window.removeEventListener(PATH_PREVIEW_EVENT, onPathPreview);
+      pageAsk?.stop();
       window.removeEventListener('keyup', onSpace, true);
       window.removeEventListener('blur', onSpaceBlur);
       canvas.removeEventListener('pointercancel', onCancel);

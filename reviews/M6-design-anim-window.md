@@ -120,6 +120,11 @@ registry commands, so the registry, the generated command files and Spec A do no
     `scene_path_preview {view, set}` in the active scene view and commits one `anim.path.point.set` on release. With
     several points selected, each field shows the first point's value and a change sends every selected id. A refusal
     returns the field to the kernel's value, with the reason under it (E-53).
+  - *As built:* `desktop/src/panels/MotionPointPage.tsx` and `motionPointModel.ts`. The sliders' preview reaches the
+    scene views as the window event `tt-path-preview`: each Top, Side or Camera view asks `scene_path_preview {view,
+    set}` with one read in flight and draws the answer as the Motion tool's drag preview does. Position and pivot show
+    in fields, not yet in the display unit of `staging.units.*`, which the transform fields use. Tests:
+    `MotionPointPage.test.tsx`.
   - The selected points drawn in the selection accent need a scene answer member (a point's `selected`). That is a
     canvas-format change, written in `docs/canvas-format.md` before its code (F-56): a later part of step 3.
 - **Delete, Previous / Next Motion Point** (scene context menu and Animation menu) through `anim.path.point.remove`

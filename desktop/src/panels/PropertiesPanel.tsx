@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CellsPage } from './CellsPage';
 import { DrawingInspectorPage } from './DrawingInspectorPage';
 import { ElementPage } from './ElementPage';
+import { MotionPointPage } from './MotionPointPage';
 import { PenPanel } from './PenPanel';
 import { ToolOptionsPage } from './ToolOptionsPage';
 import { useRenderProbe } from '../state/renderProbe';
@@ -15,6 +16,7 @@ const PAGES = [
   { id: 'drawing', label: 'Drawing' },
   { id: 'element', label: 'Element' },
   { id: 'cells', label: 'Cells' },
+  { id: 'motionPoint', label: 'Motion point' },
 ] as const;
 
 type Page = (typeof PAGES)[number]['id'];
@@ -51,6 +53,8 @@ export function PropertiesPanel() {
           <DrawingInspectorPage />
         ) : page === 'element' ? (
           <ElementPage />
+        ) : page === 'motionPoint' ? (
+          <MotionPointPage />
         ) : (
           <CellsPage idPrefix="properties.cells" />
         )}

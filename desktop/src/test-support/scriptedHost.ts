@@ -370,6 +370,17 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
               };
           return Promise.resolve(answer);
         }
+        case 'function_plot':
+        case 'scene_path_preview':
+        case 'record_dots':
+        case 'motion_points': {
+          // The animation window's host reads (design note 10 §2): recorded in `sent`, answered by a test's handler
+          // (else refused, as a read the test did not script).
+          const sent: Sent = { command, params: json, dryRun: false, token: null };
+          host.sent.push(sent);
+          const h = host.handlers[command];
+          return h ? Promise.resolve(h(json, sent)) : Promise.reject(new Error(`no handler for ${command}`));
+        }
         case 'restart_engine':
           host.restarts += 1;
           host.generation += 1;

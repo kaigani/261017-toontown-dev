@@ -9276,6 +9276,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:brush",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:brush",
       "reason": "navigate"
@@ -9297,6 +9302,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:contourEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:contourEditor",
       "reason": "navigate"
     },
@@ -9327,6 +9337,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:drawing",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:drawing",
       "reason": "navigate"
     },
@@ -9396,6 +9411,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:element",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:element",
       "reason": "navigate"
@@ -9421,6 +9441,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:eraser",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:eraser",
       "reason": "navigate"
@@ -9442,6 +9467,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:paint",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:paint",
       "reason": "navigate"
     },
@@ -9472,6 +9502,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:peg",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:peg",
       "reason": "navigate"
     },
@@ -9546,6 +9581,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:pencil",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:pencil",
       "reason": "navigate"
@@ -9571,6 +9611,11 @@
       "reason": "navigate"
     },
     {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:polyline",
+      "reason": "navigate"
+    },
+    {
       "id": "properties.page.pen",
       "surface": "float:properties:polyline",
       "reason": "navigate"
@@ -9592,6 +9637,11 @@
     },
     {
       "id": "properties.page.element",
+      "surface": "float:properties:select",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
       "surface": "float:properties:select",
       "reason": "navigate"
     },
@@ -27692,6 +27742,7 @@
       "command": "anim.changed",
       "files": [
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -27895,6 +27946,12 @@
       "files": [
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.path.point.set",
+      "files": [
+        "desktop/src/panels/MotionPointPage.tsx"
       ]
     },
     {
@@ -28494,6 +28551,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
@@ -28909,6 +28967,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -30119,6 +30178,7 @@
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",
@@ -30280,6 +30340,12 @@
       "command": "properties.element.velocity",
       "files": [
         "desktop/src/panels/ElementPage.tsx"
+      ]
+    },
+    {
+      "command": "properties.motionPoint",
+      "files": [
+        "desktop/src/panels/MotionPointPage.tsx"
       ]
     },
     {
