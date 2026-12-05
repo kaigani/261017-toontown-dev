@@ -112,6 +112,13 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 
 (at the merge; M5's §8 limits stand: the commit cost on heavy scenes, keying cost as keys accumulate)
 
+- **A lost graphics context is reported and not restored (ruling F-79; M11 C11.1).** When the WebGL2 context or the
+  WebGPU device of a canvas view is lost, the canvas's summary reports it at once (`lastError`, from the
+  `webglcontextlost` event or the `device.lost` promise; C6.1c's fix round) and nothing is re-created: from the code,
+  the view stops drawing and shows no message to the person, and only a restart of the application gives it a new
+  context. Verified: the code paths (no restore handler in either back end, no message shown). Not verified: a real
+  loss in the running application and what the view shows then (a forced loss, `WEBGL_lose_context`, after the GUI
+  hold; handoff r2 states it).
 - **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
   frame while navigating is 8.4 / 12.9 ms p95 (performance / efficiency cores) against 8 ms, long intervals 0 %
   (`reviews/M6-C6.1c-handoff.md` §4; design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;
