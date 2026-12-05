@@ -877,6 +877,18 @@
     }
   },
   "plumbing": {
+    "anim.function.get": {
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+      "reason": "the function editor panel reads a path projection's own key values to subtract the static offset from a dragged effective value (05 line 836; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
+    },
+    "anim.function.list": {
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+      "reason": "the function editor panel's channel picker lists the node's channels (05 §11.2; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
+    },
+    "anim.functionEditor.get": {
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+      "reason": "the function editor panel reads the editor's state when it mounts and after subscribing (05 §11.1; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
+    },
     "anim.node.get": {
       "files": ["desktop/src/shell/makeActions.tsx"],
       "reason": "Animation › Stretch… reads the node's loop when it opens, for the dialog's default (a looped node's cycle length, 05 §8.4; M6 C6.1b); the dialog is not a collected surface"
