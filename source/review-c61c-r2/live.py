@@ -33,7 +33,7 @@ async def test(t,n):
    for i in range(1,9):
     move(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8)
     if i==4 and mid:await mid()
-   button(False);await asyncio.sleep(.8)
+   button(False);await asyncio.sleep(0 if n==8 else .8)
   def point():
    r=rect();return [r['x']+r['width']*.6,r['y']+r['height']*.6]
   if n==1:
@@ -85,14 +85,28 @@ async def test(t,n):
     for typ in ('top','side','camera'):
      await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);out['checks'].append({'case':'edit held' if held else 'edit after release','type':typ,'before':before,'after':await state(),'capture':await compare()})
     await c('view.type.set',{'viewId':v,'type':'top'})
-   out['notExercised']='Rapid undo/redo, simultaneously open views, and cancelling changes not exercised.'
+   for key in (0x5a,0x59):
+    before=await state()
+    for i in range(5):
+     old.key(key,0x11)
+     if i==2:await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':4 if key==0x5a else 5,'z':1}})
+    await asyncio.sleep(1)
+    for typ in ('top','side','camera'):
+     await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.4);out['checks'].append({'case':'rapid undo' if key==0x5a else 'rapid redo','type':typ,'before':before,'after':await state(),'capture':await compare()})
+    await c('view.type.set',{'viewId':v,'type':'top'})
+   original=(await c('anim.node.get',{'nodeId':eid}))['static']['position'];a=loc();await drag(a,[a[0]+24,a[1]+12]);await c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':original});await asyncio.sleep(1)
+   for typ in ('top','side','camera'):
+    await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.4);out['checks'].append({'case':'cancelled move','type':typ,'after':await state(),'capture':await compare()})
+   out['notExercised']='Simultaneously open views not exercised; the three view types checked serially.' 
   elif n==5:
    await c('tool.active.set',{'toolId':'grabber'});a=point();await drag(a,[a[0]+48,a[1]+24]);await c('tool.active.set',{'toolId':'zoom'});move(*point());button(True);button(False);await asyncio.sleep(.6);await c('anim.tool.set',{'tool':'select'})
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
    sc=scene();seg=next(x for x in sc['segments'] if x['elementId']==eid);pp=seg['outline'];p=[sum(q[0] for q in pp)/len(pp),sum(q[1] for q in pp)/len(pp)];a,b,cc,d,e,f=sc['ortho']['planeToView'];r=rect();pt=[r['x']+a*p[0]+cc*p[1]+e,r['y']+b*p[0]+d*p[1]+f]
+   move(*pt);button(True);button(False);await asyncio.sleep(.6)
    for offset in (0,2):
     before=await c('anim.node.get',{'nodeId':eid});a=[pt[0],pt[1]-offset];await drag(a,[a[0]+32,a[1]+16]);after=await c('anim.node.get',{'nodeId':eid});out['checks'].append({'offset':offset,'before':before,'after':after,'state':await state(),'capture':await compare()});pt=[pt[0]+32,pt[1]+16]
-   out['notExercised']='12-pixel empty and close-pair cases not exercised.'
+   before=await state();node=await c('anim.node.get',{'nodeId':eid});a=[pt[0],pt[1]-12];await drag(a,[a[0]+32,a[1]+16]);out['checks'].append({'case':'12 pixels away','before':before,'after':await state(),'nodeBefore':node,'nodeAfter':await c('anim.node.get',{'nodeId':eid})})
+   other=next(e['id'] for e in els if e['name']=='G502');pos=node['static']['position'];await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':pos['x'],'y':pos['y'],'z':pos['z']+6/240}});await c('edit.selection.set',{'context':'staging','ids':[]});a=[pt[0],pt[1]-2];await drag(a,[a[0]+12,a[1]]);out['checks'].append({'case':'two lines six pixels apart, press two from nearer','nearer':eid,'other':other,'selection':await c('edit.selection.get',{})})
   elif n==4:
    h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);vi=labels.index('View');menu=D.u32.GetSubMenu(bar,vi);items=D.menu_labels(menu);ci=items.index('Centre on Pointer')
    old.key(0x12)

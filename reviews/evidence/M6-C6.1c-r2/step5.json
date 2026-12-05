@@ -1,0 +1,463 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "offset": 0,
+      "before": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "after": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.7333333333333333,
+            "y": 0.0,
+            "z": 0.06666666666666667
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "state": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.03333333333333277,
+            "y": 0.007291666666666474
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:48.075Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 1,
+          "cleanPosition": 0,
+          "total": 1
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 21
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "offset": 2,
+      "before": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.7333333333333333,
+            "y": 0.0,
+            "z": 0.06666666666666667
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "after": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8666666666666666,
+            "y": 0.0,
+            "z": 0.13333333333333333
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "state": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.03333333333333277,
+            "y": 0.007291666666666474
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:48.075Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:50.299Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 22
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "difference": null
+      }
+    },
+    {
+      "case": "12 pixels away",
+      "before": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.03333333333333277,
+            "y": 0.007291666666666474
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:48.075Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:50.299Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 22
+      },
+      "after": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -0.03333333333333277,
+            "y": 0.007291666666666474
+          }
+        },
+        "history": {
+          "entries": [
+            {
+              "index": 1,
+              "stepId": "u-1",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:48.075Z",
+              "objectCount": 1
+            },
+            {
+              "index": 2,
+              "stepId": "u-2",
+              "label": "Move Element",
+              "source": "user",
+              "time": "2026-12-05T19:57:50.299Z",
+              "objectCount": 1
+            }
+          ],
+          "position": 2,
+          "cleanPosition": 0,
+          "total": 2
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN805T6MZQZRD59S4JBTB"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "rev": 22
+      },
+      "nodeBefore": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8666666666666666,
+            "y": 0.0,
+            "z": 0.13333333333333333
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      },
+      "nodeAfter": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "kind": "drawing",
+        "static": {
+          "position": {
+            "x": 0.8666666666666666,
+            "y": 0.0,
+            "z": 0.13333333333333333
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "options": {
+          "role": "normal",
+          "deformable": false,
+          "keepProportions": false,
+          "orientToPath": false,
+          "lockDepth": false,
+          "rotateAboutPivot": false
+        },
+        "channels": [],
+        "loop": {
+          "loops": 1,
+          "loopType": "count",
+          "positionLoop": "cycle",
+          "cycleLength": null
+        },
+        "parentId": null,
+        "childIds": []
+      }
+    },
+    {
+      "case": "two lines six pixels apart, press two from nearer",
+      "nearer": "el_01K7JJN805T6MZQZRD59S4JBTB",
+      "other": "el_01K7JJN80AMV0GJ99HMHRWGD5F",
+      "selection": {
+        "context": "staging",
+        "ids": [],
+        "kinds": []
+      }
+    }
+  ],
+  "dpr": 1
+}
