@@ -29107,6 +29107,7 @@
     {
       "command": "fx.allEffects.set",
       "files": [
+        "desktop/src-tauri/src/menu_model.rs",
         "desktop/src/canvas/viewMenus.ts"
       ]
     },
@@ -31523,6 +31524,12 @@
       "command": "ui.statusBar.get",
       "files": [
         "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "ui.statusBar.set",
+      "files": [
+        "desktop/src-tauri/src/menu_model.rs"
       ]
     },
     {

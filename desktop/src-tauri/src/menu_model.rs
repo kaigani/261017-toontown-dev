@@ -355,19 +355,19 @@ mod tests {
     /// items' labels (mnemonics and accelerators do not count).
     #[test]
     fn a_native_items_description_is_the_registry_label_and_a_disabled_items_reason() {
-        let menus = vec![json!({ "role": "menu", "id": "menu.view", "label": "View", "children": [
+        let menus = vec![json!({ "role": "menu", "id": "view", "label": "View", "children": [
             { "role": "menuitem", "label": "Status Bar", "enabled": true, "commandId": "ui.statusBar.set" },
             { "role": "separator", "id": "s1" },
             { "role": "menu", "label": "Staging Display", "children": [
                 { "role": "menuitem", "label": "Effects in Views", "enabled": false, "reason": "arrives with M7 C7.2",
                   "commandId": "fx.allEffects.set" },
             ] },
-            { "role": "menuitem", "label": "a.ttproj", "enabled": true, "commandId": "project.open", "hint": "C:/a.ttproj" },
+            { "role": "menuitem", "label": "Recent Scene", "enabled": true, "commandId": "project.open", "hint": "C:/Recent Scene" },
         ] })];
         let norm = |l: &str| crate::menu_hint::normalised(l);
         let label = |id: &str| Some(format!("label of {id}"));
         let v = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<String>>();
-        let view = v(&["&Status Bar	F9", "", "Staging Display", "a.ttproj"]);
+        let view = v(&["&Status Bar	F9", "", "Staging Display", "Recent Scene"]);
         assert_eq!(description_for(&menus, &view, 0, &norm, &label).as_deref(), Some("label of ui.statusBar.set"));
         assert_eq!(description_for(&menus, &view, 1, &norm, &label), None, "a separator");
         assert_eq!(description_for(&menus, &view, 2, &norm, &label), None, "a submenu");
