@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 74.3,
+ "failures": []
+}
+idle frames 300 work p95 0.1 long 0.0 scene {'n': 6, 'p50': 2.5, 'p95': 14.3, 'max': 14.3} parse {'n': 6, 'p50': 0.1, 'p95': 0.3, 'max': 0.3}
+  trip (6 answers) p50/p95 ms: ask 0.652/1.448, build 0.042/0.076, decode 0/0.2, frameWait 6/14.8, hostTail 0.016/0.021, ipc 0.745/2.927, kB 1.264/12.699, parse 0.1/0.3, pool 0.013/0.023, queue 0.824/10.556, swap 0/0, toValue 0.114/0.166, total 16.2/19.6, transfer 0.845/3.027, wire 0.102/0.264
+navigate frames 300 work p95 0.3 long 0.0 scene {'n': 125, 'p50': 3.3, 'p95': 6.9, 'max': 14.3} parse {'n': 125, 'p50': 0, 'p95': 0.2, 'max': 0.3}
+  trip (119 answers) p50/p95 ms: ask 0.963/2.877, build 0.068/0.145, decode 0/0.1, frameWait 12.6/14.9, hostTail 0.016/0.03, ipc 1.213/2.803, kB 1.28/1.293, parse 0/0.1, pool 0.017/0.047, queue 0.244/4.001, swap 0/0.1, toValue 0.123/0.209, total 16.3/18.6, transfer 1.236/2.803, wire 0.094/0.165
+drags frames 300 work p95 0.1 long 0.0 scene {'n': 300, 'p50': 3.8, 'p95': 12.2, 'max': 21.6} parse {'n': 300, 'p50': 0.1, 'p95': 0.1, 'max': 0.2}
+  trip (300 answers) p50/p95 ms: ask 1.384/2.634, build 0.057/0.161, decode 0.1/0.1, frameWait 13.1/16.2, hostTail 0.016/0.05, ipc 0.313/4.992, kB 1.478/2.928, parse 0.1/0.1, pool 0.017/0.069, queue 0.486/8.541, swap 0/0.1, toValue 0.13/0.294, total 16.3/28.9, transfer 0.399/5.006, wire 0.108/0.189

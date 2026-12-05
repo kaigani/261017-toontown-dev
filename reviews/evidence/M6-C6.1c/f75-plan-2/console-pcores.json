@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 136.5,
+ "failures": []
+}
+idle frames 300 work p95 0.2 long 0.0 scene {'n': 4, 'p50': 17.7, 'p95': 393.3, 'max': 393.3} parse {'n': 4, 'p50': 3, 'p95': 3.2, 'max': 3.2}
+  trip (4 answers) p50/p95 ms: ask 1.893/1.994, build 2.19/2.195, decode 0.3/11, frameWait 17.4/18.2, hostTail 0.147/0.298, ipc 125.569/292.663, kB 20.944/1154.214, parse 3.1/3.2, pool 0.08/0.083, queue 4.242/77.732, swap 0.2/0.2, toValue 8.279/9.282, total 159/414.6, transfer 125.869/303.663, wire 6.838/24.615
+navigate frames 300 work p95 6.8 long 0.0 scene {'n': 116, 'p50': 17.5, 'p95': 30.8, 'max': 393.3} parse {'n': 116, 'p50': 2.1, 'p95': 3.2, 'max': 4}
+  trip (112 answers) p50/p95 ms: ask 1.859/2.196, build 2.001/2.479, decode 0.2/0.3, frameWait 10.2/15.9, hostTail 0.141/0.221, ipc 1.178/11.824, kB 17.698/20.747, parse 2.1/3.2, pool 0.074/0.114, queue 2.958/6.177, swap 0.1/0.2, toValue 8.557/10.461, total 32.4/40.2, transfer 1.477/12.024, wire 4.768/5.668
+drags frames 300 work p95 0.3 long 0.0 scene {'n': 300, 'p50': 22, 'p95': 68.7, 'max': 88.6} parse {'n': 300, 'p50': 2.1, 'p95': 3.1, 'max': 7.9}
+  trip (222 answers) p50/p95 ms: ask 2.231/5.034, build 1.984/2.609, decode 0.3/2.2, frameWait 10.7/22.2, hostTail 0.146/0.207, ipc 5.772/31.43, kB 21.157/174.139, parse 2.1/3.1, pool 0.073/0.135, queue 4.304/37.335, swap 0.1/0.2, toValue 8.618/10.304, total 37.8/85.9, transfer 6.351/33.172, wire 4.737/5.73

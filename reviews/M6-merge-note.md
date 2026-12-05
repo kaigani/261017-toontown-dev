@@ -33,6 +33,11 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   4 ms of such a frame on the plan's scene). With it (F-75 item 3, design note 4 §8.5): the scene answer written to
   text directly instead of through a JSON value (8 / 19 ms on the plan's scene), not contained while the plane
   conversion and the cut are transforms of the value.
+- **Owned by M11 C11.1 (ruling F-75 item 6):** release to frame on the plan's scene. With the scene answer in the
+  commit's trip (F-75; design note 4 §8.5) it is 72.7 to 111.6 / 152.7 to 216.8 ms p95 (P / E cores, five receipts,
+  the person's input) against 100 ms, and an undo's frame is 88.7 / 163.6 ms against 150 ms. The sample scene is at
+  its 50 ms target: 34.5 / 47.7 and 32.6 / 55.1 ms over two receipts. What remains is the window applying the scene's
+  answer after it arrives: on the plan scene 54 to 88 / 120 to 172 ms p95 (`reviews/M6-C6.1c-handoff-r2.md` §7).
 - **Owned by M11 C11.1 (ruling F-59; with F-28 and F-37, one family: sharing inside an entry between versions):** F-32's
   bound for `anim.key.add` and `anim.key.remove` on the plan's 200 pegs of 75 to 100 keys (500 ms p95 and 1.5 times the
   unkeyed case), not met; F-29's result accepted as it stands (§8). The five candidates of design note 5 §7.3, with
@@ -114,11 +119,12 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 
 - **A lost graphics context is reported and not restored (ruling F-79; M11 C11.1).** When the WebGL2 context or the
   WebGPU device of a canvas view is lost, the canvas's summary reports it at once (`lastError`, from the
-  `webglcontextlost` event or the `device.lost` promise; C6.1c's fix round) and nothing is re-created: from the code,
-  the view stops drawing and shows no message to the person, and only a restart of the application gives it a new
-  context. Verified: the code paths (no restore handler in either back end, no message shown). Not verified: a real
-  loss in the running application and what the view shows then (a forced loss, `WEBGL_lose_context`, after the GUI
-  hold; handoff r2 states it).
+  `webglcontextlost` event or the `device.lost` promise; C6.1c's fix round) and nothing is re-created. The view goes
+  blank, later edits never appear in it, no message is shown to the person, and only a restart of the application gives
+  it a new context. Verified: a forced WebGL2 loss (`WEBGL_lose_context`) in the running application on Windows: the
+  report within 58 ms, the blank view before and after an edit (`reviews/evidence/M6-C6.1c/context-loss`); the code
+  paths of both back ends (no restore handler, no message). Not verified: a loss from the driver or the device (only the
+  forced loss was run), the WebGPU back end's loss in the running application, and macOS.
 - **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
   frame while navigating is 8.4 / 12.9 ms p95 (performance / efficiency cores) against 8 ms, long intervals 0 %
   (`reviews/M6-C6.1c-handoff.md` §4; design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;

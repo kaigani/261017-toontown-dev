@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 75.8,
+ "failures": []
+}
+idle frames 300 work p95 0.4 long 0.0 scene {'n': 5, 'p50': 6.7, 'p95': 76.4, 'max': 76.4} parse {'n': 5, 'p50': 0.2, 'p95': 0.6, 'max': 0.6}
+  trip (5 answers) p50/p95 ms: ask 0.989/3.368, build 0.119/0.141, decode 0.1/0.2, frameWait 10.5/13.9, hostTail 0.032/0.083, ipc 1.485/1.628, kB 1.264/12.699, parse 0.2/0.6, pool 0.019/0.033, queue 3.821/73.484, swap 0/0.1, toValue 0.217/0.235, total 20.5/82.8, transfer 1.592/1.728, wire 0.206/0.565
+navigate frames 300 work p95 0.5 long 0.0 scene {'n': 128, 'p50': 7.1, 'p95': 19.2, 'max': 76.4} parse {'n': 128, 'p50': 0.1, 'p95': 0.2, 'max': 0.6}
+  trip (123 answers) p50/p95 ms: ask 1.224/2.702, build 0.092/0.231, decode 0.1/0.2, frameWait 7.8/14.4, hostTail 0.024/0.085, ipc 1.532/5.624, kB 1.28/1.293, parse 0.1/0.2, pool 0.023/0.057, queue 3.168/13.418, swap 0/0.1, toValue 0.222/0.359, total 16.3/33.3, transfer 1.64/5.82, wire 0.145/0.185
+drags frames 300 work p95 0.2 long 0.0 scene {'n': 300, 'p50': 6.6, 'p95': 31.6, 'max': 57.5} parse {'n': 300, 'p50': 0.1, 'p95': 0.2, 'max': 0.3}
+  trip (300 answers) p50/p95 ms: ask 1.638/3.534, build 0.088/0.203, decode 0.1/0.2, frameWait 11.2/23.6, hostTail 0.024/0.083, ipc 1.08/21.447, kB 1.478/2.928, parse 0.1/0.2, pool 0.025/0.067, queue 2.678/18.751, swap 0/0.1, toValue 0.255/0.573, total 17.5/43.9, transfer 1.174/21.547, wire 0.191/0.341

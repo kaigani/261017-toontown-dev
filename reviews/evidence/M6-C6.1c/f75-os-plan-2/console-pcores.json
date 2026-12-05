@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 148.9,
+ "failures": []
+}
+idle frames 300 work p95 0.2 long 0.0 scene {'n': 3, 'p50': 17.6, 'p95': 384, 'max': 384} parse {'n': 3, 'p50': 2.2, 'p95': 2.5, 'max': 2.5}
+  trip (3 answers) p50/p95 ms: ask 1.156/2.304, build 2.048/2.158, decode 0.3/13.7, frameWait 15.7/19.7, hostTail 0.151/0.162, ipc 2.82/277.485, kB 20.944/1154.214, parse 2.2/2.5, pool 0.074/0.129, queue 2.427/80.273, swap 0.1/0.2, toValue 8.619/9.215, total 36/405.9, transfer 3.02/291.185, wire 5.395/23.429
+navigate frames 300 work p95 6.8 long 0.0 scene {'n': 117, 'p50': 16, 'p95': 25.7, 'max': 384} parse {'n': 117, 'p50': 1.4, 'p95': 2.5, 'max': 3.5}
+  trip (114 answers) p50/p95 ms: ask 1.573/3.609, build 2.043/2.529, decode 0.2/0.4, frameWait 10.5/18.3, hostTail 0.143/0.218, ipc 0.474/9.321, kB 17.698/20.748, parse 1.4/2.5, pool 0.079/0.108, queue 1.858/6.095, swap 0/0.2, toValue 8.432/10.59, total 32.2/37.4, transfer 0.692/9.527, wire 4.826/7.268
+drags frames 300 work p95 0.1 long 0.0 scene {'n': 300, 'p50': 15.5, 'p95': 52.8, 'max': 81.1} parse {'n': 300, 'p50': 1.4, 'p95': 2.3, 'max': 3.1}
+  trip (300 answers) p50/p95 ms: ask 1.753/2.475, build 2.001/3.166, decode 0.3/2.2, frameWait 9.8/23.3, hostTail 0.138/0.193, ipc 0.735/24.967, kB 21.157/174.135, parse 1.4/2.3, pool 0.079/0.132, queue 1.915/19.968, swap 0.1/0.2, toValue 8.114/9.441, total 31.2/68.7, transfer 1.027/25.667, wire 4.749/5.46

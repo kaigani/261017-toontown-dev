@@ -1,0 +1,22 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+ok   navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 136.8,
+ "failures": []
+}
+idle frames 300 work p95 0.2 long 0.0 scene {'n': 3, 'p50': 25, 'p95': 355.7, 'max': 355.7} parse {'n': 3, 'p50': 2.2, 'p95': 3.1, 'max': 3.1}
+  trip (3 answers) p50/p95 ms: ask 0.914/1.336, build 1.886/2.169, decode 0.3/13.3, frameWait 15.1/17.9, hostTail 0.161/0.209, ipc 10.304/261.446, kB 20.944/1154.214, parse 2.2/3.1, pool 0.078/0.109, queue 2.427/70.592, swap 0/0.2, toValue 8.792/8.881, total 32.8/375.8, transfer 10.604/274.746, wire 5.287/23.24
+navigate frames 300 work p95 7 long 0.0 scene {'n': 117, 'p50': 15.4, 'p95': 23.7, 'max': 355.7} parse {'n': 117, 'p50': 1.5, 'p95': 2.6, 'max': 3.6}
+  trip (114 answers) p50/p95 ms: ask 1.443/2.196, build 2.017/2.713, decode 0.2/0.3, frameWait 10.4/17.8, hostTail 0.141/0.199, ipc 0.583/7.925, kB 17.623/20.748, parse 1.5/2.6, pool 0.077/0.144, queue 2.204/6.765, swap 0.1/0.2, toValue 8.16/9.651, total 31.6/35.5, transfer 0.805/8.125, wire 4.732/6.789
+drags frames 300 work p95 0.3 long 0.0 scene {'n': 300, 'p50': 18.3, 'p95': 55.3, 'max': 78} parse {'n': 300, 'p50': 1.5, 'p95': 2.8, 'max': 3.3}
+  trip (236 answers) p50/p95 ms: ask 1.537/3.018, build 2.101/4.855, decode 0.3/2.2, frameWait 10.8/27.8, hostTail 0.142/0.191, ipc 4.946/28.044, kB 21.157/174.138, parse 1.5/2.9, pool 0.079/0.167, queue 2.242/29.505, swap 0.1/0.2, toValue 8.416/10.073, total 33.6/79.3, transfer 6.375/30.109, wire 4.684/5.49

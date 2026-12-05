@@ -533,3 +533,21 @@ model applies a pushed answer and ignores the notice at its revision; a notice a
 answer is discarded; a pushed answer with a kept part not held asks again whole; the engine sends `scenes` for the three
 invokes and hands each entry to its view. Measured after the hold: both scenes pinned both ways, four receipts or more of
 the plan's scene (F-75 item 5); targets plan scene 100 ms, sample scene 50 ms, the worse core type compared.
+
+**As built and measured (C6.1c handoff r2 §7).** Built as above. Two things were added while measuring:
+
+- the views are told when the trip is sent (`SceneTripView.sent`), so the window's own undo or redo is timed to its
+  frame (`commandFrameMs`) from the model as it was then;
+- in the Top and Side views, a press tests a flat element's zero-height box with the pick tolerance.
+
+The receipts use the person's input (`c61-top-measure.py --input os`): F-75 changes only the window's own trip. Release
+to frame p95, worse core type:
+
+- sample scene: 47.7 and 55.1 ms over two receipts, **at the target, not reliably met**. The P cores give 34.5 and
+  32.6 ms;
+- plan scene: 152.7 to 216.8 ms over five receipts, **not met**. The P cores give 72.7 to 111.6 ms;
+- an undo's frame on the plan scene: 88.7 / 163.6 ms p95 (P / E) against 150 ms, not met on the E cores.
+
+On the plan scene the commit's answer, with the scenes in it, is back within 43 / 78 ms p95 (P / E). The rest is the
+window applying the answer before the frame (its conversion to a value, the parse, the overlay's rebuild). That goes to
+M11 C11.1 with the direct write to text.
