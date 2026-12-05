@@ -151,6 +151,25 @@ registry commands, so the registry, the generated command files and Spec A do no
   cursor and previews the wedge in the moving part.
 - **Add Default Keyframe** (the Timeline's row and cell menus, the keys beside the Timeline's toolbar): `anim.key.add` at
   the current frame on the row's node (labelled M6 C6.2 since M5).
+- *As designed for step 4 (written during the GUI hold of C6.1c's round 3; built after it lifts):*
+  - **The scene side needs nothing new.** A selected non-current camera's frame is already in the scene answer,
+    `overlays.otherCameras` (form 1.1, `docs/canvas-format.md` §11), and `cameraOverlay.ts` draws it. So there is no
+    format change.
+  - **Velocity…** on the Element, Peg and Camera pages: `anim.functionEditor.open {nodeId, channel: "velocity"}`, and
+    the function editor panel shown (`window.panel.set {panelId: "functionEditor", visible: true}`, its own
+    command). The button keeps its id (`properties.element.velocity`, `properties.peg.velocity`) and drops the
+    owner's disabled state; availability then comes from the command's precheck.
+  - **The camera page:** the Element page of a camera element shows `anim.camera.get {cameraId, frame}`. Name and
+    resolution are read-only; offset (position x / y / z), roll, FOV mode (a list) and FOV each commit one
+    `anim.camera.set {cameraId, ...}`, with the numeric field's refusal line (E-53). It reads again at `anim.changed`
+    and `doc.changed`, through a read queue (F-82 item 3) and a read gate.
+  - **Add Camera:** Element › Add Camera and the scene views' context menu send `anim.camera.create {}` (not current,
+    05 line 880). **Select Current Camera:** Animation › Select Current Camera sends `anim.camera.select {}`. Both
+    move from `deferred.json` to bindings in `menu.json`, and the parity manifest is regenerated.
+  - **Add Default Keyframe:** the Timeline's row and cell menus send `anim.key.add {nodeIds: [row's node], frame:
+    current}`. The item is enabled where the command's precheck allows.
+  - **Rows:** each control gets D-39 rows in both forms (the menus in the `rest` share, the camera page and Velocity in
+    `scene`), and Vitest for the page's reads and commits.
 
 ## 6. Motion recording (05 §14; plan §9)
 
