@@ -3088,7 +3088,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # The kernel's labels: the operation, then the node kind (05 §17 line 1135; one drawing element here).
     undo = {"element.order.move": "Arrange", "anim.hierarchy.attach": "Attach Element",
             "anim.hierarchy.detach": "Detach Element", "element.lock.set": "Lock Elements",
-            "anim.camera.create": "Add camera"}
+            "anim.camera.create": "Add Camera"}
     # The items whose reference the open menu completes (the scene view's selection, a toggle's next state): the MCP
     # form runs the parity manifest's reference, collected without a selection or a completed state, so these run in
     # the OS form, where the real menu is opened on the selection.
@@ -6261,6 +6261,11 @@ async def timeline_layout_row(t: Table) -> None:
           " const a = c.getBoundingClientRect(), b = p.getBoundingClientRect();"
           " return {canvas: [Math.round(a.height), c.height], panel: [Math.round(b.top), Math.round(b.bottom)],"
           " canvasBottom: Math.round(a.bottom), scroll: p.scrollHeight - p.clientHeight}; })()")
+    # A wait for the state (D-45), bounded: the Timeline panel present (a row before this one may have just shown it
+    # again; C6.2b's step 4 rows, the first sample read before the panel mounted). Then three samples over two seconds.
+    start = time.monotonic()
+    while t.cdp.js(js) is None and time.monotonic() - start < 5.0:
+        await asyncio.sleep(0.2)
     samples = []
     for _ in range(3):
         samples.append(t.cdp.js(js))

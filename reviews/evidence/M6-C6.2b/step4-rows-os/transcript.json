@@ -1,0 +1,394 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Add Camera: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1277; 05 \u00a73.2 lines 326-328; design note 4 \u00a73.5)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.create",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Camera",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Previous Motion Point: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1254; 05 \u00a79.6; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {
+            "relation": "prev"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "nodeId": "el_01K7JJN800DRXN3VE1NQHNHJXR",
+              "relation": "prev"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Next Motion Point: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1254; 05 \u00a79.6; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {
+            "relation": "next"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "nodeId": "el_01K7JJN800DRXN3VE1NQHNHJXR",
+              "relation": "next"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Animation \u203a Select Current Camera: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1284; 05 \u00a76.2; design note 10 \u00a75)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.select",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline row menu \u203a Add Default Keyframe: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800FZQAKYE0XZFGAGB9"
+            ],
+            "frame": "the current frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800FZQAKYE0XZFGAGB9"
+              ],
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Add Default Keyframe: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "TlA"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN8005A1W01S1V39FZ3XK"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Element page Velocity\u2026: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1273; 05 \u00a710.3; design note 10 \u00a75)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.open",
+          "params": {
+            "nodeId": "el_01K7JJN800AG1208E6BNR26PSM",
+            "channel": "velocity"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN800AG1208E6BNR26PSM",
+              "channel": "velocity"
+            }
+          },
+          {
+            "command": "window.panel.set",
+            "params": {
+              "panelId": "functionEditor",
+              "visible": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Peg page Velocity\u2026: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1273; 05 \u00a710.3; design note 10 \u00a75)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.open",
+          "params": {
+            "nodeId": "el_01K7JJN8006CD9V8F8TRPB010F",
+            "channel": "velocity"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN8006CD9V8F8TRPB010F",
+              "channel": "velocity"
+            }
+          },
+          {
+            "command": "window.panel.set",
+            "params": {
+              "panelId": "functionEditor",
+              "visible": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline \u203a the layout settles: the tracks canvas keeps its size and stays inside the panel",
+    "ok": true,
+    "detail": {
+      "name": "Timeline \u203a the layout settles",
+      "spec": "04 lines 600-610; M5 C5.1b",
+      "samples": [
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        }
+      ],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-weu87wh4\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-weu87wh4\\D39-recent.animpkg",
+      "before": "",
+      "afterClose": "",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 Animation \u203a Select Current Camera: disabled while the precheck refuses (no project, 01 \u00a71.3 lines 71-75)",
+    "ok": true,
+    "detail": {
+      "target": [
+        "menu",
+        [
+          "Animation",
+          "Select Current Camera"
+        ]
+      ],
+      "nativeEnabled": false,
+      "treeEnabled": false,
+      "ok": true
+    }
+  }
+]
