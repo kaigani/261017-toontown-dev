@@ -97,6 +97,7 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47416204177 (`3c80f4b7`) | warm (`e1b6a3b4`) | (not read) | stopped at `c31_r1_selection_budget` again: on the runner the selection passed the 200 ms budget and the worker stayed busy 177 ms after the cancellation (the full selection 292 ms). Measured on the workstation with a budget that cancels: every call after a 100,000-cell selection still paid about 25 ms in the function editor's default node (the selections copied, each reference's frame parsed); fixed by borrowing the lists and a prefix test: a read after the selection 40 to 4 ms, the worker free 20 to 28 ms after a cancellation (the full selection 87 ms) | 23.5 min | red, fixed |
 | 47440993699 (`8fdf36ac`) | warm (`e1b6a3b4`, full match) | 16.5 min | 48.5 min | 52.0 min | green (under F-63's 55 minutes, close to it) |
 | 47450550508 (`613f1055`, C6.2a's product head) | warm (`e1b6a3b4`, full match) | (not read) | 43.3 min | 47.5 min | green |
+| 47471687036 (`c6af0ff0`, C6.2a round 1's fixes) | warm | (not read) | (not read) | 50.9 min | green |
 | the next warm run | warm | (to be recorded) | (to be recorded) | (to be recorded) | |
 
 
