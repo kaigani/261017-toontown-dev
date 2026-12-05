@@ -126,6 +126,13 @@ export interface EngineApi {
   run(command: string, params?: Record<string, unknown>, options?: RunOptions): Running;
   /** F-75: registers a canvas view for the commit trip; the returned function unregisters it. */
   registerSceneView?(viewId: string, view: SceneTripView): () => void;
+  /** M6 C6.2b (design note 10 §2): the function editor's plot (`function_plot`), on the generation the window follows;
+   *  still unvalidated. Rejects with the host's error value. */
+  functionPlot?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Motion tool's drag preview (`scene_path_preview`): the path through the dragged point. */
+  scenePathPreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** The motion recording's dots for the samples so far (`record_dots`). */
+  recordDots?(request: Record<string, unknown>): Promise<unknown>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -461,6 +468,15 @@ export function createEngineApi(transport: HostTransport): EngineApi {
 
   return {
     generation: () => generation,
+    async functionPlot(request) {
+      return decode(await invoke('function_plot', { ...request, generation }));
+    },
+    async scenePathPreview(request) {
+      return decode(await invoke('scene_path_preview', { ...request, generation }));
+    },
+    async recordDots(request) {
+      return decode(await invoke('record_dots', { ...request, generation }));
+    },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);
       return () => {

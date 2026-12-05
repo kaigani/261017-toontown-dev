@@ -741,6 +741,65 @@ pub async fn scene_gesture(app: AppHandle, json: String) -> Result<Response, Str
     }
 }
 
+/// One of the animation window's kernel reads (M6 C6.2b, design note 10 §2), run off the main thread on the generation the
+/// window follows: a read of a replaced engine is refused, nothing read (D-7b).
+async fn window_read(
+    app: AppHandle,
+    json: String,
+    read: fn(&tt_executor::ExecutorHandle, Value) -> Result<Value, tt_executor::CommandError>,
+) -> Result<Response, String> {
+    let mut request: Value = parse(&json)?;
+    let generation = generation_of(&mut request)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        if generation != host.generation() {
+            return Err(tt_executor::CommandError::with_details(
+                "command.timeout",
+                "the engine was restarted; ask again",
+                json!({ "reason": "engineRestarted", "generation": generation, "currentGeneration": host.generation() }),
+            ));
+        }
+        read(&host.exec(), request)
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    match answer {
+        Ok(v) => respond(&v),
+        Err(e) => Err(error_json(&tt_engine::ErrorInfo { code: e.code, message: e.message, details: *e.details })),
+    }
+}
+
+/// The function editor's plot (05 §11.2; ruling F-33; design note 6 §5): `function_plot`'s request with the window's
+/// generation, answered as the kernel's plot (a dry-run preview with `preview`).
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a request that is not JSON or lacks its generation, of the read's refusals, or of
+/// a stale generation.
+#[tauri::command]
+pub async fn function_plot(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.function_plot(r)).await
+}
+
+/// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{generation, view, grabId, x, y}` answers the path
+/// through the dragged point as a release there would draw it. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.scene_path_preview(r)).await
+}
+
+/// The motion recording's dots while dragging (ruling F-34; design note 7 §4): the samples so far with the window's
+/// generation, answered as the kernel's resampling (one dot per frame that will be keyed).
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn record_dots(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.record_dots(r)).await
+}
+
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
 /// `reason: "userInput"`; nothing is committed.
 ///

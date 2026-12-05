@@ -79,6 +79,9 @@ command_registry![
     ipc::timing_gesture,
     ipc::scene_gesture,
     ipc::agent_acting,
+    ipc::function_plot,
+    ipc::scene_path_preview,
+    ipc::record_dots,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -110,6 +113,9 @@ command_registry![
     ipc::timing_gesture,
     ipc::scene_gesture,
     ipc::agent_acting,
+    ipc::function_plot,
+    ipc::scene_path_preview,
+    ipc::record_dots,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -344,7 +350,11 @@ mod tests {
                 // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
                 "scene_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
-                "agent_acting"
+                "agent_acting",
+                // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+                "function_plot",
+                "scene_path_preview",
+                "record_dots"
             ]
         );
         for path in COMMANDS {
@@ -358,7 +368,7 @@ mod tests {
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
         assert_eq!(
-            &names[..27],
+            &names[..30],
             [
                 "ping",
                 "app_info",
@@ -395,7 +405,11 @@ mod tests {
                 // M6 C6.1b (design note 2 §7): a scene view's press and abort, the release through gesture_commit.
                 "scene_gesture",
                 // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
-                "agent_acting"
+                "agent_acting",
+                // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+                "function_plot",
+                "scene_path_preview",
+                "record_dots"
             ]
         );
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));

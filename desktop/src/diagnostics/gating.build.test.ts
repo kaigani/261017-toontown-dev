@@ -93,6 +93,10 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'scene_gesture',
       // D-86 item 2: the agents' running requests, for a window that mounts while one acts.
       'agent_acting',
+      // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
+      'function_plot',
+      'scene_path_preview',
+      'record_dots',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');
