@@ -101,16 +101,16 @@ async def test(t,n):
    out['freshMenu']={'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})}
    old.key(0x1b);old.key(0x1b)
    for typ in ('top','camera'):
-    await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);a=point();move(*a);await asyncio.sleep(.4);before=await state()
+    await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);a=point();move(*a);button(True);button(False);await asyncio.sleep(.5);move(*a);await asyncio.sleep(.4);before=await state()
     h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);idx=labels.index('View');menu=D.u32.GetSubMenu(bar,idx);items=D.menu_labels(menu);out['menuItems']=items
     def menu_at(m,i):
      r=D.wintypes.RECT()
      if not D.u32.GetMenuItemRect(h,m,i,ctypes.byref(r)):raise RuntimeError('native menu rectangle unavailable')
      o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move(((r.left+r.right)/2-o.x)/out['dpr'],((r.top+r.bottom)/2-o.y)/out['dpr'])
-    menu_at(bar,idx);button(True);button(False);await asyncio.sleep(.3);menu_at(menu,items.index('Centre on Pointer'));button(True);button(False);await asyncio.sleep(.7);out['checks'].append({'type':typ,'pointer':a,'canvas':rect(),'before':before,'after':await state()})
+    menu_at(bar,idx);button(True);button(False);await asyncio.sleep(.3);menu_at(menu,items.index('Centre on Pointer'));await asyncio.sleep(.4);out.setdefault('menuState',[]).append({'type':typ,'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})});button(True);button(False);await asyncio.sleep(.7);out['checks'].append({'type':typ,'pointer':a,'canvas':rect(),'before':before,'after':await state()})
    out['notExercised']='Fresh-launch menu by keyboard before pointer ever entered view not exercised.'
   elif n==9:
-   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'drawingTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1)
+   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1)
    controls=t.cdp.js("[...document.querySelectorAll('button[data-tt-id]')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled,rect:e.getBoundingClientRect().toJSON()}))")
    out['controls']=controls
    toolbar=[x for x in controls if x['id'].startswith('mainToolbar.')];tools=[x for x in controls if 'tool.' in x['id'] or 'Tools.' in x['id']]
@@ -124,7 +124,7 @@ async def test(t,n):
    out['notExercised']='Native-menu and toolbar source interaction not exercised.'
   elif n==6:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
-   await c('anim.transform.set',{'nodeIds':[eid],'target':'static','scale':{'x':1,'y':4,'z':2}})
+   await c('anim.transform.set',{'nodeIds':[eid],'target':'static','scale':{'x':1,'y':4}})
    await c('edit.selection.set',{'context':'staging','ids':[eid]});await c('anim.tool.set',{'tool':'transform'})
    for typ,deg in (('top',37),('side',120)):
     await c('view.type.set',{'viewId':v,'type':typ});await c('view.rotation.set',{'viewId':v,'degrees':deg});await asyncio.sleep(1)
