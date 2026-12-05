@@ -3951,6 +3951,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     if rest_share:
         await jobs_row(t)
         await recent_hint_row(t)
+        await menu_description_row(t)
     # Saved first: the agent's session may not discard (its policy), and the close must not ask.
     await e2e.run_cmd(t.s, "project.saveAs", {"path": str(t.work / "D39-final.animpkg"), "onExists": "overwrite"})
     await asyncio.sleep(1.0)
@@ -6154,6 +6155,115 @@ async def recent_hint_row(t: Table) -> None:
                         "sent": sent, "ok": ok})
             t.run.check(ok, f"D-39 {rec['name']}: the status bar shows the highlighted entry's full path, then its line "
                             f"again; no command ({rec['spec']})", rec)
+    except Exception as ex:  # noqa: BLE001
+        rec.update({"ok": False, "error": repr(ex)})
+        t.run.check(False, f"D-39 {rec['name']}: ran", repr(ex))
+    t.rows.append(rec)
+    t.run.save("rows.json", t.rows)
+
+
+def registry_label(command_id: str) -> str | None:
+    """A command's registry label, as the generator wrote it (`desktop/src/ipc/generated/commands.ts`)."""
+    text = (ROOT / "desktop/src/ipc/generated/commands.ts").read_text(encoding="utf-8")
+    at = text.find(f'\n  "{command_id}": {{\n')
+    if at < 0:
+        return None
+    end = text.find("\n  },\n", at)
+    for line in text[at:end].split("\n"):
+        if line.startswith("    label: "):
+            return json.loads(line[len("    label: "):].rstrip(","))
+    return None
+
+
+async def menu_description_row(t: Table) -> None:
+    """A highlighted native menu item's description on the status bar (01 §9.1; M6 C6.1c item 3, rulings F-55 to F-57).
+    MCP form: the window tree's View › Status Bar and View › Staging Display › Effects in Views name the commands whose
+    registry labels the description shows, the second disabled with its reason; the kernel's description is empty with
+    no menu open. OS form (Windows): real clicks open View; the cursor rests on Status Bar, then on Staging Display's
+    Effects in Views (disabled); the status bar's description segment and the kernel's (`ui.statusBar.get`) show the
+    registry label, the disabled item's followed by " — " and its reason; Escape closes the menu and both are empty
+    again. No command is sent."""
+    rec = {"name": "View › a highlighted item's description", "spec": "01 §9.1 (the description segment); rulings F-55 to F-57"}
+    try:
+        tree = (await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32}))
+        tree = (tree.get("result") or tree).get("root") or {}
+        status = McpTable.menu_node(tree, ["View", "Status Bar"]) or {}
+        effects = McpTable.menu_node(tree, ["View", "Staging Display", "Effects in Views"]) or {}
+        want_status = registry_label(status.get("commandId") or "")
+        reason = effects.get("reason")
+        label = registry_label(effects.get("commandId") or "")
+        want_effects = f"{label} \u2014 {reason}" if label and reason else None
+
+        async def kernel() -> str | None:
+            got = (await e2e.run_cmd(t.s, "ui.statusBar.get", {})).get("result") or {}
+            return got.get("description")
+
+        quiet = await kernel()
+        if isinstance(t, McpTable):
+            ok = (status.get("commandId") == "ui.statusBar.set" and want_status is not None
+                  and effects.get("commandId") == "fx.allEffects.set" and effects.get("enabled") is False
+                  and want_effects is not None and quiet == "")
+            rec.update({"form": "mcp", "statusItem": {k: status.get(k) for k in ("label", "commandId")},
+                        "effectsItem": {k: effects.get(k) for k in ("label", "commandId", "enabled", "reason")},
+                        "expected": [want_status, want_effects], "kernelQuiet": quiet, "ok": ok})
+            t.run.check(ok, f"D-39 {rec['name']}: the window tree names the commands and the reason the descriptions "
+                            f"show; the kernel's description is empty ({rec['spec']})", rec)
+        else:
+            def shown():
+                return t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent ?? null")
+            before = shown()
+            t.clear()
+            h = front()
+            bar = u32.GetMenu(h)
+            labels = menu_labels(bar)
+            i = labels.index("View")
+            r = wintypes.RECT()
+            if not u32.GetMenuItemRect(h, bar, i, ctypes.byref(r)):
+                raise RuntimeError("native menu rectangle absent: View")
+            click_screen((r.left + r.right) // 2, (r.top + r.bottom) // 2)
+            view = u32.GetSubMenu(bar, i)
+
+            def rest_on(menu, label: str) -> None:
+                k = menu_labels(menu).index(label)
+                q = wintypes.RECT()
+                if not u32.GetMenuItemRect(h, menu, k, ctypes.byref(q)):
+                    raise RuntimeError(f"native menu rectangle absent: {label}")
+                # Resting on the item highlights it (no click: choosing it would run its command).
+                u32.SetCursorPos((q.left + q.right) // 2 + 1, (q.top + q.bottom) // 2)
+                time.sleep(0.15)
+                u32.SetCursorPos((q.left + q.right) // 2, (q.top + q.bottom) // 2)
+
+            async def wait_for(want):
+                got = (None, None)
+                for _ in range(30):
+                    time.sleep(0.1)
+                    got = (shown(), await kernel())
+                    if got == (want, want):
+                        break
+                return got
+
+            rest_on(view, "Status Bar")
+            on_status = await wait_for(want_status)
+            rest_on(view, "Staging Display")
+            time.sleep(0.6)  # the submenu opens after the system's hover delay
+            staging = u32.GetSubMenu(view, menu_labels(view).index("Staging Display"))
+            rest_on(staging, "Effects in Views")
+            on_effects = await wait_for(want_effects)
+            key(0x1B)
+            key(0x1B)
+            key(0x1B)
+            time.sleep(0.5)
+            after = (shown(), await kernel())
+            sent = [c for c in t.recorded() if t.kinds.get(c.get("command")) != "query"]
+            ok = (want_status is not None and on_status == (want_status, want_status)
+                  and want_effects is not None and on_effects == (want_effects, want_effects)
+                  and after == (before, quiet) and sent == [])
+            rec.update({"form": "os", "expected": [want_status, want_effects], "onStatusBar": on_status,
+                        "onEffectsInViews": on_effects, "before": [before, quiet], "afterClose": after, "sent": sent,
+                        "ok": ok})
+            t.run.check(ok, f"D-39 {rec['name']}: the status bar and the kernel show the highlighted item's registry "
+                            f"label, a disabled item's with its reason, then nothing again; no command ({rec['spec']})",
+                        rec)
     except Exception as ex:  # noqa: BLE001
         rec.update({"ok": False, "error": repr(ex)})
         t.run.check(False, f"D-39 {rec['name']}: ran", repr(ex))

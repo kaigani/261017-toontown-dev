@@ -1,0 +1,105 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1c/d39-menu-description",
+ "verdict": "pass",
+ "regenerate": "python scripts/c43-d39-bindings.py target/release/toontown.exe <out> --mode os --only \"View › a highlighted item's description\"",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "all",
+  "seconds": 74.1,
+  "rows": 3,
+  "failed": [],
+  "failures": []
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": true,
+   "check": "D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 File › Open Recent › an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 §3.3 line 190 (\"the full path is shown in the status bar or tooltip\"))"
+  },
+  {
+   "ok": true,
+   "check": "D-39 View › a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 §9.1 (the description segment); rulings F-55 to F-57)"
+  }
+ ],
+ "rows": [
+  {
+   "name": "status bar › jobs",
+   "spec": "spec/11_agent_interface_mcp.md:636; 01 §9.1 (status bar: running jobs)",
+   "runningPerKernel": [
+    1,
+    1
+   ],
+   "runningAfterWait": 0,
+   "jobId": "job-2",
+   "shownWhileRunning": [
+    "1 job running"
+   ],
+   "afterEnd": "",
+   "ok": true
+  },
+  {
+   "name": "File › Open Recent › an entry's full path",
+   "spec": "01 §3.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+   "form": "os",
+   "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-4zksibvt\\D39-recent.animpkg",
+   "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-4zksibvt\\D39-recent.animpkg",
+   "before": "",
+   "afterClose": "",
+   "sent": [],
+   "ok": true
+  },
+  {
+   "name": "View › a highlighted item's description",
+   "spec": "01 §9.1 (the description segment); rulings F-55 to F-57",
+   "form": "os",
+   "expected": [
+    "Status Bar",
+    "Enable or disable effect display in interactive views — arrives with M7 C7.2"
+   ],
+   "onStatusBar": [
+    "Status Bar",
+    "Status Bar"
+   ],
+   "onEffectsInViews": [
+    "Enable or disable effect display in interactive views — arrives with M7 C7.2",
+    "Enable or disable effect display in interactive views — arrives with M7 C7.2"
+   ],
+   "before": [
+    "",
+    ""
+   ],
+   "afterClose": [
+    "",
+    ""
+   ],
+   "sent": [],
+   "ok": true
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 150,
+   "sha256": "e650b8cc0a045805d26531ea49ca73039997ec83d98e8e8e90bc9e2665fe50c1"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 1545,
+   "sha256": "b34358a761e5b1af6afce1f9f072f06130efee3df9365e09eb53a6ab01296f72"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 2568,
+   "sha256": "07ab15b14a8a011b538aba1bcf6100143d18abea3b069d4b14fec294b0dc0fd2"
+  }
+ ]
+}
