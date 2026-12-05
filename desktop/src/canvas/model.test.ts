@@ -81,8 +81,11 @@ interface Pending<T> {
 
 class FakeHost implements CanvasHost {
   scenes: Pending<unknown>[] = [];
+  /** The `known` member of each scene request (form 1.4). */
+  knowns: (Record<string, unknown> | undefined)[] = [];
   loads: (Pending<ArrayBuffer> & { drawingId: string; bucket: number; outline: boolean })[] = [];
-  canvasScene(): Promise<unknown> {
+  canvasScene(_viewId: string, known?: Record<string, unknown>): Promise<unknown> {
+    this.knowns.push(known);
     return new Promise((resolve, reject) => this.scenes.push({ resolve, reject }));
   }
   canvasLoad(drawingId: string, bucket: number, outline: boolean): Promise<ArrayBuffer> {
@@ -462,5 +465,44 @@ describe('the canvas pull loop', () => {
     model.frame();
     expect(sink.uploads.length).toBe(0);
     expect(model.failures[0]).toMatch(/V1/);
+  });
+});
+
+describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/canvas-format.md §13)', () => {
+  const here = new URL('./testdata/scene/valid/', import.meta.url);
+  const top = async (name: string): Promise<unknown> => {
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { parseWireJson } = await import('../ipc/wireJson');
+    return parseWireJson(readFileSync(fileURLToPath(new URL(name, here)), 'utf8'));
+  };
+
+  it('the first ask is whole; the next names the stamps; a kept answer is assembled from them', async () => {
+    const { host, model } = setup();
+    model.frame();
+    expect(host.knowns[0]).toBeUndefined();
+    host.scenes[0]?.resolve(await top('top-1.4.json'));
+    await flush();
+    model.frame();
+    const shown = model.scene;
+    model.markDirty();
+    const known = host.knowns[1] as { paths: Record<string, string>; segments: string } | undefined;
+    expect(Object.values(known?.paths ?? {}).length).toBeGreaterThan(0);
+    expect(known?.segments).toMatch(/^[0-9a-f]{16}$/);
+    host.scenes[1]?.resolve(await top('top-1.4-kept.json'));
+    await flush();
+    model.frame();
+    expect(model.scene).toEqual(shown);
+  });
+
+  it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
+    const { host, model } = setup();
+    model.frame();
+    host.scenes[0]?.resolve(await top('top-1.4-kept.json'));
+    await flush();
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(2);
+    expect(host.knowns[1]).toBeUndefined();
   });
 });

@@ -11,10 +11,20 @@ import { bucketOf } from './bucket';
 import { decodeDrawing, type DecodedDrawing, FormatError } from './format';
 import { compose, scaleOf } from './geometry';
 import { stringifyWireJson } from '../ipc/wireJson';
-import { parseSceneAnswer, residentKey, type Scene, type SceneAnswer, type SceneEntry } from './scene';
+import {
+  assembleSceneAnswer,
+  heldOf,
+  knownOf,
+  parseSceneAnswer,
+  residentKey,
+  type HeldParts,
+  type Scene,
+  type SceneAnswer,
+  type SceneEntry,
+} from './scene';
 
 export interface CanvasHost {
-  canvasScene(viewId: string): Promise<unknown>;
+  canvasScene(viewId: string, known?: Record<string, unknown>): Promise<unknown>;
   /** The last scene answer's arrival (epoch ms), decode time and size, when the host measures it (C6.1c step (b)). */
   sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
   canvasLoad(drawingId: string, bucket: number, outline: boolean, fastPencil: boolean): Promise<ArrayBuffer>;
@@ -137,6 +147,8 @@ export class CanvasModel {
   /** Each scene answer's trip in its parts, once the model has taken it (C6.1c step (b); measurements only). */
   onTrip: ((trip: SceneTrip) => void) | null = null;
   private sceneAskedAt = 0;
+  /** The parts of the last answer the canvas holds (form 1.4, docs/canvas-format.md §13), asked by stamp. */
+  private held: HeldParts = { paths: new Map(), segments: null };
   private readonly requestedAt = new Map<string, number>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
   private sceneText = '';
@@ -243,12 +255,24 @@ export class CanvasModel {
     this.sceneAskedAt = this.clock.now();
     const askedAt = this.epoch();
     this.dirty = false;
-    this.host.canvasScene(this.viewId).then(
+    const known = this.held.paths.size > 0 || this.held.segments ? knownOf(this.held) : undefined;
+    this.host.canvasScene(this.viewId, known).then(
       (v) => {
         const arrived = this.clock.now();
         const arrivedAt = this.epoch();
+        let assembled: unknown;
         try {
-          const answer = parseSceneAnswer(v);
+          assembled = assembleSceneAnswer(v, this.held);
+        } catch {
+          // R16: a kept part the canvas does not hold: everything is asked for again, whole.
+          this.held = { paths: new Map(), segments: null };
+          this.sceneInFlight = false;
+          this.dirty = true;
+          return;
+        }
+        try {
+          const answer = parseSceneAnswer(assembled);
+          this.held = heldOf(assembled);
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
             ? {
@@ -325,7 +349,13 @@ export class CanvasModel {
           this.selectionText = selectionText;
           this.selectionVersion++;
         }
-        const text = stringifyWireJson(composition);
+        // Form 1.4: a stamped part is compared by its stamp, not its text (the paths are most of a Top view answer).
+        const staging = composition.staging;
+        const text = stringifyWireJson({
+          ...composition,
+          staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
+          segments: composition.segmentsStamp ?? composition.segments,
+        });
         if (text === this.sceneText && this.scene) {
           // The same composition: the scene object (its colours above all) stays; only the overlay's part changes.
           this.scene = { ...this.scene, selection, drawingPivot };

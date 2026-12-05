@@ -446,7 +446,53 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.3";
+pub const SCENE_FORM: &str = "1.4";
+
+/// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
+/// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.
+fn stamp(part: &Value) -> String {
+    let text = serde_json::to_string(part).unwrap_or_default();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in text.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
+/// Form 1.4 (docs/canvas-format.md §13; M6 C6.1c step (b)): stamps the serialised answer's staging paths and segments,
+/// and replaces each part the window holds with the same stamp (`known`: `{paths: {<nodeId>: <stamp>}, segments:
+/// <stamp>}`) by a kept item, so an answer carries only what changed. Without `known` every part is sent whole, with its
+/// stamp.
+pub fn cut_answer(scene: &mut Value, known: Option<&Value>) {
+    let held = |part: &str, key: Option<&str>| -> Option<String> {
+        let k = known?.get(part)?;
+        let v = match key {
+            Some(key) => k.get(key)?,
+            None => k,
+        };
+        v.as_str().map(str::to_owned)
+    };
+    if let Some(paths) = scene.pointer_mut("/staging/paths").and_then(Value::as_array_mut) {
+        for p in paths.iter_mut() {
+            let s = stamp(p);
+            let node = p.get("nodeId").and_then(Value::as_str).map(str::to_owned);
+            if node.as_deref().and_then(|n| held("paths", Some(n))).as_deref() == Some(s.as_str()) {
+                *p = json!({ "nodeId": node, "kept": s });
+            } else if let Some(o) = p.as_object_mut() {
+                o.insert("stamp".to_owned(), json!(s));
+            }
+        }
+    }
+    if let Some(segments) = scene.get("segments").filter(|v| v.is_array()) {
+        let s = stamp(segments);
+        if held("segments", None).as_deref() == Some(s.as_str()) {
+            scene["segments"] = json!({ "kept": s });
+        } else {
+            scene["segmentsStamp"] = json!(s);
+        }
+    }
+}
 
 /// The Contour Editor's overlay (§11.8), in drawing units.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]

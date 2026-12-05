@@ -89,8 +89,8 @@ fn cv1_the_occurrences_are_the_renderers_elements_and_plane_matrices() {
     // absent, as the renderer has them.
     let s = scene(&h);
     assert_eq!(
-        s["sceneForm"], "1.3",
-        "form 1.3 since M6 C6.1 (the Top and Side views and the staging overlays, docs/canvas-format.md §12)"
+        s["sceneForm"], "1.4",
+        "form 1.4 since M6 C6.1c (the answer cut down to what changed, docs/canvas-format.md §13; 1.3 the Top and Side          views and the staging overlays, §12)"
     );
     assert_eq!(s["viewType"], "camera");
     assert_eq!(s["frame"], 1);

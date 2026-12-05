@@ -296,6 +296,9 @@ pub async fn restart_engine(app: AppHandle) -> Result<Response, String> {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct CanvasSceneRequest {
     view_id: String,
+    /// The parts the window holds, by stamp (form 1.4, docs/canvas-format.md §13.1).
+    #[serde(default)]
+    known: Option<Value>,
 }
 
 /// The composition of a Drawing view for the interactive canvas (M4 C4.2b; design note 1 §9): `{generation, scene}`,
@@ -318,12 +321,18 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
         let answer = if host.options.canvas_metrics {
             host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built])| {
                 let mut v = json!({ "generation": generation, "scene": scene });
+                tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
                 v["trip"] = json!({ "received": received, "pool": pool, "queued": queued, "started": started,
                                     "built": built, "valued": tt_executor::epoch_us() });
                 v
             })
         } else {
-            host.exec().canvas_scene(&req.view_id).map(|scene| json!({ "generation": generation, "scene": scene }))
+            host.exec().canvas_scene(&req.view_id).map(|scene| {
+                // Form 1.4 (docs/canvas-format.md §13): only the parts that changed since the ones the window holds.
+                let mut v = json!({ "generation": generation, "scene": scene });
+                tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
+                v
+            })
         };
         // Ruling D-50: a dev-only delay of the answer's delivery (the scene is built now, at the current revision).
         if let Some(d) = crate::delay_hooks::scene_delay() {

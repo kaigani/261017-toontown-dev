@@ -125,7 +125,7 @@ export interface EngineApi {
   onEvent(handler: (event: EngineEvent) => void): Promise<Unlisten>;
   /** `canvas_scene` (M4 C4.2b; design note 1 §9): a Drawing view's composition, still unvalidated
    *  (`canvas/scene.ts` validates it). Rejects with the host's error value. */
-  canvasScene(viewId: string): Promise<unknown>;
+  canvasScene(viewId: string, known?: Record<string, unknown>): Promise<unknown>;
   /** The last `canvas_scene` answer's arrival (epoch ms), decode time and size (M6 C6.1c step (b) measurements). */
   sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
   /** `canvas_load`: one drawing's TTRD payload (validated by `canvas/format.ts`). Rejects with the host's error value. */
@@ -484,8 +484,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       }
       return null;
     },
-    async canvasScene(viewId) {
-      const raw = await invoke('canvas_scene', { viewId });
+    async canvasScene(viewId, known) {
+      // Form 1.4 (docs/canvas-format.md §13): the stamps of the parts the canvas holds, so only what changed is sent.
+      const raw = await invoke('canvas_scene', known ? { viewId, known } : { viewId });
       // M6 C6.1c step (b): the decode's time and the answer's size, read by the canvas's measurements.
       const receivedAt = performance.timeOrigin + performance.now();
       const t0 = performance.now();

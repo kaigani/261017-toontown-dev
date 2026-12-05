@@ -12,6 +12,7 @@ import {
   orthoCamerasOf,
   orthoOf,
   segmentsOf,
+  stampOf,
   stagingOf,
   type SceneOrtho,
   type SceneOrthoCamera,
@@ -106,6 +107,8 @@ export interface Scene {
   /** Form 1.3, Top and Side views: the mapping, the elements edge-on and the cameras (§12.1); `null` elsewhere. */
   ortho?: SceneOrtho | null;
   segments?: SceneSegment[] | null;
+  /** Form 1.4: the segments' stamp (Top, Side). */
+  segmentsStamp?: string | null;
   cameras?: SceneOrthoCamera[] | null;
   /** Form 1.3, the scene views: the staging overlays and the tool's furniture (§12.2); `null` when absent. */
   staging?: StagingOverlay | null;
@@ -400,6 +403,75 @@ function textBoxesOf(v: unknown): SceneTextBox[] | null {
   });
 }
 
+/** The minor number of a `sceneForm` `1.<minor>` (validated by R1 first). */
+function formMinor(form: string): number {
+  return Number(form.split('.')[1] ?? '0');
+}
+
+/** The parts of the last answers the window holds (form 1.4, docs/canvas-format.md §13): each staging path by node, and
+ *  the segments, as the answer sent them (with their stamps). */
+export interface HeldParts {
+  paths: Map<string, { stamp: string; item: unknown }>;
+  segments: { stamp: string; list: unknown } | null;
+}
+
+/** The `known` member of a request: the stamps of the parts held (§13.1). */
+export function knownOf(held: HeldParts): Record<string, unknown> {
+  const paths: Record<string, string> = {};
+  for (const [node, p] of held.paths) paths[node] = p.stamp;
+  return held.segments ? { paths, segments: held.segments.stamp } : { paths };
+}
+
+/** A form 1.4 answer with its kept parts replaced by the held parts they stand for (§13.2), ready for
+ *  `parseSceneAnswer` (R15 then checks the assembled lists). R16: a kept part the window does not hold refuses the answer
+ *  (a TypeError naming it); the caller asks again without `known`. */
+export function assembleSceneAnswer(raw: unknown, held: HeldParts): unknown {
+  const a = obj(raw);
+  const s = a ? obj(a['scene']) : null;
+  if (!a || !s) return raw;
+  const out: Record<string, unknown> = { ...s };
+  const staging = obj(s['staging']);
+  const paths = staging ? staging['paths'] : undefined;
+  if (staging && Array.isArray(paths)) {
+    const whole = (paths as unknown[]).map((p, i) => {
+      const r = obj(p);
+      const kept = r ? r['kept'] : undefined;
+      if (kept === undefined) return p;
+      const node = typeof r?.['nodeId'] === 'string' ? r['nodeId'] : '';
+      const h = held.paths.get(node);
+      if (h?.stamp !== kept)
+        throw new TypeError(`staging/paths/${String(i)}/kept: a part the window does not hold`);
+      return h.item;
+    });
+    out['staging'] = { ...staging, paths: whole };
+  }
+  const seg = obj(s['segments']);
+  if (seg && 'kept' in seg) {
+    if (!held.segments || held.segments.stamp !== seg['kept'])
+      throw new TypeError('segments/kept: a part the window does not hold');
+    out['segments'] = held.segments.list;
+    out['segmentsStamp'] = held.segments.stamp;
+  }
+  return { ...a, scene: out };
+}
+
+/** The parts of an assembled answer the window holds from now on (§13.2): its stamped paths and segments. */
+export function heldOf(assembled: unknown): HeldParts {
+  const held: HeldParts = { paths: new Map(), segments: null };
+  const s = obj(obj(assembled)?.['scene']);
+  const staging = s ? obj(s['staging']) : null;
+  const paths = staging?.['paths'];
+  if (Array.isArray(paths))
+    for (const p of paths as unknown[]) {
+      const r = obj(p);
+      if (r && typeof r['nodeId'] === 'string' && typeof r['stamp'] === 'string')
+        held.paths.set(r['nodeId'], { stamp: r['stamp'], item: p });
+    }
+  if (s && typeof s['segmentsStamp'] === 'string' && Array.isArray(s['segments']))
+    held.segments = { stamp: s['segmentsStamp'], list: s['segments'] };
+  return held;
+}
+
 /** Validates a `canvas_scene` answer; throws a TypeError naming the first malformed field. */
 export function parseSceneAnswer(v: unknown): SceneAnswer {
   const a = obj(v);
@@ -474,6 +546,9 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     if (s['drawingPivot'] != null) throw new TypeError('drawingPivot: a Camera view answer has none');
     if (s['selection'] != null) throw new TypeError('selection: a Camera view answer has none');
   } else if (orthographic) {
+    // R17 (form 1.4, docs/canvas-format.md §13): a Top or Side answer of an older form is refused whole, not half-read.
+    if (formMinor(sceneForm) < 4)
+      throw new TypeError(`sceneForm: a Top or Side view answer is form 1.4, not ${sceneForm}`);
     // R11: a Top or Side answer has its mapping, segments and cameras, no drawings, no camera image, no overlays.
     frame = positiveInt(s['frame'], 'frame');
     if (entries.length > 0) throw new TypeError('entries: a Top or Side view answer has none');
@@ -522,8 +597,13 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,
       ortho: orthographic ? orthoOf(s['ortho']) : null,
       segments: orthographic ? segmentsOf(s['segments']) : null,
+      // R18: a form 1.4 Top or Side answer's segments carry their stamp.
+      segmentsStamp: orthographic ? stampOf(s['segmentsStamp'], 'segmentsStamp') : null,
       cameras: orthographic ? orthoCamerasOf(s['cameras']) : null,
-      staging: s['staging'] == null || viewTypeRaw === 'drawing' ? null : stagingOf(s['staging']),
+      staging:
+        s['staging'] == null || viewTypeRaw === 'drawing'
+          ? null
+          : stagingOf(s['staging'], formMinor(sceneForm) >= 4),
     },
   };
 }

@@ -1,0 +1,235 @@
+{
+  "generation": 1,
+  "scene": {
+    "sceneForm": "1.4",
+    "documentRev": 1,
+    "viewId": "topView",
+    "viewType": "top",
+    "background": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [],
+    "colours": {},
+    "paletteStamp": 0,
+    "drawingPivot": null,
+    "selection": null,
+    "frame": 1,
+    "ortho": {
+      "planeToView": [
+        160.0,
+        0.0,
+        0.0,
+        -160.0,
+        480.0,
+        270.0
+      ],
+      "pixelsPerField": 160.0
+    },
+    "segments": {
+      "kept": "6dd42df21b2ff4be"
+    },
+    "cameras": [
+      {
+        "elementId": "el_01K742SG0ZZYY8HE4MW501XMJV",
+        "current": true,
+        "selected": false,
+        "position": [
+          480.0,
+          2830.0
+        ],
+        "wedge": [
+          [
+            -1317.7520209325653,
+            -1964.005389153508
+          ],
+          [
+            2277.7520209325653,
+            -1964.005389153508
+          ]
+        ],
+        "handles": [
+          [
+            -1317.7520209325653,
+            -1964.005389153508
+          ],
+          [
+            2277.7520209325653,
+            -1964.005389153508
+          ]
+        ]
+      }
+    ],
+    "staging": {
+      "paths": [
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "kept": "45d648a6e9eba099"
+        }
+      ],
+      "markers": [
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 4,
+          "at": [
+            14.545454545454504,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 5,
+          "at": [
+            72.72727272727263,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 6,
+          "at": [
+            130.90909090909088,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 7,
+          "at": [
+            189.09090909090912,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 8,
+          "at": [
+            247.27272727272722,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 9,
+          "at": [
+            305.4545454545455,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 10,
+          "at": [
+            363.6363636363636,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 11,
+          "at": [
+            421.8181818181818,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 12,
+          "at": [
+            480.0,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 13,
+          "at": [
+            492.59259259259267,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 14,
+          "at": [
+            527.4074074074073,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 15,
+          "at": [
+            580.0,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 16,
+          "at": [
+            645.925925925926,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 17,
+          "at": [
+            720.7407407407408,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 18,
+          "at": [
+            800.0,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 19,
+          "at": [
+            879.2592592592592,
+            270.0
+          ]
+        },
+        {
+          "nodeId": "el_01K742SG11W3SGB8Q1H50W74VB",
+          "frame": 20,
+          "at": [
+            954.0740740740739,
+            270.0
+          ]
+        }
+      ],
+      "pivotPaths": [],
+      "ghosts": [],
+      "arms": [],
+      "nudge": null,
+      "furniture": null,
+      "thinned": true,
+      "capped": false,
+      "display": {
+        "allPegs": false,
+        "pivotPath": false,
+        "pegGhosts": false,
+        "arms": false,
+        "frameMarkers": true,
+        "effects": true,
+        "envelopes": false,
+        "smoothPaths": true,
+        "antialiasToolOverlays": true
+      }
+    }
+  }
+}

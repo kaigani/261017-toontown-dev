@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
-import { parseSceneAnswer } from './scene';
+import { assembleSceneAnswer, heldOf, knownOf, parseSceneAnswer } from './scene';
 
 const here = fileURLToPath(new URL('./', import.meta.url));
 const dir = (sub: string) => `${here}testdata/scene/${sub}/`;
@@ -87,10 +87,14 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R7-camera-drawing-pivot.json': 'drawingPivot: a Camera view answer has none',
     'R7-camera-selection.json': 'selection: a Camera view answer has none',
     'R7-camera-frame.json': 'overlays.cameraFrame',
+    // Form 1.4 (§13.3; M6 C6.1c), each read against the parts the valid Top answer `top-1.4.json` leaves held.
+    'R16-kept-not-held.json': 'staging/paths/0/kept: a part the window does not hold',
+    'R17-top-form.json': 'sceneForm: a Top or Side view answer is form 1.4',
+    'R18-path-stamp.json': 'staging/paths/0/stamp: not a stamp',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
-    for (const r of ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'])
+    for (const r of ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R16', 'R17', 'R18'])
       expect(corrupt.some((n) => n.startsWith(r))).toBe(true);
     expect([...corrupt].sort()).toEqual(Object.keys(refusedFor).sort());
   });
@@ -98,7 +102,7 @@ describe('the scene answer, form 1.1 (§11)', () => {
     it(`refuses ${name} for ${refusedFor[name] ?? '?'}`, () => {
       let error: unknown = null;
       try {
-        parseSceneAnswer(load('corrupt', name));
+        parseSceneAnswer(assembleSceneAnswer(load('corrupt', name), heldOf(load('valid', 'top-1.4.json'))));
       } catch (e) {
         error = e;
       }
@@ -106,4 +110,33 @@ describe('the scene answer, form 1.1 (§11)', () => {
       expect((error as TypeError).message).toContain(refusedFor[name] ?? '?');
     });
   }
+});
+
+describe('the scene answer, form 1.4: cut down to what changed (§13)', () => {
+  it('decodes a Top answer with its stamps, and holds its parts by them', () => {
+    const raw = load('valid', 'top-1.4.json');
+    const a = parseSceneAnswer(raw).scene;
+    expect(a.sceneForm).toBe('1.4');
+    expect(a.segmentsStamp).toMatch(/^[0-9a-f]{16}$/);
+    expect(a.staging?.paths.every((p) => /^[0-9a-f]{16}$/.test(p.stamp ?? ''))).toBe(true);
+    const held = heldOf(raw);
+    expect(held.paths.size).toBe(a.staging?.paths.length);
+    expect(knownOf(held)).toEqual({
+      paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
+      segments: a.segmentsStamp,
+    });
+  });
+
+  it('assembles an answer whose parts are kept into the answer it stands for', () => {
+    const whole = load('valid', 'top-1.4.json');
+    const kept = load('valid', 'top-1.4-kept.json');
+    const assembled = assembleSceneAnswer(kept, heldOf(whole));
+    expect(parseSceneAnswer(assembled)).toEqual(parseSceneAnswer(whole));
+  });
+
+  it('refuses a kept answer read with nothing held (R16): the window asks again without known', () => {
+    expect(() =>
+      assembleSceneAnswer(load('valid', 'top-1.4-kept.json'), { paths: new Map(), segments: null }),
+    ).toThrow('a part the window does not hold');
+  });
 });

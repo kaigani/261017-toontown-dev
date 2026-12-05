@@ -40,6 +40,8 @@ export interface StagingMotionPoint {
 
 export interface StagingPath {
   nodeId: string;
+  /** Form 1.4 (docs/canvas-format.md §13): the path's stamp (absent in an older form). */
+  stamp?: string;
   points: Pt2[];
   motionPoints: StagingMotionPoint[];
   current: Pt2 | null;
@@ -261,7 +263,14 @@ function furnitureOf(v: unknown): StagingFurniture | null {
 }
 
 /** R12, R13: the staging overlays; every member present. */
-export function stagingOf(v: unknown): StagingOverlay {
+/** R18 (form 1.4): a stamp is 16 lower-case hexadecimal digits. */
+export function stampOf(v: unknown, at: string): string {
+  if (typeof v !== 'string' || !/^[0-9a-f]{16}$/.test(v)) throw new TypeError(`${at}: not a stamp`);
+  return v;
+}
+
+/** R12, R13 (and R18 with `stamped`, form 1.4): the staging overlays; every member present. */
+export function stagingOf(v: unknown, stamped = false): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
     'paths',
@@ -280,6 +289,7 @@ export function stagingOf(v: unknown): StagingOverlay {
     const r = rec(x, at);
     return {
       nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
+      ...(stamped ? { stamp: stampOf(r['stamp'], `${at}/stamp`) } : {}),
       points: points(r['points'], `${at}/points`),
       motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map(
         (m, k) => {
