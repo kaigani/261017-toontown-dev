@@ -134,7 +134,7 @@ async def test(t,n):
     menu_at(bar,idx);button(True);button(False);await asyncio.sleep(.3);menu_at(menu,items.index('Centre on Pointer'));await asyncio.sleep(.4);out.setdefault('menuState',[]).append({'type':typ,'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})});button(True);button(False);await asyncio.sleep(.7);out['checks'].append({'type':typ,'pointer':a,'canvas':rect(),'before':before,'after':await state()})
    out['notExercised']='Fresh-launch menu by keyboard before pointer ever entered view not exercised.'
   elif n==9:
-   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1)
+   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['drawAid.grid.set','drawAid.onionSkin.set','drawAid.autoLightTable.set','playback.loop.set','lipsync.panel.open','playStop']}}});await asyncio.sleep(1)
    controls=t.cdp.js("[...document.querySelectorAll('button[data-tt-id]')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled,rect:e.getBoundingClientRect().toJSON()}))")
    out['controls']=controls
    toolbar=[x for x in controls if x['id'].startswith('mainToolbar.')];tools=[x for x in controls if 'tool.' in x['id'] or 'Tools.' in x['id']]
@@ -142,7 +142,7 @@ async def test(t,n):
    disabled=next((x for x in toolbar if x['disabled']),None)
    if disabled and disabled not in chosen:chosen.append(disabled)
    async def status(label):
-    await asyncio.sleep(.6);out['checks'].append({'label':label,'agent':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
+    await asyncio.sleep(2);out['checks'].append({'label':label,'agent':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
    for x in chosen:
     r=x['rect'];move(r['x']+r['width']/2,r['y']+r['height']/2);await status(x['id']);a=point();move(*a);await status('empty after '+x['id'])
    if toolbar:
