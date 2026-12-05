@@ -16,7 +16,7 @@ import { enabledIn, useAvailability } from '../shell/useAvailability';
 import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
-import { useReadGate } from '../state/readGate';
+import { useReadGate, useReadQueue } from '../state/readGate';
 import { TransformFields } from './TransformFields';
 import {
   parseElement,
@@ -100,13 +100,15 @@ export function ElementPage() {
   /** The motion keyframe that starts the segment at the current frame (a peg's Constant Z), when there is one. */
   const [segmentStart, setSegmentStart] = useState<number | null>(null);
   const currentGate = useReadGate();
+  // One read of the current element in flight at a time (ruling F-82 item 3): it follows every played frame.
+  const currentQueue = useReadQueue();
   const elementGate = useReadGate();
   const keysGate = useReadGate();
 
-  const readCurrent = useCallback(() => {
-    if (!open) return;
+  const readCurrent = useCallback((): Promise<void> => {
+    if (!open) return Promise.resolve();
     const live = currentGate();
-    void engine
+    return engine
       .run('cell.selection.get', {})
       .done.then((env) => {
         if (!live() || env.status !== 'ok') return;
@@ -160,7 +162,8 @@ export function ElementPage() {
     void engine
       .onEvent((e) => {
         // A playback frame's notice is not read for (E-84 item 3): the frame comes with `timeline.currentFrame.changed`.
-        if (CURRENT.has(e.name) && !frameOnlyNotice(e.name, e.payload)) readers.current.readCurrent();
+        if (CURRENT.has(e.name) && !frameOnlyNotice(e.name, e.payload))
+          currentQueue(() => readers.current.readCurrent());
         if (REREAD.has(e.name)) {
           readers.current.readElement();
           readers.current.readKeys();
@@ -174,10 +177,10 @@ export function ElementPage() {
       stopped = true;
       off?.();
     };
-  }, [engine]);
+  }, [engine, currentQueue]);
   useEffect(() => {
-    readCurrent();
-  }, [readCurrent]);
+    currentQueue(readCurrent);
+  }, [currentQueue, readCurrent]);
   useEffect(() => {
     readElement();
   }, [readElement]);

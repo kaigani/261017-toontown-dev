@@ -192,6 +192,45 @@ Cancel, Escape, Tab past the last control, a refusal then a corrected value).
 6. Paste special and cut special (§7).
 7. After the hold: the window's checks, the rows, the OS-form runs, the receipts; the handoff.
 
+## 9a. A bound on the per-frame reads (ruling F-82 item 3)
+
+On a slow machine the window falls behind during playback: each played frame triggers reads, and when their answers
+take longer than a frame, they queue without end. Panels are stale after stop, and the D-39 playStop row took up to
+503 s on the GPU-less runner. This is not a change to E-84: the panels still follow the frame. It is a bound on the
+queue.
+
+- **The rule:** a read a per-frame trigger asks for (`timeline.currentFrame.changed`, a frame-only `app.state.changed`,
+  `shell.playbackFrame`) is never asked again while the same read from the same component is in flight. The component
+  remembers it is stale, and asks once more when the answer arrives: latest wins, at most one more read.
+- **Where it goes: the two shared read layers.**
+  - `desktop/src/state/readGate.ts` gets `readQueue()` and `useReadQueue()`, beside `readGate()`. A queue is one per
+    component and read kind, as a gate is. `queue(read)` runs `read` (a function returning the read's promise) when
+    nothing is in flight; otherwise it keeps the newest `read` and runs it once the one in flight settles. A gate
+    still decides whether an answer applies.
+  - `desktop/src/state/store.ts`: a slice's refresh runs through one queue per slice. Each frame-only notice refreshes
+    the status bar slice: once it is in flight, later notices make one more refresh after it, not one each.
+- **The readers moved onto the queue** (each per-frame read kind): the Cells page's reader, the Element page's current
+  element, the Exposure Sheet's selection, the Timeline's per-frame reads, and the Camera view's mapping
+  (`mappingReader`). Each reader returns its read's promise. Reads not triggered per frame are unchanged.
+- **Test:** a scripted host whose answers are delayed past a frame, with ten frame notices in a row. Reads in flight
+  never exceed one per component and kind. After the stop notice, every panel shows the stopped frame's facts after
+  at most one more read each.
+- **Contained?** If the readers cannot each be moved in a few lines (a reader whose answer depends on which notice
+  asked), the item stops and goes to the open-questions file (F-82 item 3).
+- **As built (contained, about two hours):**
+  - `readQueue()` / `useReadQueue()` in `state/readGate.ts`.
+  - The readers moved: the Cells page's reader (`CellsPage.tsx`), the Element page's current element
+    (`ElementPage.tsx`), the Exposure Sheet's selection (`ExposureSheetPanel.tsx`) and the Camera view's mapping
+    (`mappingRead.ts`). In the store (`store.ts`), a played frame's status-bar refresh goes through one queue and is
+    not awaited, so the events behind it are not held.
+  - The Timeline needed nothing: it moves its playhead from the notice and reads nothing per frame.
+  - The camera list's two reads a frame went in C6.1c's fix round (E-84's rule).
+  - Tests: `state/readQueue.test.ts` (the queue). `state/perFrameReads.test.tsx` covers the Cells panel, the Element
+    page, the Exposure Sheet and the status bar, with answers delayed 60 ms and ten frames played. Each fails on the
+    code before the change.
+  - `mappingRead.test.ts` now states the new order: the read after a size report runs once the older one answers;
+    the newest mapping is still the one shown.
+
 ## 10. Questions
 
 None that stop work. If the scene answer lacks the selected non-current camera's frame (§5), the canvas format change is
