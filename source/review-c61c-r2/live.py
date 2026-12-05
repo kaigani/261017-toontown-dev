@@ -56,7 +56,7 @@ async def test(t,n):
      await drag(a,[a[0]+32,a[1]+16],mid if action=='Space during scene drag' else None)
      if action in ('temporary pan','Space during scene drag'):hold(0x20,False)
     await asyncio.sleep(.7);out['checks'].append({'action':action,'before':before,'after':await state(),'nodeBefore':node,'nodeAfter':await c('anim.node.get',{'nodeId':eid}),'app':await c('app.state.get',{}),'capture':await compare()})
-   out['keymap']=await c('keymap.get',{})
+   out['keymap']=await c('keymap.get',{'keys':'Space'})
   elif n==3:
    for typ in ('top','side'):
     await c('view.type.set',{'viewId':v,'type':typ});await c('tool.active.set',{'toolId':'zoom'});await asyncio.sleep(.6)

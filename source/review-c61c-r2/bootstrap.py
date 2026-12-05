@@ -3,6 +3,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'source/review-c52b'))
 import live as old
+_mktemp=old.tempfile.mkdtemp
+_runtime=ROOT/'source/review-c61c-r2/runtime';_runtime.mkdir(exist_ok=True)
+old.tempfile.mkdtemp=lambda **kw:_mktemp(dir=_runtime,**kw)
 D=old.d
 D.e6.dpi_aware()
 sp=importlib.util.spec_from_file_location('measure',ROOT/'scripts/c61-top-measure.py');M=importlib.util.module_from_spec(sp);sp.loader.exec_module(M)
