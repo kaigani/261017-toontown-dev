@@ -569,3 +569,29 @@ the path's own ink. Nothing else changes.
 
 One valid Top answer of form 1.6 with a selected keyframe and a selected control point (`top-1.6-point-selection.json`)
 and one corrupt answer for R21 (a selected id that no drawn path has).
+
+## 16. Form 1.7: the build sequence (M6 C6.1c fix round 3, ruling F-83 item 6; design note M6-design-staging-window §8.5)
+
+`sceneForm` is `"1.7"` from C6.1c's fix round 3. Two answers of the same `documentRev` can describe different states:
+a change that makes no revision (an agent's `view.zoom.set`, a frame or selection change) comes between them. Since
+F-75 an answer can reach the window by two channels: a view's own `canvas_scene` request, and the window's commit,
+undo or redo trip. Neither channel orders an answer against the other. A trip's answer, built before the change,
+can arrive after the answer the change's notice asked for.
+
+### 16.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `buildSeq` | unsigned 64-bit integer | The order in which the engine built its answers: every scene answer the engine builds takes the next number, for any view and by either channel. Answers are built one at a time on the engine's thread, so a higher number describes a later state. |
+
+### 16.2 Validation and meaning
+
+- **R22** In an answer of form 1.7, `buildSeq` is present and an unsigned 64-bit integer (as `generation`, R7).
+- **Meaning for the window:** of two answers of the same generation, the one with the lower `documentRev`, or the
+  same `documentRev` and the lower `buildSeq`, is older. A view drops an older answer whichever channel brought it
+  (design note 4 §8.5). An answer without `buildSeq` (an older form) is ordered by `documentRev` alone, as before.
+
+### 16.3 Golden corpus
+
+The valid Top answer of form 1.6 moves to 1.7 with a `buildSeq` (`top-1.7.json`), with one corrupt answer for R22 (a
+negative `buildSeq`).

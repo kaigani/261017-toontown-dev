@@ -534,6 +534,18 @@ answer is discarded; a pushed answer with a kept part not held asks again whole;
 invokes and hands each entry to its view. Measured after the hold: both scenes pinned both ways, four receipts or more of
 the plan's scene (F-75 item 5); targets plan scene 100 ms, sample scene 50 ms, the worse core type compared.
 
+**Equal revisions (ruling F-83 item 6, fix round 3).** `older` dropped an answer only when its `documentRev` was lower,
+so two answers of the same revision applied in arrival order. Nothing orders the two channels. Suppose the trip's
+scenes are built at state S0, and a change that makes no revision (an agent's `view.zoom.set`, a frame or selection
+change) then gives S1. The trip's response is one large invoke answer; the change's notice, the view's ask and its
+small answer can all arrive before it. The trip's S0 then applied last, and nothing marked the view dirty. So the
+order is the kernel's: each scene answer carries `buildSeq` (form 1.7, `docs/canvas-format.md` §16), the next number
+of one engine-wide counter. Answers are built one at a time on the engine's thread, so the number orders the states.
+The model keeps the revision and sequence of the newest answer it applied or queued, and drops an answer that is
+lower in `(documentRev, buildSeq)` whichever channel brought it. Tests: the model (an equal-revision trip answer
+arriving after a newer ask is dropped, and the reverse order applies both), the kernel (the counter increases across
+views and channels).
+
 **As built and measured (C6.1c handoff r2 §7).** Built as above. Two things were added while measuring:
 
 - the views are told when the trip is sent (`SceneTripView.sent`), so the window's own undo or redo is timed to its
