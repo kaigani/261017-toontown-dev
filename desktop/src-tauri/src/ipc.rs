@@ -62,6 +62,67 @@ struct RunRequest {
     /// Set when the GUI offers Cancel for this request.
     #[serde(default)]
     request_token: Option<String>,
+    /// Ruling F-75 (design note 4 §8.5): for `edit.undo` and `edit.redo`, the open views whose scene answers come back
+    /// in the same trip when the call made a step.
+    #[serde(default)]
+    scenes: Option<Vec<SceneAsk>>,
+}
+
+/// One open canvas view in a window commit's trip (ruling F-75): its id and the stamps of the parts it holds (§13.1).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SceneAsk {
+    view_id: String,
+    #[serde(default)]
+    known: Option<Value>,
+}
+
+/// The most views one commit's trip answers for (a window has a handful).
+const MAX_SCENE_ASKS: usize = 16;
+
+/// The commands whose window answer may carry the scenes (F-75: the window's undo and redo; its commit is
+/// `gesture_commit`).
+const SCENE_COMMANDS: [&str; 2] = ["edit.undo", "edit.redo"];
+
+/// A view's scene answer for the window, `{generation, scene}` (form 1.5, docs/canvas-format.md §13 and §14): the
+/// kernel's scene in plane units, cut by the stamps the window holds. `canvas_scene` and the commit's trip (F-75)
+/// answer through this one function.
+fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Value, tt_executor::CommandError> {
+    let generation = host.generation();
+    host.exec().canvas_scene(view_id).map(|scene| {
+        let mut v = json!({ "generation": generation, "scene": scene });
+        tt_executor::canvas::plane_answer(&mut v["scene"]);
+        tt_executor::canvas::cut_answer(&mut v["scene"], known);
+        v
+    })
+}
+
+/// Whether a window call made a step (it succeeded and changed the document).
+fn made_step(env: &tt_executor::Envelope) -> bool {
+    env.error.is_none() && (!env.changes.is_empty() || env.changes_truncated)
+}
+
+/// Ruling F-75 (design note 4 §8.5): the window's answer with the asked views' scenes, `{envelope, scenes: [{viewId,
+/// answer} | {viewId, error}]}`, built after the call in the same blocking task (the same engine queue: at the call's
+/// revision or later). Without an ask, or without a step, the envelope alone as before. With D-50's dev-only scene delay
+/// set, no scenes: the delayed path (the notice and the scene trip) stays the one exercised.
+fn with_scenes(host: &Host, env: tt_executor::Envelope, asks: Option<Vec<SceneAsk>>) -> Result<Value, String> {
+    let asks = match asks {
+        Some(a) if made_step(&env) && crate::delay_hooks::scene_delay().is_none() => a,
+        _ => return serde_json::to_value(&env).map_err(|e| internal(e.to_string())),
+    };
+    let scenes: Vec<Value> = asks
+        .iter()
+        .take(MAX_SCENE_ASKS)
+        .map(|a| match window_scene(host, &a.view_id, a.known.as_ref()) {
+            Ok(answer) => json!({ "viewId": a.view_id, "answer": answer }),
+            Err(e) => {
+                json!({ "viewId": a.view_id, "error": { "code": e.code, "message": e.message, "details": *e.details } })
+            }
+        })
+        .collect();
+    let envelope = serde_json::to_value(&env).map_err(|e| internal(e.to_string()))?;
+    Ok(json!({ "envelope": envelope, "scenes": scenes }))
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -82,20 +143,31 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
     let req: RunRequest = parse(&json)?;
     let app2 = app.clone();
     let label = window.label().to_owned();
-    let env = tauri::async_runtime::spawn_blocking(move || {
+    let asks = req.scenes.filter(|_| SCENE_COMMANDS.contains(&req.command.as_str()));
+    let (ok, answer) = tauri::async_runtime::spawn_blocking(move || {
         let host = app2.state::<Host>();
-        host.run_from(
+        let env = host.run_from(
             &label,
             &req.command,
             Value::Object(req.params),
             req.options.unwrap_or_default().dry_run,
             req.request_token.as_deref(),
+        );
+        let ok = env.is_ok();
+        // F-75: the window's undo or redo brings its views' scenes back in the same trip.
+        (
+            ok,
+            if asks.is_some() {
+                with_scenes(&host, env, asks)
+            } else {
+                serde_json::to_value(&env).map_err(|e| internal(e.to_string()))
+            },
         )
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    let quit = env.is_ok() && json.contains("\"app.quit\"") && is_quit(&json);
-    let response = respond(&env)?;
+    let quit = ok && json.contains("\"app.quit\"") && is_quit(&json);
+    let response = respond(&answer?)?;
     if quit {
         crate::shell::quit_soon(&app);
     }
@@ -328,13 +400,8 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
                 v
             })
         } else {
-            host.exec().canvas_scene(&req.view_id).map(|scene| {
-                // Form 1.4 (docs/canvas-format.md §13): only the parts that changed since the ones the window holds.
-                let mut v = json!({ "generation": generation, "scene": scene });
-                tt_executor::canvas::plane_answer(&mut v["scene"]);
-                tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
-                v
-            })
+            // Form 1.4 (docs/canvas-format.md §13): only the parts that changed since the ones the window holds.
+            window_scene(&host, &req.view_id, req.known.as_ref())
         };
         // Ruling D-50: a dev-only delay of the answer's delivery (the scene is built now, at the current revision).
         if let Some(d) = crate::delay_hooks::scene_delay() {
@@ -431,12 +498,20 @@ pub async fn gesture_commit(app: AppHandle, json: String) -> Result<Response, St
     let generation = generation_of(&mut request)?;
     // A scene view's gesture whose press the window recorded (`scene_gesture`, design note 2 §7; M6 C6.1b): its grab.
     let grab = grab_of(&mut request)?;
+    // Ruling F-75 (design note 4 §8.5): the open views whose scenes come back with the commit (not part of the
+    // `pointer` request: taken off before it runs).
+    let asks = scene_asks_of(&mut request)?;
     let events = request.get("events").and_then(Value::as_array).map_or(0, Vec::len);
-    let env = tauri::async_runtime::spawn_blocking(move || {
+    let answer = tauri::async_runtime::spawn_blocking(move || {
         let host = app.state::<Host>();
         match (agent, host.attached()) {
-            (Some(id), Some(io)) => io.finish(id, generation, request),
-            _ if generation != host.generation() => stale_gesture(generation, host.generation()),
+            // An agent's gesture goes by the notice and the scene trip (F-75 item 2).
+            (Some(id), Some(io)) => serde_json::to_value(for_window(io.finish(id, generation, request), events))
+                .map_err(|e| internal(e.to_string())),
+            _ if generation != host.generation() => {
+                serde_json::to_value(for_window(stale_gesture(generation, host.generation()), events))
+                    .map_err(|e| internal(e.to_string()))
+            }
             // The user's own gesture, played by this window: never routed, and its answer needs no hover hit test.
             _ => {
                 let env = match grab {
@@ -447,13 +522,13 @@ pub async fn gesture_commit(app: AppHandle, json: String) -> Result<Response, St
                 if let Some(d) = crate::delay_hooks::commit_delay() {
                     std::thread::sleep(d);
                 }
-                env
+                with_scenes(&host, for_window(env, events), asks)
             }
         }
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    respond(&for_window(env, events))
+    respond(&answer?)
 }
 
 /// `text_input` (M4 C4.4b, design note 5 §4): one input of the Text tool's editor into the kernel's input path, with the
@@ -577,6 +652,18 @@ const RECORD_EVENTS: usize = 4096;
 /// [`RECORD_EVENTS`] answers its commands without their parameters, which repeat every sample and which the window
 /// does not keep (C42B-R1-04: parsing them cost the window about 20 ms per 10,000 samples). An agent's routed call is
 /// answered with the whole envelope by [`crate::attached::WindowIo::finish`].
+/// Takes F-75's `scenes` ask off a gesture request (`[{viewId, known?}]`), when present.
+fn scene_asks_of(request: &mut Value) -> Result<Option<Vec<SceneAsk>>, String> {
+    let Some(v) = request.as_object_mut().and_then(|o| o.remove("scenes")) else { return Ok(None) };
+    serde_json::from_value(v).map(Some).map_err(|e| {
+        error_json(&tt_engine::ErrorInfo {
+            code: "arg.invalid".into(),
+            message: format!("`scenes`: {e}"),
+            details: json!({ "pointer": "/scenes" }),
+        })
+    })
+}
+
 fn for_window(mut env: tt_executor::Envelope, events: usize) -> tt_executor::Envelope {
     if events > RECORD_EVENTS
         && let Some(commands) = env.result.as_mut().and_then(|r| r.get_mut("commands")).and_then(Value::as_array_mut)
