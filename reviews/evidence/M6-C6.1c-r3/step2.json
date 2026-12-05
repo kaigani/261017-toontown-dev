@@ -1,0 +1,800 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "type": "top",
+      "action": "click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2,
+            "y": -0.7
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666664,
+            "y": -0.6859375000000001
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": {
+        "planeToView": [
+          240,
+          0,
+          0,
+          -240,
+          352,
+          175.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "orthoAfter": {
+        "planeToView": [
+          320,
+          0,
+          0,
+          -320,
+          264.66666666666674,
+          123.99999999999997
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 320
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "2de6a030197692e8c3115aa3809e01ef3d7f2932bb005fc1f68a9dca27f2d815",
+        "windowHash": "2de6a030197692e8c3115aa3809e01ef3d7f2932bb005fc1f68a9dca27f2d815",
+        "difference": null
+      }
+    },
+    {
+      "type": "top",
+      "action": "alternate click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666664,
+            "y": -0.6859375000000001
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2,
+            "y": -0.7
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": {
+        "planeToView": [
+          320,
+          0,
+          0,
+          -320,
+          264.66666666666674,
+          123.99999999999997
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 320
+      },
+      "orthoAfter": {
+        "planeToView": [
+          240,
+          0,
+          0,
+          -240,
+          352,
+          175.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "167b4f46736f1067f8cf2c2b351b15c265491dea93ea05e946aa057722efeadf",
+        "windowHash": "167b4f46736f1067f8cf2c2b351b15c265491dea93ea05e946aa057722efeadf",
+        "difference": null
+      }
+    },
+    {
+      "type": "side",
+      "action": "click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2,
+            "y": -0.7
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666664,
+            "y": -0.6859375000000001
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": {
+        "planeToView": [
+          240,
+          0,
+          0,
+          -240,
+          352,
+          175.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "orthoAfter": {
+        "planeToView": [
+          320,
+          0,
+          0,
+          -320,
+          264.66666666666674,
+          123.99999999999997
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 320
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "f609199afa723bd939e52c5d07b9c6733ff4fbf9dfd4d0472f9e1167d1d742e8",
+        "windowHash": "f609199afa723bd939e52c5d07b9c6733ff4fbf9dfd4d0472f9e1167d1d742e8",
+        "difference": null
+      }
+    },
+    {
+      "type": "side",
+      "action": "alternate click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666664,
+            "y": -0.6859375000000001
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2,
+            "y": -0.7
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": {
+        "planeToView": [
+          320,
+          0,
+          0,
+          -320,
+          264.66666666666674,
+          123.99999999999997
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 320
+      },
+      "orthoAfter": {
+        "planeToView": [
+          240,
+          0,
+          0,
+          -240,
+          352,
+          175.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "b4126dec1972a735f95da8e2544039fec91e4ca9b7da1846c1b2a2ff6f130eb5",
+        "windowHash": "b4126dec1972a735f95da8e2544039fec91e4ca9b7da1846c1b2a2ff6f130eb5",
+        "difference": null
+      }
+    },
+    {
+      "type": "camera",
+      "action": "click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2000000000000002,
+            "y": -0.6999999999999997
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666666,
+            "y": -0.6859374999999999
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": null,
+      "orthoAfter": null,
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "d762ded0196c1cf5ebcaa9a0381bd0966ed19e94c2893c05f9c663e78f17393d",
+        "windowHash": "d762ded0196c1cf5ebcaa9a0381bd0966ed19e94c2893c05f9c663e78f17393d",
+        "difference": null
+      }
+    },
+    {
+      "type": "camera",
+      "action": "alternate click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1729166666666666,
+            "y": -0.6859374999999999
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2000000000000002,
+            "y": -0.6999999999999997
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": null,
+      "orthoAfter": null,
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "074e737b996fab385538c572e9accf0c8784cdf8e84a6d91d0b55faf043abe5a",
+        "windowHash": "074e737b996fab385538c572e9accf0c8784cdf8e84a6d91d0b55faf043abe5a",
+        "difference": null
+      }
+    },
+    {
+      "type": "drawing",
+      "action": "click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.2,
+            "y": -0.7
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -3.1333333333333258,
+            "y": 1.5500000000000114
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": null,
+      "orthoAfter": null,
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "3745e16aeae96d33747953968dcfc58a9e4af08f7c96a072d5642bf3279ea26b",
+        "windowHash": "3745e16aeae96d33747953968dcfc58a9e4af08f7c96a072d5642bf3279ea26b",
+        "difference": null
+      }
+    },
+    {
+      "type": "drawing",
+      "action": "alternate click",
+      "start": {
+        "zoom": 1.5,
+        "pan": 1.2,
+        "rotation": 0
+      },
+      "canvas": {
+        "x": 0,
+        "y": 84,
+        "width": 1280,
+        "height": 687,
+        "top": 84,
+        "right": 1280,
+        "bottom": 771,
+        "left": 0
+      },
+      "from": [
+        614.4,
+        413.76
+      ],
+      "to": [
+        774.4,
+        513.76
+      ],
+      "before": {
+        "view": {
+          "zoom": 2.0,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": -3.1333333333333258,
+            "y": 1.5500000000000114
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "after": {
+        "view": {
+          "zoom": 1.5,
+          "rotationDegrees": 0.0,
+          "centre": {
+            "x": 1.1999999999999886,
+            "y": -0.6999999999999886
+          }
+        },
+        "history": {
+          "entries": [],
+          "position": 0,
+          "cleanPosition": 0,
+          "total": 0
+        },
+        "selection": {
+          "context": "staging",
+          "ids": [],
+          "kinds": []
+        },
+        "rev": 20
+      },
+      "orthoBefore": null,
+      "orthoAfter": null,
+      "capture": {
+        "agentSize": [
+          1280,
+          687
+        ],
+        "windowSize": [
+          1280,
+          687
+        ],
+        "agentHash": "3745e16aeae96d33747953968dcfc58a9e4af08f7c96a072d5642bf3279ea26b",
+        "windowHash": "3745e16aeae96d33747953968dcfc58a9e4af08f7c96a072d5642bf3279ea26b",
+        "difference": null
+      }
+    }
+  ],
+  "dpr": 1,
+  "alternateMenuChecks": [
+    {
+      "flags": 0,
+      "menuActive": false
+    },
+    {
+      "flags": 0,
+      "menuActive": false
+    },
+    {
+      "flags": 0,
+      "menuActive": false
+    },
+    {
+      "flags": 0,
+      "menuActive": false
+    }
+  ]
+}

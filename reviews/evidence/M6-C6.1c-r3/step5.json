@@ -1,0 +1,651 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "label": "source toolbar",
+      "agent": {
+        "visible": true,
+        "description": "Grid",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Grid"
+    },
+    {
+      "label": "source menu Status Bar",
+      "agent": {
+        "visible": true,
+        "description": "Status Bar",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": "Status Bar"
+    },
+    {
+      "label": "Escape immediate",
+      "agent": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "label": "Escape with pointer over toolbar",
+      "agent": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "label": "chosen harmless Status Bar toggle",
+      "agent": {
+        "visible": false,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": null
+    },
+    {
+      "label": "restored Status Bar",
+      "agent": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    }
+  ],
+  "dpr": 1,
+  "controls": [
+    {
+      "id": "mainToolbar.drawAid.grid.set",
+      "title": "Grid",
+      "disabled": false,
+      "rect": {
+        "x": 8,
+        "y": 4,
+        "width": 42.25,
+        "height": 23,
+        "top": 4,
+        "right": 50.25,
+        "bottom": 27,
+        "left": 8
+      }
+    },
+    {
+      "id": "mainToolbar.drawAid.onionSkin.set",
+      "title": "Onion skin",
+      "disabled": false,
+      "rect": {
+        "x": 54.25,
+        "y": 4,
+        "width": 79.328125,
+        "height": 23,
+        "top": 4,
+        "right": 133.578125,
+        "bottom": 27,
+        "left": 54.25
+      }
+    },
+    {
+      "id": "mainToolbar.drawAid.autoLightTable.set",
+      "title": "Auto light table",
+      "disabled": false,
+      "rect": {
+        "x": 137.578125,
+        "y": 4,
+        "width": 107.21875,
+        "height": 23,
+        "top": 4,
+        "right": 244.796875,
+        "bottom": 27,
+        "left": 137.578125
+      }
+    },
+    {
+      "id": "mainToolbar.playback.loop.set",
+      "title": "Loop",
+      "disabled": false,
+      "rect": {
+        "x": 248.796875,
+        "y": 4,
+        "width": 47,
+        "height": 23,
+        "top": 4,
+        "right": 295.796875,
+        "bottom": 27,
+        "left": 248.796875
+      }
+    },
+    {
+      "id": "mainToolbar.lipsync.panel.open",
+      "title": "Open/raise the lip-sync panel \u2014 arrives with M8 C8.2",
+      "disabled": true,
+      "rect": {
+        "x": 299.796875,
+        "y": 4,
+        "width": 186.375,
+        "height": 23,
+        "top": 4,
+        "right": 486.171875,
+        "bottom": 27,
+        "left": 299.796875
+      }
+    },
+    {
+      "id": "mainToolbar.playStop",
+      "title": "Play (playback.start)",
+      "disabled": false,
+      "rect": {
+        "x": 490.171875,
+        "y": 4,
+        "width": 41.34375,
+        "height": 23,
+        "top": 4,
+        "right": 531.515625,
+        "bottom": 27,
+        "left": 490.171875
+      }
+    },
+    {
+      "id": "animationTools.select",
+      "title": "Select",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 68,
+        "width": 111,
+        "height": 23,
+        "top": 68,
+        "right": 115,
+        "bottom": 91,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.transform",
+      "title": "Transform",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 91,
+        "width": 111,
+        "height": 23,
+        "top": 91,
+        "right": 115,
+        "bottom": 114,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.record",
+      "title": "Motion recording arrives with M6 C6.2",
+      "disabled": true,
+      "rect": {
+        "x": 4,
+        "y": 114,
+        "width": 111,
+        "height": 23,
+        "top": 114,
+        "right": 115,
+        "bottom": 137,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.rotate",
+      "title": "Rotate",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 137,
+        "width": 111,
+        "height": 23,
+        "top": 137,
+        "right": 115,
+        "bottom": 160,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.skew",
+      "title": "Skew",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 160,
+        "width": 111,
+        "height": 23,
+        "top": 160,
+        "right": 115,
+        "bottom": 183,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.scale",
+      "title": "Scale",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 183,
+        "width": 111,
+        "height": 23,
+        "top": 183,
+        "right": 115,
+        "bottom": 206,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.motion",
+      "title": "Motion arrives with M6 C6.2",
+      "disabled": true,
+      "rect": {
+        "x": 4,
+        "y": 206,
+        "width": 111,
+        "height": 23,
+        "top": 206,
+        "right": 115,
+        "bottom": 229,
+        "left": 4
+      }
+    },
+    {
+      "id": "animationTools.pegOnlyMode",
+      "title": "Peg-only mode: picking an element selects its parent peg (05 \u00a76.1)",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 229,
+        "width": 111,
+        "height": 23,
+        "top": 229,
+        "right": 115,
+        "bottom": 252,
+        "left": 4
+      }
+    },
+    {
+      "id": "tab.topView.hide",
+      "title": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.4375,
+        "y": 41,
+        "width": 16.90625,
+        "height": 17,
+        "top": 41,
+        "right": 207.34375,
+        "bottom": 58,
+        "left": 190.4375
+      }
+    },
+    {
+      "id": "topView.type.drawing",
+      "title": "Show the Drawing view in this window (view.type.set)",
+      "disabled": false,
+      "rect": {
+        "x": 126,
+        "y": 75,
+        "width": 65.8125,
+        "height": 23,
+        "top": 75,
+        "right": 191.8125,
+        "bottom": 98,
+        "left": 126
+      }
+    },
+    {
+      "id": "topView.type.camera",
+      "title": "Show the Camera view in this window (view.type.set)",
+      "disabled": false,
+      "rect": {
+        "x": 195.8125,
+        "y": 75,
+        "width": 61.796875,
+        "height": 23,
+        "top": 75,
+        "right": 257.609375,
+        "bottom": 98,
+        "left": 195.8125
+      }
+    },
+    {
+      "id": "topView.type.side",
+      "title": "Show the Side view in this window (view.type.set)",
+      "disabled": false,
+      "rect": {
+        "x": 261.609375,
+        "y": 75,
+        "width": 42.515625,
+        "height": 23,
+        "top": 75,
+        "right": 304.125,
+        "bottom": 98,
+        "left": 261.609375
+      }
+    },
+    {
+      "id": "topView.type.top",
+      "title": "Show the Top view in this window (view.type.set)",
+      "disabled": false,
+      "rect": {
+        "x": 308.125,
+        "y": 75,
+        "width": 38.8125,
+        "height": 23,
+        "top": 75,
+        "right": 346.9375,
+        "bottom": 98,
+        "left": 308.125
+      }
+    },
+    {
+      "id": "topView.slot",
+      "title": "Switch to this window's other view slot (anim.view.slot.select)",
+      "disabled": false,
+      "rect": {
+        "x": 386.609375,
+        "y": 70,
+        "width": 52.03125,
+        "height": 23,
+        "top": 70,
+        "right": 438.640625,
+        "bottom": 93,
+        "left": 386.609375
+      }
+    },
+    {
+      "id": "topView.aid.grid",
+      "title": "Grid",
+      "disabled": false,
+      "rect": {
+        "x": 442.640625,
+        "y": 70,
+        "width": 42.25,
+        "height": 23,
+        "top": 70,
+        "right": 484.890625,
+        "bottom": 93,
+        "left": 442.640625
+      }
+    },
+    {
+      "id": "topView.aid.onionSkin",
+      "title": "Onion skin",
+      "disabled": false,
+      "rect": {
+        "x": 488.890625,
+        "y": 70,
+        "width": 79.328125,
+        "height": 23,
+        "top": 70,
+        "right": 568.21875,
+        "bottom": 93,
+        "left": 488.890625
+      }
+    },
+    {
+      "id": "topView.aid.onionPrevious",
+      "title": "Previous drawings",
+      "disabled": false,
+      "rect": {
+        "x": 572.21875,
+        "y": 70,
+        "width": 121.890625,
+        "height": 23,
+        "top": 70,
+        "right": 694.109375,
+        "bottom": 93,
+        "left": 572.21875
+      }
+    },
+    {
+      "id": "topView.aid.onionNext",
+      "title": "Next drawings",
+      "disabled": false,
+      "rect": {
+        "x": 698.109375,
+        "y": 70,
+        "width": 100.328125,
+        "height": 23,
+        "top": 70,
+        "right": 798.4375,
+        "bottom": 93,
+        "left": 698.109375
+      }
+    },
+    {
+      "id": "topView.aid.onionOutline",
+      "title": "Onion skin outlines",
+      "disabled": false,
+      "rect": {
+        "x": 802.4375,
+        "y": 70,
+        "width": 128.234375,
+        "height": 23,
+        "top": 70,
+        "right": 930.671875,
+        "bottom": 93,
+        "left": 802.4375
+      }
+    },
+    {
+      "id": "topView.aid.autoLightTable",
+      "title": "Auto light table",
+      "disabled": false,
+      "rect": {
+        "x": 934.671875,
+        "y": 70,
+        "width": 107.21875,
+        "height": 23,
+        "top": 70,
+        "right": 1041.890625,
+        "bottom": 93,
+        "left": 934.671875
+      }
+    },
+    {
+      "id": "topView.aid.lightTableShade",
+      "title": "Shade light tables",
+      "disabled": false,
+      "rect": {
+        "x": 1045.890625,
+        "y": 70,
+        "width": 120.296875,
+        "height": 23,
+        "top": 70,
+        "right": 1166.1875,
+        "bottom": 93,
+        "left": 1045.890625
+      }
+    },
+    {
+      "id": "topView.aid.strokes",
+      "title": "Show strokes",
+      "disabled": false,
+      "rect": {
+        "x": 1170.1875,
+        "y": 70,
+        "width": 93.671875,
+        "height": 23,
+        "top": 70,
+        "right": 1263.859375,
+        "bottom": 93,
+        "left": 1170.1875
+      }
+    },
+    {
+      "id": "topView.aid.currentOnTop",
+      "title": "Current drawing on top",
+      "disabled": false,
+      "rect": {
+        "x": 1267.859375,
+        "y": 70,
+        "width": 152.671875,
+        "height": 23,
+        "top": 70,
+        "right": 1420.53125,
+        "bottom": 93,
+        "left": 1267.859375
+      }
+    },
+    {
+      "id": "topView.aid.boxHighlighting",
+      "title": "Box highlighting",
+      "disabled": false,
+      "rect": {
+        "x": 1424.53125,
+        "y": 70,
+        "width": 112,
+        "height": 23,
+        "top": 70,
+        "right": 1536.53125,
+        "bottom": 93,
+        "left": 1424.53125
+      }
+    },
+    {
+      "id": "topView.aid.outlineOnSelection",
+      "title": "Outline on selection",
+      "disabled": false,
+      "rect": {
+        "x": 1540.53125,
+        "y": 70,
+        "width": 132.90625,
+        "height": 23,
+        "top": 70,
+        "right": 1673.4375,
+        "bottom": 93,
+        "left": 1540.53125
+      }
+    },
+    {
+      "id": "topView.aid.keepSelectionVisible",
+      "title": "Selection always visible",
+      "disabled": false,
+      "rect": {
+        "x": 1677.4375,
+        "y": 70,
+        "width": 150.515625,
+        "height": 23,
+        "top": 70,
+        "right": 1827.953125,
+        "bottom": 93,
+        "left": 1677.4375
+      }
+    },
+    {
+      "id": "topView.aid.sceneBackground",
+      "title": "Use the scene background colour",
+      "disabled": false,
+      "rect": {
+        "x": 1831.953125,
+        "y": 70,
+        "width": 209.6875,
+        "height": 23,
+        "top": 70,
+        "right": 2041.640625,
+        "bottom": 93,
+        "left": 1831.953125
+      }
+    },
+    {
+      "id": "topView.symmetry",
+      "title": "Mirror symmetry",
+      "disabled": false,
+      "rect": {
+        "x": 2045.640625,
+        "y": 70,
+        "width": 75.234375,
+        "height": 23,
+        "top": 70,
+        "right": 2120.875,
+        "bottom": 93,
+        "left": 2045.640625
+      }
+    },
+    {
+      "id": "topView.focus",
+      "title": "",
+      "disabled": false,
+      "rect": {
+        "x": 1223.15625,
+        "y": 75,
+        "width": 50.84375,
+        "height": 23,
+        "top": 75,
+        "right": 1274,
+        "bottom": 98,
+        "left": 1223.15625
+      }
+    },
+    {
+      "id": "status.jobs",
+      "title": "",
+      "disabled": true,
+      "rect": {
+        "x": 1157.234375,
+        "y": 788,
+        "width": 18,
+        "height": 6,
+        "top": 788,
+        "right": 1175.234375,
+        "bottom": 794,
+        "left": 1157.234375
+      }
+    },
+    {
+      "id": "agent.toggle",
+      "title": "",
+      "disabled": false,
+      "rect": {
+        "x": 1191.234375,
+        "y": 775,
+        "width": 78.765625,
+        "height": 22,
+        "top": 775,
+        "right": 1270,
+        "bottom": 797,
+        "left": 1191.234375
+      }
+    }
+  ],
+  "coverage": {
+    "toolbar": 6,
+    "tools": 8,
+    "chosen": [
+      "mainToolbar.drawAid.grid.set",
+      "mainToolbar.drawAid.onionSkin.set",
+      "mainToolbar.drawAid.autoLightTable.set",
+      "mainToolbar.playback.loop.set",
+      "mainToolbar.lipsync.panel.open",
+      "mainToolbar.playStop",
+      "animationTools.select",
+      "animationTools.transform",
+      "animationTools.record",
+      "animationTools.rotate"
+    ]
+  }
+}
