@@ -453,13 +453,29 @@ pub const SCENE_FORM: &str = "1.5";
 /// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
 /// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.
 fn stamp(part: &Value) -> String {
-    let text = serde_json::to_string(part).unwrap_or_default();
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in text.bytes() {
-        h ^= u64::from(b);
-        h = h.wrapping_mul(0x0100_0000_01b3);
+    // The part's JSON text hashed as the serialiser writes it (the same bytes as `to_string`, no text built: measured,
+    // the stamps were most of an answer's conversion time).
+    let mut h = Fnv(0xcbf2_9ce4_8422_2325);
+    // Writing into the hash cannot fail (`Fnv::write` always succeeds), and a `Value` always serialises.
+    let _ = serde_json::to_writer(&mut h, part);
+    format!("{:016x}", h.0)
+}
+
+/// FNV-1a 64 over the bytes written into it.
+struct Fnv(u64);
+
+impl std::io::Write for Fnv {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        for b in buf {
+            self.0 ^= u64::from(*b);
+            self.0 = self.0.wrapping_mul(0x0100_0000_01b3);
+        }
+        Ok(buf.len())
     }
-    format!("{h:016x}")
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 /// Form 1.5 (docs/canvas-format.md §14; M6 C6.1c step (a)): a serialised Top or Side answer's geometry from view pixels

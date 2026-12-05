@@ -161,6 +161,20 @@ describe('the incremental Top / Side overlay (ruling F-40 step 2, form 1.5)', ()
     }
   });
 
+  it("a path's hash is taken again by its stamp (§13): an unchanged stamp is not hashed, a new one is", () => {
+    const b = new OrthoOverlayBuilder();
+    const stamped = (k: number, stamp: string, dy = 0): StagingPath => ({ ...path(k, dy), stamp });
+    b.buildNow(scene([stamped(0, 'a'), stamped(1, 'b')]), true);
+    // The same stamps (the kernel's word that the parts are unchanged): no path is drawn again, even were the points
+    // different (the stamp is what is compared).
+    b.buildNow(scene([stamped(0, 'a', 0.05), stamped(1, 'b')]), true);
+    expect(b.rebuilt).toBe(2);
+    // A new stamp: the path is hashed and drawn again (its line; its node and ticks by their own hashes).
+    const got = b.buildNow(scene([stamped(0, 'a2', 0.05), stamped(1, 'b')]), true);
+    expect(b.rebuilt).toBe(1);
+    near(got.still.toView(got.planeToView), stagingTris(scene([path(0, 0.05), path(1)]), true, true).tris, 'a2');
+  });
+
   it('another direction (the Side view, a flip) draws every item again', () => {
     const b = new OrthoOverlayBuilder();
     b.buildNow(scene([path(0), path(1)]), true);

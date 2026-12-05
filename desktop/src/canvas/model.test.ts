@@ -495,6 +495,37 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     expect(model.scene).toEqual(shown);
   });
 
+  it('a new mapping is a new composition; the same answer again is not (its text compared only then)', async () => {
+    const { host, model } = setup();
+    const panned = async (dx: number): Promise<unknown> => {
+      const a = (await top('top-1.5.json')) as { scene: { ortho: { planeToView: number[] } } };
+      const m = a.scene.ortho.planeToView;
+      a.scene.ortho.planeToView = [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, m[3] ?? 0, (m[4] ?? 0) + dx, m[5] ?? 0];
+      return a;
+    };
+    model.frame();
+    host.scenes[0]?.resolve(await panned(0));
+    await flush();
+    model.frame();
+    let want = model.version;
+    // Each answer's pan, and whether it is a new composition (a new mapping) or the same one again.
+    for (const [k, dx, changed] of [
+      [1, 24, true],
+      [2, 24, false],
+      [3, 24, false],
+      [4, 48, true],
+      [5, 48, false],
+    ] as const) {
+      model.markDirty();
+      model.frame();
+      host.scenes[k]?.resolve(await panned(dx));
+      await flush();
+      model.frame();
+      if (changed) want++;
+      expect(model.version, `answer ${String(k)}`).toBe(want);
+    }
+  });
+
   it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
     const { host, model } = setup();
     model.frame();

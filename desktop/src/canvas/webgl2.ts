@@ -341,6 +341,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   let colours: Record<string, FormatRgba> = {};
   const counters = { drawn: 0, staticRedraws: 0, staticReuses: 0 };
   let lastError: string | null = null;
+  let errorReadAt = -Infinity;
 
   const slotTexture = (d: GpuDrawing) => {
     gl.bindTexture(gl.TEXTURE_2D, d.slots);
@@ -744,8 +745,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     stats(): BackendStats {
       let residentBytes = scene.bytes() + group.bytes() + overlayTarget.bytes() + movingTarget.bytes();
       for (const d of drawings.values()) residentBytes += d.bytes;
-      const e = gl.getError();
-      if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
+      // Read at most every 250 ms: each read waits for the GPU (measured in a navigation frame's profile).
+      const now = performance.now();
+      if (now - errorReadAt >= 250) {
+        errorReadAt = now;
+        const e = gl.getError();
+        if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
+      }
       return { kind: 'webgl2', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
     },
     destroy() {

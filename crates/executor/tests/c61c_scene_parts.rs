@@ -56,6 +56,29 @@ fn every_whole_part_carries_a_stamp_and_the_form_is_1_4() {
     assert_eq!(known_of(&answer(&h, None)), known_of(&v));
 }
 
+/// §13.1's stamp: FNV-1a 64 over the part's JSON text, as the window would compute it from the text.
+fn fnv_of_text(part: &Value) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in serde_json::to_string(part).unwrap().bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
+#[test]
+fn a_stamp_is_fnv1a_over_the_parts_json_text() {
+    let h = ready();
+    let v = answer(&h, None);
+    assert_eq!(v["segmentsStamp"].as_str().unwrap(), fnv_of_text(&v["segments"]));
+    for p in v["staging"]["paths"].as_array().unwrap() {
+        // The stamp is taken before it is added to the part.
+        let mut part = p.clone();
+        let stamp = part.as_object_mut().unwrap().remove("stamp").unwrap();
+        assert_eq!(stamp.as_str().unwrap(), fnv_of_text(&part), "{}", p["nodeId"]);
+    }
+}
+
 #[test]
 fn held_parts_are_kept_and_a_changed_part_is_sent_whole() {
     let h = ready();

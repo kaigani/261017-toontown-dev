@@ -151,7 +151,11 @@ export class CanvasModel {
   private held: HeldParts = { paths: new Map(), segments: null };
   private readonly requestedAt = new Map<string, number>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
-  private sceneText = '';
+  /** The last composition's text (null: not written yet, `sceneComposition` holds it), its small members' text, and the
+   *  composition itself. */
+  private sceneText: string | null = '';
+  private sceneHead = '';
+  private sceneComposition: unknown = null;
 
   constructor(viewId: string, host: CanvasHost, sink: ResidentSink, clock: Clock, budgetMs = 4) {
     this.viewId = viewId;
@@ -340,6 +344,7 @@ export class CanvasModel {
           this.generation = generation;
           this.dropAll();
           this.sceneText = '';
+          this.sceneHead = '';
         }
         // The selection and the drawing pivot are overlay (layer 9): compared apart from the static composition, so a
         // selection change rebuilds the overlay and never redraws layers 1-8 (frame-loop note §7.1).
@@ -353,18 +358,38 @@ export class CanvasModel {
         }
         // Form 1.4: a stamped part is compared by its stamp, not its text (the paths are most of a Top view answer).
         const staging = composition.staging;
-        const text = stringifyWireJson({
+        const compared = {
           ...composition,
           plane: null,
           staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
           segments: composition.segmentsStamp ?? composition.segments,
+        };
+        // The small members first (the mapping, the frame, the grid...): when they differ the composition does, and its
+        // whole text is not written (measured: a Top view's navigation step changes its mapping every time, and writing
+        // the markers and the rest at every answer was a third of the frame's work).
+        const head = stringifyWireJson({
+          ...compared,
+          staging: null,
+          segments: null,
+          cameras: null,
+          entries: null,
+          colours: null,
         });
-        if (text === this.sceneText && this.scene) {
-          // The same composition: the scene object (its colours above all) stays; only the overlay's part changes.
-          this.scene = { ...this.scene, selection, drawingPivot };
-          return;
+        if (head === this.sceneHead && this.scene) {
+          const text = stringifyWireJson(compared);
+          const before = this.sceneText ?? stringifyWireJson(this.sceneComposition);
+          this.sceneText = text;
+          this.sceneComposition = compared;
+          if (text === before) {
+            // The same composition: the scene object (its colours above all) stays; only the overlay's part changes.
+            this.scene = { ...this.scene, selection, drawingPivot };
+            return;
+          }
+        } else {
+          this.sceneHead = head;
+          this.sceneText = null;
+          this.sceneComposition = compared;
         }
-        this.sceneText = text;
         this.scene = scene;
         const shown = new Set(scene.entries.map(residentKey));
         for (const id of [...this.resident.keys()]) {

@@ -170,7 +170,9 @@ def profile_summary(profile: dict, top: int = 30) -> list:
     for node_id, dt in zip(profile.get("samples") or [], profile.get("timeDeltas") or []):
         n = nodes.get(node_id) or {}
         f = n.get("callFrame") or {}
-        key = f"{f.get('functionName') or '(anonymous)'} {Path(f.get('url') or '').name}:{f.get('lineNumber', -1) + 1}"
+        # The column too: a minified bundle is a few long lines (mapped back through its source map by the reader).
+        key = (f"{f.get('functionName') or '(anonymous)'} {Path(f.get('url') or '').name}:{f.get('lineNumber', -1) + 1}"
+               f":{f.get('columnNumber', -1) + 1}")
         self_us[key] = self_us.get(key, 0) + max(0, dt)
     total = sum(self_us.values()) or 1
     return [{"function": k, "ms": round(v / 1000, 1), "share": round(v / total, 3)}
@@ -232,6 +234,8 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
         if cdp is not None:
             prof = ((cdp.call("Profiler.stop", {}).get("result") or {}).get("profile")) or {}
             record["navigateProfile"] = profile_summary(prof)
+            # The whole profile beside the receipt (call trees: who a hot function's time is spent for).
+            (run.out / "navigate.cpuprofile").write_text(json.dumps(prof), encoding="utf-8")
         await rc(session, "view.transform.reset", {"viewId": VIEW})
         # Drags of the first element, selected, from inside its furniture box.
         await rc(session, "edit.selection.set", {"context": "staging", "ids": [first]})
@@ -294,6 +298,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
         if cdp is not None:
             prof = ((cdp.call("Profiler.stop", {}).get("result") or {}).get("profile")) or {}
             record["dragsProfile"] = profile_summary(prof)
+            (run.out / "drags.cpuprofile").write_text(json.dumps(prof), encoding="utf-8")
         record["drags"] = {**phase(m, "gestureWork", "gestureIntervals"), "asked": drags, "committed": committed,
                            # Release to the frame drawing the committed scene (plan §11 row 5), and its parts.
                            "commitMs": m.get("commitMs"), "commitParts": m.get("commitParts"),

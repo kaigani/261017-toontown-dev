@@ -83,6 +83,11 @@ export class OrthoOverlayBuilder {
   private directions = '';
   private joinedStill: { order: number; tris: AnchorTris } | null = null;
   private joinedMoving: { order: number; tris: ViewTris } | null = null;
+  /** The content hashes of the last build's stamped parts (form 1.4, §13): a part whose stamp is unchanged has the same
+   *  content, so its hash is taken again rather than computed over every point (measured: hashing the kept paths'
+   *  points was most of a navigation answer's build). A path's by its stamp; the segments' by theirs, in order. */
+  private pathHashes = new Map<string, number>();
+  private segmentHashes: { stamp: string; hashes: number[] } | null = null;
   /** Items tessellated by the last build (the test's measure of what an answer re-drew). */
   rebuilt = 0;
 
@@ -163,19 +168,26 @@ export class OrthoOverlayBuilder {
     const orthogonal = scene.viewType === 'top' || scene.viewType === 'side';
     if (orthogonal) {
       const view = scene.segments ?? [];
+      const stamp = scene.plane ? (scene.segmentsStamp ?? null) : null;
+      const known =
+        stamp !== null && this.segmentHashes?.stamp === stamp ? this.segmentHashes.hashes : null;
+      const hashes: number[] = [];
       plane.segments.forEach((s, i) => {
         const v = view[i];
+        const h = known?.[i] ?? segmentHash(s);
+        hashes.push(h);
         if (s.selected && split && v) {
           moving(`s:${s.elementId}`, segmentHash(v), (x) => {
             drawSegment(x, v);
           });
         } else {
-          still(`s:${s.elementId}`, segmentHash(s), (x) => {
+          still(`s:${s.elementId}`, h, (x) => {
             drawSegment(x, s);
           });
         }
         shown.segments++;
       });
+      this.segmentHashes = stamp !== null ? { stamp, hashes } : null;
       for (const c of plane.cameras) {
         const h = new Hash().p(c.position).ps(c.wedge).ps(c.handles).b(c.selected).b(c.current).h;
         still(`c:${c.elementId}`, h, (x) => {
@@ -199,10 +211,16 @@ export class OrthoOverlayBuilder {
           drawPivotPath(x, p);
         });
       }
+      const pathHashes = new Map<string, number>();
       for (const p of st.paths) {
-        const hash = new Hash().ps(p.points);
-        for (const m of p.motionPoints) hash.s(m.kind).p(m.at);
-        still(`p:${p.nodeId}`, hash.h, (x) => {
+        let h = scene.plane && p.stamp ? this.pathHashes.get(p.stamp) : undefined;
+        if (h === undefined) {
+          const hash = new Hash().ps(p.points);
+          for (const m of p.motionPoints) hash.s(m.kind).p(m.at);
+          h = hash.h;
+        }
+        if (p.stamp) pathHashes.set(p.stamp, h);
+        still(`p:${p.nodeId}`, h, (x) => {
           drawPath(x, p);
         });
         // The node at the current frame, its own item: playback moves it alone.
@@ -211,6 +229,7 @@ export class OrthoOverlayBuilder {
         });
         shown.paths++;
       }
+      this.pathHashes = pathHashes;
       for (const [node, list] of tickGroups(st)) {
         const hash = new Hash();
         for (const m of list) hash.n(m.frame).p(m.at);

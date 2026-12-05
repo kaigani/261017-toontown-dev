@@ -410,21 +410,39 @@ the moving part are unchanged; a tick, the pivot cross and the rotate circle are
 mapping the anchored part equals `stagingTris`'s view-pixel output within a millionth of a pixel, in its order
 (`overlayBuilder.test.ts`).
 
-Measured alone (pinned both ways, `reviews/evidence/M6-C6.1c/stepa-anchored`; p50 / p95 ms, form 1.5 without the
-anchored part in brackets). A first receipt found the model's comparison text taking in the plane parts (the paths'
-points again, 10 / 17 ms a swap); the plane parts are left out of it (they repeat the view parts and the mapping) and
-the receipt was taken again:
+Measured alone after each change (pinned both ways, `reviews/evidence/M6-C6.1c/stepa-anchored` to `-4`; ms, p95
+unless marked p50; the first row is form 1.5 without the anchored part, `stepa-plane`). The first anchored receipt found
+the model's comparison text taking in the plane parts (the paths' points again, a swap of 10 / 17 ms); they are left out
+of it (they repeat the view parts and the mapping) and that receipt was taken again (`stepa-anchored`). Each later
+change came from the page's CPU profile over the navigation (`--profile`, mapped through the bundle's source map; the
+script now keeps the raw profiles and the column):
 
-| | P cores | E cores | target |
-|---|---|---|---|
-| navigation work per frame p95, long intervals | 8.9, 0 % (10.3, 0 %) | 14.2, 0 % (13.9, 0 %) | 8, 1 % |
-| navigation trip, ask to swapped | 34.9 / 40.5 (35 / 42) | 52.5 / 70.7 (61 / 73) | |
-| release to frame | 83.9 / 106.7 (116.7 / 135.2) | 113.4 / 172.4 (205.6 / 224.4) | 100 p95 |
-| an undo's frame | 60.1 / 124.1 (97.6 / 132.6) | 74.9 / 133.3 (167.5 / 227.6) | 150 p95 |
+| receipt | the change | navigate work P / E | release to frame P / E | an undo's frame P / E | kernel `toValue` p50 P / E |
+|---|---|---|---|---|---|
+| `stepa-plane` | form 1.5, no anchored part | 10.3 / 13.9 | 135.2 / 224.4 | 132.6 / 227.6 | 9.7 / 20.9 |
+| `stepa-anchored` | the anchored part | 8.9 / 14.2 | 106.7 / 172.4 | 124.1 / 133.3 | 9.7 / 20.4 |
+| `stepa-anchored-2` | a stamped part's hash taken again by its stamp; WebGL2's error read at most every 250 ms (each read waits for the GPU) | 9.0 / 13.0 | 120.1 / 220.6 | 121.9 / 235.9 | 9.4 / 20.7 |
+| `stepa-anchored-3` | the model compares the small members first (a navigation answer's mapping is always new: its whole text is no longer written) | 8.4 / 12.2 | 125.9 / 133.4 | 107.1 / 143.4 | 9.6 / 20.3 |
+| `stepa-anchored-4` | the stamps hashed as the serialiser writes (no text built; the same bytes, `a_stamp_is_fnv1a_over_the_parts_json_text`) | 8.4 / 12.9 | 142.6 / 186.9 | 115.7 / 138.9 | 8.4 / 18.7 |
+| target | | 8 | 100 | 150 | |
 
-An undo's frame now meets its target on both core types; the release to frame comes down by a third but stays over
-100 ms p95 (107 / 172); the navigation work per frame is still over 8 ms (8.9 / 14.2): what remains in a navigation
-frame is profiled next.
+Read with the spread in mind: between receipts of the same kind the release and undo figures move by up to 90 ms on
+the efficiency cores (172, 221, 133, 187 for release), more than most changes here; the navigation work moves by about
+1 ms. What the receipts support:
+
+- **An undo's frame meets 150 ms p95 on both core types** in the last three receipts (the worst 143.4 on the efficiency
+  cores; 235.9 in `-2` is the one exception, inside the spread above).
+- **Release to frame stays over 100 ms p95** in every receipt (107 to 143 on the performance cores, 133 to 221 on the
+  efficiency cores). Its parts (`commitParts`): about 30 / 50 ms to the commit's answer, then about 75 ms from it to the
+  frame (the change notice, a scene trip of 35 / 50 ms of which the kernel's `toValue` is 8 / 19 ms, the wait for a
+  frame). `toValue` is now mostly the scene's conversion to a JSON value and the plane conversion, not the stamps.
+- **The navigation work per frame stays over 8 ms** (8.4 / 12.2 to 12.9). The profile places what remains in the frames
+  whose answer crosses a thinning bucket (half of the zoom steps, by design, §14.2): every path is thinned again and
+  sent whole, so every still item is drawn again, joined and uploaded (`joinedAnchored`, the conversion to single
+  precision and the upload: about 4 ms of each such frame on an unpinned run); a pan or a zoom within the bucket now
+  costs mostly the parse (the items are kept, the mapping is a uniform). Taking those frames under 8 ms needs the
+  rebuild off the page's thread (workers, refused by ADR-0001 until ticket M1 C1.2) or an incremental join; the
+  handoff asks.
 
 **Item 3, as built (Windows).** `menu_model::description_for` finds the native menu by its items' labels (as Open Recent
 is found) and gives the highlighted item's description: its command's registry `label`, a disabled item's reason after
