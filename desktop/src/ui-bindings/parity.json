@@ -1584,6 +1584,17 @@
       }
     },
     {
+      "id": "properties.element.velocity",
+      "surface": "float:properties:element",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "velocity"
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:eraser",
       "commands": [
@@ -1977,6 +1988,17 @@
           "el_peg"
         ],
         "useChildDrawingPivot": true
+      }
+    },
+    {
+      "id": "properties.peg.velocity",
+      "surface": "float:properties:peg",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "channel": "velocity"
       }
     },
     {
@@ -9391,11 +9413,6 @@
       "reason": "placeholder"
     },
     {
-      "id": "properties.element.velocity",
-      "surface": "float:properties:element",
-      "reason": "placeholder"
-    },
-    {
       "id": "properties.page.cells",
       "surface": "float:properties:element",
       "reason": "navigate"
@@ -9484,11 +9501,6 @@
       "id": "properties.page.toolOptions",
       "surface": "float:properties:paint",
       "reason": "navigate"
-    },
-    {
-      "id": "properties.element.velocity",
-      "surface": "float:properties:peg",
-      "reason": "placeholder"
     },
     {
       "id": "properties.page.cells",
@@ -25093,6 +25105,10 @@
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.camera.get",
+      "file": "desktop/src/panels/CameraFields.tsx"
+    },
+    {
       "command": "anim.camera.list",
       "file": "desktop/src/shell/Toolbars.tsx"
     },
@@ -25139,6 +25155,10 @@
     {
       "command": "anim.functionEditor.open",
       "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
       "command": "anim.functionEditor.syncFrame.set",
@@ -25803,6 +25823,10 @@
     {
       "command": "window.panel.set",
       "file": "desktop/src/dock/DockArea.tsx"
+    },
+    {
+      "command": "window.panel.set",
+      "file": "desktop/src/panels/ElementPage.tsx"
     },
     {
       "command": "window.panel.set",
@@ -27733,14 +27757,27 @@
       ]
     },
     {
+      "command": "anim.camera.get",
+      "files": [
+        "desktop/src/panels/CameraFields.tsx"
+      ]
+    },
+    {
       "command": "anim.camera.list",
       "files": [
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
     {
+      "command": "anim.camera.set",
+      "files": [
+        "desktop/src/panels/CameraFields.tsx"
+      ]
+    },
+    {
       "command": "anim.changed",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
@@ -27864,7 +27901,8 @@
     {
       "command": "anim.functionEditor.open",
       "files": [
-        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/ElementPage.tsx"
       ]
     },
     {
@@ -28548,6 +28586,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -29240,6 +29279,7 @@
     {
       "command": "element.state.changed",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
@@ -30175,6 +30215,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
         "desktop/src/panels/ActivityPanel.tsx",
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -30285,6 +30326,7 @@
     {
       "command": "properties.camera",
       "files": [
+        "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx"
       ]
     },
@@ -30332,12 +30374,6 @@
     },
     {
       "command": "properties.element.type",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
-      "command": "properties.element.velocity",
       "files": [
         "desktop/src/panels/ElementPage.tsx"
       ]
@@ -31972,6 +32008,7 @@
         "desktop/src-tauri/src/floats.rs",
         "desktop/src/App.tsx",
         "desktop/src/dock/DockArea.tsx",
+        "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/shell/StatusBar.tsx"
       ]

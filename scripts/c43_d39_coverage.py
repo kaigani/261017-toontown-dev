@@ -414,6 +414,8 @@ COVERAGE: dict[str, dict] = {
     "properties.element.deformable": {"rows": ["Properties › Element page Deformable"]},
     "properties.peg.loops": {"rows": ["Properties › Peg page loops"]},
     "properties.peg.constantZ": {"rows": ["Properties › Peg page Constant Z"]},
+    "properties.element.velocity": {"rows": ["Properties › Element page Velocity…"]},
+    "properties.peg.velocity": {"rows": ["Properties › Peg page Velocity…"]},
     **{f"properties.element.{i}": {"rows": [f"Properties › Element page {label}"]}
        for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
     **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},

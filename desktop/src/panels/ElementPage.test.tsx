@@ -1,5 +1,5 @@
 // The Properties panel's Element page (04 §6.1, §6.3; ruling E-59): the fields M5 owns send their commands; the
-// transform fields and velocity are present and disabled with owner M6; the page follows the current element.
+// transform fields are live (M6) and Velocity… opens the function editor (C6.2b); the page follows the current element.
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -102,14 +102,23 @@ describe('the Element page', () => {
     });
   });
 
-  it('the transform fields are live (M6 C6.1b, TransformFields.test.tsx); velocity stays disabled with its owner', async () => {
-    await page('el_bob', { el_bob: BOB });
+  it('the transform fields are live (M6 C6.1b, TransformFields.test.tsx); Velocity… opens the function editor on velocity (C6.2b)', async () => {
+    const h = await page('el_bob', { el_bob: BOB });
     await waitFor(() => {
       for (const id of ['rotation', 'skew', 'offsetEW', 'scaleNS', 'orientToPath']) {
         expect(el(`properties.element.${id}`, HTMLInputElement).disabled).toBe(false);
       }
     });
-    expect(el('properties.element.velocity', HTMLButtonElement).title).toContain('M6 C6.2');
+    const velocity = await waitFor(() => {
+      const b = el('properties.element.velocity', HTMLButtonElement);
+      expect(b.disabled).toBe(false);
+      return b;
+    });
+    fireEvent.click(velocity);
+    await waitFor(() => {
+      expect(sent(h, 'anim.functionEditor.open')).toEqual([{ nodeId: 'el_bob', channel: 'velocity' }]);
+      expect(sent(h, 'window.panel.set')).toContainEqual({ panelId: 'functionEditor', visible: true });
+    });
   });
 
   it("a peg's loops send anim.loop.set; Constant Z names the segment at the current frame", async () => {

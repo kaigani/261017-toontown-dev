@@ -46,11 +46,6 @@
       "section": "05 §11 (the panel reads its state)",
       "location": "the function editor panel (window M6 C6.2b)"
     },
-    "anim.functionEditor.open": {
-      "owner": "M6 C6.2",
-      "section": "05 §11.1 (window commands, Velocity…, the field controls)",
-      "location": "the function editor panel and its openers (window M6 C6.2b)"
-    },
     "anim.functionEditor.syncFrame.set": {
       "owner": "M6 C6.2",
       "section": "05 §11.2 (Sync current frame)",

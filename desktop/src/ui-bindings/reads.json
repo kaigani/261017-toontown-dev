@@ -885,6 +885,10 @@
       "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
       "reason": "the function editor panel's channel picker lists the node's channels (05 §11.2; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
     },
+    "anim.camera.get": {
+      "files": ["desktop/src/panels/CameraFields.tsx"],
+      "reason": "the Properties camera page reads the camera's resolution, offset, roll, FOV mode and FOV at the current frame (05 §12.3; M6 C6.2b, design note 10 §5); the camera page is not in the parity fixture's collected surfaces"
+    },
     "anim.functionEditor.get": {
       "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
       "reason": "the function editor panel reads the editor's state when it mounts and after subscribing (05 §11.1; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"

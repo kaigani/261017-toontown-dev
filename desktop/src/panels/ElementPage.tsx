@@ -3,7 +3,8 @@
 // duration (read-only), Type and Deformable (`element.properties.set`), the peg's loops (`anim.loop.set`, one state with
 // the Timeline's `element.timing.set {loops}`, E-3) and Constant Z (the segment at the current frame, as the Timeline's
 // toggle). The transform fields and options are 05's (M6 C6.1b: `TransformFields.tsx`, static values per SI-225's
-// interim and ruling F-5); velocity stays disabled with its owner. The camera panel is M6's and the sound panel M8's
+// interim and ruling F-5). Velocity… opens the function editor on the node's `velocity` channel (M6 C6.2b, design note
+// 10 §5), and the camera page shows the camera's fields (`CameraFields.tsx`, 05 §12.3). The sound panel is M8's
 // (E-59). Read with the C5.1b discipline: a read gate per read,
 // the subscription made once per engine, a read again only after a notice that can change what is shown.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,14 +18,9 @@ import { useShell, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
+import { CameraFields } from './CameraFields';
 import { TransformFields } from './TransformFields';
-import {
-  parseElement,
-  SOUND_OWNER,
-  TRANSFORM_OWNER,
-  VELOCITY_OWNER,
-  type ElementFacts,
-} from './elementModel';
+import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -50,26 +46,6 @@ const REREAD = new Set([
 /** Events after which the current element is read again. */
 const CURRENT = new Set(['cell.selection.changed', 'app.state.changed', 'timeline.currentFrame.changed']);
 
-/** A field present and disabled with its owner (E-59: disabled rather than hidden). */
-function Owned(props: { id: string; label: string; owner: string }) {
-  return (
-    <label className="field owned">
-      {props.label}{' '}
-      <input
-        disabled
-        aria-label={props.label}
-        title={`${props.label} — arrives with ${props.owner}`}
-        data-tt-role="field"
-        data-tt-id={props.id}
-        data-tt-gui-only="placeholder"
-        data-tt-disabled-reason={`arrives with ${props.owner}`}
-        value=""
-        onChange={() => undefined}
-      />
-    </label>
-  );
-}
-
 function ReadOnly(props: { id: string; label: string; value: string }) {
   return (
     <div className="field">
@@ -80,14 +56,6 @@ function ReadOnly(props: { id: string; label: string; value: string }) {
     </div>
   );
 }
-
-const CAMERA_FIELDS: readonly (readonly [string, string])[] = [
-  ['resolution', 'Resolution'],
-  ['offsetEW', 'Offset EW'],
-  ['offsetNS', 'Offset NS'],
-  ['offsetFB', 'Offset FB'],
-  ['fieldOfView', 'Field of view'],
-];
 
 export function ElementPage() {
   const { engine } = useShell();
@@ -191,10 +159,16 @@ export function ElementPage() {
   // The editable fields' references, asked of the kernel (O-10).
   const refs = useMemo<readonly CommandRef[]>(() => {
     if (!el) return [];
+    // Velocity… (design note 10 §5), last: the pages read their own references by position.
+    const velocityRef: CommandRef = {
+      commandId: 'anim.functionEditor.open',
+      params: { nodeId: el.id, channel: 'velocity' },
+    };
     if (CELL_BASED.has(el.type)) {
       return [
         { commandId: 'element.properties.set', params: { elementId: el.id, role: el.role } },
         { commandId: 'element.properties.set', params: { elementId: el.id, deformable: !el.deformable } },
+        velocityRef,
       ];
     }
     if (el.type === 'peg') {
@@ -207,8 +181,10 @@ export function ElementPage() {
               ? { nodeId: el.id, frame, enabled: true }
               : { nodeId: el.id, frame: segmentStart },
         },
+        velocityRef,
       ];
     }
+    if (el.type === 'camera') return [velocityRef];
     return [];
   }, [el, segmentStart, frame]);
   const availability = useAvailability(refs);
@@ -227,14 +203,24 @@ export function ElementPage() {
       <ReadOnly id="properties.element.duration" label="Duration" value={String(el.duration)} />
     </>
   );
+  // Velocity… (05 §10.3; design note 10 §5): the function editor on the node's `velocity` channel, the panel shown.
+  const velocityParams = { nodeId: el.id, channel: 'velocity' };
+  const velocityFacts = availability({ commandId: 'anim.functionEditor.open', params: velocityParams });
   const velocity = (
     <button
       type="button"
-      disabled
-      title={`Velocity — arrives with ${VELOCITY_OWNER}`}
+      disabled={!enabledIn(velocityFacts)}
+      {...(velocityFacts?.reason ? { title: velocityFacts.reason } : {})}
       data-tt-role="button"
-      data-tt-id="properties.element.velocity"
-      data-tt-gui-only="placeholder"
+      data-tt-id={`properties.${el.type === 'peg' ? 'peg' : el.type === 'camera' ? 'camera' : 'element'}.velocity`}
+      data-tt-command="anim.functionEditor.open"
+      data-tt-params={JSON.stringify(velocityParams)}
+      onClick={() => {
+        void actions.perform('anim.functionEditor.open', velocityParams).then((env) => {
+          if (env?.status === 'ok')
+            void actions.perform('window.panel.set', { panelId: 'functionEditor', visible: true });
+        });
+      }}
     >
       Velocity…
     </button>
@@ -363,9 +349,8 @@ export function ElementPage() {
         data-tt-label="Camera"
       >
         <ReadOnly id="properties.element.name" label="Name" value={el.name} />
-        {CAMERA_FIELDS.map(([id, label]) => (
-          <Owned key={id} id={`properties.camera.${id}`} label={label} owner={TRANSFORM_OWNER} />
-        ))}
+        {velocity}
+        <CameraFields cameraId={el.id} frame={frame} />
       </div>
     );
   }

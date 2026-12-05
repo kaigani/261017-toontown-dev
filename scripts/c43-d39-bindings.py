@@ -5102,6 +5102,30 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "setup": element_page(key_), "state": node_state(key_), "effect": effect, "disabled": None,
                      "osOnly": True, "mcpReason": tab, "family": "scene"})
 
+    # M6 C6.2b step 4 (design note 10 §5; 05 §10.3): Velocity… opens the function editor on the node's velocity channel
+    # and shows the panel (two commands, one click).
+    async def editor_state():
+        g = await cmd("anim.functionEditor.get", {})
+        return {"nodeId": g.get("nodeId"), "channel": g.get("channel")}
+
+    def opens_velocity(key_):
+        def check(sent, before):
+            return [(c.get("command"), c.get("params")) for c in sent] == [
+                ("anim.functionEditor.open", {"nodeId": ctx[key_], "channel": "velocity"}),
+                ("window.panel.set", {"panelId": "functionEditor", "visible": True}),
+            ]
+        return check
+
+    for page, key_, prefix in (("Element", "a", "properties.element"), ("Peg", "p", "properties.peg")):
+        rows.append({"name": f"Properties › {page} page Velocity…",
+                     "spec": f"{spec_line('anim.functionEditor.open')}; 05 §10.3; design note 10 §5",
+                     "action": ("none",), "custom": clicked_only(f"{prefix}.velocity"),
+                     "expect": (lambda k: lambda b: ("anim.functionEditor.open", {"nodeId": ctx[k], "channel": "velocity"}))(key_),
+                     "sentMatch": opens_velocity(key_), "label": None,
+                     "setup": element_page(key_), "state": editor_state,
+                     "effect": (lambda k: lambda b, a, _k: a["channel"] == "velocity" and a["nodeId"] == ctx[k])(key_),
+                     "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+
     # M5 ruling E-82 item 7 (C52B-R1-02; 04 lines 862 to 863, 1250 to 1256): Previous / Next Element in Exposure Sheet
     # (Alt+Shift+, and Alt+Shift+.: `order: "xsheet"` whatever has the focus) and Previous / Next Element ([ and ]: the
     # order of the view the keyboard is in, completed by the key dispatch from the window's `focusedView` fact). The
