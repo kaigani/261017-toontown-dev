@@ -15,14 +15,20 @@ async def test(t,n):
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
   await asyncio.sleep(2);t.cdp=D.Cdp(D.CDP_PORT);D.front();out['dpr']=t.cdp.js('devicePixelRatio')
   v='topView'
-  def rect():return t.cdp.js("document.querySelector('[data-tt-id=\"topView.canvas\"]').getBoundingClientRect().toJSON()")
+  def rect():return t.cdp.js("document.querySelector('[data-tt-id=\""+v+".canvas\"]').getBoundingClientRect().toJSON()")
   def move(x,y):
    h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p));x=round(o.x+x*out['dpr']);y=round(o.y+y*out['dpr'])
    for i in range(1,7):D.front();D.u32.SetCursorPos(round(p.x+(x-p.x)*i/6),round(p.y+(y-p.y)*i/6));time.sleep(.015)
   def button(d):D.front();D.e6._send_button(d)
   def hold(vk,d):
    D.front();i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(vk,0),8 if d else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
-  def scene():return t.cdp.js("window.__TAURI_INTERNALS__.invoke('canvas_scene',{json:JSON.stringify({viewId:'topView'})}).then(x=>JSON.parse(typeof x==='string'?x:new TextDecoder().decode(x)))")['scene']
+  def scene():return t.cdp.js("window.__TAURI_INTERNALS__.invoke('canvas_scene',{json:JSON.stringify({viewId:'"+v+"'})}).then(x=>JSON.parse(typeof x==='string'?x:new TextDecoder().decode(x)))")['scene']
+  class GUI(ctypes.Structure):
+   _fields_=[('cbSize',ctypes.c_uint),('flags',ctypes.c_uint)]+[(k,ctypes.c_void_p) for k in ('active','focus','capture','menu','move','caret')]+[('rect',D.wintypes.RECT)]
+  def menu_state():
+   q=GUI();q.cbSize=ctypes.sizeof(q)
+   if not D.u32.GetGUIThreadInfo(0,ctypes.byref(q)):raise RuntimeError('native menu state unavailable')
+   return {'flags':q.flags,'menuActive':bool(q.flags & 0x1c)}
   async def state():return {'view':await c('view.transform.get',{'viewId':v}),'history':await c('edit.history.get',{'limit':5}),'selection':await c('edit.selection.get',{}),'rev':scene().get('documentRev')}
   async def image():
    a=await c('inspect.screenshot',{'target':v});return Image.open(io.BytesIO(base64.b64decode(a.get('png') or a.get('data')))).convert('RGB')
@@ -39,6 +45,10 @@ async def test(t,n):
 
   if n in (1,2,3):
    for typ in (('top','side','camera') if n==1 else ('top','side','camera','drawing')):
+    if typ=='drawing':
+     v='drawingView'
+     await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':v,'corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':v,'corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
+     await c('view.active.set',{'viewId':v})
     await c('view.type.set',{'viewId':v,'type':typ})
     await c('tool.active.set',{'toolId':'zoom'})
     await asyncio.sleep(.6)
@@ -65,6 +75,8 @@ async def test(t,n):
         hold(0x12,False)
         # A released Alt can activate the native menu. Dismiss before any page read.
         old.key(0x1b);old.key(0x1b)
+        out.setdefault('alternateMenuChecks',[]).append(menu_state())
+        if menu_state()['menuActive']:raise RuntimeError('menu remained active after alternate input')
       await asyncio.sleep(.7)
       out['checks'].append({'type':typ,'action':action,'start':{'zoom':z,'pan':pan,'rotation':rot},'canvas':r,'from':a,'to':b,'before':before,'after':await state(),'orthoBefore':sc0.get('ortho'),'orthoAfter':scene().get('ortho'),'capture':await compare()})
 
@@ -76,7 +88,7 @@ async def test(t,n):
      if tool=='polyline':
       move(a[0]-70,a[1]-30);button(True);button(False);await asyncio.sleep(.3)
      move(*a);button(True);button(False);time.sleep(.08);button(True);button(False);await asyncio.sleep(.7)
-     out['checks'].append({'action':tool+' double click','before':before,'after':await state(),'ui':t.cdp.js("document.body.innerText.slice(-1600)"),'gesture':t.cdp.js("document.querySelector('[data-tt-id=\"topView.canvas\"]').getAttribute('data-tt-value')")})
+     out['checks'].append({'action':tool+' double click','before':before,'after':await state(),'ui':t.cdp.js("document.body.innerText.slice(-1600)"),'gesture':t.cdp.js("document.querySelector('[data-tt-id=\""+v+".canvas\"]').getAttribute('data-tt-value')")})
      old.key(0x1b)
   elif n==8:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');other=next(e['id'] for e in els if e['name']=='G502')
@@ -163,7 +175,7 @@ async def test(t,n):
     h=D.front();bar=D.u32.GetMenu(h);vi=D.menu_labels(bar).index('View');menu=D.u32.GetSubMenu(bar,vi)
     def menu_move(m,i):
      q=D.wintypes.RECT();D.u32.GetMenuItemRect(h,m,i,ctypes.byref(q));o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move(((q.left+q.right)/2-o.x)/out['dpr'],((q.top+q.bottom)/2-o.y)/out['dpr'])
-    menu_move(bar,vi);button(True);button(False);await asyncio.sleep(.3);menu_move(menu,D.menu_labels(menu).index('Status Bar'));await status('source menu Status Bar');move(*pt);old.key(0x1b);await status('Escape with pointer over toolbar')
+    menu_move(bar,vi);button(True);button(False);await asyncio.sleep(.3);menu_move(menu,D.menu_labels(menu).index('Status Bar'));await status('source menu Status Bar');move(*pt);old.key(0x1b);out['checks'].append({'label':'Escape immediate','agent':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")});await status('Escape with pointer over toolbar')
     menu_move(bar,vi);button(True);button(False);await asyncio.sleep(.3)
     menu_move(menu,D.menu_labels(menu).index('Status Bar'));button(True);button(False);await asyncio.sleep(.5)
     await status('chosen harmless Status Bar toggle')
@@ -192,7 +204,9 @@ async def test(t,n):
    out['checks'].append({'action':'move line','before':node,'after':await c('anim.node.get',{'nodeId':eid}),'capture':await compare()})
    old.key(0x5a,0x11);await asyncio.sleep(.8)
    out['checks'].append({'action':'undo move','node':await c('anim.node.get',{'nodeId':eid}),'capture':await compare()})
-   await c('view.type.set',{'viewId':v,'type':'drawing'})
+   v='drawingView'
+   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':v,'corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':v,'corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
+   await c('view.active.set',{'viewId':v})
    await c('app.context.set',{'elementId':eid,'frame':1});await c('tool.active.set',{'toolId':'brush'});await asyncio.sleep(.6)
    before=await state();a=point();await drag(a,[a[0]+60,a[1]+30])
    out['checks'].append({'action':'brush stroke','before':before,'after':await state(),'capture':await compare()})
