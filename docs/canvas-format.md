@@ -536,3 +536,36 @@ rebuilds them.
 The valid Top answers of §13.4 move to form 1.5 (plane units, `thinnedAt`), with one corrupt answer for R19; a valid
 Top answer with furniture under a rotated mapping (`top-1.5-rotated.json`) and one corrupt answer for R20 (a Top
 furniture with `box`).
+
+## 15. Form 1.6: the selected motion points (M6 C6.2b step 3; design note M6-design-anim-window §4)
+
+`sceneForm` is `"1.6"` from M6 C6.2b. The Motion tool selects motion points (`anim.path.point.select`, the
+`functionEditor` context's selection), and 05 line 446 draws the selection in the selection accent. The answer says
+which drawn points are selected.
+
+### 15.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `staging.pointSelection` | array of strings | The ids of the selected motion points that the answer draws: each is the `id` of a `motionPoints` item of a path in the same answer. Points selected on a path not drawn are not listed. Empty when none is selected. |
+
+It is not stamped (§13.2): a short list, sent whole, and compared with the rest of the staging overlays (a selection
+change rebuilds the path overlay). A form 1.5 reader ignores it (R1). A Top or Side answer still gives its points in
+plane units (§14); the member holds ids only.
+
+### 15.2 Validation
+
+- **R21** In an answer of form 1.6, `staging.pointSelection` is present (when `staging` is), an array of at most 10,000
+  strings, each naming a `motionPoints` id of a path in the same answer as the window assembles it (R16's kept parts
+  replaced). An answer naming another id is refused.
+- R17 and R19 read "form 1.5 or later" for the Top and Side views.
+
+### 15.3 Meaning for the window
+
+A selected point is drawn in the selection accent (a keyframe's filled square, a control point's hollow one), over
+the path's own ink. Nothing else changes.
+
+### 15.4 Golden corpus
+
+One valid Top answer of form 1.6 with a selected keyframe and a selected control point (`top-1.6-point-selection.json`)
+and one corrupt answer for R21 (a selected id that no drawn path has).

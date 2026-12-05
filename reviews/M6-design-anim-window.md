@@ -125,6 +125,12 @@ registry commands, so the registry, the generated command files and Spec A do no
     set}` with one read in flight and draws the answer as the Motion tool's drag preview does. Position and pivot show
     in fields, not yet in the display unit of `staging.units.*`, which the transform fields use. Tests:
     `MotionPointPage.test.tsx`.
+  - *Built during the GUI hold:* form 1.6, `staging.pointSelection` (`docs/canvas-format.md` §15, written first).
+    The kernel lists the selected drawn points in the paths' order (`scene_overlay.rs`; checked by
+    `c62a_motion_tool.rs`). The window parses it with R21 and draws those points in the accent (`sceneStaging.ts`,
+    `sceneOverlay.ts`, and `overlayBuilder.ts`, where the item's hash includes them). Corpus:
+    `top-1.6-point-selection.json` and `R21-point-selection.json`. The window part is unchecked (no typecheck or
+    Vitest under the hold) until the hold lifts.
   - The selected points drawn in the selection accent need a scene answer member (a point's `selected`). That is a
     canvas-format change, written in `docs/canvas-format.md` before its code (F-56): a later part of step 3.
 - **Delete, Previous / Next Motion Point** (scene context menu and Animation menu) through `anim.path.point.remove`
