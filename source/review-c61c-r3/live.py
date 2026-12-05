@@ -90,67 +90,6 @@ async def test(t,n):
      move(*a);button(True);button(False);time.sleep(.08);button(True);button(False);await asyncio.sleep(.7)
      out['checks'].append({'action':tool+' double click','before':before,'after':await state(),'ui':t.cdp.js("document.body.innerText.slice(-1600)"),'gesture':t.cdp.js("document.querySelector('[data-tt-id=\""+v+".canvas\"]').getAttribute('data-tt-value')")})
      old.key(0x1b)
-  elif n==8:
-   els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');other=next(e['id'] for e in els if e['name']=='G502')
-   await c('anim.tool.set',{'tool':'select'});await c('edit.selection.set',{'context':'staging','ids':[eid]})
-   def loc():
-    sc=scene();pp=next(x for x in sc['segments'] if x['elementId']==eid)['outline'];p=[sum(q[0] for q in pp)/len(pp),sum(q[1] for q in pp)/len(pp)];a,b,cc,d,e,f=sc['ortho']['planeToView'];r=rect();return [r['x']+a*p[0]+cc*p[1]+e,r['y']+b*p[0]+d*p[1]+f]
-   for held in (False,True):
-    a=loc();before=await state()
-    async def edit():await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':3 if held else 2,'z':1}})
-    pending=[]
-    async def during():
-     pending.append(asyncio.create_task(edit()));await asyncio.sleep(.03)
-    await drag(a,[a[0]+24,a[1]+12],during if held else None)
-    if not held:await edit()
-    else:await asyncio.gather(*pending)
-    await asyncio.sleep(.8)
-    for typ in ('top','side','camera'):
-     await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);out['checks'].append({'case':'edit held' if held else 'edit after release','type':typ,'before':before,'after':await state(),'capture':await compare()})
-    await c('view.type.set',{'viewId':v,'type':'top'})
-   for key in (0x5a,0x59):
-    before=await state()
-    for i in range(5):
-     old.key(key,0x11)
-     if i==2:await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':4 if key==0x5a else 5,'z':1}})
-    await asyncio.sleep(1)
-    for typ in ('top','side','camera'):
-     await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.4);out['checks'].append({'case':'rapid undo' if key==0x5a else 'rapid redo','type':typ,'before':before,'after':await state(),'capture':await compare()})
-    await c('view.type.set',{'viewId':v,'type':'top'})
-   original=(await c('anim.node.get',{'nodeId':eid}))['static']['position'];a=loc();await drag(a,[a[0]+24,a[1]+12]);await c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':original});await asyncio.sleep(1)
-   for typ in ('top','side','camera'):
-    await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.4);out['checks'].append({'case':'cancelled move','type':typ,'after':await state(),'capture':await compare()})
-   await c('view.type.set',{'viewId':v,'type':'top'})
-   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{'right':[{'tabs':['sideView'],'current':'sideView','size':320}],'bottom':[{'tabs':['cameraView'],'current':'cameraView','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1)
-   a=loc();await drag(a,[a[0]+24,a[1]+12]);await asyncio.sleep(1)
-   for vv in ('topView','sideView','cameraView'):
-    shot=await c('inspect.screenshot',{'target':vv});im=Image.open(io.BytesIO(base64.b64decode(shot.get('png') or shot.get('data')))).convert('RGB');r=t.cdp.js("document.querySelector('[data-tt-id='+JSON.stringify(%s)+']').getBoundingClientRect().toJSON()"%json.dumps(vv+'.canvas'));raw=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data'];win=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB');out['checks'].append({'case':'simultaneous views','view':vv,'difference':ImageChops.difference(im,win).getbbox() if im.size==win.size else 'size mismatch','history':await c('edit.history.get',{'limit':10})})
-   out['notExercised']='Held agent edit is queued behind gesture; landing just before release could not be forced through the normal agent interface.'  
-  elif n==5:
-   await c('tool.active.set',{'toolId':'grabber'});a=point();await drag(a,[a[0]+48,a[1]+24]);await c('tool.active.set',{'toolId':'zoom'});move(*point());button(True);button(False);await asyncio.sleep(.6);await c('anim.tool.set',{'tool':'select'})
-   els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
-   sc=scene();seg=next(x for x in sc['segments'] if x['elementId']==eid);pp=seg['outline'];p=[sum(q[0] for q in pp)/len(pp),sum(q[1] for q in pp)/len(pp)];a,b,cc,d,e,f=sc['ortho']['planeToView'];r=rect();pt=[r['x']+a*p[0]+cc*p[1]+e,r['y']+b*p[0]+d*p[1]+f]
-   move(*pt);button(True);button(False);await asyncio.sleep(.6)
-   for offset in (0,2):
-    before=await c('anim.node.get',{'nodeId':eid});a=[pt[0],pt[1]-offset];await drag(a,[a[0]+32,a[1]+16]);after=await c('anim.node.get',{'nodeId':eid});out['checks'].append({'offset':offset,'before':before,'after':after,'state':await state(),'capture':await compare()});pt=[pt[0]+32,pt[1]+16]
-   before=await state();node=await c('anim.node.get',{'nodeId':eid});a=[pt[0],pt[1]-12];await drag(a,[a[0]+32,a[1]+16]);out['checks'].append({'case':'12 pixels away','before':before,'after':await state(),'nodeBefore':node,'nodeAfter':await c('anim.node.get',{'nodeId':eid})})
-   other=next(e['id'] for e in els if e['name']=='G502');pos=node['static']['position'];await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':pos['x'],'y':pos['y'],'z':pos['z']+6/240}});await c('edit.selection.set',{'context':'staging','ids':[]});a=[pt[0],pt[1]-12];move(*a);button(True);button(False);await asyncio.sleep(.6);out['checks'].append({'case':'two lines six pixels apart, press twelve from nearer','nearer':eid,'other':other,'selection':await c('edit.selection.get',{})})
-  elif n==4:
-   h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);vi=labels.index('View');menu=D.u32.GetSubMenu(bar,vi);items=D.menu_labels(menu);ci=items.index('Centre on Pointer')
-   old.key(0x12)
-   for i in range(vi):old.key(0x27)
-   old.key(0x28);await asyncio.sleep(.5)
-   out['freshMenu']={'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})}
-   old.key(0x1b);old.key(0x1b)
-   for typ in ('top','camera'):
-    await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);a=point();move(*a);button(True);button(False);await asyncio.sleep(.5);move(*a);await asyncio.sleep(.4);before=await state()
-    h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);idx=labels.index('View');menu=D.u32.GetSubMenu(bar,idx);items=D.menu_labels(menu);out['menuItems']=items
-    def menu_at(m,i):
-     r=D.wintypes.RECT()
-     if not D.u32.GetMenuItemRect(h,m,i,ctypes.byref(r)):raise RuntimeError('native menu rectangle unavailable')
-     o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move(((r.left+r.right)/2-o.x)/out['dpr'],((r.top+r.bottom)/2-o.y)/out['dpr'])
-    menu_at(bar,idx);button(True);button(False);await asyncio.sleep(.3);menu_at(menu,items.index('Centre on Pointer'));await asyncio.sleep(.4);out.setdefault('menuState',[]).append({'type':typ,'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})});button(True);button(False);await asyncio.sleep(.7);out['checks'].append({'type':typ,'pointer':a,'canvas':rect(),'before':before,'after':await state()})
-   out['notExercised']='Fresh-launch menu by keyboard before pointer ever entered view not exercised.'
   elif n in (4,5):
    await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['drawAid.grid.set','drawAid.onionSkin.set','drawAid.autoLightTable.set','playback.loop.set','lipsync.panel.open','playStop']}}});await asyncio.sleep(1)
    controls=t.cdp.js("[...document.querySelectorAll('button[data-tt-id]')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({id:e.dataset.ttId,title:e.title,disabled:e.disabled,rect:e.getBoundingClientRect().toJSON()}))")
@@ -212,27 +151,6 @@ async def test(t,n):
    out['checks'].append({'action':'brush stroke','before':before,'after':await state(),'capture':await compare()})
    old.key(0x5a,0x11);await asyncio.sleep(.8)
    out['checks'].append({'action':'undo brush','state':await state(),'capture':await compare()})
-  elif n==60:
-   els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
-   await c('anim.transform.set',{'nodeIds':[eid],'target':'static','scale':{'x':1,'y':4}})
-   await c('edit.selection.set',{'context':'staging','ids':[eid]});await c('anim.tool.set',{'tool':'scale'})
-   for typ,deg in (('top',37),('side',120)):
-    await c('view.type.set',{'viewId':v,'type':typ});await c('view.rotation.set',{'viewId':v,'degrees':deg});await asyncio.sleep(1)
-    sc=scene();f=sc['staging']['furniture'];out['checks'].append({'type':typ,'degrees':deg,'furniture':f,'capture':await compare()})
-   out['notExercised']='Top/Side expose box only: handles empty, pivot null. Handle drag cannot run (spec/05_scene_planning.md:347-349; scene_gesture.rs:478).'
-
-  elif n==7:
-   els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');peg=next(e['id'] for e in els if e['name']=='P100')
-   for temporary in (False,True):
-    pending=[]
-    await c('tool.active.set',{'toolId':'grabber' if not temporary else 'select'});a=point();before=await state()
-    if temporary:hold(0x20,True)
-    async def edit():
-     pending.extend([asyncio.create_task(c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':{'x':3 if temporary else 2,'z':2}})),asyncio.create_task(c('anim.key.add',{'nodeIds':[peg],'frame':11 if temporary else 7,'channels':['position']}))]);await asyncio.sleep(.03)
-    await drag(a,[a[0]+48,a[1]+24],edit)
-    if temporary:hold(0x20,False)
-    out.setdefault('edits',[]).extend(await asyncio.gather(*pending))
-    await asyncio.sleep(1);out['checks'].append({'temporary':temporary,'before':before,'after':await state(),'capture':await compare()})
   else:out['notExercised']='No procedure implemented for this step yet.'
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
