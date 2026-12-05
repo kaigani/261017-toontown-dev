@@ -176,10 +176,25 @@ export function sceneMenu(ids: readonly string[]): readonly MenuGroup[] {
       ],
     },
     {
+      // 05 §9.6: the selected node's previous / next motion point (the kernel's selection; M6 C6.2b, design note 10 §4).
       items: [
-        { id: 'motionPoint.previous', label: 'Previous Motion Point', command: '', owner: 'M6 C6.2' },
-        { id: 'motionPoint.next', label: 'Next Motion Point', command: '', owner: 'M6 C6.2' },
+        {
+          id: 'motionPoint.previous',
+          label: 'Previous Motion Point',
+          command: 'anim.path.point.select',
+          params: ids.length === 1 ? { nodeId: ids[0], relation: 'prev' } : { relation: 'prev' },
+        },
+        {
+          id: 'motionPoint.next',
+          label: 'Next Motion Point',
+          command: 'anim.path.point.select',
+          params: ids.length === 1 ? { nodeId: ids[0], relation: 'next' } : { relation: 'next' },
+        },
       ],
+    },
+    {
+      // 05 §12.2: Add camera, not current (M6 C6.2b, design note 10 §5).
+      items: [{ id: 'addCamera', label: 'Add Camera', command: 'anim.camera.create', params: {} }],
     },
     {
       items: [

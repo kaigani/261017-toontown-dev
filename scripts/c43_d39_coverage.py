@@ -86,7 +86,10 @@ SCENE_OWN = {"order.front": "Bring to Front", "order.forward": "Bring Forward", 
              "display.allPegs": "Show All Pegs", "display.pivotPath": "Pivot Path", "display.pegGhosts": "Peg Ghosts",
              "display.arms": "Element Arms", "display.frameMarkers": "Frame Markers",
              "display.envelopes": "Bone Envelopes", "display.smoothPaths": "Smooth Paths",
-             "display.antialiasToolOverlays": "Smooth Tool Furniture"}
+             "display.antialiasToolOverlays": "Smooth Tool Furniture",
+             # M6 C6.2b (05 §9.6, §12.2).
+             "motionPoint.previous": "Previous Motion Point", "motionPoint.next": "Next Motion Point",
+             "addCamera": "Add Camera"}
 #: M6 C6.1b: the Element and Peg pages' transform fields and options (05 §8.1-§8.2; ruling F-5), by control id suffix.
 TRANSFORM = {"offsetEW": "Offset EW", "offsetNS": "Offset NS", "offsetFB": "Offset FB", "rotation": "Rotation",
              "skew": "Skew", "scaleEW": "Scale EW", "scaleNS": "Scale NS", "keepProportions": "Keep proportions",
@@ -120,11 +123,15 @@ TL_ROW_MENU = {**{f"add.{t}": f"Add {label}" for t, label in (
     "annotation": "Set as Annotation", "lock": "Lock", "lockOthers": "Lock All Others", "lockAll": "Lock All",
     "unlockAll": "Unlock All", "clone": "Clone", "duplicate": "Duplicate",
     # Rulings E-2 (b), E-47.
-    "removeKeys": "Remove All Keyframes", "constantZ": "Toggle Constant Z"}
+    "removeKeys": "Remove All Keyframes", "constantZ": "Toggle Constant Z",
+    # M6 C6.2b step 4 (SI-243).
+    "addDefaultKey": "Add Default Keyframe"}
 TL_CELL_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delete",
                 # Rulings E-2 (b), E-47.
                 "addKey": "Add Keyframe", "removeKey": "Remove Keyframe", "constant": "Set Constant Segment",
                 "nonConstant": "Set Non-Constant Segment", "uniformLeft": "Uniform Left", "uniformRight": "Uniform Right",
+                # M6 C6.2b step 4 (SI-243).
+                "addDefaultKey": "Add Default Keyframe",
                 # M5 C5.2b (ruling E-2 a): the C5.2 cell commands.
                 "addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
                 "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",

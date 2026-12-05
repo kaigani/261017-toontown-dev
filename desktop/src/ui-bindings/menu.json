@@ -1357,6 +1357,16 @@
           "params": {},
           "enabledWithoutProject": false,
           "check": "snapLastKey"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "command": "anim.camera.select",
+          "label": "Select Current Camera",
+          "params": {},
+          "enabledWithoutProject": false
         }
       ]
     },

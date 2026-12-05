@@ -158,6 +158,7 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
       'Detach from Parent',
       'Previous Motion Point',
       'Next Motion Point',
+      'Add Camera',
       'Lock',
       'Unlock All',
       'Show All Pegs',
@@ -170,7 +171,9 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
       'Smooth Paths',
       'Smooth Tool Furniture',
     ]);
-    expect(el('cameraView.sceneMenu.motionPoint.next').getAttribute('aria-disabled')).toBe('true');
+    // C6.2b (05 §9.6, §12.2): Next Motion Point and Add Camera send their commands (they were later owners' items).
+    expect(el('cameraView.sceneMenu.motionPoint.next').dataset['ttCommand']).toBe('anim.path.point.select');
+    expect(el('cameraView.sceneMenu.addCamera').dataset['ttCommand']).toBe('anim.camera.create');
     await waitFor(() => {
       expect(el('cameraView.sceneMenu.copy').getAttribute('aria-disabled')).toBe('false');
     });

@@ -192,10 +192,21 @@ describe('the Timeline contexts hold 04 §11.9 (ruling E-47)', () => {
       m.groups.flatMap((g) => g.items),
     );
     const owned = items.filter((i) => i.owner !== undefined);
-    expect(owned.map((i) => i.id).sort()).toEqual(
-      ['timeline.cell.addDefaultKey', 'timeline.cell.fitSound', 'timeline.row.addDefaultKey'].sort(),
-    );
+    expect(owned.map((i) => i.id).sort()).toEqual(['timeline.cell.fitSound']);
     for (const i of owned) expect(i.command, i.id).toBe('');
+  });
+
+  it("Add Default Keyframe keys the row's node at the current frame, the cell's at its frame (M6 C6.2b; SI-243)", () => {
+    const row = rowMenu(peg, [peg], [], 7).groups.flatMap((g) => g.items);
+    const cell = cellMenu(peg, 5).groups.flatMap((g) => g.items);
+    expect(row.find((i) => i.id === 'timeline.row.addDefaultKey')).toMatchObject({
+      command: 'anim.key.add',
+      params: { nodeIds: [peg.elementId], frame: 7 },
+    });
+    expect(cell.find((i) => i.id === 'timeline.cell.addDefaultKey')).toMatchObject({
+      command: 'anim.key.add',
+      params: { nodeIds: [peg.elementId], frame: 5 },
+    });
   });
 
   it('the C5.2 cell commands are in the cell context and have left the deferred list (E-2 a, bound by C5.2b)', () => {

@@ -770,7 +770,8 @@ describe('a context menu while the engine is not responding', () => {
       expect(item.getAttribute('aria-disabled')).toBe('true');
     });
     expect(item.textContent).toContain('the engine is not responding');
-    // A later owner's item gives the engine's reason too while the engine is stopped (E-52's observation).
+    // Another item gives the engine's reason too while the engine is stopped (E-52's observation; Add Default
+    // Keyframe was a later owner's item until M6 C6.2b).
     const owned = el('timeline.rowMenu.timeline.row.addDefaultKey');
     expect(owned.textContent).toContain('the engine is not responding');
     expect(owned.textContent).not.toContain('arrives with');

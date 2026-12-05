@@ -3076,6 +3076,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** what point should the menu form take: the last position over the canvas, the point last clicked, the
   selection's centre, or none (the item available only from a key)?
 
+## SI-243 — Add Default Keyframe: what "default" means (M6 C6.2b design note 10 §5; interim)
+
+- **Sections:** 04 lines 704-705 (the row and cell contexts: "add default keyframe (05)"); 05 §10.1 line 736 ("Add
+  keyframe: adds a key at the given frame to every channel of the selected node(s), storing the current evaluated
+  values").
+- **Problem:** 05 has no "default keyframe". It could mean the Add keyframe command (a full pose of the current
+  values), or a key holding the channels' default values (as 05 §13.2's rest pose is for bones).
+- **Interim decision (built on the proposal, ruling F-69):** Add Default Keyframe is 05's Add keyframe on the row's
+  node, `anim.key.add {nodeIds: [node], frame}`: the current frame in the row context, the clicked cell's frame in the
+  cell context. Every channel is keyed with its current evaluated value; existing keys there keep theirs.
+- **Question:** is that the item, or should it key the channels' default values?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

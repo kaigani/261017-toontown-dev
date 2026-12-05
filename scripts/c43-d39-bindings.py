@@ -3076,6 +3076,9 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
          lambda b, a, k: row_of(a, "Ann").get("locked") is True),
         ("unlockAll", "Unlock All", "element.lock.set", {"locked": False, "apply": "all"}, [lock_ann],
          lambda b, a, k: row_of(b, "Ann").get("locked") is True and row_of(a, "Ann").get("locked") is False),
+        # M6 C6.2b step 4 (05 §12.2; design note 10 §5): Add camera, not current.
+        ("addCamera", "Add Camera", "anim.camera.create", {}, [],
+         lambda b, a, k: len(a["rows"]) == len(b["rows"]) + 1),
     ]
     for option_, label in (("allPegs", "Show All Pegs"), ("pivotPath", "Pivot Path"), ("pegGhosts", "Peg Ghosts"),
                            ("arms", "Element Arms"), ("frameMarkers", "Frame Markers"), ("envelopes", "Bone Envelopes"),
@@ -3084,7 +3087,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                             lambda b, a, k: a["display"] != b["display"]))
     # The kernel's labels: the operation, then the node kind (05 §17 line 1135; one drawing element here).
     undo = {"element.order.move": "Arrange", "anim.hierarchy.attach": "Attach Element",
-            "anim.hierarchy.detach": "Detach Element", "element.lock.set": "Lock Elements"}
+            "anim.hierarchy.detach": "Detach Element", "element.lock.set": "Lock Elements",
+            "anim.camera.create": "Add camera"}
     # The items whose reference the open menu completes (the scene view's selection, a toggle's next state): the MCP
     # form runs the parity manifest's reference, collected without a selection or a completed state, so these run in
     # the OS form, where the real menu is opened on the selection.
@@ -3102,6 +3106,46 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "setup": tree_setup(*steps), "state": tree_state, "effect": eff,
                      "disabled": None, "family": "scene",
                      **({"osOnly": True, "mcpReason": menu_reason} if item in completed else {})})
+
+    # M6 C6.2b (05 §9.6; design note 10 §4): Previous / Next Motion Point step the selected node's motion points. Ann
+    # gets a path of three points, its first selected; the menu completes the node from the scene view's selection.
+    path_points: dict = {}
+
+    async def ann_path():
+        await cmd("anim.path.set", {"nodeId": tree["Ann"], "points": [
+            {"kind": "key", "frame": 1, "x": 0, "y": 0, "z": 0}, {"kind": "control", "frame": 6, "x": 0.5, "y": 0.4, "z": 0},
+            {"kind": "key", "frame": 12, "x": 1, "y": 0, "z": 0}]})
+        pts = (await cmd("anim.path.get", {"nodeId": tree["Ann"]})).get("points") or []
+        path_points["ids"] = [q.get("id") for q in pts]
+        await cmd("anim.path.point.select", {"pointIds": [path_points["ids"][1]], "moveCurrentFrame": False})
+
+    async def point_selection():
+        sel = await cmd("edit.selection.get", {"context": "functionEditor"})
+        return {"ids": sorted(sel.get("ids") or [])}
+
+    for item, label, relation, want in (("motionPoint.previous", "Previous Motion Point", "prev", 0),
+                                        ("motionPoint.next", "Next Motion Point", "next", 2)):
+        rows.append({"name": f"Camera view context menu (scene tool) › {label}",
+                     "spec": f"{spec_line('anim.path.point.select')}; 05 §9.6; design note 10 §4",
+                     "action": ("context", "cameraView.canvas", f"cameraView.sceneMenu.{item}"),
+                     "expect": ("anim.path.point.select", {"relation": relation}), "match": has({"relation": relation}),
+                     "label": None, "setup": tree_setup(pick("Ann"), ann_path), "state": point_selection,
+                     "effect": (lambda w: lambda b, a, k: a["ids"] == [path_points["ids"][w]] != b["ids"])(want),
+                     "disabled": None, "family": "scene", "osOnly": True, "mcpReason": menu_reason})
+
+    # M6 C6.2b step 4 (05 §6.2; design note 10 §5): Animation › Select Current Camera selects the scene's current camera.
+    async def current_camera_selected():
+        cur = await cmd("anim.camera.current.get", {})
+        sel = await cmd("edit.selection.get", {"context": "staging"})
+        return {"current": cur.get("cameraId"), "selected": sorted(sel.get("ids") or [])}
+
+    rows.append({"name": "Animation › Select Current Camera",
+                 "spec": f"{spec_line('anim.camera.select')}; 05 §6.2; design note 10 §5",
+                 "action": ("menu", ["Animation", "Select Current Camera"]),
+                 "expect": ("anim.camera.select", {}), "label": None,
+                 "setup": tree_setup(pick("Ann")), "state": current_camera_selected,
+                 "effect": lambda b, a, k: a["selected"] == [a["current"]] and b["selected"] != a["selected"],
+                 "disabled": ("menu", ["Animation", "Select Current Camera"]), "family": "scene"})
 
     # ----- M6 C6.1b round 1: the staging keys (ruling F-41, F-46 item 4), the camera wedge's press (F-46 item 2) and
     # Attach to Next Object disabled with its reason (F-47 item 3) -----
@@ -5619,6 +5663,15 @@ async def timeline_rows(t: Table, bob: str) -> list:
              lambda: {"nodeId": ctx["p"], "frame": 1, "enabled": True}, "next", "p",
              lambda b, a, k: '"lockDepth": true' in a["path"] and '"lockDepth": true' not in b["path"],
              keyed("p", [1, 5]))
+    # M6 C6.2b step 4 (design note 10 §5; SI-243): Add Default Keyframe, 05's Add keyframe on the row's node at the
+    # current frame (the row context) or at the clicked frame (the cell context). From no key, one key more.
+    menu_row("row", "addDefaultKey", "Add Default Keyframe", "anim.key.add",
+             lambda: {"nodeIds": [ctx["p"]], "frame": "the current frame"}, "next", "p",
+             lambda b, a, k: key_count(a, "p") == key_count(b, "p") + 1,
+             point=lambda prm, b: prm.get("nodeIds") == [ctx["p"]] and isinstance(prm.get("frame"), int))
+    menu_row("cell", "addDefaultKey", "Add Default Keyframe", "anim.key.add",
+             {"nodeIds": ["TlA"], "frame": "the clicked frame"}, "a", "a",
+             lambda b, a, k: key_count(a, "a") == key_count(b, "a") + 1, point=at_click({}))
 
     # M6 C6.1b: the row's motion-path switch and its row-menu item (05 §4 line 371; SI-229; design note 4 §3.9), and Peg
     # Reset (05 §6.4). The switch's state has no query of its own: it is the mark the kernel gives the row's switch

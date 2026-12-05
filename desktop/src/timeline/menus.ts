@@ -378,7 +378,14 @@ export function rowMenu(
               : { nodeId: id, frame: segmentStart },
           check: true,
         },
-        { id: 'timeline.row.addDefaultKey', label: 'Add Default Keyframe', command: '', owner: 'M6 C6.2' },
+        {
+          // 05 §10.1 "Add keyframe" at the current frame on the row's node: every channel, its current values (SI-243:
+          // the spec names Add Default Keyframe without defining it; M6 C6.2b, design note 10 §5).
+          id: 'timeline.row.addDefaultKey',
+          label: 'Add Default Keyframe',
+          command: 'anim.key.add',
+          params: { nodeIds: [id], frame: currentFrame },
+        },
         // The row's motion-path switch (05 §4 line 371; SI-229; M6 C6.1b): the kernel completes `visible` and marks it.
         ...(TRANSFORMABLE.has(row.type)
           ? [
@@ -585,7 +592,13 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           command: 'anim.segment.uniform.apply',
           params: { nodeId: id, frame: startKey, side: 'right' },
         },
-        { id: 'timeline.cell.addDefaultKey', label: 'Add Default Keyframe', command: '', owner: 'M6 C6.2' },
+        {
+          // As the row's, at the clicked cell's frame (SI-243).
+          id: 'timeline.cell.addDefaultKey',
+          label: 'Add Default Keyframe',
+          command: 'anim.key.add',
+          params: { nodeIds: [id], frame },
+        },
       ],
     },
     {

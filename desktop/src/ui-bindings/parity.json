@@ -4821,6 +4821,19 @@
       ]
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.addExposure",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -5317,6 +5330,19 @@
       "params": {
         "type": "sound",
         "above": "el_peg"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 1
       }
     },
     {
@@ -6056,6 +6082,19 @@
       "params": {
         "type": "sound",
         "above": "el_bob"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:drawing",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bob"
+        ],
+        "frame": 1
       }
     },
     {
@@ -6906,6 +6945,14 @@
       "params": {}
     },
     {
+      "id": "cameraView.sceneMenu.addCamera",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.camera.create"
+      ],
+      "params": {}
+    },
+    {
       "id": "cameraView.sceneMenu.attach",
       "surface": "viewContextMenu:scene",
       "commands": [
@@ -7053,6 +7100,26 @@
       ],
       "params": {
         "locked": true
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.motionPoint.next",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "relation": "next"
+      }
+    },
+    {
+      "id": "cameraView.sceneMenu.motionPoint.previous",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "relation": "prev"
       }
     },
     {
@@ -21723,18 +21790,8 @@
       "reason": "typing"
     },
     {
-      "id": "timeline.cellMenu.timeline.cell.addDefaultKey",
-      "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
       "id": "timeline.cellMenu.timeline.cell.fitSound",
       "surface": "timelineContextMenu:cells",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
-      "surface": "timelineContextMenu:row",
       "reason": "placeholder"
     },
     {
@@ -21745,11 +21802,6 @@
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row",
-      "reason": "placeholder"
-    },
-    {
-      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
-      "surface": "timelineContextMenu:row:drawing",
       "reason": "placeholder"
     },
     {
@@ -21765,16 +21817,6 @@
     {
       "id": "timeline.rulerMenu.timeline.ruler.waveforms",
       "surface": "timelineContextMenu:ruler",
-      "reason": "placeholder"
-    },
-    {
-      "id": "cameraView.sceneMenu.motionPoint.next",
-      "surface": "viewContextMenu:scene",
-      "reason": "placeholder"
-    },
-    {
-      "id": "cameraView.sceneMenu.motionPoint.previous",
-      "surface": "viewContextMenu:scene",
       "reason": "placeholder"
     },
     {
@@ -23076,6 +23118,14 @@
       "surface": "menu",
       "commands": [
         "anim.snapLastKey.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Select Current Camera",
+      "surface": "menu",
+      "commands": [
+        "anim.camera.select"
       ],
       "params": {}
     },
@@ -27739,6 +27789,12 @@
       ]
     },
     {
+      "command": "anim.camera.create",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "anim.camera.current.get",
       "files": [
         "desktop/src/shell/Toolbars.tsx"
@@ -27984,6 +28040,12 @@
       "files": [
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.path.point.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {
