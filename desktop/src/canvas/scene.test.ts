@@ -94,6 +94,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R19-thinned-at.json': 'ortho/thinnedAt: missing',
     // C61C-R1S-01 (§14.1): a Top furniture in plane units gives its four corners, not a box.
     'R20-top-furniture-box.json': 'staging/furniture/corners: missing',
+    // Form 1.6 (§15.2; M6 C6.2b): a selected id names a drawn motion point.
+    'R21-point-selection.json': 'staging/pointSelection/1: no drawn motion point',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -128,6 +130,18 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
       segments: a.segmentsStamp,
     });
+  });
+
+  it('form 1.6 names the selected motion points it draws (§15); an older form has none; 1.6 requires the member', () => {
+    const raw = load('valid', 'top-1.6-point-selection.json');
+    const a = parseSceneAnswer(raw).scene;
+    expect(a.sceneForm).toBe('1.6');
+    const drawn = (a.staging?.paths ?? []).flatMap((p) => p.motionPoints.map((m) => m.id));
+    expect(a.staging?.pointSelection).toEqual(drawn.slice(0, 2));
+    expect(parseSceneAnswer(load('valid', 'top-1.5.json')).scene.staging?.pointSelection).toEqual([]);
+    const missing = JSON.parse(JSON.stringify(raw)) as { scene: { staging: Record<string, unknown> } };
+    delete missing.scene.staging['pointSelection'];
+    expect(() => parseSceneAnswer(missing)).toThrow('staging/pointSelection: missing');
   });
 
   it("draws the kernel's furniture box through a rotated mapping (C61C-R1S-01, §14.1)", () => {

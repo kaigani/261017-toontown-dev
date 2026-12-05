@@ -4,8 +4,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Scene } from './scene';
-import { stagingTris } from './sceneOverlay';
-import type { SceneSegment, StagingOverlay } from './sceneStaging';
+import { ViewPen, ViewTris } from './geometry';
+import { drawPath, stagingTris } from './sceneOverlay';
+import type { SceneSegment, StagingOverlay, StagingPath } from './sceneStaging';
 
 const segment = (elementId: string, x: number, selected: boolean): SceneSegment => ({
   elementId,
@@ -29,6 +30,7 @@ const staging: StagingOverlay = {
   nudge: null,
   furniture: { tool: 'scene:select', box: [10, 98, 50, 104], handles: [], pivot: null, circle: null },
   display: null,
+  pointSelection: [],
   thinned: false,
   capped: false,
 };
@@ -56,5 +58,37 @@ describe("the Top view's moving parts", () => {
     );
     expect(none.moving.data.length).toBeGreaterThan(0);
     expect(noBox.moving.data.length).toBe(0);
+  });
+});
+
+describe('the selected motion points (form 1.6, docs/canvas-format.md §15)', () => {
+  const path: StagingPath = {
+    nodeId: 'el_1',
+    points: [
+      [10, 10],
+      [50, 20],
+      [90, 10],
+    ],
+    motionPoints: [
+      { id: 'c/k1', kind: 'key', frame: 1, at: [10, 10] },
+      { id: 'c/c1', kind: 'control', frame: 6, at: [50, 20] },
+      { id: 'c/k2', kind: 'key', frame: 12, at: [90, 10] },
+    ],
+    current: null,
+  };
+  const drawn = (selected?: ReadonlySet<string>) => {
+    const t = new ViewTris();
+    drawPath(new ViewPen(t), path, selected);
+    return Array.from(t.data);
+  };
+
+  it('a selected point is drawn in another ink, at the same place; an id not on the path changes nothing', () => {
+    const plain = drawn();
+    const chosen = drawn(new Set(['c/k1']));
+    expect(chosen.length).toBe(plain.length);
+    expect(chosen).not.toEqual(plain);
+    // The positions are the same: only the colours differ (6 floats a vertex, the position first).
+    for (let i = 0; i < plain.length; i += 6) expect([chosen[i], chosen[i + 1]]).toEqual([plain[i], plain[i + 1]]);
+    expect(drawn(new Set(['other/k9']))).toEqual(plain);
   });
 });

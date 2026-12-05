@@ -412,3 +412,29 @@ fn the_motion_point_page_reads_the_selected_points() {
     assert!(h.motion_points(json!({"pointIds": "x"})).is_err());
     assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], before, "nothing changed");
 }
+
+/// C6.2b, form 1.6 (`docs/canvas-format.md` §15): the scene answer names the selected motion points it draws, in the
+/// paths' order; a new selection replaces them; a selection of no motion point gives none.
+#[test]
+fn the_scene_answer_names_the_selected_motion_points() {
+    let h = ready(6);
+    let selection = |h: &ExecutorHandle| {
+        let a = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
+        assert_eq!(a["sceneForm"], "1.6");
+        a["staging"]["pointSelection"].clone()
+    };
+    assert_eq!(selection(&h), json!([]), "nothing selected");
+    let (key, _) = drawn_point(&h, "topView", "key", None);
+    let (control, _) = drawn_point(&h, "topView", "control", None);
+    ok(&h, "anim.path.point.select", json!({"pointIds": [control.clone(), key.clone()], "moveCurrentFrame": false}));
+    let got = selection(&h);
+    let drawn: Vec<Value> =
+        path(&h, "topView")["motionPoints"].as_array().unwrap().iter().map(|q| q["id"].clone()).collect();
+    let mut want: Vec<Value> = vec![json!(key), json!(control)];
+    want.sort_by_key(|id| drawn.iter().position(|d| d == id));
+    assert_eq!(got, json!(want), "in the paths' order");
+    ok(&h, "anim.path.point.select", json!({"pointIds": [key.clone()], "moveCurrentFrame": false}));
+    assert_eq!(selection(&h), json!([key]));
+    ok(&h, "edit.selection.set", json!({"context": "functionEditor", "ids": []}));
+    assert_eq!(selection(&h), json!([]));
+}

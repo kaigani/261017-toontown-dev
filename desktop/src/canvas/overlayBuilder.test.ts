@@ -88,6 +88,7 @@ const staging = (paths: StagingPath[]): StagingOverlay => ({
     circle: { centre: [0.3, 1.01], radius: 40 },
   },
   display: null,
+  pointSelection: [],
   thinned: false,
   capped: false,
 });

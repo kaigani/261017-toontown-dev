@@ -104,6 +104,8 @@ function displayOf(v: unknown): StagingDisplay | null {
  *  `furniture` in view pixels. */
 export interface StagingOverlay {
   paths: StagingPath[];
+  /** Form 1.6 (docs/canvas-format.md §15): the selected motion points among the drawn ones (empty in an older form). */
+  pointSelection: string[];
   markers: { nodeId: string; frame: number; at: Pt2 }[];
   pivotPaths: { nodeId: string; points: Pt2[] }[];
   ghosts: { elementId: string; pegId: string; points: Pt2[] }[];
@@ -387,7 +389,7 @@ export function stagingPathOf(x: unknown, at: string, stamped = false): StagingP
 }
 
 /** R12, R13 (and R18 with `stamped`, form 1.4): the staging overlays; every member present. */
-export function stagingOf(v: unknown, stamped = false): StagingOverlay {
+export function stagingOf(v: unknown, stamped = false, selection = false): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
     'paths',
@@ -447,8 +449,21 @@ export function stagingOf(v: unknown, stamped = false): StagingOverlay {
       up: delta(r['up'], 'staging/nudge/up'),
     };
   }
+  // R21 (form 1.6): each selected id names a motion point of a path in this answer.
+  const drawnPoints = new Set(paths.flatMap((p) => p.motionPoints.map((m) => m.id)));
+  if (selection && !('pointSelection' in o)) throw new TypeError('staging/pointSelection: missing');
+  const pointSelection =
+    'pointSelection' in o
+      ? bounded(o['pointSelection'], 'staging/pointSelection', CEILINGS.pointsPerPolyline).map((x, i) => {
+          const id = text(x, `staging/pointSelection/${String(i)}`);
+          if (!drawnPoints.has(id))
+            throw new TypeError(`staging/pointSelection/${String(i)}: no drawn motion point ${id}`);
+          return id;
+        })
+      : [];
   return {
     paths,
+    pointSelection,
     markers,
     pivotPaths,
     ghosts,

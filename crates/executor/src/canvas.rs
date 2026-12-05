@@ -448,7 +448,7 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.5";
+pub const SCENE_FORM: &str = "1.6";
 
 /// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
 /// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.

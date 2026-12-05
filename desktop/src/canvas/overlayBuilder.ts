@@ -211,6 +211,7 @@ export class OrthoOverlayBuilder {
         });
       }
       const pathHashes = new Map<string, number>();
+      const selectedPoints = new Set(st.pointSelection);
       for (const p of st.paths) {
         let h = scene.plane && p.stamp ? this.pathHashes.get(p.stamp) : undefined;
         if (h === undefined) {
@@ -219,8 +220,10 @@ export class OrthoOverlayBuilder {
           h = hash.h;
         }
         if (p.stamp) pathHashes.set(p.stamp, h);
-        still(`p:${p.nodeId}`, h, (x) => {
-          drawPath(x, p);
+        // The selected points (form 1.6) are part of the item: a selection change redraws this path alone.
+        const chosen = p.motionPoints.filter((m) => selectedPoints.has(m.id)).map((m) => m.id);
+        still(`p:${p.nodeId}`, chosen.length > 0 ? new Hash().n(h).s(chosen.join(',')).h : h, (x) => {
+          drawPath(x, p, selectedPoints);
         });
         // The node at the current frame, its own item: playback moves it alone.
         still(`pc:${p.nodeId}`, p.current ? new Hash().p(p.current).h : 0, (x) => {

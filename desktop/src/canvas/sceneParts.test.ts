@@ -88,6 +88,7 @@ describe("a scene view's two overlay parts", () => {
       nudge: null,
       furniture: { tool: 'scene:rotate', box: [10, 98, 50, 104], handles: [], pivot: null, circle: null },
       display: null,
+      pointSelection: [],
       thinned: false,
       capped: false,
     };

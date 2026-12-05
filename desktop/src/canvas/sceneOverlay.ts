@@ -111,14 +111,18 @@ export function drawPivotPath(t: Pen, p: StagingOverlay['pivotPaths'][number]): 
   t.polyline(p.points, 1, PIVOT_PATH_INK, false);
 }
 
-/** A motion path with its keyframes and control points (05 lines 371, 446). */
-export function drawPath(t: Pen, p: StagingPath): void {
+/** A motion path with its keyframes and control points (05 lines 371, 446); the points in `selected` (form 1.6,
+ *  docs/canvas-format.md §15) in the selection accent. */
+export function drawPath(t: Pen, p: StagingPath, selected: ReadonlySet<string> = NONE_SELECTED): void {
   t.polyline(p.points, 1.5, PATH_INK, false);
   for (const m of p.motionPoints) {
-    if (m.kind === 'key') t.square(m.at, KEY_SIZE, PATH_INK, PATH_INK);
-    else t.square(m.at, CONTROL_SIZE, HANDLE_FILL, PATH_INK);
+    const ink = selected.has(m.id) ? SELECTION_ACCENT : PATH_INK;
+    if (m.kind === 'key') t.square(m.at, KEY_SIZE, ink, ink);
+    else t.square(m.at, CONTROL_SIZE, HANDLE_FILL, ink);
   }
 }
+
+const NONE_SELECTED: ReadonlySet<string> = new Set();
 
 /** A path's node at the current frame (drawn after its path; a frame change moves this alone, F-40 step 2). */
 export function drawPathCurrent(t: Pen, p: StagingPath): void {
@@ -228,8 +232,9 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     shown.ghosts++;
   }
   for (const p of st.pivotPaths) drawPivotPath(mapped, p);
+  const selectedPoints = new Set(st.pointSelection);
   for (const p of st.paths) {
-    drawPath(mapped, p);
+    drawPath(mapped, p, selectedPoints);
     drawPathCurrent(mapped, p);
     shown.paths++;
   }

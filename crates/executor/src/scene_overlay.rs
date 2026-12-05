@@ -122,6 +122,9 @@ pub struct Nudge {
 #[serde(rename_all = "camelCase")]
 pub struct StagingOverlay {
     pub paths: Vec<PathAt>,
+    /// Form 1.6 (`docs/canvas-format.md` §15): the ids of the selected motion points (the `functionEditor` context's
+    /// selection) that `paths` draws, in the paths' order; drawn in the selection accent (05 line 446).
+    pub point_selection: Vec<String>,
     pub markers: Vec<MarkerAt>,
     pub pivot_paths: Vec<PivotPathAt>,
     pub ghosts: Vec<GhostAt>,
@@ -1298,6 +1301,18 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     }
     if cacheable {
         keep(&ev, &project, missing);
+    }
+    // Form 1.6: the selected motion points among the drawn ones (05 line 446).
+    let selected: BTreeSet<String> =
+        cx.app().selection_of(crate::commands::common::EditContext::FunctionEditor.as_str()).into_iter().collect();
+    if !selected.is_empty() {
+        out.point_selection = out
+            .paths
+            .iter()
+            .flat_map(|p| p.motion_points.iter())
+            .filter(|q| selected.contains(&q.id))
+            .map(|q| q.id.clone())
+            .collect();
     }
     Ok(out)
 }
