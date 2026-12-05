@@ -86,6 +86,13 @@ registry commands, so the registry, the generated command files and Spec A do no
   node drag, design note 6 §2). While a point is dragged the window asks `scene_path_preview` for the path through the
   dragged point (one read in flight, the newest wins) and draws it in the moving part of the overlay (F-40 step 3); the
   release's answer, then the scene, replace it.
+  - *As built (step 3):* `desktop/src/canvas/motionPreview.ts` holds the parse, which is the scene answer's own path
+    parser (`stagingPathOf`), the drawing (`drawPath`, mapped by the view's overlay-to-view), and the one-in-flight
+    asker. `CanvasView` asks only for a press whose grab is a `motionPoint`. A Motion tool grab (a point, the indicator,
+    the path) draws no element preview: before this the Camera view previewed a move of the selection. The path is drawn
+    with the gesture's own feedback, over the view. The node's committed path stays under it until the drag ends: the
+    still overlay is not rebuilt for a drag (F-40). The commit's trip brings the committed scene before the preview is
+    dropped (F-75). Tests: `motionPreview.test.ts`.
 - **The points** (05 line 446: filled squares for keyframes, hollow smaller squares for control points) are already
   drawn from the scene answer; the selection (`anim.path.point.select`, kept by the kernel) is drawn in the selection
   accent.

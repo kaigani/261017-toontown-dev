@@ -42,6 +42,7 @@ import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
+import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
 import { activeViewOf } from './activeView';
@@ -198,6 +199,10 @@ export function CanvasView({
     let size = { width: 0, height: 0 };
     let dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     let overlay: ViewTris | null = null;
+    // The Motion tool's drag preview (design note 10 §4): the dragged point's path, drawn over the view until the drag
+    // ends (the commit's trip brings the committed scene first, F-75); one read in flight, the newest position wins.
+    let motionOverlay: ViewTris | null = null;
+    let motionAsk: LatestAsk<[number, number], unknown> | null = null;
     // D-53 (C43B-R4-01; preview note PV5): the view the current gesture was made in. Its preview and overlay are drawn
     // only there, with that view's mapping: not under the Camera type after a Drawing-type press, again on return.
     let owner: GestureView | null = null;
@@ -410,6 +415,10 @@ export function CanvasView({
       toolPress = null;
       toolMap = null;
       dropParts();
+      motionAsk?.stop();
+      motionAsk = null;
+      if (motionOverlay) viewVersion++;
+      motionOverlay = null;
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -817,7 +826,7 @@ export function CanvasView({
       // D-53: the gesture's preview and overlay, as drawn in this view now (none under another view type or mapping).
       const here = drawnInView(owner, viewNow());
       const pv = here ? preview : null;
-      const ov = here ? overlay : null;
+      const ov = here ? combine(overlay, motionOverlay) : null;
       // The Camera view's drawing mapping depends on the composition (the current element, the frame, the camera):
       // asked again once per scene revision (C43A-R1-01).
       if (camera && model.version !== mappedVersion) {
@@ -1360,6 +1369,9 @@ export function CanvasView({
       // An element arm turns its peg's children about the peg's pivot; a peg ghost moves its child (05 lines 373-374).
       previewElements = null;
       const g = pressGrab;
+      // A Motion tool drag moves a motion point, the indicator or the path, never the elements: its preview is the
+      // path's (`motionAsk`), not the scene tools' element preview.
+      if (isMotionGrab(g)) return null;
       const st = scene.staging ?? null;
       if (g && st && (g['kind'] === 'arm' || g['kind'] === 'ghost')) {
         if (g['kind'] === 'ghost' && typeof g['childId'] === 'string') {
@@ -1417,6 +1429,33 @@ export function CanvasView({
       const anchor = scene.overlays.pivots.length === 1 && p0 ? apply(v, p0[0], p0[1]) : null;
       return scenePreview(box, pivot, press.p, now, press.constrain, skew, anchor);
     };
+    /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
+     *  refused or malformed answer draws none (the release still commits or refuses on its own). */
+    const motionAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<[number, number], unknown>(
+        async ([x, y]) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.scenePathPreview) return null;
+          return engine.scenePathPreview({ view: viewId, grabId, x, y });
+        },
+        (a) => {
+          const sc = model?.scene;
+          let next: ViewTris | null;
+          try {
+            next = a !== null && sc ? motionPreviewTris(a, overlayToView(sc)) : null;
+          } catch {
+            next = null;
+          }
+          motionOverlay = next;
+          // The path is the drag's feedback: no marquee beside it.
+          if (next) overlay = null;
+          viewVersion++;
+        },
+        () => {
+          if (motionOverlay) viewVersion++;
+          motionOverlay = null;
+        },
+      );
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
       if (!collector.active) {
@@ -1508,6 +1547,15 @@ export function CanvasView({
         }
       } else if (previewKind) {
         const s = sample(e);
+        if (
+          previewKind === 'scene' &&
+          isMotionPointGrab(pressGrab) &&
+          engine.scenePathPreview &&
+          scenePress
+        ) {
+          motionAsk ??= motionAsker(scenePress);
+          motionAsk.ask([s.x, s.y]);
+        }
         const next = previewAt([s.x, s.y]);
         if (next || preview) viewVersion++;
         preview = next;

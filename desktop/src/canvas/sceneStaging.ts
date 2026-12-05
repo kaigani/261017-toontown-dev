@@ -361,6 +361,31 @@ export function stampOf(v: unknown, at: string): string {
   return v;
 }
 
+/** One staging path (R12; with `stamped`, R18's stamp), at `at`: a scene answer's, or the Motion tool's preview
+ *  (`scene_path_preview`'s `path`, design note 10 §4). */
+export function stagingPathOf(x: unknown, at: string, stamped = false): StagingPath {
+  const r = rec(x, at);
+  return {
+    nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
+    ...(stamped ? { stamp: stampOf(r['stamp'], `${at}/stamp`) } : {}),
+    points: points(r['points'], `${at}/points`),
+    motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map((m, k) => {
+      const w = `${at}/motionPoints/${String(k)}`;
+      const p = rec(m, w);
+      const kind = text(p['kind'], `${w}/kind`);
+      if (kind !== 'key' && kind !== 'control') throw new TypeError(`${w}/kind: unknown ${kind}`);
+      const point: StagingMotionPoint = {
+        id: text(p['id'], `${w}/id`),
+        kind,
+        frame: fin(p['frame'], `${w}/frame`),
+        at: pt2(p['at'], `${w}/at`),
+      };
+      return point;
+    }),
+    current: maybePt(r['current'], `${at}/current`),
+  };
+}
+
 /** R12, R13 (and R18 with `stamped`, form 1.4): the staging overlays; every member present. */
 export function stagingOf(v: unknown, stamped = false): StagingOverlay {
   const o = rec(v, 'staging');
@@ -376,31 +401,9 @@ export function stagingOf(v: unknown, stamped = false): StagingOverlay {
     'capped',
   ])
     if (!(k in o)) throw new TypeError(`staging/${k}: missing`);
-  const paths = bounded(o['paths'], 'staging/paths', CEILINGS.perElement).map((x, i) => {
-    const at = `staging/paths/${String(i)}`;
-    const r = rec(x, at);
-    return {
-      nodeId: nonEmpty(r['nodeId'], `${at}/nodeId`),
-      ...(stamped ? { stamp: stampOf(r['stamp'], `${at}/stamp`) } : {}),
-      points: points(r['points'], `${at}/points`),
-      motionPoints: bounded(r['motionPoints'], `${at}/motionPoints`, CEILINGS.pointsPerPolyline).map(
-        (m, k) => {
-          const w = `${at}/motionPoints/${String(k)}`;
-          const p = rec(m, w);
-          const kind = text(p['kind'], `${w}/kind`);
-          if (kind !== 'key' && kind !== 'control') throw new TypeError(`${w}/kind: unknown ${kind}`);
-          const point: StagingMotionPoint = {
-            id: text(p['id'], `${w}/id`),
-            kind,
-            frame: fin(p['frame'], `${w}/frame`),
-            at: pt2(p['at'], `${w}/at`),
-          };
-          return point;
-        },
-      ),
-      current: maybePt(r['current'], `${at}/current`),
-    };
-  });
+  const paths = bounded(o['paths'], 'staging/paths', CEILINGS.perElement).map((x, i) =>
+    stagingPathOf(x, `staging/paths/${String(i)}`, stamped),
+  );
   const markers = bounded(o['markers'], 'staging/markers', CEILINGS.markers).map((x, i) => {
     const at = `staging/markers/${String(i)}`;
     const r = rec(x, at);
