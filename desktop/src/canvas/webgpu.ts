@@ -377,6 +377,10 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
   device.addEventListener('uncapturederror', (e) => {
     lastError = e.error.message;
   });
+  // A lost device is told by its promise at once (F-78 item 4); nothing is restored (the summary's `lastError`).
+  void device.lost.then((info) => {
+    lastError = `webgpu: device lost (${info.reason}): ${info.message}`;
+  });
 
   const writeSlots = (d: GpuDrawing) => {
     device.queue.writeTexture({ texture: d.slots }, d.slotValues, { bytesPerRow: d.slotValues.byteLength }, [

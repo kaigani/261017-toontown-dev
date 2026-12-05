@@ -333,6 +333,14 @@ pub mod macos {
         super::description(&labels, position)
     }
 
+    /// A second delegate object, not the one `install_delegates` sets (a test's stand-in for another library's delegate
+    /// on the menu bar: the install must leave it as it is, F-78 item 3). Main thread only.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn another_delegate(mtm: MainThreadMarker) -> Retained<ProtocolObject<dyn NSMenuDelegate>> {
+        ProtocolObject::from_retained(DescriptionDelegate::new(mtm))
+    }
+
     thread_local! {
         /// The one delegate (a menu holds its delegate weakly): made on the main thread, kept for the process.
         static DELEGATE: OnceCell<Retained<DescriptionDelegate>> = const { OnceCell::new() };

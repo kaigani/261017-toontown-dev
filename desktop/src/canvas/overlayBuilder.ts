@@ -30,7 +30,7 @@ import {
   tickGroups,
   type StagingDrawn,
 } from './sceneOverlay';
-import type { PlaneParts, StagingFurniture } from './sceneStaging';
+import type { PlaneParts } from './sceneStaging';
 
 export interface OrthoBuilt {
   /** The still part, anchored in the view plane's units (form 1.5, canvas format §14.3): drawn through `planeToView`,
@@ -251,9 +251,10 @@ export class OrthoOverlayBuilder {
         }
         shown.arms++;
       });
-      const f = split ? (vst?.furniture ?? null) : inViewOrder(st.furniture, planeToView);
+      const f = split ? (vst?.furniture ?? null) : st.furniture;
       if (f) {
         const hash = new Hash().s(f.tool).n(f.box[0]).n(f.box[1]).n(f.box[2]).n(f.box[3]);
+        if (f.corners) hash.ps(f.corners);
         for (const hd of f.handles) hash.s(hd.kind).n(hd.index).p(hd.at);
         if (f.pivot) hash.p(f.pivot);
         if (f.circle) hash.p(f.circle.centre).n(f.circle.radius);
@@ -273,20 +274,6 @@ export class OrthoOverlayBuilder {
     if (this.joinedMoving?.order !== mo) this.joinedMoving = { order: mo, tris: joined(movingParts) };
     return { still: this.joinedStill.tris, planeToView, moving: this.joinedMoving.tris, shown };
   }
-}
-
-/** The furniture with its box's ends in the order the view's box has them (the smaller view coordinate first): its
- *  corners are then drawn in the same order through a flipping mapping. */
-function inViewOrder(f: StagingFurniture | null, m: Affine): StagingFurniture | null {
-  if (!f) return null;
-  const [x0, y0, x1, y1] = f.box;
-  const box: StagingFurniture['box'] = [
-    m[0] < 0 ? x1 : x0,
-    m[3] < 0 ? y1 : y0,
-    m[0] < 0 ? x0 : x1,
-    m[3] < 0 ? y0 : y1,
-  ];
-  return { ...f, box };
 }
 
 function segmentHash(s: PlaneParts['segments'][number]): number {

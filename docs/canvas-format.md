@@ -498,8 +498,12 @@ redraws what it holds with it.
 - `segments[].outline`; `cameras[]` `position`, `wedge`, `handles`;
 - in `staging`: every point of `paths` (`points`, `motionPoints[].at`, `current`), `markers[].at`, `pivotPaths`,
   `ghosts`, `arms` (`from`, `to`);
-- in `staging.furniture`: `box` (its corners), `handles[].at`, `pivot`, `circle.centre`. The furniture's sizes stay in
-  view pixels: a handle's size and `circle.radius`.
+- in `staging.furniture`: `handles[].at`, `pivot`, `circle.centre`, and `corners` in place of `box`: the box the kernel
+  hits is axis-aligned in view pixels, which through a rotated view is no axis-aligned box in the plane, so a Top or Side
+  answer sends its four corners `[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]` (the view box's order) in plane units, and the
+  window maps them back and takes their extent: the kernel's box under any mapping (C61C-R1S-01). The furniture's sizes
+  stay in view pixels: a handle's size and `circle.radius` (a Top or Side mapping is a uniform scale with a rotation and
+  a flip, so a radius in view pixels needs no conversion).
 
 What the window draws keeps its sizes in view pixels whatever the zoom: line widths, a key's square, a tick's length, a
 handle, a disc (an offset added after the mapping; §14.3).
@@ -524,7 +528,11 @@ rebuilds them.
   from step (a): an older form is refused whole.
 - R12's points are two finite numbers in plane units for these views (unchanged rule, new unit); R15's ceilings
   unchanged.
+- **R20** A Top or Side answer of form 1.5 whose `staging.furniture` is not null gives `corners` (four points) and no
+  `box`; a Camera view's furniture gives `box` (view pixels) and no `corners`. Either refused whole.
 
 ### 14.5 Golden corpus
 
-The valid Top answers of §13.4 move to form 1.5 (plane units, `thinnedAt`), with one corrupt answer for R19.
+The valid Top answers of §13.4 move to form 1.5 (plane units, `thinnedAt`), with one corrupt answer for R19; a valid
+Top answer with furniture under a rotated mapping (`top-1.5-rotated.json`) and one corrupt answer for R20 (a Top
+furniture with `box`).

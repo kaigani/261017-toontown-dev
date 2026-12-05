@@ -56,8 +56,16 @@ fn main() {
     bar.addItem(&view_item);
     NSApplication::sharedApplication(mtm).setMainMenu(Some(&bar));
 
+    // The menu library sets its own delegate on the menu bar and reads it back: the install leaves it as it is (F-78
+    // item 3). A second object of the host's class stands in for it (the install would set its own, another object).
+    let library = menu_hint::macos::another_delegate(mtm);
+    bar.setDelegate(Some(&library));
     menu_hint::macos::install_delegates();
-    assert!(bar.delegate().is_none(), "the menu bar's delegate is left as it was");
+    let kept = bar.delegate().expect("the menu bar keeps a delegate");
+    assert!(
+        std::ptr::eq(Retained::as_ptr(&kept), Retained::as_ptr(&library)),
+        "the menu bar's delegate is the same object after the install"
+    );
     let on_view = view.delegate().expect("View has the description delegate");
     let on_staging = staging.delegate().expect("Staging Display has the description delegate");
 

@@ -92,6 +92,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R17-top-form.json': 'sceneForm: a Top or Side view answer is form 1.5',
     'R18-path-stamp.json': 'staging/paths/0/stamp: not a stamp',
     'R19-thinned-at.json': 'ortho/thinnedAt: missing',
+    // C61C-R1S-01 (§14.1): a Top furniture in plane units gives its four corners, not a box.
+    'R20-top-furniture-box.json': 'staging/furniture/corners: missing',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -126,6 +128,26 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
       segments: a.segmentsStamp,
     });
+  });
+
+  it("draws the kernel's furniture box through a rotated mapping (C61C-R1S-01, §14.1)", () => {
+    // The kernel's box in view pixels is [400, 200, 560, 300]; the answer gives its four corners in plane units
+    // through a mapping rotated by 37.3 degrees (`top-1.5-rotated.json`).
+    const a = parseSceneAnswer(load('valid', 'top-1.5-rotated.json')).scene;
+    const f = a.staging?.furniture;
+    const want = [400, 200, 560, 300];
+    f?.box.forEach((v, i) => {
+      expect(v).toBeCloseTo(want[i] ?? NaN, 2);
+    });
+    expect(f?.corners ?? null).toBeNull();
+    for (const h of f?.handles ?? []) {
+      expect(h.at[0]).toBeGreaterThanOrEqual(400 - 1e-2);
+      expect(h.at[0]).toBeLessThanOrEqual(560 + 1e-2);
+      expect(h.at[1]).toBeGreaterThanOrEqual(200 - 1e-2);
+      expect(h.at[1]).toBeLessThanOrEqual(300 + 1e-2);
+    }
+    // The plane parts keep the corners, in the view box's order (the anchored drawing's).
+    expect(a.plane?.staging?.furniture?.corners?.length).toBe(4);
   });
 
   it('maps a form 1.5 answer from plane units to view pixels by its planeToView (§14)', () => {

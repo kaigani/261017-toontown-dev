@@ -51,7 +51,11 @@ export interface StagingPath {
 
 export interface StagingFurniture {
   tool: string;
+  /** The box the kernel hits, view pixels, axis-aligned (a Top or Side answer's plane parts: the extent of `corners`). */
   box: Box4;
+  /** Form 1.5, a Top or Side answer's plane parts (§14.1, R20): the view box's four corners in plane units, in its order
+   *  (x0 y0, x1 y0, x1 y1, x0 y1); `null` in a Camera view and in the view-pixel copy. */
+  corners?: [Pt2, Pt2, Pt2, Pt2] | null;
   handles: { kind: 'corner' | 'side' | 'skew'; index: number; at: Pt2 }[];
   pivot: Pt2 | null;
   circle: { centre: Pt2; radius: number } | null;
@@ -217,11 +221,18 @@ export function toViewPixels(m: Readonly<Affine6>, plane: PlaneParts): PlanePart
   const f = st.furniture;
   let furniture: StagingFurniture | null = null;
   if (f) {
-    const [x0, y0] = p([f.box[0], f.box[1]]);
-    const [x1, y1] = p([f.box[2], f.box[3]]);
+    // The four corners mapped back: their extent is the kernel's box through any mapping, a rotated one included
+    // (C61C-R1S-01; two sorted diagonal corners lost the pairing).
+    const quad: Pt2[] = f.corners ?? [
+      [f.box[0], f.box[1]],
+      [f.box[2], f.box[1]],
+      [f.box[2], f.box[3]],
+      [f.box[0], f.box[3]],
+    ];
     furniture = {
       ...f,
-      box: [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)],
+      box: extent(quad.map(p)),
+      corners: null,
       handles: f.handles.map((h) => ({ ...h, at: p(h.at) })),
       pivot: f.pivot ? p(f.pivot) : null,
       circle: f.circle ? { ...f.circle, centre: p(f.circle.centre) } : null,
@@ -242,6 +253,13 @@ export function toViewPixels(m: Readonly<Affine6>, plane: PlaneParts): PlanePart
     furniture,
   };
   return { segments, cameras, staging };
+}
+
+/** The axis-aligned extent of points (`[minX, minY, maxX, maxY]`). */
+export function extent(points: readonly Pt2[]): Box4 {
+  const xs = points.map((q) => q[0]);
+  const ys = points.map((q) => q[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
 /** A Top or Side answer's geometry as read (form 1.5, canvas format §14): plane units, what the overlay's anchored
@@ -293,10 +311,22 @@ const HANDLE_KINDS = new Set(['corner', 'side', 'skew']);
 function furnitureOf(v: unknown): StagingFurniture | null {
   if (v === null) return null;
   const o = rec(v, 'staging/furniture');
-  const b = arr(o['box'], 'staging/furniture/box');
-  if (b.length !== 4) throw new TypeError('staging/furniture/box: not four numbers');
-  const box = b.map((x, i) => fin(x, `staging/furniture/box/${String(i)}`)) as Box4;
-  if (box[0] > box[2] || box[1] > box[3]) throw new TypeError('staging/furniture/box: min above max');
+  // R20 (§14.1): `corners` (a Top or Side answer, plane units) or `box` (view pixels), never both; the scene's parse
+  // checks which its view gives.
+  let box: Box4;
+  let corners: [Pt2, Pt2, Pt2, Pt2] | null = null;
+  if (o['corners'] !== undefined) {
+    if (o['box'] !== undefined) throw new TypeError('staging/furniture: both box and corners');
+    const q = arr(o['corners'], 'staging/furniture/corners');
+    if (q.length !== 4) throw new TypeError('staging/furniture/corners: not four points');
+    corners = q.map((p, i) => pt2(p, `staging/furniture/corners/${String(i)}`)) as [Pt2, Pt2, Pt2, Pt2];
+    box = extent(corners);
+  } else {
+    const b = arr(o['box'], 'staging/furniture/box');
+    if (b.length !== 4) throw new TypeError('staging/furniture/box: not four numbers');
+    box = b.map((x, i) => fin(x, `staging/furniture/box/${String(i)}`)) as Box4;
+    if (box[0] > box[2] || box[1] > box[3]) throw new TypeError('staging/furniture/box: min above max');
+  }
   const handles = arr(o['handles'], 'staging/furniture/handles').map((h, i) => {
     const at = `staging/furniture/handles/${String(i)}`;
     const r = rec(h, at);
@@ -317,6 +347,7 @@ function furnitureOf(v: unknown): StagingFurniture | null {
   return {
     tool: text(o['tool'], 'staging/furniture/tool'),
     box,
+    corners,
     handles,
     pivot: maybePt(o['pivot'], 'staging/furniture/pivot'),
     circle,

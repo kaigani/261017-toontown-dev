@@ -544,16 +544,17 @@ pub fn plane_answer(scene: &mut Value) {
             each(arm.get_mut("to"), &to_plane);
         });
         if let Some(fu) = st.get_mut("furniture").filter(|v| v.is_object()) {
+            // The box the kernel hits is axis-aligned in view pixels; through a rotated view it is no axis-aligned box
+            // in the plane, so its four corners are sent, in the view box's order (§14.1; C61C-R1S-01): mapped back,
+            // they give the kernel's box exactly (two sorted diagonal corners lost the pairing under a rotation).
             if let Some(bx) = fu.get("box").and_then(Value::as_array).cloned() {
                 let v: Vec<f64> = bx.iter().filter_map(Value::as_f64).collect();
                 if let [x0, y0, x1, y1] = v[..] {
-                    let mut corners = [json!([x0, y0]), json!([x1, y1])];
+                    let mut corners = vec![json!([x0, y0]), json!([x1, y0]), json!([x1, y1]), json!([x0, y1])];
                     corners.iter_mut().for_each(&to_plane);
-                    let xs = corners.iter().filter_map(|c| c[0].as_f64());
-                    let ys: Vec<f64> = corners.iter().filter_map(|c| c[1].as_f64()).collect();
-                    let xs: Vec<f64> = xs.collect();
-                    if let ([px0, px1], [py0, py1]) = (&xs[..], &ys[..]) {
-                        fu["box"] = json!([px0.min(*px1), py0.min(*py1), px0.max(*px1), py0.max(*py1)]);
+                    if let Some(o) = fu.as_object_mut() {
+                        o.remove("box");
+                        o.insert("corners".to_owned(), Value::Array(corners));
                     }
                 }
             }

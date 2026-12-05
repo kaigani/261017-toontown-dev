@@ -526,6 +526,35 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     }
   });
 
+  it('a new generation asks whole: the old engine’s held parts are dropped (C61C-R1S-02)', async () => {
+    const { host, model } = setup();
+    model.frame();
+    host.scenes[0]?.resolve(await top('top-1.5.json')); // generation 1
+    await flush();
+    model.frame();
+    model.markDirty();
+    expect(host.knowns[1]).toBeDefined();
+    host.scenes[1]?.resolve(await top('top-1.5.json'));
+    await flush();
+    model.frame();
+    model.setGeneration(2);
+    model.frame();
+    expect(host.knowns[2]).toBeUndefined();
+  });
+
+  it('an older generation’s late answer restores no held parts (C61C-R1S-02)', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // the ask of generation 1, in flight
+    model.setGeneration(2);
+    host.scenes[0]?.resolve(await top('top-1.5.json')); // generation 1's answer, late
+    await flush();
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(2);
+    expect(host.knowns[1]).toBeUndefined();
+  });
+
   it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
     const { host, model } = setup();
     model.frame();

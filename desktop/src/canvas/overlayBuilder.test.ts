@@ -10,7 +10,10 @@ import { OrthoOverlayBuilder } from './overlayBuilder';
 import type { Scene } from './scene';
 import { stagingTris } from './sceneOverlay';
 import {
+  extent,
   toViewPixels,
+  type PlaneParts,
+  type Pt2,
   type SceneOrthoCamera,
   type SceneSegment,
   type StagingOverlay,
@@ -92,14 +95,15 @@ const staging = (paths: StagingPath[]): StagingOverlay => ({
 /** A Top view 200 view pixels per field, y flipped, panned by `dx` and zoomed by `zoom`. */
 const mapping = (dx = 0, zoom = 1): Affine => [200 * zoom, 0, 0, -200 * zoom, 300 + dx, 400];
 
-/** A form 1.5 answer as `parseScene` gives it: the plane parts, and the same in view pixels. */
+/** A form 1.5 answer as `parseScene` gives it: the plane parts as the kernel sends them (`planeAnswer` of its
+ *  view-pixel scene: the furniture as four corners), and the same in view pixels. */
 const scene = (
   paths: StagingPath[],
   segments = [segment(0, true), segment(1), segment(2)],
   m: Affine = mapping(),
   viewType: 'top' | 'side' = 'top',
 ): Scene => {
-  const plane = { segments, cameras: [camera], staging: staging(paths) };
+  const plane = planeAnswer(toViewPixels(m, { segments, cameras: [camera], staging: staging(paths) }), m);
   const view = toViewPixels(m, plane);
   return {
     viewType,
@@ -110,12 +114,70 @@ const scene = (
 };
 
 /** `a` and `b` vertex by vertex, positions within a millionth of a pixel (the GPU's arithmetic aside). */
-function near(a: ViewTris, b: ViewTris, what: string): void {
+function near(a: ViewTris, b: ViewTris, what: string, within = 1e-6): void {
   expect(a.data.length, what).toBe(b.data.length);
   let worst = 0;
   for (let i = 0; i < a.data.length; i++)
     worst = Math.max(worst, Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)));
-  expect(worst, what).toBeLessThan(1e-6);
+  expect(worst, what).toBeLessThan(within);
+}
+
+/** A Top view 200 view pixels per field rotated by `degrees` (the view's own rotation, 05 §3.1), y flipped. */
+const rotated = (degrees: number): Affine => {
+  const c = Math.cos((degrees * Math.PI) / 180) * 200;
+  const s = Math.sin((degrees * Math.PI) / 180) * 200;
+  return [c, s, s, -c, 300, 400];
+};
+
+/** What the kernel's `canvas::plane_answer` does to its view-pixel parts (§14.1): every point by the inverse mapping,
+ *  rounded to 1e-6 field; the furniture's box as its four corners in the view box's order. */
+function planeAnswer(view: PlaneParts, m: Affine): PlaneParts {
+  const det = m[0] * m[3] - m[1] * m[2];
+  const [a, b, c, d] = [m[3] / det, -m[1] / det, -m[2] / det, m[0] / det];
+  const [e, f] = [-(a * m[4] + c * m[5]), -(b * m[4] + d * m[5])];
+  const r = (v: number) => Math.round(v * 1e6) / 1e6;
+  const q = (p: Pt2): Pt2 => [r(a * p[0] + c * p[1] + e), r(b * p[0] + d * p[1] + f)];
+  const st = view.staging;
+  const fu = st?.furniture ?? null;
+  const corners = fu
+    ? ([
+        [fu.box[0], fu.box[1]],
+        [fu.box[2], fu.box[1]],
+        [fu.box[2], fu.box[3]],
+        [fu.box[0], fu.box[3]],
+      ].map((p) => q(p as Pt2)) as [Pt2, Pt2, Pt2, Pt2])
+    : null;
+  return {
+    segments: view.segments.map((x) => ({ ...x, outline: x.outline.map(q) as [Pt2, Pt2, Pt2, Pt2] })),
+    cameras: view.cameras.map((x) => ({
+      ...x,
+      position: q(x.position),
+      wedge: x.wedge.map(q) as [Pt2, Pt2],
+      handles: x.handles.map(q) as [Pt2, Pt2],
+    })),
+    staging: st && {
+      ...st,
+      paths: st.paths.map((x) => ({
+        ...x,
+        points: x.points.map(q),
+        motionPoints: x.motionPoints.map((k) => ({ ...k, at: q(k.at) })),
+        current: x.current ? q(x.current) : null,
+      })),
+      markers: st.markers.map((k) => ({ ...k, at: q(k.at) })),
+      pivotPaths: st.pivotPaths.map((x) => ({ ...x, points: x.points.map(q) })),
+      ghosts: st.ghosts.map((x) => ({ ...x, points: x.points.map(q) })),
+      arms: st.arms.map((x) => ({ ...x, from: q(x.from), to: x.to.map(q) })),
+      furniture: fu &&
+        corners && {
+          ...fu,
+          box: extent(corners),
+          corners,
+          handles: fu.handles.map((h) => ({ ...h, at: q(h.at) })),
+          pivot: fu.pivot ? q(fu.pivot) : null,
+          circle: fu.circle ? { ...fu.circle, centre: q(fu.circle.centre) } : null,
+        },
+    },
+  };
 }
 
 describe('the incremental Top / Side overlay (ruling F-40 step 2, form 1.5)', () => {
@@ -200,5 +262,38 @@ describe('the incremental Top / Side overlay (ruling F-40 step 2, form 1.5)', ()
     const got = b.buildNow(s, true);
     expect(b.rebuilt).toBeGreaterThan(10);
     near(got.still.toView(flipped), stagingTris(s, true, true).tris, 'flipped');
+  });
+
+  it("draws what the kernel's own view-pixel scene draws, through a rotated mapping too (F-78 item 3)", () => {
+    // The kernel's view-pixel scene (its picks', renders' and the form 1.4 answer's), its plane answer as the kernel
+    // makes it, then the window's parse (`toViewPixels`) and build: the drawing equals the kernel scene's own drawing,
+    // the furniture's box included (C61C-R1S-01: two sorted diagonal corners lost the pairing under a rotation).
+    for (const m of [mapping(), rotated(45), rotated(37.3)]) {
+      const kernel = toViewPixels(m, {
+        segments: [segment(0, true), segment(1), segment(2)],
+        cameras: [camera],
+        staging: staging([path(0), path(1)]),
+      });
+      const plane = planeAnswer(kernel, m);
+      const window = {
+        viewType: 'top',
+        ortho: { planeToView: m, pixelsPerField: 200, thinnedAt: 200 },
+        ...toViewPixels(m, plane),
+        plane,
+      } as unknown as Scene;
+      const kernelScene = { viewType: 'top', ...kernel } as unknown as Scene;
+      for (const split of [true, false]) {
+        const got = new OrthoOverlayBuilder().buildNow(window, split);
+        const want = stagingTris(kernelScene, true, split);
+        // 1e-6 field of rounding through 200 view pixels per field.
+        near(got.still.toView(m), want.tris, `still ${m.join(',')} ${String(split)}`, 1e-3);
+        near(got.moving, want.moving, `moving ${m.join(',')} ${String(split)}`, 1e-3);
+      }
+      const box = (window as { staging: { furniture: { box: number[] } } }).staging.furniture.box;
+      const kbox = kernel.staging?.furniture?.box ?? [];
+      box.forEach((v, i) => {
+        expect(Math.abs(v - (kbox[i] ?? NaN)), `box ${m.join(',')}`).toBeLessThan(1e-3);
+      });
+    }
   });
 });

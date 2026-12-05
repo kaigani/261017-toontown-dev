@@ -143,4 +143,58 @@ fn plane_units_keep_every_part_through_a_pan_and_a_zoom_within_the_bucket() {
     }
     let far = answer(&h, Some(&known));
     assert_ne!(far["ortho"]["thinnedAt"], first["ortho"]["thinnedAt"], "past the bucket");
+    // Past the bucket the path is thinned again (F-78 item 3): sent whole, with another set of points than the first
+    // answer's (in plane units both, so the same points would be the same values).
+    let again = far["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).unwrap();
+    assert!(again.get("kept").is_none(), "past the bucket the path is sent whole: {again}");
+    assert_ne!(again["points"], path["points"], "past the bucket the thinning changes");
+}
+
+/// C61C-R1S-01 (ruling F-78 item 1): through a rotated Top view the furniture's four plane corners, mapped back by the
+/// answer's own mapping, are the box the kernel hits (view pixels, axis-aligned), and the handles lie in it.
+#[test]
+fn the_furniture_through_a_rotated_view_is_the_box_the_kernel_hits() {
+    for degrees in [45.0, 37.3] {
+        let h = ready();
+        ok(&h, "anim.tool.set", json!({"tool": "rotate"}));
+        ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [BOB]}));
+        ok(&h, "view.rotation.set", json!({"viewId": "topView", "degrees": degrees}));
+        let kernel = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
+        let b: Vec<f64> =
+            kernel["staging"]["furniture"]["box"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let plane = answer(&h, None);
+        let fu = &plane["staging"]["furniture"];
+        assert!(fu.get("box").is_none(), "{degrees}: the plane answer sends corners, not a box: {fu}");
+        // The window's corpus answer has the same members (desktop/src/canvas/testdata/scene/valid).
+        let corpus = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../desktop/src/canvas/testdata/scene/valid/top-1.5-rotated.json");
+        let corpus: Value = serde_json::from_str(&std::fs::read_to_string(corpus).unwrap()).unwrap();
+        let keys = |v: &Value| v.as_object().unwrap().keys().cloned().collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            keys(fu),
+            keys(&corpus["scene"]["staging"]["furniture"]),
+            "{degrees}: the corpus furniture's members"
+        );
+        let m: Vec<f64> =
+            plane["ortho"]["planeToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        assert!(m[1].abs() > 1e-6, "{degrees}: the mapping is rotated: {m:?}");
+        let view = |p: &Value| {
+            let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+            (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+        };
+        let corners: Vec<(f64, f64)> = fu["corners"].as_array().unwrap().iter().map(view).collect();
+        let want = [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])];
+        assert_eq!(corners.len(), 4);
+        for (got, want) in corners.iter().zip(want) {
+            // 1e-6 field of rounding through the mapping's scale.
+            assert!((got.0 - want.0).abs() < 1e-2 && (got.1 - want.1).abs() < 1e-2, "{degrees}: {corners:?} vs {b:?}");
+        }
+        for hd in fu["handles"].as_array().unwrap() {
+            let (x, y) = view(&hd["at"]);
+            assert!(
+                x >= b[0] - 1e-2 && x <= b[2] + 1e-2 && y >= b[1] - 1e-2 && y <= b[3] + 1e-2,
+                "{degrees}: {hd} in {b:?}"
+            );
+        }
+    }
 }

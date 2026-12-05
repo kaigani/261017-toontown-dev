@@ -178,6 +178,8 @@ export class CanvasModel {
     if (this.generation === generation) return;
     this.generation = generation;
     this.dropAll();
+    // §13.1: a new generation's first ask names no stamps (C61C-R1S-02); the held parts were the old engine's.
+    this.held = { paths: new Map(), segments: null };
     this.dirty = true;
   }
 
@@ -276,7 +278,9 @@ export class CanvasModel {
         }
         try {
           const answer = parseSceneAnswer(assembled);
-          this.held = heldOf(assembled);
+          // An older generation's late answer restores nothing (C61C-R1S-02): it is discarded when applied, and its
+          // parts are not this engine's.
+          if (this.generation === null || answer.generation >= this.generation) this.held = heldOf(assembled);
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
             ? {

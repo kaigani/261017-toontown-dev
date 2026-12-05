@@ -574,6 +574,11 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     s['staging'] == null || viewTypeRaw === 'drawing'
       ? null
       : stagingOf(s['staging'], formMinor(sceneForm) >= 4);
+  // R20 (§14.1): a Top or Side furniture gives its corners in plane units, a Camera view's its box in view pixels.
+  const fu = staging?.furniture ?? null;
+  if (fu && orthographic && !fu.corners) throw new TypeError('staging/furniture/corners: missing');
+  if (fu && !orthographic && fu.corners)
+    throw new TypeError('staging/furniture/corners: only a Top or Side view answer has them');
   const plane: PlaneParts | null = ortho && segments && cameras ? { segments, cameras, staging } : null;
   const view = ortho && plane ? toViewPixels(ortho.planeToView, plane) : null;
   const coloursRaw = obj(s['colours']);

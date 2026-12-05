@@ -157,9 +157,10 @@ export function drawArm(t: Pen, a: StagingOverlay['arms'][number]): void {
 /** The scene tool's furniture over the selection (§12.2): its box, handles, pivot cross and circle (sizes in view
  *  pixels). */
 export function drawFurniture(moving: Pen, f: StagingFurniture): { handles: number; circle: boolean } {
+  // A Top or Side answer's plane parts draw the four corners (§14.1); the view pixels draw the box.
   const b = f.box;
   moving.polyline(
-    [
+    f.corners ?? [
       [b[0], b[1]],
       [b[2], b[1]],
       [b[2], b[3]],

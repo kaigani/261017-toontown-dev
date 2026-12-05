@@ -342,6 +342,11 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   const counters = { drawn: 0, staticRedraws: 0, staticReuses: 0 };
   let lastError: string | null = null;
   let errorReadAt = -Infinity;
+  // A lost context is told by its event at once, not by the error read (which runs at most every 250 ms; F-78 item 4).
+  // Nothing is restored: the canvas reports it (the summary's `lastError`) until the window starts again.
+  canvas.addEventListener('webglcontextlost', () => {
+    lastError = 'webgl2: context lost';
+  });
 
   const slotTexture = (d: GpuDrawing) => {
     gl.bindTexture(gl.TEXTURE_2D, d.slots);
