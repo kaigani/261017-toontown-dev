@@ -13,6 +13,7 @@ import {
   orthoOf,
   segmentsOf,
   stampOf,
+  toViewPixels,
   stagingOf,
   type SceneOrtho,
   type SceneOrthoCamera,
@@ -547,8 +548,8 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     if (s['selection'] != null) throw new TypeError('selection: a Camera view answer has none');
   } else if (orthographic) {
     // R17 (form 1.4, docs/canvas-format.md §13): a Top or Side answer of an older form is refused whole, not half-read.
-    if (formMinor(sceneForm) < 4)
-      throw new TypeError(`sceneForm: a Top or Side view answer is form 1.4, not ${sceneForm}`);
+    if (formMinor(sceneForm) < 5)
+      throw new TypeError(`sceneForm: a Top or Side view answer is form 1.5, not ${sceneForm}`);
     // R11: a Top or Side answer has its mapping, segments and cameras, no drawings, no camera image, no overlays.
     frame = positiveInt(s['frame'], 'frame');
     if (entries.length > 0) throw new TypeError('entries: a Top or Side view answer has none');
@@ -560,6 +561,16 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
   // R14: the Top and Side views' members belong to those views.
   if (!orthographic && (s['ortho'] != null || s['segments'] != null || s['cameras'] != null))
     throw new TypeError('ortho: only a Top or Side view answer has a plane mapping, segments and cameras');
+  // Form 1.5 (§14): the Top and Side views' geometry comes in plane units, mapped once to view pixels here (R19 first).
+  const ortho = orthographic ? orthoOf(s['ortho']) : null;
+  if (ortho?.thinnedAt === null) throw new TypeError('ortho/thinnedAt: missing');
+  const segments = orthographic ? segmentsOf(s['segments']) : null;
+  const cameras = orthographic ? orthoCamerasOf(s['cameras']) : null;
+  const staging =
+    s['staging'] == null || viewTypeRaw === 'drawing'
+      ? null
+      : stagingOf(s['staging'], formMinor(sceneForm) >= 4);
+  if (ortho && segments && cameras) toViewPixels(ortho.planeToView, segments, cameras, staging);
   const coloursRaw = obj(s['colours']);
   if (!coloursRaw) throw new TypeError('colours: not an object');
   const colours: Record<string, Rgba> = {};
@@ -595,15 +606,12 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       textEdit: textEditOf(s['textEdit']),
       textBoxes: textBoxesOf(s['textBoxes']),
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,
-      ortho: orthographic ? orthoOf(s['ortho']) : null,
-      segments: orthographic ? segmentsOf(s['segments']) : null,
+      ortho,
+      segments,
       // R18: a form 1.4 Top or Side answer's segments carry their stamp.
       segmentsStamp: orthographic ? stampOf(s['segmentsStamp'], 'segmentsStamp') : null,
-      cameras: orthographic ? orthoCamerasOf(s['cameras']) : null,
-      staging:
-        s['staging'] == null || viewTypeRaw === 'drawing'
-          ? null
-          : stagingOf(s['staging'], formMinor(sceneForm) >= 4),
+      cameras,
+      staging,
     },
   };
 }

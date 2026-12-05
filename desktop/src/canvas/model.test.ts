@@ -481,7 +481,7 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     const { host, model } = setup();
     model.frame();
     expect(host.knowns[0]).toBeUndefined();
-    host.scenes[0]?.resolve(await top('top-1.4.json'));
+    host.scenes[0]?.resolve(await top('top-1.5.json'));
     await flush();
     model.frame();
     const shown = model.scene;
@@ -489,7 +489,7 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     const known = host.knowns[1] as { paths: Record<string, string>; segments: string } | undefined;
     expect(Object.values(known?.paths ?? {}).length).toBeGreaterThan(0);
     expect(known?.segments).toMatch(/^[0-9a-f]{16}$/);
-    host.scenes[1]?.resolve(await top('top-1.4-kept.json'));
+    host.scenes[1]?.resolve(await top('top-1.5-kept.json'));
     await flush();
     model.frame();
     expect(model.scene).toEqual(shown);
@@ -498,7 +498,7 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
   it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
     const { host, model } = setup();
     model.frame();
-    host.scenes[0]?.resolve(await top('top-1.4-kept.json'));
+    host.scenes[0]?.resolve(await top('top-1.5-kept.json'));
     await flush();
     model.frame();
     expect(model.scene).toBeNull();
