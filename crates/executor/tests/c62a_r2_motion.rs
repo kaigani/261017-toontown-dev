@@ -2,6 +2,7 @@
 //! row's command and its effect on the document, the pick order (a point of the selected node, its current-frame
 //! indicator, the path between points), the temporary Select, locked nodes, and the press's grab for the window.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+#![allow(dead_code, unused_imports, reason = "review: helpers copied whole from the builder's test (F-71's lint-only rule)")]
 
 mod common;
 

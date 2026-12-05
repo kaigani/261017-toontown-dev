@@ -3,6 +3,7 @@
 //! `syncFrame` as the Sync flag and `view` as the view object `.view.set` answers as `state`; `.view.set`'s zooms and
 //! fit; the host-only `shell.functionEditor` on each change and only then; nothing shown is `anim.notFound`.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+#![allow(dead_code, unused_imports, reason = "review: helpers copied whole from the builder's test (F-71's lint-only rule)")]
 
 mod common;
 

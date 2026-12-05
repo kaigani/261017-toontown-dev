@@ -94,19 +94,27 @@ fn plane_units_keep_every_part_through_a_pan_and_a_zoom_within_the_bucket() {
     assert!(first["ortho"]["thinnedAt"].as_f64().unwrap() > 0.0);
     // Bob's last keyframe is at scene X 4, Z 0: plane (4, 0) in the Top view.
     let bob = ok(&h, "element.get", json!({"elementId": BOB}))["id"].as_str().unwrap().to_owned();
-    let path = first["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).unwrap().clone();
-    let last = path["motionPoints"].as_array().unwrap().iter().find(|q| q["frame"] == json!(24.0)).unwrap()["at"].clone();
+    let path =
+        first["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).unwrap().clone();
+    let last =
+        path["motionPoints"].as_array().unwrap().iter().find(|q| q["frame"] == json!(24.0)).unwrap()["at"].clone();
     assert!((last[0].as_f64().unwrap() - 4.0).abs() < 1e-6 && last[1].as_f64().unwrap().abs() < 1e-6, "{last}");
     let known = known_of(&first);
     ok(&h, "view.pan.set", json!({"viewId": "topView", "by": {"x": 37, "y": -11}}));
     let panned = answer(&h, Some(&known));
-    assert!(panned["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()), "a pan keeps the paths");
+    assert!(
+        panned["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()),
+        "a pan keeps the paths"
+    );
     assert_eq!(panned["segments"], json!({"kept": first["segmentsStamp"]}), "and the segments");
     assert_ne!(panned["ortho"]["planeToView"], first["ortho"]["planeToView"], "the new mapping is sent");
     ok(&h, "view.zoom.set", json!({"viewId": "topView", "steps": 1}));
     let zoomed = answer(&h, Some(&known));
     assert_eq!(zoomed["ortho"]["thinnedAt"], first["ortho"]["thinnedAt"], "one step stays in the bucket");
-    assert!(zoomed["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()), "a zoom within the bucket keeps the paths");
+    assert!(
+        zoomed["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()),
+        "a zoom within the bucket keeps the paths"
+    );
     for _ in 0..4 {
         ok(&h, "view.zoom.set", json!({"viewId": "topView", "steps": 1}));
     }

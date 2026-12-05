@@ -23,6 +23,13 @@ REVIEWER_FILES = {
     'crates/executor/tests/c61p_r2_batch.rs': 'M6 C6.1p round 2 (headless)',
     'crates/executor/tests/c61p_r2_memory.rs': 'M6 C6.1p round 2 (headless)',
     'crates/executor/tests/c61p_r2_revisions.rs': 'M6 C6.1p round 2 (headless)',
+    # Merged unchanged under ruling F-72 (M6 C6.2a round 2, headless; `review/m6-c62a-r2` at `d9d8eaff`); the format
+    # skip list by F-71's lint-only rule.
+    'crates/executor/tests/c62a_r2_motion.rs': 'M6 C6.2a round 2 (headless)',
+    'crates/executor/tests/c62a_r2_offset.rs': 'M6 C6.2a round 2 (headless)',
+    'crates/executor/tests/c62a_r2_record.rs': 'M6 C6.2a round 2 (headless)',
+    'crates/executor/tests/c62a_r2_samples.rs': 'M6 C6.2a round 2 (headless)',
+    'crates/executor/tests/c62a_r2_sync.rs': 'M6 C6.2a round 2 (headless)',
 }
 
 

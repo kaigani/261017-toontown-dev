@@ -4,6 +4,7 @@
 //! earlier ones (05 14.3 item 6); the current frame, one undo step, the event, the range extension; the refusals; the
 //! options in one state.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+#![allow(dead_code, unused_imports, reason = "review: helpers copied whole from the builder's test (F-71's lint-only rule)")]
 #![allow(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
