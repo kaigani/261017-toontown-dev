@@ -76,12 +76,7 @@ export function drawCamera(t: Pen, c: SceneOrthoCamera): void {
 }
 
 /** The Top and Side views' composition: each element edge-on, each camera with its wedge (§12.1). */
-export function orthoTris(
-  scene: Scene,
-  t: Pen,
-  shown: StagingDrawn['shown'],
-  moving: Pen = t,
-): void {
+export function orthoTris(scene: Scene, t: Pen, shown: StagingDrawn['shown'], moving: Pen = t): void {
   for (const s of scene.segments ?? []) {
     drawSegment(s.selected ? moving : t, s);
     shown.segments++;

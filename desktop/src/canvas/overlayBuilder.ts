@@ -169,8 +169,7 @@ export class OrthoOverlayBuilder {
     if (orthogonal) {
       const view = scene.segments ?? [];
       const stamp = scene.plane ? (scene.segmentsStamp ?? null) : null;
-      const known =
-        stamp !== null && this.segmentHashes?.stamp === stamp ? this.segmentHashes.hashes : null;
+      const known = stamp !== null && this.segmentHashes?.stamp === stamp ? this.segmentHashes.hashes : null;
       const hashes: number[] = [];
       plane.segments.forEach((s, i) => {
         const v = view[i];
@@ -281,7 +280,12 @@ export class OrthoOverlayBuilder {
 function inViewOrder(f: StagingFurniture | null, m: Affine): StagingFurniture | null {
   if (!f) return null;
   const [x0, y0, x1, y1] = f.box;
-  const box: StagingFurniture['box'] = [m[0] < 0 ? x1 : x0, m[3] < 0 ? y1 : y0, m[0] < 0 ? x0 : x1, m[3] < 0 ? y0 : y1];
+  const box: StagingFurniture['box'] = [
+    m[0] < 0 ? x1 : x0,
+    m[3] < 0 ? y1 : y0,
+    m[0] < 0 ? x0 : x1,
+    m[3] < 0 ? y0 : y1,
+  ];
   return { ...f, box };
 }
 

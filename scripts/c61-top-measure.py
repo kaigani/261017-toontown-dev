@@ -1,6 +1,11 @@
 """M6 C6.1b: the Top view's frame budget in the running application (plan §11 row 1; design note 4 §6; ruling D-33).
 
 Usage: python scripts/c61-top-measure.py <toontown binary> <out dir> [--bounds workstation|ci] [--drags N]
+       [--scene plan|sample] [--profile]
+
+`--scene sample` (M6 C6.1c, ruling F-49 item 3: the sample scene's figures beside the plan scene's): 10 drawing elements
+in a row at the table's centre and 2 pegs keyed the same way, the plan §11 CI shape's 10-element answer; the drags move
+G5. Its release to frame has plan §11 row 5's bound (50 ms p95); its other phases are reported beside the plan scene's.
 
 Launches the product with `--canvas-metrics`, drives it over attached mode and reads the Top view canvas's own
 measurements from its UI-tree value (desktop/src/canvas/metrics.ts) on plan §11's scene: 1,000 drawing elements spread
@@ -85,16 +90,18 @@ async def wait_for(session, pred, bound: float, what: str, run) -> dict:
     return s
 
 
-async def build(session, run) -> str | None:
-    """The plan's §11 scene; answers the first drawing element's id."""
+async def build(session, run, sample: bool = False) -> str | None:
+    """The plan's §11 scene (or, `sample`, the sample scene: 10 elements and 2 pegs); answers the dragged element's id
+    (G500, the sample scene's G5)."""
     rc = e2e.run_cmd
     await rc(session, "project.create", {"name": "TopMeasure", "onUnsaved": "fail"})
     first = None
-    for g in range(10):
+    groups, per, pegs, dragged = (1, 10, 2, "G5") if sample else (10, 100, 200, "G500")
+    for g in range(groups):
         steps = []
-        for i in range(100):
+        for i in range(per):
             n = g * 100 + i
-            x, z = (n % 40 - 20) * 0.6, (n // 40 - 12) * 0.6
+            x, z = ((n - 5) * 0.6, 0.0) if sample else ((n % 40 - 20) * 0.6, (n // 40 - 12) * 0.6)
             steps += [
                 {"id": "element.create", "params": {"type": "drawing", "name": f"G{n}"}, "as": f"e{i}"},
                 {"id": "element.drawing.create", "params": {"elementId": f"$e{i}.result.elementIds.0", "name": "1",
@@ -108,15 +115,15 @@ async def build(session, run) -> str | None:
         if env.get("status") not in ("ok", None):
             run.check(False, "the 1,000 elements build", env.get("error"))
             return None
-        if first is None and g == 5:
+        if first is None and g == (0 if sample else 5):
             found = (await rc(session, "element.list", {})).get("result") or {}
             els = found.get("elements") if isinstance(found, dict) else found
-            first = next((e.get("id") for e in els or [] if e.get("name") == "G500"), None)
+            first = next((e.get("id") for e in els or [] if e.get("name") == dragged), None)
     # 200 pegs, each keyed every 4 frames over 48 frames (12 position keys), 25 pegs a batch (13 steps each: a batch of
     # 70 once passed the 30 s command budget).
-    for start in range(0, 200, 25):
+    for start in range(0, pegs, 25):
         steps = []
-        for k in range(start, min(200, start + 25)):
+        for k in range(start, min(pegs, start + 25)):
             j = k - start
             steps.append({"id": "element.create", "params": {"type": "peg", "name": f"P{k}"}, "as": f"p{j}"})
             for f in range(1, 49, 4):
@@ -179,7 +186,8 @@ def profile_summary(profile: dict, top: int = 30) -> list:
             for k, v in sorted(self_us.items(), key=lambda kv: -kv[1])[:top]]
 
 
-async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_port: int | None = None) -> None:
+async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_port: int | None = None,
+                  sample: bool = False) -> None:
     from contextlib import AsyncExitStack
 
     async with AsyncExitStack() as stack:
@@ -205,7 +213,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
             await asyncio.sleep(0.5)
         record["control"] = control
         started = time.monotonic()
-        first = await build(session, run)
+        first = await build(session, run, sample)
         record["buildSeconds"] = round(time.monotonic() - started, 1)
         if not first:
             return
@@ -335,6 +343,7 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--bounds", choices=["workstation", "ci"], default="ci")
     ap.add_argument("--drags", type=int, default=20)
+    ap.add_argument("--scene", choices=["plan", "sample"], default="plan")
     ap.add_argument("--profile", action="store_true",
                     help="record the page's CPU profile over the navigation (the webview's debugging port, this run only)")
     a = ap.parse_args()
@@ -354,7 +363,7 @@ def main() -> int:
     (user / "Settings" / "preferences.json").write_text(json.dumps(
         {"format": "toontown-settings", "kind": "preferences", "formatVersion": "1.0", "data": seed}), encoding="utf-8")
     discovery = out / "discovery.json"
-    record: dict = {"bounds": a.bounds}
+    record: dict = {"bounds": a.bounds, "scene": a.scene}
     started = time.monotonic()
     try:
         proc = measure42.launch(a.app, user, discovery, None)
@@ -362,7 +371,7 @@ def main() -> int:
         try:
             d = e2e.wait_discovery(discovery, proc)
             asyncio.run(measure(d["endpoint"], d["token"], run, record, BOUNDS[a.bounds], a.drags,
-                                d39.CDP_PORT if a.profile else None))
+                                d39.CDP_PORT if a.profile else None, a.scene == "sample"))
         finally:
             e2e.stop(proc)
         assess(record, BOUNDS[a.bounds], run)

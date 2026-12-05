@@ -442,7 +442,15 @@ export class AnchorPen implements Pen {
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2;
       const a1 = ((i + 1) / n) * Math.PI * 2;
-      this.tri(at, ZERO, at, [Math.cos(a0) * r, Math.sin(a0) * r], at, [Math.cos(a1) * r, Math.sin(a1) * r], c);
+      this.tri(
+        at,
+        ZERO,
+        at,
+        [Math.cos(a0) * r, Math.sin(a0) * r],
+        at,
+        [Math.cos(a1) * r, Math.sin(a1) * r],
+        c,
+      );
     }
   }
 

@@ -64,7 +64,16 @@ const staging = (paths: StagingPath[]): StagingOverlay => ({
   markers: paths.flatMap((p) =>
     [1, 2, 3].map((f) => ({ nodeId: p.nodeId, frame: f, at: p.points[f] ?? [0, 0] })),
   ),
-  pivotPaths: [{ nodeId: 'piv', points: [[0, 0], [0.1, 0.2], [0.3, 0.1]] }],
+  pivotPaths: [
+    {
+      nodeId: 'piv',
+      points: [
+        [0, 0],
+        [0.1, 0.2],
+        [0.3, 0.1],
+      ],
+    },
+  ],
   ghosts: [],
   arms: [{ pegId: 'peg', from: [0.1, 0.1], to: [[0.4, 0.3]], elementIds: ['el_0'] }],
   nudge: null,
@@ -104,7 +113,8 @@ const scene = (
 function near(a: ViewTris, b: ViewTris, what: string): void {
   expect(a.data.length, what).toBe(b.data.length);
   let worst = 0;
-  for (let i = 0; i < a.data.length; i++) worst = Math.max(worst, Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)));
+  for (let i = 0; i < a.data.length; i++)
+    worst = Math.max(worst, Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)));
   expect(worst, what).toBeLessThan(1e-6);
 }
 
@@ -172,7 +182,11 @@ describe('the incremental Top / Side overlay (ruling F-40 step 2, form 1.5)', ()
     // A new stamp: the path is hashed and drawn again (its line; its node and ticks by their own hashes).
     const got = b.buildNow(scene([stamped(0, 'a2', 0.05), stamped(1, 'b')]), true);
     expect(b.rebuilt).toBe(1);
-    near(got.still.toView(got.planeToView), stagingTris(scene([path(0, 0.05), path(1)]), true, true).tris, 'a2');
+    near(
+      got.still.toView(got.planeToView),
+      stagingTris(scene([path(0, 0.05), path(1)]), true, true).tris,
+      'a2',
+    );
   });
 
   it('another direction (the Side view, a flip) draws every item again', () => {
