@@ -23,7 +23,7 @@
         "playback": "",
         "agentIndicator": "Agent: mcp"
       },
-      "drawn": "Status Bar"
+      "drawn": ""
     },
     {
       "at": "escape submenu header",
@@ -59,7 +59,7 @@
         "playback": "",
         "agentIndicator": "Agent: mcp"
       },
-      "drawn": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      "drawn": ""
     },
     {
       "at": "outside enabled Status Bar",
@@ -83,7 +83,7 @@
         "playback": "",
         "agentIndicator": "Agent: mcp"
       },
-      "drawn": "Status Bar"
+      "drawn": ""
     },
     {
       "at": "outside submenu header",
@@ -119,7 +119,7 @@
         "playback": "",
         "agentIndicator": "Agent: mcp"
       },
-      "drawn": "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      "drawn": ""
     },
     {
       "at": "choose enabled Status Bar",
@@ -143,7 +143,7 @@
         "playback": "",
         "agentIndicator": "Agent: mcp"
       },
-      "drawn": "Status Bar"
+      "drawn": ""
     },
     {
       "at": "choose submenu header",
@@ -180,6 +180,30 @@
         "agentIndicator": "Agent: mcp"
       },
       "drawn": null
+    },
+    {
+      "at": "toolbar Grid",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
+    },
+    {
+      "at": "nothing",
+      "kernel": {
+        "visible": true,
+        "description": "",
+        "context": "Scene-1 \u00b7 frame 1",
+        "pointer": "",
+        "playback": "",
+        "agentIndicator": "Agent: mcp"
+      },
+      "drawn": ""
     }
   ],
   "menus": [

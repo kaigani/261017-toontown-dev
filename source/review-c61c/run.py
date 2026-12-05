@@ -15,7 +15,7 @@ D.front=safe_front
 async def test(t,n):
  out={'step':n,'checks':[]};c=t.cmd
  try:
-  if n in (8,9):
+  if n in (8,9,81):
    from menu import check
    out=await check(t,n,D,old);return
   run=M.e2e.Run(t.work)
