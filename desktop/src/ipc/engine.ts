@@ -611,7 +611,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         // window played goes by the notice, as any other source of change).
         const trip = request.agentRequest === undefined && sceneViews.size > 0;
         const v = await transport.invoke('gesture_commit', {
-          json: gestureJson(trip ? { ...request, generation, scenes: sceneAsks() } : { ...request, generation }),
+          json: gestureJson(
+            trip ? { ...request, generation, scenes: sceneAsks() } : { ...request, generation },
+          ),
         });
         return (
           asEnvelope(trip ? unwrapScenes(v) : v) ??

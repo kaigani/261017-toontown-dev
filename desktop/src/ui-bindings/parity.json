@@ -25041,6 +25041,54 @@
       "file": "desktop/src/panels/TransformFields.tsx"
     },
     {
+      "command": "anim.function.curveType.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.add",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.duplicate",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.remove",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.key.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.list",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.function.preset.apply",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.syncFrame.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "anim.functionEditor.view.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
       "command": "anim.key.list",
       "file": "desktop/src/panels/ElementPage.tsx"
     },
@@ -25223,6 +25271,10 @@
     {
       "command": "edit.selection.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "edit.selection.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
     },
     {
       "command": "element.collapsed.set",
@@ -27691,6 +27743,78 @@
       ]
     },
     {
+      "command": "anim.function.curveType.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.get",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.add",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.duplicate",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.remove",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.key.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.list",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.function.preset.apply",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.get",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.syncFrame.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.functionEditor.view.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "anim.hierarchy.attach",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
@@ -27858,6 +27982,7 @@
     {
       "command": "app.context.changed",
       "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx"
       ]
     },
@@ -28351,6 +28476,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -28731,6 +28857,12 @@
       ]
     },
     {
+      "command": "edit.nothingToUndo",
+      "files": [
+        "desktop/src-tauri/src/ipc.rs"
+      ]
+    },
+    {
       "command": "edit.paste",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
@@ -28747,7 +28879,9 @@
     {
       "command": "edit.redo",
       "files": [
-        "desktop/src-tauri/src/menu.rs"
+        "desktop/src-tauri/src/ipc.rs",
+        "desktop/src-tauri/src/menu.rs",
+        "desktop/src/ipc/engine.ts"
       ]
     },
     {
@@ -28769,6 +28903,19 @@
       "command": "edit.selection.get",
       "files": [
         "desktop/src/canvas/CanvasView.tsx"
+      ]
+    },
+    {
+      "command": "edit.selection.set",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "edit.undo",
+      "files": [
+        "desktop/src-tauri/src/ipc.rs",
+        "desktop/src/ipc/engine.ts"
       ]
     },
     {
@@ -29102,6 +29249,96 @@
         "desktop/src-tauri/src/diagnostics.rs",
         "desktop/src-tauri/src/spikes/tablet/mod.rs",
         "desktop/src-tauri/src/timing_check.rs"
+      ]
+    },
+    {
+      "command": "functionEditor.addKey",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.channel",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.constant",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.curveType",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.deleteKey",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.fit",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.frame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.grid",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.header",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.plot",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.projection",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.reshape",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.syncFrame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.value",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.values",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
     },
     {
@@ -30129,6 +30366,12 @@
         "desktop/src/App.tsx",
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "shell.functionEditor",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
     },
     {

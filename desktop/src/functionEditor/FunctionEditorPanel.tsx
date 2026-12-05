@@ -8,117 +8,16 @@ import { useActions } from '../shell/actionsApi';
 import { NumericField } from '../shell/NumericField';
 import { useShell } from '../state/context';
 import {
-  drawPlot,
-  frameAt,
-  hitTest,
-  parsePlot,
-  timingRange,
-  valueAt,
-  type Plot,
-  type PlotHit,
-} from './plot';
-
-/** `anim.functionEditor.get`'s answer (ruling F-61). */
-export interface EditorState {
-  nodeId: string;
-  channel: string;
-  projection: string;
-  selectedFrames: number[];
-  syncFrame: boolean;
-  view: { grid: boolean; zoomX: number; zoomY: number; showPanel: boolean; showToolbars: boolean; panelSide: string };
-}
-
-/** One channel of `anim.function.list`. */
-export interface ListedChannel {
-  channel: string;
-  curveType: string | null;
-  keyCount: number;
-  allowedCurveTypes: string[];
-}
-
-/** The path channel: its plot is one projection (05 §11.4); its key commands name `position.<axis>`. */
-export const PATH = 'position';
-export const EASINGS = [
-  'constant',
-  'linear',
-  'easeInOut',
-  'fastInOut',
-  'extremeEaseInOut',
-  'extremeFastInOut',
-  'slowAcceleration',
-  'slowDeceleration',
-] as const;
-
-/** The channel the key commands take: a path projection's coordinate, else the channel. */
-export function functionOf(s: Pick<EditorState, 'channel' | 'projection'>): string {
-  return s.channel === PATH ? `${PATH}.${s.projection || 'x'}` : s.channel;
-}
-
-export function editorStateOf(v: unknown): EditorState | null {
-  if (typeof v !== 'object' || v === null) return null;
-  const o = v as Record<string, unknown>;
-  const view = (typeof o['view'] === 'object' && o['view'] !== null ? o['view'] : {}) as Record<string, unknown>;
-  if (typeof o['nodeId'] !== 'string' || typeof o['channel'] !== 'string') return null;
-  return {
-    nodeId: o['nodeId'],
-    channel: o['channel'],
-    projection: typeof o['projection'] === 'string' ? o['projection'] : '',
-    selectedFrames: Array.isArray(o['selectedFrames'])
-      ? (o['selectedFrames'] as unknown[]).filter((f): f is number => typeof f === 'number')
-      : [],
-    syncFrame: o['syncFrame'] === true,
-    view: {
-      grid: view['grid'] !== false,
-      zoomX: typeof view['zoomX'] === 'number' ? view['zoomX'] : 1,
-      zoomY: typeof view['zoomY'] === 'number' ? view['zoomY'] : 1,
-      showPanel: view['showPanel'] !== false,
-      showToolbars: view['showToolbars'] !== false,
-      panelSide: typeof view['panelSide'] === 'string' ? view['panelSide'] : 'right',
-    },
-  };
-}
-
-/** The interim modifiers of the plot (SI-237, SI-241). */
-export function plotAction(
-  hit: PlotHit,
-  mods: { alt: boolean; primary: boolean; shift: boolean },
-  moved: boolean,
-): 'add' | 'remove' | 'duplicate' | 'timing' | 'value' | 'handle' | 'select' | 'none' {
-  if (!moved) {
-    if (mods.alt && hit.kind === 'curve') return 'add';
-    if (mods.alt && hit.kind === 'key') return 'remove';
-    return hit.kind === 'key' || hit.kind === 'controlPoint' ? 'select' : 'none';
-  }
-  if (hit.kind === 'handle') return 'handle';
-  if (hit.kind !== 'key') return 'none';
-  if (mods.primary) return 'duplicate';
-  if (mods.shift) return 'timing';
-  return 'value';
-}
-
-/** The dragged key's edit (`anim.function.key.set`'s `preview` and parameters but the node and channel). */
-export function dragEdit(
-  plot: Plot,
-  hit: PlotHit,
-  action: ReturnType<typeof plotAction>,
-  x: number,
-  y: number,
-): Record<string, unknown> | null {
-  if (hit.kind === 'handle') {
-    const k = plot.keys[hit.index];
-    if (!k) return null;
-    return { frame: k.frame, [hit.side]: { dt: frameAt(plot, x) - k.frame, dv: valueAt(plot, y) - k.value } };
-  }
-  if (hit.kind !== 'key') return null;
-  const k = plot.keys[hit.index];
-  if (!k) return null;
-  if (action === 'value') return { frame: k.frame, value: valueAt(plot, y) };
-  if (action === 'timing' || action === 'duplicate') {
-    const [lo, hi] = action === 'timing' ? timingRange(plot, hit.index) : [-Infinity, Infinity];
-    return { frame: k.frame, newFrame: Math.min(hi, Math.max(lo, Math.round(frameAt(plot, x)))) };
-  }
-  return null;
-}
+  dragEdit,
+  EASINGS,
+  editorStateOf,
+  functionOf,
+  PATH,
+  plotAction,
+  type EditorState,
+  type ListedChannel,
+} from './editor';
+import { drawPlot, hitTest, parsePlot, type Plot, type PlotHit } from './plot';
 
 interface Grab {
   readonly hit: PlotHit;
@@ -147,6 +46,10 @@ export function FunctionEditorPanel() {
   const grab = useRef<Grab | null>(null);
   const plotSeq = useRef(0);
   const previewSeq = useRef(0);
+  // What is shown: nothing when the editor shows nothing; a static offset only on a path projection.
+  const shownPlot = state ? plot : null;
+  const shownChannels = state ? channels : [];
+  const pathOffset = state?.channel === PATH ? offset : 0;
 
   const readState = useCallback(() => {
     void engine
@@ -183,10 +86,7 @@ export function FunctionEditorPanel() {
 
   // The channel picker's list for the node shown.
   useEffect(() => {
-    if (!state) {
-      setChannels([]);
-      return;
-    }
+    if (!state) return;
     void engine
       .run('anim.function.list', { nodeId: state.nodeId })
       .done.then((env) => {
@@ -211,10 +111,7 @@ export function FunctionEditorPanel() {
 
   // The plot: asked again when the state, the document, the frame or the size changes; the newest answer wins.
   useEffect(() => {
-    if (!state || size.w < 1 || size.h < 1 || !engine.functionPlot) {
-      setPlot(null);
-      return;
-    }
+    if (!state || size.w < 1 || size.h < 1 || !engine.functionPlot) return;
     const seq = ++plotSeq.current;
     void engine
       .functionPlot({ width: size.w, height: size.h })
@@ -228,10 +125,7 @@ export function FunctionEditorPanel() {
 
   // A path projection's static offset: the plot's effective values against the channel's own (05 line 836).
   useEffect(() => {
-    if (!state || state.channel !== PATH || !plot || plot.keys.length === 0) {
-      setOffset(0);
-      return;
-    }
+    if (state?.channel !== PATH || !plot || plot.keys.length === 0) return;
     void engine
       .run('anim.function.get', { nodeId: state.nodeId, channel: functionOf(state) })
       .done.then((env) => {
@@ -246,7 +140,7 @@ export function FunctionEditorPanel() {
   // Draw (the preview while dragging).
   useEffect(() => {
     const c = canvasRef.current;
-    const p = preview ?? plot;
+    const p = preview ?? shownPlot;
     if (!c || !p) return;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     c.width = Math.round(p.width * dpr);
@@ -255,7 +149,7 @@ export function FunctionEditorPanel() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPlot(ctx, p, { grid: state?.view.grid ?? true, selected: state?.selectedFrames ?? [] });
-  }, [plot, preview, state]);
+  }, [shownPlot, preview, state]);
 
   const fn = state ? functionOf(state) : '';
   const run = (command: string, params: Record<string, unknown>) =>
@@ -280,7 +174,7 @@ export function FunctionEditorPanel() {
   const onDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!plot || e.button !== 0) return;
     const { x, y } = local(e);
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     grab.current = {
       hit: hitTest(plot, x, y),
       x0: x,
@@ -308,7 +202,7 @@ export function FunctionEditorPanel() {
     grab.current = null;
     previewSeq.current++;
     setPreview(null);
-    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     if (!g || !plot || !state) return;
     const action = plotAction(g.hit, g.mods, g.moved);
     const key = g.hit.kind === 'key' || g.hit.kind === 'handle' ? plot.keys[g.hit.index] : undefined;
@@ -323,7 +217,8 @@ export function FunctionEditorPanel() {
         if (key?.id) void actions.run('edit.selection.set', { context: 'functionEditor', ids: [key.id] });
         return;
       case 'duplicate':
-        if (key && g.edit) void run('anim.function.key.duplicate', { frame: key.frame, toFrame: g.edit['newFrame'] });
+        if (key && g.edit)
+          void run('anim.function.key.duplicate', { frame: key.frame, toFrame: g.edit['newFrame'] });
         return;
       case 'timing':
       case 'handle':
@@ -332,23 +227,30 @@ export function FunctionEditorPanel() {
       case 'value':
         // The command takes the channel's own value: a path projection's effective value less its static offset.
         if (g.edit && typeof g.edit['value'] === 'number')
-          void run('anim.function.key.set', { ...g.edit, value: g.edit['value'] - offset });
+          void run('anim.function.key.set', { ...g.edit, value: g.edit['value'] - pathOffset });
         return;
       default:
         return;
     }
   };
 
-  const selectedKey = plot?.keys.find((k) => state?.selectedFrames.includes(k.frame)) ?? null;
-  const listed = channels.find((c) => c.channel === state?.channel);
+  const selectedKey = shownPlot?.keys.find((k) => state?.selectedFrames.includes(k.frame)) ?? null;
+  const listed = shownChannels.find((c) => c.channel === state?.channel);
   const view = (params: Record<string, unknown>) => actions.run('anim.functionEditor.view.set', params);
 
   return (
-    <div className="function-editor" data-tt-role="panel" data-tt-id="functionEditor" data-tt-label="Function editor">
+    <div
+      className="function-editor"
+      data-tt-role="panel"
+      data-tt-id="functionEditor"
+      data-tt-label="Function editor"
+    >
       <header className="function-editor-header" data-tt-role="text" data-tt-id="functionEditor.header">
-        {state ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${state.nodeId}` : 'Nothing selected'}
+        {state
+          ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${state.nodeId}`
+          : 'Nothing selected'}
       </header>
-      {state && (state.view.showToolbars ?? true) && (
+      {state?.view.showToolbars && (
         <div className="function-editor-toolbar" role="toolbar">
           <select
             aria-label="Channel"
@@ -360,7 +262,7 @@ export function FunctionEditorPanel() {
               void actions.run('anim.functionEditor.open', { nodeId: state.nodeId, channel: e.target.value });
             }}
           >
-            {channels.map((c) => (
+            {shownChannels.map((c) => (
               <option key={c.channel} value={c.channel}>
                 {c.channel}
               </option>
@@ -448,7 +350,11 @@ export function FunctionEditorPanel() {
             data-tt-role="button"
             data-tt-id="functionEditor.addKey"
             data-tt-command="anim.function.key.add"
-            onClick={() => void run('anim.function.key.add', { frame: state.selectedFrames[0] ?? plot?.currentFrame.frame ?? 1 })}
+            onClick={() =>
+              void run('anim.function.key.add', {
+                frame: state.selectedFrames[0] ?? plot?.currentFrame.frame ?? 1,
+              })
+            }
           >
             Add key
           </button>
@@ -469,7 +375,9 @@ export function FunctionEditorPanel() {
               data-tt-id="functionEditor.syncFrame"
               data-tt-command="anim.functionEditor.syncFrame.set"
               checked={state.syncFrame}
-              onChange={(e) => void actions.run('anim.functionEditor.syncFrame.set', { enabled: e.target.checked })}
+              onChange={(e) =>
+                void actions.run('anim.functionEditor.syncFrame.set', { enabled: e.target.checked })
+              }
             />
             Sync current frame
           </label>
@@ -528,7 +436,9 @@ export function FunctionEditorPanel() {
               value={selectedKey.value}
               range={{}}
               command="anim.function.key.set"
-              onCommit={(v) => run('anim.function.key.set', { frame: selectedKey.frame, value: v - offset })}
+              onCommit={(v) =>
+                run('anim.function.key.set', { frame: selectedKey.frame, value: v - pathOffset })
+              }
             />
             <label>
               <input
@@ -538,7 +448,10 @@ export function FunctionEditorPanel() {
                 data-tt-command="anim.function.key.set"
                 checked={selectedKey.constant}
                 onChange={(e) =>
-                  void run('anim.function.key.set', { frame: selectedKey.frame, constantSegment: e.target.checked })
+                  void run('anim.function.key.set', {
+                    frame: selectedKey.frame,
+                    constantSegment: e.target.checked,
+                  })
                 }
               />
               Constant segment

@@ -79,7 +79,9 @@ export function parsePlot(v: unknown): Plot {
     values: pair(o['values'], 'plot/values'),
     width: num(o['width'], 'plot/width'),
     height: num(o['height'], 'plot/height'),
-    curve: arr(o['curve'], 'plot/curve').map((y, i) => (y === null ? null : num(y, `plot/curve/${String(i)}`))),
+    curve: arr(o['curve'], 'plot/curve').map((y, i) =>
+      y === null ? null : num(y, `plot/curve/${String(i)}`),
+    ),
     keys: arr(o['keys'], 'plot/keys').map((k, i) => {
       const at = `plot/keys/${String(i)}`;
       const q = rec(k, at);
@@ -103,7 +105,10 @@ export function parsePlot(v: unknown): Plot {
         at: px(q['at'], `${at}/at`),
       };
     }),
-    currentFrame: { frame: num(cf['frame'], 'plot/currentFrame/frame'), x: num(cf['x'], 'plot/currentFrame/x') },
+    currentFrame: {
+      frame: num(cf['frame'], 'plot/currentFrame/frame'),
+      x: num(cf['x'], 'plot/currentFrame/x'),
+    },
     rulers: {
       frames: arr(r['frames'], 'plot/rulers/frames').map((t, i) => {
         const q = rec(t, `plot/rulers/frames/${String(i)}`);
@@ -159,7 +164,8 @@ export function hitTest(plot: Plot, x: number, y: number): PlotHit {
   }
   const col = Math.round(x);
   const cy = plot.curve[col];
-  if (cy !== undefined && cy !== null && Math.abs(cy - y) <= GRAB_PX) return { kind: 'curve', frame: frameAt(plot, x) };
+  if (cy !== undefined && cy !== null && Math.abs(cy - y) <= GRAB_PX)
+    return { kind: 'curve', frame: frameAt(plot, x) };
   return { kind: 'none' };
 }
 
@@ -201,7 +207,11 @@ export const PLOT_INK = {
 } as const;
 
 /** Draws `plot` (the answer as given, the preview's when dragging). `selected`: the selected key frames. */
-export function drawPlot(ctx: PlotContext, plot: Plot, opts: { grid: boolean; selected: readonly number[] }): void {
+export function drawPlot(
+  ctx: PlotContext,
+  plot: Plot,
+  opts: { grid: boolean; selected: readonly number[] },
+): void {
   const { width: w, height: h } = plot;
   ctx.fillStyle = PLOT_INK.background;
   ctx.fillRect(0, 0, w, h);
@@ -239,11 +249,12 @@ export function drawPlot(ctx: PlotContext, plot: Plot, opts: { grid: boolean; se
   };
   let open = false;
   let ink: string | null = null;
-  plot.curve.forEach((y, x) => {
-    if (y === null) {
+  for (let x = 0; x < plot.curve.length; x++) {
+    const y = plot.curve[x];
+    if (y === null || y === undefined) {
       if (open) ctx.stroke();
       open = false;
-      return;
+      continue;
     }
     const want = segmentConstant(x) ? PLOT_INK.constant : PLOT_INK.curve;
     if (!open || want !== ink) {
@@ -256,10 +267,10 @@ export function drawPlot(ctx: PlotContext, plot: Plot, opts: { grid: boolean; se
       ctx.beginPath();
       ctx.moveTo(x, y);
       open = true;
-      return;
+      continue;
     }
     ctx.lineTo(x, y);
-  });
+  }
   if (open) ctx.stroke();
   // The handles, the keys, the control points.
   for (const k of plot.keys) {

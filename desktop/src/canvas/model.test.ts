@@ -565,14 +565,18 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
   it('F-75: a pushed answer is drawn in a frame and covers its revision; a notice above it does not', async () => {
     const { host, model } = setup();
     model.setGeneration(1);
+    model.frame(); // the first ask (a new model is dirty)
+    host.scenes[0]?.resolve(await atRev(4));
+    await flush();
+    model.frame();
     model.pushAnswer(await atRev(5));
     model.frame();
     expect(model.scene?.documentRev).toBe(5n);
     expect(model.covers(5n)).toBe(true);
     expect(model.covers(4n)).toBe(true);
     expect(model.covers(6n)).toBe(false);
-    // Nothing was asked: the push needed no trip of its own.
-    expect(host.scenes.length).toBe(0);
+    // Nothing more was asked: the push needed no trip of its own.
+    expect(host.scenes.length).toBe(1);
   });
 
   it('F-75: an answer older than the one held is dropped, pushed or from a trip', async () => {

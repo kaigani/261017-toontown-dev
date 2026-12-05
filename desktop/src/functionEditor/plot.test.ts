@@ -3,7 +3,7 @@
 // (SI-237, SI-241) and the dragged key's edit (a timing drag stops one frame short of its neighbours, 05 §11.3).
 import { describe, expect, it } from 'vitest';
 
-import { dragEdit, editorStateOf, functionOf, plotAction } from './FunctionEditorPanel';
+import { dragEdit, editorStateOf, functionOf, plotAction } from './editor';
 import { drawPlot, frameAt, hitTest, parsePlot, timingRange, valueAt, type PlotContext } from './plot';
 
 const answer = {

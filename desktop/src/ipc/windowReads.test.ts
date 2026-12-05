@@ -12,7 +12,10 @@ describe("the animation window's reads", () => {
     const t: HostTransport = {
       kind: 'mock',
       invoke: (command, args) => {
-        sent.push({ command, request: JSON.parse(String((args as { json: string }).json)) as Record<string, unknown> });
+        sent.push({
+          command,
+          request: JSON.parse((args as { json: string }).json) as Record<string, unknown>,
+        });
         return Promise.resolve(JSON.stringify({ read: command }));
       },
       listen: () => Promise.resolve(() => undefined),

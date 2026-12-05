@@ -757,7 +757,8 @@ export function CanvasView({
           // F-75: a change whose scene the window's own commit trip already brought is applied: no second trip, and no
           // change-to-frame sample (its frame came before its notice).
           const r = (event.payload as Record<string, unknown> | null)?.['documentRev'];
-          const rev = typeof r === 'bigint' ? r : typeof r === 'number' && Number.isSafeInteger(r) ? BigInt(r) : null;
+          const rev =
+            typeof r === 'bigint' ? r : typeof r === 'number' && Number.isSafeInteger(r) ? BigInt(r) : null;
           if (rev !== null && model?.covers(rev)) return;
           metricsRef.current?.changed(performance.now(), model?.version ?? 0);
         }

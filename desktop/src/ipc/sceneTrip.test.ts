@@ -15,7 +15,7 @@ function transport(answer: (command: string, request: Record<string, unknown>) =
   const t: HostTransport = {
     kind: 'mock',
     invoke: (command, args) => {
-      const request = JSON.parse(String((args as { json: string }).json)) as Record<string, unknown>;
+      const request = JSON.parse((args as { json: string }).json) as Record<string, unknown>;
       sent.push({ command, request });
       return Promise.resolve(JSON.stringify(answer(command, request)));
     },
@@ -84,7 +84,10 @@ describe('the window commit trip (ruling F-75)', () => {
   });
 
   it('an error entry is handed to its view (it asks by the notice instead)', async () => {
-    const { t } = transport(() => ({ envelope, scenes: [{ viewId: 'topView', error: { code: 'view.notFound' } }] }));
+    const { t } = transport(() => ({
+      envelope,
+      scenes: [{ viewId: 'topView', error: { code: 'view.notFound' } }],
+    }));
     const engine = createEngineApi(t);
     const top = view();
     engine.registerSceneView?.('topView', top.v);
