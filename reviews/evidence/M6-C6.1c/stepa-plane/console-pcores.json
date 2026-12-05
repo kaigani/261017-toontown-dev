@@ -1,0 +1,24 @@
+ok   D-33 control: 300 frames of the webview's cadence on the start screen
+ok   idle: at least 100 frames measured
+ok   idle: work per frame p95 <= 8.0 ms (plan §11)
+ok   idle: at most 1% of intervals over twice the control's median
+ok   navigate: at least 100 frames measured
+FAIL navigate: work per frame p95 <= 8.0 ms (plan §11)
+ok   navigate: at most 1% of intervals over twice the control's median
+ok   drags: at least 100 frames measured
+ok   drags: work per frame p95 <= 8.0 ms (plan §11)
+ok   drags: at most 1% of intervals over twice the control's median
+ok   every drag committed one step
+{
+ "kind": "toontown.c61.top-measure",
+ "seconds": 140.9,
+ "failures": [
+  "navigate: work per frame p95 <= 8.0 ms (plan \u00a711): 10.3"
+ ]
+}
+idle frames 300 work p95 0.4 long 0.0 scene {'n': 4, 'p50': 31.6, 'p95': 383.7, 'max': 383.7} parse {'n': 4, 'p50': 1.8, 'p95': 5.8, 'max': 5.8}
+  trip (4 answers) p50/p95 ms: ask 2.368/2.546, build 2.059/2.341, decode 0.2/10.9, frameWait 21.2/22.9, hostTail 0.243/0.276, ipc 110.131/280.791, kB 20.944/1154.214, parse 2/5.8, pool 0.088/0.117, queue 4.974/76.934, swap 0.1/0.2, toValue 10.927/11.294, total 149.3/410.8, transfer 110.331/291.691, wire 5.98/25.275
+navigate frames 300 work p95 10.3 long 0.0 scene {'n': 117, 'p50': 24.4, 'p95': 32.1, 'max': 383.7} parse {'n': 117, 'p50': 1.3, 'p95': 2.5, 'max': 5.8}
+  trip (113 answers) p50/p95 ms: ask 2.387/2.645, build 1.994/2.311, decode 0.2/0.3, frameWait 10.8/17.1, hostTail 0.156/0.213, ipc 6.056/11.906, kB 17.697/20.747, parse 1.3/2.4, pool 0.075/0.109, queue 3.339/6.001, swap 0.1/0.2, toValue 9.651/12.139, total 35/41.5, transfer 6.256/12.106, wire 4.917/6.131
+drags frames 300 work p95 0.3 long 0.0 scene {'n': 300, 'p50': 27.1, 'p95': 77.6, 'max': 94.2} parse {'n': 300, 'p50': 1.3, 'p95': 2.3, 'max': 2.9}
+  trip (253 answers) p50/p95 ms: ask 3.005/5.386, build 1.957/2.579, decode 0.3/2.2, frameWait 10.4/19.5, hostTail 0.14/0.201, ipc 6.814/38.728, kB 21.13/174.111, parse 1.3/2.3, pool 0.075/0.134, queue 4.803/37.287, swap 0.1/0.2, toValue 9.722/11.052, total 37.7/90.1, transfer 7.079/39.81, wire 4.994/5.724

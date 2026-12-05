@@ -368,6 +368,40 @@ The canvas format's Top / Side answer changes (`docs/canvas-format.md` §12: R11
 the mapping stated once, the thinning zoom stated, each sized mark's offset declared. Declared in the format before the
 code. The Camera view is unchanged (its answer is in camera output pixels and its mapping is already a uniform).
 
+**Step (a), as built so far (form 1.5, `docs/canvas-format.md` §14).** The kernel keeps its own Top and Side scene in
+view pixels (its picks, renders and screenshots are unchanged); only the window's answer is converted to plane units
+(`canvas::plane_answer`, each coordinate rounded to 1e-6 field), and the 2-pixel thinning measures distances at the
+zoom's power-of-two bucket (`Ortho::thinned_at`: `pixelsPerField × 2^floor(log2 zoom)`, the zoom table's values two by
+two), so a pan or a zoom within the bucket changes no part and §13's stamps keep them all: a navigation answer carries
+the new mapping and the few small members. The window maps the answer once to view pixels on reading it (the kernel's
+`planeToView`, applied as given); the anchored triangles redrawn by a uniform (§14.3) are the next part, measured
+against what this one gives.
+
+Measured alone (no build running; pinned both ways, `reviews/evidence/M6-C6.1c/stepa-plane`; p50 / p95 ms, the
+previous row's figures from `stepb-after` in brackets):
+
+| | Drags, P cores | Drags, E cores | Navigate, P cores | Navigate, E cores |
+|---|---|---|---|---|
+| the answer's size | 21 / 174 kB | 21 / 174 kB | 18 / 21 kB (1,831 / 2,015) | 18 / 21 kB (1,901 / 2,019) |
+| the trip, ask to swapped | 38 / 90 | 68 / 170 | 35 / 42 (67 / 80) | 61 / 73 (137 / 154) |
+| of it, the kernel's `toValue` (the stamps) | 9.7 / 11.1 | 20.8 / 24.1 | 9.7 / 12.1 | 20.9 / 24.0 |
+| navigation work per frame p95, long intervals | — | — | 10.3, 0 % (10.4, 0 %) | 13.9, 0 % (14.1, 3.7 %) |
+| release to frame (target 100 p95) | 116.7 / 135.2 | 205.6 / 224.4 | | |
+| an undo's frame (target 150 p95) | 97.6 / 132.6 | 167.5 / 227.6 | | |
+
+A navigation answer is now 18 kB and its trip halves; the long intervals are gone on both core types. The work per
+frame while navigating is still over 8 ms (10.3 / 13.9): the window still re-tessellates the still part for each new
+mapping, which is the anchored part's to remove. The stamps now cost most of the kernel's share of a trip (each part
+serialised to be hashed, 10 / 21 ms); hashing by walking the value is the candidate fix, measured after the anchored
+part. Release to frame and the undo on the efficiency cores stay over their targets; the undo on the performance cores
+meets its target.
+
+**Item 3, as built (Windows).** `menu_model::description_for` finds the native menu by its items' labels (as Open Recent
+is found) and gives the highlighted item's description: its command's registry `label`, a disabled item's reason after
+it in the availability's words (F-57); the `WM_MENUSELECT` hook sends it to the kernel's description (`ui.statusBar.get`)
+and to the window (`menu-description`), and clears it when the menu closes. macOS waits on the open question: an
+`NSMenuDelegate` needs an `unsafe` exception beyond D-59's.
+
 **Targets and receipts.** F-40's targets, pinned both ways, the worse compared: navigation 8 ms work p95 and at most
 1 % long intervals; release to frame 100 ms p95; an undo's frame 150 ms p95 (the change notice to the frame, read in
 the window, and through the UI tree for reference); the sample scene's figures beside them. Handoff
