@@ -28,6 +28,11 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   pinned both ways (performance / efficiency cores): navigation work p95 20.1 / 31.1 ms and long intervals 1.0 / 6.7 %
   (8 ms, 1 %), release to frame p95 175.9 / 312.3 ms (100 ms), an undo's frame p95 202.7 / 317.0 ms (150 ms)
   (`reviews/M6-C6.1b-handoff-r2.md` §3). Drags meet (0.5 / 0.6 ms).
+- **Owned by M11 C11.1 (ruling F-76):** the Top / Side navigation at a thinning-bucket crossing (§8): an incremental
+  join of the anchored overlay's items so a crossing frame does not rebuild, join and upload every still item (about
+  4 ms of such a frame on the plan's scene). With it (F-75 item 3, design note 4 §8.5): the scene answer written to
+  text directly instead of through a JSON value (8 / 19 ms on the plan's scene), not contained while the plane
+  conversion and the cut are transforms of the value.
 - **Owned by M11 C11.1 (ruling F-59; with F-28 and F-37, one family: sharing inside an entry between versions):** F-32's
   bound for `anim.key.add` and `anim.key.remove` on the plan's 200 pegs of 75 to 100 keys (500 ms p95 and 1.5 times the
   unkeyed case), not met; F-29's result accepted as it stands (§8). The five candidates of design note 5 §7.3, with
@@ -103,10 +108,16 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47505139207 (`e626883f`, C6.1c's head: item 3 on macOS, F-73) | warm | (not read) | (not read) | 46.9 min | green, 42 of 42 (the macOS delegate test ran headless, 7 checks) |
 | the next warm run | warm | (to be recorded) | (to be recorded) | (to be recorded) | |
 
-
+## 8. Known limits
 
 (at the merge; M5's §8 limits stand: the commit cost on heavy scenes, keying cost as keys accumulate)
 
+- **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
+  frame while navigating is 8.4 / 12.9 ms p95 (performance / efficiency cores) against 8 ms, long intervals 0 %
+  (`reviews/M6-C6.1c-handoff.md` §4; design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;
+  a zoom that crosses a power-of-two bucket (half the measured zoom steps, by design, `docs/canvas-format.md` §14.2)
+  rebuilds, joins and uploads every still item, about 4 ms of such a frame (the navigation profile). No Worker
+  (F-50); an incremental join is the ticket's.
 - **A correction to M5's known limits (ruling F-27, C6.1p).** M5's §8 believed that the undo history's memory grows
   with the square of the keys added, because a key added to a curve changes its key list's length and the model's diff
   then replaces the whole list; its fix, a key-list diff by frame, was listed for M11 C11.1 (M5 §3, E-44). Measured in

@@ -488,3 +488,48 @@ reorders reads only (never a write past a read queued before it), with a test.
    on every native item on macOS (no status bar text there)?
 2. The long description: the command's registry `label` (the only description every command declares), or a new
    per-item text in `menu.json`? I propose the registry label: one source, no second list to keep.
+
+### 8.5 C6.1c's fix round: the scene answer in the commit's trip (ruling F-75)
+
+What remains of release to frame on both scenes is after the commit's answer: the change notice, a second scene trip,
+the wait for a frame (§8.4; handoff §4). F-75: the window's own commit, undo and redo bring the scene answer back in
+the same trip. A window path change only: no registry command's parameters or result change, and the MCP form of every
+command answers exactly as today.
+
+**The invokes.** Three of the window's invokes take one optional member, `scenes: [{viewId, known?}]`, one entry per
+open canvas view, `known` being the stamps that view holds (§13.1, as its own `canvas_scene` request would send):
+
+- `gesture_commit` (a gesture's release);
+- `run_command` when its command is `edit.undo` or `edit.redo` (Edit menu, toolbar);
+- `dispatch_key` when the key resolves to `edit.undo` or `edit.redo` (the shortcuts).
+
+With `scenes`, and only when the call made a step (its `documentRev` advanced), the host builds each view's scene
+answer in the same blocking task right after the command (the same engine queue, so at the commit's revision or later)
+and answers `{envelope, scenes: [{viewId, answer} | {viewId, error}]}`, each `answer` exactly what `canvas_scene` would
+have answered (form 1.5, `plane_answer`, `cut_answer` with that view's `known`: one shared function). Without
+`scenes`, or without a step, the answer is the envelope as today. An agent's command, another window's change or a
+gesture played for an agent goes by the notice and the scene trip as today.
+
+**The notice already applied, by revision.** Each answer carries `documentRev` (C43B-R3S-02). The window hands each
+entry to its view's model, which queues it as a scene answer (the same inbox, applied in a frame, the same generation
+check) and records the revision it brings. A later `doc.changed` whose `documentRev` is at or below the revision the
+model holds is already applied: the model is not marked dirty for it. A notice above it (an agent's change after the
+commit), a notice without a revision, and every other event mark it dirty as today. A pushed answer older than the
+model's current scene (an answer from a trip that landed first, at a higher `documentRev`) is discarded.
+
+**When the answer in the trip is refused.** It goes through `assembleSceneAnswer` and `parseSceneAnswer` as a trip's
+answer does: R16 (a kept part the model does not hold, for instance after the view's held parts changed while the
+commit ran) or any other refusal records the failure and asks again whole, as today; an `{viewId, error}` entry, a
+view closed meanwhile, or an answer for a view the window does not know marks that model dirty (the notice path).
+
+**The conversion to a JSON value (F-75 item 3).** Not contained: `plane_answer` and `cut_answer` are transforms of the
+serialised value (the plane conversion, the stamps over each part's text, the cut by `known`); writing text directly
+would mean re-implementing both over the typed scene. Left as it is, recorded with the M11 C11.1 ticket.
+
+**Tests.** Kernel and host: the shared answer function gives `canvas_scene`'s answer for the same view and `known`
+(byte for byte), and after a commit the answer's `documentRev` is the commit's; the host attaches scenes only for a step
+and only when asked (a refused commit, an undo with nothing to undo: no scenes). Window (Vitest, after the hold): the
+model applies a pushed answer and ignores the notice at its revision; a notice above it asks again; an older pushed
+answer is discarded; a pushed answer with a kept part not held asks again whole; the engine sends `scenes` for the three
+invokes and hands each entry to its view. Measured after the hold: both scenes pinned both ways, four receipts or more of
+the plan's scene (F-75 item 5); targets plan scene 100 ms, sample scene 50 ms, the worse core type compared.
