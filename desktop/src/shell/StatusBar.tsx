@@ -18,6 +18,19 @@ export function StatusBar() {
   // A highlighted native menu item's hint (Open Recent's full path, 01 §3.3 line 190): shown instead of the status
   // line while it is set; the status line is back when it clears.
   const [hint, setHint] = useState<string | null>(null);
+  // A highlighted native menu item's description (01 §9.1; C6.1c item 3), shown in the description segment while set;
+  // the kernel's text (the same, `ui.statusBar.get`) is back when it clears.
+  const [menuDescription, setMenuDescription] = useState<string | null>(null);
+  useEffect(() => {
+    const onDescription = (e: Event) => {
+      const t = (e as CustomEvent<string | null>).detail;
+      setMenuDescription(typeof t === 'string' && t !== '' ? t : null);
+    };
+    window.addEventListener('tt-menu-description', onDescription);
+    return () => {
+      window.removeEventListener('tt-menu-description', onDescription);
+    };
+  }, []);
   useEffect(() => {
     const on = (e: Event) => {
       setLine((e as CustomEvent<StatusLine | null>).detail);
@@ -44,7 +57,7 @@ export function StatusBar() {
         {hint ?? line?.text ?? ''}
       </span>
       <span className="status-description" data-tt-role="text" data-tt-id="status.description">
-        {texts?.description ?? ''}
+        {menuDescription ?? texts?.description ?? ''}
       </span>
       <span className="status-context" data-tt-role="text" data-tt-id="status.context">
         {texts?.context ?? ''}

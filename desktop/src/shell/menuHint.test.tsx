@@ -80,3 +80,41 @@ describe("Open Recent's full path on the status bar (01 §3.3)", () => {
     expect(line()).toBe('');
   });
 });
+
+function description(): string {
+  return document.querySelector('[data-tt-id="status.description"]')?.textContent ?? '';
+}
+
+describe("a native menu item's description on the status bar (01 §9.1; M6 C6.1c item 3)", () => {
+  it('shows the highlighted item description in the description segment, then the kernel text again', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok(OPEN),
+      'ui.statusBar.get': () =>
+        ok({ visible: true, description: '', context: '', pointer: '', playback: '' }),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App />
+      </HostProvider>,
+    );
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    const before = h.actions().length;
+    act(() => {
+      h.emit('menu-description', {
+        text: 'Enable or disable effect display in interactive views — arrives with M7 C7.2',
+      });
+    });
+    await waitFor(() => {
+      expect(description()).toBe(
+        'Enable or disable effect display in interactive views — arrives with M7 C7.2',
+      );
+    });
+    act(() => {
+      h.emit('menu-description', { text: null });
+    });
+    await waitFor(() => {
+      expect(description()).toBe('');
+    });
+    expect(h.actions().length).toBe(before);
+  });
+});

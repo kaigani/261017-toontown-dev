@@ -245,6 +245,8 @@ fn facts(app: &AppHandle, host: &Host) -> Facts {
         })
         .collect();
     let menus = manifest.map(|m| menu_model::model(&m, Platform::current(), &model_facts)).unwrap_or_default();
+    // The native menu's descriptions (01 §9.1; C6.1c item 3) are read from the same model the menu is made from.
+    crate::menu_hint::set_model(menus.clone());
     Facts { keymap: model_facts.keymap, menus }
 }
 

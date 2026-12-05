@@ -361,6 +361,25 @@ function Window() {
     };
   }, [host]);
 
+  // A highlighted native menu item's description (01 §9.1; C6.1c item 3): the status bar's description segment shows it
+  // while it is set (StatusBar's `tt-menu-description`).
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let disposed = false;
+    void host
+      .onMenuDescription?.((text) => {
+        window.dispatchEvent(new CustomEvent<string | null>('tt-menu-description', { detail: text }));
+      })
+      .then((u) => {
+        if (disposed) u();
+        else unlisten = u;
+      });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [host]);
+
   // Menu items forwarded by the host: one action each.
   useEffect(() => {
     let unlisten: (() => void) | null = null;

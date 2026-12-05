@@ -169,6 +169,46 @@ fn items(list: &[Item], platform: Platform, f: &Facts, path: &str, next: &mut us
     out
 }
 
+/// The status bar's description of the item at `position` of a native menu whose item labels are `menu_labels` (01 §9.1;
+/// M6 C6.1c item 3, rulings F-55 to F-57): the menu among `menus` whose children's labels are exactly those labels (a
+/// separator's label empty), and the command item there: its long description, the command's registry label
+/// (`label_of`, falling back to the item's own label), and for a disabled item its reason after it in the availability's
+/// own words. Open Recent's entries (they carry their path as `hint`), a submenu, a separator, a predefined item: none.
+#[must_use]
+pub fn description_for(
+    menus: &[Value],
+    menu_labels: &[String],
+    position: usize,
+    normalise: &dyn Fn(&str) -> String,
+    label_of: &dyn Fn(&str) -> Option<String>,
+) -> Option<String> {
+    fn find<'a>(nodes: &'a [Value], labels: &[String], normalise: &dyn Fn(&str) -> String) -> Option<&'a [Value]> {
+        for n in nodes {
+            let Some(children) = n.get("children").and_then(Value::as_array) else { continue };
+            let theirs: Vec<String> =
+                children.iter().map(|c| normalise(c.get("label").and_then(Value::as_str).unwrap_or(""))).collect();
+            let ours: Vec<String> = labels.iter().map(|l| normalise(l)).collect();
+            if theirs == ours {
+                return Some(children);
+            }
+            if let Some(found) = find(children, labels, normalise) {
+                return Some(found);
+            }
+        }
+        None
+    }
+    let item = find(menus, menu_labels, normalise)?.get(position)?;
+    if item.get("hint").is_some() || item.get("role").and_then(Value::as_str) != Some("menuitem") {
+        return None;
+    }
+    let command = item.get("commandId").and_then(Value::as_str)?;
+    let text = label_of(command).or_else(|| item.get("label").and_then(Value::as_str).map(str::to_owned))?;
+    match (item.get("enabled").and_then(Value::as_bool), item.get("reason").and_then(Value::as_str)) {
+        (Some(false), Some(reason)) if !reason.is_empty() => Some(format!("{text} — {reason}")),
+        _ => Some(text),
+    }
+}
+
 /// A node by its native id (`cmd<n>`), searched through the model.
 #[must_use]
 pub fn by_native_id<'a>(menus: &'a [Value], id: &str) -> Option<&'a Value> {
@@ -308,5 +348,35 @@ mod tests {
         assert_eq!(second["enabled"], false);
         // The tree's copy has no native ids.
         assert!(!for_tree(&menus).to_string().contains("nativeId"));
+    }
+
+    /// C6.1c item 3 (01 §9.1; rulings F-55 to F-57): a highlighted item's description is its command's registry label,
+    /// a disabled item's reason after it; Open Recent's entries, submenus and separators have none; a menu found by its
+    /// items' labels (mnemonics and accelerators do not count).
+    #[test]
+    fn a_native_items_description_is_the_registry_label_and_a_disabled_items_reason() {
+        let menus = vec![json!({ "role": "menu", "id": "menu.view", "label": "View", "children": [
+            { "role": "menuitem", "label": "Status Bar", "enabled": true, "commandId": "ui.statusBar.set" },
+            { "role": "separator", "id": "s1" },
+            { "role": "menu", "label": "Staging Display", "children": [
+                { "role": "menuitem", "label": "Effects in Views", "enabled": false, "reason": "arrives with M7 C7.2",
+                  "commandId": "fx.allEffects.set" },
+            ] },
+            { "role": "menuitem", "label": "a.ttproj", "enabled": true, "commandId": "project.open", "hint": "C:/a.ttproj" },
+        ] })];
+        let norm = |l: &str| crate::menu_hint::normalised(l);
+        let label = |id: &str| Some(format!("label of {id}"));
+        let v = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<String>>();
+        let view = v(&["&Status Bar	F9", "", "Staging Display", "a.ttproj"]);
+        assert_eq!(description_for(&menus, &view, 0, &norm, &label).as_deref(), Some("label of ui.statusBar.set"));
+        assert_eq!(description_for(&menus, &view, 1, &norm, &label), None, "a separator");
+        assert_eq!(description_for(&menus, &view, 2, &norm, &label), None, "a submenu");
+        assert_eq!(description_for(&menus, &view, 3, &norm, &label), None, "an Open Recent entry keeps its path");
+        let staging = v(&["Effects in Views"]);
+        assert_eq!(
+            description_for(&menus, &staging, 0, &norm, &label).as_deref(),
+            Some("label of fx.allEffects.set — arrives with M7 C7.2")
+        );
+        assert_eq!(description_for(&menus, &v(&["Other"]), 0, &norm, &label), None, "no menu with these items");
     }
 }

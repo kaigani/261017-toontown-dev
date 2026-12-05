@@ -21,6 +21,32 @@ use tauri::Emitter;
 /// Event name of a menu hint for the main window's status bar (`{text: string | null}`).
 pub const MENU_HINT_EVENT: &str = "menu-hint";
 
+/// Event name of a highlighted native item's description for the status bar's description segment (`{text: string |
+/// null}`; 01 §9.1, M6 C6.1c item 3); the kernel's `ui.statusBar.get` answers the same text.
+pub const MENU_DESCRIPTION_EVENT: &str = "menu-description";
+
+/// The menu model the native menu was last made from (`menu_model::model`'s nodes).
+fn model() -> &'static Mutex<Vec<serde_json::Value>> {
+    static M: OnceLock<Mutex<Vec<serde_json::Value>>> = OnceLock::new();
+    M.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// Records the menu model after each refresh (the descriptions are read from it).
+pub fn set_model(menus: Vec<serde_json::Value>) {
+    *model().lock().unwrap_or_else(PoisonError::into_inner) = menus;
+}
+
+/// The description of the item at `position` of a native menu labelled `menu_labels` (`menu_model::description_for`,
+/// the registry's labels).
+#[must_use]
+pub fn description(menu_labels: &[String], position: usize) -> Option<String> {
+    let menus = model().lock().unwrap_or_else(PoisonError::into_inner).clone();
+    let registry = tt_executor::registry().ok();
+    let label_of =
+        |id: &str| registry.and_then(|r| r.get(id)).and_then(|e| e.command).map(|c| c.decl.label.to_owned());
+    crate::menu_model::description_for(&menus, menu_labels, position, &normalised, &label_of)
+}
+
 #[derive(Default)]
 struct Entries {
     /// Open Recent's labels in menu order (as `menu_model::recent_label` makes them).
@@ -71,6 +97,28 @@ pub fn set_entries(app: &AppHandle, labels: Vec<String>, paths: Vec<String>) {
     #[cfg(target_os = "macos")]
     {
         let _ = app.run_on_main_thread(move || macos::set_tool_tips(&labels, &paths));
+    }
+}
+
+/// Sends a description to the kernel (`ui.statusBar.get`'s `description`) and to the main window when it changed.
+#[cfg(windows)]
+fn send_description(text: Option<String>) {
+    static LAST: Mutex<Option<Option<String>>> = Mutex::new(None);
+    {
+        let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
+        if last.as_ref() == Some(&text) {
+            return;
+        }
+        *last = Some(text.clone());
+    }
+    let Some(app) = app().get() else { return };
+    let report: Result<tt_executor::host::ShellReport, _> =
+        serde_json::from_value(json!({ "description": text.clone().unwrap_or_default() }));
+    if let (Some(host), Ok(report)) = (tauri::Manager::try_state::<crate::host::Host>(app), report) {
+        host.exec().report_shell(report);
+    }
+    if let Ok(t) = tt_engine::wire::to_wire_json(&json!({ "text": text })) {
+        let _ = app.emit_to("main", MENU_DESCRIPTION_EVENT, t);
     }
 }
 
@@ -167,10 +215,12 @@ mod windows_hint {
         let hmenu = HMENU(lparam.0 as *mut c_void);
         if flags == 0xFFFF && hmenu.0.is_null() {
             super::send(None); // the menu closed
+            super::send_description(None);
             return;
         }
         if hmenu.0.is_null() || flags & MF_POPUP.0 != 0 {
             super::send(None); // a submenu's own item (Open Recent itself) is highlighted
+            super::send_description(None);
             return;
         }
         // SAFETY: `hmenu` is the menu the system reports as shown in this message; read here only, never kept.
@@ -193,6 +243,8 @@ mod windows_hint {
             let e = super::entries().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             super::hint_for(&labels, p, &e.labels, &e.paths)
         });
+        // The item's long description in the status bar's description segment (01 §9.1; C6.1c item 3).
+        super::send_description(position.and_then(|p| super::description(&labels, p)));
         super::send(hint);
     }
 }

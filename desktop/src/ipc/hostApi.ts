@@ -53,6 +53,10 @@ export interface HostApi extends BenchApi {
   /** A native menu item's hint while it is highlighted (Open Recent's full path, 01 §3.3 line 190); `null` when the
    *  highlight moves elsewhere or the menu closes. */
   onMenuHint(handler: (text: string | null) => void): Promise<Unlisten>;
+  /** A highlighted native menu item's description for the status bar's description segment (01 §9.1; M6 C6.1c item
+   *  3: the command's label, a disabled item's reason after it); `null` when the highlight moves off or the menu
+   *  closes. The kernel's `ui.statusBar.get` answers the same text. */
+  onMenuDescription?(handler: (text: string | null) => void): Promise<Unlisten>;
   /** Restarts a stuck engine (the user's choice, never automatic). */
   restartEngine(): Promise<{ generation: number }>;
   ping(request: PingRequest): Promise<PingResponse>;
@@ -265,6 +269,12 @@ export function createHostApi(transport: HostTransport): HostApi {
       }),
     onMenuHint: (handler) =>
       transport.listen('menu-hint', (payload) => {
+        const v = acceptWire(payload, MENU_HINT_SCHEMA, isMenuHint);
+        if (v !== undefined) handler(v.text);
+      }),
+    // The same `{text: string | null}` form as a menu hint.
+    onMenuDescription: (handler) =>
+      transport.listen('menu-description', (payload) => {
         const v = acceptWire(payload, MENU_HINT_SCHEMA, isMenuHint);
         if (v !== undefined) handler(v.text);
       }),
