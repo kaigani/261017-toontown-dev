@@ -16,7 +16,10 @@ async def check(t,n,D,old,c,out,move,hold):
   for i in range(1,9):
    move(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8);await asyncio.sleep(.03)
    if i==4 and n==4:
+    await asyncio.sleep(.8)
     raw=t.cdp.call('Page.captureScreenshot',{})['result']['data'];out.setdefault('heldCaptureHashes',[]).append(hashlib.sha256(base64.b64decode(raw)).hexdigest())
+    out.setdefault('heldStates',[]).append({'preview':t.cdp.js("JSON.parse(document.querySelector('[data-tt-id=\"topView.canvas\"]').getAttribute('data-tt-value')).preview"),'documentRev':scene().get('documentRev')})
+
   if abort:old.key(0x1b)
   button(False)
   if pan:hold(0x20,False)
@@ -41,7 +44,7 @@ async def check(t,n,D,old,c,out,move,hold):
   r=rect();a=[r['x']+r['width']*.6,r['y']+r['height']*.6];await drag(a,[a[0]+48,a[1]+24],pan=True)
  found=await c('element.list',{});els=found.get('elements',[])
  eid=next(e['id'] for e in els if e.get('name')==('G5' if n==10 else 'G501'));peg=next(e['id'] for e in els if e.get('name')==('P0' if n==10 else ('P110' if n in (4,5) else 'P100')))
- async def state(label):out.setdefault('states',[]).append({'label':label,'node':await c('anim.node.get',{'nodeId':eid}),'peg':await c('anim.node.get',{'nodeId':peg}),'pegKeys':await c('anim.key.list',{'nodeId':peg}),'history':await c('edit.history.get',{'limit':3}),'selection':await c('edit.selection.get',{}),'app':await c('app.state.get',{})})
+ async def state(label):out.setdefault('states',[]).append({'label':label,'documentRev':scene().get('documentRev'),'node':await c('anim.node.get',{'nodeId':eid}),'peg':await c('anim.node.get',{'nodeId':peg}),'pegKeys':await c('anim.key.list',{'nodeId':peg}),'history':await c('edit.history.get',{'limit':3}),'selection':await c('edit.selection.get',{}),'app':await c('app.state.get',{})})
  if n==2:
   for typ in ('top','side'):
    await c('view.type.set',{'viewId':v,'type':typ})
