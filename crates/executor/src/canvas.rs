@@ -229,6 +229,8 @@ pub struct SceneOrtho {
     pub plane_to_view: [f64; 6],
     /// View pixels per field at zoom 1 (SI-227).
     pub pixels_per_field: f64,
+    /// The view pixels per field the overlay's thinning used (form 1.5, docs/canvas-format.md §14.2).
+    pub thinned_at: f64,
 }
 
 /// An element seen edge-on in a Top or Side view (form 1.3; 05 line 334).
@@ -446,7 +448,7 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.4";
+pub const SCENE_FORM: &str = "1.5";
 
 /// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
 /// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.
@@ -458,6 +460,100 @@ fn stamp(part: &Value) -> String {
         h = h.wrapping_mul(0x0100_0000_01b3);
     }
     format!("{h:016x}")
+}
+
+/// Form 1.5 (docs/canvas-format.md §14; M6 C6.1c step (a)): a serialised Top or Side answer's geometry from view pixels
+/// to plane units (fields, y up) by the inverse of its `ortho.planeToView`, each coordinate rounded to 1e-6 field so a
+/// part whose content a pan did not change keeps its stamp (§13). The kernel works in view pixels throughout (its picks,
+/// renders and screenshots); only the window's answer is converted. The furniture's sizes stay in view pixels.
+pub fn plane_answer(scene: &mut Value) {
+    if !matches!(scene.get("viewType").and_then(Value::as_str), Some("top" | "side")) {
+        return;
+    }
+    let Some(m) = scene.pointer("/ortho/planeToView").and_then(Value::as_array).and_then(|a| {
+        let v: Vec<f64> = a.iter().filter_map(Value::as_f64).collect();
+        <[f64; 6]>::try_from(v).ok()
+    }) else {
+        return;
+    };
+    let det = m[0] * m[3] - m[1] * m[2];
+    if det == 0.0 || !det.is_finite() {
+        return;
+    }
+    // The inverse of [a, b, c, d, e, f] (x' = a x + c y + e, y' = b x + d y + f).
+    let (a, b, c, d) = (m[3] / det, -m[1] / det, -m[2] / det, m[0] / det);
+    let (e, f) = (-(a * m[4] + c * m[5]), -(b * m[4] + d * m[5]));
+    let round = |v: f64| (v * 1e6).round() / 1e6;
+    let to_plane = |p: &mut Value| {
+        if let (Some(x), Some(y)) = (p.get(0).and_then(Value::as_f64), p.get(1).and_then(Value::as_f64)) {
+            *p = json!([round(a * x + c * y + e), round(b * x + d * y + f)]);
+        }
+    };
+    let each = |v: Option<&mut Value>, f: &dyn Fn(&mut Value)| {
+        if let Some(Value::Array(list)) = v {
+            list.iter_mut().for_each(f);
+        }
+    };
+    each(scene.get_mut("segments"), &|s| each(s.get_mut("outline"), &to_plane));
+    each(scene.get_mut("cameras"), &|cam| {
+        if let Some(p) = cam.get_mut("position") {
+            to_plane(p);
+        }
+        each(cam.get_mut("wedge"), &to_plane);
+        each(cam.get_mut("handles"), &to_plane);
+    });
+    if let Some(st) = scene.get_mut("staging") {
+        each(st.get_mut("paths"), &|p| {
+            each(p.get_mut("points"), &to_plane);
+            each(p.get_mut("motionPoints"), &|q| {
+                if let Some(at) = q.get_mut("at") {
+                    to_plane(at);
+                }
+            });
+            if let Some(cur) = p.get_mut("current").filter(|v| v.is_array()) {
+                to_plane(cur);
+            }
+        });
+        each(st.get_mut("markers"), &|q| {
+            if let Some(at) = q.get_mut("at") {
+                to_plane(at);
+            }
+        });
+        each(st.get_mut("pivotPaths"), &|p| each(p.get_mut("points"), &to_plane));
+        each(st.get_mut("ghosts"), &|g| each(g.get_mut("points"), &to_plane));
+        each(st.get_mut("arms"), &|arm| {
+            if let Some(from) = arm.get_mut("from") {
+                to_plane(from);
+            }
+            each(arm.get_mut("to"), &to_plane);
+        });
+        if let Some(fu) = st.get_mut("furniture").filter(|v| v.is_object()) {
+            if let Some(bx) = fu.get("box").and_then(Value::as_array).cloned() {
+                let v: Vec<f64> = bx.iter().filter_map(Value::as_f64).collect();
+                if let [x0, y0, x1, y1] = v[..] {
+                    let mut corners = [json!([x0, y0]), json!([x1, y1])];
+                    corners.iter_mut().for_each(&to_plane);
+                    let xs = corners.iter().filter_map(|c| c[0].as_f64());
+                    let ys: Vec<f64> = corners.iter().filter_map(|c| c[1].as_f64()).collect();
+                    let xs: Vec<f64> = xs.collect();
+                    if let ([px0, px1], [py0, py1]) = (&xs[..], &ys[..]) {
+                        fu["box"] = json!([px0.min(*px1), py0.min(*py1), px0.max(*px1), py0.max(*py1)]);
+                    }
+                }
+            }
+            each(fu.get_mut("handles"), &|h| {
+                if let Some(at) = h.get_mut("at") {
+                    to_plane(at);
+                }
+            });
+            if let Some(p) = fu.get_mut("pivot").filter(|v| v.is_array()) {
+                to_plane(p);
+            }
+            if let Some(cen) = fu.pointer_mut("/circle/centre") {
+                to_plane(cen);
+            }
+        }
+    }
 }
 
 /// Form 1.4 (docs/canvas-format.md §13; M6 C6.1c step (b)): stamps the serialised answer's staging paths and segments,
@@ -1012,7 +1108,7 @@ pub(crate) fn ortho_composition(
         text_boxes: None,
         current_shown: false,
         current_colour: None,
-        ortho: Some(SceneOrtho { plane_to_view: o.plane_to_view, pixels_per_field: o.ppf }),
+        ortho: Some(SceneOrtho { plane_to_view: o.plane_to_view, pixels_per_field: o.ppf, thinned_at: o.thinned_at() }),
         segments: Some(Vec::new()),
         cameras: Some(Vec::new()),
         staging: None,

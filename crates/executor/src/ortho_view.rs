@@ -76,6 +76,24 @@ impl Ortho {
         }
     }
 
+    /// The view's zoom: its view pixels per field over [`Self::ppf`] (the mapping's scale; the view has no shear).
+    #[must_use]
+    pub fn zoom(&self) -> f64 {
+        let m = &self.plane_to_view;
+        m[0].hypot(m[1]) / self.ppf
+    }
+
+    /// The view pixels per field the overlay's 2-pixel thinning uses (docs/canvas-format.md §14.2): the zoom's
+    /// power-of-two bucket, so a pan or a zoom within the bucket keeps every thinned part as it was.
+    #[must_use]
+    pub fn thinned_at(&self) -> f64 {
+        let z = self.zoom();
+        // The bucket holds the zoom table's values two by two (1 and 1.5, 2 and 3, 0.5 and 0.667): the 2-pixel rule is
+        // at most 3 pixels on screen before the parts are thinned again.
+        let bucket = if z.is_finite() && z > 0.0 { 2f64.powf(z.log2().floor()) } else { 1.0 };
+        self.ppf * bucket
+    }
+
     /// A 2-D *scene* point of `pointer` and `view.coordinates.convert` (SI-227: the visible axes' scene values, Top
     /// (X, Z), Side (Z, Y)) → plane coordinates, and back.
     #[must_use]

@@ -8,12 +8,14 @@ mod common;
 use common::*;
 use serde_json::{Value, json};
 use tt_executor::ExecutorHandle;
-use tt_executor::canvas::cut_answer;
+use tt_executor::canvas::{cut_answer, plane_answer};
 
 const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
 
+/// The window's answer as the host sends it: in plane units (form 1.5), then cut by the stamps the window holds.
 fn answer(h: &ExecutorHandle, known: Option<&Value>) -> Value {
     let mut v = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
+    plane_answer(&mut v);
     cut_answer(&mut v, known);
     v
 }
@@ -45,7 +47,7 @@ fn is_stamp(v: &Value) -> bool {
 fn every_whole_part_carries_a_stamp_and_the_form_is_1_4() {
     let h = ready();
     let v = answer(&h, None);
-    assert_eq!(v["sceneForm"], "1.4");
+    assert_eq!(v["sceneForm"], "1.5");
     let paths = v["staging"]["paths"].as_array().unwrap();
     assert!(!paths.is_empty());
     assert!(paths.iter().all(|p| is_stamp(&p["stamp"]) && p["points"].is_array()), "{paths:?}");
@@ -80,4 +82,34 @@ fn held_parts_are_kept_and_a_changed_part_is_sent_whole() {
     // A stamp the window does not hold is never assumed: an empty `known` sends everything whole.
     let fresh = answer(&h, Some(&json!({})));
     assert!(fresh["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("points").is_some()));
+}
+
+/// Form 1.5 (docs/canvas-format.md §14; C6.1c step (a)): the Top view's geometry in plane units, so a pan or a zoom
+/// within the thinning bucket changes no part: every path and the segments are kept; past the bucket the paths are
+/// thinned again.
+#[test]
+fn plane_units_keep_every_part_through_a_pan_and_a_zoom_within_the_bucket() {
+    let h = ready();
+    let first = answer(&h, None);
+    assert!(first["ortho"]["thinnedAt"].as_f64().unwrap() > 0.0);
+    // Bob's last keyframe is at scene X 4, Z 0: plane (4, 0) in the Top view.
+    let bob = ok(&h, "element.get", json!({"elementId": BOB}))["id"].as_str().unwrap().to_owned();
+    let path = first["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(bob)).unwrap().clone();
+    let last = path["motionPoints"].as_array().unwrap().iter().find(|q| q["frame"] == json!(24.0)).unwrap()["at"].clone();
+    assert!((last[0].as_f64().unwrap() - 4.0).abs() < 1e-6 && last[1].as_f64().unwrap().abs() < 1e-6, "{last}");
+    let known = known_of(&first);
+    ok(&h, "view.pan.set", json!({"viewId": "topView", "by": {"x": 37, "y": -11}}));
+    let panned = answer(&h, Some(&known));
+    assert!(panned["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()), "a pan keeps the paths");
+    assert_eq!(panned["segments"], json!({"kept": first["segmentsStamp"]}), "and the segments");
+    assert_ne!(panned["ortho"]["planeToView"], first["ortho"]["planeToView"], "the new mapping is sent");
+    ok(&h, "view.zoom.set", json!({"viewId": "topView", "steps": 1}));
+    let zoomed = answer(&h, Some(&known));
+    assert_eq!(zoomed["ortho"]["thinnedAt"], first["ortho"]["thinnedAt"], "one step stays in the bucket");
+    assert!(zoomed["staging"]["paths"].as_array().unwrap().iter().all(|p| p.get("kept").is_some()), "a zoom within the bucket keeps the paths");
+    for _ in 0..4 {
+        ok(&h, "view.zoom.set", json!({"viewId": "topView", "steps": 1}));
+    }
+    let far = answer(&h, Some(&known));
+    assert_ne!(far["ortho"]["thinnedAt"], first["ortho"]["thinnedAt"], "past the bucket");
 }

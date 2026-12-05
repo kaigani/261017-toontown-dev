@@ -321,6 +321,7 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
         let answer = if host.options.canvas_metrics {
             host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built])| {
                 let mut v = json!({ "generation": generation, "scene": scene });
+                tt_executor::canvas::plane_answer(&mut v["scene"]);
                 tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
                 v["trip"] = json!({ "received": received, "pool": pool, "queued": queued, "started": started,
                                     "built": built, "valued": tt_executor::epoch_us() });
@@ -330,6 +331,7 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
             host.exec().canvas_scene(&req.view_id).map(|scene| {
                 // Form 1.4 (docs/canvas-format.md §13): only the parts that changed since the ones the window holds.
                 let mut v = json!({ "generation": generation, "scene": scene });
+                tt_executor::canvas::plane_answer(&mut v["scene"]);
                 tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
                 v
             })

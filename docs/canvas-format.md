@@ -507,8 +507,8 @@ handle, a disc (an offset added after the mapping; §14.3).
 ### 14.2 The thinning bucket
 
 `ortho.thinnedAt` (a positive finite number): the view pixels per field the answer's thinning used (the 2-pixel rules
-of §12.2: path points, ticks). The kernel thins at the zoom's power-of-two bucket (`pixelsPerField × 2^round(log2
-zoom)`), not at the zoom itself, so a zoom within a bucket keeps the parts and their stamps; the window asks as before
+of §12.2: path points, ticks). The kernel thins at the zoom's power-of-two bucket (`pixelsPerField × 2^floor(log2
+zoom)`: the zoom table's values two by two, so the 2-pixel rule is at most 3 pixels on screen), not at the zoom itself, so a zoom within a bucket keeps the parts and their stamps; the window asks as before
 and the answer, its parts kept, is small. Past a bucket the parts are thinned again and sent whole.
 
 ### 14.3 Meaning for the window

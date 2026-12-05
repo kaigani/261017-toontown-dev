@@ -186,6 +186,19 @@ impl From<crate::commands::anim_display::Display> for OverlayDisplay {
 }
 
 /// Places a world point in the view's overlay space: camera output pixels (Camera view), view pixels (Top / Side).
+/// The factor that turns a view-pixel distance into the distance the 2-pixel thinning measures (docs/canvas-format.md
+/// §14.2): in a Top or Side view the zoom's power-of-two bucket over the zoom, so the parts a pan or a zoom within the
+/// bucket leaves unchanged are thinned the same and keep their stamps; 1 in the Camera view.
+fn thin_scale(m: &SceneMapping) -> f64 {
+    match m {
+        SceneMapping::Camera(_) => 1.0,
+        SceneMapping::Ortho(o) => {
+            let at = o.ppf * o.zoom();
+            if at > 0.0 && at.is_finite() { o.thinned_at() / at } else { 1.0 }
+        }
+    }
+}
+
 fn place(m: &SceneMapping, p: [f64; 3]) -> Option<At> {
     match m {
         SceneMapping::Camera(c) => crate::camera_view::scene_to_output(c, p).map(|q| [q.x, q.y]),
@@ -323,13 +336,14 @@ fn thin_placed(m: &SceneMapping, pts: Vec<At>, keep: &[bool], thinned: &mut bool
     if n <= 2 {
         return pts;
     }
+    let k = thin_scale(m);
     let view: Vec<crate::shell::Point> = pts.iter().map(|a| crate::scene_gesture::overlay_to_view(m, *a)).collect();
     let mut out = Vec::with_capacity(n);
     out.push(pts[0]);
     let mut last = 0usize;
     for i in 1..n - 1 {
         let (a, b, c) = (view[last], view[i], view[i + 1]);
-        let near = (b.x - a.x).hypot(b.y - a.y) <= TICK_PX;
+        let near = (b.x - a.x).hypot(b.y - a.y) * k <= TICK_PX;
         if near && !keep.get(i).copied().unwrap_or(false) {
             let (ix, iy, ox, oy) = (b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y);
             let (li, lo) = (ix.hypot(iy), ox.hypot(oy));
@@ -928,7 +942,7 @@ fn node_ticks(
         let Some(at) = p.and_then(|p| place(m, parent.apply(p))) else { continue };
         let v = crate::scene_gesture::overlay_to_view(m, at);
         let must = keys.contains(f) || now == Some(*f);
-        if !must && last.is_some_and(|l| (l.x - v.x).hypot(l.y - v.y) <= TICK_PX) {
+        if !must && last.is_some_and(|l| (l.x - v.x).hypot(l.y - v.y) * thin_scale(m) <= TICK_PX) {
             out.thinned = true;
             continue;
         }
