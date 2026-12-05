@@ -99,7 +99,9 @@ describe('the description of the toolbar button or tool under the pointer (01 li
     await waitFor(() => {
       expect(description()).toBe('');
     });
-    expect(reported(h.reports[h.reports.length - 1] ?? null)).toBe('');
+    // The last report that names a description cleared it (other sensors report in between).
+    const described = h.reports.map(reported).filter((d) => d !== undefined);
+    expect(described[described.length - 1]).toBe('');
   });
 
   it('a drawing tool is described in words', () => {
