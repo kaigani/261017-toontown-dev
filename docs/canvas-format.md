@@ -483,3 +483,48 @@ ask, a new generation, a refused answer) every part is sent whole.
 
 C6.1c adds a valid Top answer with kept paths and kept segments (and the held parts it is read against), and one corrupt
 answer per rule R16-R18, as §11.7 describes.
+
+## 14. Form 1.5: the Top and Side overlay in plane units (M6 C6.1c step (a); design note M6-design-staging-window §8.4)
+
+`sceneForm` is `"1.5"` from M6 C6.1c step (a). Until form 1.4 a Top or Side answer gave its geometry in view pixels, so
+every pan or zoom step changed every point, every part's stamp (§13) and every triangle the window had built. From form
+1.5 that geometry is in **plane units** (fields, y up: Top (X, −Z), Side (−Z, Y); §12.1's plane), and the answer's
+`ortho.planeToView` maps it to view pixels, applied by the window's vertex stage. A pan, or a zoom within the thinning
+bucket below, changes no part: with §13's stamps every part is kept, the answer carries the new mapping, and the window
+redraws what it holds with it.
+
+### 14.1 What is in plane units (Top, Side)
+
+- `segments[].outline`; `cameras[]` `position`, `wedge`, `handles`;
+- in `staging`: every point of `paths` (`points`, `motionPoints[].at`, `current`), `markers[].at`, `pivotPaths`,
+  `ghosts`, `arms` (`from`, `to`);
+- in `staging.furniture`: `box` (its corners), `handles[].at`, `pivot`, `circle.centre`. The furniture's sizes stay in
+  view pixels: a handle's size and `circle.radius`.
+
+What the window draws keeps its sizes in view pixels whatever the zoom: line widths, a key's square, a tick's length, a
+handle, a disc (an offset added after the mapping; §14.3).
+
+### 14.2 The thinning bucket
+
+`ortho.thinnedAt` (a positive finite number): the view pixels per field the answer's thinning used (the 2-pixel rules
+of §12.2: path points, ticks). The kernel thins at the zoom's power-of-two bucket (`pixelsPerField × 2^round(log2
+zoom)`), not at the zoom itself, so a zoom within a bucket keeps the parts and their stamps; the window asks as before
+and the answer, its parts kept, is small. Past a bucket the parts are thinned again and sent whole.
+
+### 14.3 Meaning for the window
+
+Each item is built once in plane units with its offsets in view pixels taken at the mapping's rotation (the offsets'
+directions; a Top or Side mapping has no rotation of its own, only the view's), and drawn as `planeToView × anchor +
+offset`. An answer whose `planeToView` differs only by scale and translation redraws the items it keeps; a new rotation
+rebuilds them.
+
+### 14.4 Validation
+
+- **R19** A Top or Side answer of form 1.5 has `ortho.thinnedAt` (positive finite); R17 reads "form 1.5" for these views
+  from step (a): an older form is refused whole.
+- R12's points are two finite numbers in plane units for these views (unchanged rule, new unit); R15's ceilings
+  unchanged.
+
+### 14.5 Golden corpus
+
+The valid Top answers of §13.4 move to form 1.5 (plane units, `thinnedAt`), with one corrupt answer for R19.
