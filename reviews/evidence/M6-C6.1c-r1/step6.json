@@ -1,0 +1,217 @@
+{
+  "step": 6,
+  "checks": [
+    {
+      "label": "external changes during pan",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "ffbafaed5a17ea6b9746a31639912066a621b9027c0bddd4c67e23b87f0e4a92",
+      "windowHash": "ffbafaed5a17ea6b9746a31639912066a621b9027c0bddd4c67e23b87f0e4a92",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "edit.selection.set",
+            "params": {
+              "context": "staging",
+              "ids": [],
+              "mode": "replace"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "external immediately after bucket zoom",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5555555555556
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e42e3da9ee85f007604d31d36e051f26d8658747f0b6482d084228fea203539c",
+      "windowHash": "e42e3da9ee85f007604d31d36e051f26d8658747f0b6482d084228fea203539c",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 640,
+                "y": 343
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "externalDuringPan": [
+    {
+      "nodeIds": [
+        "el_01K7JJN805T6MZQZRD59S4JBTB"
+      ],
+      "keyedChannels": [],
+      "warnings": []
+    },
+    {
+      "keys": [
+        {
+          "nodeId": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+          "frame": 7.0,
+          "channels": [
+            "position"
+          ]
+        }
+      ]
+    }
+  ],
+  "sceneShape": {
+    "keys": [
+      "sceneForm",
+      "documentRev",
+      "viewId",
+      "viewType",
+      "background",
+      "grid",
+      "entries",
+      "colours",
+      "paletteStamp",
+      "drawingPivot",
+      "selection",
+      "frame",
+      "ortho",
+      "segments",
+      "cameras",
+      "staging",
+      "segmentsStamp"
+    ],
+    "stagingKeys": [
+      "paths",
+      "markers",
+      "pivotPaths",
+      "ghosts",
+      "arms",
+      "nudge",
+      "furniture",
+      "thinned",
+      "capped",
+      "display"
+    ]
+  },
+  "externalAfterZoom": {
+    "nodeIds": [
+      "el_01K7JJN805T6MZQZRD59S4JBTB"
+    ],
+    "keyedChannels": [],
+    "warnings": []
+  }
+}
