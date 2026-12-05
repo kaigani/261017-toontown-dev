@@ -99,3 +99,5 @@ async def check(t,n,D,old,c,out,move,hold):
     else:old.key(0x27)
    else:a=middle();await drag(a,[a[0]+32,a[1]+16])
    await state(tool+' after');await snap(tool);old.key(0x5a,0x11);await asyncio.sleep(.6);await state(tool+' undone');await snap(tool+' undo')
+  await c('view.type.set',{'viewId':v,'type':'top'});await c('view.zoom.set',{'viewId':v,'zoom':.5});await c('view.pan.set',{'viewId':v,'centre':{'x':0,'y':0}});await c('anim.tool.set',{'tool':'select'});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.8)
+  wanted=[e['id'] for e in els if e.get('name') in ('G4','G5','G6')];sc=scene();pts=[at(p) for seg in sc['segments'] if seg['elementId'] in wanted for p in seg['outline']];lo=[min(p[0] for p in pts)-2,min(p[1] for p in pts)-8];hi=[max(p[0] for p in pts)+2,max(p[1] for p in pts)+8];await drag(lo,hi);out['marquee']={'wanted':wanted,'selection':await c('edit.selection.get',{}),'from':lo,'to':hi};await snap('marquee three')

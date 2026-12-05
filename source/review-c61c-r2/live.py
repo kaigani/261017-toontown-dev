@@ -102,7 +102,12 @@ async def test(t,n):
    original=(await c('anim.node.get',{'nodeId':eid}))['static']['position'];a=loc();await drag(a,[a[0]+24,a[1]+12]);await c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':original});await asyncio.sleep(1)
    for typ in ('top','side','camera'):
     await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.4);out['checks'].append({'case':'cancelled move','type':typ,'after':await state(),'capture':await compare()})
-   out['notExercised']='Simultaneously open views not exercised; the three view types checked serially.' 
+   await c('view.type.set',{'viewId':v,'type':'top'})
+   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{'right':[{'tabs':['sideView'],'current':'sideView','size':320}],'bottom':[{'tabs':['cameraView'],'current':'cameraView','size':220}]},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(1)
+   a=loc();await drag(a,[a[0]+24,a[1]+12]);await asyncio.sleep(1)
+   for vv in ('topView','sideView','cameraView'):
+    shot=await c('inspect.screenshot',{'target':vv});im=Image.open(io.BytesIO(base64.b64decode(shot.get('png') or shot.get('data')))).convert('RGB');r=t.cdp.js("document.querySelector('[data-tt-id='+JSON.stringify(%s)+']').getBoundingClientRect().toJSON()"%json.dumps(vv+'.canvas'));raw=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data'];win=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB');out['checks'].append({'case':'simultaneous views','view':vv,'difference':ImageChops.difference(im,win).getbbox() if im.size==win.size else 'size mismatch','history':await c('edit.history.get',{'limit':10})})
+   out['notExercised']='Held agent edit is queued behind gesture; landing just before release could not be forced through the normal agent interface.'  
   elif n==5:
    await c('tool.active.set',{'toolId':'grabber'});a=point();await drag(a,[a[0]+48,a[1]+24]);await c('tool.active.set',{'toolId':'zoom'});move(*point());button(True);button(False);await asyncio.sleep(.6);await c('anim.tool.set',{'tool':'select'})
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
@@ -140,7 +145,14 @@ async def test(t,n):
     await asyncio.sleep(.6);out['checks'].append({'label':label,'agent':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
    for x in chosen:
     r=x['rect'];move(r['x']+r['width']/2,r['y']+r['height']/2);await status(x['id']);a=point();move(*a);await status('empty after '+x['id'])
-   out['notExercised']='Native-menu and toolbar source interaction not exercised.'
+   if toolbar:
+    x=toolbar[0];r=x['rect'];pt=[r['x']+r['width']/2,r['y']+r['height']/2];move(*pt);await status('source toolbar')
+    h=D.front();bar=D.u32.GetMenu(h);vi=D.menu_labels(bar).index('View');menu=D.u32.GetSubMenu(bar,vi)
+    def menu_move(m,i):
+     q=D.wintypes.RECT();D.u32.GetMenuItemRect(h,m,i,ctypes.byref(q));o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move(((q.left+q.right)/2-o.x)/out['dpr'],((q.top+q.bottom)/2-o.y)/out['dpr'])
+    menu_move(bar,vi);button(True);button(False);await asyncio.sleep(.3);menu_move(menu,D.menu_labels(menu).index('Status Bar'));await status('source menu Status Bar');move(*pt);old.key(0x1b);await status('Escape with pointer over toolbar')
+   out['coverage']={'toolbar':len(toolbar),'tools':len(tools),'chosen':[x['id'] for x in chosen]}
+
   elif n==6:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
    await c('anim.transform.set',{'nodeIds':[eid],'target':'static','scale':{'x':1,'y':4}})
