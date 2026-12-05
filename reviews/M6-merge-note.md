@@ -11,7 +11,7 @@ completed at the merge.
 | C6.1a | kernel: the 30 C6.1 commands, the Top / Side mapping, the scene answer form 1.3, the new tools in the gesture kernel | passed (ruling F-26) |
 | C6.1p | kernel: the commit path (E-44, E-73 pulled forward from M11 C11.1 by F-13): the shared object index, stamping in place, the memory bounds counting what a kept document holds alone, the commit oracle | passed (ruling F-39, on the kernel jobs of run 47065986389): round 1 one P1 and four P2, round 2 one P2 fixed and one closed by explanation, one finding withdrawn (F-36); reviewer file edited under ruling: `c61p_r1_revisions.rs` (F-36) |
 | C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | passed (ruling F-55; head `ad602a6e`, run 47243645273 42 of 42): round 1 seven P2 and one P3, round 2 four P2 (three fixed, one closed as consistent), no P1; two round 1 findings rejected as the brief's misreadings; the builder's own OS-form runs found five product defects across the two handoffs; rulings F-40 to F-55; reviewer file edited under ruling: `c44a-r1-live.py` (F-11). **Not met, owner C6.1c (F-49):** the Top / Side navigation, release to the frame showing the commit, an undo's frame (§3) |
-| C6.1c | kernel and window: F-40's fourth step (the scene answer's trip; the Top / Side overlay in scene units), and the status bar's description for every native menu item (F-55) | **handed off** (`reviews/M6-C6.1c-handoff.md`; head `e626883f`, run 47505139207 42 of 42; the GUI hold on): an undo's frame met; the plan scene's navigation work and release to frame, and the sample scene's release to frame, not met (handoff §4) |
+| C6.1c | kernel and window: F-40's fourth step (the scene answer's trip; the Top / Side overlay in scene units), and the status bar's description for every native menu item (F-55) | **passed (ruling F-84;** head `8688a9ec`, run 47572038498 42 of 42): three rounds, round 1 two P2 static and one P2 and one P3 live, round 2 three P2, round 3 none; no P1 in any round. Delivered beyond F-49's scope, owed since M4: §2. Not met, owner M11 C11.1, with the ranges of `reviews/M6-C6.1c-handoff-r3.md` §4: release to frame on the plan scene; an undo's frame on the plan scene (not reliably met); navigation work on the plan scene (F-76). The sample scene's release to frame: met on the performance cores, at the target on the efficiency cores (handoff r2 §7) |
 | C6.2a | kernel: F-29 (the typed channel edit, the key fast path, the undo of key edits), the Motion and Record tools, the function editor's state and plot, motion recording, the motion-point and channel clipboard, the wedge drag, Select Current Camera | **passed (ruling F-72; head `c6af0ff0`, run 47471687036 42 of 42; round 1 six P2, round 2 clean; F-32's key-edit bound recorded as not met, F-59)** |
 | C6.2b | window: the function editor panel, the motion path UI, the camera page, recording's options and dots, paste and cut special dialogs | not started |
 | C6.3a / C6.3b | bones, skinning, IK, skeleton properties; E4 interactive | not started |
@@ -20,8 +20,14 @@ completed at the merge.
 
 (at the merge)
 
-**What earlier milestones owed and M6 built.** C6.1c's fix round found three things never built since M4 C4.2, by the
-real-input rows of C61C-R1-01 and C61C-R1-02 (`reviews/M6-C6.1c-handoff-r2.md` §4, §5):
+**What earlier milestones owed and M6 built** (ruling F-84). C6.1c's fix rounds found these never built since M4, by
+the real-input rows of C61C-R1-01, C61C-R1-02 and C61C-R2-02 (`reviews/M6-C6.1c-handoff-r2.md` §4, §5;
+`reviews/M6-C6.1c-handoff-r3.md` §3):
+
+- **The navigation tools in the Top and Side views** (02 line 660, 05 §3.1): the Grabber and the Zoom tool chosen
+  last act on the view there, as in every view; before, a press in these views always went to the scene tool.
+- **The Zoom tool's double click** (02 line 659): it resets the zoom about the double click in all four view types.
+  No view type had it.
 
 - **The temporary-pan key** (01 line 831): holding Space at a press pans the view in every view, whatever tool is
   active. No window or kernel code held the key.
@@ -60,6 +66,10 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   operations (about 80 ms), change records without serialising each new key twice (about 60 ms), dropped snapshots
   freed off the document thread (up to 97 ms).
 
+- **Owned by M11 C11.1, the small items (ruling F-84):** after a native menu closes with Escape while the pointer
+  rests over a toolbar button, the status bar's description stays empty until the pointer moves; 01 line 876 would
+  have it name the button under the pointer (C6.1c round 3, step 5; an observation, not a finding).
+
 ## 4. The spec issues M6 raised (SI-225 onward)
 
 | SI | Interim decision | Question for the user |
@@ -89,6 +99,8 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | The concrete key for Move Forward: `Primary+Alt+Up` | accepted for now; no collision in any mode of the default key map (F-41) | `crates/executor/src/keymap-default.json`; D-39 row "Animation keys › Move Forward" |
 | The concrete key for Move Backward: `Primary+Alt+Down` | as above (F-41) | D-39 row "Animation keys › Move Backward" |
 | The concrete key for Cycle Rotate Tools: `Shift+R` | as above (F-41) | D-39 row "Animation keys › Cycle Rotate Tools" |
+| View › Centre on Pointer from the native menu: which point it should take (SI-242) | the pointer's last position over the view's canvas; a key bound to the command takes the point under the pointer (F-83 item 5) | `plan/spec-issues.md` SI-242; the command's GUI note |
+| The macOS native menu's hover descriptions: a person's check that the status bar names the highlighted item | open (F-84) | `reviews/manual/M6/C6.1c-macos-menu-descriptions.md` |
 
 ## 6. Tests that failed on a run later made green, and what was done (the M11 list)
 
