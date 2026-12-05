@@ -103,7 +103,7 @@
               "stepId": "u-1",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:48.075Z",
+              "time": "2026-12-05T20:08:30.562Z",
               "objectCount": 1
             }
           ],
@@ -236,7 +236,7 @@
               "stepId": "u-1",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:48.075Z",
+              "time": "2026-12-05T20:08:30.562Z",
               "objectCount": 1
             },
             {
@@ -244,7 +244,7 @@
               "stepId": "u-2",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:50.299Z",
+              "time": "2026-12-05T20:08:32.832Z",
               "objectCount": 1
             }
           ],
@@ -293,7 +293,7 @@
               "stepId": "u-1",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:48.075Z",
+              "time": "2026-12-05T20:08:30.562Z",
               "objectCount": 1
             },
             {
@@ -301,7 +301,7 @@
               "stepId": "u-2",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:50.299Z",
+              "time": "2026-12-05T20:08:32.832Z",
               "objectCount": 1
             }
           ],
@@ -336,7 +336,7 @@
               "stepId": "u-1",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:48.075Z",
+              "time": "2026-12-05T20:08:30.562Z",
               "objectCount": 1
             },
             {
@@ -344,7 +344,7 @@
               "stepId": "u-2",
               "label": "Move Element",
               "source": "user",
-              "time": "2026-12-05T19:57:50.299Z",
+              "time": "2026-12-05T20:08:32.832Z",
               "objectCount": 1
             }
           ],
@@ -449,7 +449,7 @@
       }
     },
     {
-      "case": "two lines six pixels apart, press two from nearer",
+      "case": "two lines six pixels apart, press twelve from nearer",
       "nearer": "el_01K7JJN805T6MZQZRD59S4JBTB",
       "other": "el_01K7JJN80AMV0GJ99HMHRWGD5F",
       "selection": {
