@@ -88,7 +88,7 @@ async def test(t,n):
      if tool=='polyline':
       move(a[0]-70,a[1]-30);button(True);button(False);await asyncio.sleep(.3)
      move(*a);button(True);button(False);time.sleep(.08);button(True);button(False);await asyncio.sleep(.7)
-     out['checks'].append({'action':tool+' double click','before':before,'after':await state(),'ui':t.cdp.js("document.body.innerText.slice(-1600)"),'gesture':t.cdp.js("document.querySelector('[data-tt-id=\""+v+".canvas\"]').getAttribute('data-tt-value')")})
+     out['checks'].append({'action':tool+' double click','before':before,'after':await state(),'editorPresent':t.cdp.js("!!document.querySelector('[data-tt-id=\"canvas.textEditor\"]')"),'ui':t.cdp.js("document.body.innerText.slice(-1600)"),'gesture':t.cdp.js("document.querySelector('[data-tt-id=\""+v+".canvas\"]').getAttribute('data-tt-value')")})
      old.key(0x1b)
   elif n in (4,5):
    await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':['drawAid.grid.set','drawAid.onionSkin.set','drawAid.autoLightTable.set','playback.loop.set','lipsync.panel.open','playStop']}}});await asyncio.sleep(1)

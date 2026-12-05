@@ -1205,7 +1205,7 @@
               "stepId": "u-1",
               "label": "New Text Object",
               "source": "user",
-              "time": "2026-12-05T23:01:18.936Z",
+              "time": "2026-12-05T23:05:29.100Z",
               "objectCount": 2
             }
           ],
@@ -1220,6 +1220,7 @@
         },
         "rev": 21
       },
+      "editorPresent": true,
       "ui": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n300%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nDrawing view opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (History)",
       "gesture": {
         "tool": "text",
@@ -1248,7 +1249,7 @@
               "stepId": "u-1",
               "label": "New Text Object",
               "source": "user",
-              "time": "2026-12-05T23:01:18.936Z",
+              "time": "2026-12-05T23:05:29.100Z",
               "objectCount": 2
             },
             {
@@ -1256,7 +1257,7 @@
               "stepId": "u-2",
               "label": "Delete Text Object",
               "source": "user",
-              "time": "2026-12-05T23:01:19.651Z",
+              "time": "2026-12-05T23:05:29.957Z",
               "objectCount": 2
             }
           ],
@@ -1287,7 +1288,7 @@
               "stepId": "u-1",
               "label": "New Text Object",
               "source": "user",
-              "time": "2026-12-05T23:01:18.936Z",
+              "time": "2026-12-05T23:05:29.100Z",
               "objectCount": 2
             },
             {
@@ -1295,7 +1296,7 @@
               "stepId": "u-2",
               "label": "Delete Text Object",
               "source": "user",
-              "time": "2026-12-05T23:01:19.651Z",
+              "time": "2026-12-05T23:05:29.957Z",
               "objectCount": 2
             },
             {
@@ -1303,7 +1304,7 @@
               "stepId": "u-3",
               "label": "Polyline Tool",
               "source": "user",
-              "time": "2026-12-05T23:01:20.866Z",
+              "time": "2026-12-05T23:05:31.092Z",
               "objectCount": 3
             }
           ],
@@ -1318,7 +1319,8 @@
         },
         "rev": 23
       },
-      "ui": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n300%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nDrawing view opened\nScene-1 \u00b7 frame 1\nAgent acting: mcp (History)",
+      "editorPresent": false,
+      "ui": "Drawing view\n\u00d7\nDrawing\nCamera\nSide\nTop\n300%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nDrawing view opened\nScene-1 \u00b7 frame 1\nAgent: mcp",
       "gesture": {
         "tool": "polyline",
         "status": "ok",
@@ -1326,6 +1328,7 @@
           "down",
           "up",
           "down",
+          "move",
           "up",
           "down",
           "up",
