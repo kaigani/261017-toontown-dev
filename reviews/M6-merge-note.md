@@ -99,6 +99,7 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
 | 47450550508 (`613f1055`, C6.2a's product head) | warm (`e1b6a3b4`, full match) | (not read) | 43.3 min | 47.5 min | green |
 | 47471687036 (`c6af0ff0`, C6.2a round 1's fixes) | warm | (not read) | (not read) | 50.9 min | green |
 | 47481626884 (`c5fbd39a`, F-72's merge of round 2 and its record) | warm | (not read) | (not read) | 53.7 min | green, 42 of 42 (under F-63's 55 minutes) |
+| 47489330152 (`a96a8e69`, C6.1c's anchored part and item 3) | warm | (not read) | (not read) | 37.3 min | red, 39 of 42: `lint` on both systems (Prettier's check on four new canvas files; fixed in `44b0d7df`, and the check is now in the pre-push steps) and `desktop gui (windows-latest)` (D-39 "main toolbar › playStop" past its 60 s bound, 70.6 s, its reads while playback ran 28.5 s; the share 1,458.8 s against 1,071.3 s on 47481626884; locally the row alone 3.8 s at full speed and 7.5 to 7.6 s on four efficiency cores with the GPU off, as C6.1b's 4 s and 7.1 to 8.3 s: no product change reproduced; not rerun) |
 | the next warm run | warm | (to be recorded) | (to be recorded) | (to be recorded) | |
 
 
