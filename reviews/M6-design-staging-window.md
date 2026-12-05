@@ -496,12 +496,12 @@ the wait for a frame (§8.4; handoff §4). F-75: the window's own commit, undo a
 the same trip. A window path change only: no registry command's parameters or result change, and the MCP form of every
 command answers exactly as today.
 
-**The invokes.** Three of the window's invokes take one optional member, `scenes: [{viewId, known?}]`, one entry per
+**The invokes.** Two of the window's invokes take one optional member, `scenes: [{viewId, known?}]`, one entry per
 open canvas view, `known` being the stamps that view holds (§13.1, as its own `canvas_scene` request would send):
 
 - `gesture_commit` (a gesture's release);
-- `run_command` when its command is `edit.undo` or `edit.redo` (Edit menu, toolbar);
-- `dispatch_key` when the key resolves to `edit.undo` or `edit.redo` (the shortcuts).
+- `run_command` when its command is `edit.undo` or `edit.redo` (the Edit menu, the toolbar, and the shortcuts:
+  `dispatch_key` only resolves a key, the window then runs its command through `run_command`).
 
 With `scenes`, and only when the call made a step (its `documentRev` advanced), the host builds each view's scene
 answer in the same blocking task right after the command (the same engine queue, so at the commit's revision or later)
