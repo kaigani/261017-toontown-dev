@@ -3053,6 +3053,18 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   keeps its velocity-based curve: exact at each recorded frame, following the node's velocity between frames"; the node
   and the channel in its object ids. For the user to confirm or rename.
 
+## SI-241 — The function editor's remove, duplicate and timing modifiers have no keys (M6 C6.2b design note 10; interim)
+
+- **Sections:** 05 §11.3 lines 847-850 (the plot: "Click on the curve with the *add-key modifier*", "Click on a key with
+  the *remove modifier*", "Horizontal drag of a key with the *duplicate modifier*", "… with the *timing modifier*");
+  SI-237 (the add-key modifier, interim: the alternate modifier) asked for these too.
+- **Problem:** no section names the keys of the remove, duplicate and timing modifiers.
+- **Interim decision (the plot only):** the alternate modifier (Alt / Option) with a click: on the curve adds a key
+  (SI-237), on a key removes it (the two gestures have different targets); the primary modifier (Ctrl / Command) with a
+  horizontal drag duplicates the key (the Timeline's copy modifier on Windows); Shift with a horizontal drag moves it in
+  time, stopping one frame short of its neighbours. A plain drag of a key changes its value only.
+- **Question:** which keys should they be?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

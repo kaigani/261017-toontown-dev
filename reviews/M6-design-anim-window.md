@@ -50,7 +50,14 @@ registry commands, so the registry, the generated command files and Spec A do no
   key and control points, the handles in plot pixels, the current-frame line, the rulers and their labels, the constant
   segments, W/E, S/N, B/F on path projections), asked again when the state, the document, the current frame or the
   size changes (one read in flight; the newest wins, the canvas read gate).
-- **Gestures (05 §11.3, the modifiers of 01 §8):** select and vertical drag of a key (`anim.function.key.set`), a
+- **The key selection (ruling F-80):** each key point of `function_plot`'s answer carries its object `id`
+  (`<channelId>/<keyId>`, 10 ID-03; a path projection's keys are the `position` channel's motion keyframes); a click on
+  a key selects it with `edit.selection.set {context: "functionEditor", ids}`, and the editor's selected frames follow
+  (the kernel's `follow`). The window never composes a reference. **An agent** gets the same references from a registry
+  query: `doc.object.find {type: "key", within: <the channel>}` (`type: "motionPoint"` for a path's keyframes), tested
+  to give the plot's ids (`c62b_key_refs.rs`).
+- **Gestures (05 §11.3; the modifiers interim, SI-237 and SI-241: Alt with a click adds on the curve and removes on a
+  key, Ctrl / Command with a horizontal drag duplicates, Shift with a horizontal drag moves in time):** select and vertical drag of a key (`anim.function.key.set`), a
   handle's angle and length (`anim.function.key.set` with the handle), add on the curve (`anim.function.key.add`),
   remove (`anim.function.key.remove`), duplicate by horizontal drag (`anim.function.key.duplicate`), timing by
   horizontal drag stopping one frame short of the neighbours (`anim.function.key.set` with `frame`; the preview clamps
