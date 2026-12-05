@@ -1,0 +1,9 @@
+diff --git a/crates/executor/tests/c62a_r1_memory.rs b/crates/executor/tests/c62a_r1_memory.rs
+index c8f999df..04dbc282 100644
+--- a/crates/executor/tests/c62a_r1_memory.rs
++++ b/crates/executor/tests/c62a_r1_memory.rs
+@@ -1,3 +1,4 @@
++//! C6.2a round 1 (reviewer): the typed estimate against what is held (`test-hooks`).
+ #![cfg(feature = "test-hooks")]
+ #![allow(clippy::unwrap_used, missing_docs, reason = "review")]
+ mod common;
