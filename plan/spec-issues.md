@@ -3049,6 +3049,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   before it the channel keeps `velocityBased` (exact at every recorded frame, the velocity's progress between frames;
   nothing earlier changes), and a warning says so.
 - **Question:** refuse such a recording, convert the channel, or keep it as now?
+- **A message 05 §18 does not have yet (ruling F-69):** `anim.recordVelocityBased` (warning): "the recorded channel
+  keeps its velocity-based curve: exact at each recorded frame, following the node's velocity between frames"; the node
+  and the channel in its object ids. For the user to confirm or rename.
 
 ## Spec A additions proposed by M4, for the user
 
