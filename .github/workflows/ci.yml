@@ -354,7 +354,7 @@ jobs:
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document
       # thread, with the hooks that delay the renderer and bound the cache.
       - name: The undo history's memory bound and the thumbnails (test-hooks, debug)
-        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory
+        run: cargo test --locked -p tt-executor --features test-hooks --test c52a_history_bound --test c52a_thumbnails --test c52a_history_size --test c52a_r1_thumbnails --test c52a_r1_history --test c52a_r2_fixes --test c61p_commit_path --test c61p_r1_memory --test c62a_r1_memory
 
       - uses: actions/upload-artifact@v7
         if: always()

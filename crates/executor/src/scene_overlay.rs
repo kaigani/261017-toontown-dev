@@ -764,14 +764,17 @@ fn sample_node(
     // The polyline: four samples a frame, within the path's share of the view's budget.
     let span = (to - from).max(0.0);
     let step = (span / per_path).max(0.25);
-    let count = (span / step).floor() as usize + 1;
+    let count = crate::commands::anim_eval::step_count(span, step) as usize;
     let key_frames: Vec<f64> = i.points.iter().filter(|(_, kind, _)| kind == "key").map(|(_, _, f)| *f).collect();
     let (frames, path_keys) = path_frames(from, to, step, count, &key_frames);
     let mut points = Vec::with_capacity(frames.len());
-    for f in frames {
+    for f in &frames {
         ev.charge(16)?;
-        points.push(sample_point(ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?);
+        points.push(sample_point(ev, id, *f, SampleWhat::Origin, SampleSpace::Parent)?);
     }
+    // 05 §9.3 (F-67 item 1): a constant segment is drawn though not travelled: its samples over time all sit at its first
+    // keyframe, so its stretch of the polyline is drawn from the curve's geometry instead.
+    let (points, path_keys) = with_constant_segments(ev, id, &frames, points, path_keys)?;
     let mut motion_points = Vec::new();
     for (pid, kind, frame) in &i.points {
         let p = sample_point(ev, id, frame.clamp(from, to), SampleWhat::Origin, SampleSpace::Parent)?;
@@ -791,6 +794,53 @@ fn sample_node(
     };
     let (path, path_keys) = thin_path(points, path_keys, &mut thinned);
     Ok(NodeSamples { id: id.clone(), bar: i.bar, path, path_keys, motion_points, span: (from, to), pivot, thinned })
+}
+
+/// The polyline with each constant keyframe segment's samples (strictly between its two keyframes' frames) replaced by
+/// points of the curve's geometry, 16 per curve segment (05 §9.3; F-67 item 1).
+fn with_constant_segments(
+    ev: &mut Evaluator<'_, CommandError>,
+    id: &Id,
+    frames: &[f64],
+    points: Vec<[f64; 3]>,
+    flags: Vec<bool>,
+) -> Result<(Vec<[f64; 3]>, Vec<bool>), CommandError> {
+    let has_constant = {
+        let data = ev.node(id).map_err(eval_error)?;
+        data.path.as_ref().is_some_and(|p| p.key_indices().iter().any(|k| p.points[*k].constant))
+    };
+    if !has_constant {
+        return Ok((points, flags));
+    }
+    let Some(geo) = PathGeometry::of(ev, id)? else { return Ok((points, flags)) };
+    let timing = ev.node(id).map_err(eval_error)?.bar;
+    let constant = geo.constant(&timing);
+    let mut out = Vec::with_capacity(points.len());
+    let mut out_flags = Vec::with_capacity(points.len());
+    for (k, (p, f)) in points.into_iter().zip(flags).enumerate() {
+        let frame = frames.get(k).copied().unwrap_or(0.0);
+        if constant.iter().any(|(_, _, a, b)| frame > *a + 1e-9 && frame < *b - 1e-9) {
+            continue;
+        }
+        out.push(p);
+        out_flags.push(f);
+        for (a_idx, b_idx, a, _) in &constant {
+            if (frame - a).abs() <= 1e-9 {
+                for seg in *a_idx..*b_idx {
+                    ev.charge(16 * 16)?;
+                    for i in 1..16 {
+                        out.push(geo.at(seg, f64::from(i) / 16.0));
+                        out_flags.push(false);
+                    }
+                    if seg + 1 < *b_idx {
+                        out.push(geo.at(seg, 1.0));
+                        out_flags.push(false);
+                    }
+                }
+            }
+        }
+    }
+    Ok((out, out_flags))
 }
 
 /// The frame ticks' rule (05 line 375; ruling F-19 item 5): a tick at every integer frame of the node's keyed span, left
@@ -935,47 +985,110 @@ pub(crate) fn path_of_node(cx: &Cx, m: &SceneMapping, view: [f64; 2], id: &Id) -
     Ok(build_with(cx, m, view, true)?.paths.into_iter().find(|p| p.node_id == id.as_str()))
 }
 
-/// The frame of node `id`'s motion path nearest view point `v` within `tolerance` view pixels: the path sampled four
-/// times a frame (at most 4,000 samples) strictly between its first and last keyframes, where a control point can lie,
-/// placed as the overlay places it; a keyframe's own frame is skipped (a control point cannot share it). The Motion
-/// tool's insert on the path (05 §9.5; design note 6 §2). `None` when no sample is that near.
+/// A node's motion path as drawn (05 §9.1, §9.3), in its parent's space: the curve's own geometry, segment by segment,
+/// carried to where the node's origin is sampled by the offset between the two at each keyframe, interpolated along
+/// the keyframe segment. A constant segment, drawn though not travelled, is drawn from it (F-67 item 1).
+pub(crate) struct PathGeometry {
+    path: tt_anim::tcb::Path,
+    /// For each keyframe (by its index among the points): the sampled origin minus the curve's point.
+    deltas: Vec<(usize, [f64; 3])>,
+}
+
+impl PathGeometry {
+    /// The geometry of node `id`'s path, `None` without two keyframes.
+    pub(crate) fn of(ev: &mut Evaluator<'_, CommandError>, id: &Id) -> Result<Option<Self>, CommandError> {
+        let data = ev.node(id).map_err(eval_error)?;
+        let (Some(path), bar) = (data.path.clone(), data.bar) else { return Ok(None) };
+        if path.key_indices().len() < 2 {
+            return Ok(None);
+        }
+        let mut deltas = Vec::with_capacity(path.key_indices().len());
+        for (j, &k) in path.key_indices().iter().enumerate() {
+            let at = sample_point(ev, id, bar.scene(path.key_frame(j)), SampleWhat::Origin, SampleSpace::Parent)?;
+            let q = path.points[k].pos;
+            deltas.push((k, [at[0] - q[0], at[1] - q[1], at[2] - q[2]]));
+        }
+        Ok(Some(Self { path, deltas }))
+    }
+
+    /// The curve's segments (between consecutive points).
+    pub(crate) fn segments(&self) -> usize {
+        self.path.segments()
+    }
+
+    /// The parent-space point of segment `seg` at parameter `s`.
+    pub(crate) fn at(&self, seg: usize, s: f64) -> [f64; 3] {
+        let q = self.path.curve(seg, s);
+        let i = self.deltas.partition_point(|(k, _)| *k <= seg).saturating_sub(1);
+        let (a, da) = self.deltas[i.min(self.deltas.len() - 1)];
+        let (b, db) = self.deltas.get(i + 1).copied().unwrap_or((a, da));
+        let u = if b > a { ((seg - a) as f64 + s) / (b - a) as f64 } else { 0.0 };
+        [0, 1, 2].map(|c| q[c] + da[c] + (db[c] - da[c]) * u)
+    }
+
+    /// The constant keyframe segments: (the first point's index, the next keyframe's index, their scene frames).
+    fn constant(&self, bar: &tt_anim::timing::Bar) -> Vec<(usize, usize, f64, f64)> {
+        let keys = self.path.key_indices();
+        keys.windows(2)
+            .enumerate()
+            .filter(|(_, w)| self.path.points[w[0]].constant)
+            .map(|(j, w)| (w[0], w[1], bar.scene(self.path.key_frame(j)), bar.scene(self.path.key_frame(j + 1))))
+            .collect()
+    }
+}
+
+/// The place on node `id`'s drawn path nearest view point `v` within `tolerance` view pixels, as `anim.path.point.add`'s
+/// `at` takes it: the curve segment and its parameter (05 lines 450-451, 709-711; F-67 item 1: on the drawn geometry,
+/// not by time, so a constant segment and a segment travelled within one frame are found like any other).
 ///
 /// # Errors
-/// `anim.notTransformable`; an evaluation or work-budget refusal.
-pub(crate) fn path_frame_near(
+/// The evaluator's refusals.
+pub(crate) fn path_place_near(
     cx: &Cx,
     m: &SceneMapping,
     id: &Id,
     v: Point,
     tolerance: f64,
-) -> Result<Option<f64>, CommandError> {
+) -> Result<Option<(u32, f64)>, CommandError> {
     let doc = cx.document()?;
-    let path = crate::commands::anim_path::path_result(doc, id)?;
-    let keys: Vec<f64> = path.points.iter().filter(|p| p.kind == "key").map(|p| p.frame).collect();
-    let (Some(first), Some(last)) = (keys.first().copied(), keys.last().copied()) else { return Ok(None) };
-    if last <= first {
-        return Ok(None);
-    }
     let mut ev = evaluator(doc, "picking a motion path");
+    let Some(geo) = PathGeometry::of(&mut ev, id)? else { return Ok(None) };
     let parent = ev.parent_world(id, f64::from(m.frame())).map_err(eval_error)?;
-    let step = ((last - first) / 4000.0).max(0.25);
-    let mut best: Option<(f64, f64)> = None;
-    let mut f = first + step;
-    while f < last {
-        if !keys.contains(&f) {
-            ev.charge(16)?;
-            let p = sample_point(&mut ev, id, f, SampleWhat::Origin, SampleSpace::Parent)?;
-            if let Some(a) = place(m, parent.apply(p)) {
-                let q = crate::scene_gesture::overlay_to_view(m, a);
-                let d = (q.x - v.x).hypot(q.y - v.y);
-                if d <= tolerance && best.is_none_or(|(bd, _)| d < bd) {
-                    best = Some((d, f));
-                }
+    let dist = |seg: usize, s: f64| -> Option<f64> {
+        place(m, parent.apply(geo.at(seg, s))).map(|a| {
+            let q = crate::scene_gesture::overlay_to_view(m, a);
+            (q.x - v.x).hypot(q.y - v.y)
+        })
+    };
+    const N: usize = 32;
+    let mut best: Option<(f64, usize, f64)> = None;
+    for seg in 0..geo.segments() {
+        ev.charge(16 * N as u64)?;
+        for i in 0..=N {
+            let s = i as f64 / N as f64;
+            if let Some(d) = dist(seg, s)
+                && best.is_none_or(|(bd, _, _)| d < bd)
+            {
+                best = Some((d, seg, s));
             }
         }
-        f += step;
     }
-    Ok(best.map(|(_, f)| (f * 1000.0).round() / 1000.0))
+    let Some((_, seg, s0)) = best else { return Ok(None) };
+    // Refined by a golden-section search within one sample step either side.
+    let (mut lo, mut hi) = ((s0 - 1.0 / N as f64).max(0.0), (s0 + 1.0 / N as f64).min(1.0));
+    let g = (5f64.sqrt() - 1.0) / 2.0;
+    for _ in 0..24 {
+        let (a, b) = (hi - g * (hi - lo), lo + g * (hi - lo));
+        if dist(seg, a).unwrap_or(f64::INFINITY) < dist(seg, b).unwrap_or(f64::INFINITY) {
+            hi = b;
+        } else {
+            lo = a;
+        }
+    }
+    let s = (lo + hi) / 2.0;
+    Ok(dist(seg, s)
+        .filter(|d| *d <= tolerance)
+        .map(|_| (u32::try_from(seg).unwrap_or(u32::MAX), (s * 1e6).round() / 1e6)))
 }
 
 fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<StagingOverlay, CommandError> {

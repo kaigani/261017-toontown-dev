@@ -302,3 +302,50 @@ fn the_preview_refuses_other_presses_and_unknown_grabs() {
     let e = h.scene_path_preview(json!({"view": "topView", "grabId": grab, "x": at.0, "y": at.1})).unwrap_err();
     assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("gesture.targetChanged", Some("unknownGrab")));
 }
+
+/// F-67 item 1 (C62A-R1S-02; 05 §9.3, lines 450-451, 709-711): a constant segment is drawn though not travelled, and a
+/// click on it inserts a control point at the curve location clicked (`at: {segment, s}`), not at a frame.
+#[test]
+fn a_click_on_a_constant_segment_inserts_a_control_point_there() {
+    let h = ready(30);
+    let (first, _) = drawn_point(&h, "topView", "key", Some(1.0));
+    ok(&h, "anim.path.point.set", json!({"pointIds": [first], "constantSegment": true}));
+    let before = points(&h);
+    let pts = path(&h, "topView")["points"].as_array().unwrap().clone();
+    // The drawn polyline holds the constant segment's geometry: a sample a third of the way along, away from the points.
+    let at = xy(&pts[pts.len() / 3]);
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.add", "{cmd}");
+    assert_eq!(cmd["params"]["kind"], "control");
+    assert!(cmd["params"]["at"]["segment"].is_u64() && cmd["params"]["at"]["s"].is_number(), "{cmd}");
+    assert_eq!(points(&h).len(), before.len() + 1);
+}
+
+/// F-67 item 1: a segment the node travels within one frame is picked on its curve: a click an eighth of the way along
+/// (between where time samples a quarter frame apart fall) inserts there.
+#[test]
+fn a_segment_travelled_within_one_frame_is_picked_on_its_curve() {
+    let h = ready(1);
+    let peg =
+        ok(&h, "element.create", json!({"type": "peg", "name": "Fast"}))["elementIds"][0].as_str().unwrap().to_owned();
+    for (frame, x) in [(1, -4.0), (2, 4.0)] {
+        ok(
+            &h,
+            "anim.path.point.add",
+            json!({"nodeId": peg, "kind": "key", "frame": frame, "position": {"x": x, "y": 0, "z": 0}}),
+        );
+    }
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [peg]}));
+    ok(&h, "anim.node.pathDisplay.set", json!({"nodeIds": [peg], "visible": true}));
+    let r = ok(
+        &h,
+        "anim.view.coords.get",
+        json!({"viewId": "topView", "points": [{"x": -3.0, "y": 0.0, "z": 0.0}], "from": "scene"}),
+    );
+    let at = (r["points"][0]["x"].as_f64().unwrap(), r["points"][0]["y"].as_f64().unwrap());
+    let cmd = gesture(&h, "topView", &[at, at], &[]);
+    assert_eq!(cmd["commandId"], "anim.path.point.add", "{cmd}");
+    assert_eq!(cmd["params"]["at"]["segment"], 0, "{cmd}");
+    let s = cmd["params"]["at"]["s"].as_f64().unwrap();
+    assert!((s - 0.125).abs() < 0.02, "an eighth of the way along: {s}");
+}

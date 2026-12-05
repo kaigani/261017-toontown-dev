@@ -983,6 +983,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.create` | `name.tooLong` | parameter | the name the caller gives is too long |  |
 | `project.create` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
 | `project.open` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
+| `project.open` | `anim.notFound` | unreachable | the function editor's selection follow (settling) reads the shown node's timing and keys and swallows their refusals (`selected_key_frames` answers no frames) |  |
 | `project.recent.remove` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `project.recovery.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `project.recovery.delete` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
@@ -990,6 +991,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `project.recovery.open` | `project.none` | unreachable | `resolve_unsaved` returns at once without a project; nothing else reads it |  |
 | `project.recovery.open` | `project.recoveryInUse` | parameter | the recovery entry the caller names belongs to a running engine |  |
 | `project.recovery.open` | `project.recoveryNotFound` | parameter | the recovery entry the caller names does not exist |  |
+| `project.recovery.open` | `anim.notFound` | unreachable | the function editor's selection follow (settling) reads the shown node's timing and keys and swallows their refusals (`selected_key_frames` answers no frames) |  |
 | `project.saveAs` | `project.pathInsideProject` | parameter | the path the caller gives is inside the project |  |
 | `render.frame.run` | `anim.valueOutOfRange` | unreachable | the only site on the Top and Side views' path is the overlay's nudge vector, which drops its refusals (`if let (Ok(r), Ok(u))`) |  |
 | `render.frame.run` | `anim.pegOnlyNoPeg` | unreachable | the only site on the scene views' path is the furniture's selection (`scene_gesture::selected`), which leaves out the elements peg-only mode refuses (`if let Ok(t) = resolver.resolve(..)`) |  |

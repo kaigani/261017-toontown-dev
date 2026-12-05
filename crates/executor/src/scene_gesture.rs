@@ -113,8 +113,8 @@ pub(crate) enum Grab {
     MotionPoint { node: Id, point: String },
     /// The Motion tool: a selected node's current-frame indicator on its path.
     Indicator { node: Id },
-    /// The Motion tool: a selected node's path between its points, at the frame of the place picked.
-    PathAt { node: Id, frame: f64 },
+    /// The Motion tool: a selected node's path between its points, at the curve location picked (segment, parameter).
+    PathAt { node: Id, segment: u32, s: f64 },
     /// Nothing a drag acts on (a rubber band).
     Empty,
 }
@@ -146,7 +146,9 @@ impl Grab {
                 json!({ "kind": "motionPoint", "nodeId": node.as_str(), "pointId": point })
             }
             Self::Indicator { node } => json!({ "kind": "indicator", "nodeId": node.as_str() }),
-            Self::PathAt { node, frame } => json!({ "kind": "path", "nodeId": node.as_str(), "frame": frame }),
+            Self::PathAt { node, segment, s } => {
+                json!({ "kind": "path", "nodeId": node.as_str(), "segment": segment, "s": s })
+            }
             Self::Empty => json!({ "kind": "empty" }),
         }
     }
@@ -819,9 +821,9 @@ fn motion_pick(
         let Some(node) = node_of(p) else { continue };
         let pts: Vec<[f64; 2]> = p.points.iter().map(|a| overlay_to_view(m, *a)).map(|q| [q.x, q.y]).collect();
         if crate::scene_pick::near_polyline(&pts, [v.x, v.y], PICK_PX)
-            && let Some(frame) = crate::scene_overlay::path_frame_near(cx, m, &node, v, PICK_PX)?
+            && let Some((segment, s)) = crate::scene_overlay::path_place_near(cx, m, &node, v, PICK_PX)?
         {
-            return Ok((Grab::PathAt { node, frame }, indicator, false));
+            return Ok((Grab::PathAt { node, segment, s }, indicator, false));
         }
     }
     Ok((Grab::Empty, indicator, false))
@@ -1193,10 +1195,11 @@ fn motion_commands(
                 json!({ "nodeId": node.as_str(), "kind": "key" }),
             )]));
         }
-        Grab::PathAt { node, frame: f } if is_click && !add_key => {
+        Grab::PathAt { node, segment, s } if is_click && !add_key => {
+            // At the curve location clicked (05 lines 709-711: `at: {segment, s}`; F-67 item 1).
             return Ok(Some(vec![(
                 "anim.path.point.add".to_owned(),
-                json!({ "nodeId": node.as_str(), "kind": "control", "frame": f }),
+                json!({ "nodeId": node.as_str(), "kind": "control", "at": { "segment": segment, "s": s } }),
             )]));
         }
         Grab::PathAt { .. } if !is_click => return Ok(Some(Vec::new())),

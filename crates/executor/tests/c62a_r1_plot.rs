@@ -28,7 +28,9 @@ fn columns(curve: &str) {
             continue;
         };
         let v = lo + (193.0 - y) / 193.0 * (hi - lo);
-        if (v - sample).abs() > 1e-6 {
+        // Ruling F-70: the plot is display data rounded to 1/1000 pixel; the tolerance is the value one thousandth of a
+        // pixel stands for at this plot's height and value range: 0.001 * (hi - lo) / 193.
+        if (v - sample).abs() > 0.001 * (hi - lo) / 193.0 {
             errors.push((i, sample, v));
         }
     }

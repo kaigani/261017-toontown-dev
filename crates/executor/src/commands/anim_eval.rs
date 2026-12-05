@@ -645,6 +645,15 @@ pub(crate) struct PathSampleResult {
 }
 
 /// The sample frames `from, from + step, …` up to `to`, computed by multiplication (no accumulated rounding).
+/// How many samples `step` apart a span holds, its ends included: a quotient within 1e-9 (relative) of a whole number
+/// counts as that number, so a span that is a whole number of steps keeps its end sample when the division falls just
+/// under it (C62A-R1-02, ruling F-70).
+pub(crate) fn step_count(span: f64, step: f64) -> f64 {
+    let q = span / step;
+    let whole = q.round();
+    if (q - whole).abs() <= 1e-9 * whole.abs().max(1.0) { whole + 1.0 } else { q.floor() + 1.0 }
+}
+
 fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError> {
     if step <= 0.0 {
         return Err(err(
@@ -656,11 +665,21 @@ fn sample_frames(from: f64, to: f64, step: f64) -> Result<Vec<f64>, CommandError
     if to < from {
         return Err(frame_invalid(to, "`to` is before `from`"));
     }
-    let count = ((to - from) / step).floor() + 1.0;
+    let count = step_count(to - from, step);
     if count > MAX_RESULTS as f64 {
         return Err(too_many(MAX_RESULTS.saturating_add(1)));
     }
-    Ok((0..count as usize).map(|k| from + k as f64 * step).collect())
+    // The last sample is the range's end exactly when the span is a whole number of steps (C62A-R1-02).
+    let n = count as usize;
+    Ok((0..n)
+        .map(|k| {
+            if k + 1 == n && (from + k as f64 * step - to).abs() <= 1e-9 * to.abs().max(1.0) {
+                to
+            } else {
+                from + k as f64 * step
+            }
+        })
+        .collect())
 }
 
 #[command(

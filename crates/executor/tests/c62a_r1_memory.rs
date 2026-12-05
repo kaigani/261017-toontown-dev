@@ -1,3 +1,4 @@
+//! C6.2a round 1 (reviewer): the typed estimate against what is held (`test-hooks`).
 #![cfg(feature = "test-hooks")]
 #![allow(clippy::unwrap_used, missing_docs, reason = "review")]
 mod common;

@@ -321,8 +321,75 @@ pub(crate) struct SyncResult {
     gui = "Function editor: Sync current frame (05 §11.2; window M6 C6.2b)",
 )]
 pub(crate) fn anim_function_editor_sync_frame_set(cx: &mut Cx, p: SyncParams) -> Result<SyncResult, CommandError> {
-    cx.session_mut().timeline.function_editor.sync = p.enabled;
+    // 05 line 835 (F-67 item 2): turned on, the editor's selected frame becomes the scene's current frame; the scene's
+    // frame is the one state (plan §11: the editor holds no frame of its own while synchronised).
+    let frame = f64::from(cx.app().frame);
+    let st = &mut cx.session_mut().timeline.function_editor;
+    if p.enabled && !st.sync {
+        st.selected_frames = vec![frame];
+    }
+    st.sync = p.enabled;
     Ok(SyncResult { enabled: p.enabled })
+}
+
+/// The scene frames of the keys and keyframes of the shown channel among the `functionEditor` context's selection, in
+/// ascending order (the editor's selection: `edit.selection.set {context: "functionEditor"}`, `anim.path.point.select`,
+/// the plot's selection in the window).
+fn selected_key_frames(st: &EditorState, app: &AppContext, doc: &Document, keys: &[String]) -> Vec<f64> {
+    let Some(sh) = shown(st, app, doc) else { return Vec::new() };
+    let Some(channel) = doc.element(&sh.node).and_then(|e| {
+        e.channels().as_ref().and_then(|c| c.get(sh.channel.as_str())).map(|c| c.id().as_str().to_owned())
+    }) else {
+        return Vec::new();
+    };
+    let Ok(data) =
+        super::anim_common::data_of(doc, &sh.node, &mut super::timing::Budget::new("the editor's selection"))
+    else {
+        return Vec::new();
+    };
+    let mut frames: Vec<f64> = keys
+        .iter()
+        .filter(|k| doc.locate(k).is_some_and(|l| l.parent.as_deref() == Some(channel.as_str())))
+        .filter_map(|k| doc.object_raw_json(k).ok().and_then(|(_, v)| super::anim_common::frame_of(&v)))
+        .map(|f| data.bar.scene(f64::from(f)))
+        .collect();
+    frames.sort_by(f64::total_cmp);
+    frames.dedup();
+    frames
+}
+
+/// Settling's part for the editor (05 line 835 "keeps the editor's selected frame and the scene's current frame
+/// synchronised"; F-67 item 2), before the state is observed: a change of the `functionEditor` context's selection sets
+/// the selected frames to its keys' frames in the shown channel and, with Sync on, moves the current frame to the first;
+/// otherwise, with Sync on, a change of the current frame becomes the selected frame.
+pub(crate) fn follow(s: &mut crate::session::Session, frame_before: u32, selection_before: Option<&crate::app::Ids>) {
+    let Some(doc) = s.project.as_ref().map(|p| p.doc.clone()) else { return };
+    let context = super::common::EditContext::FunctionEditor.as_str();
+    let now = s.app.selections.get(context).cloned();
+    let empty = |x: Option<&crate::app::Ids>| x.is_none_or(|v| v.is_empty());
+    let selection_changed = match (selection_before, now.as_ref()) {
+        (Some(a), Some(b)) => !std::sync::Arc::ptr_eq(a, b) && a != b,
+        (a, b) => !(empty(a) && empty(b)),
+    };
+    let sync = s.timeline.function_editor.sync;
+    if selection_changed {
+        let keys: Vec<String> = now.as_ref().map(|v| v.as_ref().clone()).unwrap_or_default();
+        let frames = selected_key_frames(&s.timeline.function_editor, &s.app, &doc, &keys);
+        if sync
+            && let Some(first) = frames.first().copied()
+            && first >= 1.0
+            && first.round() as u32 != s.app.frame
+        {
+            let mut next = s.app.clone();
+            next.frame = first.round() as u32;
+            next.drawing = None;
+            next.repair(&doc);
+            s.app = next;
+        }
+        s.timeline.function_editor.selected_frames = frames;
+    } else if sync && s.app.frame != frame_before {
+        s.timeline.function_editor.selected_frames = vec![f64::from(s.app.frame)];
+    }
 }
 
 // ----- anim.functionEditor.view.set -----------------------------------------------------------------------------------
@@ -547,7 +614,15 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
         serde_json::from_value(json!({ "nodeId": nid, "channel": function })).map_err(internal)?,
     )?)
     .map_err(internal)?;
-    let keys = got["keys"].as_array().cloned().unwrap_or_default();
+    // 05 line 836 (F-67 item 3): a path projection plots the effective position, the static offset plus the animated
+    // value: the curve, the keys and the control points carry the offset.
+    let off = projection_offset(cx, &node, &channel, &projection)?;
+    let mut keys = got["keys"].as_array().cloned().unwrap_or_default();
+    for k in &mut keys {
+        if let Some(v) = k["value"].as_f64() {
+            k["value"] = json!(v + off);
+        }
+    }
     let spline = got["curveType"] == "spline";
     let view = cx.session().timeline.function_editor.view;
     let key_frames: Vec<f64> = keys.iter().filter_map(|k| k["frame"].as_f64()).collect();
@@ -568,7 +643,8 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
     let columns = r.width.round().max(1.0);
     let step = (to - from) / columns;
     // The columns the channel is evaluated at (1-100,000, the evaluation's range); the others are gaps.
-    let first = ((1.0 - from) / step).ceil().max(0.0);
+    // The first column at or after frame 1, within 1e-9 of a column counted as that column (C62A-R1-02).
+    let first = ((1.0 - from) / step - 1e-9).ceil().max(0.0);
     let count = columns as usize + 1;
     let mut values: Vec<Option<f64>> = vec![None; count];
     let a = from + first * step;
@@ -585,7 +661,7 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
             let (Some(f), Some(v)) = (s["frame"].as_f64(), s["value"].as_f64()) else { continue };
             let i = ((f - from) / step).round();
             if (0.0..count as f64).contains(&i) {
-                values[i as usize] = Some(v);
+                values[i as usize] = Some(v + off);
             }
         }
     }
@@ -635,7 +711,7 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
         };
         let path = super::anim_path::path_result(cx.document()?, &node)?;
         for q in path.points.iter().filter(|q| q.kind == "control") {
-            let v = [q.x, q.y, q.z][axis];
+            let v = [q.x, q.y, q.z][axis] + off;
             control_points.push(json!({ "id": q.id, "frame": q.frame, "value": v, "at": px(q.frame, v) }));
         }
     }
@@ -679,6 +755,21 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
     }))
 }
 
+/// The static offset's coordinate a path projection's plot adds to the animated value (05 line 836); 0 for another
+/// channel or a node without static values.
+fn projection_offset(cx: &Cx, node: &Id, channel: &str, projection: &str) -> Result<f64, CommandError> {
+    if channel != PATH {
+        return Ok(0.0);
+    }
+    let axis = match projection {
+        "x" => 0,
+        "y" => 1,
+        _ => 2,
+    };
+    let data = super::anim_common::data_of(cx.document()?, node, &mut super::timing::Budget::new("the function plot"))?;
+    Ok(data.statics.map_or(0.0, |s| s.position[axis]))
+}
+
 /// A plot coordinate to 1/1000 pixel (stable answers).
 fn tidy_px(v: f64) -> f64 {
     let r = (v * 1000.0).round() / 1000.0;
@@ -699,13 +790,16 @@ pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<Value>,
             (sh.node, sh.channel, sh.projection)
         }
     };
+    // The plot shows the effective position of a path projection: an edit writes the animated value that gives the
+    // dragged effective value (05 line 836: edits subtract the static offset).
+    let off = projection_offset(cx, &node, &channel, &projection)?;
     let function = if channel == PATH { format!("position.{projection}") } else { channel };
     let mut params = json!({ "nodeId": node.as_str(), "channel": function, "frame": p.frame });
     if let Some(v) = p.new_frame {
         params["newFrame"] = json!(v);
     }
     if let Some(v) = p.value {
-        params["value"] = json!(v);
+        params["value"] = json!(v - off);
     }
     if let Some(v) = &p.left {
         params["left"] = v.clone();

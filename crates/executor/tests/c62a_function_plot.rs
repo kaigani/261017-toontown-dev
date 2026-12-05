@@ -179,3 +179,24 @@ fn plot_budget_receipt() {
         json!({"what": "functionPlot1000Columns", "thousandKeys": {"p50Ms": m50, "p95Ms": m95}, "tenKeys": {"p50Ms": f50, "p95Ms": f95}, "ratioP50": m50 / f50})
     );
 }
+
+/// Ruling F-70 item 1 (C62A-R1-02): a span that is a whole number of steps keeps its end sample though the division
+/// falls just under a whole number: `anim.function.sample` ends at `to` exactly, and the plot's last column is the
+/// range's end (127 columns over frames 1 to 24, as the reviewer's case).
+#[test]
+fn the_last_sample_and_the_last_column_are_the_ranges_end() {
+    let h = fixture();
+    let step = 23.0 / 127.0;
+    let s = ok(
+        &h,
+        "anim.function.sample",
+        json!({"nodeId": BOB, "channel": "rotation", "from": 1, "to": 24, "step": step}),
+    );
+    let samples = s["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 128, "128 samples, both ends included");
+    assert_eq!(samples.last().unwrap()["frame"].as_f64().unwrap(), 24.0);
+    let p = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "frames": [1, 24], "width": 127, "height": 193}));
+    let curve = p["curve"].as_array().unwrap();
+    assert_eq!(curve.len(), 128);
+    assert!(curve.iter().all(Value::is_number), "no column missing: {curve:?}");
+}

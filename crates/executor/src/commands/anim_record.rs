@@ -469,6 +469,8 @@ pub(crate) fn anim_record_run(cx: &mut Cx, p: RunParams) -> Result<RunResult, Co
     let values = recorded(&samples, rate, p.kind, p.handle, start, options.smoothness)?;
     let mut edit = ChannelEdit::read(&doc, &id)?;
     let channels = channels_of(p.kind, p.handle);
+    // The velocity-based channels a recording kept, for the warning (ruling F-68): (name, channel id).
+    let mut warned: Vec<(String, String)> = Vec::new();
     match p.kind {
         RecordKind::Translate => {
             let mut points = edit.points();
@@ -509,13 +511,28 @@ pub(crate) fn anim_record_run(cx: &mut Cx, p: RunParams) -> Result<RunResult, Co
                     (RecordKind::Rotate, _, _) | (_, ScaleHandle::Horizontal, _) | (_, ScaleHandle::Corner, 0) => 0,
                     _ => 1,
                 };
-                let spline = edit.curve_type(name) == Some(tt_model::entities::channel::CurveType::Spline);
+                use tt_model::entities::channel::CurveType;
+                let curve = edit.curve_type(name);
+                let spline = curve == Some(CurveType::Spline);
                 let mut keys: Vec<Value> =
                     edit.keys(name).into_iter().filter(|k| frame_of(k).is_some_and(|f| f < local0)).collect();
+                let earlier = !keys.is_empty();
                 for (k, v) in values.iter().enumerate() {
                     keys.push(linear_key(cx, local0 + as_u32(k), v[index], spline)?);
                 }
                 edit.set_keys(cx, name, keys)?;
+                // Ruling F-68 (SI-240): a velocity-based channel ignores the keys' easing. With nothing before the start
+                // frame it becomes an interpolation channel, so the recorded stretch is linear; with earlier keys it keeps
+                // its curve (each recorded frame exact, the velocity's progress between frames; nothing earlier changes
+                // shape), and the warning says so (F-69).
+                if curve == Some(CurveType::VelocityBased) {
+                    if earlier {
+                        let channel = edit.channel_json(name).and_then(|c| c["id"].as_str().map(str::to_owned));
+                        warned.push(((*name).to_owned(), channel.unwrap_or_default()));
+                    } else if let Some(c) = edit.channel_mut(name)? {
+                        c["curveType"] = json!(CurveType::Interpolation);
+                    }
+                }
             }
         }
     }
@@ -523,6 +540,15 @@ pub(crate) fn anim_record_run(cx: &mut Cx, p: RunParams) -> Result<RunResult, Co
     edit.stage(&mut changes)?;
     changes.stage(cx)?;
     emit_changed(cx, &data, &edit);
+    for (name, channel) in warned {
+        cx.warn(
+            "anim.recordVelocityBased",
+            format!(
+                "the recorded channel `{name}` keeps its velocity-based curve: exact at each recorded frame, following the                  node's velocity between frames"
+            ),
+            vec![id.as_str().to_owned(), channel],
+        );
+    }
     // Step 6: the current frame at the last recorded frame.
     let mut next = cx.app().clone();
     next.frame = last;

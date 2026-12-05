@@ -336,3 +336,72 @@ fn the_recording_keeps_its_shape() {
     assert!(long / short <= 20.0, "6 s {long:.1} ms over 0.6 s {short:.1} ms");
     assert!(long <= 10_000.0, "6 s {long:.1} ms");
 }
+
+fn sample_at(h: &ExecutorHandle, node: &str, channel: &str, f: f64) -> f64 {
+    ok(h, "anim.function.sample", json!({"nodeId": node, "channel": channel, "from": f, "to": f}))["samples"][0]["value"]
+        .as_f64()
+        .unwrap()
+}
+
+/// Ruling F-68 (F-67 item 4, C62A-R1S-05; SI-240): a rotation recorded onto a `velocityBased` channel. Without a key
+/// before the start frame the channel becomes `interpolation`: between two recorded frames the value is linear. With
+/// an earlier key it stays `velocityBased`: every recorded frame exact, between frames the velocity's progress (05 line
+/// 766, computed here from the velocity channel), the earlier key unchanged, and the `anim.recordVelocityBased` warning.
+#[test]
+fn a_recording_onto_a_velocity_based_channel() {
+    let samples: Vec<(f64, f64, f64)> = (0..=12)
+        .map(|i| {
+            let a = f64::from(i) / 12.0 * std::f64::consts::FRAC_PI_2;
+            (f64::from(i) * 0.05, 2.0 * a.cos(), 2.0 * a.sin())
+        })
+        .collect();
+    for earlier in [false, true] {
+        let h = fixture();
+        let peg = new_peg(&h);
+        for (frame, x) in [(1, -4.0), (40, 4.0)] {
+            ok(
+                &h,
+                "anim.path.point.add",
+                json!({"nodeId": peg, "kind": "key", "frame": frame, "position": {"x": x, "y": 0, "z": 0}}),
+            );
+        }
+        let keys = if earlier {
+            json!([{"frame": 2, "value": 7.0}, {"frame": 30, "value": 0.0}])
+        } else {
+            json!([{"frame": 30, "value": 0.0}])
+        };
+        ok(
+            &h,
+            "anim.function.set",
+            json!({"nodeId": peg, "channel": "rotation", "curveType": "velocityBased", "keys": keys}),
+        );
+        let env = run(
+            &h,
+            "anim.record.run",
+            json!({"nodeId": peg, "kind": "rotate", "startFrame": 5, "samples": samples_json(&samples), "smoothness": 0}),
+        );
+        assert!(env.error.is_none(), "{env:?}");
+        let curve = ok(&h, "anim.function.get", json!({"nodeId": peg, "channel": "rotation"}))["curveType"].clone();
+        let warned: Vec<&str> = env.warnings.iter().map(|w| w.code.as_str()).collect();
+        // At whole frames, exact in both cases: each recorded frame's key value.
+        let recorded = ok(&h, "anim.function.get", json!({"nodeId": peg, "channel": "rotation"}))["keys"].clone();
+        for k in recorded.as_array().unwrap().iter().filter(|k| k["frame"].as_f64().unwrap() >= 5.0) {
+            let f = k["frame"].as_f64().unwrap();
+            assert!((sample_at(&h, &peg, "rotation", f) - k["value"].as_f64().unwrap()).abs() < 1e-9, "frame {f}");
+        }
+        let (v0, v1) = (sample_at(&h, &peg, "rotation", 6.0), sample_at(&h, &peg, "rotation", 7.0));
+        let half = sample_at(&h, &peg, "rotation", 6.5);
+        if earlier {
+            assert_eq!(curve, "velocityBased");
+            assert_eq!(warned, vec!["anim.recordVelocityBased"]);
+            assert!((sample_at(&h, &peg, "rotation", 2.0) - 7.0).abs() < 1e-9, "the earlier key unchanged");
+            let v = |f: f64| sample_at(&h, &peg, "velocity", f);
+            let u = if (v(7.0) - v(6.0)).abs() < 1e-12 { 0.5 } else { (v(6.5) - v(6.0)) / (v(7.0) - v(6.0)) };
+            assert!((half - (v0 + (v1 - v0) * u)).abs() < 1e-9, "the velocity's progress: {half}");
+        } else {
+            assert_eq!(curve, "interpolation");
+            assert!(warned.is_empty(), "{warned:?}");
+            assert!((half - (v0 + v1) / 2.0).abs() < 1e-9, "linear between recorded frames: {half} against {v0}, {v1}");
+        }
+    }
+}

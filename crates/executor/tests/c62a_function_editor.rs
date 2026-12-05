@@ -138,3 +138,83 @@ fn nothing_shown_is_anim_not_found() {
     ok(&fresh, "project.create", json!({"name": "Empty"}));
     assert_eq!(state(&fresh)["channel"], "position");
 }
+
+/// F-67 item 2 (C62A-R1S-03; 05 line 835, "keeps the editor's selected frame and the scene's current frame
+/// synchronised"): turned on, the selected frame becomes the current frame; with Sync on a change of the current frame
+/// is the selected frame; with it off the selection stays.
+#[test]
+fn sync_keeps_the_selected_frame_and_the_current_frame_together() {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": 5}));
+    ok(&h, "anim.functionEditor.open", json!({"nodeId": BOB, "channel": "rotation"}));
+    assert_eq!(state(&h)["selectedFrames"], json!([]));
+    ok(&h, "anim.functionEditor.syncFrame.set", json!({"enabled": true}));
+    assert_eq!(state(&h)["selectedFrames"], json!([5.0]), "turned on: the current frame");
+    ok(&h, "timeline.currentFrame.set", json!({"frame": 9}));
+    assert_eq!(state(&h)["selectedFrames"], json!([9.0]), "a new current frame is the selected frame");
+    ok(&h, "anim.functionEditor.syncFrame.set", json!({"enabled": false}));
+    ok(&h, "timeline.currentFrame.set", json!({"frame": 14}));
+    assert_eq!(state(&h)["selectedFrames"], json!([9.0]), "Sync off: the selection stays");
+}
+
+/// F-67 item 2: the editor's selection is the `functionEditor` context's (`edit.selection.set`, the plot's selection in
+/// the window): the frames of its keys in the shown channel; with Sync on the current frame moves to the first.
+#[test]
+fn the_editors_selection_is_its_contexts_and_sync_moves_the_frame_to_it() {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": 1}));
+    ok(&h, "anim.functionEditor.open", json!({"nodeId": BOB, "channel": "rotation"}));
+    let key = |f: u32| format!("{BOB}/channel:\"rotation\"/key:\"{f}\"");
+    ok(&h, "edit.selection.set", json!({"context": "functionEditor", "ids": [key(24), key(12)]}));
+    assert_eq!(state(&h)["selectedFrames"], json!([12.0, 24.0]));
+    assert_eq!(ok(&h, "app.state.get", json!({}))["frame"], 1, "Sync off: the current frame stays");
+    ok(&h, "anim.functionEditor.syncFrame.set", json!({"enabled": true}));
+    ok(&h, "edit.selection.set", json!({"context": "functionEditor", "ids": [key(12)]}));
+    assert_eq!(state(&h)["selectedFrames"], json!([12.0]));
+    assert_eq!(ok(&h, "app.state.get", json!({}))["frame"], 12, "Sync on: the current frame follows the selected key");
+}
+
+/// F-67 item 3 (C62A-R1S-04; 05 line 836): a path projection plots the effective position, the static offset plus the
+/// animated value, in its curve, keys and control points; a drag in the plot writes the animated value that gives the
+/// dragged effective value.
+#[test]
+fn a_path_projection_plots_the_effective_position() {
+    let h = fixture();
+    let plot_x = |h: &ExecutorHandle| {
+        h.function_plot(json!({"nodeId": BOB, "channel": "position", "projection": "x", "width": 200, "height": 100}))
+            .unwrap()
+    };
+    let before = plot_x(&h);
+    ok(&h, "anim.transform.set", json!({"nodeIds": [BOB], "target": "static", "position": {"x": 2.5}}));
+    let after = plot_x(&h);
+    let keys =
+        |p: &Value| p["keys"].as_array().unwrap().iter().map(|k| k["value"].as_f64().unwrap()).collect::<Vec<_>>();
+    for (a, b) in keys(&before).iter().zip(keys(&after)) {
+        assert!((b - a - 2.5).abs() < 1e-9, "the keys carry the offset: {a} -> {b}");
+    }
+    let controls = |p: &Value| {
+        p["controlPoints"].as_array().unwrap().iter().map(|k| k["value"].as_f64().unwrap()).collect::<Vec<_>>()
+    };
+    for (a, b) in controls(&before).iter().zip(controls(&after)) {
+        assert!((b - a - 2.5).abs() < 1e-9, "the control points carry the offset");
+    }
+    // The value range follows the curve: both ends shifted by the offset.
+    for i in 0..2 {
+        let (a, b) = (before["values"][i].as_f64().unwrap(), after["values"][i].as_f64().unwrap());
+        assert!((b - a - 2.5).abs() < 1e-2, "the plotted range carries the offset: {a} -> {b}");
+    }
+    // A previewed drag to effective value 3.0 at the keyframe of frame 1 writes the animated value 0.5.
+    let p = h
+        .function_plot(json!({"nodeId": BOB, "channel": "position", "projection": "x", "width": 200, "height": 100,
+                              "preview": {"frame": 1, "value": 3.0}}))
+        .unwrap();
+    let k1 = p["keys"].as_array().unwrap().iter().find(|k| k["frame"] == 1.0).cloned().unwrap();
+    assert!((k1["value"].as_f64().unwrap() - 3.0).abs() < 1e-9, "the previewed key shows the dragged value: {k1}");
+    ok(&h, "anim.function.key.set", json!({"nodeId": BOB, "channel": "position.x", "frame": 1, "value": 0.5}));
+    let committed = plot_x(&h);
+    let k1c = committed["keys"].as_array().unwrap().iter().find(|k| k["frame"] == 1.0).cloned().unwrap();
+    assert!(
+        (k1c["value"].as_f64().unwrap() - 3.0).abs() < 1e-9,
+        "the agent's command with value − offset gives the same"
+    );
+}

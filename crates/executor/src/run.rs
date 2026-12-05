@@ -284,6 +284,8 @@ pub(crate) struct Observed {
     view: Value,
     /// The function editor's state as the host-only notice `shell.functionEditor` carries it (design note 6 §4).
     editor: Value,
+    /// The `functionEditor` edit context's selection (shared list): the editor's selected frames follow it (F-67).
+    editor_selection: Option<crate::app::Ids>,
 }
 
 /// The observed application state. The selection lists are kept as shared lists rather than serialised, so a large
@@ -315,6 +317,7 @@ pub(crate) fn observe(s: &Session) -> Observed {
         },
         view: crate::commands::timeline::view_notice(&s.timeline, s.app.scene.as_ref()),
         editor: crate::commands::function_editor::notice(s),
+        editor_selection: s.app.selections.get(crate::commands::common::EditContext::FunctionEditor.as_str()).cloned(),
     }
 }
 
@@ -1337,6 +1340,8 @@ impl Core {
             s.app.repair_checked(&doc, Some(&zones), !unchanged);
             s.selection_checked = Some((key.0, key.1, lists(&s.app)));
         }
+        // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
+        crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());
         let after = observe(s);
         let mut changed = changed_fields(&before.state, &after.state);
         if after.selection != before.selection && !changed.iter().any(|c| c == "selection") {
