@@ -94,12 +94,12 @@ The document format; the other tools; `anim.key.*` and `anim.path.*`'s semantics
    segments; the timing stays the velocity's), 1-D keys with the `linear` easing. Or should the recorded motion path also
    be constant-speed between keyframes (velocity keys)?
 
-## 8. Question after round 1 (F-67 item 4, C62A-R1S-05)
+## 8. A recording onto a `velocityBased` channel (F-67 item 4, ruled by F-68)
 
 A recording writes 1-D keys with the `linear` easing (F-65), which a `velocityBased` channel ignores: between two
 recorded frames its value follows the node's velocity progress (05 line 766), not time. The curve type is one value per
-channel and no key can override it. With no key before the start frame the channel is made `interpolation` (built; the
-recorded keys then evaluate linearly and nothing earlier changes). With keys before it the choice is the
-orchestrator's: (A) make it `interpolation` anyway, reshaping the earlier segments to their stored easing; (B, proposed)
-refuse the recording (`anim.curveTypeUnsupported`, the hint: change the channel's curve type first, `anim.function.
-curveType.set`), changing nothing; (C) keep `velocityBased`, exact at the recorded frames, with a spec issue.
+channel and no key can override it. **F-68 (option C):** with no key before the start frame the channel becomes
+`interpolation` (the recorded keys evaluate linearly; nothing earlier changes); with keys before it the channel keeps
+`velocityBased` (every recorded frame exact, the velocity's progress between adjacent frames; nothing earlier changes
+shape), and a warning says so in one line (its code proposed to the orchestrator: `anim.recordVelocityBased`). SI-240
+asks the user: refuse, convert or keep.

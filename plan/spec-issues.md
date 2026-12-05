@@ -3039,6 +3039,17 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   `notCopied`, `targetControlPoint`, `targetChannel`, `pivotNotForRotation`, `pivotNotForScaling`.
 - **Question:** confirm the shape (or give the row its element types).
 
+## SI-240 — A recording onto a `velocityBased` channel: linear segments or the channel's curve type (M6 C6.2a round 1; interim)
+
+- **Sections:** 05 lines 1073-1075 (§14.4 step 4: the recorded keys with linear segments); 05 line 766 (§10.3: the
+  curve type belongs to the channel; under `velocityBased` the value between keys follows the node's velocity).
+- **Problem:** recorded onto a `velocityBased` channel, the keys cannot be linear between frames without changing the
+  whole channel's curve type, which reshapes the keys animated before the recording.
+- **Interim decision (ruling F-68):** with no key before the start frame the channel becomes `interpolation`; with keys
+  before it the channel keeps `velocityBased` (exact at every recorded frame, the velocity's progress between frames;
+  nothing earlier changes), and a warning says so.
+- **Question:** refuse such a recording, convert the channel, or keep it as now?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
