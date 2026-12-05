@@ -42,9 +42,12 @@ async def check(t,n,D,old):
    await stop(close+' closed');await c('ui.statusBar.set',{'visible':True})
   out['toolbarIds']=t.cdp.js("[...document.querySelectorAll('button[data-tt-id]')].filter(e=>e.closest('[role=toolbar]')).map(e=>({id:e.dataset.ttId,title:e.title,rect:e.getBoundingClientRect().toJSON()}))")
   if n in (8,81):
+   t.cdp.js("window.reviewHover=[];window.addEventListener('pointerover',e=>window.reviewHover.push(e.target?.closest('[data-tt-id]')?.dataset.ttId),true)")
+   if n==81:
+    q=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(q));move(q.x+600,q.y+400);click();await asyncio.sleep(.4)
    ratio=t.cdp.js('devicePixelRatio');o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o))
    b=out['toolbarIds'][0]['rect'];move(o.x+(b['x']+b['width']/2)*ratio,o.y+(b['y']+b['height']/2)*ratio);await stop('toolbar Grid')
    q=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(q));D.u32.ScreenToClient(h,ctypes.byref(q));out['toolbarPointer']={'x':q.x/ratio,'y':q.y/ratio,'hit':t.cdp.js("(()=>{let e=document.elementFromPoint(%s,%s)?.closest('[data-tt-id]');return e?{id:e.dataset.ttId,title:e.title,disabled:e.disabled}:null})()"%(q.x/ratio,q.y/ratio))}
-   move(o.x+700*ratio,o.y+500*ratio);await stop('nothing')
+   move(o.x+700*ratio,o.y+500*ratio);await stop('nothing');out['hoverEvents']=t.cdp.js('window.reviewHover')
  except Exception as ex:out['error']=str(ex)
  return out

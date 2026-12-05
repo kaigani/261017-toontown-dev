@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 core,scene=sys.argv[1:3]
 mask=0xffff if core=='pcores' else 0xffff0000
-k=ctypes.windll.kernel32;k.GetCurrentProcess.restype=ctypes.c_void_p
+k=ctypes.windll.kernel32;k.GetCurrentProcess.restype=ctypes.c_void_p;k.SetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.c_size_t];k.SetProcessAffinityMask.restype=ctypes.c_bool
 if not k.SetProcessAffinityMask(k.GetCurrentProcess(),ctypes.c_size_t(mask)):raise RuntimeError('affinity could not be set')
 os.environ['TT_CORES']=core
 sp=importlib.util.spec_from_file_location('measure',ROOT/'scripts/c61-top-measure.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
