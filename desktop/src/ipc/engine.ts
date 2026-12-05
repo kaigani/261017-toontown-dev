@@ -64,6 +64,9 @@ export interface ShellReport {
   focusedView?: 'timeline' | 'xsheet' | '';
   description?: string;
   pointer?: string;
+  /** The pointer's last position over a view's canvas, view pixels (View › Centre on Pointer, `view.pan.set
+   *  {atPointer}`, 01 line 595; C61C-R1-01). */
+  viewPointer?: { viewId: string; at: [number, number] | null };
   viewSizes?: Record<string, { width: number; height: number }>;
   /** The Timeline's track viewport width in pixels (`timeline.view.set`'s `lastFrame`; M5 C5.1). */
   timelineViewport?: number;

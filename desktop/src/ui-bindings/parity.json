@@ -22061,6 +22061,16 @@
       }
     },
     {
+      "id": "menu:View/Centre on Pointer",
+      "surface": "menu",
+      "commands": [
+        "view.pan.set"
+      ],
+      "params": {
+        "atPointer": true
+      }
+    },
+    {
       "id": "menu:View/Previous Frame",
       "surface": "menu",
       "commands": [
@@ -25699,6 +25709,10 @@
     {
       "command": "view.list",
       "file": "desktop/src/panels/PanelBody.tsx"
+    },
+    {
+      "command": "view.pan.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
     },
     {
       "command": "view.transform.get",
@@ -31823,6 +31837,12 @@
       "command": "view.notFound",
       "files": [
         "desktop/src-tauri/src/attached.rs"
+      ]
+    },
+    {
+      "command": "view.pan.set",
+      "files": [
+        "desktop/src/canvas/CanvasView.tsx"
       ]
     },
     {

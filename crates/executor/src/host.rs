@@ -295,6 +295,20 @@ pub struct ShellReport {
     /// refresh, the nodes the window tree's menu bar carries (`desktop/src-tauri/src/menu_model.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub menu_bar: Option<Value>,
+    /// The pointer over a view's canvas, in view pixels, or that it left (`at: null`): what View › Centre on Pointer
+    /// centres on (`view.pan.set {atPointer}`, 01 line 595; C61C-R1-01). A gesture sets it too, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view_pointer: Option<ViewPointerReport>,
+}
+
+/// One view's pointer, for [`ShellReport::view_pointer`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ViewPointerReport {
+    /// The view.
+    pub view_id: String,
+    /// The point in the view's pixels, or `null` when the pointer left the canvas.
+    pub at: Option<[f64; 2]>,
 }
 
 /// What a key sequence runs (01 §8.4).
@@ -916,6 +930,12 @@ impl ExecutorHandle {
                 s.timeline.playback.presented = Some(f);
             }
             let sh = s.ui.shell_mut();
+            if let Some(vp) = report.view_pointer
+                && let Ok(v) = sh.view_mut(&vp.view_id)
+            {
+                v.pointer =
+                    vp.at.filter(|a| a.iter().all(|c| c.is_finite())).map(|a| crate::shell::Point { x: a[0], y: a[1] });
+            }
             if let Some(sizes) = report.view_sizes {
                 for (id, size) in sizes {
                     if let Ok(v) = sh.view_mut(&id)

@@ -19,6 +19,7 @@ import { AID_GROUPS, ITEM_LABELS, ITEM_OWNERS, itemRef } from './toolbarItems';
 import { enabledIn, useAvailability } from './useAvailability';
 import { useReadGate } from '../state/readGate';
 import { ANIMATION_TOOLS } from './animationTools';
+import { toolWords } from './hoverDescription';
 
 const INDEX = COMMAND_INDEX as unknown as Readonly<
   Record<string, { readonly label?: string; readonly milestone?: string } | undefined>
@@ -329,7 +330,7 @@ function DrawingToolButtons() {
           className="tool-button"
           disabled={!enabledIn(availability({ commandId: 'tool.active.set', params: { toolId: t.toolId } }))}
           aria-pressed={active === t.toolId}
-          title={t.toolId}
+          title={toolWords(t.toolId)}
           data-tt-role="button"
           data-tt-id={`drawingTools.${t.toolId}`}
           data-tt-command="tool.active.set"

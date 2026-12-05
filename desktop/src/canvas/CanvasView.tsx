@@ -224,8 +224,17 @@ export function CanvasView({
     // affine, and the selection's two overlay parts (only the selection moves with it). The staging selection's ids
     // name the Camera-view occurrences that move.
     let selectedIds: ReadonlySet<string> = new Set();
-    let press: { p: [number, number]; constrain: boolean; alternate: boolean; tempSelect: boolean } | null =
-      null;
+    let press: {
+      p: [number, number];
+      constrain: boolean;
+      alternate: boolean;
+      tempSelect: boolean;
+      /** The temporary pan (Space held at the press, 01 line 831, 02 line 660): the drag pans, whatever the tool. */
+      pan: boolean;
+    } | null = null;
+    // The temporary-pan key (Space) held (01 line 831: holding Space gives the temporary pan tool, in every view, 05 line
+    // 304); not while typing in a field.
+    let spaceHeld = false;
     let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | null = null;
     // Perspective and Reposition All (design note 4 §2, §6): the press on the scene answer's `toolBox`, the press
     // mapping, and the drag's map in drawing units.
@@ -945,7 +954,8 @@ export function CanvasView({
             overlayParts.frame,
             overlayParts.selection,
             scene?.staging?.display ?? null,
-            followsPreview ? pv : null,
+            // A pan's preview moves the moving part with the rest (C61C-R1-01).
+            followsPreview ? pv : grab,
           )
         : null;
       if (frameParts) {
@@ -990,7 +1000,13 @@ export function CanvasView({
           ? {
               gesture: ov,
               moving: frameParts.moving,
-              anchored: vt === 'top' || vt === 'side' ? anchoredStill : null,
+              // A pan's preview moves the anchored part through its mapping (C61C-R1-01).
+              anchored:
+                (vt === 'top' || vt === 'side') && anchoredStill
+                  ? grab
+                    ? { tris: anchoredStill.tris, planeToView: compose(grab, anchoredStill.planeToView) }
+                    : anchoredStill
+                  : null,
               ...(frameParts.overlaySmooth === undefined ? {} : { overlaySmooth: frameParts.overlaySmooth }),
             }
           : {}),
@@ -1119,6 +1135,39 @@ export function CanvasView({
     };
     const commit = (req: ReturnType<GestureCollector['up']>) => {
       if (!req) return;
+      // The temporary pan (Space held at the press): the view pans by the drag, `view.pan.set` (view state, no step);
+      // the active tool did not act.
+      if (press?.pan) {
+        const first = req.events[0];
+        const last = req.events[req.events.length - 1];
+        const token = gestureToken;
+        if (first && last && (first.x !== last.x || first.y !== last.y)) {
+          const panned = engine
+            .run('view.pan.set', { viewId, by: { x: last.x - first.x, y: last.y - first.y } })
+            .done.then((env) => {
+              lastGesture =
+                env.status === 'error'
+                  ? { status: 'error', code: env.error?.code ?? 'error' }
+                  : { status: env.status };
+              lastRecord = stringifyWireJson({
+                origin: 'user',
+                tool: 'temporaryPan',
+                status: env.status,
+                commands: [
+                  {
+                    commandId: 'view.pan.set',
+                    params: { viewId, by: { x: last.x - first.x, y: last.y - first.y } },
+                  },
+                ],
+              });
+              if (env.status === 'error') messagesRef.current?.refused(env.error, 'view.pan.set');
+              if (token !== null) life.answered(token, clearAt(env));
+            });
+          // The modal state ends once the pan has answered (as a commit's, SI-157).
+          order.endAfter(panned);
+        } else order.endAfter(Promise.resolve());
+        return;
+      }
       // The record names the tool that acted (a scene tool in the scene family), as the modal state does.
       const tool = actingTool();
       const mapping = d2v;
@@ -1214,7 +1263,11 @@ export function CanvasView({
       gestureToken = life.begin();
       owner = viewNow();
       reportGesture(true);
-      overlay = gestureOverlay(collector.points, style);
+      // The navigation tools act on the view in every view, the scene views included (02 line 660, 05 §3.1;
+      // C61C-R1-01): the Grabber chosen last, or the temporary pan; the Zoom tool chosen last. They draw no stroke.
+      const navPan = spaceHeld || (!sceneFamily && style.tool === 'grabber');
+      const navZoom = !spaceHeld && !sceneFamily && style.tool === 'zoom';
+      overlay = navPan || navZoom ? null : gestureOverlay(collector.points, style);
       // Which preview this drag takes (preview note §3).
       const s = sample(e);
       endPreview();
@@ -1224,6 +1277,7 @@ export function CanvasView({
         alternate: e.altKey,
         // SI-172: on macOS Control-click is the context menu, so Command alone is the temporary-select modifier.
         tempSelect: mac ? e.metaKey : e.ctrlKey || e.metaKey,
+        pan: spaceHeld,
       };
       const inCamera = model?.scene?.viewType === 'camera';
       // A press of the scene family (a scene tool in the Camera view; the Top and Side views always): the kernel records
@@ -1231,7 +1285,7 @@ export function CanvasView({
       const vt = model?.scene?.viewType ?? windowType.current;
       void dropScenePress();
       previewElements = null;
-      if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') {
+      if (((inCamera && sceneFamily) || vt === 'top' || vt === 'side') && !navPan && !navZoom) {
         const modifiers = [
           ...(e.shiftKey ? ['shift'] : []),
           ...(e.altKey ? ['alt'] : []),
@@ -1254,9 +1308,11 @@ export function CanvasView({
           })
           .catch(() => null);
       }
-      // Every scene tool previews its drag, in all three scene views (design note 4 §3.2; M6 C6.1b).
-      if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
-      else if (style.tool === 'grabber') previewKind = 'grab';
+      // Every scene tool previews its drag, in all three scene views (design note 4 §3.2; M6 C6.1b); a pan previews as the
+      // Grabber in every view; the Zoom tool previews nothing (its click steps the zoom at the release).
+      if (navPan) previewKind = 'grab';
+      else if (navZoom) previewKind = null;
+      else if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
       else if (boxTool()) {
         // Perspective and Reposition All (design note 4 §5): the press is classified on the kernel's box; the release's
         // command is the kernel's. A refused command (grey handles) draws no preview.
@@ -1357,6 +1413,7 @@ export function CanvasView({
       return scenePreview(box, pivot, press.p, now, press.constrain, skew, anchor);
     };
     const onMove = (e: PointerEvent) => {
+      reportPointer(e, false);
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -1411,7 +1468,7 @@ export function CanvasView({
       metrics?.sample(performance.now());
       const list = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       collector.move((list.length > 0 ? list : [e]).map(sample));
-      overlay = gestureOverlay(collector.points, style);
+      if (overlay) overlay = gestureOverlay(collector.points, style);
       if (previewKind === 'envelope' || previewKind === 'reposition') {
         // The preview's map (design note 4 §6): the kernel's rule in drawing units through the press mapping; the
         // marquee of a Perspective drag off its handles stays.
@@ -1471,6 +1528,19 @@ export function CanvasView({
         family,
         ids: [...selectedIds],
       });
+    };
+    // The pointer's last position over this canvas, for View › Centre on Pointer (01 line 595; C61C-R1-01): at most every
+    // 80 ms while it moves, and its last position when it leaves (kept: the native menu is chosen off the canvas).
+    let pointerReportedAt = 0;
+    const reportPointer = (e: PointerEvent, last: boolean) => {
+      const now = performance.now();
+      if (!last && now - pointerReportedAt < 80) return;
+      pointerReportedAt = now;
+      const p = sample(e);
+      void engine.report({ viewPointer: { viewId, at: [p.x, p.y] } }).catch(() => undefined);
+    };
+    const onPointerLeave = (e: PointerEvent) => {
+      reportPointer(e, true);
     };
     const onUp = (e: PointerEvent) => {
       if (!collector.pressed) return;
@@ -1594,6 +1664,20 @@ export function CanvasView({
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    const onSpace = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      const t = e.target as HTMLElement | null;
+      const typing = t !== null && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.type === 'keydown' && !typing) spaceHeld = true;
+      else if (e.type === 'keyup') spaceHeld = false;
+    };
+    const onSpaceBlur = () => {
+      spaceHeld = false;
+    };
+    window.addEventListener('keydown', onSpace, true);
+    window.addEventListener('keyup', onSpace, true);
+    window.addEventListener('blur', onSpaceBlur);
     canvas.addEventListener('pointercancel', onCancel);
     canvas.addEventListener('lostpointercapture', onCancel);
     canvas.addEventListener('wheel', onWheel, { passive: false });
@@ -1645,6 +1729,10 @@ export function CanvasView({
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('keydown', onSpace, true);
+      window.removeEventListener('keyup', onSpace, true);
+      window.removeEventListener('blur', onSpaceBlur);
       canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('lostpointercapture', onCancel);
       canvas.removeEventListener('wheel', onWheel);

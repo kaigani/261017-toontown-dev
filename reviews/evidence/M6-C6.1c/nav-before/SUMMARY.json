@@ -1,0 +1,904 @@
+{
+ "receipt": "reviews/evidence/M6-C6.1c/nav-before",
+ "verdict": "fail",
+ "regenerate": "python scripts/c43-d39-bindings.py <the pre-fix build> <out> --mode os --share scene --only \"Grabber's drag,temporary-pan,Zoom tool's click,Centre on Pointer\"",
+ "manifest": {
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "scene",
+  "seconds": 41.7,
+  "rows": 12,
+  "failed": [
+   "Top view › the Grabber's drag pans the view (no step)",
+   "Top view › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "Top view › the Zoom tool's click zooms the view (no step)",
+   "Top view › View › Centre on Pointer pans to the point under the pointer (no step)",
+   "Side view › the Grabber's drag pans the view (no step)",
+   "Side view › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "Side view › the Zoom tool's click zooms the view (no step)",
+   "Side view › View › Centre on Pointer pans to the point under the pointer (no step)",
+   "Camera view (scene planning) › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "Camera view (scene planning) › View › Centre on Pointer pans to the point under the pointer (no step)"
+  ],
+  "failures": [
+   "D-39 Top view › the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)): [{\"expected\": {\"command\": \"view.pan.set\", \"params\": {\"viewId\": \"topView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Top view › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1): [{\"expected\": {\"command\": \"view.pan.set\", \"params\": {\"viewId\": \"topView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Top view › the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 §7.5; 05 §3.1; ruling F-81 item 1): [{\"expected\": {\"command\": \"view.zoom.set\", \"params\": {\"viewId\": \"topView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Top view › View › Centre on Pointer pans to the point under the pointer (no step): ran: \"RuntimeError(\\\"native menu label absent: Centre on Pointer (have ['Drawing Mode', 'Staging Mode', 'Switch Active View', '', 'Zoom In', 'Zoom Out', 'Reset Zoom', 'Rotate View Clockwise', 'Rotate View Counter-clockwise', 'Reset Rotation', 'Recentre', 'Reset View', '', 'Previous Frame', 'Next Frame', 'Previous Drawing', 'Next Drawing', '', 'Status Bar', 'Main Toolbar', 'Full Screen', '', 'Staging Display'])\\\")\"",
+   "D-39 Side view › the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)): [{\"expected\": {\"command\": \"view.pan.set\", \"params\": {\"viewId\": \"sideView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Side view › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1): [{\"expected\": {\"command\": \"view.pan.set\", \"params\": {\"viewId\": \"sideView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Side view › the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 §7.5; 05 §3.1; ruling F-81 item 1): [{\"expected\": {\"command\": \"view.zoom.set\", \"params\": {\"viewId\": \"sideView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Side view › View › Centre on Pointer pans to the point under the pointer (no step): ran: \"RuntimeError(\\\"native menu label absent: Centre on Pointer (have ['Drawing Mode', 'Staging Mode', 'Switch Active View', '', 'Zoom In', 'Zoom Out', 'Reset Zoom', 'Rotate View Clockwise', 'Rotate View Counter-clockwise', 'Reset Rotation', 'Recentre', 'Reset View', '', 'Previous Frame', 'Next Frame', 'Previous Drawing', 'Next Drawing', '', 'Status Bar', 'Main Toolbar', 'Full Screen', '', 'Staging Display'])\\\")\"",
+   "D-39 Camera view (scene planning) › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1): [{\"expected\": {\"command\": \"view.pan.set\", \"params\": {\"viewId\": \"cameraView\"}}, \"sent\": [{\"command\": \"edit.selection.set\", \"params\": {\"context\": \"staging\", \"ids\": [], \"mode\": \"replace\"}}], \"effect\": false, \"steps\": [], \"expectedSteps\": []}]",
+   "D-39 Camera view (scene planning) › View › Centre on Pointer pans to the point under the pointer (no step): ran: \"RuntimeError(\\\"native menu label absent: Centre on Pointer (have ['Drawing Mode', 'Staging Mode', 'Switch Active View', '', 'Zoom In', 'Zoom Out', 'Reset Zoom', 'Rotate View Clockwise', 'Rotate View Counter-clockwise', 'Reset Rotation', 'Recentre', 'Reset View', '', 'Previous Frame', 'Next Frame', 'Previous Drawing', 'Next Drawing', '', 'Status Bar', 'Main Toolbar', 'Full Screen', '', 'Staging Display'])\\\")\""
+  ]
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "the IPC recorder sees the page's commands"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Top view › the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01))"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Top view › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1)"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Top view › the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 §7.5; 05 §3.1; ruling F-81 item 1)"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Top view › View › Centre on Pointer pans to the point under the pointer (no step): ran"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Side view › the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01))"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Side view › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1)"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Side view › the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 §7.5; 05 §3.1; ruling F-81 item 1)"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Side view › View › Centre on Pointer pans to the point under the pointer (no step): ran"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view (scene planning) › the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01))"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Camera view (scene planning) › holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1)"
+  },
+  {
+   "ok": true,
+   "check": "D-39 Camera view (scene planning) › the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 §7.5; 05 §3.1; ruling F-81 item 1)"
+  },
+  {
+   "ok": false,
+   "check": "D-39 Camera view (scene planning) › View › Centre on Pointer pans to the point under the pointer (no step): ran"
+  }
+ ],
+ "rows": [
+  {
+   "name": "Top view › the Grabber's drag pans the view (no step)",
+   "spec": "02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)",
+   "action": [
+    "gesture",
+    "topView",
+    "grabber",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959C2C0>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.08
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.07
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "topView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Top view › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "spec": "01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "topView",
+    "select",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959C680>",
+    [
+     "space"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.72
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     0.81
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points with space held",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "topView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Top view › the Zoom tool's click zooms the view (no step)",
+   "spec": "02 §7.5; 05 §3.1; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "topView",
+    "zoom",
+    "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x000001C4B959C9A0>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.74
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.95
+    ],
+    [
+     "0.observed",
+     0.81
+    ],
+    [
+     "0.stateAfter",
+     0.02
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 2 points",
+     "expected": {
+      "command": "view.zoom.set",
+      "params": {
+       "viewId": "topView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Top view › View › Centre on Pointer pans to the point under the pointer (no step)",
+   "spec": "01 line 595; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "menu",
+    [
+     "View",
+     "Centre on Pointer"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.6
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ]
+   ],
+   "clicks": [],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Side view › the Grabber's drag pans the view (no step)",
+   "spec": "02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)",
+   "action": [
+    "gesture",
+    "sideView",
+    "grabber",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959D080>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.65
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.06
+    ],
+    [
+     "0.observed",
+     0.81
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.02
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "sideView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Side view › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "spec": "01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "sideView",
+    "select",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959D440>",
+    [
+     "space"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.77
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     0.81
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points with space held",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "sideView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Side view › the Zoom tool's click zooms the view (no step)",
+   "spec": "02 §7.5; 05 §3.1; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "sideView",
+    "zoom",
+    "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x000001C4B959D760>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.79
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.96
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 2 points",
+     "expected": {
+      "command": "view.zoom.set",
+      "params": {
+       "viewId": "sideView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Side view › View › Centre on Pointer pans to the point under the pointer (no step)",
+   "spec": "01 line 595; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "menu",
+    [
+     "View",
+     "Centre on Pointer"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.52
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ]
+   ],
+   "clicks": [],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view (scene planning) › the Grabber's drag pans the view (no step)",
+   "spec": "02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)",
+   "action": [
+    "gesture",
+    "cameraView",
+    "grabber",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959DE40>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.63
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.84
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "cameraView"
+      }
+     },
+     "sent": [
+      {
+       "command": "view.pan.set",
+       "params": {
+        "viewId": "cameraView",
+        "by": {
+         "x": 48,
+         "y": 24
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view (scene planning) › holding the temporary-pan key (Space) with Select active pans (no step)",
+   "spec": "01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "cameraView",
+    "select",
+    "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001C4B959E200>",
+    [
+     "space"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.76
+    ],
+    [
+     "0.stateBefore",
+     0.01
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     1.05
+    ],
+    [
+     "0.observed",
+     0.8
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 5 points with space held",
+     "expected": {
+      "command": "view.pan.set",
+      "params": {
+       "viewId": "cameraView"
+      }
+     },
+     "sent": [
+      {
+       "command": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [],
+        "mode": "replace"
+       }
+      }
+     ],
+     "effect": false,
+     "steps": [],
+     "ok": false
+    }
+   ],
+   "ok": false,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view (scene planning) › the Zoom tool's click zooms the view (no step)",
+   "spec": "02 §7.5; 05 §3.1; ruling F-81 item 1",
+   "action": [
+    "gesture",
+    "cameraView",
+    "zoom",
+    "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x000001C4B959E520>",
+    []
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     0.77
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ],
+    [
+     "0.do",
+     0.74
+    ],
+    [
+     "0.observed",
+     0.82
+    ],
+    [
+     "0.stateAfter",
+     0.01
+    ],
+    [
+     "0.steps",
+     0.01
+    ]
+   ],
+   "clicks": [
+    {
+     "input": "a real drag through 2 points",
+     "expected": {
+      "command": "view.zoom.set",
+      "params": {
+       "viewId": "cameraView"
+      }
+     },
+     "sent": [
+      {
+       "command": "view.zoom.set",
+       "params": {
+        "viewId": "cameraView",
+        "steps": 1,
+        "anchor": {
+         "x": 415,
+         "y": 221
+        }
+       }
+      }
+     ],
+     "effect": true,
+     "steps": [],
+     "ok": true
+    }
+   ],
+   "ok": true,
+   "disabledTarget": null
+  },
+  {
+   "name": "Camera view (scene planning) › View › Centre on Pointer pans to the point under the pointer (no step)",
+   "spec": "01 line 595; 05 line 304; ruling F-81 item 1",
+   "action": [
+    "menu",
+    [
+     "View",
+     "Centre on Pointer"
+    ]
+   ],
+   "phases": [
+    [
+     "settleDialogs",
+     0.0
+    ],
+    [
+     "setup",
+     1.54
+    ],
+    [
+     "0.stateBefore",
+     0.02
+    ],
+    [
+     "0.position",
+     0.01
+    ],
+    [
+     "0.mark",
+     0.0
+    ]
+   ],
+   "clicks": [],
+   "ok": false,
+   "disabledTarget": null
+  }
+ ],
+ "kept": [],
+ "raw": [
+  {
+   "file": "manifest.json",
+   "bytes": 6267,
+   "sha256": "e2dafdf0f62f672ff78802757d7e210641084ea6490a9792d4545754d7ce4c3f"
+  },
+  {
+   "file": "rows.json",
+   "bytes": 34981,
+   "sha256": "b65257a2e5404ee13a1f97173cb6f8ac4d00413ed02c8da98b9917f70053692e"
+  },
+  {
+   "file": "transcript.json",
+   "bytes": 9021,
+   "sha256": "b9b4033fee9374a2cf6d431c7559412831483e11e39b78fa55122b88cb0715d1"
+  }
+ ]
+}

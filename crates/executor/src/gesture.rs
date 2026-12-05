@@ -1130,8 +1130,11 @@ pub(crate) fn run(
                 ));
             }
             // The Top and Side views run the scene tools only (design note 1 §6): a drawing tool has no plane there.
+            // The navigation tools work in all views (02 line 660, 05 §3.1; C61C-R1-01).
             ViewType::Top | ViewType::Side
-                if req.tool.as_deref().is_some_and(|t| !crate::commands::anim_tool::SCENE_TOOLS.contains(&t)) =>
+                if req.tool.as_deref().is_some_and(|t| {
+                    !crate::commands::anim_tool::SCENE_TOOLS.contains(&t) && !matches!(t, "zoom" | "grabber")
+                }) =>
             {
                 return Err(crate::ortho_view::no_drawing_plane(w, "/tool"));
             }
@@ -1226,12 +1229,16 @@ pub(crate) fn run(
                 };
                 let new_tool = if tool_now.is_empty() {
                     let active = core.session().map(|s| s.ui.drawing().active_tool.clone()).unwrap_or_default();
-                    // The scene family runs in a Camera view when a scene tool was chosen last (SI-148), and always in
-                    // a Top or Side view (no drawing plane there, design note 1 §6).
+                    // The scene family runs in a Camera view when a scene tool was chosen last (SI-148), and in a Top or
+                    // Side view (no drawing plane there, design note 1 §6) unless a navigation tool was chosen last:
+                    // the Grabber and the Zoom tool work in all views (02 line 660, 05 §3.1; C61C-R1-01).
                     let scene = core
                         .session()
                         .filter(|s| {
-                            ortho || camera && s.ui.shell().scene_family && req.pointer_type != PointerKind::PenEraser
+                            let navigation = !s.ui.shell().scene_family
+                                && matches!(s.ui.drawing().active_tool.as_str(), "zoom" | "grabber");
+                            (ortho && !navigation)
+                                || camera && s.ui.shell().scene_family && req.pointer_type != PointerKind::PenEraser
                         })
                         .map(|s| s.ui.shell().scene_tool.clone());
                     let tool = match scene.as_deref() {

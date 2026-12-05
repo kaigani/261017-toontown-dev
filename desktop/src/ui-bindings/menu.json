@@ -355,6 +355,15 @@
           "enabledWithoutProject": false
         },
         {
+          "kind": "command",
+          "command": "view.pan.set",
+          "label": "Centre on Pointer",
+          "params": {
+            "atPointer": true
+          },
+          "enabledWithoutProject": false
+        },
+        {
           "kind": "separator"
         },
         {

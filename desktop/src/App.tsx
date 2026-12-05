@@ -45,6 +45,7 @@ import type { AppState, Binding, Layout, PrefEntry, Theme, Tip } from './state/t
 import { applyTheme, useAppliedTheme } from './theme/theme';
 import { CadenceProbe } from './canvas/CadenceProbe';
 import { setCanvasLaunch } from './canvas/launch';
+import { useHoverDescription } from './shell/hoverDescription';
 
 // M0 spike pages (C0.2 tablet, C0.3 canvas), loaded only when the host was started with --spike. They exist only in
 // the diagnostics build (src/m0Diagnostics.d.ts): the default bundle contains neither page nor its chunk (C0.4).
@@ -192,6 +193,8 @@ function FloatWindow({ panelId }: { panelId: string }) {
 function Window() {
   const services = useShell();
   const host = useHost();
+  // The toolbar button or tool under the pointer: its description on the status bar (01 line 876; C61C-R1-02).
+  useHoverDescription(services.engine);
   // `--canvas-metrics`: the cadence control of ruling D-33 runs.
   const [measuring, setMeasuring] = useState(false);
   const actions = useActions();

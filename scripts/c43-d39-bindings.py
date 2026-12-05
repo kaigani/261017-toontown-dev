@@ -691,7 +691,8 @@ class Table:
         if not box:
             raise RuntimeError(f"no canvas {view}")
         client = [((box["x"] + q[0]) * box["dpr"], (box["y"] + q[1]) * box["dpr"]) for q in pts]
-        vks = [{"alt": 0x12, "shift": 0x10, "ctrl": 0x11}[m] for m in mods]
+        # Space: the temporary-pan key held through the drag (01 line 831; C61C-R1-01).
+        vks = [{"alt": 0x12, "shift": 0x10, "ctrl": 0x11, "space": 0x20}[m] for m in mods]
         for vk in vks:
             u32.keybd_event(vk, 0, 0, 0)
         times: dict = {}
@@ -3162,6 +3163,107 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "disabled": None, "osOnly": True, "family": "scene",
                  "mcpReason": "the drag is the window's real input; an agent sets the field of view with anim.camera.set "
                               "(c62a_wedge's three-way row)"})
+
+    # ----- M6 C6.1c round 1 (ruling F-81 item 1, C61C-R1-01): the navigation tools in the scene views. 02 line 660: the
+    # Grabber's drag pans the view in all views, also by holding the temporary-pan key; 05 §3.1: the pan and zoom tools
+    # operate on the scene canvas; 01 line 595: Centre on pointer. A pan or a zoom is view state: no step. -----
+    def nav_state(view):
+        async def st():
+            tr = await cmd("view.transform.get", {"viewId": view})
+            doc = await cmd("doc.state.get", {})
+            return {"centre": json.dumps(tr.get("centre")), "zoom": tr.get("zoom"), "rev": doc.get("documentRev")}
+        return st
+
+    def canvas_mid(view):
+        # The MCP form has no debugging port: any point inside the view serves the `pointer` tool there.
+        if t.cdp is None:
+            return 200.0, 150.0
+        size = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                        "?.getBoundingClientRect(); return b ? [b.width, b.height] : null; })()"
+                        % json.dumps(f"{view}.canvas")) or [0, 0]
+        return size[0] / 2, size[1] / 2
+
+    def nav_drag(view):
+        async def pts():
+            cx, cy = canvas_mid(view)
+            return [(cx, cy), (cx + 12, cy + 6), (cx + 24, cy + 12), (cx + 36, cy + 18), (cx + 48, cy + 24)]
+        return pts
+
+    def nav_click(view):
+        async def pts():
+            cx, cy = canvas_mid(view)
+            return [(cx, cy), (cx, cy)]
+        return pts
+
+    def view_shown(view):
+        async def go():
+            await cmd("app.mode.set", {"mode": "staging"})
+            await cmd("window.panel.set", {"panelId": view, "visible": True})
+            await cmd("view.active.set", {"viewId": view})
+            await asyncio.sleep(0.5)
+        return go
+
+    def tool_chosen(tool):
+        async def go():
+            await cmd("tool.active.set", {"toolId": tool})
+        return go
+
+    async def scene_select():
+        await cmd("anim.tool.set", {"tool": "select"})
+
+    def pointer_over(view):
+        async def go():
+            # The real pointer rests over the canvas (its last position is what Centre on Pointer centres on).
+            r = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                         "?.getBoundingClientRect(); return b && b.width ? {x: b.x, y: b.y, w: b.width, h: b.height,"
+                         " dpr: window.devicePixelRatio || 1} : null; })()" % json.dumps(f"{view}.canvas"))
+            if not r:
+                raise RuntimeError(f"no {view} canvas")
+            h = front()
+            origin = wintypes.POINT(0, 0)
+            u32.ClientToScreen(h, ctypes.byref(origin))
+            # Off the centre, so centring on it moves the view.
+            x = int(origin.x + (r["x"] + r["w"] * 0.7) * r["dpr"])
+            y = int(origin.y + (r["y"] + r["h"] * 0.3) * r["dpr"])
+            u32.SetCursorPos(x + 1, y)
+            await asyncio.sleep(0.15)
+            u32.SetCursorPos(x, y)
+            await asyncio.sleep(0.3)
+        return go
+
+    def panned(b, a, k):
+        return a["centre"] != b["centre"] and a["rev"] == b["rev"]
+
+    def zoomed(b, a, k):
+        return a["zoom"] != b["zoom"] and a["rev"] == b["rev"]
+
+    for view, title in (("topView", "Top view"), ("sideView", "Side view"), ("cameraView", "Camera view (scene planning)")):
+        rows.append({"name": f"{title} › the Grabber's drag pans the view (no step)",
+                     "spec": "02 line 660; 05 §3.1; ruling F-81 item 1 (C61C-R1-01)",
+                     "action": ("gesture", view, "grabber", nav_drag(view), []),
+                     "expect": ("view.pan.set", {"viewId": view}), "match": has({"viewId": view}), "label": None,
+                     "setup": tree_setup(view_shown(view), tool_chosen("grabber")), "state": nav_state(view),
+                     "effect": panned, "after": drawing_mode, "disabled": None, "family": "scene"})
+        rows.append({"name": f"{title} › holding the temporary-pan key (Space) with Select active pans (no step)",
+                     "spec": "01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1",
+                     "action": ("gesture", view, "select", nav_drag(view), ["space"]),
+                     "expect": ("view.pan.set", {"viewId": view}), "match": has({"viewId": view}), "label": None,
+                     "setup": tree_setup(view_shown(view), scene_select), "state": nav_state(view),
+                     "effect": panned, "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
+                     "mcpReason": "a held key is the person's; an agent pans with view.pan.set"})
+        rows.append({"name": f"{title} › the Zoom tool's click zooms the view (no step)",
+                     "spec": "02 §7.5; 05 §3.1; ruling F-81 item 1",
+                     "action": ("gesture", view, "zoom", nav_click(view), []),
+                     "expect": ("view.zoom.set", {"viewId": view}), "match": has({"viewId": view}), "label": None,
+                     "setup": tree_setup(view_shown(view), tool_chosen("zoom")), "state": nav_state(view),
+                     "effect": zoomed, "after": drawing_mode, "disabled": None, "family": "scene"})
+        rows.append({"name": f"{title} › View › Centre on Pointer pans to the point under the pointer (no step)",
+                     "spec": "01 line 595; 05 line 304; ruling F-81 item 1",
+                     "action": ("menu", ["View", "Centre on Pointer"]),
+                     "expect": ("view.pan.set", {"atPointer": True}), "match": has({"atPointer": True}), "label": None,
+                     "setup": tree_setup(view_shown(view), pointer_over(view)), "state": nav_state(view),
+                     "effect": panned, "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
+                     "mcpReason": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"})
 
     attach_seen: dict = {}
 
