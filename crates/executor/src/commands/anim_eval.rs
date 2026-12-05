@@ -410,6 +410,14 @@ fn node_eval(
     gui = "read by the Properties panel's transform fields: F-5's hint, a channel's animated value at the current frame (M6 C6.1b; ruling F-19 item 1)",
 )]
 pub(crate) fn anim_evaluate(cx: &mut Cx, p: EvaluateParams) -> Result<EvaluateResult, CommandError> {
+    evaluate_of(cx, p)
+}
+
+/// `anim.evaluate`'s reading, for a read that holds the session shared (the motion point page's, design note 10 §2).
+///
+/// # Errors
+/// As `anim.evaluate`.
+pub(crate) fn evaluate_of(cx: &Cx, p: EvaluateParams) -> Result<EvaluateResult, CommandError> {
     let doc = cx.document()?.clone();
     let mut ids = Vec::with_capacity(p.node_ids.len());
     for r in &p.node_ids {

@@ -37,6 +37,18 @@ of a replaced engine is refused, D-7b), answered as the kernel's JSON. They join
 diagnostics gating list (`gating.build.test.ts`) and the engine API's typed surface; these are host reads, not
 registry commands, so the registry, the generated command files and Spec A do not change.
 
+**Added in step 3 (the motion point page, §4):**
+
+- `scene_path_preview` takes a second form, `{view, set}`. `set` is `anim.path.point.set`'s parameters, run as a dry
+  run. The answer is the first point's node's path as drawn after it: the TCB sliders' live path, 05 line 702.
+- A fourth read, `motion_points` (`{pointIds?}`). It answers the selected motion points (the `functionEditor`
+  context's, or `pointIds`), each with its node's id and name, its kind, frame, position, TCB and constant segment.
+  A keyframe also carries the node's rotation, scale and pivot at its frame (05 §9.4, "value at that frame"), from
+  the same evaluation `anim.evaluate` uses. This is needed because no registry read maps a point to its owner
+  (`edit.selection.get` gives ids only, `anim.path.get` needs the node), and adding a member to a registry result
+  needs a ruling (D-57).
+- Both are bound like the three above.
+
 ## 3. The function editor panel (05 §11; plan §6)
 
 - **Where:** the `functionEditor` panel of the catalogue (dockable, docked beside the Timeline in the default
@@ -100,6 +112,16 @@ registry commands, so the registry, the generated command files and Spec A do no
   lock in time, constant segment, position, scale, rotation, pivot, tension / continuity / bias) through
   `anim.path.point.set`; the TCB sliders preview through `scene_path_preview` while dragged and commit one step on
   release (05 line 702); with several points selected a change applies to all.
+  - *As designed for step 3:* a Properties page, "Motion point", always listed. With no motion point selected it says
+    so. It reads `motion_points` again at `anim.changed`, `doc.changed` and a selection change, behind a read gate.
+    Owner is read-only text. A control point's frame is read-only. Lock in time and constant segment are checkboxes;
+    constant segment applies to keyframes only. Position X / Y / Z use the one numeric field. Scale, rotation and pivot
+    show for keyframes only. Tension, continuity and bias are sliders from −1 to 1: a drag previews through
+    `scene_path_preview {view, set}` in the active scene view and commits one `anim.path.point.set` on release. With
+    several points selected, each field shows the first point's value and a change sends every selected id. A refusal
+    returns the field to the kernel's value, with the reason under it (E-53).
+  - The selected points drawn in the selection accent need a scene answer member (a point's `selected`). That is a
+    canvas-format change, written in `docs/canvas-format.md` before its code (F-56): a later part of step 3.
 - **Delete, Previous / Next Motion Point** (scene context menu and Animation menu) through `anim.path.point.remove`
   and `anim.path.point.select`; Edit › Copy / Paste / Paste Special / Paste Special Again on a selected motion point
   (`anim.point.copy`, `anim.point.paste`; §7).

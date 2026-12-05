@@ -82,6 +82,7 @@ command_registry![
     ipc::function_plot,
     ipc::scene_path_preview,
     ipc::record_dots,
+    ipc::motion_points,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -116,6 +117,7 @@ command_registry![
     ipc::function_plot,
     ipc::scene_path_preview,
     ipc::record_dots,
+    ipc::motion_points,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -354,7 +356,8 @@ mod tests {
                 // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
                 "function_plot",
                 "scene_path_preview",
-                "record_dots"
+                "record_dots",
+                "motion_points"
             ]
         );
         for path in COMMANDS {
@@ -368,7 +371,7 @@ mod tests {
     fn diagnostics_build_registers_the_m0_commands() {
         let names = names();
         assert_eq!(
-            &names[..30],
+            &names[..31],
             [
                 "ping",
                 "app_info",
@@ -409,7 +412,8 @@ mod tests {
                 // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
                 "function_plot",
                 "scene_path_preview",
-                "record_dots"
+                "record_dots",
+                "motion_points"
             ]
         );
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));

@@ -795,6 +795,16 @@ pub async fn record_dots(app: AppHandle, json: String) -> Result<Response, Strin
     window_read(app, json, |h, r| h.record_dots(r)).await
 }
 
+/// The motion point page's read (design note 10 §2, §4): the selected motion points with their node and values, with
+/// the window's generation.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the read's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.motion_points(r)).await
+}
+
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
 /// `reason: "userInput"`; nothing is committed.
 ///

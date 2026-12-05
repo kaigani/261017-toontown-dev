@@ -243,7 +243,7 @@ fn compound(channel: &str, point: &str) -> String {
 }
 
 /// A motion point reference: its element and local point ID.
-fn point_ref(cx: &Cx, doc: &Document, r: &str) -> Result<(Id, String), CommandError> {
+pub(crate) fn point_ref(cx: &Cx, doc: &Document, r: &str) -> Result<(Id, String), CommandError> {
     let key = cx.resolve_as(r, ObjectType::MotionPoint).map_err(|_| not_found("motion point", r))?;
     let l = doc.locate(&key).ok_or_else(|| not_found("motion point", r))?;
     match &l.entry {
@@ -1300,4 +1300,61 @@ pub(crate) fn lock_depth_at(doc: &Document, id: &Id, frame: i64) -> Option<bool>
     let local = key_frame(&data, frame as f64).ok()?;
     let edit = ChannelEdit::read(doc, id).ok()?;
     edit.points().iter().find(|q| frame_of(q) == Some(local)).map(|q| q["lockDepth"].as_bool().unwrap_or(false))
+}
+
+// ----- the motion point page's read (design note 10 §2, §4; C6.2b) -------------------------------------------------
+
+/// The motion points `ids` (the `functionEditor` context's selection when `None`) as the motion point page shows them
+/// (05 §9.4): each with its node's id and name, its kind, frame, position, TCB and constant segment, and for a
+/// keyframe the node's animated rotation, scale and pivot at its frame. With the selection, entries of the context that
+/// are not motion points (keys, channels) are skipped; named `ids` must all be motion points.
+///
+/// # Errors
+/// `anim.notFound` for a named id that is no motion point; the path's and the evaluation's refusals; the budget.
+pub(crate) fn motion_points_page(cx: &Cx, ids: Option<Vec<String>>) -> Result<Value, CommandError> {
+    let named = ids.is_some();
+    let ids = ids.unwrap_or_else(|| cx.app().selection_of(super::common::EditContext::FunctionEditor.as_str()));
+    let mut budget = Budget::new("reading motion points");
+    budget.spend(ids.len())?;
+    let doc = cx.document()?.clone();
+    let mut out = Vec::with_capacity(ids.len());
+    for r in &ids {
+        let (node, pid) = match point_ref(cx, &doc, r) {
+            Ok(found) => found,
+            Err(e) if named => return Err(e),
+            Err(_) => continue,
+        };
+        let path =
+            serde_json::to_value(path_result(&doc, &node)?).map_err(|e| CommandError::internal(e.to_string()))?;
+        let suffix = format!("/{pid}");
+        let Some(point) = path["points"]
+            .as_array()
+            .and_then(|a| a.iter().find(|q| q["id"].as_str().is_some_and(|s| s == r || s.ends_with(&suffix))))
+            .cloned()
+        else {
+            return Err(not_found("motion point", r));
+        };
+        let name = super::anim_common::node(&doc, &node)?.name().clone();
+        let mut entry = json!({ "nodeId": node.as_str(), "nodeName": name });
+        if let (Some(o), Some(p)) = (entry.as_object_mut(), point.as_object()) {
+            for (k, v) in p {
+                o.insert(k.clone(), v.clone());
+            }
+        }
+        if point["kind"] == "key"
+            && let Some(frame) = point["frame"].as_f64()
+        {
+            let params = serde_json::from_value(json!({
+                "nodeIds": [node.as_str()], "frames": [frame], "include": ["animated"]
+            }))
+            .map_err(|e| CommandError::internal(e.to_string()))?;
+            let ev = serde_json::to_value(super::anim_eval::evaluate_of(cx, params)?)
+                .map_err(|e| CommandError::internal(e.to_string()))?;
+            let animated = &ev["frames"][0]["nodes"][0]["animated"];
+            entry["atFrame"] =
+                json!({ "rotation": animated["rotation"], "scale": animated["scale"], "pivot": animated["pivot"] });
+        }
+        out.push(entry);
+    }
+    Ok(json!({ "points": out }))
 }

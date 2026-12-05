@@ -140,6 +140,8 @@ export interface EngineApi {
   scenePathPreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
+  /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
+  motionPoints?(request: Record<string, unknown>): Promise<unknown>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -488,6 +490,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));
+    },
+    async motionPoints(request) {
+      return decode(await invoke('motion_points', { ...request, generation }));
     },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);

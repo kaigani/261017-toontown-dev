@@ -349,3 +349,66 @@ fn a_segment_travelled_within_one_frame_is_picked_on_its_curve() {
     let s = cmd["params"]["at"]["s"].as_f64().unwrap();
     assert!((s - 0.125).abs() < 0.02, "an eighth of the way along: {s}");
 }
+
+/// C6.2b, design note 10 §4: the motion point page's sliders preview through `scene_path_preview {view, set}`, the
+/// path as `anim.path.point.set {..set}` would leave it; nothing is committed, and the committed path equals the
+/// preview. A refused value refuses the preview with the command's own error; a set naming no point is `arg.invalid`.
+#[test]
+fn the_set_preview_equals_the_committed_path() {
+    let h = ready(6);
+    let ids: Vec<Value> =
+        path(&h, "topView")["motionPoints"].as_array().unwrap().iter().map(|q| q["id"].clone()).collect();
+    assert!(ids.len() >= 3, "{ids:?}");
+    let set = json!({"pointIds": ids, "tension": 0.8});
+    let before = (points(&h), ok(&h, "edit.history.get", json!({}))["entries"].clone());
+    let preview = h.scene_path_preview(json!({"view": "topView", "set": set})).unwrap()["path"].clone();
+    assert_ne!(preview["points"], path(&h, "topView")["points"], "the tension changes the curve");
+    assert_eq!((points(&h), ok(&h, "edit.history.get", json!({}))["entries"].clone()), before, "commits nothing");
+    ok(&h, "anim.path.point.set", set);
+    assert_eq!(path(&h, "topView")["points"], preview["points"], "the committed curve is the preview's");
+    let e = h.scene_path_preview(json!({"view": "topView", "set": {"pointIds": []}})).unwrap_err();
+    assert_eq!(e.code, "arg.invalid", "{e:?}");
+    let first = ids[0].clone();
+    let refused =
+        h.scene_path_preview(json!({"view": "topView", "set": {"pointIds": [first.clone()], "tension": 2.0}}));
+    let direct = err(&h, "anim.path.point.set", json!({"pointIds": [first], "tension": 2.0}));
+    assert_eq!(refused.unwrap_err().code, direct.code, "the command's own refusal");
+}
+
+/// C6.2b, design note 10 §2 and §4: the motion point page's read answers the selected points with their node, their
+/// values and, for a keyframe, the node's rotation, scale and pivot at its frame; a control point carries none. Named
+/// ids that are no motion points are refused; nothing is changed.
+#[test]
+fn the_motion_point_page_reads_the_selected_points() {
+    let h = ready(6);
+    let bob = id(&h, BOB);
+    let (key, _) = drawn_point(&h, "topView", "key", None);
+    let (control, _) = drawn_point(&h, "topView", "control", None);
+    ok(&h, "anim.path.point.select", json!({"pointIds": [key.clone(), control.clone()], "moveCurrentFrame": false}));
+    let before = ok(&h, "edit.history.get", json!({}))["entries"].clone();
+    let got = h.motion_points(json!({})).unwrap()["points"].as_array().unwrap().clone();
+    assert_eq!(got.len(), 2, "{got:?}");
+    let path = ok(&h, "anim.path.get", json!({"nodeId": bob}));
+    for (q, want) in got.iter().zip([&key, &control]) {
+        assert_eq!(q["id"], json!(want));
+        assert_eq!((q["nodeId"].as_str(), q["nodeName"].as_str()), (Some(bob.as_str()), Some("Bob")));
+        let same = path["points"].as_array().unwrap().iter().find(|p| p["id"] == q["id"]).unwrap();
+        for k in ["kind", "frame", "x", "y", "z", "tension", "continuity", "bias"] {
+            assert_eq!(q[k], same[k], "{k}");
+        }
+    }
+    let at = &got[0]["atFrame"];
+    let frame = got[0]["frame"].as_f64().unwrap();
+    let ev = ok(&h, "anim.evaluate", json!({"nodeIds": [bob], "frames": [frame], "include": ["animated"]}));
+    let animated = &ev["frames"][0]["nodes"][0]["animated"];
+    assert_eq!(
+        (&at["rotation"], &at["scale"], &at["pivot"]),
+        (&animated["rotation"], &animated["scale"], &animated["pivot"])
+    );
+    assert!(got[1].get("atFrame").is_none(), "a control point has no values at a frame");
+    let named = h.motion_points(json!({"pointIds": [control.clone()]})).unwrap()["points"].as_array().unwrap().len();
+    assert_eq!(named, 1);
+    assert!(h.motion_points(json!({"pointIds": [bob.clone()]})).is_err(), "a node is no motion point");
+    assert!(h.motion_points(json!({"pointIds": "x"})).is_err());
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], before, "nothing changed");
+}

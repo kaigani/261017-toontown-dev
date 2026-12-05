@@ -97,6 +97,7 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'function_plot',
       'scene_path_preview',
       'record_dots',
+      'motion_points',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');

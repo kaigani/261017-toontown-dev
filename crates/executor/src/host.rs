@@ -1260,12 +1260,19 @@ impl ExecutorHandle {
     /// last preview; nothing is committed. A press that is no Motion tool point drag refuses `arg.invalid`; an unknown
     /// grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
     ///
+    /// `{view, set}` instead (the motion point page's sliders, design note 10 §4): `set` is `anim.path.point.set`'s
+    /// parameters, run as a dry run; the answer is the path of the first point's node as it would be drawn after it.
+    ///
     /// # Errors
     /// `arg.invalid`, `gesture.targetChanged`, the command's own refusals, `command.timeout`.
     pub fn scene_path_preview(&self, request: Value) -> Result<Value, CommandError> {
         let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
         let view =
             request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        if let Some(set) = request.get("set") {
+            let set = set.as_object().cloned().ok_or_else(|| bad("`set` is an object".into()))?;
+            return self.point_set_preview(view, set);
+        }
         let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
         let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
         let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
@@ -1298,6 +1305,73 @@ impl ExecutorHandle {
             let mapping = press.mapping.clone();
             let env = core.run_staged(&crate::types::Origin::User, &command, entry.id(), "preview", true, |cx| {
                 crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                let size = cx.ui().shell().view(&view)?.size;
+                let path = crate::scene_overlay::path_of_node(cx, &mapping, [size.width, size.height], &node)?;
+                Ok(json!({ "path": path }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
+    /// The motion point page's read (design note 10 §2, §4): `{pointIds?}` answers `{points}`, the selected motion
+    /// points (the `functionEditor` context's, or `pointIds`) with their node, values and, for a keyframe, the node's
+    /// rotation, scale and pivot at its frame. Nothing is changed.
+    ///
+    /// # Errors
+    /// `arg.invalid`; `anim.notFound` for a named id that is no motion point; `command.timeout`.
+    pub fn motion_points(&self, request: Value) -> Result<Value, CommandError> {
+        let ids: Option<Vec<String>> = match request.get("pointIds") {
+            None | Some(Value::Null) => None,
+            Some(v) => Some(serde_json::from_value(v.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`pointIds`: {e}"),
+                    json!({ "pointer": "/pointIds" }),
+                )
+            })?),
+        };
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            core.with_lent_session(|cx| crate::commands::anim_path::motion_points_page(cx, ids))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))
+        })?
+    }
+
+    /// `scene_path_preview`'s set form: `anim.path.point.set {..set}` as a dry run, the first point's node's path in view
+    /// `view` from the staged document.
+    fn point_set_preview(&self, view: String, set: serde_json::Map<String, Value>) -> Result<Value, CommandError> {
+        let first = set
+            .get("pointIds")
+            .and_then(Value::as_array)
+            .and_then(|a| a.first())
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    "`set.pointIds` names no motion point",
+                    json!({ "pointer": "/set/pointIds" }),
+                )
+            })?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let (node, mapping) = core
+                .with_lent_session(|cx| {
+                    let doc = cx.document()?.clone();
+                    let (node, _) = crate::commands::anim_path::point_ref(cx, &doc, &first)?;
+                    let w = cx.ui().shell().view(&view)?.clone();
+                    Ok((node, crate::scene_mapping::of(cx, &w)?))
+                })
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let command = "anim.path.point.set";
+            let entry = core
+                .registry()
+                .get(command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, Value::Object(set), &crate::types::InvokeOptions::default())?;
                 let size = cx.ui().shell().view(&view)?.size;
                 let path = crate::scene_overlay::path_of_node(cx, &mapping, [size.width, size.height], &node)?;
                 Ok(json!({ "path": path }))

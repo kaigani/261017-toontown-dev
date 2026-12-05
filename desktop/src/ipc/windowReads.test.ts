@@ -27,10 +27,12 @@ describe("the animation window's reads", () => {
       read: 'scene_path_preview',
     });
     expect(await engine.recordDots?.({ samples: [] })).toEqual({ read: 'record_dots' });
+    expect(await engine.motionPoints?.({})).toEqual({ read: 'motion_points' });
     expect(sent.map((s) => [s.command, s.request['generation']])).toEqual([
       ['function_plot', 3],
       ['scene_path_preview', 3],
       ['record_dots', 3],
+      ['motion_points', 3],
     ]);
     expect(sent[0]?.request['width']).toBe(200);
   });
