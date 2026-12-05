@@ -1,0 +1,5 @@
+Command: cargo test -p tt-executor --test c62a_r2_sync
+running 2 tests
+test the_editors_selection_is_its_contexts_and_sync_moves_the_frame_to_it ... ok
+test sync_keeps_the_selected_frame_and_the_current_frame_together ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

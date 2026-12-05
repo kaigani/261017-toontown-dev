@@ -1,0 +1,9 @@
+Mutation: anim.key.move adds 0.125 to moved scalar key value.
+Command: cargo test -p tt-executor --test c62a_key_model --features commit-oracle
+Expected failure observed; independent editor comparison caught changed value.
+Restored with git checkout -- crates/executor/src/commands/anim_key.rs; product status clean.
+running 1 test
+test the_key_edits_agree_with_an_independent_editor ... FAILED
+Test failed: Move { channel: 0, from: 24, to: 6 }: rotation frame 2 engine 1.625 lists 1.6 at crates\executor\tests\c62a_key_model.rs:199.
+minimal failing input: ops = [
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
