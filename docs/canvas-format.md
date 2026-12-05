@@ -442,3 +442,44 @@ All points are in the view's **overlay space**: camera output pixels in the Came
 `desktop/src/canvas/testdata/scene/valid/camera.json` carries a `staging` member from C6.1a; C6.1b adds a valid Top
 answer, a valid Side answer and one corrupt answer per rule R11-R14 (and per member R12 names), with what they decode
 to, as §11.7 describes.
+
+## 13. Form 1.4: an answer cut down to what changed (M6 C6.1c step (b); design note M6-design-staging-window §8.4)
+
+`sceneForm` is `"1.4"` from M6 C6.1c. On the plan's scene a Top view answer was 1.88 MB, of which the staging paths were
+1.62 MB and the segments' outlines 0.20 MB, and its size drove the trip from the host to the page (the text encoding,
+the transfer, the decode, the model's comparison). An answer of form 1.4 sends those parts only when they changed.
+
+### 13.1 The request
+
+`canvas_scene {viewId, known?}`. `known`, when given, names the parts the window holds, each by the stamp its answer
+gave it: `{paths: {<nodeId>: <stamp>}, segments: <stamp>}` (both members optional). Without `known` (the window's first
+ask, a new generation, a refused answer) every part is sent whole.
+
+### 13.2 Stamps and kept parts
+
+- A **stamp** is a string of 16 lower-case hexadecimal digits: a hash of the part's content as the answer sends it (the
+  kernel's choice of hash; the window compares stamps for equality only). Equal content gives an equal stamp; a stamp
+  says nothing about the content's age.
+- **`staging.paths`**: each item is either the path whole with its stamp, `{nodeId, stamp, points, motionPoints,
+  current}`, or kept, `{nodeId, kept: <stamp>}`, when `known.paths[nodeId]` equals the stamp the path would have. The
+  list's order and membership are the answer's as before: a node whose path is no longer displayed is absent; a kept
+  item stands exactly for the item of that stamp the window holds.
+- **`segments`** (Top, Side): either the array as before with `segmentsStamp: <stamp>` beside it in the answer, or
+  `{kept: <stamp>}` when `known.segments` equals it.
+- Every other member is sent whole in every answer (together under 0.1 MB on the plan's scene).
+
+### 13.3 Validation (the window's `parseSceneAnswer`, C6.1c)
+
+- **R16** A kept part names a stamp the window holds for that part (the path of that node, the segments); an answer with
+  a kept part the window does not hold is refused whole, and the window asks again without `known`.
+- **R17** A Top or Side answer is of form 1.4: an older form there is refused whole (not half-read). A Camera or Drawing
+  view answer of an older form is read as before (R1), its paths whole.
+- **R18** A stamp is 16 lower-case hexadecimal digits; a whole path or segments list carries one.
+- **R15** holds for the answer as the window assembles it (the kept parts replaced by the parts they stand for): the
+  ceilings on `paths`, `segments` and each polyline are checked on the assembled lists, and an answer over one is
+  refused whole.
+
+### 13.4 Golden corpus
+
+C6.1c adds a valid Top answer with kept paths and kept segments (and the held parts it is read against), and one corrupt
+answer per rule R16-R18, as §11.7 describes.
