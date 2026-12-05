@@ -306,12 +306,25 @@ struct CanvasSceneRequest {
 /// The JSON text of `arg.invalid` for a malformed request, or of the kernel's refusal (`view.notFound`, `no.project`).
 #[tauri::command]
 pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, String> {
+    let received = tt_executor::epoch_us();
     let req: CanvasSceneRequest = parse(&json)?;
     let answer = tauri::async_runtime::spawn_blocking(move || {
+        let pool = tt_executor::epoch_us();
         let host = app.state::<Host>();
         let generation = host.generation();
-        let answer =
-            host.exec().canvas_scene(&req.view_id).map(|scene| json!({ "generation": generation, "scene": scene }));
+        // `--canvas-metrics` (M6 C6.1c step (b), design note 4 §8.4): the answer carries its trip's times on this side,
+        // epoch microseconds: the command received, the blocking pool's start, the engine's queue, take and build, the
+        // conversion to a JSON value, and (below) the send.
+        let answer = if host.options.canvas_metrics {
+            host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built])| {
+                let mut v = json!({ "generation": generation, "scene": scene });
+                v["trip"] = json!({ "received": received, "pool": pool, "queued": queued, "started": started,
+                                    "built": built, "valued": tt_executor::epoch_us() });
+                v
+            })
+        } else {
+            host.exec().canvas_scene(&req.view_id).map(|scene| json!({ "generation": generation, "scene": scene }))
+        };
         // Ruling D-50: a dev-only delay of the answer's delivery (the scene is built now, at the current revision).
         if let Some(d) = crate::delay_hooks::scene_delay() {
             std::thread::sleep(d);
@@ -320,8 +333,24 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    respond(&answer.map_err(|e| error_json(&engine_error(&e)))?)
+    let mut answer = answer.map_err(|e| error_json(&engine_error(&e)))?;
+    let timed = answer.get("trip").is_some();
+    if let Some(trip) = answer.get_mut("trip") {
+        // The text encoding happens after the send's stamp: the previous answer's encoding time travels with this one.
+        trip["wire"] = json!(LAST_WIRE_US.load(std::sync::atomic::Ordering::Relaxed));
+        trip["sent"] = json!(tt_executor::epoch_us());
+    }
+    let start = std::time::Instant::now();
+    let out = respond(&answer);
+    if timed {
+        let us = u64::try_from(start.elapsed().as_micros()).unwrap_or(u64::MAX);
+        LAST_WIRE_US.store(us, std::sync::atomic::Ordering::Relaxed);
+    }
+    out
 }
+
+/// The last timed scene answer's text encoding, microseconds (M6 C6.1c step (b), `--canvas-metrics`).
+static LAST_WIRE_US: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// `canvas_load` request (design note 1 §9).
 #[derive(Debug, Deserialize)]

@@ -611,6 +611,9 @@ export function CanvasView({
             metrics.scene(ms, parseMs);
             metrics.keyStage('scene', performance.now());
           };
+          model.onTrip = (trip) => {
+            metrics.trip(trip);
+          };
         }
         model.setBucket(bucketOf(scaleOf(d2v)));
         refreshDisplayPrefs();

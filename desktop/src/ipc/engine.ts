@@ -126,6 +126,8 @@ export interface EngineApi {
   /** `canvas_scene` (M4 C4.2b; design note 1 §9): a Drawing view's composition, still unvalidated
    *  (`canvas/scene.ts` validates it). Rejects with the host's error value. */
   canvasScene(viewId: string): Promise<unknown>;
+  /** The last `canvas_scene` answer's arrival (epoch ms), decode time and size (M6 C6.1c step (b) measurements). */
+  sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
   /** `canvas_load`: one drawing's TTRD payload (validated by `canvas/format.ts`). Rejects with the host's error value. */
   canvasLoad(
     drawingId: string,
@@ -353,6 +355,9 @@ export function paramProblems(command: string, params: unknown): string[] {
   return violations(ref(entry.params), params, '', DEFS);
 }
 
+/** The last `canvas_scene` answer's arrival (epoch ms), decode time and size (M6 C6.1c step (b) measurements). */
+let lastSceneDecode: { receivedAt: number; decodeMs: number; bytes: number } | null = null;
+
 function decode(value: unknown): unknown {
   if (typeof value === 'string') return parseWireJson(value);
   if (value instanceof ArrayBuffer) {
@@ -480,7 +485,20 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return null;
     },
     async canvasScene(viewId) {
-      return decode(await invoke('canvas_scene', { viewId }));
+      const raw = await invoke('canvas_scene', { viewId });
+      // M6 C6.1c step (b): the decode's time and the answer's size, read by the canvas's measurements.
+      const receivedAt = performance.timeOrigin + performance.now();
+      const t0 = performance.now();
+      const v = decode(raw);
+      lastSceneDecode = {
+        receivedAt,
+        decodeMs: performance.now() - t0,
+        bytes: raw instanceof ArrayBuffer ? raw.byteLength : typeof raw === 'string' ? raw.length : 0,
+      };
+      return v;
+    },
+    sceneDecode() {
+      return lastSceneDecode;
     },
     async agentActing() {
       const v = decode(await invoke('agent_acting', {}));

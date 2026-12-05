@@ -135,11 +135,32 @@ async def build(session, run) -> str | None:
     return first
 
 
+_trip_seen = [0.0]
+
+
+def trip_phase(m: dict) -> dict:
+    """The trips asked since the previous phase's read (the canvas keeps its last 300; each has its ask time `at`), and
+    each part's p50 / p95 over them (M6 C6.1c step (b))."""
+    trips = [t for t in (m.get("sceneTrips") or []) if (t.get("at") or 0) > _trip_seen[0]]
+    if trips:
+        _trip_seen[0] = max(t.get("at") or 0 for t in trips)
+    parts = sorted({k for t in trips for k in t if k != "at"})
+    def q(xs: list, f: float):
+        xs = sorted(xs)
+        return xs[min(len(xs) - 1, int(round((len(xs) - 1) * f)))] if xs else None
+    return {"n": len(trips), "parts": {k: {"p50": q([t[k] for t in trips if k in t], 0.5),
+                                           "p95": q([t[k] for t in trips if k in t], 0.95)} for k in parts},
+            "trips": trips}
+
+
 def phase(m: dict, work_key: str, interval_key: str) -> dict:
     work = m.get(work_key) or []
     intervals = m.get(interval_key) or []
     return {"work": work, "intervals": intervals, "workP95": p95(work), "frames": len(work),
-            "sceneMs": m.get("sceneMs"), "sceneParseMs": m.get("sceneParseMs")}
+            "sceneMs": m.get("sceneMs"), "sceneParseMs": m.get("sceneParseMs"),
+            # M6 C6.1c step (b) (design note 4 §8.4): the scene answer's trip in its parts, p50 / p95 per part, and
+            # the raw trips (the canvas's ring of its last 300 answers).
+            "sceneTrip": trip_phase(m)}
 
 
 def profile_summary(profile: dict, top: int = 30) -> list:
@@ -355,6 +376,10 @@ def main() -> int:
         r = record.get(name) or {}
         print(name, "frames", r.get("frames"), "work p95", r.get("workP95"), "long", r.get("longIntervalShare"),
               "scene", r.get("sceneMs"), "parse", r.get("sceneParseMs"))
+        trip = (r.get("sceneTrip") or {}).get("parts") or {}
+        if trip:
+            print(f"  trip ({(r.get('sceneTrip') or {}).get('n')} answers) p50/p95 ms:",
+                  ", ".join(f"{k} {v.get('p50')}/{v.get('p95')}" for k, v in trip.items()))
     return 1 if run.failures else 0
 
 

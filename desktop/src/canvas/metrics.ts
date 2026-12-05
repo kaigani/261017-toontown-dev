@@ -46,6 +46,8 @@ export class CanvasMetrics {
   readonly scenes: number[] = [];
   /** The parse of each scene answer on the page's thread (M6 C6.1b). */
   readonly sceneParses: number[] = [];
+  /** The scene answers' trips in their parts, ms (M6 C6.1c step (b); design note 4 §8.4): the last 300. */
+  readonly trips: Record<string, number>[] = [];
   readonly loads: { key: string; bytes: number; ms: number }[] = [];
   private last: number | null = null;
   private pendingInk: number | null = null;
@@ -136,6 +138,57 @@ export class CanvasMetrics {
     ring(this.sceneParses, parseMs, 300);
   }
 
+  /** One scene answer's trip (`SceneTrip`, epoch ms on both sides): its parts. Without the host's times (a host
+   *  without `--canvas-metrics`) only the page's parts are kept. */
+  trip(t: {
+    askedAt: number;
+    arrivedAt: number;
+    parsedAt: number;
+    swapStartAt: number;
+    swapEndAt: number;
+    host: Record<string, number> | null;
+    decode?: { receivedAt: number; decodeMs: number; bytes: number } | null;
+  }): void {
+    const r = (x: number) => Math.round(x * 1000) / 1000;
+    const parts: Record<string, number> = {
+      parse: r(t.parsedAt - t.arrivedAt),
+      frameWait: r(t.swapStartAt - t.parsedAt),
+      swap: r(t.swapEndAt - t.swapStartAt),
+      total: r(t.swapEndAt - t.askedAt),
+      /** When it was asked (epoch ms): a measurement script separates its phases' trips by it. */
+      at: r(t.askedAt),
+    };
+    const h = t.host;
+    if (
+      h &&
+      ['received', 'pool', 'queued', 'started', 'built', 'valued', 'sent'].every(
+        (k) => typeof h[k] === 'number',
+      )
+    ) {
+      const at = (k: string) => h[k] ?? 0;
+      Object.assign(parts, {
+        ask: r(at('received') - t.askedAt),
+        pool: r(at('pool') - at('received')),
+        queue: r(at('started') - at('queued')),
+        build: r(at('built') - at('started')),
+        toValue: r(at('valued') - at('built')),
+        hostTail: r(at('sent') - at('valued')),
+        transfer: r(t.arrivedAt - at('sent')),
+      });
+      // The transfer split: the host's text encoding (the previous answer's, `wire`), the IPC to the page's receipt,
+      // the page's decode; and the answer's size in kB.
+      if (t.decode) {
+        Object.assign(parts, {
+          ipc: r(t.decode.receivedAt - at('sent')),
+          decode: r(t.decode.decodeMs),
+          kB: r(t.decode.bytes / 1000),
+        });
+      }
+      if (typeof h['wire'] === 'number') parts['wire'] = r(h['wire']);
+    }
+    ring(this.trips, parts, 300);
+  }
+
   load(key: string, bytes: number, ms: number): void {
     ring(this.loads, { key, bytes, ms: Math.round(ms * 100) / 100 }, 20);
   }
@@ -152,6 +205,9 @@ export class CanvasMetrics {
     keyStagesMs: Record<string, Stat>;
     sceneMs: Stat;
     sceneParseMs: Stat;
+    /** Each part of the scene answers' trips (C6.1c step (b)), and the raw trips. */
+    sceneTripMs: Record<string, Stat>;
+    sceneTrips: Record<string, number>[];
     changeMs: Stat;
     commits: number[];
     /** The raw intervals of the last frames, idle and in a gesture (ruling D-33: the share of long intervals). */
@@ -178,6 +234,15 @@ export class CanvasMetrics {
       keyStagesMs: Object.fromEntries([...this.keyStages].map(([k, v]) => [k, stat(v)])),
       sceneMs: stat(this.scenes),
       sceneParseMs: stat(this.sceneParses),
+      sceneTripMs: Object.fromEntries(
+        [...new Set(this.trips.flatMap((t) => Object.keys(t)))]
+          .filter((k) => k !== 'at')
+          .map((k) => [
+            k,
+            stat(this.trips.map((t) => t[k]).filter((x): x is number => typeof x === 'number')),
+          ]),
+      ),
+      sceneTrips: [...this.trips],
       changeMs: stat(this.changes),
       commits: this.commit.map((v) => Math.round(v * 100) / 100),
       frameIntervals: this.frames.map((v) => Math.round(v * 100) / 100),

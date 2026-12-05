@@ -15,6 +15,8 @@ import { parseSceneAnswer, residentKey, type Scene, type SceneAnswer, type Scene
 
 export interface CanvasHost {
   canvasScene(viewId: string): Promise<unknown>;
+  /** The last scene answer's arrival (epoch ms), decode time and size, when the host measures it (C6.1c step (b)). */
+  sceneDecode?(): { receivedAt: number; decodeMs: number; bytes: number } | null;
   canvasLoad(drawingId: string, bucket: number, outline: boolean, fastPencil: boolean): Promise<ArrayBuffer>;
 }
 
@@ -50,12 +52,40 @@ export interface FrameStats {
   requested: number;
 }
 
+/** One scene answer's trip (M6 C6.1c step (b), `--canvas-metrics` only): the page's times and the host's, all in
+ *  epoch milliseconds of this machine (the page's `performance.timeOrigin` plus its clock, the host's system clock). */
+export interface SceneTrip {
+  /** The page asked (`canvas_scene` sent). */
+  askedAt: number;
+  /** The decoded answer reached the model. */
+  arrivedAt: number;
+  /** `parseSceneAnswer` finished. */
+  parsedAt: number;
+  /** The model took the answer in a frame (the swap began) and finished it. */
+  swapStartAt: number;
+  swapEndAt: number;
+  /** The host's own times (`trip` of the answer, microseconds converted to milliseconds), when it sent them. */
+  host: Record<string, number> | null;
+  /** The page's arrival before the decode (epoch ms), the decode's time and the answer's bytes. */
+  decode: { receivedAt: number; decodeMs: number; bytes: number } | null;
+}
+
 type InboxItem =
-  | { kind: 'scene'; answer: SceneAnswer }
+  | { kind: 'scene'; answer: SceneAnswer; trip?: Omit<SceneTrip, 'swapStartAt' | 'swapEndAt'> }
   | { kind: 'load'; key: string; drawingId: string; outline: boolean; bucket: number; bytes: ArrayBuffer }
   | { kind: 'failed'; what: string; error: unknown };
 
 const DRAWING_PREFIX = 'dr_';
+
+/** The host's trip times of an answer (`trip`: epoch microseconds, `--canvas-metrics` only) in epoch milliseconds. */
+function hostTrip(v: unknown): Record<string, number> | null {
+  const t = typeof v === 'object' && v !== null ? (v as Record<string, unknown>)['trip'] : undefined;
+  if (typeof t !== 'object' || t === null) return null;
+  const out: Record<string, number> = {};
+  for (const [k, x] of Object.entries(t as Record<string, unknown>))
+    if (typeof x === 'number') out[k] = x / 1000;
+  return out;
+}
 
 export class CanvasModel {
   readonly viewId: string;
@@ -104,6 +134,8 @@ export class CanvasModel {
   /** A scene answer arrived: its request-to-arrival time, and the parse of the decoded answer on the page's thread
    *  (M6 C6.1b: the Top view's navigation budget names where the time between frames goes). */
   onScene: ((ms: number, parseMs: number) => void) | null = null;
+  /** Each scene answer's trip in its parts, once the model has taken it (C6.1c step (b); measurements only). */
+  onTrip: ((trip: SceneTrip) => void) | null = null;
   private sceneAskedAt = 0;
   private readonly requestedAt = new Map<string, number>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
@@ -201,17 +233,33 @@ export class CanvasModel {
     if (this.failures.length > 20) this.failures.shift();
   }
 
+  /** This machine's epoch milliseconds on the page's clock (the trip's parts are compared with the host's). */
+  private epoch(): number {
+    return performance.timeOrigin + this.clock.now();
+  }
+
   private requestScene(): void {
     this.sceneInFlight = true;
     this.sceneAskedAt = this.clock.now();
+    const askedAt = this.epoch();
     this.dirty = false;
     this.host.canvasScene(this.viewId).then(
       (v) => {
         const arrived = this.clock.now();
+        const arrivedAt = this.epoch();
         try {
           const answer = parseSceneAnswer(v);
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
-          this.inbox.push({ kind: 'scene', answer });
+          const trip = this.onTrip
+            ? {
+                askedAt,
+                arrivedAt,
+                parsedAt: this.epoch(),
+                host: hostTrip(v),
+                decode: this.host.sceneDecode?.() ?? null,
+              }
+            : undefined;
+          this.inbox.push({ kind: 'scene', answer, ...(trip ? { trip } : {}) });
           // The drawings this scene needs are asked for at once too; they arrive after the scene in the inbox.
           if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);
         } catch (e) {
@@ -348,7 +396,11 @@ export class CanvasModel {
     while (this.inbox.length > 0) {
       if (applied > 0 && this.clock.now() - start >= this.budgetMs) break;
       const item = this.inbox.shift();
-      if (item) this.apply(item);
+      if (item?.kind === 'scene' && item.trip && this.onTrip) {
+        const swapStartAt = this.epoch();
+        this.apply(item);
+        this.onTrip({ ...item.trip, swapStartAt, swapEndAt: this.epoch() });
+      } else if (item) this.apply(item);
       applied++;
     }
     const spentMs = this.clock.now() - start;

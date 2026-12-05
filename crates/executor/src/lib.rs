@@ -134,6 +134,16 @@ pub const MAX_BATCH_STEPS: usize = 1000;
 /// Default never-block budget for one call (11 §14.6; ADR-0013 §3).
 pub const DEFAULT_BUDGET: Duration = Duration::from_secs(30);
 
+/// This machine's system time in microseconds since the Unix epoch (0 before it): the clock the host and the engine
+/// stamp the scene answer's trip with, comparable with the page's `performance.timeOrigin + performance.now()` on the
+/// same machine (M6 C6.1c step (b)).
+#[must_use]
+pub fn epoch_us() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| u64::try_from(d.as_micros()).unwrap_or(u64::MAX))
+}
+
 /// The assembled registry: every spec A entry, typed declarations attached.
 ///
 /// # Errors
@@ -974,6 +984,25 @@ impl ExecutorHandle {
         self.call("canvas", |r| {
             Request::Run(Box::new(move |core| {
                 let _ = r.send(core.canvas_scene(&view));
+            }))
+        })?
+    }
+
+    /// [`Self::canvas_scene`] with its trip's times on the engine's side (M6 C6.1c step (b), the window's
+    /// `--canvas-metrics` receipt; design note 4 §8.4), in epoch microseconds ([`epoch_us`]): when the call was queued,
+    /// when the document thread took it, and when the answer was built.
+    ///
+    /// # Errors
+    /// As [`Self::canvas_scene`].
+    pub fn canvas_scene_timed(&self, view_id: &str) -> Result<(canvas::Scene, [u64; 3]), CommandError> {
+        let view = view_id.to_owned();
+        let queued = epoch_us();
+        self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let started = epoch_us();
+                let answer = core.canvas_scene(&view);
+                let built = epoch_us();
+                let _ = r.send(answer.map(|scene| (scene, [queued, started, built])));
             }))
         })?
     }
