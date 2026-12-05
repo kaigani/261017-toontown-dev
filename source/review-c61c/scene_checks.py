@@ -13,14 +13,17 @@ async def check(t,n,D,old,c,out,move,hold):
   move(*a)
   if pan:hold(0x20,True)
   button(True)
-  for i in range(1,9):move(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8);await asyncio.sleep(.03)
+  for i in range(1,9):
+   move(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8);await asyncio.sleep(.03)
+   if i==4 and n==4:
+    raw=t.cdp.call('Page.captureScreenshot',{})['result']['data'];out.setdefault('heldCaptureHashes',[]).append(hashlib.sha256(base64.b64decode(raw)).hexdigest())
   if abort:old.key(0x1b)
   button(False)
   if pan:hold(0x20,False)
   await asyncio.sleep(1)
  async def snap(label):
   await asyncio.sleep(1)
-  s=scene();shot=await c('inspect.screenshot',{'target':v})
+  s=scene();out.setdefault('sceneShape',{'keys':list(s),'stagingKeys':list(s.get('staging',{}))});shot=await c('inspect.screenshot',{'target':v})
   im=Image.open(io.BytesIO(base64.b64decode(shot.get('png') or shot.get('data')))).convert('RGB')
   r=rect();ratio=t.cdp.js('devicePixelRatio')
   raw=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data']
@@ -37,12 +40,12 @@ async def check(t,n,D,old,c,out,move,hold):
   r=rect();a=[r['x']+r['width']*.6,r['y']+r['height']*.6];await drag(a,[a[0]+48,a[1]+24],pan=True)
  found=await c('element.list',{});els=found.get('elements',[])
  eid=next(e['id'] for e in els if e.get('name')==('G5' if n==10 else 'G501'));peg=next(e['id'] for e in els if e.get('name')==('P0' if n==10 else 'P100'))
- async def state(label):out.setdefault('states',[]).append({'label':label,'node':await c('anim.node.get',{'nodeId':eid}),'history':await c('edit.history.get',{'limit':3}),'selection':await c('edit.selection.get',{}),'app':await c('app.state.get',{})})
+ async def state(label):out.setdefault('states',[]).append({'label':label,'node':await c('anim.node.get',{'nodeId':eid}),'peg':await c('anim.node.get',{'nodeId':peg}),'pegKeys':await c('anim.key.list',{'nodeId':peg}),'history':await c('edit.history.get',{'limit':3}),'selection':await c('edit.selection.get',{}),'app':await c('app.state.get',{})})
  if n==2:
   for typ in ('top','side'):
    await c('view.type.set',{'viewId':v,'type':typ})
    for z in (.9,.95,1.05,1.1,1.05,.95,.9,1.9,1.95,2.05,2.1,2.05,1.95,1.9):
-    await c('keymap.set',{'commandId':'view.zoom.set','params':{'viewId':v,'zoom':z},'keys':'F6','context':'global'});old.key(0x75);await asyncio.sleep(.6);out.setdefault('zoomStops',[]).append(await c('view.transform.get',{'viewId':v}));await snap(typ+' physical F6 '+str(z))
+    await c('keymap.set',{'commandId':'view.zoom.set','params':{'viewId':v,'zoom':z},'keys':'F6','context':'global','onConflict':'override'});old.key(0x75);await asyncio.sleep(.6);out.setdefault('zoomStops',[]).append(await c('view.transform.get',{'viewId':v}));await snap(typ+' physical F6 '+str(z))
  if n==3:
   await c('view.zoom.set',{'viewId':v,'zoom':.9});await pan();await wheel(120)
   # No document action between navigation and the physical pick.

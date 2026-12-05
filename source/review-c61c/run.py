@@ -33,7 +33,7 @@ async def test(t,n):
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'topView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':True,'items':[]}}})
   await asyncio.sleep(3);t.cdp=D.Cdp(D.CDP_PORT);D.front()
   out['dpr']=t.cdp.js('devicePixelRatio')
-  out['summary']=await M.summary(t.s)
+  out['summary']={k:v for k,v in (await M.summary(t.s)).items() if k!='metrics'}
   out['display']=await c('anim.display.get',{})
   print('summary ready',flush=True)
   async def shot():
@@ -66,7 +66,7 @@ async def test(t,n):
   out['panAfter']=await c('view.transform.get',{'viewId':'topView'})
   image1=await shot()
   out['captureAfter']={'size':list(image1.size),'hash':hashlib.sha256(image1.tobytes()).hexdigest()}
-  out['afterSummary']=await M.summary(t.s)
+  out['afterSummary']={k:v for k,v in (await M.summary(t.s)).items() if k!='metrics'}
   from PIL import ImageChops
   a=image0.crop((100,100,image0.width-100,image0.height-100));b=image1.crop((148,124,image1.width-52,image1.height-76))
   out['translatedPixelDifference']=ImageChops.difference(a,b).getbbox()

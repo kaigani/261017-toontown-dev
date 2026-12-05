@@ -1,0 +1,801 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "label": "top physical F6 0.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "d39c8bb66b41c6f767a96b3cda9045f091203bffa8c0c9cc81effdfee7a5d2d2",
+      "windowHash": "d39c8bb66b41c6f767a96b3cda9045f091203bffa8c0c9cc81effdfee7a5d2d2",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 0.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "2e2d0aa93206aab6b797288fe4a6ba26f9b5dbf98b7a5d046b58d89bb42da6cf",
+      "windowHash": "2e2d0aa93206aab6b797288fe4a6ba26f9b5dbf98b7a5d046b58d89bb42da6cf",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1e6fa331ed7564351aca276851d2ab980f560ce11ae308a8ed5541739cdc4e42",
+      "windowHash": "1e6fa331ed7564351aca276851d2ab980f560ce11ae308a8ed5541739cdc4e42",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.1",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "6e758cd2f1ce68bc06c70f994bd21a2d050e78a85c388177d2620504e63f8b3c",
+      "windowHash": "6e758cd2f1ce68bc06c70f994bd21a2d050e78a85c388177d2620504e63f8b3c",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "1e6fa331ed7564351aca276851d2ab980f560ce11ae308a8ed5541739cdc4e42",
+      "windowHash": "1e6fa331ed7564351aca276851d2ab980f560ce11ae308a8ed5541739cdc4e42",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 0.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "2e2d0aa93206aab6b797288fe4a6ba26f9b5dbf98b7a5d046b58d89bb42da6cf",
+      "windowHash": "2e2d0aa93206aab6b797288fe4a6ba26f9b5dbf98b7a5d046b58d89bb42da6cf",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 0.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "d39c8bb66b41c6f767a96b3cda9045f091203bffa8c0c9cc81effdfee7a5d2d2",
+      "windowHash": "d39c8bb66b41c6f767a96b3cda9045f091203bffa8c0c9cc81effdfee7a5d2d2",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "6d5f1037e0dc71e7ce1db35445df4923cdedbe3fabf301b09c80ce17f4ecd6fd",
+      "windowHash": "6d5f1037e0dc71e7ce1db35445df4923cdedbe3fabf301b09c80ce17f4ecd6fd",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "02846f187b388a39b431a2f35eee8ab814cf6c96fb8f4e1c592dd1802e023ccd",
+      "windowHash": "02846f187b388a39b431a2f35eee8ab814cf6c96fb8f4e1c592dd1802e023ccd",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 2.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "08033dc86baca3fb3e0966609e6780089f65bdd7e4e772570e65205f61ac6b91",
+      "windowHash": "08033dc86baca3fb3e0966609e6780089f65bdd7e4e772570e65205f61ac6b91",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 2.1",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "598ec5a0c85fcb09896c13b90cfea9ae03c52ac28935b9ecc7652d245c02be83",
+      "windowHash": "598ec5a0c85fcb09896c13b90cfea9ae03c52ac28935b9ecc7652d245c02be83",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 2.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "08033dc86baca3fb3e0966609e6780089f65bdd7e4e772570e65205f61ac6b91",
+      "windowHash": "08033dc86baca3fb3e0966609e6780089f65bdd7e4e772570e65205f61ac6b91",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "02846f187b388a39b431a2f35eee8ab814cf6c96fb8f4e1c592dd1802e023ccd",
+      "windowHash": "02846f187b388a39b431a2f35eee8ab814cf6c96fb8f4e1c592dd1802e023ccd",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "top physical F6 1.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "6d5f1037e0dc71e7ce1db35445df4923cdedbe3fabf301b09c80ce17f4ecd6fd",
+      "windowHash": "6d5f1037e0dc71e7ce1db35445df4923cdedbe3fabf301b09c80ce17f4ecd6fd",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 0.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e9769df842d1a184536789eeab44df578d0aa20cdc4227dffffd91899226b462",
+      "windowHash": "e9769df842d1a184536789eeab44df578d0aa20cdc4227dffffd91899226b462",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 0.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e0ca0f6bdb6fe54a880a3b5d59d01bc48ac0b4f4f6ccff0281c06e2c61fe4a14",
+      "windowHash": "e0ca0f6bdb6fe54a880a3b5d59d01bc48ac0b4f4f6ccff0281c06e2c61fe4a14",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "d1c817c6c90bbcbfd8688cef19e329e71f35e6603d2efff80254d43681feec90",
+      "windowHash": "d1c817c6c90bbcbfd8688cef19e329e71f35e6603d2efff80254d43681feec90",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.1",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "4021b8d877de2a56d8529b7137063849e292151919697942bd5cc1ed133c45a7",
+      "windowHash": "4021b8d877de2a56d8529b7137063849e292151919697942bd5cc1ed133c45a7",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "d1c817c6c90bbcbfd8688cef19e329e71f35e6603d2efff80254d43681feec90",
+      "windowHash": "d1c817c6c90bbcbfd8688cef19e329e71f35e6603d2efff80254d43681feec90",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 0.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e0ca0f6bdb6fe54a880a3b5d59d01bc48ac0b4f4f6ccff0281c06e2c61fe4a14",
+      "windowHash": "e0ca0f6bdb6fe54a880a3b5d59d01bc48ac0b4f4f6ccff0281c06e2c61fe4a14",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 0.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "e9769df842d1a184536789eeab44df578d0aa20cdc4227dffffd91899226b462",
+      "windowHash": "e9769df842d1a184536789eeab44df578d0aa20cdc4227dffffd91899226b462",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "a11e86cddbf513d76d19ba72dd64c930c5e0f78aafbe51e94798f2518364d000",
+      "windowHash": "a11e86cddbf513d76d19ba72dd64c930c5e0f78aafbe51e94798f2518364d000",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "f572406927339e5a12cafe972a4beb035e82b254aaf3f1b0fa18a7b8ade756a0",
+      "windowHash": "f572406927339e5a12cafe972a4beb035e82b254aaf3f1b0fa18a7b8ade756a0",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 2.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "0bf1cdda352ac7ad6876fd4c880db5627ed1904d9d18fc6eef484da909e566f7",
+      "windowHash": "0bf1cdda352ac7ad6876fd4c880db5627ed1904d9d18fc6eef484da909e566f7",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 2.1",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "309adbdbe263613a30f22f397f6694835bc82e43db3274e3924caebf0e8c7797",
+      "windowHash": "309adbdbe263613a30f22f397f6694835bc82e43db3274e3924caebf0e8c7797",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 2.05",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "0bf1cdda352ac7ad6876fd4c880db5627ed1904d9d18fc6eef484da909e566f7",
+      "windowHash": "0bf1cdda352ac7ad6876fd4c880db5627ed1904d9d18fc6eef484da909e566f7",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.95",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "f572406927339e5a12cafe972a4beb035e82b254aaf3f1b0fa18a7b8ade756a0",
+      "windowHash": "f572406927339e5a12cafe972a4beb035e82b254aaf3f1b0fa18a7b8ade756a0",
+      "pixelDifferenceBox": null
+    },
+    {
+      "label": "side physical F6 1.9",
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "a11e86cddbf513d76d19ba72dd64c930c5e0f78aafbe51e94798f2518364d000",
+      "windowHash": "a11e86cddbf513d76d19ba72dd64c930c5e0f78aafbe51e94798f2518364d000",
+      "pixelDifferenceBox": null
+    }
+  ],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "zoomStops": [
+    {
+      "zoom": 0.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.1,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.1,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.1,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 0.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.1,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 2.05,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.95,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "zoom": 1.9,
+      "rotationDegrees": 0.0,
+      "centre": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    }
+  ],
+  "sceneShape": {
+    "keys": [
+      "sceneForm",
+      "documentRev",
+      "viewId",
+      "viewType",
+      "background",
+      "grid",
+      "entries",
+      "colours",
+      "paletteStamp",
+      "drawingPivot",
+      "selection",
+      "frame",
+      "ortho",
+      "segments",
+      "cameras",
+      "staging",
+      "segmentsStamp"
+    ],
+    "stagingKeys": [
+      "paths",
+      "markers",
+      "pivotPaths",
+      "ghosts",
+      "arms",
+      "nudge",
+      "furniture",
+      "thinned",
+      "capped",
+      "display"
+    ]
+  }
+}
