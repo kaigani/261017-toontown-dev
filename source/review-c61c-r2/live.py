@@ -139,10 +139,12 @@ async def test(t,n):
   elif n==6:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501')
    await c('anim.transform.set',{'nodeIds':[eid],'target':'static','scale':{'x':1,'y':4}})
-   await c('edit.selection.set',{'context':'staging','ids':[eid]});await c('anim.tool.set',{'tool':'transform'})
+   await c('edit.selection.set',{'context':'staging','ids':[eid]});await c('anim.tool.set',{'tool':'scale'})
    for typ,deg in (('top',37),('side',120)):
     await c('view.type.set',{'viewId':v,'type':typ});await c('view.rotation.set',{'viewId':v,'degrees':deg});await asyncio.sleep(1)
-    sc=scene();f=sc['staging']['furniture'];h=next(h for h in f['handles'] if h['kind']=='corner');p=h['at'];a,b,cc,d,e,ff=sc['ortho']['planeToView'];r=rect();pt=[r['x']+a*p[0]+cc*p[1]+e,r['y']+b*p[0]+d*p[1]+ff];before=await c('anim.node.get',{'nodeId':eid});cap=await compare();await drag(pt,[pt[0]+16,pt[1]+12]);out['checks'].append({'type':typ,'degrees':deg,'furniture':f,'captureBefore':cap,'nodeBefore':before,'nodeAfter':await c('anim.node.get',{'nodeId':eid}),'captureAfter':await compare(),'afterFurniture':scene()['staging']['furniture']})
+    sc=scene();f=sc['staging']['furniture'];out['checks'].append({'type':typ,'degrees':deg,'furniture':f,'capture':await compare()})
+   out['notExercised']='Top/Side expose box only: handles empty, pivot null. Handle drag cannot run (spec/05_scene_planning.md:347-349; scene_gesture.rs:478).'
+
   elif n==7:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');peg=next(e['id'] for e in els if e['name']=='P100')
    for temporary in (False,True):
