@@ -80,8 +80,13 @@ async def test(t,n):
    for held in (False,True):
     a=loc();before=await state()
     async def edit():await c('anim.transform.set',{'nodeIds':[other],'target':'static','position':{'x':3 if held else 2,'z':1}})
-    await drag(a,[a[0]+24,a[1]+12],edit if held else None)
+    pending=[]
+    async def during():
+     pending.append(asyncio.create_task(edit()));await asyncio.sleep(.03)
+    await drag(a,[a[0]+24,a[1]+12],during if held else None)
     if not held:await edit()
+    else:await asyncio.gather(*pending)
+    await asyncio.sleep(.8)
     for typ in ('top','side','camera'):
      await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);out['checks'].append({'case':'edit held' if held else 'edit after release','type':typ,'before':before,'after':await state(),'capture':await compare()})
     await c('view.type.set',{'viewId':v,'type':'top'})
@@ -148,17 +153,20 @@ async def test(t,n):
   elif n==7:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');peg=next(e['id'] for e in els if e['name']=='P100')
    for temporary in (False,True):
+    pending=[]
     await c('tool.active.set',{'toolId':'grabber' if not temporary else 'select'});a=point();before=await state()
     if temporary:hold(0x20,True)
     async def edit():
-     out.setdefault('edits',[]).append(await c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':{'x':3 if temporary else 2,'z':2}}));out['edits'].append(await c('anim.key.add',{'nodeIds':[peg],'frame':11 if temporary else 7,'channels':['position']}))
+     pending.extend([asyncio.create_task(c('anim.transform.set',{'nodeIds':[eid],'target':'static','position':{'x':3 if temporary else 2,'z':2}})),asyncio.create_task(c('anim.key.add',{'nodeIds':[peg],'frame':11 if temporary else 7,'channels':['position']}))]);await asyncio.sleep(.03)
     await drag(a,[a[0]+48,a[1]+24],edit)
     if temporary:hold(0x20,False)
+    out.setdefault('edits',[]).extend(await asyncio.gather(*pending))
     await asyncio.sleep(1);out['checks'].append({'temporary':temporary,'before':before,'after':await state(),'capture':await compare()})
   else:out['notExercised']='No procedure implemented for this step yet.'
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
-  try:move(5,5)
+  try:
+   button(False);hold(0x20,False);hold(0x12,False);move(5,5)
   except Exception:pass
   (ROOT/'reviews/evidence/M6-C6.1c-r2'/f'step{n}.json').write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print(json.dumps(out,ensure_ascii=True),flush=True)
 old.test=test
