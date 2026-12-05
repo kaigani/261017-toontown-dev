@@ -20,6 +20,18 @@ completed at the merge.
 
 (at the merge)
 
+**What earlier milestones owed and M6 built.** C6.1c's fix round found three things never built since M4 C4.2, by the
+real-input rows of C61C-R1-01 and C61C-R1-02 (`reviews/M6-C6.1c-handoff-r2.md` §4, §5):
+
+- **The temporary-pan key** (01 line 831): holding Space at a press pans the view in every view, whatever tool is
+  active. No window or kernel code held the key.
+- **View › Centre on Pointer** (01 line 595): the command's GUI note named the item, but the menu had none, and the
+  kernel knew the pointer only during a gesture. The item now exists, and the window reports the pointer's last
+  position over a canvas (`ShellReport.viewPointer`).
+- **The hovered control's description** (01 line 876): no toolbar button or tool ever reported one. The status bar's
+  description segment was fed only by the native menu. The hovered control now gives its tool tip, cleared when the
+  pointer leaves. A test walks the toolbar and tool inventory.
+
 ## 3. The deferred list by owner (D-31)
 
 At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milestones (M5 merge note §3).
