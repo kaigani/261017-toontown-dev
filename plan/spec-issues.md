@@ -3065,6 +3065,17 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   time, stopping one frame short of its neighbours. A plain drag of a key changes its value only.
 - **Question:** which keys should they be?
 
+## SI-242 — View › Centre on Pointer from the native menu: which point it takes (M6 C6.1c round 2, ruling F-83 item 5; interim)
+
+- **Sections:** 01 line 595 ("Pans so that the point under the pointer becomes the view centre").
+- **Problem:** the sentence fits a key binding, where the pointer is over the view. The menu is chosen with the pointer
+  on the menu bar, so no point of the view is under it.
+- **Interim decision (as built in C6.1c's fix round):** the menu item takes the pointer's last position over the
+  view's canvas. On the way to the menu bar, that is where the pointer left the canvas. A key bound to the command
+  takes the point under the pointer.
+- **Question:** what point should the menu form take: the last position over the canvas, the point last clicked, the
+  selection's centre, or none (the item available only from a key)?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

@@ -88,7 +88,8 @@ describe('the selected motion points (form 1.6, docs/canvas-format.md §15)', ()
     expect(chosen.length).toBe(plain.length);
     expect(chosen).not.toEqual(plain);
     // The positions are the same: only the colours differ (6 floats a vertex, the position first).
-    for (let i = 0; i < plain.length; i += 6) expect([chosen[i], chosen[i + 1]]).toEqual([plain[i], plain[i + 1]]);
+    for (let i = 0; i < plain.length; i += 6)
+      expect([chosen[i], chosen[i + 1]]).toEqual([plain[i], plain[i + 1]]);
     expect(drawn(new Set(['other/k9']))).toEqual(plain);
   });
 });
