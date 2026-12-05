@@ -157,6 +157,10 @@ async def test(t,n):
   try:
    button(False);hold(0x20,False);move(5,5)
   except Exception:pass
+  for x in out.get('checks',[]):
+   if isinstance(x.get('gesture'),str):
+    g=json.loads(x['gesture']).get('lastGesture',{})
+    x['gesture']={'tool':g.get('tool'),'status':g.get('status'),'eventTypes':[e['type'] for e in g.get('events',[])],'commands':[cc['commandId'] for cc in g.get('commands',[])]}
   (ROOT/'reviews/evidence/M6-C6.1c-r3'/f'step{n}.json').write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print('Saved',n,'error:',out.get('error'),flush=True)
 old.test=test
 if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
