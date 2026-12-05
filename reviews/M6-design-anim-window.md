@@ -69,6 +69,15 @@ registry commands, so the registry, the generated command files and Spec A do no
   angle and length for `spline`; the one numeric field, D-60; commit on confirm or focus loss), Constant segment,
   Sync current frame (`anim.functionEditor.syncFrame.set`), the readout, the panel side and the toolbars' visibility.
 - **Budget (plan §12):** the plot's read and draw at the plan scene's densest channel, pinned both ways (F-39).
+- **As built during the hold (unchecked until it lifts):** `desktop/src/functionEditor/plot.ts` (the answer read
+  strictly, hit-tested, drawn) and `FunctionEditorPanel.tsx` (the state and its notice, the channel picker, projection,
+  curve type, grid, fit, zooms, add and delete key, Sync, Reshape, the plot's gestures previewed through
+  `function_plot`'s `preview`, the values panel's frame, value and constant segment). A path projection's commit
+  subtracts the static offset, read as the plot's effective value less `anim.function.get`'s value at the same frame
+  (the kernel's preview subtracts it itself). **Not yet:** the handle angle and length fields (their units against the
+  key's `{dt, dv}` are to be read from the kernel, not assumed), pan, a control point's drag (a path projection's
+  control point: only its value, 05 §11.4), lock in time, the readout, and the panel side and toolbar visibility
+  controls.
 
 ## 4. The motion path UI (05 §9.4 to §9.6; plan §7)
 
