@@ -624,7 +624,7 @@ pub(crate) struct ResetParams {
 pub(crate) fn view_transform_reset(cx: &mut Cx, p: ResetParams) -> Result<ViewTransform, CommandError> {
     let id = view_id(cx, p.view_id.as_deref())?;
     change(cx, &id, |_, t, _| ViewTransform {
-        zoom: if p.parts.contains(&Part::Zoom) { 1.0 } else { t.zoom },
+        zoom: if p.parts.contains(&Part::Zoom) { shell::ZOOM_RESET } else { t.zoom },
         rotation_degrees: if p.parts.contains(&Part::Rotation) { 0.0 } else { t.rotation_degrees },
         centre: if p.parts.contains(&Part::Pan) { Point { x: 0.0, y: 0.0 } } else { t.centre },
     })

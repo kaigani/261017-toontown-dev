@@ -85,16 +85,20 @@ const MAX_SCENE_ASKS: usize = 16;
 const SCENE_COMMANDS: [&str; 2] = ["edit.undo", "edit.redo"];
 
 /// A view's scene answer for the window, `{generation, scene}` (form 1.5, docs/canvas-format.md §13 and §14): the
-/// kernel's scene in plane units, cut by the stamps the window holds. `canvas_scene` and the commit's trip (F-75)
-/// answer through this one function.
+/// kernel's scene in plane units, cut by the stamps the window holds, with its build sequence number (form 1.7, §16).
+/// `canvas_scene` and the commit's trip (F-75) answer through this one function.
 fn window_scene(host: &Host, view_id: &str, known: Option<&Value>) -> Result<Value, tt_executor::CommandError> {
     let generation = host.generation();
-    host.exec().canvas_scene(view_id).map(|scene| {
-        let mut v = json!({ "generation": generation, "scene": scene });
-        tt_executor::canvas::plane_answer(&mut v["scene"]);
-        tt_executor::canvas::cut_answer(&mut v["scene"], known);
-        v
-    })
+    host.exec().canvas_scene_numbered(view_id).map(|(scene, seq)| window_value(generation, scene, seq, known))
+}
+
+/// The window's form of a built scene: the plane conversion, the cut by `known` and the build sequence (§13, §14, §16).
+fn window_value(generation: u64, scene: tt_executor::canvas::Scene, seq: u64, known: Option<&Value>) -> Value {
+    let mut v = json!({ "generation": generation, "scene": scene });
+    tt_executor::canvas::plane_answer(&mut v["scene"]);
+    tt_executor::canvas::cut_answer(&mut v["scene"], known);
+    v["scene"]["buildSeq"] = json!(seq);
+    v
 }
 
 /// Whether a window call made a step (it succeeded and changed the document).
@@ -386,10 +390,8 @@ pub async fn canvas_scene(app: AppHandle, json: String) -> Result<Response, Stri
         // epoch microseconds: the command received, the blocking pool's start, the engine's queue, take and build, the
         // conversion to a JSON value, and (below) the send.
         let answer = if host.options.canvas_metrics {
-            host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built])| {
-                let mut v = json!({ "generation": generation, "scene": scene });
-                tt_executor::canvas::plane_answer(&mut v["scene"]);
-                tt_executor::canvas::cut_answer(&mut v["scene"], req.known.as_ref());
+            host.exec().canvas_scene_timed(&req.view_id).map(|(scene, [queued, started, built], seq)| {
+                let mut v = window_value(generation, scene, seq, req.known.as_ref());
                 v["trip"] = json!({ "received": received, "pool": pool, "queued": queued, "started": started,
                                     "built": built, "valued": tt_executor::epoch_us() });
                 v

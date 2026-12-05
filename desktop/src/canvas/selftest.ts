@@ -119,6 +119,7 @@ export function measureScene(name: SceneName): { drawings: Map<string, DecodedDr
     scene: {
       viewId: 'measure',
       documentRev: null,
+      buildSeq: null,
       background: [255, 255, 255, 255],
       grid: { visible: false, type: 'normal', overlay: false },
       entries,

@@ -538,6 +538,17 @@ fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandErro
             let z = w.transform().zoom;
             let fit =
                 (z * (w.size.width / rw).min(w.size.height / rh)).clamp(crate::shell::ZOOM_MIN, crate::shell::ZOOM_MAX);
+            if w.ty != crate::shell::ViewType::Drawing {
+                // A Top, Side or Camera view (C61C-R2-01): the samples' drawing points are not the view's centre space
+                // there (a Top or Side view has no drawing plane; a Camera view's is the current element's), so the
+                // fit works in view pixels: zoom about the rectangle's middle, then pan the middle to the view's centre.
+                let mid = Point { x: (p0.v.x + pn.v.x) / 2.0, y: (p0.v.y + pn.v.y) / 2.0 };
+                let by = Point { x: w.size.width / 2.0 - mid.x, y: w.size.height / 2.0 - mid.y };
+                return Ok(vec![
+                    ("view.zoom.set".into(), json!({ "viewId": g.view_id, "zoom": fit, "anchor": pt(mid) })),
+                    ("view.pan.set".into(), json!({ "viewId": g.view_id, "by": pt(by) })),
+                ]);
+            }
             let centre = Point { x: (p0.d.x + pn.d.x) / 2.0, y: (p0.d.y + pn.d.y) / 2.0 };
             return Ok(vec![
                 ("view.zoom.set".into(), json!({ "viewId": g.view_id, "zoom": fit })),
@@ -676,6 +687,11 @@ pub fn to_command(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, Comma
             let mut m = obj(json!({ "from": pt(p0.d), "to": pt(pn.d) }));
             space(&mut m);
             ("colour.gap.close", m)
+        }
+        "zoom" if g.double_click => {
+            // A double click resets the zoom (02 line 659; C61C-R2-02), about the double click: the two clicks before
+            // it stepped the zoom about the same point, so the result is the reset zoom whatever they did.
+            ("view.zoom.set", obj(json!({ "viewId": g.view_id, "zoom": crate::shell::ZOOM_RESET, "anchor": pt(p0.v) })))
         }
         "zoom" => {
             // A click steps the zoom about the click (in, or out with the alternate modifier); a marquee fits its
@@ -1347,6 +1363,27 @@ pub(crate) fn run(
                     if let Some((g, _, _)) = pending.take()
                         && !finish(core, origin, &g, &mut out)
                     {
+                        return Ok(out);
+                    }
+                } else if pending.is_none()
+                    && core.session().is_some_and(|s| {
+                        // The Zoom tool where it acts: every Drawing view, and a Camera, Top or Side view when a
+                        // navigation tool was chosen last (C61C-R1-01).
+                        s.ui.drawing().active_tool == "zoom" && (!(camera || ortho) || !s.ui.shell().scene_family)
+                    })
+                {
+                    // A double click with the Zoom tool resets the zoom (02 line 659; C61C-R2-02): the window sends it
+                    // after the two clicks' own gestures, as an agent's `pointer` does after its two clicks.
+                    let sample = Sample { v: vp, d: vp, pressure: 1.0, tilt: (0.0, 0.0), t_ms: clock };
+                    let g = Gesture {
+                        tool: "zoom".to_owned(),
+                        view_id: view_id.clone(),
+                        strokes: vec![Stroke { samples: vec![sample], mods: Mods::of(&e.modifiers) }],
+                        double_click: true,
+                        press: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+                        scene_grab: None,
+                    };
+                    if !finish(core, origin, &g, &mut out) {
                         return Ok(out);
                     }
                 } else if pending.is_none()

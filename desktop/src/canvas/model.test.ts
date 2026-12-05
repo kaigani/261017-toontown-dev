@@ -605,6 +605,44 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     expect(host.scenes.length).toBe(1);
   });
 
+  /** The corpus Top answer of form 1.7 at `rev`, built `seq`, at scene `frame` (the state it describes). */
+  const built = async (rev: number, seq: number, frame: number): Promise<unknown> => {
+    const a = (await top('top-1.7.json')) as {
+      scene: { documentRev: unknown; buildSeq: unknown; frame: unknown };
+    };
+    a.scene.documentRev = rev;
+    a.scene.buildSeq = seq;
+    a.scene.frame = frame;
+    return a;
+  };
+
+  it('F-83 item 6: of two answers of the same revision, the one built later wins, whichever channel and order', async () => {
+    // The trip built its scene at state S0 (frame 2, sequence 10); a change that makes no revision then gave S1
+    // (frame 3), whose notice asked again; that answer (sequence 20) arrives first, the trip's after it.
+    const a = setup();
+    a.model.setGeneration(1);
+    a.model.frame();
+    a.host.scenes[0]?.resolve(await built(5, 20, 3));
+    await flush();
+    a.model.frame();
+    a.model.pushAnswer(await built(5, 10, 2));
+    a.model.frame();
+    expect(a.model.scene?.frame).toBe(3);
+    // The other order: the trip's first, then the later build; the view ends at S1 as well.
+    const b = setup();
+    b.model.setGeneration(1);
+    b.model.pushAnswer(await built(5, 10, 2));
+    b.model.frame();
+    expect(b.model.scene?.frame).toBe(2);
+    b.model.markDirty();
+    b.model.frame();
+    const ask = b.host.scenes.length - 1;
+    b.host.scenes[ask]?.resolve(await built(5, 20, 3));
+    await flush();
+    b.model.frame();
+    expect(b.model.scene?.frame).toBe(3);
+  });
+
   it('F-75 with R16: a pushed answer with a kept part the canvas does not hold asks again, whole', async () => {
     const { host, model } = setup();
     model.setGeneration(1);

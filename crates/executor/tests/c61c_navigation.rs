@@ -138,3 +138,88 @@ fn a_press_near_a_flat_elements_line_moves_it_in_the_top_view() {
     let cmds = commands(&h, "topView", &[(cx, cy), (cx + 20.0, cy), (cx + 40.0, cy)]);
     assert_eq!(cmds.last().unwrap()["commandId"], "anim.transform.set", "{cmds:?}");
 }
+
+/// The view as a test sets it up: Bob current, the Zoom tool chosen, the view zoomed to 1.5, rotated 37 degrees and
+/// panned (C61C-R2-01: a non-zero pan, a zoom other than 1, a rotated view).
+fn navigated(view: &str) -> ExecutorHandle {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": 1}));
+    ok(&h, "tool.active.set", json!({"toolId": "zoom"}));
+    ok(&h, "view.zoom.set", json!({"viewId": view, "zoom": 1.5}));
+    ok(&h, "view.rotation.set", json!({"viewId": view, "degrees": 37.0}));
+    ok(&h, "view.pan.set", json!({"viewId": view, "by": {"x": 40.0, "y": -25.0}}));
+    h
+}
+
+fn number(v: &Value) -> f64 {
+    v.as_f64().unwrap()
+}
+
+/// The two transforms are the same view (zoom, rotation and centre, the centre within 1e-6).
+fn same_view(a: &Value, b: &Value, what: &str) {
+    assert!((number(&a["zoom"]) - number(&b["zoom"])).abs() < 1e-9, "{what}: zoom {a} / {b}");
+    assert!((number(&a["rotationDegrees"]) - number(&b["rotationDegrees"])).abs() < 1e-9, "{what}: rotation {a} / {b}");
+    for k in ["x", "y"] {
+        assert!((number(&a["centre"][k]) - number(&b["centre"][k])).abs() < 1e-6, "{what}: centre {a} / {b}");
+    }
+}
+
+/// C61C-R2-01 (02 line 658: "drag a rectangle zooms to fit it"): in a Top, Side or Camera view the Zoom tool's
+/// rectangle zooms in and centres the view on the scene point that was under the rectangle's middle. The oracle is
+/// Centre on Pointer (the point under a view pixel becomes the centre) at that middle, then the same zoom about the
+/// centre.
+#[test]
+fn the_zoom_rectangle_centres_on_its_middle_in_the_scene_views() {
+    for view in ["topView", "sideView", "cameraView"] {
+        let (a, b) = (navigated(view), navigated(view));
+        let before = number(&transform(&a, view)["zoom"]);
+        let cmds = commands(&a, view, &[(400.0, 180.0), (460.0, 220.0), (520.0, 260.0)]);
+        assert_eq!(
+            cmds.iter().map(|c| c["commandId"].as_str().unwrap()).collect::<Vec<_>>(),
+            ["view.zoom.set", "view.pan.set"],
+            "{view}: {cmds:?}"
+        );
+        let after = transform(&a, view);
+        assert!(number(&after["zoom"]) > before, "{view}: zoomed in: {after}");
+        let report: tt_executor::host::ShellReport =
+            serde_json::from_value(json!({"viewPointer": {"viewId": view, "at": [460.0, 220.0]}})).unwrap();
+        b.report_shell(report);
+        ok(&b, "view.pan.set", json!({"viewId": view, "atPointer": true}));
+        ok(&b, "view.zoom.set", json!({"viewId": view, "zoom": number(&after["zoom"])}));
+        same_view(&after, &transform(&b, view), view);
+    }
+}
+
+/// C61C-R2-02 (02 line 659: "double-click resets zoom"), in all four view types: the double click's two clicks step
+/// the zoom about the same point, and the double click then resets the zoom about it; so the view is the one a reset
+/// about that point gives from the view before the clicks, whatever they did. No document change.
+#[test]
+fn a_double_click_with_the_zoom_tool_resets_the_zoom_in_every_view_type() {
+    for view in ["drawingView", "cameraView", "topView", "sideView"] {
+        for alternate in [false, true] {
+            let (a, b) = (navigated(view), navigated(view));
+            let doc = rev(&a);
+            let mods: Vec<&str> = if alternate { vec!["alt"] } else { vec![] };
+            let click = json!([
+                {"type": "down", "x": 300.0, "y": 200.0, "dt": 16, "modifiers": mods},
+                {"type": "up", "x": 300.0, "y": 200.0, "dt": 16, "modifiers": mods}
+            ]);
+            for _ in 0..2 {
+                assert!(a.pointer(Origin::User, json!({"view": view, "events": click})).is_ok(), "{view}");
+            }
+            let stepped = transform(&a, view);
+            assert!((number(&stepped["zoom"]) - 1.5).abs() > 1e-9, "{view}: the clicks stepped the zoom: {stepped}");
+            let dbl = json!([{"type": "doubleClick", "x": 300.0, "y": 200.0, "dt": 0, "modifiers": mods}]);
+            let env = a.pointer(Origin::User, json!({"view": view, "events": dbl}));
+            assert!(env.is_ok(), "{view}: {env:?}");
+            let sent = env.result.unwrap()["commands"].as_array().unwrap().clone();
+            assert_eq!(sent.len(), 1, "{view}: {sent:?}");
+            assert_eq!(sent[0]["commandId"], "view.zoom.set", "{view}: {sent:?}");
+            ok(&b, "view.zoom.set", json!({"viewId": view, "zoom": 1.0, "anchor": {"x": 300.0, "y": 200.0}}));
+            let reset = transform(&a, view);
+            assert_eq!(number(&reset["zoom"]), 1.0, "{view}: the reset zoom");
+            same_view(&reset, &transform(&b, view), view);
+            assert_eq!(rev(&a), doc, "{view}: no document change");
+        }
+    }
+}

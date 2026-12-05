@@ -76,6 +76,9 @@ export interface Scene {
   viewId: string;
   /** The document revision the scene was built at (u64, exact; C43B-R3S-02). `null` from an answer without it. */
   documentRev: bigint | null;
+  /** Form 1.7 (docs/canvas-format.md §16; ruling F-83 item 6): the engine's build order of its answers; `null` in an
+   *  older form. Two answers of the same `documentRev` are ordered by it. */
+  buildSeq: bigint | null;
   background: Rgba;
   grid: SceneGrid;
   entries: SceneEntry[];
@@ -590,6 +593,13 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     scene: {
       viewId: str(s['viewId'], 'viewId'),
       // C43B-R3S-02: the revision the scene was built at (absent from an answer of an earlier form).
+      // R22 (form 1.7): the build sequence, an unsigned 64-bit integer.
+      buildSeq:
+        formMinor(sceneForm) >= 7
+          ? u64(s['buildSeq'], 'buildSeq')
+          : s['buildSeq'] === undefined || s['buildSeq'] === null
+            ? null
+            : u64(s['buildSeq'], 'buildSeq'),
       documentRev:
         s['documentRev'] === undefined || s['documentRev'] === null
           ? null

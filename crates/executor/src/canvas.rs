@@ -448,7 +448,16 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.6";
+pub const SCENE_FORM: &str = "1.7";
+
+/// The engine-wide counter of scene answers built (form 1.7, §16).
+static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// The next build sequence number: taken on the engine's thread as each answer is built, so the numbers follow the
+/// states the answers describe.
+pub(crate) fn next_build_seq() -> u64 {
+    BUILD_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
 
 /// A stamp of a part of the scene answer (docs/canvas-format.md §13.2): FNV-1a 64 over the part's JSON text, 16 lower-case
 /// hexadecimal digits. Equal content gives an equal stamp; the window compares stamps for equality only.

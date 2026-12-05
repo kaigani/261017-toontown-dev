@@ -20,6 +20,8 @@ pub const ZOOM_TABLE: &[f64] =
 pub const ZOOM_MIN: f64 = 0.0625;
 /// See [`ZOOM_MIN`].
 pub const ZOOM_MAX: f64 = 64.0;
+/// The reset zoom (100 %; `view.transform.reset`'s zoom part, the Zoom tool's double click, 02 line 659).
+pub const ZOOM_RESET: f64 = 1.0;
 /// One rotation step (01 §6.5, §13.14).
 pub const ROTATION_STEP: f64 = 30.0;
 /// The view-window size before the host reports one (and in headless mode), in logical pixels.

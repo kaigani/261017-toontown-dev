@@ -1,6 +1,9 @@
 // C61C-R1-02 (ruling F-81 item 2; 01 line 876): every main toolbar button and every tool describes itself on the status
 // bar while the pointer is over it, and the kernel's `ui.statusBar.get` gets the same text; leaving clears both. The test
-// walks the rendered inventory (every described control), not a hand-picked list.
+// walks the rendered inventory (every described control), not a hand-picked list. C61C-R2-03 (ruling F-83 item 3): it
+// reads what is drawn after each leave, with the status bar's slice refreshed while the control was hovered (the slice
+// then holds the description, as in the live session), and the host answers `ui.statusBar.get` with the kernel's
+// state (the last description reported).
 import { readFileSync } from 'node:fs';
 
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
@@ -53,8 +56,15 @@ function description(): string {
 
 describe('the description of the toolbar button or tool under the pointer (01 line 876)', () => {
   it('every described control has one, shows it on hover, reports it, and clears it on leave', async () => {
+    // The kernel's description: the last one the window reported.
+    let kernel = '';
     const h = createScriptedHost({
       'app.state.get': () => ok(OPEN),
+      'ui.statusBar.get': () => {
+        const described = h.reports.map(reported).filter((d): d is string => typeof d === 'string');
+        kernel = described[described.length - 1] ?? kernel;
+        return ok({ visible: true, description: kernel, context: '', pointer: '', playback: '' });
+      },
       'workspace.get': () =>
         ok({ ...DEFAULT_LAYOUT, mainToolbar: { visible: true, items: TOOLBAR }, fullScreen: DEFAULT_LAYOUT }),
       'tool.list': () => ok({ tools: TOOLS.map((toolId) => ({ toolId })), activeToolId: 'brush' }),
@@ -82,23 +92,35 @@ describe('the description of the toolbar button or tool under the pointer (01 li
     const missing = controls.filter((el) => descriptionOf(el) === '').map((el) => el.dataset['ttId']);
     expect(missing).toEqual([]);
     for (const el of controls) {
+      const id = el.dataset['ttId'];
       const want = descriptionOf(el);
       act(() => {
         el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
       });
       await waitFor(() => {
-        expect(description(), el.dataset['ttId']).toBe(want);
+        expect(description(), id).toBe(want);
       });
       expect(h.reports.some((r) => reported(r) === want)).toBe(true);
+      // The status bar's slice read again while the control is hovered: it now holds the description.
+      act(() => {
+        h.event('app.state.changed', { changed: ['frame'], state: OPEN });
+      });
+      await waitFor(() => {
+        expect(h.sent.filter((x) => x.command === 'ui.statusBar.get').length).toBeGreaterThan(0);
+      });
+      act(() => {
+        el.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: document.body }));
+      });
+      // What is drawn after the leave: empty, the kernel's state (01 line 876: cleared when the pointer leaves).
+      await waitFor(() => {
+        expect(description(), `${String(id)} after the leave`).toBe('');
+      });
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 20));
+      });
+      expect(description(), `${String(id)} still clear`).toBe('');
+      expect(kernel, String(id)).toBe('');
     }
-    act(() => {
-      controls[0]?.dispatchEvent(
-        new PointerEvent('pointerout', { bubbles: true, relatedTarget: document.body }),
-      );
-    });
-    await waitFor(() => {
-      expect(description()).toBe('');
-    });
     // The last report that names a description cleared it (other sensors report in between).
     const described = h.reports.map(reported).filter((d) => d !== undefined);
     expect(described[described.length - 1]).toBe('');

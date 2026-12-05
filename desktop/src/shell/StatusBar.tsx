@@ -14,23 +14,36 @@ import type { StatusLine } from './messagesApi';
 export function StatusBar() {
   useRenderProbe('StatusBar');
   const texts = useSlice('statusBar') as StatusBarTexts | undefined;
+  const { store } = useShell();
   const [line, setLine] = useState<StatusLine | null>(null);
   // A highlighted native menu item's hint (Open Recent's full path, 01 §3.3 line 190): shown instead of the status
   // line while it is set; the status line is back when it clears.
   const [hint, setHint] = useState<string | null>(null);
-  // A highlighted native menu item's description (01 §9.1; C6.1c item 3), shown in the description segment while set;
-  // the kernel's text (the same, `ui.statusBar.get`) is back when it clears.
+  // A highlighted native menu item's or hovered control's description (01 §9.1, line 876; C6.1c item 3), shown in the
+  // description segment while set. When it clears, the segment is empty at once and then shows the kernel's text read
+  // again (`ui.statusBar.get`): the drawn segment and the agent's read are one state (C61C-R2-03: the slice still held
+  // the text read while the control was hovered). `''` is that empty-until-read state.
   const [menuDescription, setMenuDescription] = useState<string | null>(null);
   useEffect(() => {
     const onDescription = (e: Event) => {
       const t = (e as CustomEvent<string | null>).detail;
-      setMenuDescription(typeof t === 'string' && t !== '' ? t : null);
+      if (typeof t === 'string' && t !== '') {
+        setMenuDescription(t);
+        return;
+      }
+      setMenuDescription('');
+      void store
+        .refresh(['statusBar'])
+        .catch(() => undefined)
+        .then(() => {
+          setMenuDescription((now) => (now === '' ? null : now));
+        });
     };
     window.addEventListener('tt-menu-description', onDescription);
     return () => {
       window.removeEventListener('tt-menu-description', onDescription);
     };
-  }, []);
+  }, [store]);
   useEffect(() => {
     const on = (e: Event) => {
       setLine((e as CustomEvent<StatusLine | null>).detail);

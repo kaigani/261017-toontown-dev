@@ -96,6 +96,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R20-top-furniture-box.json': 'staging/furniture/corners: missing',
     // Form 1.6 (§15.2; M6 C6.2b): a selected id names a drawn motion point.
     'R21-point-selection.json': 'staging/pointSelection/1: no drawn motion point',
+    // Form 1.7 (§16.2; ruling F-83 item 6): the build sequence is an unsigned 64-bit integer.
+    'R22-build-seq.json': 'buildSeq',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -130,6 +132,15 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
       segments: a.segmentsStamp,
     });
+  });
+
+  it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {
+    const raw = load('valid', 'top-1.7.json');
+    expect(parseSceneAnswer(raw).scene.buildSeq).toBe(42n);
+    expect(parseSceneAnswer(load('valid', 'top-1.5.json')).scene.buildSeq).toBeNull();
+    const missing = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+    delete missing.scene['buildSeq'];
+    expect(() => parseSceneAnswer(missing)).toThrow('buildSeq');
   });
 
   it('form 1.6 names the selected motion points it draws (§15); an older form has none; 1.6 requires the member', () => {

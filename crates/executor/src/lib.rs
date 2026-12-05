@@ -988,13 +988,30 @@ impl ExecutorHandle {
         })?
     }
 
-    /// [`Self::canvas_scene`] with its trip's times on the engine's side (M6 C6.1c step (b), the window's
-    /// `--canvas-metrics` receipt; design note 4 §8.4), in epoch microseconds ([`epoch_us`]): when the call was queued,
-    /// when the document thread took it, and when the answer was built.
+    /// [`Self::canvas_scene`] with its build sequence number (form 1.7, `docs/canvas-format.md` §16; ruling F-83 item
+    /// 6), taken on the engine's thread as the answer is built: the window's answers by either channel (a view's own
+    /// request, the commit trip) are ordered by it when their `documentRev` is the same.
     ///
     /// # Errors
     /// As [`Self::canvas_scene`].
-    pub fn canvas_scene_timed(&self, view_id: &str) -> Result<(canvas::Scene, [u64; 3]), CommandError> {
+    pub fn canvas_scene_numbered(&self, view_id: &str) -> Result<(canvas::Scene, u64), CommandError> {
+        let view = view_id.to_owned();
+        self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let answer = core.canvas_scene(&view);
+                let _ = r.send(answer.map(|scene| (scene, canvas::next_build_seq())));
+            }))
+        })?
+    }
+
+    /// [`Self::canvas_scene`] with its trip's times on the engine's side (M6 C6.1c step (b), the window's
+    /// `--canvas-metrics` receipt; design note 4 §8.4), in epoch microseconds ([`epoch_us`]): when the call was queued,
+    /// when the document thread took it, and when the answer was built; and its build sequence number (as
+    /// [`Self::canvas_scene_numbered`]).
+    ///
+    /// # Errors
+    /// As [`Self::canvas_scene`].
+    pub fn canvas_scene_timed(&self, view_id: &str) -> Result<(canvas::Scene, [u64; 3], u64), CommandError> {
         let view = view_id.to_owned();
         let queued = epoch_us();
         self.call("canvas", |r| {
@@ -1002,7 +1019,7 @@ impl ExecutorHandle {
                 let started = epoch_us();
                 let answer = core.canvas_scene(&view);
                 let built = epoch_us();
-                let _ = r.send(answer.map(|scene| (scene, [queued, started, built])));
+                let _ = r.send(answer.map(|scene| (scene, [queued, started, built], canvas::next_build_seq())));
             }))
         })?
     }

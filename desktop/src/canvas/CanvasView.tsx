@@ -1629,8 +1629,11 @@ export function CanvasView({
     };
     const onDouble = (e: MouseEvent) => {
       const s = sample(e as PointerEvent);
-      // The Text tool's double click selects the word (02 §7.6): a request of its own, after the second click's.
-      const req = collector.doubleClick(s) ?? (style.tool === 'text' ? collector.lone(s) : null);
+      // The Text tool's double click selects the word (02 §7.6) and the Zoom tool's resets the zoom (02 line 659;
+      // C61C-R2-02): a request of its own, after the second click's; the kernel decides whether the Zoom tool acts here.
+      const req =
+        collector.doubleClick(s) ??
+        (style.tool === 'text' || style.tool === 'zoom' ? collector.lone(s) : null);
       if (!req) return;
       commit(req);
     };

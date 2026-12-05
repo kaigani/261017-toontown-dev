@@ -175,6 +175,9 @@ export class CanvasModel {
    *  already applied, and an answer below it is older than what the view shows. `null` before any, and after a
    *  generation change. */
   private coveredRev: bigint | null = null;
+  /** The `buildSeq` of that answer (form 1.7; ruling F-83 item 6): of two answers of the same revision, the one built
+   *  later describes the later state. `null` when that answer carried none (an older form). */
+  private coveredSeq: bigint | null = null;
 
   /** The `known` member of this view's next ask (§13.1): the stamps of the parts it holds, or `undefined` (whole). */
   knownStamps(): Record<string, unknown> | undefined {
@@ -186,9 +189,20 @@ export class CanvasModel {
     return this.coveredRev !== null && rev <= this.coveredRev;
   }
 
-  /** Whether an answer at `rev` is older than one this model applied or queued (it is discarded). */
-  private older(rev: bigint | null): boolean {
-    return rev !== null && this.coveredRev !== null && rev < this.coveredRev;
+  /** Whether an answer at `rev` (built `seq`) is older than one this model applied or queued (it is discarded): a lower
+   *  revision, or the same revision built earlier (F-83 item 6: the commit trip and a view's own request are not
+   *  ordered against each other; the kernel's build sequence orders them). */
+  private older(rev: bigint | null, seq: bigint | null = null): boolean {
+    if (rev === null || this.coveredRev === null) return false;
+    if (rev !== this.coveredRev) return rev < this.coveredRev;
+    return seq !== null && this.coveredSeq !== null && seq < this.coveredSeq;
+  }
+
+  /** Records the newest answer applied or queued: its revision and build sequence. */
+  private cover(rev: bigint | null, seq: bigint | null): void {
+    if (rev === null) return;
+    this.coveredRev = rev;
+    this.coveredSeq = seq;
   }
 
   /**
@@ -209,9 +223,9 @@ export class CanvasModel {
     try {
       const answer = parseSceneAnswer(assembled);
       if (this.generation !== null && answer.generation < this.generation) return;
-      if (this.older(answer.scene.documentRev)) return;
+      if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) return;
       this.held = heldOf(assembled);
-      if (answer.scene.documentRev !== null) this.coveredRev = answer.scene.documentRev;
+      this.cover(answer.scene.documentRev, answer.scene.buildSeq);
       this.inbox.push({ kind: 'scene', answer, pushed: true });
       if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);
     } catch (e) {
@@ -235,6 +249,7 @@ export class CanvasModel {
     // §13.1: a new generation's first ask names no stamps (C61C-R1S-02); the held parts were the old engine's.
     this.held = { paths: new Map(), segments: null };
     this.coveredRev = null;
+    this.coveredSeq = null;
     this.dirty = true;
   }
 
@@ -334,7 +349,7 @@ export class CanvasModel {
         try {
           const answer = parseSceneAnswer(assembled);
           // An answer older than one the commit's trip brought (F-75) is dropped: the view keeps the newer scene.
-          if (this.older(answer.scene.documentRev)) {
+          if (this.older(answer.scene.documentRev, answer.scene.buildSeq)) {
             this.sceneInFlight = false;
             return;
           }
@@ -342,7 +357,7 @@ export class CanvasModel {
           // parts are not this engine's.
           if (this.generation === null || answer.generation >= this.generation) {
             this.held = heldOf(assembled);
-            if (answer.scene.documentRev !== null) this.coveredRev = answer.scene.documentRev;
+            this.cover(answer.scene.documentRev, answer.scene.buildSeq);
           }
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
@@ -428,6 +443,8 @@ export class CanvasModel {
         const compared = {
           ...composition,
           plane: null,
+          // The build sequence differs in every answer (form 1.7): it orders answers and is not part of what is drawn.
+          buildSeq: null,
           staging: staging ? { ...staging, paths: staging.paths.map((p) => p.stamp ?? p) } : staging,
           segments: composition.segmentsStamp ?? composition.segments,
         };

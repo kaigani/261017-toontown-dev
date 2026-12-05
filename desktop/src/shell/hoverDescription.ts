@@ -35,12 +35,24 @@ export function toolWords(toolId: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Sends `text` (or the clearing `''`) to the kernel and the status bar. */
+/** The newest description sent: an older report's answer arriving later tells the status bar nothing. */
+let sent = 0;
+
+/** Sends `text` (or the clearing `''`) to the kernel, then tells the status bar, which draws the kernel's state
+ *  (C61C-R2-03: the drawn segment and `ui.statusBar.get` are one state; the status bar reads the kernel's text again
+ *  once a description is cleared, so the event follows the report). */
 function show(engine: EngineApi, text: string): void {
-  void engine.report({ description: text }).catch(() => undefined);
-  window.dispatchEvent(
-    new CustomEvent<string | null>('tt-menu-description', { detail: text === '' ? null : text }),
-  );
+  sent += 1;
+  const mine = sent;
+  void engine
+    .report({ description: text })
+    .catch(() => undefined)
+    .then(() => {
+      if (mine !== sent) return;
+      window.dispatchEvent(
+        new CustomEvent<string | null>('tt-menu-description', { detail: text === '' ? null : text }),
+      );
+    });
 }
 
 /** Watches the pointer over the toolbars and palettes for the whole window. */

@@ -47,7 +47,7 @@ fn is_stamp(v: &Value) -> bool {
 fn every_whole_part_carries_a_stamp_and_the_form_is_1_4() {
     let h = ready();
     let v = answer(&h, None);
-    assert_eq!(v["sceneForm"], "1.6", "form 1.6 since C6.2b (the selected motion points)");
+    assert_eq!(v["sceneForm"], "1.7", "form 1.7 since C6.1c fix round 3 (the build sequence)");
     let paths = v["staging"]["paths"].as_array().unwrap();
     assert!(!paths.is_empty());
     assert!(paths.iter().all(|p| is_stamp(&p["stamp"]) && p["points"].is_array()), "{paths:?}");
@@ -211,4 +211,19 @@ fn the_scene_after_a_commit_is_at_the_commits_revision() {
     assert!(env.error.is_none(), "{:?}", env.error);
     let v = answer(&h, None);
     assert_eq!(v["documentRev"].as_u64(), env.document_rev, "{}", v["documentRev"]);
+}
+
+/// Ruling F-83 item 6, form 1.7 (`docs/canvas-format.md` §16): every scene answer the engine builds takes the next
+/// build sequence number, for any view and by either handle method (the window's own request and the commit trip both
+/// build through `canvas_scene_numbered`; the metrics build through `canvas_scene_timed`), so two answers of the same
+/// `documentRev` are ordered by it. The `Scene` itself carries no number (whole answers still compare equal).
+#[test]
+fn every_scene_answer_takes_the_next_build_sequence_number() {
+    let h = ready();
+    let (s1, a) = h.canvas_scene_numbered("topView").unwrap();
+    let (_, b) = h.canvas_scene_numbered("cameraView").unwrap();
+    let (_, _, c) = h.canvas_scene_timed("topView").unwrap();
+    let (s2, d) = h.canvas_scene_numbered("topView").unwrap();
+    assert!(a < b && b < c && c < d, "{a} {b} {c} {d}");
+    assert_eq!(s1, s2, "the same state, the same answer; only the number differs");
 }
