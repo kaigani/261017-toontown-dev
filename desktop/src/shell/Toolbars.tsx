@@ -9,7 +9,7 @@ import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { TOOL_PALETTES } from '../panels/catalogue';
 import { useShell, useSlice, useStoreValue } from '../state/context';
 import { useRenderProbe } from '../state/renderProbe';
-import { projectOpen } from '../state/selectors';
+import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import type { Arrangement, Layout, WorkspaceEntry } from '../state/types';
 import { useActions } from './actionsApi';
 import { refKey, type Availability } from './availability';
@@ -229,6 +229,9 @@ function CameraList() {
     let stopped = false;
     void engine
       .onEvent((e) => {
+        // A played frame changes no camera (ruling E-84: playback reads only what shows the frame; C6.1c fix round,
+        // the playStop row: the list was read twice a played frame).
+        if (frameOnlyNotice(e.name, e.payload)) return;
         if (
           e.name === 'anim.camera.currentChanged' ||
           e.name === 'doc.changed' ||
