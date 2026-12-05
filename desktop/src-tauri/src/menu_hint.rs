@@ -42,8 +42,7 @@ pub fn set_model(menus: Vec<serde_json::Value>) {
 pub fn description(menu_labels: &[String], position: usize) -> Option<String> {
     let menus = model().lock().unwrap_or_else(PoisonError::into_inner).clone();
     let registry = tt_executor::registry().ok();
-    let label_of =
-        |id: &str| registry.and_then(|r| r.get(id)).and_then(|e| e.command).map(|c| c.decl.label.to_owned());
+    let label_of = |id: &str| registry.and_then(|r| r.get(id)).and_then(|e| e.command).map(|c| c.decl.label.to_owned());
     crate::menu_model::description_for(&menus, menu_labels, position, &normalised, &label_of)
 }
 
