@@ -1,0 +1,36 @@
+{
+  "cores": "ecores",
+  "logicalProcessors": "16-31",
+  "scene": "plan",
+  "seconds": 179.8,
+  "navigationWorkP95": 13.7,
+  "releaseToFrame": {
+    "n": 3,
+    "p50": 127.7,
+    "p95": 128,
+    "max": 128
+  },
+  "undoAndChangeFrame": {
+    "n": 6,
+    "p50": 56.9,
+    "p95": 81.7,
+    "max": 81.7
+  },
+  "dragSteps": [
+    {
+      "steps": 1,
+      "undoShownS": 0.569
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.683
+    },
+    {
+      "steps": 1,
+      "undoShownS": 0.567
+    }
+  ],
+  "measurementFailures": [
+    "navigate: work per frame p95 <= 8.0 ms (plan \u00a711): 13.7"
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "step": 3,
+  "checks": [
+    {
+      "label": "after drag",
+      "ortho": {
+        "planeToView": [
+          160,
+          0,
+          0,
+          -160,
+          640,
+          343.5555555555556
+        ],
+        "pixelsPerField": 160,
+        "thinnedAt": 160
+      },
+      "kernelSceneForm": "1.5",
+      "segments": 1000,
+      "paths": 200,
+      "agentCapture": [
+        1280,
+        687
+      ],
+      "windowCapture": [
+        1280,
+        687
+      ],
+      "agentHash": "7550a4adbe6bd01487489a5ea8fb0eb88463098c7b01e27c8fd8c509875a424b",
+      "windowHash": "7550a4adbe6bd01487489a5ea8fb0eb88463098c7b01e27c8fd8c509875a424b",
+      "pixelDifferenceBox": null,
+      "lastGesture": {
+        "tool": "select",
+        "status": "ok",
+        "code": null,
+        "commands": [
+          {
+            "commandId": "edit.selection.set",
+            "params": {
+              "context": "staging",
+              "ids": [
+                "el_01K7JJN805T6MZQZRD59S4JBTB"
+              ],
+              "mode": "replace"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "dpr": 1,
+  "summary": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "top",
+    "overlay": false,
+    "cameras": [
+      {
+        "elementId": "el_01M92ZVKYT1AY9JMXF1VQVRNTE",
+        "handles": [
+          [
+            -1157.7520000000002,
+            -1890.50544
+          ],
+          [
+            2437.7520000000004,
+            -1890.50544
+          ]
+        ]
+      }
+    ],
+    "drawn": 0,
+    "residentDrawings": 0,
+    "residentBytes": 52761600,
+    "lastError": null
+  },
+  "display": {
+    "allPegs": true,
+    "pivotPath": false,
+    "pegGhosts": false,
+    "arms": false,
+    "frameMarkers": true,
+    "effects": true,
+    "envelopes": false,
+    "smoothPaths": true,
+    "antialiasToolOverlays": true
+  },
+  "captureBefore": {
+    "size": [
+      1280,
+      687
+    ],
+    "hash": "1e0bb527a804f7d3f948b58eea6b2c9af56f13a08e48c8bfb8303c958b7652a3"
+  },
+  "panBefore": {
+    "zoom": 1.0,
+    "rotationDegrees": 0.0,
+    "centre": {
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "states": [
+    {
+      "label": "picked",
+      "node": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": 0.1
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 0
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN805T6MZQZRD59S4JBTB"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "7300c2e769d7a47e79a9ff2c294bf3ad11dff55af92bbc867c3a5ac308e94fd1",
+      "pegSha256": "8fe20d640cdc450ce9be4881c3923b06915e5b12047838d7f7aa7dcad84f8c19"
+    },
+    {
+      "label": "before drag",
+      "node": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": 0.1
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 0
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN805T6MZQZRD59S4JBTB"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "7300c2e769d7a47e79a9ff2c294bf3ad11dff55af92bbc867c3a5ac308e94fd1",
+      "pegSha256": "8fe20d640cdc450ce9be4881c3923b06915e5b12047838d7f7aa7dcad84f8c19"
+    },
+    {
+      "label": "after drag",
+      "node": {
+        "id": "el_01K7JJN805T6MZQZRD59S4JBTB",
+        "static": {
+          "position": {
+            "x": 0.6,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "rotationPivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "scalePivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [],
+        "parentId": null
+      },
+      "peg": {
+        "id": "el_01K7JJN8000Z5Q2X8XKN9EARZX",
+        "static": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": 0.0,
+          "skew": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          }
+        },
+        "channels": [
+          {
+            "channel": "position",
+            "keyCount": 12,
+            "controlPoints": 0,
+            "value": {
+              "x": -11.95,
+              "y": 0.0,
+              "z": 0.1
+            }
+          }
+        ],
+        "parentId": null
+      },
+      "history": {
+        "position": 0
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN805T6MZQZRD59S4JBTB"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "pegKeysSha256": "011eecd840eeb86bd915548d2cdaa346cad7275678447d102f17576537602f07",
+      "nodeSha256": "7300c2e769d7a47e79a9ff2c294bf3ad11dff55af92bbc867c3a5ac308e94fd1",
+      "pegSha256": "8fe20d640cdc450ce9be4881c3923b06915e5b12047838d7f7aa7dcad84f8c19"
+    }
+  ],
+  "sceneShape": {
+    "keys": [
+      "sceneForm",
+      "documentRev",
+      "viewId",
+      "viewType",
+      "background",
+      "grid",
+      "entries",
+      "colours",
+      "paletteStamp",
+      "drawingPivot",
+      "selection",
+      "frame",
+      "ortho",
+      "segments",
+      "cameras",
+      "staging",
+      "segmentsStamp"
+    ],
+    "stagingKeys": [
+      "paths",
+      "markers",
+      "pivotPaths",
+      "ghosts",
+      "arms",
+      "nudge",
+      "furniture",
+      "thinned",
+      "capped",
+      "display"
+    ]
+  }
+}
