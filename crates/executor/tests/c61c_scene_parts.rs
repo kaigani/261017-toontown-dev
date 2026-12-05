@@ -198,3 +198,17 @@ fn the_furniture_through_a_rotated_view_is_the_box_the_kernel_hits() {
         }
     }
 }
+
+/// F-75 (design note 4 §8.5): the scene asked right after a commit, as the window's commit trip asks it, is at the
+/// commit's revision.
+#[test]
+fn the_scene_after_a_commit_is_at_the_commits_revision() {
+    let h = ready();
+    let env = h.invoke(tt_executor::Invocation::user(
+        "anim.transform.set",
+        json!({"nodeIds": [BOB], "target": "static", "position": {"x": 0.5}, "relative": true}),
+    ));
+    assert!(env.error.is_none(), "{:?}", env.error);
+    let v = answer(&h, None);
+    assert_eq!(v["documentRev"].as_u64(), env.document_rev, "{}", v["documentRev"]);
+}

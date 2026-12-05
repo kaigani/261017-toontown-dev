@@ -1126,4 +1126,41 @@ mod tests {
             assert_eq!(code(&presence(bad.clone())).as_deref(), Some("arg.invalid"), "{bad}");
         }
     }
+
+    /// F-75 (design note 4 §8.5): a call made a step when it succeeded and changed the document; the `scenes` ask is
+    /// taken off a gesture request (never passed to the `pointer` driver) and read as `[{viewId, known?}]`.
+    #[test]
+    fn the_commit_trip_asks_only_for_a_step_and_takes_its_ask_off_the_gesture() {
+        let ok = tt_executor::Envelope::ok(json!({}), Some(4));
+        assert!(!made_step(&ok), "no change: no step");
+        let mut changed = ok.clone();
+        changed.changes.push(tt_executor::ChangeRecord {
+            id: "el_1".into(),
+            ty: "element".into(),
+            op: "modified".into(),
+            rev: 4,
+            parent_id: None,
+            index: None,
+            patch: None,
+        });
+        assert!(made_step(&changed), "a change: a step");
+        let mut truncated = ok;
+        truncated.changes_truncated = true;
+        assert!(made_step(&truncated), "changes capped: a step");
+        let refused = tt_executor::Envelope::error(
+            tt_executor::CommandError::with_details("edit.nothingToUndo", "nothing to undo", json!({})),
+            Some(4),
+        );
+        assert!(!made_step(&refused), "a refusal: no step");
+
+        let mut request = json!({ "view": "topView", "events": [], "scenes": [
+            { "viewId": "topView", "known": { "paths": {} } }, { "viewId": "cameraView" } ] });
+        let asks = scene_asks_of(&mut request).unwrap().unwrap();
+        assert_eq!(asks.iter().map(|a| a.view_id.as_str()).collect::<Vec<_>>(), ["topView", "cameraView"]);
+        assert!(asks[0].known.is_some() && asks[1].known.is_none());
+        assert!(request.get("scenes").is_none(), "taken off the pointer request");
+        assert!(scene_asks_of(&mut json!({ "view": "v" })).unwrap().is_none(), "no ask");
+        let bad = scene_asks_of(&mut json!({ "scenes": [{ "view": "v" }] }));
+        assert_eq!(code(&bad).as_deref(), Some("arg.invalid"));
+    }
 }

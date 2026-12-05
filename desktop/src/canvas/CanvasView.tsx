@@ -250,6 +250,8 @@ export function CanvasView({
     // Its still part, anchored in plane units and drawn through the answer's mapping by the GPU (form 1.5, canvas
     // format §14.3): a pan or a zoom within the bucket keeps the same triangles. Null outside Top and Side.
     let anchoredStill: { tris: AnchorTris; planeToView: Affine } | null = null;
+    // F-75: this view's registration in the window's commit trip (removed when the view closes).
+    let unregisterTrip: (() => void) | undefined;
     // The Drawing view's Select preview draws the current drawing as its rest and its selected objects, two payloads
     // loaded at the press (preview note §3); `ready` counts the parts resident.
     let parts: { drawingId: string; rest: string; selection: string; ready: number } | null = null;
@@ -606,6 +608,17 @@ export function CanvasView({
         fallback = started.fallback;
         model = new CanvasModel(viewId, engine, started.renderer, { now: () => performance.now() });
         model.setGeneration(engine.generation());
+        {
+          // F-75 (design note 4 §8.5): the window's commit, undo and redo bring this view's scene back in their trip.
+          const own = model;
+          unregisterTrip = engine.registerSceneView?.(viewId, {
+            known: () => own.knownStamps(),
+            deliver: (e) => {
+              if ('answer' in e) own.pushAnswer(e.answer);
+              else own.markDirty();
+            },
+          });
+        }
         if (metrics) {
           model.onLoaded = (key, bytes, ms) => {
             metrics.load(key, bytes, ms);
@@ -740,7 +753,14 @@ export function CanvasView({
         }
         metricsRef.current?.keyStage('event', performance.now());
         // A document change (an undo, an agent's change, a commit) to the frame that draws it (F-40's 150 ms).
-        if (event.name === 'doc.changed') metricsRef.current?.changed(performance.now(), model?.version ?? 0);
+        if (event.name === 'doc.changed') {
+          // F-75: a change whose scene the window's own commit trip already brought is applied: no second trip, and no
+          // change-to-frame sample (its frame came before its notice).
+          const r = (event.payload as Record<string, unknown> | null)?.['documentRev'];
+          const rev = typeof r === 'bigint' ? r : typeof r === 'number' && Number.isSafeInteger(r) ? BigInt(r) : null;
+          if (rev !== null && model?.covers(rev)) return;
+          metricsRef.current?.changed(performance.now(), model?.version ?? 0);
+        }
         model?.markDirty();
       })
       .then((u) => {
@@ -1612,6 +1632,7 @@ export function CanvasView({
 
     return () => {
       stopped = true;
+      unregisterTrip?.();
       // A window closing mid-gesture commits nothing (D-7a); an agent gesture it was playing is aborted.
       cancelGesture();
       if (measureTimer) clearInterval(measureTimer);

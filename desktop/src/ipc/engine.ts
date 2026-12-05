@@ -110,8 +110,22 @@ export interface TokenDelivery {
   delivery: number;
 }
 
+/** A canvas view that takes part in the window's commit trip (ruling F-75; design note 4 §8.5): the window's own commit,
+ *  undo and redo bring its scene answer back with the command's answer. */
+export interface SceneTripView {
+  /** The stamps of the parts the view holds (its `known`, §13.1), or `undefined` (asked whole). */
+  known(): Record<string, unknown> | undefined;
+  /** The view's scene answer from the trip (as `canvasScene` would give it), or the host's error for it. */
+  deliver(entry: { answer: unknown } | { error: unknown }): void;
+}
+
+/** The commands whose window answer may carry the views' scenes (F-75; the commit is `gestureCommit`). */
+const SCENE_TRIP_COMMANDS = new Set(['edit.undo', 'edit.redo']);
+
 export interface EngineApi {
   run(command: string, params?: Record<string, unknown>, options?: RunOptions): Running;
+  /** F-75: registers a canvas view for the commit trip; the returned function unregisters it. */
+  registerSceneView?(viewId: string, view: SceneTripView): () => void;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -422,9 +436,37 @@ export function createEngineApi(transport: HostTransport): EngineApi {
   const invoke = async (command: string, args: unknown): Promise<unknown> =>
     transport.invoke(command, { json: stringifyWireJson(args) });
   let generation = 0;
+  // F-75 (design note 4 §8.5): the open canvas views, asked in the window's commit trip.
+  const sceneViews = new Map<string, SceneTripView>();
+  const sceneAsks = (): Record<string, unknown>[] =>
+    [...sceneViews].map(([viewId, v]) => {
+      const known = v.known();
+      return known ? { viewId, known } : { viewId };
+    });
+  /** The command's answer from a trip that asked for scenes: each view's entry handed to it, the envelope returned. The
+   *  host answers `{envelope, scenes}` only for a step; otherwise the envelope as before. */
+  const unwrapScenes = (value: unknown): unknown => {
+    const v = decode(value);
+    if (typeof v !== 'object' || v === null || !('envelope' in v)) return value;
+    const o = v as { envelope: unknown; scenes?: unknown };
+    for (const e of Array.isArray(o.scenes) ? (o.scenes as unknown[]) : []) {
+      if (typeof e !== 'object' || e === null) continue;
+      const entry = e as Record<string, unknown>;
+      const view = typeof entry['viewId'] === 'string' ? sceneViews.get(entry['viewId']) : undefined;
+      if (!view) continue;
+      view.deliver('answer' in entry ? { answer: entry['answer'] } : { error: entry['error'] });
+    }
+    return o.envelope;
+  };
 
   return {
     generation: () => generation,
+    registerSceneView(viewId, view) {
+      sceneViews.set(viewId, view);
+      return () => {
+        if (sceneViews.get(viewId) === view) sceneViews.delete(viewId);
+      };
+    },
     setGeneration(next) {
       if (next === generation) return;
       generation = next;
@@ -447,9 +489,12 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       const request: Record<string, unknown> = { command, params };
       if (token) request['requestToken'] = token;
       if (options.dryRun) request['options'] = { dryRun: true };
+      // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
+      const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
+      if (trip) request['scenes'] = sceneAsks();
       const done = invoke('run_command', request).then(
         (value) =>
-          asEnvelope(value) ??
+          asEnvelope(trip ? unwrapScenes(value) : value) ??
           localFailure('ipc.invalidResponse', `the answer to ${command} is not a command envelope`),
         (error: unknown) => failureOf(error),
       );
@@ -546,9 +591,14 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async gestureCommit(request) {
       try {
-        const v = await transport.invoke('gesture_commit', { json: gestureJson({ ...request, generation }) });
+        // F-75: the user's own commit brings the open views' scenes back in the same trip (an agent's gesture the
+        // window played goes by the notice, as any other source of change).
+        const trip = request.agentRequest === undefined && sceneViews.size > 0;
+        const v = await transport.invoke('gesture_commit', {
+          json: gestureJson(trip ? { ...request, generation, scenes: sceneAsks() } : { ...request, generation }),
+        });
         return (
-          asEnvelope(v) ??
+          asEnvelope(trip ? unwrapScenes(v) : v) ??
           localFailure('ipc.invalidResponse', 'the answer to a gesture is not a command envelope')
         );
       } catch (error) {

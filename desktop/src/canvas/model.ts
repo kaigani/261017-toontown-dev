@@ -81,7 +81,13 @@ export interface SceneTrip {
 }
 
 type InboxItem =
-  | { kind: 'scene'; answer: SceneAnswer; trip?: Omit<SceneTrip, 'swapStartAt' | 'swapEndAt'> }
+  | {
+      kind: 'scene';
+      answer: SceneAnswer;
+      trip?: Omit<SceneTrip, 'swapStartAt' | 'swapEndAt'>;
+      /** F-75: brought by the window's commit trip, not by this model's own request (which may still be in flight). */
+      pushed?: true;
+    }
   | { kind: 'load'; key: string; drawingId: string; outline: boolean; bucket: number; bytes: ArrayBuffer }
   | { kind: 'failed'; what: string; error: unknown };
 
@@ -165,6 +171,54 @@ export class CanvasModel {
     this.budgetMs = budgetMs;
   }
 
+  /** The highest `documentRev` of a scene answer this model applied or queued (F-75): a change notice at or below it is
+   *  already applied, and an answer below it is older than what the view shows. `null` before any, and after a
+   *  generation change. */
+  private coveredRev: bigint | null = null;
+
+  /** The `known` member of this view's next ask (§13.1): the stamps of the parts it holds, or `undefined` (whole). */
+  knownStamps(): Record<string, unknown> | undefined {
+    return this.held.paths.size > 0 || this.held.segments ? knownOf(this.held) : undefined;
+  }
+
+  /** F-75 (design note 4 §8.5): whether a change notice at `rev` is already applied (an answer at or above it). */
+  covers(rev: bigint): boolean {
+    return this.coveredRev !== null && rev <= this.coveredRev;
+  }
+
+  /** Whether an answer at `rev` is older than one this model applied or queued (it is discarded). */
+  private older(rev: bigint | null): boolean {
+    return rev !== null && this.coveredRev !== null && rev < this.coveredRev;
+  }
+
+  /**
+   * F-75 (design note 4 §8.5): a scene answer the window's commit, undo or redo brought back in its own trip, taken as
+   * a trip's answer: assembled from the parts held (R16: a kept part not held asks again whole), parsed, queued for a
+   * frame (F2), the drawings it needs asked at once. An older generation's answer, or one below the revision held, is
+   * dropped.
+   */
+  pushAnswer(v: unknown): void {
+    let assembled: unknown;
+    try {
+      assembled = assembleSceneAnswer(v, this.held);
+    } catch {
+      this.held = { paths: new Map(), segments: null };
+      this.markDirty();
+      return;
+    }
+    try {
+      const answer = parseSceneAnswer(assembled);
+      if (this.generation !== null && answer.generation < this.generation) return;
+      if (this.older(answer.scene.documentRev)) return;
+      this.held = heldOf(assembled);
+      if (answer.scene.documentRev !== null) this.coveredRev = answer.scene.documentRev;
+      this.inbox.push({ kind: 'scene', answer, pushed: true });
+      if (answer.generation === this.generation) this.requestLoadsFor(answer.scene);
+    } catch (e) {
+      this.inbox.push({ kind: 'failed', what: 'pushed scene', error: e });
+    }
+  }
+
   /** An engine event arrived: the composition may have changed. */
   markDirty(): void {
     this.dirty = true;
@@ -180,6 +234,7 @@ export class CanvasModel {
     this.dropAll();
     // §13.1: a new generation's first ask names no stamps (C61C-R1S-02); the held parts were the old engine's.
     this.held = { paths: new Map(), segments: null };
+    this.coveredRev = null;
     this.dirty = true;
   }
 
@@ -261,7 +316,7 @@ export class CanvasModel {
     this.sceneAskedAt = this.clock.now();
     const askedAt = this.epoch();
     this.dirty = false;
-    const known = this.held.paths.size > 0 || this.held.segments ? knownOf(this.held) : undefined;
+    const known = this.knownStamps();
     this.host.canvasScene(this.viewId, known).then(
       (v) => {
         const arrived = this.clock.now();
@@ -278,9 +333,17 @@ export class CanvasModel {
         }
         try {
           const answer = parseSceneAnswer(assembled);
+          // An answer older than one the commit's trip brought (F-75) is dropped: the view keeps the newer scene.
+          if (this.older(answer.scene.documentRev)) {
+            this.sceneInFlight = false;
+            return;
+          }
           // An older generation's late answer restores nothing (C61C-R1S-02): it is discarded when applied, and its
           // parts are not this engine's.
-          if (this.generation === null || answer.generation >= this.generation) this.held = heldOf(assembled);
+          if (this.generation === null || answer.generation >= this.generation) {
+            this.held = heldOf(assembled);
+            if (answer.scene.documentRev !== null) this.coveredRev = answer.scene.documentRev;
+          }
           this.onScene?.(arrived - this.sceneAskedAt, this.clock.now() - arrived);
           const trip = this.onTrip
             ? {
@@ -337,7 +400,7 @@ export class CanvasModel {
   private apply(item: InboxItem): void {
     switch (item.kind) {
       case 'scene': {
-        this.sceneInFlight = false;
+        if (!item.pushed) this.sceneInFlight = false;
         const { generation, scene } = item.answer;
         if (this.generation !== null && generation < this.generation) {
           this.discarded++;
@@ -445,7 +508,8 @@ export class CanvasModel {
       }
       case 'failed':
         if (item.what === 'scene') this.sceneInFlight = false;
-        else this.loading.delete(item.what.slice('load '.length));
+        // A pushed answer refused (F-75): the notice for its revision is not covered, so the trip asks as before.
+        else if (item.what.startsWith('load ')) this.loading.delete(item.what.slice('load '.length));
         this.fail(item.what, item.error);
         return;
     }

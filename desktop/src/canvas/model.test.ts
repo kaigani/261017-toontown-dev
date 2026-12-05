@@ -555,6 +555,62 @@ describe('form 1.4: the canvas asks by the stamps of the parts it holds (docs/ca
     expect(host.knowns[1]).toBeUndefined();
   });
 
+  /** The corpus Top answer at `rev` (its `documentRev`). */
+  const atRev = async (rev: number): Promise<unknown> => {
+    const a = (await top('top-1.5.json')) as { scene: { documentRev: unknown } };
+    a.scene.documentRev = rev;
+    return a;
+  };
+
+  it('F-75: a pushed answer is drawn in a frame and covers its revision; a notice above it does not', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.pushAnswer(await atRev(5));
+    model.frame();
+    expect(model.scene?.documentRev).toBe(5n);
+    expect(model.covers(5n)).toBe(true);
+    expect(model.covers(4n)).toBe(true);
+    expect(model.covers(6n)).toBe(false);
+    // Nothing was asked: the push needed no trip of its own.
+    expect(host.scenes.length).toBe(0);
+  });
+
+  it('F-75: an answer older than the one held is dropped, pushed or from a trip', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // a trip in flight
+    model.pushAnswer(await atRev(7));
+    model.frame();
+    host.scenes[0]?.resolve(await atRev(6)); // the slower trip's older answer
+    await flush();
+    model.frame();
+    expect(model.scene?.documentRev).toBe(7n);
+    model.pushAnswer(await atRev(6));
+    model.frame();
+    expect(model.scene?.documentRev).toBe(7n);
+  });
+
+  it('F-75: a pushed answer leaves the model’s own trip in flight (one request at a time)', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.frame(); // a trip in flight
+    model.pushAnswer(await atRev(3));
+    model.frame();
+    model.markDirty();
+    model.frame();
+    expect(host.scenes.length).toBe(1);
+  });
+
+  it('F-75 with R16: a pushed answer with a kept part the canvas does not hold asks again, whole', async () => {
+    const { host, model } = setup();
+    model.setGeneration(1);
+    model.pushAnswer(await top('top-1.5-kept.json'));
+    model.frame();
+    expect(model.scene).toBeNull();
+    expect(host.knowns.length).toBe(1);
+    expect(host.knowns[0]).toBeUndefined();
+  });
+
   it('R16: a kept part the canvas does not hold is asked for again, whole', async () => {
     const { host, model } = setup();
     model.frame();
