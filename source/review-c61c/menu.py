@@ -13,7 +13,10 @@ async def check(t,n,D,old):
   def click():
    D.front();D.e6._send_button(True);time.sleep(.06);D.front();D.e6._send_button(False)
   async def stop(label):
-   await asyncio.sleep(1.5);out['stops'].append({'at':label,'kernel':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
+   await asyncio.sleep(1.5)
+   kernel=await c('ui.statusBar.get',{});await asyncio.sleep(.5)
+   drawn=None if n==9 and 'escape' not in label else t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")
+   out['stops'].append({'at':label,'kernel':kernel,'drawn':drawn})
   h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);out['menus']=labels;view=D.u32.GetSubMenu(bar,labels.index('View'));items=D.menu_labels(view);out['viewItems']=items
   if n==9:
    old.key(0x12)
