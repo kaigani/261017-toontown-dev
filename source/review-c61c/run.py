@@ -7,7 +7,8 @@ D=old.d
 D.e6.dpi_aware()
 sp=importlib.util.spec_from_file_location('measure',ROOT/'scripts/c61-top-measure.py');M=importlib.util.module_from_spec(sp);sp.loader.exec_module(M)
 def safe_front():
- h=D.window_handle()
+ h=D.window_handle();D.u32.GetForegroundWindow.restype=D.wintypes.HWND
+ if h and D.u32.GetForegroundWindow()==h:return h
  if not D.c42.ensure_foreground(h):raise RuntimeError('application foreground could not be verified; no test input sent')
  return h
 D.front=safe_front
@@ -45,6 +46,8 @@ async def test(t,n):
   image0=await shot()
   out['captureBefore']={'size':list(image0.size),'hash':hashlib.sha256(image0.tobytes()).hexdigest()}
   def move(x,y):
+   bounds=t.cdp.js('({w:innerWidth,h:innerHeight})')
+   if not (0<=x<bounds['w'] and 0<=y<bounds['h']):raise RuntimeError('pointer target outside app client; input refused')
    h=D.front();p=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(p));q=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(q));x=int(p.x+x*out['dpr']);y=int(p.y+y*out['dpr'])
    for i in range(1,7):
     D.front();D.u32.SetCursorPos(round(q.x+(x-q.x)*i/6),round(q.y+(y-q.y)*i/6));time.sleep(.02)

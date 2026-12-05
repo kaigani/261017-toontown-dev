@@ -28,8 +28,9 @@ async def check(t,n,D,old,c,out,move,hold):
   r=rect();ratio=t.cdp.js('devicePixelRatio')
   raw=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data']
   real=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
-  item={'label':label,'kernelSceneForm':s.get('sceneForm'),'segments':len(s.get('segments',[])),'paths':len(s.get('staging',{}).get('paths',[])),'agentCapture':list(im.size),'windowCapture':list(real.size),'agentHash':hashlib.sha256(im.tobytes()).hexdigest(),'windowHash':hashlib.sha256(real.tobytes()).hexdigest()}
+  item={'label':label,'ortho':s.get('ortho'),'kernelSceneForm':s.get('sceneForm'),'segments':len(s.get('segments',[])),'paths':len(s.get('staging',{}).get('paths',[])),'agentCapture':list(im.size),'windowCapture':list(real.size),'agentHash':hashlib.sha256(im.tobytes()).hexdigest(),'windowHash':hashlib.sha256(real.tobytes()).hexdigest()}
   if im.size==real.size:item['pixelDifferenceBox']=ImageChops.difference(im,real).getbbox()
+  g=t.cdp.js("JSON.parse(document.querySelector('[data-tt-id=\"topView.canvas\"]').getAttribute('data-tt-value')).lastGesture");item['lastGesture']={k:g.get(k) for k in ('tool','status','code','commands')} if g else None
   out['checks'].append(item)
   return s
  async def wheel(delta):
@@ -39,7 +40,7 @@ async def check(t,n,D,old,c,out,move,hold):
  async def pan():
   r=rect();a=[r['x']+r['width']*.6,r['y']+r['height']*.6];await drag(a,[a[0]+48,a[1]+24],pan=True)
  found=await c('element.list',{});els=found.get('elements',[])
- eid=next(e['id'] for e in els if e.get('name')==('G5' if n==10 else 'G501'));peg=next(e['id'] for e in els if e.get('name')==('P0' if n==10 else 'P100'))
+ eid=next(e['id'] for e in els if e.get('name')==('G5' if n==10 else 'G501'));peg=next(e['id'] for e in els if e.get('name')==('P0' if n==10 else ('P110' if n in (4,5) else 'P100')))
  async def state(label):out.setdefault('states',[]).append({'label':label,'node':await c('anim.node.get',{'nodeId':eid}),'peg':await c('anim.node.get',{'nodeId':peg}),'pegKeys':await c('anim.key.list',{'nodeId':peg}),'history':await c('edit.history.get',{'limit':3}),'selection':await c('edit.selection.get',{}),'app':await c('app.state.get',{})})
  if n==2:
   for typ in ('top','side'):
@@ -49,10 +50,10 @@ async def check(t,n,D,old,c,out,move,hold):
  if n==3:
   await c('view.zoom.set',{'viewId':v,'zoom':.9});await pan();await wheel(120)
   # No document action between navigation and the physical pick.
-  s=scene();seg=next(x for x in s['segments'] if x['elementId']==eid);p=seg['outline'][0];a=at(p);move(*a);button(True);button(False);await asyncio.sleep(.5);await state('picked')
+  s=scene();seg=next(x for x in s['segments'] if x['elementId']==eid);pp=seg['outline'];p=[sum(q[0] for q in pp)/len(pp),sum(q[1] for q in pp)/len(pp)];a=at(p);move(*a);button(True);button(False);await asyncio.sleep(.5);await state('picked')
   await state('before drag');await drag(a,[a[0]+36,a[1]+18]);await state('after drag');await snap('after drag')
  if n in (4,5):
-  await c('element.parent.set',{'elementIds':[eid],'parentId':peg});await c('app.context.set',{'elementId':peg,'frame':5});await c('edit.selection.set',{'context':'staging','ids':[peg]});await c('anim.tool.set',{'tool':'transform'});await c('view.zoom.set',{'viewId':v,'zoom':.5});await asyncio.sleep(1)
+  await c('element.parent.set',{'elementIds':[eid],'parentId':peg});await c('app.context.set',{'elementId':peg,'frame':5});await c('edit.selection.set',{'context':'staging','ids':[peg]});await c('anim.tool.set',{'tool':'transform'});await c('view.zoom.set',{'viewId':v,'zoom':.5});await c('view.pan.set',{'viewId':v,'by':{'x':0,'y':.5}});await asyncio.sleep(1)
   def centre():
    s=scene();box=s['staging']['furniture']['box'];return at([(box[0]+box[2])/2,(box[1]+box[3])/2])
   await state('before escape');a=centre();await drag(a,[a[0]+36,a[1]+18],abort=True);await state('after escape');await snap('escape')
