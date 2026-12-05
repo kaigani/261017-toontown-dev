@@ -118,8 +118,12 @@ export interface TokenDelivery {
 export interface SceneTripView {
   /** The stamps of the parts the view holds (its `known`, §13.1), or `undefined` (asked whole). */
   known(): Record<string, unknown> | undefined;
-  /** The view's scene answer from the trip (as `canvasScene` would give it), or the host's error for it. */
-  deliver(entry: { answer: unknown } | { error: unknown }): void;
+  /** The view's scene answer from the trip (as `canvasScene` would give it), or the host's error for it; `command` the
+   *  command whose trip it was and `sentAt` when it was sent (`performance.now()`; the command-to-frame measurement). */
+  deliver(entry: ({ answer: unknown } | { error: unknown }) & { command: string; sentAt: number }): void;
+  /** The trip was sent at `sentAt` for `command`: the view's model as it was then is the one the frame must pass (the
+   *  change notice may arrive before the trip's answer, so the model at delivery may already be the newer one). */
+  sent?(command: string, sentAt: number): void;
 }
 
 /** The commands whose window answer may carry the views' scenes (F-75; the commit is `gestureCommit`). */
@@ -448,14 +452,15 @@ export function createEngineApi(transport: HostTransport): EngineApi {
   let generation = 0;
   // F-75 (design note 4 §8.5): the open canvas views, asked in the window's commit trip.
   const sceneViews = new Map<string, SceneTripView>();
-  const sceneAsks = (): Record<string, unknown>[] =>
+  const sceneAsks = (command: string, sentAt: number): Record<string, unknown>[] =>
     [...sceneViews].map(([viewId, v]) => {
+      v.sent?.(command, sentAt);
       const known = v.known();
       return known ? { viewId, known } : { viewId };
     });
   /** The command's answer from a trip that asked for scenes: each view's entry handed to it, the envelope returned. The
    *  host answers `{envelope, scenes}` only for a step; otherwise the envelope as before. */
-  const unwrapScenes = (value: unknown): unknown => {
+  const unwrapScenes = (value: unknown, command: string, sentAt: number): unknown => {
     const v = decode(value);
     if (typeof v !== 'object' || v === null || !('envelope' in v)) return value;
     const o = v as { envelope: unknown; scenes?: unknown };
@@ -464,7 +469,11 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       const entry = e as Record<string, unknown>;
       const view = typeof entry['viewId'] === 'string' ? sceneViews.get(entry['viewId']) : undefined;
       if (!view) continue;
-      view.deliver('answer' in entry ? { answer: entry['answer'] } : { error: entry['error'] });
+      view.deliver(
+        'answer' in entry
+          ? { answer: entry['answer'], command, sentAt }
+          : { error: entry['error'], command, sentAt },
+      );
     }
     return o.envelope;
   };
@@ -510,10 +519,11 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       if (options.dryRun) request['options'] = { dryRun: true };
       // F-75: the window's undo and redo bring the open views' scenes back in the same trip.
       const trip = SCENE_TRIP_COMMANDS.has(command) && !options.dryRun && sceneViews.size > 0;
-      if (trip) request['scenes'] = sceneAsks();
+      const sentAt = typeof performance === 'undefined' ? 0 : performance.now();
+      if (trip) request['scenes'] = sceneAsks(command, sentAt);
       const done = invoke('run_command', request).then(
         (value) =>
-          asEnvelope(trip ? unwrapScenes(value) : value) ??
+          asEnvelope(trip ? unwrapScenes(value, command, sentAt) : value) ??
           localFailure('ipc.invalidResponse', `the answer to ${command} is not a command envelope`),
         (error: unknown) => failureOf(error),
       );
@@ -613,13 +623,16 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         // F-75: the user's own commit brings the open views' scenes back in the same trip (an agent's gesture the
         // window played goes by the notice, as any other source of change).
         const trip = request.agentRequest === undefined && sceneViews.size > 0;
+        const sentAt = typeof performance === 'undefined' ? 0 : performance.now();
         const v = await transport.invoke('gesture_commit', {
           json: gestureJson(
-            trip ? { ...request, generation, scenes: sceneAsks() } : { ...request, generation },
+            trip
+              ? { ...request, generation, scenes: sceneAsks('gesture_commit', sentAt) }
+              : { ...request, generation },
           ),
         });
         return (
-          asEnvelope(trip ? unwrapScenes(v) : v) ??
+          asEnvelope(trip ? unwrapScenes(v, 'gesture_commit', sentAt) : v) ??
           localFailure('ipc.invalidResponse', 'the answer to a gesture is not a command envelope')
         );
       } catch (error) {

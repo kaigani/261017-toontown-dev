@@ -154,20 +154,15 @@ pub async fn run_command(app: AppHandle, window: tauri::Window, json: String) ->
             req.request_token.as_deref(),
         );
         let ok = env.is_ok();
-        // F-75: the window's undo or redo brings its views' scenes back in the same trip.
-        (
-            ok,
-            if asks.is_some() {
-                with_scenes(&host, env, asks)
-            } else {
-                serde_json::to_value(&env).map_err(|e| internal(e.to_string()))
-            },
-        )
+        // F-75: the window's undo or redo brings its views' scenes back in the same trip. Every other command's
+        // envelope is written to the response directly, as before F-75 (no JSON value between: the window's reads run
+        // at every playback frame).
+        (ok, if asks.is_some() { with_scenes(&host, env, asks).and_then(|v| respond(&v)) } else { respond(&env) })
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
     let quit = ok && json.contains("\"app.quit\"") && is_quit(&json);
-    let response = respond(&answer?)?;
+    let response = answer?;
     if quit {
         crate::shell::quit_soon(&app);
     }

@@ -350,7 +350,11 @@ describe('preferences (01 §7.1)', () => {
       host.event('shell.preferences', { category: 'files' });
     });
     const dialog = await screen.findByRole('dialog', { name: 'Preferences' });
-    expect(dialog.contains(document.activeElement)).toBe(true);
+    // The focus is a passive effect run after the commit that shows the dialog (modalFocus.test.tsx, run 46714550056):
+    // on a loaded runner it comes after `findByRole` returns (run 47526225953), so it is waited for.
+    await vi.waitFor(() => {
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
     const before = host.rawReports.length;
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     await vi.waitFor(() => {

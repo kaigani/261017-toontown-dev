@@ -55,11 +55,19 @@ export class CanvasMetrics {
   /** A document change's notice to the frame drawing it (an undo, an agent's change; ruling F-40's 150 ms). */
   readonly changes: number[] = [];
   private change: { t: number; version: number } | null = null;
+  /** The window's own undo or redo (F-75): the command sent to the frame drawing the newer model its trip brought. */
+  readonly commandFrames: number[] = [];
+  private command: { t: number; version: number } | null = null;
   /** Keystroke to glyph (design note 5 §8): a key's timeStamp to the frame drawing a newer model. */
   readonly keys: number[] = [];
   private key: { t: number; version: number; seen: Set<string> } | null = null;
   /** A keystroke's stages (the IPC answer, the engine event, the scene answer, the drawing applied), from the key. */
   readonly keyStages = new Map<string, number[]>();
+
+  /** The window's undo or redo was sent at `t` with the model at `version` (F-75: its scene comes in the same trip). */
+  commandSent(t: number, version: number): void {
+    this.command ??= { t, version };
+  }
 
   /** A key was typed into the Text tool's editor at `t` (its event's timeStamp), with the model at `version`. */
   keyed(t: number, version: number): void {
@@ -116,6 +124,10 @@ export class CanvasMetrics {
     if (this.change && version > this.change.version) {
       ring(this.changes, Math.max(0, now - this.change.t), 50);
       this.change = null;
+    }
+    if (this.command && version > this.command.version) {
+      ring(this.commandFrames, Math.max(0, now - this.command.t), 50);
+      this.command = null;
     }
     if (this.key && version > this.key.version) {
       ring(this.keys, Math.max(0, now - this.key.t), 50);
@@ -203,6 +215,8 @@ export class CanvasMetrics {
     commitMs: Stat;
     keyToGlyphMs: Stat;
     keyStagesMs: Record<string, Stat>;
+    /** The window's own undo or redo to its frame (F-75). */
+    commandFrameMs: Stat;
     sceneMs: Stat;
     sceneParseMs: Stat;
     /** Each part of the scene answers' trips (C6.1c step (b)), and the raw trips. */
@@ -232,6 +246,7 @@ export class CanvasMetrics {
       commitMs: stat(this.commit),
       keyToGlyphMs: stat(this.keys),
       keyStagesMs: Object.fromEntries([...this.keyStages].map(([k, v]) => [k, stat(v)])),
+      commandFrameMs: stat(this.commandFrames),
       sceneMs: stat(this.scenes),
       sceneParseMs: stat(this.sceneParses),
       sceneTripMs: Object.fromEntries(

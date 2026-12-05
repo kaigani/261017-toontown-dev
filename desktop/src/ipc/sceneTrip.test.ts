@@ -53,8 +53,12 @@ describe('the window commit trip (ruling F-75)', () => {
       { viewId: 'topView', known: { paths: { n: '0123456789abcdef' } } },
       { viewId: 'cameraView' },
     ]);
-    expect(top.got).toEqual([{ answer: { generation: 0, scene: { viewId: 'topView' } } }]);
-    expect(cam.got).toEqual([{ answer: { generation: 0, scene: { viewId: 'cameraView' } } }]);
+    expect(top.got).toMatchObject([
+      { answer: { generation: 0, scene: { viewId: 'topView' } }, command: 'gesture_commit' },
+    ]);
+    expect(cam.got).toMatchObject([
+      { answer: { generation: 0, scene: { viewId: 'cameraView' } }, command: 'gesture_commit' },
+    ]);
   });
 
   it('undo and redo ask; another command, a dry run and an agent gesture do not', async () => {
@@ -92,6 +96,32 @@ describe('the window commit trip (ruling F-75)', () => {
     const top = view();
     engine.registerSceneView?.('topView', top.v);
     await engine.gestureCommit({ view: 'topView', events: [] });
-    expect(top.got).toEqual([{ error: { code: 'view.notFound' } }]);
+    expect(top.got).toMatchObject([{ error: { code: 'view.notFound' }, command: 'gesture_commit' }]);
+  });
+
+  it('each view is told when the trip is sent, before its answer (the command-to-frame measurement starts there)', async () => {
+    const order: string[] = [];
+    const { t } = transport((c, r) => {
+      order.push(`invoke ${c}`);
+      return r['scenes'] ? wrapped(r) : envelope;
+    });
+    const engine = createEngineApi(t);
+    engine.registerSceneView?.('topView', {
+      known: () => undefined,
+      sent: (command, sentAt) => order.push(`sent ${command} ${typeof sentAt}`),
+      deliver: (e) => order.push(`deliver ${e.command}`),
+    });
+    await engine.run('edit.undo', {}).done;
+    await engine.gestureCommit({ view: 'topView', events: [] });
+    await engine.run('edit.undo', {}, { dryRun: true }).done;
+    expect(order).toEqual([
+      'sent edit.undo number',
+      'invoke run_command',
+      'deliver edit.undo',
+      'sent gesture_commit number',
+      'invoke gesture_commit',
+      'deliver gesture_commit',
+      'invoke run_command',
+    ]);
   });
 });

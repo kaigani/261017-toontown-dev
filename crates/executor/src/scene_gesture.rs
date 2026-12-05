@@ -466,7 +466,12 @@ pub(crate) fn circle_radius(b: &[f64; 4]) -> f64 {
 }
 
 fn inside(b: &[f64; 4], p: Point) -> bool {
-    p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]
+    inside_by(b, p, 0.0)
+}
+
+/// Inside `b` grown by `tol` view pixels on every side.
+fn inside_by(b: &[f64; 4], p: Point, tol: f64) -> bool {
+    p.x >= b[0] - tol && p.x <= b[2] + tol && p.y >= b[1] - tol && p.y <= b[3] + tol
 }
 
 /// The handle of `tool`'s furniture under `p` (SI-150; design note 2 §4), tested in order: the pivot marker, corners,
@@ -716,9 +721,12 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
                 grab = Grab::Wedge { camera };
             }
         }
+        // In the Top and Side views a flat element is a line edge-on: its box has no height (or no width), so a
+        // person's press, on a whole pixel, is inside within the pick tolerance (C6.1c fix round, found by the real
+        // input receipts: the drag otherwise picked and never moved).
         if grab == Grab::Empty
             && let Some(b) = bbox
-            && inside(&b, v)
+            && inside_by(&b, v, if ortho { PICK_PX } else { 0.0 })
         {
             grab = Grab::Inside;
         }

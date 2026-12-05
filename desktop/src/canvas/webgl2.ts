@@ -755,7 +755,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       if (now - errorReadAt >= 250) {
         errorReadAt = now;
         const e = gl.getError();
-        if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
+        // A lost context answers CONTEXT_LOST_WEBGL here: the loss is the event's to tell (its text, not this code).
+        if (gl.isContextLost()) lastError = 'webgl2: context lost';
+        else if (e !== gl.NO_ERROR) lastError = `GL error 0x${e.toString(16)}`;
       }
       return { kind: 'webgl2', residentBytes, residentDrawings: drawings.size, ...counters, lastError };
     },

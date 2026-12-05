@@ -1,7 +1,13 @@
 """M6 C6.1b: the Top view's frame budget in the running application (plan §11 row 1; design note 4 §6; ruling D-33).
 
 Usage: python scripts/c61-top-measure.py <toontown binary> <out dir> [--bounds workstation|ci] [--drags N]
-       [--scene plan|sample] [--profile]
+       [--scene plan|sample] [--profile] [--input agent|os]
+
+`--input os` (M6 C6.1c's fix round, ruling F-75): the drags are the person's real input (real OS drags through the
+canvas, found through the webview's debugging port) and each undo is the real Ctrl+Z through the window's key path, so
+the window's own commit and undo bring the scene answer in their trip; the agent's gestures and `edit.undo` (the
+default) go by the change notice, as F-75 leaves them. The undo's frame is then the window's own command to its frame
+(`commandFrameMs`).
 
 `--scene sample` (M6 C6.1c, ruling F-49 item 3: the sample scene's figures beside the plan scene's): 10 drawing elements
 in a row at the table's centre and 2 pegs keyed the same way, the plan §11 CI shape's 10-element answer; the drags move
@@ -187,7 +193,7 @@ def profile_summary(profile: dict, top: int = 30) -> list:
 
 
 async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_port: int | None = None,
-                  sample: bool = False) -> None:
+                  sample: bool = False, user_input: bool = False, profile: bool = False) -> None:
     from contextlib import AsyncExitStack
 
     async with AsyncExitStack() as stack:
@@ -228,6 +234,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
         cdp = None
         if cdp_port is not None:
             cdp = d39.Cdp(cdp_port)
+        if cdp is not None and profile:
             cdp.call("Profiler.enable", {})
             cdp.call("Profiler.setSamplingInterval", {"interval": 250})
             cdp.call("Profiler.start", {})
@@ -239,7 +246,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
             await asyncio.sleep(0.1)
         m = await metrics(session)
         record["navigate"] = phase(m, "idleWork", "frameIntervals")
-        if cdp is not None:
+        if cdp is not None and profile:
             prof = ((cdp.call("Profiler.stop", {}).get("result") or {}).get("profile")) or {}
             record["navigateProfile"] = profile_summary(prof)
             # The whole profile beside the receipt (call trees: who a hot function's time is spent for).
@@ -252,7 +259,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
         box = (s.get("furniture") or {}).get("box")
         committed = 0
         # The page's CPU profile over the drags too (ruling F-40: where a drag's frame goes), with --profile.
-        if cdp is not None:
+        if cdp is not None and profile:
             cdp.call("Profiler.start", {})
         if box:
             for _ in range(drags):
@@ -266,7 +273,18 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                 pts = [(cx + 40.0 * abs(((i / 400.0) % 2) - 1) - 40.0, cy + (i % 5) * 0.5) for i in range(1201)]
                 pos0 = ((await rc(session, "edit.history.get", {"limit": 1000})).get("result") or {}).get("position", 0)
                 sent = time.monotonic()
-                answer = await e2e.call(session, "pointer", {"view": VIEW, "events": c42.drag(pts)})
+                if user_input and cdp is not None:
+                    # The person's real drag (F-75): 40 pixels left from the box's centre, through the canvas.
+                    r = cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]')"
+                               ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1};"
+                               " })()" % VIEW)
+                    client = [((r["x"] + cx - 2.0 * i) * r["dpr"], (r["y"] + cy) * r["dpr"]) for i in range(21)]
+                    times: dict = {}
+                    d39.front()
+                    e6.os_drag(e2e.APP_PID["pid"], client, 0.4, 0.05, times)
+                    answer = {"status": "error" if "error" in times else "ok", "input": "os", **times}
+                else:
+                    answer = await e2e.call(session, "pointer", {"view": VIEW, "events": c42.drag(pts)})
                 answered = time.monotonic() - sent
                 record.setdefault("firstDrag", {"box": box, "answer": json.dumps(answer)[:3000]})
                 # The step is awaited, not assumed after a fixed pause: the window may still be playing the gesture's
@@ -289,7 +307,13 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                 if final > pos0:
                     undone = time.monotonic()
                     for _ in range(final - pos0):
-                        await rc(session, "edit.undo", {})
+                        if user_input:
+                            # The person's real Ctrl+Z through the window's key path (its undo's trip, F-75).
+                            d39.front()
+                            d39.key(0x5A, 0x11)
+                            await asyncio.sleep(0.05)
+                        else:
+                            await rc(session, "edit.undo", {})
                     # The next drag starts from the box the canvas publishes, so the undo's redraw is awaited (found:
                     # a box read 0.3 s after the undo could still be the dragged one, and the next press then landed
                     # on a neighbour, selecting it); the delay until the canvas shows the box back is recorded.
@@ -303,7 +327,7 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                     record["dragSteps"][-1]["undoShownS"] = back
         await asyncio.sleep(1.0)
         m = await metrics(session)
-        if cdp is not None:
+        if cdp is not None and profile:
             prof = ((cdp.call("Profiler.stop", {}).get("result") or {}).get("profile")) or {}
             record["dragsProfile"] = profile_summary(prof)
             (run.out / "drags.cpuprofile").write_text(json.dumps(prof), encoding="utf-8")
@@ -311,7 +335,9 @@ async def measure(url, token, run, record: dict, bounds: dict, drags: int, cdp_p
                            # Release to the frame drawing the committed scene (plan §11 row 5), and its parts.
                            "commitMs": m.get("commitMs"), "commitParts": m.get("commitParts"),
                            # A document change's notice to its drawn frame (the undos and the commits; F-40's 150 ms).
-                           "changeMs": m.get("changeMs")}
+                           "changeMs": m.get("changeMs"),
+                           # The window's own undo to its frame (F-75; `--input os`).
+                           "commandFrameMs": m.get("commandFrameMs"), "input": "os" if user_input else "agent"}
 
 
 def assess(record: dict, bounds: dict, run) -> None:
@@ -344,10 +370,11 @@ def main() -> int:
     ap.add_argument("--bounds", choices=["workstation", "ci"], default="ci")
     ap.add_argument("--drags", type=int, default=20)
     ap.add_argument("--scene", choices=["plan", "sample"], default="plan")
+    ap.add_argument("--input", choices=["agent", "os"], default="agent")
     ap.add_argument("--profile", action="store_true",
                     help="record the page's CPU profile over the navigation (the webview's debugging port, this run only)")
     a = ap.parse_args()
-    if a.profile:
+    if a.profile or a.input == "os":
         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = f"--remote-debugging-port={d39.CDP_PORT}"
     out = Path(a.out)
     # Pinned twice into one folder (scripts/pinned-receipt.ps1 sets TT_CORES): each core type its own receipt folder.
@@ -368,10 +395,13 @@ def main() -> int:
     try:
         proc = measure42.launch(a.app, user, discovery, None)
         e2e.APP_PID["pid"] = proc.pid
+        # The D-39 module's own copy of the e2e helpers finds the window by it too (`--input os`).
+        d39.e2e.APP_PID["pid"] = proc.pid
         try:
             d = e2e.wait_discovery(discovery, proc)
             asyncio.run(measure(d["endpoint"], d["token"], run, record, BOUNDS[a.bounds], a.drags,
-                                d39.CDP_PORT if a.profile else None, a.scene == "sample"))
+                                d39.CDP_PORT if a.profile or a.input == "os" else None, a.scene == "sample",
+                                a.input == "os", a.profile))
         finally:
             e2e.stop(proc)
         assess(record, BOUNDS[a.bounds], run)

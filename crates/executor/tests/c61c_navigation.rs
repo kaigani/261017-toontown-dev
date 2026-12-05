@@ -121,3 +121,20 @@ fn an_agents_grabber_gesture_pans_the_top_view() {
     );
     assert!(brush.error.is_some(), "a drawing tool has no plane in the Top view: {brush:?}");
 }
+
+/// A flat element edge-on in the Top view has a box of no height: a press a few pixels off its line (a person's press
+/// lands on a whole pixel) is inside within the pick tolerance, so the Select drag moves it.
+#[test]
+fn a_press_near_a_flat_elements_line_moves_it_in_the_top_view() {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": 1}));
+    ok(&h, "anim.tool.set", json!({"tool": "select"}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [BOB]}));
+    let scene = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
+    let b: Vec<f64> =
+        scene["staging"]["furniture"]["box"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    assert!((b[3] - b[1]).abs() < 1.0, "Bob is flat edge-on in the Top view: {b:?}");
+    let (cx, cy) = ((b[0] + b[2]) / 2.0, b[1] + 3.0);
+    let cmds = commands(&h, "topView", &[(cx, cy), (cx + 20.0, cy), (cx + 40.0, cy)]);
+    assert_eq!(cmds.last().unwrap()["commandId"], "anim.transform.set", "{cmds:?}");
+}

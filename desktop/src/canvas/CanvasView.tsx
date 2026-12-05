@@ -622,6 +622,11 @@ export function CanvasView({
           const own = model;
           unregisterTrip = engine.registerSceneView?.(viewId, {
             known: () => own.knownStamps(),
+            // The window's undo or redo to its frame (F-75's measurement; a commit's is the release to its frame), from
+            // the model as it was when the command was sent.
+            sent: (command, sentAt) => {
+              if (command !== 'gesture_commit') metricsRef.current?.commandSent(sentAt, own.version);
+            },
             deliver: (e) => {
               if ('answer' in e) own.pushAnswer(e.answer);
               else own.markDirty();

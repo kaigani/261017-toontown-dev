@@ -201,8 +201,28 @@ pub(crate) fn precheck_rotation(_cx: &Cx, v: &Value) -> Result<(), CommandError>
     one_of(v, &["degrees", "steps"])
 }
 
-pub(crate) fn precheck_pan(_cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    one_of(v, &["centre", "by", "atPointer"])
+pub(crate) fn precheck_pan(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    one_of(v, &["centre", "by", "atPointer"])?;
+    // Centre on Pointer is available only where the handler runs it: a view the pointer was last over (C6.1c fix
+    // round; the window reports the position, `ShellReport.viewPointer`).
+    if v.get("atPointer").and_then(Value::as_bool) == Some(true) {
+        let id = view_id(cx, v.get("viewId").and_then(Value::as_str))?;
+        no_pointer(cx, &id)?;
+    }
+    Ok(())
+}
+
+/// The refusal of Centre on Pointer where the pointer's position over view `id` is unknown (the handler's and the
+/// precheck's one rule).
+fn no_pointer(cx: &Cx, id: &str) -> Result<(), CommandError> {
+    if cx.ui().shell().view(id)?.pointer.is_none() {
+        return Err(CommandError::with_details(
+            codes::ARG_INVALID,
+            "the pointer is not over this view",
+            json!({ "pointer": "/atPointer", "viewId": id }),
+        ));
+    }
+    Ok(())
 }
 
 // ----- view.list ------------------------------------------------------------------------------------------------------
@@ -527,12 +547,8 @@ pub(crate) fn view_pan_set(cx: &mut Cx, p: PanParams) -> Result<ViewTransform, C
     let by = p.by.map(|b| finite(b, "/by")).transpose()?;
     let id = view_id(cx, p.view_id.as_deref())?;
     let pointer = cx.ui().shell().view(&id)?.pointer;
-    if p.at_pointer && pointer.is_none() {
-        return Err(CommandError::with_details(
-            codes::ARG_INVALID,
-            "the pointer is not over this view",
-            json!({ "pointer": "/atPointer", "viewId": id }),
-        ));
+    if p.at_pointer {
+        no_pointer(cx, &id)?;
     }
     // A staging view's `centre` is a scene point (01 §12.1 item 13): the Camera view centres on the table-plane point's
     // place in camera space (views note §6).
