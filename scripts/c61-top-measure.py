@@ -336,6 +336,9 @@ def main() -> int:
     if a.profile:
         os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = f"--remote-debugging-port={d39.CDP_PORT}"
     out = Path(a.out)
+    # Pinned twice into one folder (scripts/pinned-receipt.ps1 sets TT_CORES): each core type its own receipt folder.
+    if os.environ.get("TT_CORES"):
+        out = out.with_name(f"{out.name}-{os.environ['TT_CORES']}")
     out.mkdir(parents=True, exist_ok=True)
     run = e2e.Run(out)
     user = Path(tempfile.mkdtemp(prefix="tt-c61-top-"))

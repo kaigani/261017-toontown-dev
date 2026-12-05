@@ -332,6 +332,23 @@ code (an older answer form refused, not half-read; R15's ceilings for the new fo
 paths and ticks kept, about 0.2 MB sent instead of 1.9, so (4) and (5) about ten times smaller; the targets are re-measured
 after it, and step (a) follows.
 
+**Step (b), as built (form 1.4, `docs/canvas-format.md` §13) and measured after it** (receipts
+`reviews/evidence/M6-C6.1c/stepb-after`; p50 / p95 ms):
+
+| | Drags, P cores | Drags, E cores | Navigate, P cores | Navigate, E cores |
+|---|---|---|---|---|
+| the answer's size (was 1,826 / 1,896 kB) | 22 / 214 kB | 22 / 214 kB | 1,831 / 2,015 kB | 1,901 / 2,019 kB |
+| the trip, ask to swapped (was 94 / 136; 171 / 269; 77 / 94; 147 / 163) | 35 / 89 | 58 / 165 | 67 / 80 | 137 / 154 |
+| the swap (was 11; 19) | 0.1 / 0.2 | 0.2 / 0.3 | 0.1 / 0.2 | 0.1 / 0.2 |
+| navigation work per frame p95 (was 20.1; 31.1), long intervals | — | — | 10.4, 0 % | 14.1, 3.7 % |
+| release to frame, E cores (was 293.6 / 315.3; target 100 p95) | | 201.3 / 234.8 | | |
+| an undo's frame, E cores (was 235.5 / 266.8; target 150 p95) | | 152.6 / 197.8 | | |
+
+A drag's answer is now 22 kB: the paths and the segments it did not change are kept. Navigation's answers stay whole
+(every pan or zoom changes every view-pixel point): step (a) is their part. The release to frame on the efficiency
+cores is 50 ms to the commit's answer and 150 ms from it to the frame drawing the committed scene (the change notice,
+the scene's trip of about 58 ms, the wait for a frame, the overlay's rebuild); the next receipts split that part.
+
 **Step (a): the Top and Side overlay in scene units, the view's mapping applied by the GPU.** Today every pan or zoom
 step is a new mapping, so every overlay item is new, the window rebuilds the still part (about 20 / 31 ms) and asks the
 kernel again. With the overlay's geometry in the view plane's units (the plane the Top or Side view projects onto, in
