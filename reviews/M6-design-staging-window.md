@@ -299,6 +299,39 @@ the active view first, the reads after it in their order; nothing reorders write
 carries the views' scene answers (the window asks nothing after its own commit), or the answer is cut down to what
 changed. The step is decided by the numbers, written here before it is built.
 
+**Step (b), measured (receipts `reviews/evidence/M6-C6.1c/stepb-before`, `stepb-split2`; the plan's scene, release,
+pinned both ways, p50 / p95 ms; the trip's parts as the instrumentation names them).**
+
+| Part | Navigate, P cores | Navigate, E cores | Drags, P cores | Drags, E cores |
+|---|---|---|---|---|
+| 1. ask (page → host) | 2.0 / 4.7 | 3.5 / 8.7 | 2.3 / 4.3 | 3.8 / 6.2 |
+| 2. engine queue | 0.0 / 2.9 | 0.0 / 3.2 | 0.0 / 14.6 | 1.6 / 40.0 |
+| 3. build | 2.3 / 2.6 | 4.0 / 5.5 | 2.2 / 2.6 | 3.9 / 7.3 |
+| 4a. to a JSON value | 3.1 / 3.5 | 5.6 / 7.5 | 3.2 / 3.6 | 5.8 / 7.6 |
+| 4b. text encoding (`wire`) | 23.3 / 29.1 | 48.9 / 54.9 | 23.7 / 30.7 | 51.6 / 65.3 |
+| 4c. IPC beyond the encoding (`ipc` − `wire`) | about 20 / 30 | about 39 / 43 | about 30 / 48 | about 54 / 92 |
+| 4d. the page's decode | 11.8 / 16.0 | 19.7 / 23.5 | 11.6 / 14.6 | 20.1 / 24.5 |
+| 5a. parse | 1.4 / 1.9 | 2.0 / 3.2 | 1.4 / 1.9 | 1.9 / 3.1 |
+| 5b. the model's swap (a text comparison of the composition) | 11.1 / 12.0 | 18.7 / 19.6 | 10.7 / 12.6 | 18.7 / 20.2 |
+| the answer's size | 1,896 / 2,015 kB | | 1,826 kB | |
+| total (ask to swapped) | 76.7 / 93.8 | 146.9 / 162.5 | 94.2 / 135.7 | 170.7 / 268.9 |
+
+The queue (2) and the build (3) are small; **the answer's size drives (4) and (5)**: 1.88 MB on the plan's scene, of which
+the staging paths are 1.62 MB (86 %: 200 paths of about 177 view-pixel points), the segments' outlines 197 kB, the frame
+ticks 58 kB (a headless count). A drag of an element changes none of the 200 paths, yet every answer carries them again;
+navigation changes them only because they are in view pixels (step (a)'s part).
+
+**Step (b), decided: the answer is cut down to what changed.** The window's request names the parts it holds; the
+kernel answers the parts whose content changed and names the others as kept. The parts: each staging path (by node), the
+frame ticks (by node), the segments' outlines, and the rest of the answer as one part. Each part carries a stamp (a hash
+of its content as sent); the request lists the stamps the window holds (`known: {part: stamp}`), and the answer gives a
+changed part whole and an unchanged one as `{kept: stamp}`. With step (a) the paths are in plane units, so their stamps
+also survive pans and zooms within a factor of two. The model swaps only the changed parts (the text comparison of the
+whole composition goes: the stamps say what changed). The format change is written in `docs/canvas-format.md` before the
+code (an older answer form refused, not half-read; R15's ceilings for the new form). Expected on a drag's commit: the
+paths and ticks kept, about 0.2 MB sent instead of 1.9, so (4) and (5) about ten times smaller; the targets are re-measured
+after it, and step (a) follows.
+
 **Step (a): the Top and Side overlay in scene units, the view's mapping applied by the GPU.** Today every pan or zoom
 step is a new mapping, so every overlay item is new, the window rebuilds the still part (about 20 / 31 ms) and asks the
 kernel again. With the overlay's geometry in the view plane's units (the plane the Top or Side view projects onto, in
