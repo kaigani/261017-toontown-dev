@@ -637,6 +637,15 @@ class Table:
             return f"a real secondary click on {action[1]}, then {how} on the item"
         if kind == "gesture":
             return await self.gesture(action)
+        if kind == "move":
+            # ("move", screen point function): the real pointer moved there and left (F-83 item 3).
+            x, y = action[1]()
+            front()
+            u32.SetCursorPos(int(x) + 1, int(y))
+            time.sleep(0.1)
+            u32.SetCursorPos(int(x), int(y))
+            time.sleep(0.2)
+            return "the real pointer moved"
         if kind == "key":
             return await self.press_key(action)
         if kind == "none":
@@ -656,10 +665,12 @@ class Table:
             return None
 
     async def gesture(self, action) -> str:
-        _, view, tool, points, mods = action
+        _, view, tool, points, mods = action[:5]
+        # ("gesture", view, tool, points, mods, "double"): a double click at the first point (F-83 item 2).
+        double = len(action) > 5 and action[5] == "double"
         before = json.dumps(await self.last_gesture(view))
         pts = await points()
-        how = await self.input_gesture(view, tool, pts, mods)
+        how = await self.input_gesture(view, tool, pts, mods, double)
         # A wait for a state (D-45): the window's record of the committed gesture; the bound only guards a hang.
         start = time.monotonic()
         rec = None
@@ -683,8 +694,9 @@ class Table:
         self.gesture_answer = None
         return how
 
-    async def input_gesture(self, view: str, tool: str, pts: list, mods: list) -> str:
-        """Real OS input: a left drag through the canvas's view pixels, the modifiers held (Windows)."""
+    async def input_gesture(self, view: str, tool: str, pts: list, mods: list, double: bool = False) -> str:
+        """Real OS input: a left drag through the canvas's view pixels, the modifiers held (Windows); with `double`, a
+        real double click at the first point (two presses within the system's double-click time, F-83 item 2)."""
         box = self.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
                           " if (!e) return null; const b = e.getBoundingClientRect();"
                           " return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()" % json.dumps(f"{view}.canvas"))
@@ -693,6 +705,26 @@ class Table:
         client = [((box["x"] + q[0]) * box["dpr"], (box["y"] + q[1]) * box["dpr"]) for q in pts]
         # Space: the temporary-pan key held through the drag (01 line 831; C61C-R1-01).
         vks = [{"alt": 0x12, "shift": 0x10, "ctrl": 0x11, "space": 0x20}[m] for m in mods]
+        if double:
+            h = front()
+            origin = wintypes.POINT(0, 0)
+            u32.ClientToScreen(h, ctypes.byref(origin))
+            u32.SetCursorPos(int(origin.x + client[0][0]), int(origin.y + client[0][1]))
+            time.sleep(0.15)
+            for vk in vks:
+                u32.keybd_event(vk, 0, 0, 0)
+            try:
+                for i in range(2):
+                    e6._send_button(True)
+                    time.sleep(0.03)
+                    e6._send_button(False)
+                    if i == 0:
+                        time.sleep(0.06)
+            finally:
+                for vk in reversed(vks):
+                    u32.keybd_event(vk, 0, 2, 0)
+            time.sleep(0.3)
+            return "a real double click" + (f" with {'+'.join(mods)} held" if mods else "")
         for vk in vks:
             u32.keybd_event(vk, 0, 0, 0)
         times: dict = {}
@@ -780,6 +812,11 @@ class Table:
                     # (the command, and its parameters derived from the press and release; design notes 3-5).
                     exact = (len(sent) == 1 and want is not None and sent[0].get("command") == want[0]
                              and bool(r["match"](sent[0].get("params") or {}, before)))
+                    click["match"] = exact
+                if r.get("sentMatch"):
+                    # A gesture that sends several commands (the Zoom tool's rectangle, F-83 item 1): a predicate over
+                    # all of them.
+                    exact = bool(r["sentMatch"](sent, before))
                     click["match"] = exact
                 if self.WHO == "agent" and not r.get("match") and r["action"][0] not in ("key", "gesture"):
                     click["declared"] = self.declared
@@ -1171,10 +1208,17 @@ class McpTable(Table):
         env = await e2e.run_cmd(self.s, self.declared["command"], self.declared["params"])
         return f"the declared reference through run_command ({env.get('status')})"
 
-    async def input_gesture(self, view: str, tool: str, pts: list, mods: list) -> str:
-        """An agent's `pointer` gesture, played by the window showing the view (design note 2 §6)."""
+    async def input_gesture(self, view: str, tool: str, pts: list, mods: list, double: bool = False) -> str:
+        """An agent's `pointer` gesture, played by the window showing the view (design note 2 §6); with `double`, the
+        two clicks and the double click at the first point, as the window sends them (F-83 item 2)."""
         events = []
-        for i, (x, y) in enumerate(pts):
+        if double:
+            x, y = pts[0]
+            for _ in range(2):
+                events.append({"type": "down", "x": x, "y": y, "modifiers": mods})
+                events.append({"type": "up", "x": x, "y": y, "modifiers": mods})
+            events.append({"type": "doubleClick", "x": x, "y": y, "modifiers": mods})
+        for i, (x, y) in enumerate([] if double else pts):
             ty = "down" if i == 0 else "up" if i == len(pts) - 1 else "move"
             events.append({"type": ty, "x": x, "y": y, "modifiers": mods})
         env = await e2e.call(self.s, "pointer", {"view": view, "tool": tool, "events": events})
@@ -3264,6 +3308,178 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "setup": tree_setup(view_shown(view), pointer_over(view)), "state": nav_state(view),
                      "effect": panned, "after": drawing_mode, "disabled": None, "family": "scene", "osOnly": True,
                      "mcpReason": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"})
+
+    # ----- M6 C6.1c fix round 3 (ruling F-83 items 1, 2, 3, 5). 02 line 658: "drag a rectangle zooms to fit it"; line
+    # 659: "double-click resets zoom"; 02 §7.5: alternate + click zooms out; 01 line 876: the description is cleared
+    # when the pointer leaves; 01 line 595: Centre on Pointer. Checked at a non-zero pan, a zoom of 1.5 and a view
+    # rotated 37 degrees. A zoom or a pan is view state: no step. -----
+    def navigated_view(view):
+        async def go():
+            await cmd("view.zoom.set", {"viewId": view, "zoom": 1.5})
+            await cmd("view.rotation.set", {"viewId": view, "degrees": 37.0})
+            await cmd("view.pan.set", {"viewId": view, "by": {"x": 40.0, "y": -25.0}})
+            await asyncio.sleep(0.5)
+        return go
+
+    def off_mid(view):
+        # A point off the canvas's middle by a tenth of its size, and a rectangle a quarter of its size around it: a
+        # rectangle smaller than the view zooms in (the Side view's canvas can be short; one larger than the view zooms
+        # out, as it should, run f83-os).
+        cx, cy = canvas_mid(view)
+        w, h = 2 * cx, 2 * cy
+        # At most 40 by 16 view pixels: the MCP form does not know the canvas's size (`canvas_mid` is a fixed point).
+        return cx + w / 10, cy + h / 10, min(w / 4, 40.0), min(h / 4, 16.0)
+
+    def nav_rect(view):
+        async def pts():
+            mx, my, rw, rh = off_mid(view)
+            x0, y0 = mx - rw / 2, my - rh / 2
+            return [(x0 + rw * i / 4, y0 + rh * i / 4) for i in range(5)]
+        return pts
+
+    def nav_point(view):
+        async def pts():
+            mx, my, _, _ = off_mid(view)
+            return [(mx, my), (mx, my)]
+        return pts
+
+    def fits_rect(view):
+        # The two commands of a rectangle in a Top, Side or Camera view: the zoom about the rectangle's middle, then the
+        # middle panned to the view's centre (C61C-R2-01; kernel test c61c_navigation.rs).
+        def check(sent, before):
+            if [c.get("command") for c in sent] != ["view.zoom.set", "view.pan.set"]:
+                return False
+            z, pn = sent[0].get("params") or {}, sent[1].get("params") or {}
+            a, by = z.get("anchor") or {}, pn.get("by") or {}
+            return (z.get("viewId") == view and isinstance(z.get("zoom"), (int, float)) and "x" in a and "y" in a
+                    and pn.get("viewId") == view and "x" in by and "y" in by)
+        return check
+
+    def fitted(b, a, k):
+        # Zoomed in, no step, and centred near where it was: the rectangle's middle is a tenth of the view from the
+        # centre (round 2's defect centred on the middle's canvas pixels taken as a scene point, 808 fields away).
+        cb, ca = json.loads(b["centre"]), json.loads(a["centre"])
+        near = abs(ca["x"] - cb["x"]) < 5 and abs(ca["y"] - cb["y"]) < 5
+        return a["zoom"] > b["zoom"] and a["rev"] == b["rev"] and near
+
+    def zoom_step(steps):
+        def check(params, before):
+            a = params.get("anchor") or {}
+            return params.get("steps") == steps and "x" in a and "y" in a
+        return check
+
+    def reset_zoom(sent, before):
+        # The double click's reset is the last command; before it, the two clicks' steps (in the MCP form one agent
+        # gesture carries the clicks and the double click; in the OS form the double click is a gesture of its own).
+        last = sent[-1] if sent else {}
+        p_ = last.get("params") or {}
+        steps = all(c.get("command") == "view.zoom.set" and "steps" in (c.get("params") or {}) for c in sent[:-1])
+        return last.get("command") == "view.zoom.set" and p_.get("zoom") == 1.0 and "anchor" in p_ and steps
+
+    async def drawing_shown():
+        await cmd("app.mode.set", {"mode": "drawing"})
+        await cmd("window.panel.set", {"panelId": "drawingView", "visible": True})
+        await cmd("view.active.set", {"viewId": "drawingView"})
+        await asyncio.sleep(0.5)
+
+    zoom_views = (("topView", "Top view", "scene"), ("sideView", "Side view", "scene"),
+                  ("cameraView", "Camera view (scene planning)", "scene"), ("drawingView", "Drawing view", None))
+    for view, title, family in zoom_views:
+        shown = drawing_shown if view == "drawingView" else view_shown(view)
+        fam = {"family": family} if family else {}
+        if view != "drawingView":
+            rows.append({"name": f"{title} › the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37°; no step)",
+                         "spec": "02 line 658; ruling F-83 item 1 (C61C-R2-01)",
+                         "action": ("gesture", view, "zoom", nav_rect(view), []),
+                         "expect": ("view.zoom.set", {"viewId": view}), "sentMatch": fits_rect(view), "label": None,
+                         "setup": tree_setup(shown, tool_chosen("zoom"), navigated_view(view)), "state": nav_state(view),
+                         "effect": fitted, "after": drawing_mode, "disabled": None, **fam})
+            rows.append({"name": f"{title} › the Zoom tool's click zooms about the click (pan, zoom 1.5, 37°; no step)",
+                         "spec": "02 §7.5; ruling F-83 item 1",
+                         "action": ("gesture", view, "zoom", nav_point(view), []),
+                         "expect": ("view.zoom.set", {"viewId": view}), "match": zoom_step(1), "label": None,
+                         "setup": tree_setup(shown, tool_chosen("zoom"), navigated_view(view)), "state": nav_state(view),
+                         "effect": zoomed, "after": drawing_mode, "disabled": None, **fam})
+        rows.append({"name": f"{title} › a double click with the Zoom tool resets the zoom (no step)",
+                     "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+                     "action": ("gesture", view, "zoom", nav_point(view), [], "double"),
+                     "expect": ("view.zoom.set", {"viewId": view}), "sentMatch": reset_zoom, "label": None,
+                     "setup": tree_setup(shown, tool_chosen("zoom"), navigated_view(view)), "state": nav_state(view),
+                     "effect": lambda b, a, k: a["zoom"] == 1.0 and a["rev"] == b["rev"], "after": drawing_mode,
+                     "disabled": None, **fam})
+        rows.append({"name": f"{title} › the alternate modifier and a click with the Zoom tool zooms out (no step)",
+                     "spec": "02 §7.5; ruling F-83 item 2",
+                     "action": ("gesture", view, "zoom", nav_point(view), ["alt"]),
+                     "expect": ("view.zoom.set", {"viewId": view}), "match": zoom_step(-1), "label": None,
+                     "setup": tree_setup(shown, tool_chosen("zoom"), navigated_view(view)), "state": nav_state(view),
+                     "effect": lambda b, a, k: a["zoom"] < b["zoom"] and a["rev"] == b["rev"], "after": drawing_mode,
+                     "disabled": None, **fam})
+
+    # F-83 item 3: the drawn description after the pointer leaves a hovered control (01 line 876): empty, and the same
+    # as the agent's read. The real pointer rests on the control until its description is drawn, then moves to the
+    # canvas.
+    def drawn_description():
+        return t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent ?? ''") or ""
+
+    def screen_of_element(ident):
+        r = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                     "?.getBoundingClientRect(); return b && b.width ? {x: b.x + b.width / 2, y: b.y + b.height / 2,"
+                     " dpr: window.devicePixelRatio || 1} : null; })()" % json.dumps(ident))
+        if not r:
+            raise RuntimeError(f"no {ident}")
+        h = window_handle()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+        return origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"]
+
+    def hovered(ident):
+        async def go():
+            front()
+            x, y = screen_of_element(ident)
+            u32.SetCursorPos(int(x) + 1, int(y))
+            await asyncio.sleep(0.1)
+            u32.SetCursorPos(int(x), int(y))
+            for _ in range(40):
+                if drawn_description():
+                    break
+                await asyncio.sleep(0.1)
+            # The status bar's slice read again while the control is hovered (as a frame notice would): it now holds
+            # the description, the state round 2 found left drawn.
+            await cmd("ui.statusBar.get", {})
+        return go
+
+    async def description_state():
+        bar = await cmd("ui.statusBar.get", {})
+        return {"drawn": drawn_description(), "kernel": bar.get("description")}
+
+    for ident, label in (("mainToolbar.drawAid.grid.set", "the Grid button"), ("drawingTools.brush", "the Brush tool")):
+        rows.append({"name": f"status bar › the description of {label} is cleared, as drawn, when the pointer leaves",
+                     "spec": "01 line 876; ruling F-83 item 3 (C61C-R2-03)",
+                     "action": ("move", lambda: screen_of_element("drawingView.canvas")),
+                     "expect": None, "label": None,
+                     "setup": tree_setup(drawing_shown, hovered(ident)), "state": description_state,
+                     "effect": lambda b, a, k: b["drawn"] != "" and a["drawn"] == "" and a["kernel"] == "",
+                     "disabled": None, "osOnly": True,
+                     "mcpReason": "the pointer and the drawn status bar are the person's; the agent reads ui.statusBar.get"})
+
+    # F-83 item 5: a key bound to Centre on Pointer centres on the point under the pointer (01 line 595), the pointer
+    # resting over the Top view's canvas.
+    async def bind_centre_key():
+        await cmd("keymap.set", {"commandId": "view.pan.set", "params": {"atPointer": True}, "keys": "F9",
+                                 "context": "global", "onConflict": "override"})
+
+    async def unbind_centre_key():
+        await cmd("keymap.remove", {"commandId": "view.pan.set", "keys": "F9", "context": "global"})
+        await drawing_mode()
+
+    rows.append({"name": "Top view › a key bound to Centre on Pointer centres on the point under the pointer (no step)",
+                 "spec": "01 line 595; ruling F-83 item 5",
+                 "action": ("key", 0x78, "F9", "topView"),
+                 "expect": ("view.pan.set", {"atPointer": True}), "match": has({"atPointer": True}), "label": None,
+                 "setup": tree_setup(view_shown("topView"), bind_centre_key, pointer_over("topView")),
+                 "state": nav_state("topView"), "effect": panned, "after": unbind_centre_key, "disabled": None,
+                 "family": "scene", "osOnly": True,
+                 "mcpReason": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"})
 
     # F-81 item 3 (round 1's step 3): after a real pan and a real zoom of the Top view, the picked element moves by a real
     # Select drag from inside its furniture box: the drag's place is the panned and zoomed view's.

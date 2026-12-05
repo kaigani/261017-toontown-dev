@@ -539,7 +539,9 @@ pub(crate) struct PanParams {
     needs_project,
     example(title = "Centre the view on a drawing point", params = r#"{"viewId": "drawingView", "centre": {"x": 100, "y": 50}}"#),
     example(title = "Pan by 40 pixels to the right", params = r#"{"by": {"x": 40, "y": 0}}"#),
-    gui = "Grabber tool; Space-drag; View > Centre on Pointer / Recentre (M4 C4.2)",
+    gui = "Grabber tool; Space-drag; View > Centre on Pointer (a key bound to it centres on the point under the \
+           pointer; the menu item on the pointer's last position over the view's canvas, where it left for the menu \
+           bar: SI-242, ruling F-83 item 5) / Recentre (M4 C4.2)",
 )]
 pub(crate) fn view_pan_set(cx: &mut Cx, p: PanParams) -> Result<ViewTransform, CommandError> {
     exactly_one(&[("centre", p.centre.is_some()), ("by", p.by.is_some()), ("atPointer", p.at_pointer)])?;

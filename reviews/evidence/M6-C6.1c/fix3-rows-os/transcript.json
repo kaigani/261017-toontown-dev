@@ -1,0 +1,578 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 658; ruling F-83 item 1 (C61C-R2-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 9.5625,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": -33,
+                "y": -10
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a double click with the Zoom tool resets the zoom (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": -1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Side view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 658; ruling F-83 item 1 (C61C-R2-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "zoom": 6.46875,
+              "anchor": {
+                "x": 198,
+                "y": 41
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "sideView",
+              "by": {
+                "x": -33,
+                "y": -6.5
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Side view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": 1,
+              "anchor": {
+                "x": 198,
+                "y": 39
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Side view \u203a a double click with the Zoom tool resets the zoom (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "zoom": 1,
+              "anchor": {
+                "x": 198,
+                "y": 39
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Side view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "sideView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "sideView",
+              "steps": -1,
+              "anchor": {
+                "x": 198,
+                "y": 39
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view (scene planning) \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 658; ruling F-83 item 1 (C61C-R2-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "zoom": 31.125,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "cameraView",
+              "by": {
+                "x": -83,
+                "y": -43.5
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view (scene planning) \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": 1,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view (scene planning) \u203a a double click with the Zoom tool resets the zoom (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "zoom": 1,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view (scene planning) \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "cameraView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "cameraView",
+              "steps": -1,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Drawing view \u203a a double click with the Zoom tool resets the zoom (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "drawingView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "zoom": 1,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Drawing view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "drawingView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "drawingView",
+              "steps": -1,
+              "anchor": {
+                "x": 498,
+                "y": 265
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a the description of the Grid button is cleared, as drawn, when the pointer leaves: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 876; ruling F-83 item 3 (C61C-R2-03))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a the description of the Brush tool is cleared, as drawn, when the pointer leaves: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 876; ruling F-83 item 3 (C61C-R2-03))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a key bound to Centre on Pointer centres on the point under the pointer (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 595; ruling F-83 item 5)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "atPointer": true
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "atPointer": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-a3kgn1nv\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-a3kgn1nv\\D39-recent.animpkg",
+      "before": "",
+      "afterClose": "",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  }
+]
