@@ -13,7 +13,7 @@ async def check(t,n,D,old):
   def click():
    D.front();D.e6._send_button(True);time.sleep(.06);D.front();D.e6._send_button(False)
   async def stop(label):
-   await asyncio.sleep(.4);out['stops'].append({'at':label,'kernel':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
+   await asyncio.sleep(1.5);out['stops'].append({'at':label,'kernel':await c('ui.statusBar.get',{}),'drawn':t.cdp.js("document.querySelector('[data-tt-id=\"status.description\"]')?.textContent")})
   h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);out['menus']=labels;view=D.u32.GetSubMenu(bar,labels.index('View'));items=D.menu_labels(view);out['viewItems']=items
   if n==9:
    old.key(0x12)
@@ -36,5 +36,9 @@ async def check(t,n,D,old):
     old.key(0x1b);at(view,items.index('Status Bar'));click()
    await stop(close+' closed');await c('ui.statusBar.set',{'visible':True})
   out['toolbarIds']=t.cdp.js("[...document.querySelectorAll('button[data-tt-id]')].filter(e=>e.closest('[role=toolbar]')).map(e=>({id:e.dataset.ttId,title:e.title,rect:e.getBoundingClientRect().toJSON()}))")
+  if n==8:
+   ratio=t.cdp.js('devicePixelRatio');o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o))
+   b=out['toolbarIds'][0]['rect'];move(o.x+(b['x']+b['width']/2)*ratio,o.y+(b['y']+b['height']/2)*ratio);await stop('toolbar Grid')
+   move(o.x+700*ratio,o.y+500*ratio);await stop('nothing')
  except Exception as ex:out['error']=str(ex)
  return out

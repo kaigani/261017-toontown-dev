@@ -1,0 +1,42 @@
+{
+  "step": 9,
+  "stops": [],
+  "menus": [
+    "File",
+    "Edit",
+    "View",
+    "Drawing",
+    "Colour",
+    "Element",
+    "Animation",
+    "Play",
+    "Window",
+    "Help"
+  ],
+  "viewItems": [
+    "Drawing Mode",
+    "Staging Mode",
+    "Switch Active View",
+    "",
+    "Zoom In",
+    "Zoom Out",
+    "Reset Zoom",
+    "Rotate View Clockwise",
+    "Rotate View Counter-clockwise",
+    "Reset Rotation",
+    "Recentre",
+    "Reset View",
+    "",
+    "Previous Frame",
+    "Next Frame",
+    "Previous Drawing",
+    "Next Drawing",
+    "",
+    "Status Bar",
+    "Main Toolbar",
+    "Full Screen",
+    "",
+    "Staging Display"
+  ],
+  "error": "no answer to Runtime.evaluate"
+}
