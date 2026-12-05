@@ -84,7 +84,7 @@ async def check(t,n,D,old,c,out,move,hold):
  if n==10:
   await c('view.type.set',{'viewId':v,'type':'camera'});await c('view.zoom.set',{'viewId':v,'zoom':.5});await c('edit.selection.set',{'context':'staging','ids':[eid]});await asyncio.sleep(1)
   def middle():
-   b=scene()['staging']['furniture']['box'];return at([(b[0]+b[2])/2,(b[1]+b[3])/2])
+   f=scene()['staging']['furniture'];b=f.get('box');return at([(b[0]+b[2])/2,(b[1]+b[3])/2] if b else [sum(p[0] for p in f['corners'])/4,sum(p[1] for p in f['corners'])/4])
   a=middle();await c('edit.selection.set',{'context':'staging','ids':[]});move(*a);button(True);button(False);await asyncio.sleep(.5);await state('camera pick')
   for tool in ('select','rotate','scale','nudge','coarse nudge','side move'):
    if tool=='side move':await c('view.type.set',{'viewId':v,'type':'side'})

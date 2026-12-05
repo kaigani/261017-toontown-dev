@@ -30,6 +30,7 @@ def drag(pid,pts,seconds,hold_s,times):
  for p in pts[1:]:move(*p,seconds/max(1,len(pts)-1))
  time.sleep(hold_s);front();times['release']=time.monotonic();D.e6._send_button(False)
 D.e6.os_drag=drag
+m.e6.os_drag=drag
 base=ROOT/'source/review-c61c-r2/runtime';base.mkdir(exist_ok=True)
 _orig=tempfile.mkdtemp
 def local_temp(*a,**kw):
