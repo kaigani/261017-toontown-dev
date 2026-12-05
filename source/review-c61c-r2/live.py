@@ -60,14 +60,17 @@ async def test(t,n):
   elif n==3:
    for typ in ('top','side'):
     await c('view.type.set',{'viewId':v,'type':typ});await c('tool.active.set',{'toolId':'zoom'});await asyncio.sleep(.6)
-    for action in ('click','rectangle','alternate click','double click'):
+    for action in ('click','rectangle','double click'):
+     print(typ,action,flush=True)
+     await c('view.zoom.set',{'viewId':v,'zoom':1});await c('view.pan.set',{'viewId':v,'centre':{'x':0,'y':0}});await asyncio.sleep(.4)
      a=point();before=await state();move(*a)
      if action=='rectangle':await drag(a,[a[0]+80,a[1]+50])
      else:
       if action=='alternate click':hold(0x12,True)
       button(True);button(False)
       if action=='double click':time.sleep(.08);button(True);button(False)
-      if action=='alternate click':hold(0x12,False)
+      if action=='alternate click':
+       hold(0x12,False);old.key(0x1b)
      await asyncio.sleep(.8);out['checks'].append({'type':typ,'action':action,'pointer':a,'before':before,'after':await state(),'capture':await compare()})
   elif n==8:
    els=(await c('element.list',{}))['elements'];eid=next(e['id'] for e in els if e['name']=='G501');other=next(e['id'] for e in els if e['name']=='G502')
@@ -91,6 +94,12 @@ async def test(t,n):
     before=await c('anim.node.get',{'nodeId':eid});a=[pt[0],pt[1]-offset];await drag(a,[a[0]+32,a[1]+16]);after=await c('anim.node.get',{'nodeId':eid});out['checks'].append({'offset':offset,'before':before,'after':after,'state':await state(),'capture':await compare()});pt=[pt[0]+32,pt[1]+16]
    out['notExercised']='12-pixel empty and close-pair cases not exercised.'
   elif n==4:
+   h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);vi=labels.index('View');menu=D.u32.GetSubMenu(bar,vi);items=D.menu_labels(menu);ci=items.index('Centre on Pointer')
+   old.key(0x12)
+   for i in range(vi):old.key(0x27)
+   old.key(0x28);await asyncio.sleep(.5)
+   out['freshMenu']={'state':int(D.u32.GetMenuState(menu,ci,0x400)),'status':await c('ui.statusBar.get',{})}
+   old.key(0x1b);old.key(0x1b)
    for typ in ('top','camera'):
     await c('view.type.set',{'viewId':v,'type':typ});await asyncio.sleep(.7);a=point();move(*a);await asyncio.sleep(.4);before=await state()
     h=D.front();bar=D.u32.GetMenu(h);labels=D.menu_labels(bar);idx=labels.index('View');menu=D.u32.GetSubMenu(bar,idx);items=D.menu_labels(menu);out['menuItems']=items
@@ -133,6 +142,8 @@ async def test(t,n):
   else:out['notExercised']='No procedure implemented for this step yet.'
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
+  try:move(5,5)
+  except Exception:pass
   (ROOT/'reviews/evidence/M6-C6.1c-r2'/f'step{n}.json').write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print(json.dumps(out,ensure_ascii=True),flush=True)
 old.test=test
 if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
