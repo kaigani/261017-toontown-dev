@@ -16,6 +16,7 @@ import { TextPanel } from './TextPanel';
 import { TimelinePanel } from '../timeline/TimelinePanel';
 import { CellsPage } from './CellsPage';
 import { ExposureSheetPanel } from '../xsheet/ExposureSheetPanel';
+import { FunctionEditorPanel } from '../functionEditor/FunctionEditorPanel';
 import { useRenderProbe } from '../state/renderProbe';
 
 export function PanelBody({ panelId }: { panelId: string }) {
@@ -29,6 +30,7 @@ export function PanelBody({ panelId }: { panelId: string }) {
   if (panelId === 'timeline') return <TimelinePanel />;
   if (panelId === 'xsheet') return <ExposureSheetPanel />;
   if (panelId === 'cells') return <CellsPage />;
+  if (panelId === 'functionEditor') return <FunctionEditorPanel />;
   if (info?.view) return <ViewPanel panelId={panelId} />;
   return (
     <div
