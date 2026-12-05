@@ -125,6 +125,18 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
   report within 58 ms, the blank view before and after an edit (`reviews/evidence/M6-C6.1c/context-loss`); the code
   paths of both back ends (no restore handler, no message). Not verified: a loss from the driver or the device (only the
   forced loss was run), the WebGPU back end's loss in the running application, and macOS.
+- **Playback's reads per frame (ruling F-82 item 4; M11 C11.1).** While playback runs the window sends about eleven
+  reads per played frame (about 270 a second at 24 fps). On the workstation, counted over 5 s of playback through the
+  debugging port, with the default layout (`reviews/M6-C6.1c-handoff-r2.md` §1):
+  - `cell.selection.get` 3.3 a frame and `ui.statusBar.get` 1.4;
+  - once a frame each: `element.get`, `xsheet.exposures.get`, `element.drawing.list` and `draw.viewMapping.get`;
+  - the camera list's `anim.camera.list` and `anim.camera.current.get`, removed in C6.1c's fix round;
+  - the UI tree report, once a frame.
+
+  The components that show the current cell re-read it on every frame by E-84's design. Carrying the current cell's
+  facts in one per-frame notice, in place of several reads, changes that design and goes to M11 C11.1. On a GPU-less
+  runner the D-39 playStop row's time ranged from 9.7 to 503.1 s. C6.2b bounds the queue (one read in flight per
+  component and kind, F-82 item 3); this item is the cut in the reads themselves.
 - **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
   frame while navigating is 8.4 / 12.9 ms p95 (performance / efficiency cores) against 8 ms, long intervals 0 %
   (`reviews/M6-C6.1c-handoff.md` §4; design note 4 §8.4). A pan or a zoom within the bucket keeps every anchored item;
