@@ -44,6 +44,15 @@ own command for the press, run as a dry run, and the path drawn from its staged 
 builder); never a command per move; the committed path equals the last preview (a three-way row in
 `c62a_motion_tool`: the preview, the window's release with the grab, the agent's command; ruling F-62).
 
+**Round 1 (ruling F-67 item 1, C62A-R1S-02).** The place a click on the path names is found on the drawn geometry, not by
+time: `scene_overlay::path_place_near` searches each curve segment (32 samples, then a golden-section refinement) in
+view pixels and answers `{segment, s}`; the press's grab is `{kind: "path", nodeId, segment, s}` and the release sends
+`anim.path.point.add {kind: "control", at: {segment, s}}` (05 lines 709-711). The geometry is the path's own curve
+carried to the sampled origin by the offset between the two at each keyframe, interpolated along the keyframe segment
+(`PathGeometry`). A constant segment (05 §9.3: drawn, not travelled) is drawn from that geometry in the views' polyline
+(its time samples all sit at its first keyframe); its dashed style is the window's (C6.2b). Tests: a constant segment,
+and a segment travelled within one frame clicked an eighth of the way along.
+
 ## 3. Motion-point selection (`anim.path.point.select`, 05 §9.6)
 
 `{pointIds?, nodeId?, relation?, moveCurrentFrame = true}`: `pointIds` selects those points (one node's; `channelId/
@@ -93,6 +102,20 @@ camera), so the editor shows nothing only when that node has no channels (a soun
 `anim.notFound`. `projection` is `""` for a channel that is not the motion path (the declared type is a string). Tests:
 `tests/c62a_function_editor.rs`.
 
+**Round 1 (ruling F-67 item 2, C62A-R1S-03): Sync and the selected frames.** 05 line 835: Sync "keeps the editor's selected
+frame and the scene's current frame synchronised"; the scene's current frame is the one state (plan §11: the editor holds
+no frame of its own while synchronised). Settling (`function_editor::follow`, before the state is observed) keeps it:
+
+- **Turning Sync on:** the selected frames become the current frame at that moment.
+- **With Sync on, a change of the current frame** (any command): the selected frames become the new current frame.
+- **The editor's selection** is the `functionEditor` edit context's (`edit.selection.set {context: "functionEditor"}`,
+  `anim.path.point.select`; the plot's selection in the window sends the former): a change of it sets the selected
+  frames to the scene frames of its keys and keyframes in the shown channel; with Sync on, the current frame moves to
+  the first of them.
+- **With Sync off** a change of the current frame leaves the selected frames.
+
+No gap is left for the window: the plot's selection is `edit.selection.set` in the `functionEditor` context.
+
 ## 5. The plot answer (F-33)
 
 A host read on the document thread, as the Timeline's and the Exposure Sheet's views (`ExecutorHandle::function_plot`,
@@ -128,6 +151,13 @@ committed curve equals the last preview (`c62a_function_plot`). **Budget** (rele
 `reviews/evidence/M6-C6.2a/f59-plot`): the 1,000-key channel at 1,000 columns 6.9 / 7.3 ms p50 / p95 on the performance
 cores and 13.0 / 15.5 ms on the efficiency cores (at most 20 ms: met), 16.6 and 16.3 times the 10-key channel (at most
 50: met). The CI shape (release, the properties job): at most 50 times, at most 200 ms.
+
+**Round 1 (F-67 item 3, C62A-R1S-04; F-70 item 1, C62A-R1-02).** A path projection plots the effective position (05 line
+836): the static offset's coordinate is added to the curve, the keys and the control points, and a previewed drag writes
+the animated value that gives the dragged effective value (the offset subtracted). The sample count of a span that is a
+whole number of steps keeps its end sample (a quotient within 1e-9 of a whole number counts as it; the last sample is
+the range's end exactly): `anim.function.sample`, `anim.path.sample`, the views' path polyline and the plot's first
+column share the rule (`anim_eval::step_count`).
 
 ## 6. Tests
 

@@ -155,6 +155,13 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
   A CI shape test (`c62a_key_shape`) and a debug test that the key fast path is taken keep the result from slipping
   back.
 
+**`commit-oracle` in the release properties job (ruling F-67 item 6).** The step "Keyed key add shape (release)"
+(`c62a_key_shape`, `c62a_function_plot`) runs without the feature on purpose: it measures timing shapes (the keyed add
+against the unkeyed one, the undo against the add, the plot of 1,000 keys against 10), and the oracle computes every
+commit a second time by the general path, which would inflate the measured times and change the ratios its bounds were
+set from (D-45). The oracle runs where correctness is the point: every debug test build (`check`, both systems) and the
+release differential step (`c62a_key_differential`, 256 cases, `--features test-hooks,commit-oracle`).
+
 ## 9. Checks only a person can make
 
 (`reviews/manual/M6/`, at each window handoff)
