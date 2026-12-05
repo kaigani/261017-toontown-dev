@@ -1,0 +1,40 @@
+   Compiling tt-executor v0.0.1 (C:\Users\kaiga\work\review\m6-c62a-r1\crates\executor)
+warning: unused import: `ExecutorConfig`
+  --> crates\executor\tests\c62a_r2_sync.rs:11:19
+   |
+11 | use tt_executor::{ExecutorConfig, ExecutorHandle};
+   |                   ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `PEG` is never used
+  --> crates\executor\tests\c62a_r2_sync.rs:14:7
+   |
+14 | const PEG: &str = "scene:\"Intro\"/element:\"Bob-P\"";
+   |       ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `id` is never used
+  --> crates\executor\tests\c62a_r2_sync.rs:16:4
+   |
+16 | fn id(h: &ExecutorHandle, r: &str) -> String {
+   |    ^^
+
+warning: function `panel_visible` is never used
+  --> crates\executor\tests\c62a_r2_sync.rs:24:4
+   |
+24 | fn panel_visible(h: &ExecutorHandle) -> bool {
+   |    ^^^^^^^^^^^^^
+
+warning: `tt-executor` (test "c62a_r2_sync") generated 4 warnings (run `cargo fix --test "c62a_r2_sync" -p tt-executor` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+     Running tests\c62a_r2_sync.rs (target\debug\deps\c62a_r2_sync-77b6397415df2fa8.exe)
+
+running 2 tests
+toontown: system fonts read in 6 ms (169 faces)
+test the_editors_selection_is_its_contexts_and_sync_moves_the_frame_to_it ... ok
+test sync_keeps_the_selected_frame_and_the_current_frame_together ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
