@@ -107,7 +107,25 @@
         "agentHash": "502415757b540133e20d45ea63ee1dca56f9ecbf33dba209680f47eb836482e1",
         "windowHash": "502415757b540133e20d45ea63ee1dca56f9ecbf33dba209680f47eb836482e1",
         "difference": null
-      }
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          639.9999999999995,
+          343.5000000000001
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
+      },
+      "namedEnclosedElements": [
+        "G500",
+        "G501"
+      ]
     },
     {
       "type": "top",
@@ -215,6 +233,20 @@
         "agentHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "windowHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          639.9999999999995,
+          343.5
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     },
     {
@@ -323,6 +355,20 @@
         "agentHash": "51aee5b68b2171eed50e8147a8c3021df677fb8266260747a6b00ef283ac1fe6",
         "windowHash": "51aee5b68b2171eed50e8147a8c3021df677fb8266260747a6b00ef283ac1fe6",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          640.0000000000005,
+          343.50000000000045
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     },
     {
@@ -431,6 +477,20 @@
         "agentHash": "e1d48869002db7558277d2ea9d8784dedd5e2206443a656fe6f6ae8758827124",
         "windowHash": "e1d48869002db7558277d2ea9d8784dedd5e2206443a656fe6f6ae8758827124",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          639.9999999999995,
+          343.5000000000001
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     },
     {
@@ -539,6 +599,20 @@
         "agentHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "windowHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          639.9999999999995,
+          343.5
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     },
     {
@@ -625,6 +699,20 @@
         "agentHash": "0caf1395b619c1673dc4c95ea16ada524a3af33f3d971e441b2570bfa180050a",
         "windowHash": "0caf1395b619c1673dc4c95ea16ada524a3af33f3d971e441b2570bfa180050a",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          639.9999999999995,
+          343.5000000000001
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     },
     {
@@ -711,6 +799,20 @@
         "agentHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "windowHash": "80d7ed94db577f862a6d79a60c2d127682b0e62f523b1e42f509a9f9753625cb",
         "difference": null
+      },
+      "fitCheck": {
+        "rectangleSceneMiddleInFinalPixels": [
+          640.0,
+          343.5
+        ],
+        "viewMiddle": [
+          640.0,
+          343.5
+        ],
+        "fittedRegionSize": [
+          1099.2,
+          687.0
+        ]
       }
     }
   ],
