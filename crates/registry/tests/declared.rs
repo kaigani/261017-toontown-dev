@@ -83,8 +83,9 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
     assert!(get("print.run").scopes.contains(&Scope::Print));
     assert!(DECLARED.iter().all(|c| c.decl.id != "prefs.set"), "implemented in M4 C4.1");
     // `timeline.rows.list` was the sample until M5 C5.1a implemented it, `xsheet.display.set` until M5 C5.2a,
-    // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a.
-    assert!(get("anim.bone.delete").needs_project);
+    // `anim.flip.apply` until M6 C6.1a, `anim.channel.paste` until M6 C6.2a, `anim.bone.delete` until M6 C6.3a.
+    assert!(get("colour.palette.create").needs_project);
+    assert!(DECLARED.iter().all(|c| c.decl.id != "anim.bone.delete"), "implemented in M6 C6.3a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.channel.paste"), "implemented in M6 C6.2a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "anim.flip.apply"), "implemented in M6 C6.1a");
     assert!(DECLARED.iter().all(|c| c.decl.id != "xsheet.display.set"), "implemented in M5 C5.2a");
@@ -97,11 +98,12 @@ fn declarations_carry_owner_scopes_project_rule_undo_and_gui() {
 fn parameter_constraints_come_from_the_spec() {
     let at = |id: &str| declared_schema(DECLARED.iter().position(|c| c.decl.id == id).unwrap(), false);
     // `cell.select` was the example until M3 C3.1 implemented it, `timeline.currentFrame.move` until M5 C5.1a,
-    // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a.
-    let p = at("anim.bone.delete");
-    assert_eq!(p["properties"]["children"]["enum"], json!(["reparent", "delete"]));
-    assert_eq!(p["properties"]["children"]["default"], "reparent");
-    let e = validate_params("anim.bone.delete", &p, &json!({ "children": "x" })).unwrap_err();
+    // `xsheet.lightTable.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.delete` until M6 C6.3a.
+    let p = at("colour.palette.set");
+    assert_eq!(p["properties"]["mode"]["enum"], json!(["merge", "replace"]));
+    assert_eq!(p["properties"]["mode"]["default"], "merge");
+    let e = validate_params("colour.palette.set", &p, &json!({ "paletteId": "pl_1", "palette": {}, "mode": "x" }))
+        .unwrap_err();
     assert_eq!(e.code, "arg.invalid");
     let p = at("lipsync.settings.set");
     assert_eq!(p["properties"]["minHoldFrames"]["minimum"], 0);
@@ -113,8 +115,7 @@ fn parameter_constraints_come_from_the_spec() {
         (p["properties"]["stepWidth"]["minimum"].clone(), p["properties"]["stepWidth"]["maximum"].clone()),
         (json!(5), json!(100))
     );
-    let p = at("anim.bone.rest.set");
-    assert_eq!(p["properties"]["length"]["minimum"], 0.01);
+    // `anim.bone.rest.set`'s length minimum was the decimal example until M6 C6.3a implemented it.
 }
 
 /// Scalar leaves of a value, as JSON Pointers.
@@ -193,7 +194,8 @@ fn generated_schemas_reject_every_mutated_leaf_and_unknown_member() {
         }
     }
     println!("mutated leaves {}, unknown members {}, model-typed parts {}", checked.0, checked.1, checked.2);
-    assert!(checked.0 > 2000 && checked.1 > 1000, "{checked:?}");
+    // The floors fall as later checkpoints implement stubs (M6 C6.3a: 2722 leaves, 968 unknown members).
+    assert!(checked.0 > 2000 && checked.1 > 800, "{checked:?}");
 }
 
 /// Every placeholder (a position the owning section leaves undefined) is strict and belongs to a recorded spec issue.
