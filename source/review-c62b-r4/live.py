@@ -43,7 +43,14 @@ async def test(t,n):
     old.key(0x1b)
    button(False)
    if mod:hold(mod,False)
-   if mod==0x12:old.key(0x1b);old.key(0x1b)
+   if mod==0x12:
+    old.key(0x1b);old.key(0x1b)
+    class GUI(ctypes.Structure):
+     _fields_=[('cbSize',ctypes.c_uint),('flags',ctypes.c_uint),('windows',ctypes.c_void_p*6),('rect',D.wintypes.RECT)]
+    g=GUI();g.cbSize=ctypes.sizeof(g)
+    if not D.u32.GetGUIThreadInfo(0,ctypes.byref(g)):raise RuntimeError('cannot check native menu state')
+    out['menuFlagsAfterAlt']=g.flags
+    if g.flags & 0x1c:raise RuntimeError('native menu remains active after Alt')
    await asyncio.sleep(.6)
   def controls():return js("[...document.querySelectorAll('[data-tt-id^=\"functionEditor\"]')].map(e=>({id:e.dataset.ttId,text:e.tagName==='CANVAS'?'':e.textContent,value:e.value,disabled:e.disabled})).filter(e=>e.id!=='functionEditor')")
   def summary():return json.loads(js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')?.getAttribute('data-tt-value')||'null'"))
@@ -69,6 +76,7 @@ async def test(t,n):
    else:old.key(0x1b if finish=='escape' else 0x0d)
    await asyncio.sleep(.4)
   async def snap(label):
+   out.setdefault('stagingChecks',[]).append({'label':label,'selection':await c('edit.selection.get',{'context':'staging'})})
    q=await state(label);q['fullplot']=fullplot();q['selection']=await c('edit.selection.get',{'context':'functionEditor'});q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{})
    if True:
     import base64
