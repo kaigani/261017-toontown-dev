@@ -97,7 +97,17 @@ The section in `docs/canvas-format.md` (form 1.9) holds the details. In outline:
 - The 2D back end does it per vertex before drawing.
 
 Nothing else changes in how a mesh is drawn: the colour slots, gradients (their unit map applied to the rest-space
-point, so a gradient follows the skin as in the kernel's render, design note 11 §4.3). A skin carries no bitmap reference (§1).
+point, so a gradient follows the skin). A skin carries no bitmap reference (§1).
+
+**Correction (C6.3a):** an earlier version said the window's gradient always follows the skin "as in the kernel's
+render". At the time the kernel's render kept every gradient rigid, so the two disagreed, and neither honoured 03 §7.5.
+A swatch's *deformable* flag chooses:
+- **On:** the fill warps with the skin (the unit map on the rest-space point, as written above).
+- **Off:** it keeps its undeformed mapping (the unit map on the deformed point).
+
+The payload says which with TTSK 1.1's rigid-fill bit (`docs/canvas-format.md` §18.2, written before its code; test
+"the_payload_flags_a_gradient_record_whose_swatch_is_not_deformable"). The kernel's renders follow the same flag
+(design note 11 §4.3).
 
 ## 5. Long weight computations (F-93)
 

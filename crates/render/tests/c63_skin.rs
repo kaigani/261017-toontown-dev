@@ -1,6 +1,6 @@
-//! M6 C6.3 (builder), TTSK 1.0 (`docs/canvas-format.md` §18; design note M6-design-skinning §2): the skin payload's
-//! golden corpus (a vector skin and a bitmap skin, each round-tripping byte for byte), the header fields carried through,
-//! and the validation matrix (S1-S10).
+//! M6 C6.3 (builder), TTSK 1.1 (`docs/canvas-format.md` §18; design note M6-design-skinning §2): the skin payload's
+//! golden corpus (a vector skin, with a rigid gradient fill's record flag (§18.2, 03 §7.5), and a bitmap skin, each
+//! round-tripping byte for byte), the header fields carried through, and the validation matrix (S1-S10).
 //!
 //! The corpus lives in `desktop/src/canvas/testdata/skin/` for the window's decoder too. `TT_UPDATE_CANVAS_CORPUS=1`
 //! rewrites it; otherwise every file is compared byte for byte.
@@ -63,6 +63,7 @@ fn to_json(p: &SkinPayload) -> Value {
                 "kind": "bitmap", "width": width, "height": height, "quad": quad, "imageId": image_id, "slot": slot,
             }),
         }).collect::<Vec<_>>(),
+        "recordFlags": p.record_flags,
         "weights": p.weights,
     })
 }
@@ -83,7 +84,8 @@ fn weights(n: usize) -> Vec<f32> {
         .collect()
 }
 
-/// A vector skin: a fill (two triangles) and a stroke's outline (one triangle, the stroke flag), two bones.
+/// A vector skin: a fill (two triangles), a stroke's outline (one triangle, the stroke flag) and a gradient fill whose
+/// swatch is not deformable (one triangle, its record's rigid-fill flag, TTSK 1.1), two bones.
 fn vector() -> SkinPayload {
     let v = |x: f32, y: f32, slot: u16, flags: u16| Vertex { x, y, slot, flags };
     let records = vec![
@@ -97,6 +99,13 @@ fn vector() -> SkinPayload {
                 v(100.0, 60.0, 1, VERTEX_STROKE),
                 v(0.0, 70.0, 1, VERTEX_STROKE),
             ],
+            indices: vec![0, 1, 2],
+        },
+        Record::Gradient {
+            radial: false,
+            drawing_to_unit: [0.005, 0.0, 0.0, 0.005, 0.5, 0.5],
+            stops: vec![(0.0, [255, 255, 255, 255]), (1.0, [0, 0, 255, 255])],
+            vertices: vec![v(-100.0, -60.0, 2, 0), v(100.0, -60.0, 2, 0), v(0.0, -90.0, 2, 0)],
             indices: vec![0, 1, 2],
         },
     ];
@@ -113,9 +122,11 @@ fn vector() -> SkinPayload {
         slots: vec![
             Slot { id: "co_fill".into(), kind: SlotKind::Solid, rgba: [200, 40, 40, 255] },
             Slot { id: "co_line".into(), kind: SlotKind::Solid, rgba: [0, 0, 0, 255] },
+            Slot { id: "co_sky".into(), kind: SlotKind::Gradient, rgba: [128, 128, 255, 255] },
         ],
         records,
-        bounds: [-100.0, -50.0, 100.0, 70.0],
+        record_flags: vec![0, 0, 1],
+        bounds: [-100.0, -90.0, 100.0, 70.0],
         weights: weights(n),
     }
 }
@@ -140,6 +151,7 @@ fn bitmap() -> SkinPayload {
         bone_count: 2,
         slots: vec![Slot { id: "banks/bk_1/dr_1/node.png".into(), kind: SlotKind::Texture, rgba: [90, 120, 200, 255] }],
         records,
+        record_flags: vec![0],
         bounds: [-40.0, -20.0, 40.0, 20.0],
         weights: weights(n),
     }
@@ -159,9 +171,10 @@ fn the_vector_and_bitmap_skins_round_trip_byte_for_byte() {
 #[test]
 fn weights_follow_the_records_vertices() {
     let p = positions(&vector().records);
-    assert_eq!(p.len(), 4 + 3);
+    assert_eq!(p.len(), 4 + 3 + 3);
     assert_eq!(p[0], [-100.0, -50.0]);
     assert_eq!(p[4], [-100.0, 60.0], "the stroke's mesh after the fill's");
+    assert_eq!(p[7], [-100.0, -60.0], "the gradient's mesh after the stroke's");
 }
 
 #[test]
@@ -178,13 +191,27 @@ fn the_encoder_refuses_what_the_format_cannot_hold() {
     assert!(encode_skin(&p).is_err(), "an element id of the wrong length");
     let mut p = vector();
     p.records.push(Record::Bitmap { width: 8, height: 4, quad: [0.0; 8], image_id: "img".into(), slot: 0 });
+    p.record_flags.push(0);
     assert!(encode_skin(&p).is_err(), "a bitmap reference (§18.2)");
+    let mut p = vector();
+    p.record_flags.pop();
+    assert!(encode_skin(&p).is_err(), "a record without its flags");
+}
+
+/// TTSK 1.1 (§18.2): the payload says minor 1, and a gradient record's rigid-fill bit reads back as written (the
+/// vector corpus's third record).
+#[test]
+fn the_rigid_fill_flag_is_carried_in_the_record_header() {
+    let b = encode_skin(&vector()).unwrap();
+    assert_eq!(u16::from_le_bytes([b[6], b[7]]), 1, "minor 1");
+    assert_eq!(decode_skin(&b).unwrap().record_flags, vec![0, 0, 1]);
 }
 
 /// A valid empty payload with one bitmap reference appended (and the record count set to 1): only S7 refuses it.
 fn with_bitmap_reference() -> Vec<u8> {
     let mut p = vector();
     p.records.clear();
+    p.record_flags.clear();
     p.weights.clear();
     p.bounds = [0.0; 4];
     let mut b = encode_skin(&p).unwrap();

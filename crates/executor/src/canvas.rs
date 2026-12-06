@@ -297,6 +297,17 @@ pub(crate) fn skin_encode(
 ) -> Result<Vec<u8>, CommandError> {
     let c = &src.canvas;
     let SkinParts { records, slots, rev, .. } = parts;
+    // TTSK 1.1's rigid-fill bit (§18.2): a gradient record whose swatch is not deformable (03 §7.5).
+    let record_flags = records
+        .iter()
+        .map(|r| match r {
+            tt_render::canvas::Record::Gradient { vertices, .. } => {
+                let colour = vertices.first().and_then(|v| slots.get(usize::from(v.slot))).map(|s| s.id.as_str());
+                u16::from(colour.is_some_and(|id| !crate::commands::render_skin::swatch_deformable(&c.doc, id)))
+            }
+            _ => 0,
+        })
+        .collect();
     let ulid = |id: &Id| id.as_str().split_once('_').map_or(id.as_str(), |(_, u)| u).to_owned();
     let payload = tt_render::skin::SkinPayload {
         generation,
@@ -310,6 +321,7 @@ pub(crate) fn skin_encode(
         bounds: canvas::bounds(&records),
         slots,
         records,
+        record_flags,
         weights,
     };
     tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))

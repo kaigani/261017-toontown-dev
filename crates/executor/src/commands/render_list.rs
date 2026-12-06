@@ -485,14 +485,26 @@ pub(crate) fn items(
             _ => {
                 let zones: BTreeMap<String, crate::planar::LayerZones> =
                     crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
+                if en.skin.is_some() {
+                    b.tags = Some(Vec::new());
+                }
                 b.nodes(d.nodes(), &zones)?;
                 let items = b.take_items();
+                let tags = b.tags.take().unwrap_or_default();
                 if items.is_empty() {
                     continue;
                 }
                 match &en.skin {
                     Some(s) => {
-                        let g = std::sync::Arc::new(s.geometry(items));
+                        // 03 §7.5: whether each item's swatch follows the deformation (a gradient or texture asks).
+                        let follows: Vec<bool> = tags
+                            .iter()
+                            .map(|t| match t {
+                                super::draw_render::Tag::Colour(c) => super::render_skin::swatch_deformable(doc, c),
+                                super::draw_render::Tag::Bitmap(_) => false,
+                            })
+                            .collect();
+                        let g = std::sync::Arc::new(s.geometry(items, &follows));
                         super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
                         Some(g)
                     }

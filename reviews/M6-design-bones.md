@@ -114,9 +114,20 @@ case joins `raster determinism` (all three systems).
     than the image (the conflation of antialiased edges): an 8 × 4 image drew 35 % too pale.
   - So each shared edge is moved out by 0.75 output pixel, and neighbours overlap under their own maps. The image's
     border edges stay, so nothing spills past it. The test image then draws exactly.
-- **What does not deform.** Gradients and textures on vector shapes follow the element rigidly (their unit square
-  through its rest placement); only their geometry deforms. 05 does not say how a paint follows a deformed shape; this
-  is the interim.
+- **Gradients and textures follow their swatch's *deformable* flag (03 §7.5).** An earlier version of this bullet kept
+  every such fill rigid and said 05 does not say how a paint follows a deformed shape. 03 §7.5 does, and that was
+  found while writing the C6.3a handoff:
+  - **Off:** "the fill keeps its undeformed mapping and the deformed shape moves over it". Its unit square stays
+    through the element's rest placement; only the geometry deforms.
+  - **On:** "the fill warps with the deformed geometry". The fill's rings are triangulated in rest space, and each
+    triangle is drawn at its deformed corners with the paint's unit square carried by the affine map those corners fix,
+    as a bitmap grid's triangles are (shared edges grown alike). A vertex the triangulation adds where rings cross gets
+    weights of its own.
+  - The flag comes from the render list's tags (each item's colour), so it is part of the colours in the key (design
+    note 12 §3).
+  - Tests: `c63a_skin_render`, "a_gradient_whose_swatch_is_not_deformable_keeps_its_mapping" (the fixture's Sky) and
+    "a_gradient_whose_swatch_is_deformable_warps_with_the_skin" (its Glow, each pixel against the undeformed render at
+    the rest place; it fails with the warp switched off).
 - **Strokes deform as their outline** (design note 12 §1): the stroke's line is sampled by the quality, its round-capped,
   round-joined pieces are built, every point deformed, and the pieces filled (each turned counter-clockwise again, so a
   fold cannot cancel their union). A stretched bone thickens a line along its length, as the view will draw it.
@@ -179,8 +190,8 @@ release command (F-62's rule), as the Motion tool.
 - **The pick order** (05 line 355) puts "bone" after paths and before element content; the scene answer's furniture
   carries the bones' handles in view pixels for the window and the rows.
 - **"Active skeleton"** for the Bone creator: the skeleton of the selected or current bone or skin element; otherwise
-  none. Raised as a spec issue when met (plan §16).
-- **The new-chain modifier:** 05 names no key; interim the alternate modifier (as SI-237 did), raised as a spec issue.
+  none (a selected skeleton counts as its own). Raised as SI-247.
+- **The new-chain modifier:** 05 names no key; interim the alternate modifier (as SI-237 did), raised as SI-246.
 - A held bone-tool drag answers `gesture.targetChanged` at the release when its target changed (the existing rule).
 
 **As built (step 4, `bone_gesture.rs`).**

@@ -9,7 +9,7 @@ pub const MAGIC: [u8; 4] = *b"TTSK";
 /// The major version.
 pub const MAJOR: u16 = 1;
 /// The minor version.
-pub const MINOR: u16 = 0;
+pub const MINOR: u16 = 1;
 /// The header length.
 pub const HEADER_LEN: usize = 152;
 
@@ -36,6 +36,8 @@ pub struct SkinPayload {
     pub slots: Vec<Slot>,
     /// Records in painter order, rest-space skeleton drawing units.
     pub records: Vec<Record>,
+    /// Each record's flags (§18.2, TTSK 1.1): bit 0 on a gradient record, the rigid fill (its swatch not deformable).
+    pub record_flags: Vec<u16>,
     /// Bounds of every vertex and corner.
     pub bounds: [f32; 4],
     /// `vertex_count × bone_count` weights, vertex by vertex (§18.3).
@@ -103,7 +105,10 @@ pub fn encode_skin(p: &SkinPayload) -> Result<Vec<u8>, EncodeError> {
     out.extend_from_slice(&[0, 0]);
     out.extend_from_slice(&p.stamp);
     debug_assert_eq!(out.len(), HEADER_LEN);
-    write_body(&mut out, &p.slots, &p.records)?;
+    if p.record_flags.len() != p.records.len() {
+        return Err(EncodeError(format!("{} record flags for {} records", p.record_flags.len(), p.records.len())));
+    }
+    write_body(&mut out, &p.slots, &p.records, &p.record_flags)?;
     for w in &p.weights {
         out.extend_from_slice(&w.to_le_bytes());
     }
@@ -172,7 +177,7 @@ pub fn decode_skin(b: &[u8]) -> Result<SkinPayload, FormatError> {
     let mut stamp = [0u8; 8];
     stamp.copy_from_slice(&b[144..152]);
     let mut r = Reader { b, at: HEADER_LEN, end: b.len(), overrun: "V5" };
-    let (slots, records) = read_body(&mut r, slot_count, record_count)?;
+    let (slots, records, record_flags) = read_body(&mut r, slot_count, record_count)?;
     if records.iter().any(|r| matches!(r, Record::Bitmap { .. })) {
         return Err(bad("S7", "a bitmap reference, which TTSK 1.0 does not hold"));
     }
@@ -210,6 +215,7 @@ pub fn decode_skin(b: &[u8]) -> Result<SkinPayload, FormatError> {
         bone_count,
         slots,
         records,
+        record_flags,
         bounds,
         weights,
     })

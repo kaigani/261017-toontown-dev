@@ -282,6 +282,99 @@ fn the_weights_cache_follows_the_rest_values_and_zones() {
     assert_eq!(img.at(410, 135), PAPER);
 }
 
+/// The square of [`skinned_square`] filled with the fixture's swatch named `name`: (handle, square, skeleton, bone).
+fn swatch_square(name: &str) -> (ExecutorHandle, String, String, String) {
+    let h = fixture();
+    clear(&h);
+    let doc = h.snapshot().unwrap().unwrap();
+    let colour = doc
+        .palettes()
+        .flat_map(|p| p.swatches().iter())
+        .find(|s| s.name() == name)
+        .unwrap()
+        .colour_id()
+        .as_str()
+        .to_owned();
+    let sq = square(&h, "Square", 100.0, &colour);
+    let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [sq]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let bone = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 1, "y": 0}}),
+    )["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": bone, "type": "infinite"}));
+    (h, sq, sk, bone)
+}
+
+/// [`swatch_square`] with its bone stretched 2 → 4: the undeformed render (deformation off) and the deformed one.
+fn stretched_with_swatch(name: &str) -> (Img, Img) {
+    let (h, _, sk, bone) = swatch_square(name);
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "deformationEnabled": false}));
+    let rest = frame1(&h);
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "deformationEnabled": true}));
+    (rest, frame1(&h))
+}
+
+fn near_rgba(a: [u8; 4], b: [f64; 4], tol: f64, what: &str) {
+    assert!(a.iter().zip(b).all(|(x, y)| (f64::from(*x) - y).abs() <= tol), "{what}: {a:?} against {b:?}");
+}
+
+/// 03 §7.5, the deformable flag off ("the fill keeps its undeformed mapping and the deformed shape moves over it"): the
+/// fixture's Sky (a linear gradient, not deformable) on the stretched square shows, at every pixel the square covers in
+/// both renders, the colour the undeformed render has there.
+#[test]
+fn a_gradient_whose_swatch_is_not_deformable_keeps_its_mapping() {
+    let (rest, deformed) = stretched_with_swatch("Sky");
+    for x in [205, 220, 240, 260, 275] {
+        let r = rest.at(x, 135);
+        near_rgba(deformed.at(x, 135), r.map(f64::from), 2.0, &format!("pixel {x}"));
+    }
+}
+
+/// TTSK 1.1's rigid-fill bit (`docs/canvas-format.md` §18.2): the payload of a square filled with Sky (not deformable)
+/// sets it on its gradient record; with Glow (deformable), it stays clear.
+#[test]
+fn the_payload_flags_a_gradient_record_whose_swatch_is_not_deformable() {
+    for (name, want) in [("Sky", 1u16), ("Glow", 0)] {
+        let (h, sq, ..) = swatch_square(name);
+        let st = current_stamp(&h, &sq);
+        let p = tt_render::skin::decode_skin(&h.canvas_skin("cameraView", &sq, &st, 0).unwrap()).unwrap();
+        let gradients: Vec<u16> = p
+            .records
+            .iter()
+            .zip(&p.record_flags)
+            .filter(|(r, _)| matches!(r, tt_render::canvas::Record::Gradient { .. }))
+            .map(|(_, f)| *f)
+            .collect();
+        assert!(!gradients.is_empty() && gradients.iter().all(|f| *f == want), "{name}: {gradients:?}");
+    }
+}
+
+/// 03 §7.5, the deformable flag on ("the fill warps with the deformed geometry"): the fixture's Glow (a radial gradient,
+/// deformable) on the square stretched 2 → 4 (x′ = −1 + 2 (x + 1)) shows at deformed pixel k the colour the undeformed
+/// render has at the rest place: output x = 40 px a field from 240, so rest pixel position (k + 0.5 + 200) / 2, between
+/// two pixel centres (linear interpolation).
+#[test]
+fn a_gradient_whose_swatch_is_deformable_warps_with_the_skin() {
+    let (rest, deformed) = stretched_with_swatch("Glow");
+    for k in [210u32, 240, 270, 300, 330] {
+        let x = (f64::from(k) + 0.5 + 200.0) / 2.0 - 0.5;
+        let (m, t) = (x.floor() as u32, x - x.floor());
+        let (a, b) = (rest.at(m, 135), rest.at(m + 1, 135));
+        let want = [0, 1, 2, 3].map(|i| f64::from(a[i]) * (1.0 - t) + f64::from(b[i]) * t);
+        near_rgba(deformed.at(k, 135), want, 4.0, &format!("deformed pixel {k} (rest {x:.2})"));
+    }
+    // Not the rigid mapping: the deformed square's right half shows the rest centre's colour, not the edge's.
+    assert_ne!(deformed.at(280, 135), rest.at(275, 135), "warped, not kept");
+}
+
 /// The rest-space records are kept across a rest or zone change (design note 12 §5: only the weights are computed
 /// again): an engine that asked for the payload before a zone and a rest change answers, after them, the records and
 /// weights of an engine that asked only after them.

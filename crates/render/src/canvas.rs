@@ -641,12 +641,18 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
     for v in d.bounds {
         out.extend_from_slice(&v.to_le_bytes());
     }
-    write_body(&mut out, &d.slots, &d.records)?;
+    write_body(&mut out, &d.slots, &d.records, &[])?;
     Ok(out)
 }
 
-/// The colour table and the records (§3, §4), shared by TTRD and TTSK (§18).
-pub(crate) fn write_body(out: &mut Vec<u8>, slots: &[Slot], records: &[Record]) -> Result<(), EncodeError> {
+/// The colour table and the records (§3, §4), shared by TTRD and TTSK (§18). `flags` are the records' flags in order
+/// (TTSK 1.1's rigid-fill bit, §18.2); a record past its end is written with 0, as TTRD 1.0 writes every record.
+pub(crate) fn write_body(
+    out: &mut Vec<u8>,
+    slots: &[Slot],
+    records: &[Record],
+    flags: &[u16],
+) -> Result<(), EncodeError> {
     let fit = |n: usize, what: &str| u32::try_from(n).map_err(|_| EncodeError(format!("{what}: {n}")));
     for s in slots {
         let len = u16::try_from(s.id.len()).map_err(|_| EncodeError("colour id length".into()))?;
@@ -671,7 +677,7 @@ pub(crate) fn write_body(out: &mut Vec<u8>, slots: &[Slot], records: &[Record]) 
         }
         Ok(())
     };
-    for r in records {
+    for (i, r) in records.iter().enumerate() {
         let start = out.len();
         let (kind, len) = match r {
             Record::Solid { .. } => (KIND_SOLID, record_len(r)),
@@ -679,7 +685,7 @@ pub(crate) fn write_body(out: &mut Vec<u8>, slots: &[Slot], records: &[Record]) 
             Record::Bitmap { .. } => (KIND_BITMAP, record_len(r)),
         };
         out.extend_from_slice(&kind.to_le_bytes());
-        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&flags.get(i).copied().unwrap_or(0).to_le_bytes());
         out.extend_from_slice(&fit(len, "record length")?.to_le_bytes());
         match r {
             Record::Solid { vertices, indices } => mesh(out, vertices, indices)?,
@@ -767,11 +773,11 @@ impl<'a> Reader<'a> {
 }
 
 /// Reads the colour table and the records (§3, §4) under V4-V9, shared by TTRD and TTSK (§18).
-pub(crate) fn read_body(
-    r: &mut Reader<'_>,
-    slot_count: u32,
-    record_count: u32,
-) -> Result<(Vec<Slot>, Vec<Record>), FormatError> {
+/// A payload body: the colour table, the records and each record's flags.
+pub(crate) type Body = (Vec<Slot>, Vec<Record>, Vec<u16>);
+
+/// The colour table, the records and the records' flags (read as given: reserved bits are ignored, never refused).
+pub(crate) fn read_body(r: &mut Reader<'_>, slot_count: u32, record_count: u32) -> Result<Body, FormatError> {
     let b = r.b;
     let mut slots = Vec::new();
     for _ in 0..slot_count {
@@ -787,10 +793,11 @@ pub(crate) fn read_body(
         if u32::from(s) < slot_count { Ok(s) } else { Err(bad("V7", format!("colour slot {s} of {slot_count}"))) }
     };
     let mut records = Vec::new();
+    let mut flags = Vec::new();
     for n in 0..record_count {
         let start = r.at;
         let kind = r.u16("record kind")?;
-        let _flags = r.u16("record flags")?;
+        flags.push(r.u16("record flags")?);
         let len = r.u32("record length")? as usize;
         if len < 8 || start.checked_add(len).is_none_or(|e| e > b.len()) {
             return Err(bad("V5", format!("record {n} of {len} bytes overruns the payload")));
@@ -872,7 +879,7 @@ pub(crate) fn read_body(
         r.at = start + len;
         records.push(rec);
     }
-    Ok((slots, records))
+    Ok((slots, records, flags))
 }
 
 pub(crate) fn is_ulid(id: &[u8]) -> bool {
@@ -921,7 +928,7 @@ pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
     for v in &mut bounds {
         *v = r.f32("bounds")?;
     }
-    let (slots, records) = read_body(&mut r, slot_count, record_count)?;
+    let (slots, records, _) = read_body(&mut r, slot_count, record_count)?;
     if r.at != b.len() {
         return Err(bad("V5", format!("{} bytes after the last record", b.len() - r.at)));
     }

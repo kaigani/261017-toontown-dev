@@ -168,6 +168,16 @@ pub(crate) struct SkinPlacement {
     palette: u64,
 }
 
+/// Whether colour `colour`'s swatch follows bone deformation (03 §7.5: "On: when a drawing is deformed by bones, the fill
+/// warps with the deformed geometry. Off: the fill keeps its undeformed mapping"). Only gradient and texture fills ask;
+/// a colour no palette holds counts as deformable (the fill follows the skin, TTSK 1.0's meaning).
+pub(crate) fn swatch_deformable(doc: &Document, colour: &str) -> bool {
+    doc.palettes()
+        .flat_map(|p| p.swatches().iter())
+        .find(|s| s.colour_id().as_str() == colour)
+        .is_none_or(|s| *s.deformable())
+}
+
 /// The skeleton whose skin group holds `id` (its parent row, or an ancestor's), if any.
 fn skin_skeleton(doc: &Document, parents: &BTreeMap<Id, Option<Id>>, id: &Id) -> Option<Id> {
     let mut at = parents.get(id).cloned().flatten();
@@ -589,8 +599,10 @@ pub(crate) struct SkinGeometry {
 
 #[derive(Debug)]
 enum GeoItem {
-    /// A fill's rings (point indices), sampled by the quality, explicitly closed rings with their closing segment.
-    Fill { rule: tt_render::Rule, paint: Paint, rings: Vec<(Vec<usize>, bool)> },
+    /// A fill's rings (point indices), sampled by the quality, explicitly closed rings with their closing segment. A
+    /// gradient or texture fill whose swatch is deformable (03 §7.5) also has its rest-space triangles (`warp`): each
+    /// is drawn under the map its deformed corners fix, so the fill warps with the skin.
+    Fill { rule: tt_render::Rule, paint: Paint, rings: Vec<(Vec<usize>, bool)>, warp: Option<Vec<[usize; 3]>> },
     /// A stroke's outline pieces (point indices), each turned counter-clockwise again after the deformation.
     Stroke { paint: Paint, pieces: Vec<Vec<usize>> },
     /// A bitmap's grid (05 §13.3 step 5): its vertices' unit coordinates and point indices, row by row.
@@ -650,11 +662,60 @@ pub(crate) fn keep_geometry(
 
 impl SkinPlacement {
     /// The skin's geometry from its drawing's walk items (drawing units): sampled, in rest space, each point weighed.
-    pub(crate) fn geometry(&self, items: Vec<Item>) -> SkinGeometry {
+    /// `deformable` holds, item by item, whether its paint's swatch follows bone deformation (03 §7.5).
+    pub(crate) fn geometry(&self, items: Vec<Item>, deformable: &[bool]) -> SkinGeometry {
         let mut g =
             SkinGeometry { points: Vec::new(), weights: Vec::new(), bones: self.pose.bones.len(), items: Vec::new() };
-        self.geo_walk(items, &Affine::IDENTITY, &mut g);
+        self.geo_walk(items, &Affine::IDENTITY, &mut g, deformable);
         g
+    }
+
+    /// A point already in the skeleton's rest space (fields) added to `g` with its weights.
+    fn geo_add_rest(&self, g: &mut SkinGeometry, f: [f64; 2]) -> usize {
+        g.points.push(f);
+        g.weights.extend(self.pose.prepared.weights(f));
+        g.points.len() - 1
+    }
+
+    /// A fill's rings triangulated in rest space, as point indices of `g` (a vertex the triangulation adds, where rings
+    /// cross, is added to `g`).
+    fn rest_triangles(
+        &self,
+        g: &mut SkinGeometry,
+        rings: &[(Vec<usize>, bool)],
+        rule: tt_render::Rule,
+    ) -> Vec<[usize; 3]> {
+        use tt_render::canvas::{CanvasItem, Record, tessellate_with};
+        let du =
+            |i: usize| g.points.get(i).map_or(P::new(0.0, 0.0), |q| P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD));
+        let mut known: std::collections::HashMap<(u32, u32), usize> = std::collections::HashMap::new();
+        let mut polys = Vec::new();
+        for (ring, _) in rings {
+            let poly: Vec<P> = ring.iter().map(|i| du(*i)).collect();
+            for (i, q) in ring.iter().zip(&poly) {
+                known.entry(((q.x as f32).to_bits(), (q.y as f32).to_bits())).or_insert(*i);
+            }
+            polys.push(poly);
+        }
+        let item = Item::Fill { path: rings_path(polys), rule, paint: Paint::Solid([0, 0, 0, 255]) };
+        let mut out = Vec::new();
+        for r in tessellate_with(&[CanvasItem { item, slot: 0, bitmap: None }], 0, true) {
+            let Record::Solid { vertices, indices } = r else { continue };
+            let at: Vec<usize> = vertices
+                .iter()
+                .map(|v| match known.get(&(v.x.to_bits(), v.y.to_bits())) {
+                    Some(i) => *i,
+                    None => self.geo_add_rest(g, [f64::from(v.x) / DU_PER_FIELD, f64::from(v.y) / DU_PER_FIELD]),
+                })
+                .collect();
+            for &[x, y, z] in indices.as_chunks::<3>().0 {
+                let k = |v: u32| at.get(v as usize).copied();
+                if let (Some(a), Some(b), Some(c)) = (k(x), k(y), k(z)) {
+                    out.push([a, b, c]);
+                }
+            }
+        }
+        out
     }
 
     /// A point of the element's drawing (drawing units) added to `g`: its rest place and its weights.
@@ -665,11 +726,12 @@ impl SkinPlacement {
         g.points.len() - 1
     }
 
-    fn geo_walk(&self, items: Vec<Item>, acc: &Affine, g: &mut SkinGeometry) {
+    fn geo_walk(&self, items: Vec<Item>, acc: &Affine, g: &mut SkinGeometry, deformable: &[bool]) {
         let n = self.pose.samples.max(1);
-        for it in items {
+        for (k, it) in items.into_iter().enumerate() {
+            let follows = deformable.get(k).copied().unwrap_or(false);
             match it {
-                Item::Layer { transform, items } => self.geo_walk(items, &acc.then_after(&Affine(transform)), g),
+                Item::Layer { transform, items } => self.geo_walk(items, &acc.then_after(&Affine(transform)), g, &[]),
                 Item::Fill { paint: Paint::Image { rgba, width, height, unit_to_pixel, repeat: false }, .. } => {
                     let unit = acc.then_after(&Affine(unit_to_pixel));
                     let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
@@ -698,7 +760,9 @@ impl SkinPlacement {
                         rings.push((idx, closed));
                     }
                     let paint = self.paint(paint, acc);
-                    g.items.push(GeoItem::Fill { rule, paint, rings });
+                    let mapped = matches!(paint, Paint::Linear { .. } | Paint::Radial { .. } | Paint::Image { .. });
+                    let warp = (follows && mapped).then(|| self.rest_triangles(g, &rings, rule));
+                    g.items.push(GeoItem::Fill { rule, paint, rings, warp });
                 }
                 Item::Stroke { path, width, paint } => {
                     let w = width * acc.det().abs().sqrt();
@@ -732,7 +796,8 @@ impl SkinPlacement {
         let mut out = Vec::with_capacity(g.items.len());
         for it in &g.items {
             match it {
-                GeoItem::Fill { rule, paint, rings } => {
+                GeoItem::Fill { paint, warp: Some(tris), .. } => self.warped(g, paint, tris, &pts, &mut out),
+                GeoItem::Fill { rule, paint, rings, warp: None } => {
                     let mut path = Vec::new();
                     for (ring, closed) in rings {
                         let Some((first, rest)) = ring.split_first() else { continue };
@@ -773,6 +838,60 @@ impl SkinPlacement {
             }
         }
         out
+    }
+
+    /// A deformable gradient or texture fill (03 §7.5: "the fill warps with the deformed geometry"): each rest-space
+    /// triangle drawn at its deformed corners, its paint's unit square carried by the affine map that takes the rest
+    /// corners to the deformed ones. Shared edges grow as a bitmap grid's do ([`Self::mesh_items`]).
+    fn warped(&self, g: &SkinGeometry, paint: &Paint, tris: &[[usize; 3]], pts: &[P], out: &mut Vec<Item>) {
+        let du_per_px = 1.0 / self.to_pixel.det().abs().sqrt().max(1e-12);
+        let grow = SEAM_PX * du_per_px;
+        let mut uses: std::collections::HashMap<(usize, usize), u32> = std::collections::HashMap::new();
+        for t in tris {
+            for e in 0..3 {
+                let (a, b) = (t[e], t[(e + 1) % 3]);
+                *uses.entry((a.min(b), a.max(b))).or_insert(0) += 1;
+            }
+        }
+        let rest = |i: usize| g.points.get(i).map(|q| [q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD]);
+        for t in tris {
+            let (Some(r0), Some(r1), Some(r2)) = (rest(t[0]), rest(t[1]), rest(t[2])) else { continue };
+            let (Some(q0), Some(q1), Some(q2)) = (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) else { continue };
+            let q = [*q0, *q1, *q2];
+            let Some(m) = triangle_map([r0, r1, r2], q) else { continue };
+            let shared = [0, 1, 2].map(|e| {
+                let (a, b) = (t[e], t[(e + 1) % 3]);
+                uses.get(&(a.min(b), a.max(b))).is_some_and(|n| *n > 1)
+            });
+            let p = grown(q, shared, grow);
+            let carried = |u: [f64; 6]| m.then_after(&Affine(u)).0;
+            let paint = match paint {
+                Paint::Linear { stops, unit_to_pixel } => {
+                    Paint::Linear { stops: stops.clone(), unit_to_pixel: carried(*unit_to_pixel) }
+                }
+                Paint::Radial { stops, unit_to_pixel } => {
+                    Paint::Radial { stops: stops.clone(), unit_to_pixel: carried(*unit_to_pixel) }
+                }
+                Paint::Image { rgba, width, height, unit_to_pixel, repeat } => Paint::Image {
+                    rgba: rgba.clone(),
+                    width: *width,
+                    height: *height,
+                    unit_to_pixel: carried(*unit_to_pixel),
+                    repeat: *repeat,
+                },
+                Paint::Solid(c) => Paint::Solid(*c),
+            };
+            out.push(Item::Fill {
+                path: vec![
+                    El::MoveTo(p[0].x, p[0].y),
+                    El::LineTo(p[1].x, p[1].y),
+                    El::LineTo(p[2].x, p[2].y),
+                    El::Close,
+                ],
+                rule: tt_render::Rule::NonZero,
+                paint,
+            });
+        }
     }
 
     /// A bitmap grid's triangles (05 §13.3 step 5), each filled with the image under the affine map its deformed corners
