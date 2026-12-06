@@ -102,12 +102,12 @@ async def test(t,n):
     click('functionEditor.deleteKey');await snap('control deleted');await undo('undo deletion')
   elif n==8:
    out['channelOptions']=js('[...document.querySelector(\'[data-tt-id="functionEditor.channel"]\').options].map(e=>({value:e.value,text:e.textContent}))')
-   await choose('functionEditor.channel','pivot.x');await choose('functionEditor.pivotProjection','x');await snap('pivot X')
+   await choose('functionEditor.channel','pivot.x');await choose('functionEditor.pivotProjection','pivot.x');await snap('pivot X')
    out['pivotBefore']={ch:await c('anim.function.get',{'nodeId':pg,'channel':ch}) for ch in ['pivot.x','pivot.y']}
    p=fullplot();out['rulersBefore']=p['rulers'];u,v=p['rulers']['values'][:2];out['expectedDelta']=-20*(v['value']-u['value'])/(v['y']-u['y'])
    a=point(10);await drag(a,[a[0],a[1]-20]);await snap('pivot dragged')
    out['pivotAfter']={ch:await c('anim.function.get',{'nodeId':pg,'channel':ch}) for ch in ['pivot.x','pivot.y']}
-   await choose('functionEditor.pivotProjection','y');await snap('pivot Y')
+   await choose('functionEditor.pivotProjection','pivot.y');await snap('pivot Y')
   elif n==9:
    r=rect('functionEditor.plot');p=fullplot();out['beforeWheel']=p
    x=r['width']*.6;y=r['height']*.55
