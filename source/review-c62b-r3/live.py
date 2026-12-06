@@ -126,10 +126,10 @@ async def test(t,n):
     h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move((x-o.x)/out['dpr'],(y-o.y)/out['dpr']);button(True);button(False);time.sleep(.25)
    D.click_screen=screen_click
    r=rect('functionEditor.plot');a=[r['x']+r['width']*.7,r['y']+30];await drag(a,a)
-   out['cameraBefore']=await c('view.get',{'viewId':'cameraView'});out['plotBefore']=fullplot()
-   D.choose_menu(['View','Zoom In']);await asyncio.sleep(.6);out['cameraAfter']=await c('view.get',{'viewId':'cameraView'});out['plotAfter']=fullplot();await snap('editor menu zoom')
+   out['cameraBefore']=await c('view.transform.get',{'viewId':'cameraView'});out['plotBefore']=fullplot()
+   D.choose_menu(['View','Zoom In']);await asyncio.sleep(.6);out['cameraAfter']=await c('view.transform.get',{'viewId':'cameraView'});out['plotAfter']=fullplot();await snap('editor menu zoom')
    D.choose_menu(['View','Reset View']);await asyncio.sleep(.6);out['plotReset']=fullplot();await snap('reset')
-   r=rect('cameraView.canvas');a=[r['right']-20,r['y']+30];await drag(a,a);D.choose_menu(['View','Zoom In']);await asyncio.sleep(.6);out['cameraFinal']=await c('view.get',{'viewId':'cameraView'});out['plotFinal']=fullplot();await snap('camera menu zoom')
+   r=rect('cameraView.canvas');a=[r['x']+r['width']/2,r['y']+r['height']/2];out['cameraClick']={'rect':r,'hit':js('document.elementFromPoint('+str(a[0])+','+str(a[1])+')?.outerHTML.slice(0,600)')};await drag(a,a);out['focusAfterCamera']=js('document.activeElement?.outerHTML.slice(0,600)');D.choose_menu(['View','Zoom In']);await asyncio.sleep(.6);out['cameraFinal']=await c('view.transform.get',{'viewId':'cameraView'});out['plotFinal']=fullplot();await snap('camera menu zoom')
   elif n in [11,12,13,14,15]:
    if n==15:
     await select(10);p=fullplot();out['dragRulers']=p['rulers'];a=point(10);await drag(a,[a[0],a[1]-20]);await snap('value drag');await undo('value undo')
