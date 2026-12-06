@@ -1,0 +1,143 @@
+# M6 C6.3 design note 12: the deformed skin in the interactive views (05 §13.3; ruling F-92 (B))
+
+Builder: Claude Opus 5.5. Branch `m6-staging-animation`. Status: **proposed**. F-92 item 1 asks for this note to be
+pushed before the window code and before the canvas-format section. It answers three questions:
+
+- what the kernel sends once (the weights, and the rest-space points they belong to);
+- what it sends per frame (the matrices D_i);
+- exactly which geometry the window deforms.
+
+Design note 11 §4 is the kernel half, and its §4.3 records what is built: renders and exports deform skin elements in
+`commands/render_skin.rs`.
+
+## 1. One discretisation, in the kernel
+
+F-92 item 2: "The window deforms the kernel's own discretised geometry. It does not tessellate, sample curves or compute
+weights."
+
+- **The skin geometry** of a skin element is built once per key (§3) from the drawing's render items, the same items
+  the final renderer draws (`draw_render::Builder`):
+  - each point is taken into the skeleton's rest space (W_skeleton^-1 · W_element, in the skeleton's drawing units);
+  - every segment, straight or cubic, is sampled by the skeleton's vector quality (4, 8, 16 or 32 samples a
+    segment, 05 §13.3 step 5).
+- **Fills.** Each fill's sampled rings are triangulated in rest space (the existing lyon fill, with the rings as
+  polylines). Triangulating adds no point on a ring, so the mesh's boundary is the sampled outline, point for point.
+- **Strokes** (pencil lines and the like) become their outline pieces in rest space (the existing `stroke_pieces`,
+  round joins and caps at the quality's sampling), then are triangulated as fills.
+- **Bitmaps.** An image is cut on the quality's regular grid (1/8, 1/16, 1/32 or 1/64 of its larger side, step 5).
+  Each cell is a bitmap quad whose four corners are mesh points.
+- **The kernel's renders change to match, so one answer holds (F-92 item 3).** Today `render_skin` strokes a
+  deformed centreline at a fixed width. It will deform the stroke's outline instead, the same outline the window
+  deforms, so a stretched bone thickens a line along its length in the render as in the view.
+  - This is the one change to step 3's renders. The render tests gain a stroked case.
+  - Fills are unchanged: the render deforms the same sampled rings and then fills them.
+
+## 2. What the kernel sends once: the skin payload
+
+A new binary payload per skin element, **TTSK 1.0**, fetched by a new host command `canvas_skin` (as `canvas_load`
+fetches a drawing's TTRD). Its layout goes in `docs/canvas-format.md` before the code (F-56). In outline:
+
+- a header: the skin element, the skeleton, the drawing and its revision, the rest signature (§3), the vector
+  quality, the bone count `B`, and the vertex count;
+- the colour table and the records of TTRD 1.0 (§3-§4 there), unchanged in layout: solid meshes, gradient meshes and
+  bitmap quads. Their coordinates are rest-space skeleton drawing units, not the drawing's own;
+- the weights: `B` × `f32` per vertex, in vertex order across the records (a bitmap quad's four corners count as four
+  vertices). They are normalised as 05 §13.3 step 3 says, all zero for a point no bone reaches. They are dense: an
+  `infinite` zone is never zero, so a sparse list would be as long. They come from `tt_anim::skin::weights`, the
+  function `anim.skeleton.deform.get` and the renders use.
+
+TTRD stays at 1.0 and the drawing's own payload is unchanged. A skin element drawn deformed loads TTSK instead.
+
+## 3. When the payload changes
+
+The key is the skin element, its drawing and revision, the element's rest placement in the skeleton
+(W_skeleton^-1 · W_element at the frame, its exact bits), the rest signature (the skeleton and each bone's rest frame
+and zone, in bone order) and the quality.
+
+- A pose change keys nothing: the weights do not depend on the pose (05 §13.3 step 2).
+- A rest, zone, quality, drawing or placement change gives a new key, so a new payload.
+- The scene answer names the key's stamp per skin entry (§4). The window loads a payload once per stamp, as it does
+  per drawing revision.
+
+## 4. What the kernel sends per frame: scene answer form 1.9
+
+The section in `docs/canvas-format.md` (form 1.9) holds the details. In outline:
+
+- **`skeletons`**: per skeleton with a drawn skin:
+  - `id`;
+  - `plane`: the skeleton's drawing units → camera output pixels, the same affine map the final renderer uses for the
+    skeleton's plane (`plane_to_pixel`), so CV3 stands (F-92 item 5);
+  - `d`: B matrices `[a, b, c, d, e, f]`, D_i in the skeleton's drawing units, in the payload's bone order (05 §13.3
+    step 1).
+- **A skin entry**: an entry (an occurrence, §11.3) whose element is drawn deformed carries
+  `skin: {skeletonId, stamp, state}`:
+  - its `matrix` is absent: `plane` takes its place after the deformation;
+  - `state` is `ready` (the payload exists), `pending` (its weights are being computed, §5) or `cancelled`.
+- **Undeformed skin elements** (deformable off, deformation off, or no bone) are ordinary entries with their own
+  `matrix`, as today. Their world matrix already includes the skeleton's.
+- **Form 1.4's stamps** keep an unchanged pose from resending the matrices: `skeletons` is a stamped part, its stamp
+  the pose's.
+
+**The window's part** (C6.3b) is the one sum: each vertex p of a skin payload is drawn at
+`plane · Σ_i w_i · D_i · p`, with p itself when every weight is zero.
+
+- The WebGL back end does it in the vertex stage: the weights in a float texture, the B matrices as uniforms or a
+  texture.
+- The 2D back end does it per vertex before drawing.
+
+Nothing else changes in how a mesh is drawn: the colour slots, gradients (their unit map applied to the rest-space
+point, so a gradient follows the skin as in the kernel's render, design note 11 §4.3) and bitmap quads.
+
+## 5. Long weight computations (F-93)
+
+- **When a job starts.** Building a payload is estimated in work units: the sampled points times the bones. Past the
+  frame budget, `canvas_skin` answers `pending` with a job ID, and the payload is built on the job's thread. Progress
+  shows in the status bar (01 §9), and the job can be cancelled.
+- **What the view draws meanwhile.** The scene answer's entry has `state: pending`. The window draws the drawing's own
+  TTRD undeformed, placed rigidly (the entry carries the element's own `matrix` while pending), with the view's notice
+  line "Deforming the skin…". It never draws a blank or a stale deformation.
+- **After a cancel:** `state: cancelled`, drawn the same way with "Skin deformation cancelled". The next change of
+  the key starts a job again.
+- **The refusal.** While the job runs, an operation that would change that skeleton's skin content answers
+  `anim.busyDeforming` (05 line 1160): `anim.skeleton.skin.add` / `.remove`, and any staged change to a drawing
+  shown by an element in that skin group. The check sits where changes are staged, so every drawing command is
+  covered. Posing never waits.
+- **The end.** When the job ends, `canvas.changed` names the skin entry, and the window loads the payload.
+- **Exports and renders** never wait on a job: they compute what they need inside their own work account, and refuse
+  with `limit.exceeded` past it (built in step 3). They never draw an undeformed skin silently.
+
+## 6. One state, one answer (F-92 item 3)
+
+These agree on the deformed place of every point, within the renderer's tolerance:
+- the kernel's hit test (on the render list's deformed items);
+- `anim.skeleton.deform.get`;
+- the export;
+- the Camera view.
+
+The three-way raster row (C6.3b) runs at several poses, among them a joint at 120° or more and a stretched bone. It
+runs at two vector qualities, for a vector skin and for a bitmap skin.
+
+**Where they may differ, said beforehand.**
+- **Overlaps.** At a sharp bend the inner side of the joint overlaps itself.
+  - The kernel fills each deformed ring once (non-zero winding), so an overlapped region is covered once.
+  - The window draws each triangle, so a region covered by two folded triangles is drawn twice.
+  - For opaque colours the pixels are the same. For a translucent colour the overlap is darker in the view.
+  - The row uses opaque colours plus one translucent case, and reports the translucent case's difference with its
+    figure. If that difference is outside the tolerance, F-92 item 4 applies to translucent skins: (A) for them,
+    stated with the figures.
+- **Seams.** The bitmap mesh's seams are handled in the kernel by growing shared edges (design note 11 §4.3). The
+  window draws the quads as one mesh with shared vertices, so it has no seams to grow.
+
+## 7. Order of work
+
+1. This note, pushed.
+2. The kernel render's stroke change (§1), with its test.
+3. The canvas-format sections (TTSK 1.0, scene form 1.9), pushed before their code.
+4. The kernel: `canvas_skin`, the payload, the job and `anim.busyDeforming` (§5), the scene answer's `skeletons` and
+   skin entries, with the bone overlay of design note 11 §7.
+5. The window (C6.3b): loading TTSK, the sum in both back ends, the notice line, and the three-way row.
+
+## 8. Questions
+
+None that stop work. The stroke change (§1) alters what step 3's renders draw for a stroked skin under stretch. It is
+built on this proposal (F-69), because it makes the kernel and the view one answer; undoing it is an hour's work.
