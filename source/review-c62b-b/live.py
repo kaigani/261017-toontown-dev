@@ -77,10 +77,28 @@ async def test(t,n):
   else:
    click('animationTools.record');await asyncio.sleep(.5);out['canvas']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))")
 
+  if n>=4:
+   await c('anim.record.options.set',{'captureSpeed':1})
+   async def recstate(label):
+    out['checks'].append({'label':label,'keys':await c('anim.key.list',{'nodeId':el}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'exposures':await c('xsheet.exposures.get',{'elementIds':[el]})})
+   await recstate('before')
+   box=out['canvas']['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(box[0]+box[2])/2,r['y']+(box[1]+box[3])/2]
+   move(*a);button(True);start=time.monotonic()
+   for k in range(1,25):
+    move(a[0]+k*2,a[1]+k*.4)
+   out['dragSeconds']=time.monotonic()-start
+   button(False);await asyncio.sleep(.7);await recstate('released')
+   if n==6:
+    old.key(0x5a,0x11);await asyncio.sleep(.5);await recstate('undo');old.key(0x59,0x11);await asyncio.sleep(.5);await recstate('redo')
+
+  if n==3:
+   import base64
+   (t.work/'furniture.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['captureRuntime']=str(t.work/'furniture.png')
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
   try:button(False)
   except Exception:pass
+  if 'canvas' in out:out['canvas'].pop('metrics',None)
   folder=ROOT/'reviews/evidence/M6-C6.2b-r1b';folder.mkdir(parents=True,exist_ok=True);(folder/f'step{n}.json').write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print('Saved step',n,'error',out.get('error'),flush=True)
 old.test=test
 if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
