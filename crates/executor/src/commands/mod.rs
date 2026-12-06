@@ -525,6 +525,7 @@ pub(crate) static ALL: &[&Command] = &[
     // M6 C6.3a (design note 11 §3): bones and skeletons.
     &anim_bone::ANIM_SKELETON_CREATE,
     &anim_bone::ANIM_SKELETON_GET,
+    &anim_bone::ANIM_SKELETON_DEFORM_GET,
     &anim_bone::ANIM_BONE_CREATE,
     &anim_bone::ANIM_BONE_REST_SET,
     &anim_bone::ANIM_BONE_POSE_SET,

@@ -7,7 +7,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tt_anim::hierarchy as h;
-use tt_anim::num::tidy;
+use tt_anim::num::{self, tidy};
 use tt_model::Id;
 use tt_model::change::PatchOp;
 use tt_model::document::{Document, EntryKey};
@@ -104,7 +104,7 @@ pub(crate) fn rest_frame(doc: &Document, bone: &Id) -> Result<([f64; 2], f64, f6
     match parent_bone(doc, bone) {
         Some(p) => {
             let (pr, pa, pl) = rest_frame(doc, &p)?;
-            let (s, c) = pa.to_radians().sin_cos();
+            let (s, c) = (num::sin_deg(pa), num::cos_deg(pa));
             Ok(([pr[0] + pl * c, pr[1] + pl * s], pa + rest.rotation, rest.length))
         }
         None => Ok(([rest.x, rest.y], rest.rotation, rest.length)),
@@ -122,7 +122,7 @@ fn current_frame(
     match parent_bone(doc, bone) {
         Some(p) => {
             let (pr, pa, pl) = current_frame(doc, ev, &p, frame)?;
-            let (s, c) = pa.to_radians().sin_cos();
+            let (s, c) = (num::sin_deg(pa), num::cos_deg(pa));
             Ok(([pr[0] + pl * c, pr[1] + pl * s], pa + v[2], v[3]))
         }
         None => Ok(([v[0], v[1]], v[2], v[3])),
@@ -324,6 +324,158 @@ pub(crate) fn anim_skeleton_get(cx: &mut Cx, p: SkeletonGetParams) -> Result<Val
     }))
 }
 
+// ----- anim.skeleton.deform.get --------------------------------------------------------------------------------------
+
+/// A skeleton's bones depth first, a chain's parent before its children, in the bone group's order (05 §13.1).
+fn bone_order(doc: &Document, bone_group: &Id) -> Result<Vec<Id>, CommandError> {
+    let scene = doc.scene_of(bone_group).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+    let mut order = Vec::new();
+    let mut stack: Vec<Id> = h::level_ids(scene.tree(), Some(bone_group)).into_iter().rev().collect();
+    while let Some(b) = stack.pop() {
+        stack.extend(h::level_ids(scene.tree(), Some(&b)).into_iter().rev());
+        if doc.element(&b).is_some_and(|e| e.bone().is_some()) {
+            order.push(b);
+        }
+    }
+    Ok(order)
+}
+
+/// A bone's zone of influence as skinning reads it (05 §13.3 step 2): a custom region replaces the ellipse; an
+/// `infinite` bone ignores both.
+fn influence_of(i: &tt_model::entities::element::BoneInfluence) -> tt_anim::skin::Influence {
+    use tt_anim::skin::Influence;
+    match i.influence_type {
+        InfluenceType::Infinite => Influence::Infinite,
+        InfluenceType::Elliptical => match &i.region {
+            Some(r) if r.len() >= 3 => Influence::Region(r.iter().map(|q| [q.x, q.y]).collect()),
+            _ => Influence::Elliptical { length_radius: i.length_radius, width_radius: i.width_radius },
+        },
+    }
+}
+
+/// A skeleton's bones as skinning reads them at a scene frame: each bone's ID with its rest frame, its frame at `frame`
+/// and its influence, in [`bone_order`].
+pub(crate) fn skin_bones(
+    doc: &Document,
+    ev: &mut tt_anim::eval::Evaluator<'_, CommandError>,
+    skeleton: &Id,
+    frame: f64,
+) -> Result<Vec<(Id, tt_anim::skin::SkinBone)>, CommandError> {
+    use tt_anim::skin::{BoneFrame, SkinBone};
+    let (bone_group, _) = groups(doc, skeleton)?;
+    let mut out = Vec::new();
+    for b in bone_order(doc, &bone_group)? {
+        let Some(block) = element(doc, &b)?.bone().as_ref() else { continue };
+        let (rr, ra, rl) = rest_frame(doc, &b)?;
+        let (cr, ca, cl) = current_frame(doc, ev, &b, frame)?;
+        out.push((
+            b,
+            SkinBone {
+                rest: BoneFrame { root: rr, direction: ra, length: rl },
+                current: BoneFrame { root: cr, direction: ca, length: cl },
+                influence: influence_of(&block.influence),
+            },
+        ));
+    }
+    Ok(out)
+}
+
+/// `anim.skeleton.deform.get` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct DeformGetParams {
+    /// The skeleton.
+    skeleton_id: String,
+    /// The scene frame of the pose (default: the current frame).
+    #[serde(default)]
+    frame: Option<f64>,
+    /// Skin points in their rest positions, in skeleton space (fields).
+    points: Vec<Point>,
+}
+
+/// One bone's normalised weight at a point.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct BoneWeight {
+    bone_id: String,
+    w: f64,
+}
+
+/// One deformed point: its position in world space (fields) and the bones that move it.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DeformedPoint {
+    x: f64,
+    y: f64,
+    /// The bones of non-zero weight, in the skeleton's bone order; empty for a point no bone reaches (it moves
+    /// rigidly with the skeleton).
+    weights: Vec<BoneWeight>,
+}
+
+/// `{points: [{x, y, weights: [{boneId, w}]}]}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DeformResult {
+    points: Vec<DeformedPoint>,
+}
+
+/// Work units of one point against one bone (the distance, the weight, the matrix product).
+const DEFORM_POINT_BONE_COST: u64 = 4;
+
+/// 05 §13.3: each point's normalised weights from the rest pose (steps 2 and 3), its deformation Σ w_i · D_i · p at the
+/// frame's pose (steps 1 and 4), then the skeleton's world transform. With deformation off for the skeleton (05 §13.6)
+/// the points move rigidly with it; their weights are still the rest pose's. A query computes the weights it needs, so
+/// it never answers `anim.busyDeforming`.
+#[command(
+    id = "anim.skeleton.deform.get",
+    kind = query,
+    label = "Deformed positions and weights of given rest-space points",
+    scopes = [read],
+    needs_project,
+    example(
+        title = "Two rest-space points of the Rig's skin at frame 1",
+        params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "frame": 1, "points": [{"x": 0.5, "y": 0.1}, {"x": 3, "y": 3}]}"#
+    ),
+    agent_only = "the window draws the deformed skin from the scene answer (the weights once, the bone matrices per frame, design note 12); one implementation of the weights and of D_i, applied by this query and the renderer",
+)]
+pub(crate) fn anim_skeleton_deform_get(cx: &mut Cx, p: DeformGetParams) -> Result<DeformResult, CommandError> {
+    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let frame = scene_frame(cx, p.frame)?;
+    for (i, q) in p.points.iter().enumerate() {
+        check_finite(q.x, &format!("/points/{i}/x"))?;
+        check_finite(q.y, &format!("/points/{i}/y"))?;
+    }
+    let doc = cx.document()?.clone();
+    let enabled = element(&doc, &skeleton)?.skeleton().as_ref().is_none_or(|s| s.deformation_enabled);
+    let mut ev = evaluator(&doc, "deforming skin points");
+    let bones = skin_bones(&doc, &mut ev, &skeleton, frame)?;
+    let world = ev.world(&skeleton, frame).map_err(eval_error)?;
+    let n = u64::try_from(p.points.len().saturating_mul(bones.len().max(1))).unwrap_or(u64::MAX);
+    ev.charge(n.saturating_mul(DEFORM_POINT_BONE_COST))?;
+    let skin: Vec<tt_anim::skin::SkinBone> = bones.iter().map(|(_, b)| b.clone()).collect();
+    let d: Vec<tt_anim::matrix::Mat4> = skin.iter().map(|b| tt_anim::skin::deformation(&b.rest, &b.current)).collect();
+    let points = p
+        .points
+        .iter()
+        .map(|q| {
+            let w = tt_anim::skin::weights(&skin, [q.x, q.y]);
+            let moved = if enabled { tt_anim::skin::deform([q.x, q.y], &w, &d) } else { [q.x, q.y] };
+            let at = world.apply([moved[0], moved[1], 0.0]);
+            DeformedPoint {
+                x: tidy(at[0]),
+                y: tidy(at[1]),
+                weights: bones
+                    .iter()
+                    .zip(&w)
+                    .filter(|(_, w)| **w > 0.0)
+                    .map(|((id, _), w)| BoneWeight { bone_id: id.as_str().to_owned(), w: *w })
+                    .collect(),
+            }
+        })
+        .collect();
+    Ok(DeformResult { points })
+}
+
 // ----- anim.bone.create ----------------------------------------------------------------------------------------------
 
 /// `anim.bone.create` parameters.
@@ -370,7 +522,7 @@ fn plan_bone_create(cx: &Cx, p: &BoneCreateParams) -> Result<(Id, BoneRest), Com
                 return Err(bad("/root", "a chained bone starts at its parent's tip: give no root"));
             }
             let (pr, pa, pl) = rest_frame(doc, &pb)?;
-            let (s, c) = pa.to_radians().sin_cos();
+            let (s, c) = (num::sin_deg(pa), num::cos_deg(pa));
             (pb, [pr[0] + pl * c, pr[1] + pl * s], Some(pa))
         }
         None => {
@@ -381,12 +533,12 @@ fn plan_bone_create(cx: &Cx, p: &BoneCreateParams) -> Result<(Id, BoneRest), Com
         }
     };
     let (dx, dy) = (p.tip.x - root[0], p.tip.y - root[1]);
-    let length = dx.hypot(dy);
+    let length = (dx * dx + dy * dy).sqrt();
     // `length` is finite here (finite root and tip): a plain comparison refuses 0.01 and less.
     if length.is_nan() || length <= 0.01 {
         return Err(bad("/tip", "the tip must be more than 0.01 field from the root"));
     }
-    let angle = dy.atan2(dx).to_degrees();
+    let angle = num::atan2_deg(dy, dx);
     let rest = match base_angle {
         Some(pa) => BoneRest { x: 0.0, y: 0.0, rotation: tidy(wrap(angle - pa)), length: tidy(length) },
         None => BoneRest { x: tidy(root[0]), y: tidy(root[1]), rotation: tidy(wrap(angle)), length: tidy(length) },
@@ -1449,7 +1601,7 @@ fn chain_tip(root: [f64; 2], rotations: &[f64], lengths: &[f64]) -> ([f64; 2], V
     for (r, l) in rotations.iter().zip(lengths) {
         roots.push(at);
         dir += r;
-        let (s, c) = dir.to_radians().sin_cos();
+        let (s, c) = (num::sin_deg(dir), num::cos_deg(dir));
         at = [at[0] + l * c, at[1] + l * s];
     }
     (at, roots)
@@ -1486,7 +1638,7 @@ fn plan_reach(cx: &Cx, p: &ReachParams) -> Result<ReachPlan, CommandError> {
             let start = rot.clone();
             let dist = |rot: &[f64]| {
                 let (tip, _) = chain_tip(root, rot, &len);
-                (tip[0] - t.x).hypot(tip[1] - t.y)
+                ((tip[0] - t.x).powi(2) + (tip[1] - t.y).powi(2)).sqrt()
             };
             // From the dragged bone toward the root, at most 20 passes, stopping within 0.001 field (05 line 974).
             'passes: for _ in 0..IK_ITERATIONS {
@@ -1497,9 +1649,9 @@ fn plan_reach(cx: &Cx, p: &ReachParams) -> Result<ReachPlan, CommandError> {
                     }
                     let (tip, roots) = chain_tip(root, &rot, &len);
                     let pv = roots[j];
-                    let to_tip = (tip[1] - pv[1]).atan2(tip[0] - pv[0]);
-                    let to_target = (t.y - pv[1]).atan2(t.x - pv[0]);
-                    rot[j] = wrap(rot[j] + (to_target - to_tip).to_degrees());
+                    let to_tip = num::atan2_deg(tip[1] - pv[1], tip[0] - pv[0]);
+                    let to_target = num::atan2_deg(t.y - pv[1], t.x - pv[0]);
+                    rot[j] = wrap(rot[j] + (to_target - to_tip));
                 }
             }
             let error = dist(&rot);

@@ -558,3 +558,75 @@ fn forward_natural_movement_lags_the_chain_by_halves() {
     let e = dry_equals_run(&h, "anim.bone.reach.apply", json!({"boneId": ARM, "frame": 1, "mode": "fk"})).unwrap_err();
     assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/rotationDelta")));
 }
+
+/// The Rig's world matrix at a frame (row-major, 05 §2.1), applied to a skeleton-space point.
+fn rig_world(h: &ExecutorHandle, frame: u32, p: [f64; 2]) -> [f64; 2] {
+    let r = ok(h, "anim.evaluate", json!({"nodeIds": [RIG], "frames": [frame]}));
+    let m: Vec<f64> =
+        r["frames"][0]["nodes"][0]["world"]["matrix"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    [m[0] * p[0] + m[1] * p[1] + m[3], m[4] * p[0] + m[5] * p[1] + m[7]]
+}
+
+fn deformed(h: &ExecutorHandle, frame: u32, p: [f64; 2]) -> Value {
+    let r = ok(
+        h,
+        "anim.skeleton.deform.get",
+        json!({"skeletonId": RIG, "frame": frame, "points": [{"x": p[0], "y": p[1]}]}),
+    );
+    r["points"][0].clone()
+}
+
+/// Step 3 (05 §13.3, design note 11 §4): `anim.skeleton.deform.get` deforms rest-space points by the frame's pose and
+/// answers their weights. The Arm rests at (0, 1) pointing up (90°) with length 1.5, and its rotation is keyed 0 at
+/// frame 1: "D_i = B_i,current · S(L_current ÷ L_rest, 1) · B_i,rest⁻¹" turns its points −90° about its root, then "the
+/// skeleton's world transform applies". (The fixture's Arm has an elliptical zone with a region; the test sets the zone
+/// it reads.)
+#[test]
+fn deform_get_carries_points_by_the_pose_and_answers_their_weights() {
+    let h = fixture();
+    let arm = get(&h, ARM)["id"].clone();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": ARM, "type": "infinite"}));
+    // The point 0.75 along the Arm and 0.25 to its left: (−0.25, 1.75) at rest. At frame 1 the Arm points along +X from
+    // (0, 1): 0.75 along +X and 0.25 to the left of +X, (0.75, 1.25).
+    let p = deformed(&h, 1, [-0.25, 1.75]);
+    let want = rig_world(&h, 1, [0.75, 1.25]);
+    close(p["x"].as_f64().unwrap(), want[0], "x");
+    close(p["y"].as_f64().unwrap(), want[1], "y");
+    // One bone of infinite influence: weight 1 ("Weights are normalised to sum 1").
+    assert_eq!(p["weights"], json!([{"boneId": arm, "w": 1.0}]));
+    // "Deformation can be disabled per skeleton": the point moves rigidly with the skeleton, its weight unchanged.
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": RIG, "deformationEnabled": false}));
+    let p = deformed(&h, 1, [-0.25, 1.75]);
+    let want = rig_world(&h, 1, [-0.25, 1.75]);
+    close(p["x"].as_f64().unwrap(), want[0], "rigid x");
+    close(p["y"].as_f64().unwrap(), want[1], "rigid y");
+    assert_eq!(p["weights"], json!([{"boneId": arm, "w": 1.0}]));
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": RIG, "deformationEnabled": true}));
+    // An elliptical zone that does not reach the point: "A point with total weight 0 is not deformed".
+    ok(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": ARM, "type": "elliptical", "lengthRadius": 0.2, "widthRadius": 0.1, "regionPath": []}),
+    );
+    let p = deformed(&h, 1, [-0.25, 1.75]);
+    let want = rig_world(&h, 1, [-0.25, 1.75]);
+    close(p["x"].as_f64().unwrap(), want[0], "unreached x");
+    assert_eq!(p["weights"], json!([]), "no bone reaches it");
+    // The midpoint (0, 1.75) is inside: q = 0, its weight 1 after normalising, and it is carried to (0.75, 1).
+    let p = deformed(&h, 1, [0.0, 1.75]);
+    let want = rig_world(&h, 1, [0.75, 1.0]);
+    close(p["x"].as_f64().unwrap(), want[0], "midpoint x");
+    close(p["y"].as_f64().unwrap(), want[1], "midpoint y");
+    assert_eq!(p["weights"], json!([{"boneId": arm, "w": 1.0}]));
+}
+
+#[test]
+fn deform_get_answers_not_found_for_what_is_not_a_skeleton() {
+    let h = fixture();
+    let e = err(&h, "anim.skeleton.deform.get", json!({"skeletonId": BOB, "points": []}));
+    assert_eq!(e.code, "anim.notFound", "{e:?}");
+    let e =
+        err(&h, "anim.skeleton.deform.get", json!({"skeletonId": "scene:\"Intro\"/element:\"Nobody\"", "points": []}));
+    assert_eq!(e.code, "anim.notFound", "{e:?}");
+    assert_eq!(ok(&h, "anim.skeleton.deform.get", json!({"skeletonId": RIG, "points": []}))["points"], json!([]));
+}

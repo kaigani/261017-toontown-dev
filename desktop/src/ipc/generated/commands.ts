@@ -1461,11 +1461,20 @@ export const COMMAND_INDEX = {
     result: "anim.skeleton.deform.get.result",
     examples: [
       {
-        skeletonId: "scene:#1",
-        points: [],
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        frame: 1,
+        points: [
+          {
+            x: 0.5,
+            y: 0.1,
+          },
+          {
+            x: 3,
+            y: 3,
+          },
+        ],
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.delete": {
     kind: "action",
@@ -19079,101 +19088,111 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "skinGroupId",
     ],
   },
+  "anim.skeleton.deform.get.Point": {
+    description: "A 2-D point.",
+    type: "object",
+    properties: {
+      x: {
+        description: "X.",
+        type: "number",
+      },
+      y: {
+        description: "Y.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "x",
+      "y",
+    ],
+  },
   "anim.skeleton.deform.get.params": {
-    title: "anim.skeleton.deform.get parameters",
+    title: "DeformGetParams",
+    description: "`anim.skeleton.deform.get` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
+        description: "The scene frame of the pose (default: the current frame).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       points: {
+        description: "Skin points in their rest positions, in skeleton space (fields).",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-          },
-          required: [
-            "x",
-            "y",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.skeleton.deform.get.Point",
         },
-        maxItems: 100000,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
       "points",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; frame?: int; points: [point]`",
+  },
+  "anim.skeleton.deform.get.DeformedPoint": {
+    description: "One deformed point: its position in world space (fields) and the bones that move it.",
+    type: "object",
+    properties: {
+      x: {
+        type: "number",
+      },
+      y: {
+        type: "number",
+      },
+      weights: {
+        description: "The bones of non-zero weight, in the skeleton's bone order; empty for a point no bone reaches (it moves\nrigidly with the skeleton).",
+        type: "array",
+        items: {
+          $ref: "#/$defs/anim.skeleton.deform.get.BoneWeight",
+        },
+      },
+    },
+    required: [
+      "x",
+      "y",
+      "weights",
+    ],
+  },
+  "anim.skeleton.deform.get.BoneWeight": {
+    description: "One bone's normalised weight at a point.",
+    type: "object",
+    properties: {
+      boneId: {
+        type: "string",
+      },
+      w: {
+        type: "number",
+      },
+    },
+    required: [
+      "boneId",
+      "w",
+    ],
   },
   "anim.skeleton.deform.get.result": {
-    title: "anim.skeleton.deform.get result",
+    title: "DeformResult",
+    description: "`{points: [{x, y, weights: [{boneId, w}]}]}`.",
     type: "object",
     properties: {
       points: {
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-            weights: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  boneId: {
-                    type: "string",
-                    minLength: 1,
-                    maxLength: 4096,
-                    description: "object ID or path reference (10 §3)",
-                  },
-                  w: {
-                    type: "number",
-                  },
-                },
-                required: [
-                  "boneId",
-                  "w",
-                ],
-                additionalProperties: false,
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "x",
-            "y",
-            "weights",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.skeleton.deform.get.DeformedPoint",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "points",
     ],
-    "x-spec": "`{points: [{x, y, weights: [{boneId, w}]}]}`",
-    additionalProperties: false,
   },
   "anim.skeleton.delete.params": {
     title: "SkeletonDeleteParams",
@@ -90173,26 +90192,41 @@ export interface anim_skeleton_create_result {
   skinGroupId: string;
 }
 
-export interface anim_skeleton_deform_get_params {
-  /** object ID or path reference (10 §3) */
-  skeletonId: string;
-  frame?: number | bigint;
-  points: ({
-    x: number;
-    y: number;
-  })[];
+/** A 2-D point. */
+export interface anim_skeleton_deform_get_Point {
+  /** X. */
+  x: number;
+  /** Y. */
+  y: number;
 }
 
+/** `anim.skeleton.deform.get` parameters. */
+export interface anim_skeleton_deform_get_params {
+  /** The skeleton. */
+  skeletonId: string;
+  /** The scene frame of the pose (default: the current frame). */
+  frame?: number | null;
+  /** Skin points in their rest positions, in skeleton space (fields). */
+  points: anim_skeleton_deform_get_Point[];
+}
+
+/** One deformed point: its position in world space (fields) and the bones that move it. */
+export interface anim_skeleton_deform_get_DeformedPoint {
+  x: number;
+  y: number;
+  /** The bones of non-zero weight, in the skeleton's bone order; empty for a point no bone reaches (it moves rigidly with the skeleton). */
+  weights: anim_skeleton_deform_get_BoneWeight[];
+}
+
+/** One bone's normalised weight at a point. */
+export interface anim_skeleton_deform_get_BoneWeight {
+  boneId: string;
+  w: number;
+}
+
+/** `{points: [{x, y, weights: [{boneId, w}]}]}`. */
 export interface anim_skeleton_deform_get_result {
-  points: ({
-    x: number;
-    y: number;
-    weights: ({
-      /** object ID or path reference (10 §3) */
-      boneId: string;
-      w: number;
-    })[];
-  })[];
+  points: anim_skeleton_deform_get_DeformedPoint[];
 }
 
 /** `anim.skeleton.delete` parameters. */

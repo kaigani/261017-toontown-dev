@@ -251,11 +251,11 @@
         "keyed": [
           {
             "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
-            "rotation": 45.0
+            "rotation": 45.000000000000014
           }
         ],
         "reached": false,
-        "error": 0.08578643762690513
+        "error": 0.08578643762690481
       },
       "varies": []
     }
@@ -1908,6 +1908,31 @@
         "skeletonId": "el_01K7JJN800RXHD55052GG3NDRM",
         "boneGroupId": "el_01K7JJN801N0AE1Z0RRCTVH07Z",
         "skinGroupId": "el_01K7JJN8023FJ8358KMGS10XYV"
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.deform.get": [
+    {
+      "title": "Two rest-space points of the Rig's skin at frame 1",
+      "result": {
+        "points": [
+          {
+            "x": -0.9,
+            "y": 0.5,
+            "weights": [
+              {
+                "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+                "w": 1.0
+              }
+            ]
+          },
+          {
+            "x": 3.0,
+            "y": 3.0,
+            "weights": []
+          }
+        ]
       },
       "varies": []
     }
