@@ -68,7 +68,12 @@ async def test(t,n):
    else:old.key(0x1b if finish=='escape' else 0x0d)
    await asyncio.sleep(.4)
   async def snap(label):
-   q=await state(label);q['selection']=await c('edit.selection.get',{'context':'functionEditor'});q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{});return q
+   q=await state(label);q['selection']=await c('edit.selection.get',{'context':'functionEditor'});q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{})
+   if n==5:
+    import base64
+    r=rect('functionEditor.plot');folder=ROOT/'source/review-c62b-r3/runtime';folder.mkdir(exist_ok=True)
+    (folder/(label.replace(' ','-')+'.png')).write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data']))
+   return q
   async def undo(label):
    await c('edit.undo',{});await asyncio.sleep(.5);await snap(label)
   async def select(f):
@@ -109,15 +114,12 @@ async def test(t,n):
    out['pivotAfter']={ch:await c('anim.function.get',{'nodeId':pg,'channel':ch}) for ch in ['pivot.x','pivot.y']}
    await choose('functionEditor.pivotProjection','pivot.y');await snap('pivot Y')
   elif n==9:
-   r=rect('functionEditor.plot');p=fullplot();out['beforeWheel']=p
-   x=r['width']*.6;y=r['height']*.55
-   def under(p):
-    a,b=p['rulers']['frames'][:2];u,v=p['rulers']['values'][:2]
-    return [a['frame']+(x-a['x'])*(b['frame']-a['frame'])/(b['x']-a['x']),u['value']+(y-u['y'])*(v['value']-u['value'])/(v['y']-u['y'])]
-   out['underBefore']=under(p);move(r['x']+x,r['y']+y);D.front();D.u32.mouse_event(0x0800,0,0,120,0);await asyncio.sleep(.6)
-   p=fullplot();out['afterWheel']=p;out['underAfter']=under(p);await snap('wheel')
-   hold(0x10,True);D.front();D.u32.mouse_event(0x0800,0,0,120,0);hold(0x10,False);await asyncio.sleep(.6);out['afterShiftWheel']=fullplot();await snap('shift wheel')
-   p=fullplot();u,v=p['rulers']['values'][:2];out['expectedDrag']=30-20*(v['value']-u['value'])/(v['y']-u['y'])
+   r=rect('functionEditor.plot');out['beforeWheel']=summary();x=r['width']*.6;y=r['height']*.55
+   def under(p):return [p['frames'][0]+x/r['width']*(p['frames'][1]-p['frames'][0]),p['values'][1]-y/r['height']*(p['values'][1]-p['values'][0])]
+   out['underBefore']=under(summary());move(r['x']+x,r['y']+y);D.front();D.u32.mouse_event(0x0800,0,0,ctypes.c_uint(-120).value,0);await asyncio.sleep(.6)
+   out['afterWheel']=summary();out['underAfter']=under(summary());await snap('wheel')
+   hold(0x10,True);D.front();D.u32.mouse_event(0x0800,0,0,120,0);hold(0x10,False);await asyncio.sleep(.6);out['afterShiftWheel']=summary();await snap('shift wheel')
+   p=summary();out['expectedDrag']=30+20*(p['values'][1]-p['values'][0])/r['height']
    a=point(10);await drag(a,[a[0],a[1]-20]);await snap('post wheel drag')
   elif n==10:
    def screen_click(x,y):
