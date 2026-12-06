@@ -159,6 +159,18 @@ async def test(t,n):
     if it.get('checked'):click(it['id'])
    out['emptyDialog']=cutdialog();click('channelCut.cancel');await cs('empty cancelled')
 
+  if n==15:
+   await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await asyncio.sleep(.4)
+   def cell(node,f):
+    tr=rect('timeline.tracks');rr=rect('timeline.row.'+node);return [tr['x']+(f-1)*16+8,rr['y']+rr['height']/2]
+   async def tm(node,f,item=None):
+    move(*cell(node,f));D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.4)
+    items=js("[...document.querySelectorAll('[data-tt-id^=\"timeline.cellMenu\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,disabled:e.disabled}))")
+    if item:click('timeline.cellMenu.timeline.cell.'+item);await asyncio.sleep(.4)
+    return items
+   async def ts(label):out['checks'].append({'label':label,'function':await c('anim.function.get',{'nodeId':pg,'channel':'rotation'}),'history':await c('edit.history.get',{'limit':1}),'clipboard':await c('edit.clipboard.get',{'includeData':True})})
+   await ts('before');await drag(cell(pg,1),cell(pg,10));out['rangeSelection']=await c('cell.selection.get',{});out['menu']=await tm(pg,1,'copyKeys');await ts('copied');await tm(pg,25,'pasteKeys');await ts('pasted');old.key(0x5a,0x11);await asyncio.sleep(.4);await ts('undo');await tm(pg,1,'cutKeys');await ts('cut');out['drawingMenu']=await tm(el,2);old.key(0x1b)
+
   if n==3:
    import base64
    (t.work/'furniture.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['captureRuntime']=str(t.work/'furniture.png')
