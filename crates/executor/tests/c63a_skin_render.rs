@@ -408,3 +408,25 @@ fn canvas_skin_answers_the_rest_space_geometry_and_its_weights() {
     let e = h.canvas_skin("cameraView", &bob, &stamp, 0).unwrap_err();
     assert_eq!(e.code, "ref.notFound", "{e:?}");
 }
+
+/// One answer with the render (design note 12 §6): a hit test finds the skin where it is drawn deformed. The bone
+/// stretched 2 → 4 draws the square from x = −1 to 3 fields; at x = 2.5 fields (outside its rest place) the square is hit,
+/// at x = 3.5 nothing is. Image space is the camera's output pixels (1920 × 1080: 160 pixels a field, the origin at
+/// (960, 540)).
+#[test]
+fn a_hit_test_finds_the_skin_where_it_is_drawn_deformed() {
+    let (h, sq, _, bone, _) = skinned_square();
+    let hit = |x: f64, y: f64| -> Vec<String> {
+        ok(&h, "inspect.hitTest", json!({ "space": "image", "point": { "x": x, "y": y }, "frame": 1 }))["hits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v["elementId"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    };
+    assert!(!hit(960.0 + 2.5 * 160.0, 540.0).contains(&sq), "at rest nothing at x = 2.5");
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    assert!(hit(960.0 + 2.5 * 160.0, 540.0).contains(&sq), "stretched: the square at x = 2.5");
+    assert!(hit(960.0 + 0.5 * 160.0, 540.0 - 0.5 * 160.0).contains(&sq), "and inside it");
+    assert!(!hit(960.0 + 3.5 * 160.0, 540.0).contains(&sq), "nothing past its deformed edge");
+}

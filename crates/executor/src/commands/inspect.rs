@@ -578,11 +578,20 @@ pub(crate) fn hits_in(
     for en in list.entries.iter().rev().filter(|en| shown(en.verdict)) {
         let (Some(m), Some(did)) = (en.to_pixel, en.drawing.as_ref()) else { continue };
         let Some(d) = doc.drawing(did) else { continue };
-        let inv = render::invert(m.0);
-        if inv == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] && m.det() == 0.0 {
-            continue;
-        }
-        let q = Affine(inv).apply(pixel);
+        let q = match &en.skin {
+            // Drawn deformed (05 §13.3): the drawing's point the deformation takes to the pixel.
+            Some(s) => {
+                let Some(q) = s.rest_of_pixel(pixel) else { continue };
+                q
+            }
+            None => {
+                let inv = render::invert(m.0);
+                if inv == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] && m.det() == 0.0 {
+                    continue;
+                }
+                Affine(inv).apply(pixel)
+            }
+        };
         // Hits are exact (tolerance 0); the slack only absorbs rounding at the extent's edge.
         if en.extent.is_some_and(|r| {
             let r = r.grown(1e-6 * (r.max_x - r.min_x).max(r.max_y - r.min_y).max(1.0));

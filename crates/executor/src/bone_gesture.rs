@@ -229,13 +229,7 @@ fn angle(c: [f64; 2], p: [f64; 2]) -> f64 {
 type SkeletonPoints = (Id, [f64; 2], [f64; 2]);
 
 /// A bone's skeleton plane and its point at view points `p0` and `pn`.
-fn points(
-    cx: &Cx,
-    chain: &Chain,
-    bone: &Id,
-    p0: Point,
-    pn: Point,
-) -> Result<Option<SkeletonPoints>, CommandError> {
+fn points(cx: &Cx, chain: &Chain, bone: &Id, p0: Point, pn: Point) -> Result<Option<SkeletonPoints>, CommandError> {
     let doc = cx.document()?;
     let Some(skeleton) = anim_bone::skeleton_above(doc, bone) else { return Ok(None) };
     let Some(m) = skeleton_to_view(cx, chain, &skeleton)? else { return Ok(None) };

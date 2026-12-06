@@ -214,6 +214,35 @@ impl SkinPlacement {
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
     }
 
+    /// The point of the element's drawing (drawing units) whose deformed place is output pixel `pixel`, for a hit test
+    /// on the deformed skin (one answer with the render): from the undeformed placement, Newton steps until the residual
+    /// is under 1e-6 drawing unit (at most 32). `None` when it does not settle (a fold where the map is singular).
+    pub(crate) fn rest_of_pixel(&self, pixel: P) -> Option<P> {
+        let target = Affine(crate::commands::render::invert(self.to_pixel.0)).apply(pixel);
+        let back = Affine(crate::commands::render::invert(self.rest_affine().0));
+        let mut q = back.apply(target);
+        // Newton's method on the deformation, its Jacobian by finite differences (the weights vary with the point, so
+        // the map is not affine; the undeformed placement alone overshoots a stretched bone).
+        let h = 1e-3;
+        for _ in 0..32 {
+            let at = self.point(q);
+            let (rx, ry) = (target.x - at.x, target.y - at.y);
+            if rx.hypot(ry) < 1e-6 {
+                return Some(q);
+            }
+            let ax = self.point(P::new(q.x + h, q.y));
+            let ay = self.point(P::new(q.x, q.y + h));
+            let (a, c) = ((ax.x - at.x) / h, (ay.x - at.x) / h);
+            let (b, d) = ((ax.y - at.y) / h, (ay.y - at.y) / h);
+            let det = a * d - b * c;
+            if !det.is_finite() || det.abs() < 1e-12 {
+                return None;
+            }
+            q = P::new(q.x + (d * rx - c * ry) / det, q.y + (a * ry - b * rx) / det);
+        }
+        None
+    }
+
     /// The element's drawing units → the skeleton's, undeformed (the rest placement).
     fn rest_affine(&self) -> Affine {
         let m = &self.to_skeleton.0;
