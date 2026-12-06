@@ -138,8 +138,9 @@ async def test(t,n):
    elif n in [24,25,26]:
     await choose('functionEditor.channel','position');await choose('functionEditor.projection','x');await snap('projectionX')
     if n==24:
-     a=point(10);await drag(a,[a[0],a[1]-15]);await snap('X drag');await typed('value',5);await snap('typedX5')
-     for axis in ['y','z']:
+     await select(10);await snap('projection key clicked')
+     a=point(10);await drag(a,[a[0],a[1]-15]);await snap('X drag');await c('timeline.currentFrame.set',{'frame':10});await c('anim.functionEditor.syncFrame.set',{'enabled':True});await c('anim.functionEditor.syncFrame.set',{'enabled':False});await asyncio.sleep(.5);await typed('value',5);await snap('typedX5')
+     for axis in ['x','y','z']:
       await choose('functionEditor.projection',axis);out.setdefault('axes',[]).append({'axis':axis,'plot':fullplot()})
     elif n==25:
      q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,a);await snap('selected control');await drag(a,[a[0],a[1]-15]);await snap('control value');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0]+30,a[1]],0x10);await snap('control timing');click('functionEditor.lockInTime');await snap('locked')
