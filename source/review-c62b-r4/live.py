@@ -44,6 +44,7 @@ async def test(t,n):
    button(False)
    if mod:hold(mod,False)
    if mod==0x12:
+    await asyncio.sleep(.4);out['beforeAltCleanup']=await c('anim.functionEditor.get',{})
     old.key(0x1b);old.key(0x1b)
     class GUI(ctypes.Structure):
      _fields_=[('cbSize',ctypes.c_uint),('flags',ctypes.c_uint),('windows',ctypes.c_void_p*6),('rect',D.wintypes.RECT)]
@@ -124,7 +125,7 @@ async def test(t,n):
     await press('timeline','timeline.tracks');await zoom('timeline');await press('cameraView','cameraView.canvas');await zoom('camera key',True)
   elif n==9:
    await select(10);a=point(10);await drag(a,[a[0],a[1]-20]);await snap('value drag')
-   a=point(10);b=point(20);p=[(a[0]+b[0])/2,(a[1]+b[1])/2];await drag(p,p,0x12);await snap('alt add');old.key(0x2e);await asyncio.sleep(.5);await snap('delete')
+   a=point(10);b=point(20);p=[(a[0]+b[0])/2,(a[1]+b[1])/2];await drag(p,p,0x12);await snap('alt add');await select(15);await snap('added key manually selected');old.key(0x2e);await asyncio.sleep(.5);await snap('delete')
    click('functionEditor.syncFrame');click('timeline.showAll');r=rect('timeline.ruler');a=[r['x']+19*16+8,r['y']+r['height']/2];await drag(a,a);await snap('sync20')
    click('animationTools.select');r=rect('cameraView.canvas');a=[r['right']-25,r['y']+25];await drag(a,a);await snap('empty select')
    await c('tool.active.set',{'toolId':'grabber'});out['panBefore']=await c('view.transform.get',{'viewId':'cameraView'});await drag(a,[a[0]-40,a[1]+30]);out['panAfter']=await c('view.transform.get',{'viewId':'cameraView'})

@@ -6,6 +6,8 @@ d=json.loads(p.read_text())
 def trim(v):
  if isinstance(v,list):return [trim(x) for x in v]
  if not isinstance(v,dict):return v
+ if 'rulers' in v and 'keys' in v:
+  return {k:trim(v[k]) for k in ['keys','rulers','controlPoints','frames','values'] if k in v}
  return {k:trim(x) for k,x in v.items() if k not in ['visibleText','trace','history','app','mids']}
 d=trim(d);p.write_text(json.dumps(d,ensure_ascii=True,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
 print('ERROR',d.get('error'))
