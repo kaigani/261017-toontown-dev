@@ -3737,6 +3737,74 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "mcpReason": "a recording is the person's real drag in real time (its samples' times); an agent records "
                               "with anim.record.run and its samples"})
 
+    # Ruling F-90 (05 line 1056: "During a recording other scene interaction is blocked"): a real recording press held,
+    # then the frame-step key (.) and a scene tool key (Shift+R) pressed mid-drag: neither runs, and the release records
+    # once. With Escape pressed before the release, the recording is cancelled and nothing is committed.
+    def held_record_flow(escape):
+        async def flow():
+            x, y = hand["centre"]
+            box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
+                           ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()")
+            h = front()
+            origin = wintypes.POINT(0, 0)
+            u32.ClientToScreen(h, ctypes.byref(origin))
+
+            def at(px, py):
+                return (origin.x + int((box["x"] + px) * box["dpr"]), origin.y + int((box["y"] + py) * box["dpr"]))
+
+            u32.SetCursorPos(*at(x, y))
+            time.sleep(0.15)
+            if not e6._send_button(True):
+                raise RuntimeError("SendInput refused the press")
+            try:
+                for i in range(1, 9):
+                    u32.SetCursorPos(*at(x + 3 * i, y + (i % 3)))
+                    time.sleep(0.03)
+                # The press's answer arrives within this wait: the hold is set before the keys.
+                time.sleep(0.5)
+                key(0xBE)  # . (next frame)
+                key(0x52, 0x10)  # Shift+R (the Rotate tool, cycling)
+                if escape:
+                    key(0x1B)
+                for i in range(9, 18):
+                    u32.SetCursorPos(*at(x + 3 * i, y + (i % 3)))
+                    time.sleep(0.03)
+            finally:
+                e6._send_button(False)
+            await asyncio.sleep(1.2)
+            return ("a real recording press held, . and Shift+R pressed mid-drag" + (", then Escape" if escape else "")
+                    + ", the real release")
+        return flow
+
+    async def held_state():
+        st = await record_state()
+        st["frame"] = (await cmd("app.state.get", {})).get("frame")
+        return st
+
+    def only_record(sent, before):
+        names = [c.get("command") for c in sent]
+        return names == ["anim.record.run"] and (sent[0].get("params") or {}).get("kind") == "translate"
+
+    rows.append({"name": "Camera view › keys pressed during a held recording do not run; the release records once",
+                 "spec": "05 line 1056; ruling F-90", "action": ("none",), "custom": held_record_flow(False),
+                 "expect": ("anim.record.run", {}), "sentMatch": only_record, "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": held_state,
+                 "effect": lambda b, a, k: (a["tool"] == "record" and a["keys"] > b["keys"] + 3
+                                            and a["rev"] == (b["rev"] or 0) + 1),
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the held press and the keys are the person's real input; an agent's change waits for the "
+                              "gesture (D-12)"})
+    rows.append({"name": "Camera view › Escape during a held recording cancels it; nothing is committed",
+                 "spec": "05 line 1056, line 399; ruling F-90", "action": ("none",), "custom": held_record_flow(True),
+                 "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": held_state,
+                 "effect": lambda b, a, k: a == b,
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the held press and the keys are the person's real input; an agent's change waits for the "
+                              "gesture (D-12)"})
+
     async def lost_capture_flow():
         # A real press on Ann's furniture, held and moved; an agent asks to move Ann meanwhile (user priority: the
         # change waits while the person's gesture lasts, 11 §6.4, D-12); then the canvas loses its pointer capture

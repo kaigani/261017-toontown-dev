@@ -828,7 +828,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
 | `edit.cutSpecial` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cutSpecial` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
-| `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
+| `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene; an agent's call in the staging context (rulings F-88, F-100: `reason: "useChannelCut"`, the user's origin unchanged; both origins in `c62b_cut_special_origin`) | refuse: element · pass: element-selected |
 | `edit.cutSpecial` | `drawing.locked` | precheck | the target drawing is locked | refuse: locked-drawing-selected {"context": "drawing"} · pass: drawing-selected {"context": "drawing"} |
 | `edit.cutSpecial` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.cutSpecial` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |

@@ -1,0 +1,100 @@
+//! M6 C6.2b fix round: the function plot answer's members the window needs, in one answer (one state):
+//! - F-99 item 4: `staticOffset`, the static offset this answer's values carry (05 line 836: "Path projections plot the
+//!   effective position (static offset + animated); edits subtract the static offset"): a key's plotted value less it
+//!   is the channel's own value; 0 for a 1-D channel.
+//! - F-99 item 7: each spline key's `leftOffset` / `rightOffset` (05 lines 769-770: the handles' angle and length are
+//!   shown from them; agents use the offset form {dt, dv}): equal to `anim.function.get`'s handles.
+//! - F-99 item 7 (pan): a value window `values: [lo, hi]` is the range the answer plots; a reversed one is refused.
+//! - F-99 items 3 and 7: each control point says whether it is selected.
+//! - F-85 (c): a plain read (no preview) is read outside the staged run; its answer equals the committed state's.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+
+mod common;
+
+use common::*;
+use serde_json::{Value, json};
+use tt_executor::ExecutorHandle;
+
+const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+
+fn plot(h: &ExecutorHandle, req: Value) -> Value {
+    h.function_plot(req).unwrap()
+}
+
+#[test]
+fn a_path_projections_static_offset_is_in_its_answer() {
+    let h = fixture();
+    let bob = get(&h, BOB)["id"].as_str().unwrap().to_owned();
+    ok(&h, "anim.transform.set", json!({"nodeIds": [bob], "target": "static", "position": {"x": 2.5, "y": 0, "z": 0}}));
+    let p = plot(&h, json!({"nodeId": bob, "channel": "position", "projection": "x", "width": 300, "height": 120}));
+    let off = p["staticOffset"].as_f64().unwrap();
+    assert!((off - 2.5).abs() < 1e-9, "{off}");
+    let own = ok(&h, "anim.function.get", json!({"nodeId": bob, "channel": "position.x"}))["keys"].clone();
+    for k in p["keys"].as_array().unwrap() {
+        let f = k["frame"].as_f64().unwrap();
+        let o = own.as_array().unwrap().iter().find(|q| q["frame"].as_f64() == Some(f)).unwrap();
+        assert!((k["value"].as_f64().unwrap() - off - o["value"].as_f64().unwrap()).abs() < 1e-9, "frame {f}");
+    }
+    let r = plot(&h, json!({"nodeId": bob, "channel": "rotation", "width": 300, "height": 120}));
+    assert_eq!(r["staticOffset"], json!(0.0), "a 1-D channel carries no offset");
+}
+
+#[test]
+fn a_spline_keys_handle_offsets_are_in_its_answer() {
+    let h = fixture();
+    ok(&h, "anim.function.curveType.set", json!({"nodeId": BOB, "channel": "rotation", "curveType": "spline"}));
+    let p = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "width": 300, "height": 120}));
+    let own = ok(&h, "anim.function.get", json!({"nodeId": BOB, "channel": "rotation"}))["keys"].clone();
+    let keys = p["keys"].as_array().unwrap();
+    assert!(!keys.is_empty());
+    for k in keys {
+        let f = k["frame"].as_f64().unwrap();
+        let o = own.as_array().unwrap().iter().find(|q| q["frame"].as_f64() == Some(f)).unwrap();
+        for side in ["left", "right"] {
+            assert_eq!(k[format!("{side}Offset")], o[side], "frame {f} {side}");
+        }
+    }
+}
+
+#[test]
+fn a_value_window_is_what_the_answer_plots() {
+    let h = fixture();
+    let req = |values: Value| json!({"nodeId": BOB, "channel": "rotation", "width": 200, "height": 100, "values": values});
+    let p = plot(&h, req(json!([-10.0, 50.0])));
+    assert_eq!(p["values"], json!([-10.0, 50.0]));
+    // The ruler's ticks lie inside the window.
+    for t in p["rulers"]["values"].as_array().unwrap() {
+        let v = t["value"].as_f64().unwrap();
+        assert!((-10.0..=50.0).contains(&v), "{v}");
+    }
+    assert_eq!(h.function_plot(req(json!([5.0, 5.0]))).unwrap_err().code, "arg.invalid");
+}
+
+#[test]
+fn each_control_point_says_whether_it_is_selected() {
+    let h = fixture();
+    let p = plot(&h, json!({"nodeId": BOB, "channel": "position", "projection": "x", "width": 300, "height": 120}));
+    let cps = p["controlPoints"].as_array().unwrap().clone();
+    assert!(!cps.is_empty(), "the fixture's path has a control point");
+    assert!(cps.iter().all(|c| c["selected"] == json!(false)));
+    let id = cps[0]["id"].as_str().unwrap().to_owned();
+    ok(&h, "anim.path.point.select", json!({"pointIds": [id.clone()], "moveCurrentFrame": false}));
+    let p = plot(&h, json!({"nodeId": BOB, "channel": "position", "projection": "x", "width": 300, "height": 120}));
+    let sel: Vec<&Value> = p["controlPoints"].as_array().unwrap().iter().filter(|c| c["selected"] == json!(true)).collect();
+    assert_eq!(sel.len(), 1);
+    assert_eq!(sel[0]["id"], json!(id));
+}
+
+#[test]
+fn a_plain_read_is_the_committed_state() {
+    let h = fixture();
+    let req = json!({"nodeId": BOB, "channel": "rotation", "width": 240, "height": 90, "frames": [1, 30]});
+    let before = plot(&h, req.clone());
+    assert_eq!(plot(&h, req.clone()), before, "a plain read changes nothing");
+    ok(&h, "anim.function.key.set", json!({"nodeId": BOB, "channel": "rotation", "frame": 12, "value": 20}));
+    let after = plot(&h, req.clone());
+    assert_ne!(after["curve"], before["curve"], "a plain read sees the commit");
+    let previewed = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "width": 240, "height": 90, "frames": [1, 30],
+                                    "preview": {"frame": 12, "value": 20}}));
+    assert_eq!(previewed["curve"], after["curve"], "the staged preview of the same edit equals the plain read");
+}

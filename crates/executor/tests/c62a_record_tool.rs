@@ -152,3 +152,21 @@ fn the_dots_read_refuses_other_presses() {
     let e = h.record_dots(json!({"grabId": grab, "samples": [{"t": 0, "x": 0, "y": 0}]})).unwrap_err();
     assert_eq!(e.code, "arg.invalid");
 }
+
+/// Ruling F-99 item 8: the dots read takes at most `anim.record.run`'s own ceiling of samples (100,000); one more is
+/// refused before any work, and the ceiling itself is read.
+#[test]
+fn the_dots_read_has_the_recordings_ceiling() {
+    let h = ready();
+    ok(&h, "anim.tool.set", json!({"tool": "record"}));
+    let f = furniture(&h, "cameraView");
+    let c = centre(&f);
+    let grab = h.scene_press(json!({"view": "cameraView", "x": c.0, "y": c.1})).unwrap()["grabId"].as_u64().unwrap();
+    let many = |n: usize| -> Vec<serde_json::Value> {
+        (0..n).map(|i| json!({"t": i as f64 * 0.00001, "x": c.0, "y": c.1})).collect()
+    };
+    assert!(h.record_dots(json!({"grabId": grab, "samples": many(100_000)})).is_ok());
+    let e = h.record_dots(json!({"grabId": grab, "samples": many(100_001)})).unwrap_err();
+    assert_eq!(e.code, "arg.invalid");
+    assert!(e.message.contains("100000"), "{}", e.message);
+}

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
-import { copiedKeyframe, initialOptions } from './pointPaste';
+import { copiedKeyframe, initialOptions, skippedLine, targetPivots } from './pointPaste';
 
 afterEach(cleanup);
 
@@ -120,6 +120,45 @@ describe('Paste Special with a motion point (05 §15)', () => {
       expect(sent(other, 'edit.pasteSpecial')).toEqual([{}]);
     });
     expect(screen.queryByRole('dialog', { name: 'Paste Motion Point Properties' })).toBeNull();
+  });
+
+  it("F-87: a pivot row no target takes is disabled; a paste's skipped targets are reported on the status line", async () => {
+    const h = await app(KEY_CLIP);
+    h.handlers['motion_points'] = () => ({
+      points: [
+        { id: 'ch_p/mp_1', nodeId: 'el_peg', pivotApplies: { rotation: false, scaling: true } },
+        { id: 'ch_e/mp_2', nodeId: 'el_el', pivotApplies: { rotation: false, scaling: true } },
+      ],
+    });
+    h.handlers['edit.pasteSpecial'] = () =>
+      ok({
+        applied: ['x', 'y', 'scalePivot'],
+        skipped: [{ property: 'scalePivot', reason: 'pivotNotForScaling', pointIds: ['ch_e/mp_2'] }],
+      });
+    act(() => {
+      h.menu('edit.pasteSpecial', {});
+    });
+    await screen.findByRole('dialog', { name: 'Paste Motion Point Properties' });
+    expect(box('rotationPivot').disabled).toBe(true);
+    expect(box('rotationPivot').checked).toBe(false);
+    expect(box('rotationPivot').closest('label')?.getAttribute('title')).toMatch(/rotation pivot/);
+    expect(box('scalePivot').disabled).toBe(false);
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    });
+    await waitFor(() => {
+      expect(sent(h, 'edit.pasteSpecial')).toEqual([{ options: initialOptions(true, { rotation: false, scaling: true }) }]);
+    });
+    expect(await screen.findByText(/Paste Special skipped: Pivot \(where the target pivot applies to scaling\) on 1 point/)).toBeTruthy();
+  });
+
+  it('the model: the targets pivots and the skipped line', () => {
+    expect(targetPivots(null)).toEqual({ rotation: true, scaling: true });
+    expect(targetPivots({ points: [{ pivotApplies: { rotation: true, scaling: false } }, { pivotApplies: { rotation: false, scaling: false } }] })).toEqual({ rotation: true, scaling: false });
+    expect(skippedLine({ applied: ['x'], skipped: [] })).toBeNull();
+    expect(skippedLine({ skipped: [{ property: 'angle', reason: 'targetControlPoint', pointIds: ['a', 'b'] }] })).toBe(
+      'Paste Special skipped: Angle on 2 points (the target is a control point)',
+    );
   });
 
   it('the model: a keyframe is told by its values', () => {

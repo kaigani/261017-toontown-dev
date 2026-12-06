@@ -6,13 +6,23 @@
 import { useState } from 'react';
 
 import { Dialog } from '../shell/dialogs';
-import { initialOptions, POINT_PROPERTIES, type PointPasteOptions } from './pointPaste';
+import {
+  ALL_PIVOTS,
+  initialOptions,
+  POINT_PROPERTIES,
+  rowOff,
+  type PointPasteOptions,
+  type TargetPivots,
+} from './pointPaste';
 
 export function PointPasteDialog(props: {
   keyframe: boolean;
+  /** Whether some target takes a rotation pivot and a scale pivot (F-87); unknown: both. */
+  pivots?: TargetPivots;
   onDone: (options: PointPasteOptions | null) => void;
 }) {
-  const [o, setO] = useState<PointPasteOptions>(() => initialOptions(props.keyframe));
+  const pivots = props.pivots ?? ALL_PIVOTS;
+  const [o, setO] = useState<PointPasteOptions>(() => initialOptions(props.keyframe, pivots));
   const groups = ['Motion', 'Rotation', 'Scale'] as const;
   return (
     <Dialog
@@ -32,12 +42,10 @@ export function PointPasteDialog(props: {
         <fieldset key={g}>
           <legend>{g}</legend>
           {POINT_PROPERTIES.filter(([, , group]) => group === g).map(([k, label, , keyOnly]) => {
-            const off = keyOnly && !props.keyframe;
+            const reason = rowOff(k, keyOnly, props.keyframe, pivots);
+            const off = reason !== null;
             return (
-              <label
-                key={k}
-                {...(off ? { title: 'the copied point is a control point, not a keyframe (05 §15)' } : {})}
-              >
+              <label key={k} {...(off ? { title: reason } : {})}>
                 <input
                   type="checkbox"
                   checked={o[k]}

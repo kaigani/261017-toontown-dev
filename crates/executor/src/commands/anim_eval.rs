@@ -761,6 +761,11 @@ pub(crate) struct FunctionSampleResult {
     agent_only = "agents read curves numerically (05 §19.1.5); the function editor plots them (M6 C6.2)",
 )]
 pub(crate) fn anim_function_sample(cx: &mut Cx, p: FunctionSampleParams) -> Result<FunctionSampleResult, CommandError> {
+    function_sample_of(cx, p)
+}
+
+/// [`anim_function_sample`] on a read-only context (the function plot's plain read, ruling F-85).
+pub(crate) fn function_sample_of(cx: &Cx, p: FunctionSampleParams) -> Result<FunctionSampleResult, CommandError> {
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
     let e = node(&doc, &id)?;

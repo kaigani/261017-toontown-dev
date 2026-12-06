@@ -861,6 +861,9 @@ fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> b
     }
 }
 
+/// The most samples a Record tool dots read takes: `anim.record.run`'s own ceiling (its schema; ruling F-99 item 8).
+const RECORD_SAMPLES_MAX: usize = 100_000;
+
 impl ExecutorHandle {
     /// Applies a sensor report from the desktop host (ADR-0021). Never blocks: the modal flag is shared at once, the
     /// rest is posted to the document thread and applied between requests.
@@ -1402,7 +1405,14 @@ impl ExecutorHandle {
             let preview = core
                 .with_lent_session(|cx| crate::commands::function_editor::preview_command(cx, &req))
                 .unwrap_or_else(|| Err(crate::cx::no_project()))?;
-            let command = if preview.is_some() { "anim.function.key.set" } else { "anim.functionEditor.get" };
+            // Ruling F-85 (c): a plain read (no preview) is read from the session as it is, outside a staged run; the
+            // staging is for the preview's dry run only.
+            if preview.is_none() {
+                return core
+                    .with_lent_session(|cx| crate::commands::function_editor::plot(cx, &req))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+            }
+            let command = "anim.function.key.set";
             let entry = core
                 .registry()
                 .get(command)
@@ -1421,7 +1431,7 @@ impl ExecutorHandle {
         })?
     }
 
-    /// The Record tool's dots (ruling F-34; design note 7 §4): `{view, grabId, samples: [{t, x, y}]}` (seconds from the
+    /// The Record tool's dots (ruling F-34; design note 7 §4; at most [`RECORD_SAMPLES_MAX`] samples, F-99 item 8): `{view, grabId, samples: [{t, x, y}]}` (seconds from the
     /// press, view pixels) answers `{dots: [{frame, at}]}`, one dot per frame the release would key: 05 §14.4 step 1's
     /// resampling at the scene's frame rate × the stored capture speed, from the press's frame, at the pointer's view
     /// position at each recorded time. A press that is not a Record tool recording refuses `arg.invalid`; an unknown
@@ -1432,10 +1442,13 @@ impl ExecutorHandle {
     pub fn record_dots(&self, request: Value) -> Result<Value, CommandError> {
         let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
         let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
-        let samples: Vec<(f64, f64, f64)> = request
-            .get("samples")
-            .and_then(Value::as_array)
-            .ok_or_else(|| bad("`samples` is required".into()))?
+        let list = request.get("samples").and_then(Value::as_array).ok_or_else(|| bad("`samples` is required".into()))?;
+        // Ruling F-99 item 8: the ceiling `anim.record.run` gives its own samples (its schema's 100,000), so the dots
+        // read never takes more than the release could commit.
+        if list.len() > RECORD_SAMPLES_MAX {
+            return Err(bad(format!("at most {RECORD_SAMPLES_MAX} samples (anim.record.run's ceiling)")));
+        }
+        let samples: Vec<(f64, f64, f64)> = list
             .iter()
             .map(|s| -> Option<(f64, f64, f64)> {
                 Some((s.get("t")?.as_f64()?, s.get("x")?.as_f64()?, s.get("y")?.as_f64()?))

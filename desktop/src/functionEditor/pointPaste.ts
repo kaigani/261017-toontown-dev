@@ -26,9 +26,67 @@ export function copiedKeyframe(clipboard: unknown): boolean {
   return typeof first?.values === 'object' && first.values !== null;
 }
 
-/** The options a paste starts from: every property the copied point has. */
-export function initialOptions(keyframe: boolean): PointPasteOptions {
+/** Whether any target point's node takes a rotation pivot and a scale pivot (`motion_points`' `pivotApplies`, the rule
+ *  the kernel skips with; ruling F-87). Unknown (no read): both, and the kernel skips and reports. */
+export interface TargetPivots {
+  readonly rotation: boolean;
+  readonly scaling: boolean;
+}
+
+export const ALL_PIVOTS: TargetPivots = { rotation: true, scaling: true };
+
+/** The targets' pivots from a `motion_points` answer: a pivot row stays enabled when it applies to at least one target
+ *  (F-87: the others are skipped and reported after the paste). */
+export function targetPivots(answer: unknown): TargetPivots {
+  const points = (answer as { points?: unknown } | null)?.points;
+  if (!Array.isArray(points) || points.length === 0) return ALL_PIVOTS;
+  const takes = (which: 'rotation' | 'scaling') =>
+    points.some((q) => (q as { pivotApplies?: Record<string, unknown> } | null)?.pivotApplies?.[which] !== false);
+  return { rotation: takes('rotation'), scaling: takes('scaling') };
+}
+
+/** Why a row is disabled, or null when it is enabled. */
+export function rowOff(
+  k: (typeof POINT_PROPERTIES)[number][0],
+  keyOnly: boolean,
+  keyframe: boolean,
+  pivots: TargetPivots,
+): string | null {
+  if (keyOnly && !keyframe) return 'the copied point is a control point, not a keyframe (05 §15)';
+  if (k === 'rotationPivot' && !pivots.rotation)
+    return "no selected point's node takes a rotation pivot (its pivot applies to scaling, 05 §2.3)";
+  if (k === 'scalePivot' && !pivots.scaling)
+    return "no selected point's node takes a scale pivot (its pivot applies to rotation, 05 §2.3)";
+  return null;
+}
+
+/** The options a paste starts from: every property the copied point has and some target takes. */
+export function initialOptions(keyframe: boolean, pivots: TargetPivots = ALL_PIVOTS): PointPasteOptions {
   return Object.fromEntries(
-    POINT_PROPERTIES.map(([k, , , keyOnly]) => [k, keyframe || !keyOnly]),
+    POINT_PROPERTIES.map(([k, , , keyOnly]) => [k, rowOff(k, keyOnly, keyframe, pivots) === null]),
   ) as PointPasteOptions;
+}
+
+const SKIP_WORDS: Record<string, string> = {
+  copiedControlPoint: 'the copied point is a control point',
+  notCopied: 'not copied',
+  targetControlPoint: 'the target is a control point',
+  targetChannel: "the target's node has no such channel",
+  pivotNotForRotation: "the target's pivot applies to scaling",
+  pivotNotForScaling: "the target's pivot applies to rotation",
+};
+
+/** The status line after a paste with skipped targets (F-87: reported as the kernel reports them, `skipped:
+ *  [{property, reason, pointIds}]`), or null when nothing was skipped. */
+export function skippedLine(result: unknown): string | null {
+  const skipped = (result as { skipped?: unknown } | null)?.skipped;
+  if (!Array.isArray(skipped) || skipped.length === 0) return null;
+  const parts = skipped.map((x) => {
+    const o = x as { property?: unknown; reason?: unknown; pointIds?: unknown };
+    const label = POINT_PROPERTIES.find(([k]) => k === o.property)?.[1] ?? String(o.property);
+    const n = Array.isArray(o.pointIds) ? o.pointIds.length : 0;
+    const why = SKIP_WORDS[String(o.reason)] ?? String(o.reason);
+    return `${label} on ${String(n)} point${n === 1 ? '' : 's'} (${why})`;
+  });
+  return `Paste Special skipped: ${parts.join('; ')}`;
 }

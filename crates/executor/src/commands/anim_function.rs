@@ -272,6 +272,11 @@ fn key_of(v: &Value, bar: &tt_anim::timing::Bar, value: f64) -> Result<FunctionK
     agent_only = "agents read curves as key lists (05 §19.4); the function editor shows them (M6 C6.2)",
 )]
 pub(crate) fn anim_function_get(cx: &mut Cx, p: ChannelParams) -> Result<FunctionResult, CommandError> {
+    function_get_of(cx, p)
+}
+
+/// [`anim_function_get`] on a read-only context (the function plot's plain read, ruling F-85).
+pub(crate) fn function_get_of(cx: &Cx, p: ChannelParams) -> Result<FunctionResult, CommandError> {
     let doc = cx.document()?.clone();
     let id = node_id(cx, &p.node_id)?;
     let e = node(&doc, &id)?;

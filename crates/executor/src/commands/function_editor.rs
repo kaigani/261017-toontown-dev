@@ -507,6 +507,9 @@ pub(crate) struct PlotRequest {
     projection: Option<String>,
     #[serde(default)]
     frames: Option<[f64; 2]>,
+    /// The value range shown, `[lo, hi]` (the window's pan, ruling F-99 item 7); absent: the fitted range.
+    #[serde(default)]
+    values: Option<[f64; 2]>,
     width: f64,
     height: f64,
     #[serde(default)]
@@ -614,7 +617,7 @@ fn frame_key(f: f64) -> i64 {
     (f * 1e6).round() as i64
 }
 
-pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> {
+pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
     let bad = |pointer: &str, m: &str| err("arg.invalid", m.to_owned(), json!({ "pointer": pointer }));
     for (k, v) in [("/width", r.width), ("/height", r.height)] {
         if !(v.is_finite() && (1.0..=MAX_PLOT_PX).contains(&v)) {
@@ -640,7 +643,7 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
     };
     let function = if channel == PATH { format!("position.{projection}") } else { channel.clone() };
     let nid = node.as_str().to_owned();
-    let got = serde_json::to_value(super::anim_function::anim_function_get(
+    let got = serde_json::to_value(super::anim_function::function_get_of(
         cx,
         serde_json::from_value(json!({ "nodeId": nid, "channel": function })).map_err(internal)?,
     )?)
@@ -682,7 +685,7 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
     let b = to.min(tt_anim::exposure::MAX_FRAMES as f64);
     if b >= a {
         let start = a;
-        let sampled = serde_json::to_value(super::anim_eval::anim_function_sample(
+        let sampled = serde_json::to_value(super::anim_eval::function_sample_of(
             cx,
             serde_json::from_value(json!({ "nodeId": nid, "channel": function, "from": start, "to": b, "step": step }))
                 .map_err(internal)?,
@@ -712,7 +715,11 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
         (lo, hi) = (lo - 1.0, hi + 1.0);
     }
     let (mid, half) = ((lo + hi) / 2.0, (hi - lo) * 0.55 / view.zoom_y);
-    let (lo, hi) = (mid - half, mid + half);
+    let (lo, hi) = match r.values {
+        Some([a, b]) if a.is_finite() && b.is_finite() && b > a => (a, b),
+        Some(_) => return Err(bad("/values", "the value range is [lo, hi] with lo below hi")),
+        None => (mid - half, mid + half),
+    };
     let x_of = |f: f64| (f - from) / (to - from) * r.width;
     let y_of = |v: f64| r.height - (v - lo) / (hi - lo) * r.height;
     let px = |f: f64, v: f64| json!([tidy_px(x_of(f)), tidy_px(y_of(v))]);
@@ -733,6 +740,13 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
                 if let Some((hf, hv)) = handle_tip(k, "right") {
                     o["right"] = px(hf, hv);
                 }
+                // Ruling F-99 item 7 (05 lines 769-770, 834): the handles' own offsets `{dt, dv}` (frames, the channel's
+                // value units), from which the values panel shows a handle's angle and length in display units.
+                for side in ["left", "right"] {
+                    if k[side].is_object() {
+                        o[format!("{side}Offset")] = k[side].clone();
+                    }
+                }
             }
             Some(o)
         })
@@ -745,9 +759,14 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
             _ => 2,
         };
         let path = super::anim_path::path_result(cx.document()?, &node)?;
+        // Ruling F-99 items 3 and 7: whether each control point is selected (the function editor's selection), in the
+        // same answer as the plot, so the values panel edits the point the plot shows selected.
+        let chosen = super::edit::selection_in(cx, super::common::EditContext::FunctionEditor);
         for q in path.points.iter().filter(|q| q.kind == "control") {
             let v = [q.x, q.y, q.z][axis] + off;
-            control_points.push(json!({ "id": q.id, "frame": q.frame, "value": v, "at": px(q.frame, v) }));
+            let selected = chosen.iter().any(|r| r == &q.id || r.ends_with(&format!("/{}", q.id)));
+            control_points
+                .push(json!({ "id": q.id, "frame": q.frame, "value": v, "at": px(q.frame, v), "selected": selected }));
         }
     }
     let now = f64::from(cx.app().frame);
@@ -777,6 +796,9 @@ pub(crate) fn plot(cx: &mut Cx, r: &PlotRequest) -> Result<Value, CommandError> 
         "nodeId": nid,
         "channel": channel,
         "projection": projection,
+        // Ruling F-99 item 4 (05 line 836): the static offset this answer's values carry (0 but for a path projection),
+        // so the window subtracts the offset of the plot it shows, from the same answer (one answer, one state).
+        "staticOffset": off,
         "frames": [tidy_px(from), tidy_px(to)],
         "values": [tidy_px(lo), tidy_px(hi)],
         "width": r.width,

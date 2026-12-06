@@ -1836,6 +1836,7 @@ pub(crate) struct CutSpecialParams {
 )]
 pub(crate) fn edit_cut_special(cx: &mut Cx, p: CutSpecialParams) -> Result<ClipResult, CommandError> {
     let context = resolve_edit_context(cx, p.context);
+    agent_cut_special_in_staging(cx, context)?;
     let opts: TimelineEditOptions = merged(cx, "cutSpecial", p.options.as_ref())?;
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
@@ -2313,7 +2314,26 @@ pub(crate) fn precheck_cut(cx: &Cx, v: &Value) -> Result<(), CommandError> {
 /// `edit.cutSpecial`: as `edit.cut`, on the selected nodes (Cut Special chooses their channels, 05 §15), never on a
 /// selected motion point.
 pub(crate) fn precheck_cut_special(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
+    agent_cut_special_in_staging(cx, resolve_edit_context(cx, context))?;
     precheck_use(cx, v, Use::Cut, false)
+}
+
+/// Rulings F-88 and F-100 (the interim until the user rules SI-244): an agent's Cut Special in the staging context is
+/// refused, naming `anim.channel.cut`. A's row cuts cells with the Timeline's edit options and the staging context has
+/// none; 05 §15's Cut special chooses channels, never removes nodes. For the user's origin nothing changes: the Edit
+/// menu's item takes its enabled state from this precheck, and the window never sends `edit.cutSpecial` there (it
+/// opens "Cut Channel Keys" and sends `anim.channel.cut`). The precheck and the handler both call this (D-35 per origin).
+fn agent_cut_special_in_staging(cx: &Cx, context: EditContext) -> Result<(), CommandError> {
+    if context == EditContext::Staging && matches!(cx.origin(), crate::types::Origin::Agent { .. }) {
+        return Err(CommandError::with_details(
+            codes::COMMAND_DISABLED,
+            "Cut Special in the staging context chooses channels: use anim.channel.cut with the nodes and channels",
+            json!({ "context": "staging", "reason": "useChannelCut", "command": "anim.channel.cut" }),
+        )
+        .hint("anim.channel.cut {nodeIds, channels} copies then removes the chosen channels' keys (05 §15; SI-244)"));
+    }
+    Ok(())
 }
 
 pub(crate) fn precheck_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
@@ -2422,19 +2442,16 @@ fn paste_context(cx: &Cx, v: &Value) -> EditContext {
 }
 
 /// The context the clipboard commands and Delete act in (05 §15: "with a motion point selected, the generic clipboard
-/// commands act on the point"; M6 C6.2b, design note 10 §4): with no context named, the staging context with the Motion
-/// tool chosen and a motion point selected is the point's (`functionEditor`); otherwise the focused context. Select All
-/// and Cut Special keep the focused one (Cut Special chooses the selected nodes' channels).
+/// commands act on the point"; line 458; M6 C6.2b, design note 10 §7, ruling F-99 item 5): with no context named, the
+/// staging context with a motion point selected is the point's (`functionEditor`), whatever the scene tool (leaving the
+/// Motion tool clears the point selection, `anim.tool.set`); otherwise the focused context. Select All and Cut Special
+/// keep the focused one (Cut Special chooses the selected nodes' channels).
 pub(crate) fn clip_context(cx: &Cx, c: EditContext) -> EditContext {
     let resolved = resolve_edit_context(cx, c);
     let point_selected = || {
         selection_in(cx, EditContext::FunctionEditor).iter().any(|r| cx.resolve_as(r, ObjectType::MotionPoint).is_ok())
     };
-    if c == EditContext::Auto
-        && resolved == EditContext::Staging
-        && cx.ui().shell().scene_tool == "motion"
-        && point_selected()
-    {
+    if c == EditContext::Auto && resolved == EditContext::Staging && point_selected() {
         EditContext::FunctionEditor
     } else {
         resolved

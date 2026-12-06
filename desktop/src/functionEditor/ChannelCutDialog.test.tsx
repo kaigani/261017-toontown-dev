@@ -38,8 +38,14 @@ const KEYS = {
   el_q: { keys: [{ frame: 3, channels: ['skew'] }] },
 };
 
-async function app(context: string, focusedPanel: string, ids: string[]): Promise<ScriptedHost> {
+async function app(
+  context: string,
+  focusedPanel: string,
+  ids: string[],
+  extra: Parameters<typeof createScriptedHost>[0] = {},
+): Promise<ScriptedHost> {
   const h = createScriptedHost({
+    ...extra,
     'app.state.get': () => ok(state(focusedPanel)),
     'edit.selection.get': () => ok({ context, ids, kinds: ['element'] }),
     'anim.key.list': (p) => ok(KEYS[(p as { nodeId: keyof typeof KEYS }).nodeId]),
@@ -108,6 +114,38 @@ describe('Cut Special on pegs or elements (05 §15)', () => {
       expect(d.isConnected).toBe(false);
     });
     expect(sent(h, 'anim.channel.cut')).toEqual([]);
+    expect(sent(h, 'edit.cutSpecial')).toEqual([]);
+  });
+
+  it('F-100: no window path sends edit.cutSpecial in the staging context (the menu event, a bound key)', async () => {
+    // The native Edit › Cut Special and an agent driving that item by its reference both arrive as the host's
+    // `menu-command` event (`desktop/src-tauri/src/menu.rs` on_event); a key bound to the command goes through the same
+    // action. Each opens "Cut Channel Keys" and sends anim.channel.cut (OK) or nothing (Cancel).
+    const h = await app('staging', 'topView', ['el_p'], {
+      'keymap.list': () => ok([{ commandId: 'edit.cutSpecial', keys: 'Enter', context: 'global', isDefault: false }]),
+    });
+    h.keys['Enter'] = { outcome: 'command', commandId: 'edit.cutSpecial', params: {} };
+    await waitFor(() => {
+      expect(h.sent.some((x) => x.command === 'keymap.list')).toBe(true);
+    });
+    act(() => {
+      h.menu('edit.cutSpecial', {});
+    });
+    await screen.findByRole('dialog', { name: 'Cut Channel Keys' });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Cut Channel Keys' })).toBeNull();
+    });
+    fireEvent.keyDown(document.body, { key: 'Enter', code: 'Enter' });
+    await screen.findByRole('dialog', { name: 'Cut Channel Keys' });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    });
+    await waitFor(() => {
+      expect(sent(h, 'anim.channel.cut').length).toBe(1);
+    });
     expect(sent(h, 'edit.cutSpecial')).toEqual([]);
   });
 

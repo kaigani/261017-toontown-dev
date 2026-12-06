@@ -144,9 +144,25 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     }
     let shell = cx.ui_mut().shell_mut();
     let changed = shell.scene_tool != tool;
+    let left_motion = changed && shell.scene_tool == "motion";
     shell.scene_tool.clone_from(&tool);
     // A Camera view now runs the scene tools (SI-148).
     shell.scene_family = true;
+    // Ruling F-99 item 5: the generic edit commands act on a selected motion point under any tool (05 lines 458, 1088),
+    // so the point selection is kept honest: leaving the Motion tool clears the selected motion points (the function
+    // editor's other selected keys stay).
+    if left_motion {
+        let ctx = super::common::EditContext::FunctionEditor;
+        let before = super::edit::selection_in(cx, ctx);
+        let kept: Vec<String> = before
+            .iter()
+            .filter(|r| cx.resolve_as(r, tt_model::ObjectType::MotionPoint).is_err())
+            .cloned()
+            .collect();
+        if kept.len() != before.len() {
+            cx.app_mut().set_selection(ctx.as_str(), kept);
+        }
+    }
     if changed {
         cx.emit("anim.tool.changed", json!({ "tool": tool }));
     }

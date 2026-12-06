@@ -1335,7 +1335,14 @@ pub(crate) fn motion_points_page(cx: &Cx, ids: Option<Vec<String>>) -> Result<Va
             return Err(not_found("motion point", r));
         };
         let name = super::anim_common::node(&doc, &node)?.name().clone();
-        let mut entry = json!({ "nodeId": node.as_str(), "nodeName": name });
+        // Ruling F-87: whether the node's pivot applies to rotation and to scaling, by the rule the paste skips with.
+        let data = super::anim_common::data_of(&doc, &node, &mut super::timing::Budget::new("reading a node"))?;
+        let (rotation, scaling) = super::anim_clipboard::pivot_applies(&data);
+        let mut entry = json!({
+            "nodeId": node.as_str(),
+            "nodeName": name,
+            "pivotApplies": { "rotation": rotation, "scaling": scaling },
+        });
         if let (Some(o), Some(p)) = (entry.as_object_mut(), point.as_object()) {
             for (k, v) in p {
                 o.insert(k.clone(), v.clone());

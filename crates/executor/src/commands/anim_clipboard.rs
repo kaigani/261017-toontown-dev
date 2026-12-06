@@ -307,15 +307,22 @@ fn unavailable(
     if property.channels().iter().any(|c| !allowed.contains(c)) {
         return Some(SkipReason::TargetChannel);
     }
-    let applies = data.statics.as_ref().map(|s| (s.pivots, s.apply_pivot_to));
-    match (property, applies) {
-        (Property::RotationPivot, Some((PivotSet::Peg | PivotSet::Skeleton, ApplyPivotTo::Scaling))) => {
-            Some(SkipReason::PivotNotForRotation)
-        }
-        (Property::ScalePivot, Some((PivotSet::Peg | PivotSet::Skeleton, ApplyPivotTo::Rotation))) => {
-            Some(SkipReason::PivotNotForScaling)
-        }
+    let (rotation, scaling) = pivot_applies(data);
+    match property {
+        Property::RotationPivot if !rotation => Some(SkipReason::PivotNotForRotation),
+        Property::ScalePivot if !scaling => Some(SkipReason::PivotNotForScaling),
         _ => None,
+    }
+}
+
+/// Whether a node's pivot applies to rotation and to scaling (05 §2.3, §15's paste-special table): a peg's or a
+/// skeleton's one pivot applies to one of them by its *apply pivot to*; an element's two pivots each apply. The paste
+/// skips a pivot by this rule, and `motion_points` answers it so the dialog disables a row no target takes (F-87).
+pub(crate) fn pivot_applies(data: &NodeData) -> (bool, bool) {
+    match data.statics.as_ref().map(|s| (s.pivots, s.apply_pivot_to)) {
+        Some((PivotSet::Peg | PivotSet::Skeleton, ApplyPivotTo::Scaling)) => (false, true),
+        Some((PivotSet::Peg | PivotSet::Skeleton, ApplyPivotTo::Rotation)) => (true, false),
+        _ => (true, true),
     }
 }
 

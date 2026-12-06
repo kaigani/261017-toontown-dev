@@ -456,8 +456,50 @@ fn the_generic_clipboard_commands_act_on_a_selected_motion_point() {
     let before = points(&h).len();
     ok(&h, "edit.delete", json!({}));
     assert_eq!(points(&h).len(), before - 1, "Delete removed the selected point");
-    // Another scene tool: the elements again.
+    // Ruling F-99 item 5: leaving the Motion tool clears the selected motion points (the selection kept honest), so the
+    // generic commands act on the elements again.
+    let (key, _) = drawn_point(&h, "topView", "key", Some(24.0));
+    ok(&h, "anim.path.point.select", json!({"pointIds": [key.clone()], "moveCurrentFrame": false}));
     ok(&h, "anim.tool.set", json!({"tool": "select"}));
+    assert_eq!(ok(&h, "edit.selection.get", json!({"context": "functionEditor"}))["ids"], json!([]));
     let elements = ok(&h, "edit.copy", json!({}));
     assert_eq!(elements["clipboard"]["kind"], "elements", "{elements}");
+    // F-99 item 5 (05 line 458: "While a motion point is selected, the generic edit commands cut/copy/paste/delete act on
+    // points"; line 1088: "Deletes the selected motion point(s) if any"): no tool condition. A point selected under
+    // Select (an agent's selection) is what Copy and Delete act on.
+    ok(&h, "anim.path.point.select", json!({"pointIds": [key], "moveCurrentFrame": false}));
+    let point = ok(&h, "edit.copy", json!({}));
+    assert_eq!(point["clipboard"]["kind"], "motionPoint", "{point}");
+    let before = points(&h).len();
+    ok(&h, "edit.delete", json!({}));
+    assert_eq!(points(&h).len(), before - 1, "Delete removed the selected point under Select");
+}
+
+/// Ruling F-87 (05 line 1103: "Unavailable properties are disabled in the interface"): the motion point page's read
+/// answers whether each point's node takes a rotation pivot and a scale pivot, by the rule the paste skips with: a peg's
+/// one pivot applies to rotation or to scaling by its *apply pivot to*; an element's two pivots both apply.
+#[test]
+fn the_motion_point_read_says_which_pivots_a_node_takes() {
+    let h = ready(6);
+    let (key, _) = drawn_point(&h, "topView", "key", None);
+    let got = h.motion_points(json!({"pointIds": [key]})).unwrap()["points"][0].clone();
+    assert_eq!(got["pivotApplies"], json!({"rotation": true, "scaling": true}), "an element's two pivots");
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "PivotPeg"}))["elementIds"][0].as_str().unwrap().to_owned();
+    for (frame, x) in [(1, 0.0), (12, 3.0)] {
+        ok(&h, "anim.transform.set", json!({"nodeIds": [peg], "frame": frame, "position": {"x": x, "y": 0, "z": 0}}));
+    }
+    let pkey = ok(&h, "anim.path.get", json!({"nodeId": peg}))["points"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["kind"] == "key")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for (mode, want) in [("scaling", json!({"rotation": false, "scaling": true})), ("rotation", json!({"rotation": true, "scaling": false}))] {
+        ok(&h, "doc.object.patch", json!({"targets": [peg], "props": {"transform": {"applyPivotTo": mode}}}));
+        let q = h.motion_points(json!({"pointIds": [pkey.clone()]})).unwrap()["points"][0].clone();
+        assert_eq!(q["pivotApplies"], want, "a peg whose pivot applies to {mode}");
+    }
 }

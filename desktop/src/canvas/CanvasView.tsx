@@ -44,6 +44,7 @@ import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import { isRecordPress, recordDotsOf, recordDotsTris, recordSamples, type RecordSample } from './recordDots';
+import { setRecordingHeld } from './recordingHold';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
@@ -412,6 +413,7 @@ export function CanvasView({
       parts = null;
     };
     const endPreview = () => {
+      setRecordingHeld(false);
       if (preview || contourDrawn) viewVersion++;
       preview = null;
       previewKind = null;
@@ -500,6 +502,7 @@ export function CanvasView({
      *  the release would have (`loseGesture`, ruling F-45 item 1). */
     const endGesture = (lost: boolean) => {
       const dropped = dropScenePress(lost);
+      setRecordingHeld(false);
       if (collector.cancel()) {
         overlay = null;
         // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
@@ -1347,6 +1350,8 @@ export function CanvasView({
             const g = a.value['grab'];
             pressGrab = typeof g === 'object' && g !== null ? (g as Record<string, unknown>) : null;
             pressTool = a.value['tool'];
+            // F-90: a recording's press held holds back the key bindings until the release or a cancel.
+            if (isRecordPress(pressTool, pressGrab) && collector.pressed) setRecordingHeld(true);
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
           })
           .catch(() => null);
@@ -1686,6 +1691,7 @@ export function CanvasView({
     };
     const onUp = (e: PointerEvent) => {
       if (!collector.pressed) return;
+      setRecordingHeld(false);
       const req = collector.up(sample(e));
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       // A Polyline between its clicks stays one gesture in progress (the modal state stays reported).

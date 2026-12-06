@@ -25,7 +25,12 @@ import {
 } from '../timeline/dialogs';
 import { parseTransferOptions, type TransferOptions } from '../timeline/model';
 import { PointPasteDialog } from '../functionEditor/PointPasteDialog';
-import { copiedKeyframe, type PointPasteOptions } from '../functionEditor/pointPaste';
+import {
+  copiedKeyframe,
+  skippedLine,
+  targetPivots,
+  type PointPasteOptions,
+} from '../functionEditor/pointPaste';
 import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
 import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
 import { sceneFamilyChosen } from '../canvas/toolFamily';
@@ -514,12 +519,22 @@ export function makeActions(
           const content = clip.status === 'ok' ? (clip.result as { kind?: unknown } | null) : null;
           if (content?.kind === 'motionPoint') {
             const keyframe = copiedKeyframe(content);
+            // F-87: the targets (the selected motion points) say which pivot rows apply to any of them.
+            const read = services.engine.motionPoints
+              ? await services.engine.motionPoints({}).catch(() => null)
+              : null;
+            const pivots = targetPivots(read);
             const options = await dialogs.open<PointPasteOptions>(
               'Paste Motion Point Properties',
-              (close) => <PointPasteDialog keyframe={keyframe} onDone={close} />,
+              (close) => <PointPasteDialog keyframe={keyframe} pivots={pivots} onDone={close} />,
             );
             if (!options) return null;
-            return run(command, { ...p, options });
+            const env = await run(command, { ...p, options });
+            // The targets a property skipped, as the kernel reports them, on the status line (F-87). A refusal is
+            // the run's own refusal line (F-91).
+            const line = env.status === 'ok' ? skippedLine(env.result) : null;
+            if (line) messages.status(line, 'warning');
+            return env;
           }
         }
         // Cut Special on pegs or elements (05 §15; M6 C6.2b): in the staging context it chooses the channels to cut
