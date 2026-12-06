@@ -117,7 +117,10 @@ describe('the camera page (05 §12.3)', () => {
   });
 
   it('F-99 item 6: the offsets show and are typed in the coordinate unit (centimetres)', async () => {
-    const h = await page({ 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }), });
+    const h = await page({
+      'prefs.get': () =>
+        ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }),
+    });
     await waitFor(() => {
       expect(el('properties.camera.offsetX', HTMLInputElement).value).toBe('1.27');
     });
@@ -126,7 +129,10 @@ describe('the camera page (05 §12.3)', () => {
     fireEvent.change(x, { target: { value: '2.54' } });
     fireEvent.keyDown(x, { key: 'Enter' });
     await waitFor(() => {
-      expect(sent(h, 'anim.camera.set')).toContainEqual({ cameraId: 'el_cam', position: { x: 1, y: -1, z: 16 } });
+      expect(sent(h, 'anim.camera.set')).toContainEqual({
+        cameraId: 'el_cam',
+        position: { x: 1, y: -1, z: 16 },
+      });
     });
   });
 

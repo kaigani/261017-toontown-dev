@@ -41,7 +41,9 @@ export function targetPivots(answer: unknown): TargetPivots {
   const points = (answer as { points?: unknown } | null)?.points;
   if (!Array.isArray(points) || points.length === 0) return ALL_PIVOTS;
   const takes = (which: 'rotation' | 'scaling') =>
-    points.some((q) => (q as { pivotApplies?: Record<string, unknown> } | null)?.pivotApplies?.[which] !== false);
+    points.some(
+      (q) => (q as { pivotApplies?: Record<string, unknown> } | null)?.pivotApplies?.[which] !== false,
+    );
   return { rotation: takes('rotation'), scaling: takes('scaling') };
 }
 

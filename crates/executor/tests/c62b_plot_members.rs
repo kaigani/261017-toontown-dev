@@ -59,7 +59,8 @@ fn a_spline_keys_handle_offsets_are_in_its_answer() {
 #[test]
 fn a_value_window_is_what_the_answer_plots() {
     let h = fixture();
-    let req = |values: Value| json!({"nodeId": BOB, "channel": "rotation", "width": 200, "height": 100, "values": values});
+    let req =
+        |values: Value| json!({"nodeId": BOB, "channel": "rotation", "width": 200, "height": 100, "values": values});
     let p = plot(&h, req(json!([-10.0, 50.0])));
     assert_eq!(p["values"], json!([-10.0, 50.0]));
     // The ruler's ticks lie inside the window.
@@ -80,7 +81,8 @@ fn each_control_point_says_whether_it_is_selected() {
     let id = cps[0]["id"].as_str().unwrap().to_owned();
     ok(&h, "anim.path.point.select", json!({"pointIds": [id.clone()], "moveCurrentFrame": false}));
     let p = plot(&h, json!({"nodeId": BOB, "channel": "position", "projection": "x", "width": 300, "height": 120}));
-    let sel: Vec<&Value> = p["controlPoints"].as_array().unwrap().iter().filter(|c| c["selected"] == json!(true)).collect();
+    let sel: Vec<&Value> =
+        p["controlPoints"].as_array().unwrap().iter().filter(|c| c["selected"] == json!(true)).collect();
     assert_eq!(sel.len(), 1);
     assert_eq!(sel[0]["id"], json!(id));
 }
@@ -94,8 +96,11 @@ fn a_plain_read_is_the_committed_state() {
     ok(&h, "anim.function.key.set", json!({"nodeId": BOB, "channel": "rotation", "frame": 12, "value": 20}));
     let after = plot(&h, req.clone());
     assert_ne!(after["curve"], before["curve"], "a plain read sees the commit");
-    let previewed = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "width": 240, "height": 90, "frames": [1, 30],
-                                    "preview": {"frame": 12, "value": 20}}));
+    let previewed = plot(
+        &h,
+        json!({"nodeId": BOB, "channel": "rotation", "width": 240, "height": 90, "frames": [1, 30],
+                                    "preview": {"frame": 12, "value": 20}}),
+    );
     assert_eq!(previewed["curve"], after["curve"], "the staged preview of the same edit equals the plain read");
 }
 

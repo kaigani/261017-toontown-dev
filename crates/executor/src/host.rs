@@ -1439,7 +1439,8 @@ impl ExecutorHandle {
     pub fn record_dots(&self, request: Value) -> Result<Value, CommandError> {
         let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
         let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
-        let list = request.get("samples").and_then(Value::as_array).ok_or_else(|| bad("`samples` is required".into()))?;
+        let list =
+            request.get("samples").and_then(Value::as_array).ok_or_else(|| bad("`samples` is required".into()))?;
         // Ruling F-99 item 8: the ceiling `anim.record.run` gives its own samples (its schema's 100,000), so the dots
         // read never takes more than the release could commit.
         if list.len() > RECORD_SAMPLES_MAX {

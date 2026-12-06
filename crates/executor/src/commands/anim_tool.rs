@@ -154,11 +154,8 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
     if left_motion {
         let ctx = super::common::EditContext::FunctionEditor;
         let before = super::edit::selection_in(cx, ctx);
-        let kept: Vec<String> = before
-            .iter()
-            .filter(|r| cx.resolve_as(r, tt_model::ObjectType::MotionPoint).is_err())
-            .cloned()
-            .collect();
+        let kept: Vec<String> =
+            before.iter().filter(|r| cx.resolve_as(r, tt_model::ObjectType::MotionPoint).is_err()).cloned().collect();
         if kept.len() != before.len() {
             cx.app_mut().set_selection(ctx.as_str(), kept);
         }

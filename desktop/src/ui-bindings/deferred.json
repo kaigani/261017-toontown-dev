@@ -1,6 +1,31 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
+    "anim.bone.create": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.4 (Bone creator)",
+      "location": "the Bone creator's press-drag-release in the Camera view (window M6 C6.3b)"
+    },
+    "anim.bone.pose.set": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.4, §13.5 (Bone manipulator, the bone page)",
+      "location": "the Bone manipulator's handles; the bone page (window M6 C6.3b)"
+    },
+    "anim.bone.rest.set": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.4, §13.5 (Bone setup, the bone page)",
+      "location": "the Bone setup tool's handles; the bone page under Bone setup (window M6 C6.3b)"
+    },
+    "anim.skeleton.create": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.1, §13.4",
+      "location": "Element › Add › Skeleton; the Bone creator's first bone (window M6 C6.3b)"
+    },
+    "anim.skeleton.get": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.5, §13.6",
+      "location": "read by the Properties panel's bone and skeleton pages (window M6 C6.3b)"
+    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",

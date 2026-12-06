@@ -18,7 +18,11 @@ fn keyed_peg(h: &ExecutorHandle) -> String {
         .unwrap()
         .to_owned();
     for (frame, x, angle) in [(1, 0.0, 0.0), (12, 3.0, 90.0)] {
-        ok(h, "anim.transform.set", json!({"nodeIds": [peg], "frame": frame, "position": {"x": x, "y": 0, "z": 0}, "rotation": angle}));
+        ok(
+            h,
+            "anim.transform.set",
+            json!({"nodeIds": [peg], "frame": frame, "position": {"x": x, "y": 0, "z": 0}, "rotation": angle}),
+        );
     }
     peg
 }

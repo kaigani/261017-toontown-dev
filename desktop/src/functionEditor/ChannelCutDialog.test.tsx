@@ -122,7 +122,8 @@ describe('Cut Special on pegs or elements (05 §15)', () => {
     // `menu-command` event (`desktop/src-tauri/src/menu.rs` on_event); a key bound to the command goes through the same
     // action. Each opens "Cut Channel Keys" and sends anim.channel.cut (OK) or nothing (Cancel).
     const h = await app('staging', 'topView', ['el_p'], {
-      'keymap.list': () => ok([{ commandId: 'edit.cutSpecial', keys: 'Enter', context: 'global', isDefault: false }]),
+      'keymap.list': () =>
+        ok([{ commandId: 'edit.cutSpecial', keys: 'Enter', context: 'global', isDefault: false }]),
     });
     h.keys['Enter'] = { outcome: 'command', commandId: 'edit.cutSpecial', params: {} };
     await waitFor(() => {

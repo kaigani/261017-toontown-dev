@@ -28,7 +28,7 @@ export function PropertiesPanel() {
   // A person's own selection may bring its page forward (F-101 item 2: a motion point clicked or stepped to).
   useEffect(() => {
     const on = (e: Event) => {
-      const want = e instanceof CustomEvent ? e.detail : null;
+      const want: unknown = e instanceof CustomEvent ? (e.detail as unknown) : null;
       if (PAGES.some((p) => p.id === want)) setPage(want as Page);
     };
     window.addEventListener(PROPERTIES_PAGE_EVENT, on);

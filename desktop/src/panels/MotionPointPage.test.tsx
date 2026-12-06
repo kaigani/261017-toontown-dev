@@ -178,7 +178,10 @@ describe('the Motion point page (05 §9.4)', () => {
   });
 
   it('F-99 item 6: the position and the pivots show and are typed in the coordinate unit (centimetres)', async () => {
-    const h = await page(() => [KEY], { 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }), });
+    const h = await page(() => [KEY], {
+      'prefs.get': () =>
+        ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }),
+    });
     await waitFor(() => {
       expect(el('properties.motionPoint.x', HTMLInputElement).value).toBe('3.81');
     });

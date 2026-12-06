@@ -41,7 +41,10 @@ export function useDistanceUnits(): DistanceUnits {
       .done.then((env) => {
         if (!live() || env.status !== 'ok') return;
         const values = obj(obj(env.result)['values']);
-        setUnits({ unit: unitOf(values['staging.units.coordinate']), suffix: values['staging.units.showSuffix'] !== false });
+        setUnits({
+          unit: unitOf(values['staging.units.coordinate']),
+          suffix: values['staging.units.showSuffix'] !== false,
+        });
       })
       .catch(() => undefined);
   }, [engine, gate]);

@@ -63,7 +63,7 @@ const CHANGED_LINE = 'The key changed under the drag (another change arrived): n
 /** A distance channel's axis (its values are in fields, shown in the coordinate unit), or null. */
 function distanceAxis(s: EditorState | null): Axis | null {
   if (!s) return null;
-  if (s.channel === PATH) return AXES[(s.projection || 'x') as 'x' | 'y' | 'z'] ?? AXES.x;
+  if (s.channel === PATH) return AXES[(s.projection || 'x') as 'x' | 'y' | 'z'];
   if (s.channel === 'pivot.x') return AXES.x;
   if (s.channel === 'pivot.y') return AXES.y;
   return null;
@@ -84,7 +84,7 @@ export function FunctionEditorPanel() {
   const [revision, setRevision] = useState(0);
   // The plot's tool (05 §11.2: Select or pan) and the panned window (null: the kernel's fitted, zoomed view).
   const [tool, setTool] = useState<'select' | 'pan'>('select');
-  const [win, setWin] = useState<PlotWindow | null>(null);
+  const [panned, setPanned] = useState<{ key: string; window: PlotWindow } | null>(null);
   // The readout (05 line 838): the frame and value under the pointer.
   const [hover, setHover] = useState<{ frame: number; value: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,6 +119,7 @@ export function FunctionEditorPanel() {
   useEffect(() => {
     let unlisten: (() => void) | null = null;
     let stopped = false;
+    const seq = stateSeq;
     readState();
     void engine
       .onEvent((e) => {
@@ -136,7 +137,7 @@ export function FunctionEditorPanel() {
       });
     return () => {
       stopped = true;
-      stateSeq.current++;
+      seq.current++;
       unlisten?.();
     };
   }, [engine, readState]);
@@ -145,7 +146,8 @@ export function FunctionEditorPanel() {
   const nodeId = state?.nodeId ?? null;
   useEffect(() => {
     if (!nodeId) return;
-    const seq = ++listSeq.current;
+    const tickets = listSeq;
+    const seq = ++tickets.current;
     void engine
       .run('anim.function.list', { nodeId })
       .done.then((env) => {
@@ -155,15 +157,19 @@ export function FunctionEditorPanel() {
       })
       .catch(() => undefined);
     return () => {
-      listSeq.current++;
+      tickets.current++;
     };
   }, [engine, nodeId, revision]);
 
-  // A panned window belongs to the channel it was panned on.
+  // A panned window belongs to the channel it was panned on: another channel shows its own fitted view.
   const shownKey = state ? `${state.nodeId}|${state.channel}|${state.projection}` : '';
-  useEffect(() => {
-    setWin(null);
-  }, [shownKey]);
+  const win = panned?.key === shownKey ? panned.window : null;
+  const setWin = useCallback(
+    (w: PlotWindow | null) => {
+      setPanned(w ? { key: shownKey, window: w } : null);
+    },
+    [shownKey],
+  );
 
   // The plot's size follows the panel's.
   useEffect(() => {
@@ -192,7 +198,8 @@ export function FunctionEditorPanel() {
   // wins, and an answer after the panel is gone is dropped (its ticket ended, F-99 item 8).
   useEffect(() => {
     if (!state || size.w < 1 || size.h < 1 || !engine.functionPlot) return;
-    const seq = ++plotSeq.current;
+    const tickets = plotSeq;
+    const seq = ++tickets.current;
     void engine
       .functionPlot(windowed({ width: size.w, height: size.h }))
       .then((v) => {
@@ -202,24 +209,27 @@ export function FunctionEditorPanel() {
         if (seq === plotSeq.current) setPlot(null);
       });
     return () => {
-      plotSeq.current++;
+      tickets.current++;
     };
   }, [engine, state, size, revision, windowed]);
-  useEffect(
-    () => () => {
-      previewSeq.current++;
-    },
-    [],
-  );
+  useEffect(() => {
+    const tickets = previewSeq;
+    return () => {
+      tickets.current++;
+    };
+  }, []);
 
-  const cancelDrag = useCallback((line?: string) => {
-    const g = grab.current;
-    grab.current = null;
-    previewSeq.current++;
-    setPreview(null);
-    if (g?.pan) setWin(g.pan);
-    if (line) messages.status(line, 'warning');
-  }, [messages]);
+  const cancelDrag = useCallback(
+    (line?: string) => {
+      const g = grab.current;
+      grab.current = null;
+      previewSeq.current++;
+      setPreview(null);
+      if (g?.pan) setWin(g.pan);
+      if (line) messages.status(line, 'warning');
+    },
+    [messages, setWin],
+  );
 
   // A newer plot under a held drag: the grabbed key must still be the one pressed (F-99 item 2).
   useEffect(() => {
@@ -266,7 +276,7 @@ export function FunctionEditorPanel() {
     : {};
   const run = (command: string, params: Record<string, unknown>) =>
     actions.run(command, state ? { nodeId: state.nodeId, channel: fn, ...params } : params);
-  const projectionAxis = (state?.projection || 'x') as 'x' | 'y' | 'z';
+  const projectionAxis = ((state?.projection ?? '') || 'x') as 'x' | 'y' | 'z';
   /** A control point's value commit: its own coordinate (the effective value less the static offset). */
   const setPoint = (id: string, effective: number) => {
     if (offset === null) return;
@@ -379,7 +389,8 @@ export function FunctionEditorPanel() {
         return;
       }
       case 'duplicate':
-        if (key && edit) void run('anim.function.key.duplicate', { frame: key.frame, toFrame: edit['newFrame'] });
+        if (key && edit)
+          void run('anim.function.key.duplicate', { frame: key.frame, toFrame: edit['newFrame'] });
         return;
       case 'timing':
       case 'handle':
@@ -418,7 +429,7 @@ export function FunctionEditorPanel() {
     void view({ [z]: state.view[z] * f });
   };
   const shownValue = (v: number) => (dist ? dist.format(v * factor) : tidy(v));
-  const readout = hover ?? (selectedKey ?? selectedPoint ?? null);
+  const readout = hover ?? selectedKey ?? selectedPoint ?? null;
   const side = state?.view.panelSide ?? 'left';
   const panelFirst = side === 'left' || side === 'top';
   const rowLayout = side === 'left' || side === 'right';
@@ -457,7 +468,7 @@ export function FunctionEditorPanel() {
     );
   };
 
-  const values = state?.view.showPanel !== false && (selectedKey || selectedPoint) && (
+  const values = state?.view.showPanel !== false && (selectedKey ?? selectedPoint) && (
     <div
       className="function-editor-values"
       data-tt-role="group"
@@ -817,7 +828,9 @@ export function FunctionEditorPanel() {
               <option
                 key={s}
                 value={s}
-                {...optionRef('functionEditor.panelSide', s, s, 'anim.functionEditor.view.set', { panelSide: s })}
+                {...optionRef('functionEditor.panelSide', s, s, 'anim.functionEditor.view.set', {
+                  panelSide: s,
+                })}
               >
                 {s}
               </option>
@@ -830,7 +843,13 @@ export function FunctionEditorPanel() {
         data-side={side}
         style={{
           display: 'flex',
-          flexDirection: rowLayout ? (panelFirst ? 'row' : 'row-reverse') : panelFirst ? 'column' : 'column-reverse',
+          flexDirection: rowLayout
+            ? panelFirst
+              ? 'row'
+              : 'row-reverse'
+            : panelFirst
+              ? 'column'
+              : 'column-reverse',
           flex: 1,
           minHeight: 0,
         }}

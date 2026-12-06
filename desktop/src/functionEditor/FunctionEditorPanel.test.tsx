@@ -5,7 +5,7 @@
 //   ends with a status line, committing nothing, when that key changed under it (F-99 item 2);
 // - a path projection's commits subtract the static offset of the plot's own answer (F-99 item 4), and a control point
 //   moves along the projected axis only (F-99 item 3).
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -33,8 +33,24 @@ const STATE = {
 const VIEW = { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'bottom' };
 
 const KEYS = [
-  { id: 'ch_r/k1', frame: 4, value: 0, at: [40, 100], constant: false, right: [60, 90], rightOffset: { dt: 2, dv: 1 } },
-  { id: 'ch_r/k2', frame: 20, value: 5, at: [200, 50], constant: false, left: [180, 60], leftOffset: { dt: -2, dv: -1 } },
+  {
+    id: 'ch_r/k1',
+    frame: 4,
+    value: 0,
+    at: [40, 100],
+    constant: false,
+    right: [60, 90],
+    rightOffset: { dt: 2, dv: 1 },
+  },
+  {
+    id: 'ch_r/k2',
+    frame: 20,
+    value: 5,
+    at: [200, 50],
+    constant: false,
+    left: [180, 60],
+    leftOffset: { dt: -2, dv: -1 },
+  },
   { id: 'ch_r/k3', frame: 30, value: -5, at: [300, 150], constant: false },
 ];
 
@@ -68,9 +84,26 @@ async function mount(
     ...extra,
     'app.state.get': () => ok(STATE),
     'anim.functionEditor.get': () =>
-      ok({ nodeId: 'el_bob', channel: 'rotation', projection: '', selectedFrames: [], syncFrame: false, view: VIEW, ...editor }),
+      ok({
+        nodeId: 'el_bob',
+        channel: 'rotation',
+        projection: '',
+        selectedFrames: [],
+        syncFrame: false,
+        view: VIEW,
+        ...editor,
+      }),
     'anim.function.list': () =>
-      ok({ channels: [{ channel: 'rotation', curveType: 'spline', keyCount: 3, allowedCurveTypes: ['spline', 'interpolation'] }] }),
+      ok({
+        channels: [
+          {
+            channel: 'rotation',
+            curveType: 'spline',
+            keyCount: 3,
+            allowedCurveTypes: ['spline', 'interpolation'],
+          },
+        ],
+      }),
     function_plot: () => plotNow,
   });
   render(
@@ -93,9 +126,16 @@ const canvas = () => {
 const sent = (h: ScriptedHost, command: string) =>
   h.sent.filter((s) => s.command === command && !s.dryRun).map((s) => s.params);
 const commits = (h: ScriptedHost) =>
-  h.sent.filter((s) => !s.dryRun && /^anim\.(function|path)\./.test(s.command) && !s.command.endsWith('.list'));
+  h.sent.filter(
+    (s) => !s.dryRun && /^anim\.(function|path)\./.test(s.command) && !s.command.endsWith('.list'),
+  );
 
-type Mods = { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean };
+interface Mods {
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+}
 const press = (x: number, y: number, m: Mods = {}) => {
   fireEvent.pointerDown(canvas(), { button: 0, buttons: 1, clientX: x, clientY: y, pointerId: 1, ...m });
 };
@@ -114,27 +154,45 @@ describe('the plot gestures (F-99, F-101)', () => {
     // Values -10 to 10 over 200 px: row 60 is 4, row 80 (the drop) is 2.
     release(200, 80);
     await waitFor(() => {
-      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 }]);
+      expect(sent(h, 'anim.function.key.set')).toEqual([
+        { nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 },
+      ]);
     });
   });
 
   const gestures: [string, () => void, Mods][] = [
-    ['value', () => {
-      press(200, 50);
-      move(200, 70);
-    }, {}],
-    ['timing', () => {
-      press(200, 50, { shiftKey: true });
-      move(240, 50, { shiftKey: true });
-    }, { shiftKey: true }],
-    ['duplicate', () => {
-      press(200, 50, { ctrlKey: true, metaKey: true });
-      move(240, 50, { ctrlKey: true, metaKey: true });
-    }, { ctrlKey: true, metaKey: true }],
-    ['handle', () => {
-      press(60, 90);
-      move(70, 80);
-    }, {}],
+    [
+      'value',
+      () => {
+        press(200, 50);
+        move(200, 70);
+      },
+      {},
+    ],
+    [
+      'timing',
+      () => {
+        press(200, 50, { shiftKey: true });
+        move(240, 50, { shiftKey: true });
+      },
+      { shiftKey: true },
+    ],
+    [
+      'duplicate',
+      () => {
+        press(200, 50, { ctrlKey: true, metaKey: true });
+        move(240, 50, { ctrlKey: true, metaKey: true });
+      },
+      { ctrlKey: true, metaKey: true },
+    ],
+    [
+      'handle',
+      () => {
+        press(60, 90);
+        move(70, 80);
+      },
+      {},
+    ],
   ];
 
   for (const [name, start, mods] of gestures) {
@@ -166,17 +224,22 @@ describe('the plot gestures (F-99, F-101)', () => {
     press(200, 50);
     move(200, 60);
     // An agent inserts a key before it; the plot is read again while the drag is held.
-    plotNow = answer({ keys: [{ id: 'ch_r/k0', frame: 2, value: 1, at: [20, 90], constant: false }, ...KEYS] });
+    plotNow = answer({
+      keys: [{ id: 'ch_r/k0', frame: 2, value: 1, at: [20, 90], constant: false }, ...KEYS],
+    });
     act(() => {
       h.event('doc.changed', {});
     });
     await waitFor(() => {
-      expect(canvas().getAttribute('data-tt-value')).toContain('ch_r');
-      expect(JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}').keys.length).toBe(4);
+      expect(
+        (JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as { keys: unknown[] }).keys.length,
+      ).toBe(4);
     });
     release(200, 80);
     await waitFor(() => {
-      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 }]);
+      expect(sent(h, 'anim.function.key.set')).toEqual([
+        { nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 },
+      ]);
     });
   });
 
@@ -188,7 +251,12 @@ describe('the plot gestures (F-99, F-101)', () => {
     act(() => {
       h.event('doc.changed', {});
     });
-    expect(await screen.findByText(/The key changed under the drag/)).toBeTruthy();
+    // The drag ended at the refresh (the status line is the main window's: the OS-form row reads it).
+    await waitFor(() => {
+      expect(JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as unknown).toMatchObject({
+        keys: expect.arrayContaining([expect.objectContaining({ frame: 20, at: [200, 30] })]) as unknown,
+      });
+    });
     release(200, 80);
     await new Promise((r) => setTimeout(r, 30));
     expect(commits(h)).toEqual([]);
@@ -206,14 +274,19 @@ describe('the plot gestures (F-99, F-101)', () => {
       h.event('doc.changed', {});
     });
     await waitFor(() => {
-      expect(JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}').controls?.length).toBe(1);
+      expect(
+        (JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as { controls?: unknown[] }).controls
+          ?.length,
+      ).toBe(1);
     });
     press(200, 50);
     move(200, 60);
     release(200, 80);
     await waitFor(() => {
       // The drop's effective value 2, less the offset 3.
-      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'position.x', frame: 20, value: -1 }]);
+      expect(sent(h, 'anim.function.key.set')).toEqual([
+        { nodeId: 'el_bob', channel: 'position.x', frame: 20, value: -1 },
+      ]);
     });
     press(250, 80);
     move(250, 70);
@@ -227,7 +300,10 @@ describe('the plot gestures (F-99, F-101)', () => {
   it("F-99 item 6: a path projection's Value shows and is typed in the coordinate unit (centimetres)", async () => {
     const h = await mount(
       { channel: 'position', projection: 'x', selectedFrames: [20] },
-      { 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }) },
+      {
+        'prefs.get': () =>
+          ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }),
+      },
     );
     plotNow = answer({ channel: 'position', projection: 'x', staticOffset: 1 });
     act(() => {
@@ -242,7 +318,12 @@ describe('the plot gestures (F-99, F-101)', () => {
     fireEvent.change(field, { target: { value: '2.54' } });
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => {
-      expect(sent(h, 'anim.function.key.set')).toContainEqual({ nodeId: 'el_bob', channel: 'position.x', frame: 20, value: 0 });
+      expect(sent(h, 'anim.function.key.set')).toContainEqual({
+        nodeId: 'el_bob',
+        channel: 'position.x',
+        frame: 20,
+        value: 0,
+      });
     });
   });
 });

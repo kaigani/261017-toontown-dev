@@ -34,9 +34,10 @@ describe('a held recording holds back the key bindings (F-90)', () => {
   it('a bound frame-step key runs before and after the hold, never during it', async () => {
     const h = createScriptedHost({
       'app.state.get': () => ok(OPEN),
-      'keymap.list': () => ok([{ commandId: 'app.frame.move', keys: 'Enter', context: 'global', isDefault: true }]),
+      'keymap.list': () =>
+        ok([{ commandId: 'app.frame.move', keys: 'Enter', context: 'global', isDefault: true }]),
     });
-    h.keys['Enter'] = { outcome: 'command', commandId: 'app.frame.move', params: { by: 1 } };
+    h.keys['Enter'] = { outcome: 'command', commandId: 'app.frame.move', params: { direction: 'next' } };
     render(
       <HostProvider api={createHostApi(h)}>
         <App />

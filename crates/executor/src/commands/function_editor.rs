@@ -864,7 +864,11 @@ pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<(&'stat
             ));
         }
         let v = p.value.ok_or_else(|| {
-            err("arg.invalid", "a control point's preview names its value".to_owned(), json!({ "pointer": "/preview/value" }))
+            err(
+                "arg.invalid",
+                "a control point's preview names its value".to_owned(),
+                json!({ "pointer": "/preview/value" }),
+            )
         })?;
         let axis = if matches!(projection.as_str(), "x" | "y" | "z") { projection.clone() } else { "x".to_owned() };
         let mut params = json!({ "pointIds": [point] });

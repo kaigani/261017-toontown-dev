@@ -147,18 +147,31 @@ describe('Paste Special with a motion point (05 §15)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     });
     await waitFor(() => {
-      expect(sent(h, 'edit.pasteSpecial')).toEqual([{ options: initialOptions(true, { rotation: false, scaling: true }) }]);
+      expect(sent(h, 'edit.pasteSpecial')).toEqual([
+        { options: initialOptions(true, { rotation: false, scaling: true }) },
+      ]);
     });
-    expect(await screen.findByText(/Paste Special skipped: Pivot \(where the target pivot applies to scaling\) on 1 point/)).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /Paste Special skipped: Pivot \(where the target pivot applies to scaling\) on 1 point/,
+      ),
+    ).toBeTruthy();
   });
 
   it('the model: the targets pivots and the skipped line', () => {
     expect(targetPivots(null)).toEqual({ rotation: true, scaling: true });
-    expect(targetPivots({ points: [{ pivotApplies: { rotation: true, scaling: false } }, { pivotApplies: { rotation: false, scaling: false } }] })).toEqual({ rotation: true, scaling: false });
+    expect(
+      targetPivots({
+        points: [
+          { pivotApplies: { rotation: true, scaling: false } },
+          { pivotApplies: { rotation: false, scaling: false } },
+        ],
+      }),
+    ).toEqual({ rotation: true, scaling: false });
     expect(skippedLine({ applied: ['x'], skipped: [] })).toBeNull();
-    expect(skippedLine({ skipped: [{ property: 'angle', reason: 'targetControlPoint', pointIds: ['a', 'b'] }] })).toBe(
-      'Paste Special skipped: Angle on 2 points (the target is a control point)',
-    );
+    expect(
+      skippedLine({ skipped: [{ property: 'angle', reason: 'targetControlPoint', pointIds: ['a', 'b'] }] }),
+    ).toBe('Paste Special skipped: Angle on 2 points (the target is a control point)');
   });
 
   it('the model: a keyframe is told by its values', () => {

@@ -152,9 +152,14 @@ describe('the function editor plot (05 §11.2)', () => {
     });
     expect(regrab(inserted, g)).toEqual({ kind: 'key', index: 2 });
     // Its value changed under the drag, or the key gone: no hit, nothing to commit.
-    const changed = parsePlot({ ...answer, keys: answer.keys.map((k) => (k.id === 'ch_r/k2' ? { ...k, value: 6 } : k)) });
+    const changed = parsePlot({
+      ...answer,
+      keys: answer.keys.map((k) => (k.id === 'ch_r/k2' ? { ...k, value: 6 } : k)),
+    });
     expect(regrab(changed, g)).toBeNull();
-    expect(regrab(parsePlot({ ...answer, keys: answer.keys.filter((k) => k.id !== 'ch_r/k2') }), g)).toBeNull();
+    expect(
+      regrab(parsePlot({ ...answer, keys: answer.keys.filter((k) => k.id !== 'ch_r/k2') }), g),
+    ).toBeNull();
     // A handle keeps its side.
     const h = grabbedOf(p, { kind: 'handle', index: 0, side: 'right' });
     if (!h) throw new Error('no handle grab');

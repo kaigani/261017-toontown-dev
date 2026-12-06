@@ -1313,6 +1313,35 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:functionEditor', document.body));
   cleanup();
 
+  // The C6.2b fix round (F-99 items 3, 7): a path projection with a control point selected (its value field, Lock in
+  // time).
+  const projection = host(true);
+  projection.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'position',
+      projection: 'x',
+      selectedFrames: [],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  projection.handlers['anim.function.list'] = () =>
+    ok({ channels: [{ channel: 'position', curveType: null, keyCount: 2, allowedCurveTypes: [] }] });
+  projection.handlers['function_plot'] = () => ({
+    ...plotAnswer,
+    channel: 'position',
+    projection: 'x',
+    controlPoints: [{ id: 'ch_p/mp_c', frame: 12, value: 1, at: [120, 80], selected: true }],
+  });
+  mark(projection);
+  mount(projection, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.pointValue"]'))
+      throw new Error('no control point value yet');
+  });
+  out.push(await settled('float:functionEditor:path', document.body));
+  cleanup();
+
   const camera = host(true);
   camera.handlers['cell.selection.get'] = () =>
     ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_cam', currentFrame: 5 });

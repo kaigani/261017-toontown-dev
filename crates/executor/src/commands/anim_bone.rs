@@ -53,7 +53,8 @@ fn parent_of(doc: &Document, id: &Id) -> Option<Id> {
 
 /// A skeleton's bone group and skin group (its parameter rows with the slots `bones` and `skin`, 05 §13.1).
 fn groups(doc: &Document, skeleton: &Id) -> Result<(Id, Id), CommandError> {
-    let scene = doc.scene_of(skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| not_found("skeleton", skeleton.as_str()))?;
+    let scene =
+        doc.scene_of(skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| not_found("skeleton", skeleton.as_str()))?;
     let node = h::find(scene.tree(), skeleton).ok_or_else(|| not_found("skeleton", skeleton.as_str()))?;
     let slot = |want: ParamSlot| {
         node.children
@@ -232,8 +233,7 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
     if let Some(r) = &p.parent_id {
         params["parentId"] = json!(r);
     }
-    let made =
-        super::element::element_create(cx, serde_json::from_value(params).map_err(super::timing::internal)?)?;
+    let made = super::element::element_create(cx, serde_json::from_value(params).map_err(super::timing::internal)?)?;
     let created = made.element_ids.first().cloned().ok_or_else(|| super::timing::internal("no skeleton created"))?;
     let skeleton = Id::parse(&created)?;
     let doc = cx.document()?.clone();
@@ -446,7 +446,9 @@ fn plan_rest_set(cx: &Cx, p: &RestSetParams) -> Result<(Id, Vec<(&'static str, f
     let bone = bone_id(cx, &p.bone_id)?;
     let doc = cx.document()?;
     let mut set = Vec::new();
-    for (k, v, ptr) in [("x", p.x, "/x"), ("y", p.y, "/y"), ("rotation", p.rotation, "/rotation"), ("length", p.length, "/length")] {
+    for (k, v, ptr) in
+        [("x", p.x, "/x"), ("y", p.y, "/y"), ("rotation", p.rotation, "/rotation"), ("length", p.length, "/length")]
+    {
         let Some(v) = v else { continue };
         check_finite(v, ptr)?;
         if matches!(k, "x" | "y") && chained(doc, &bone) {

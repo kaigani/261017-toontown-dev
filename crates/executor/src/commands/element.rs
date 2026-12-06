@@ -2958,7 +2958,9 @@ pub(crate) fn create_bone(
             }
             base
         }
-        None => default_names(ElementType::Bone, &taken, 1).into_iter().next().ok_or_else(|| internal("a bone name"))?,
+        None => {
+            default_names(ElementType::Bone, &taken, 1).into_iter().next().ok_or_else(|| internal("a bone name"))?
+        }
     };
     let bar = (1, scene_len(&doc, scene));
     let mut extra = Vec::new();

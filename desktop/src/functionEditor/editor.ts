@@ -135,7 +135,13 @@ export function grabbedOf(plot: Plot, hit: PlotHit): Grabbed | null {
   if (hit.kind === 'key' || hit.kind === 'handle') {
     const k = plot.keys[hit.index];
     if (!k) return null;
-    return { kind: hit.kind, id: k.id, frame: k.frame, value: k.value, ...(hit.kind === 'handle' ? { side: hit.side } : {}) };
+    return {
+      kind: hit.kind,
+      id: k.id,
+      frame: k.frame,
+      value: k.value,
+      ...(hit.kind === 'handle' ? { side: hit.side } : {}),
+    };
   }
   if (hit.kind === 'controlPoint') {
     const c = plot.controlPoints[hit.index];
@@ -153,16 +159,25 @@ export function regrab(plot: Plot, g: Grabbed): PlotHit | null {
     const c = plot.controlPoints[i];
     return c && same(c.frame, c.value) ? { kind: 'controlPoint', index: i } : null;
   }
-  const i = g.id === null ? plot.keys.findIndex((k) => k.frame === g.frame) : plot.keys.findIndex((k) => k.id === g.id);
+  const i =
+    g.id === null
+      ? plot.keys.findIndex((k) => k.frame === g.frame)
+      : plot.keys.findIndex((k) => k.id === g.id);
   const k = plot.keys[i];
   if (!k || !same(k.frame, k.value)) return null;
-  return g.kind === 'handle' && g.side ? { kind: 'handle', index: i, side: g.side } : { kind: 'key', index: i };
+  return g.kind === 'handle' && g.side
+    ? { kind: 'handle', index: i, side: g.side }
+    : { kind: 'key', index: i };
 }
 
 /** A handle as the values panel shows it (05 lines 769-770): the angle, -90 to +90 degrees, from the value change per
  *  frame in display units, and the length, the distance to the key point in the same units. `factor` converts the
  *  channel's value units to display units (a distance's coordinate unit; 1 otherwise). */
-export function handleFields(o: HandleOffset, side: 'left' | 'right', factor: number): { angle: number; length: number } {
+export function handleFields(
+  o: HandleOffset,
+  side: 'left' | 'right',
+  factor: number,
+): { angle: number; length: number } {
   const s = side === 'right' ? 1 : -1;
   const dv = o.dv * factor;
   const angle = o.dt === 0 && dv === 0 ? 0 : (Math.atan2(s * dv, s * o.dt) * 180) / Math.PI;
@@ -171,7 +186,12 @@ export function handleFields(o: HandleOffset, side: 'left' | 'right', factor: nu
 
 /** The offset `{dt, dv}` a handle's angle and length give (the inverse of `handleFields`): dt points away from the key
  *  on the handle's side, the angle is kept within -90 to +90 degrees. */
-export function handleOffset(angle: number, length: number, side: 'left' | 'right', factor: number): HandleOffset {
+export function handleOffset(
+  angle: number,
+  length: number,
+  side: 'left' | 'right',
+  factor: number,
+): HandleOffset {
   const s = side === 'right' ? 1 : -1;
   const a = (Math.max(-90, Math.min(90, angle)) * Math.PI) / 180;
   const len = Math.max(0, length);

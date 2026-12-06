@@ -96,6 +96,7 @@
     "float:properties:element",
     "float:properties:peg",
     "float:functionEditor",
+    "float:functionEditor:path",
     "float:properties:camera",
     "float:properties:motionPoint",
     "float:motionRecording"
@@ -917,6 +918,67 @@
       ]
     },
     {
+      "id": "functionEditor.leftAngle",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.leftLength",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide.bottom",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "bottom"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.left",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "left"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.right",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "right"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.top",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "top"
+      }
+    },
+    {
       "id": "functionEditor.reshape",
       "surface": "float:functionEditor",
       "commands": [
@@ -927,6 +989,40 @@
         "channel": "rotation",
         "preset": "constant",
         "frame": 20
+      }
+    },
+    {
+      "id": "functionEditor.rightAngle",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.rightLength",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.function.key.set"
+      ]
+    },
+    {
+      "id": "functionEditor.showPanel",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showPanel": false
+      }
+    },
+    {
+      "id": "functionEditor.showToolbars",
+      "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showToolbars": false
       }
     },
     {
@@ -967,6 +1063,232 @@
     {
       "id": "functionEditor.zoomY.out",
       "surface": "float:functionEditor",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.addKey",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.key.add"
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.channel.position",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position"
+      }
+    },
+    {
+      "id": "functionEditor.deleteKey",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.key.remove"
+      ]
+    },
+    {
+      "id": "functionEditor.fit",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "fit": true
+      }
+    },
+    {
+      "id": "functionEditor.grid",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.lockInTime",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.path.point.set"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_c"
+        ],
+        "lockInTime": true
+      }
+    },
+    {
+      "id": "functionEditor.panelSide",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.panelSide.bottom",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "bottom"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.left",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "left"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.right",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "right"
+      }
+    },
+    {
+      "id": "functionEditor.panelSide.top",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "panelSide": "top"
+      }
+    },
+    {
+      "id": "functionEditor.pointValue",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.path.point.set"
+      ]
+    },
+    {
+      "id": "functionEditor.projection",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ]
+    },
+    {
+      "id": "functionEditor.projection.x",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "x"
+      }
+    },
+    {
+      "id": "functionEditor.projection.y",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "y"
+      }
+    },
+    {
+      "id": "functionEditor.projection.z",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position",
+        "projection": "z"
+      }
+    },
+    {
+      "id": "functionEditor.reshape",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.function.preset.apply"
+      ],
+      "params": {
+        "nodeId": "el_bob",
+        "channel": "position.x",
+        "preset": "constant"
+      }
+    },
+    {
+      "id": "functionEditor.showPanel",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showPanel": false
+      }
+    },
+    {
+      "id": "functionEditor.showToolbars",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ],
+      "params": {
+        "showToolbars": false
+      }
+    },
+    {
+      "id": "functionEditor.syncFrame",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.syncFrame.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.in",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomX.out",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.in",
+      "surface": "float:functionEditor:path",
+      "commands": [
+        "anim.functionEditor.view.set"
+      ]
+    },
+    {
+      "id": "functionEditor.zoomY.out",
+      "surface": "float:functionEditor:path",
       "commands": [
         "anim.functionEditor.view.set"
       ]
@@ -10006,6 +10328,31 @@
       "id": "functionEditor.reshapePreset",
       "surface": "float:functionEditor",
       "reason": "typing"
+    },
+    {
+      "id": "functionEditor.tool.pan",
+      "surface": "float:functionEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.tool.select",
+      "surface": "float:functionEditor",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.reshapePreset",
+      "surface": "float:functionEditor:path",
+      "reason": "typing"
+    },
+    {
+      "id": "functionEditor.tool.pan",
+      "surface": "float:functionEditor:path",
+      "reason": "navigate"
+    },
+    {
+      "id": "functionEditor.tool.select",
+      "surface": "float:functionEditor:path",
+      "reason": "navigate"
     },
     {
       "id": "properties.page.cells",
@@ -25911,10 +26258,6 @@
       "file": "desktop/src/panels/TransformFields.tsx"
     },
     {
-      "command": "anim.function.get",
-      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
-    },
-    {
       "command": "anim.function.key.add",
       "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
     },
@@ -25985,6 +26328,10 @@
     {
       "command": "anim.path.lockDepth.set",
       "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.path.point.set",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
     },
     {
       "command": "anim.pegOnlyMode.set",
@@ -26301,6 +26648,10 @@
     {
       "command": "prefs.get",
       "file": "desktop/src/panels/TransformFields.tsx"
+    },
+    {
+      "command": "prefs.get",
+      "file": "desktop/src/panels/useDistanceUnits.ts"
     },
     {
       "command": "prefs.get",
@@ -26950,6 +27301,10 @@
     },
     {
       "surface": "float:functionEditor",
+      "query": "prefs.get"
+    },
+    {
+      "surface": "float:functionEditor",
       "query": "prefs.list"
     },
     {
@@ -26990,6 +27345,78 @@
     },
     {
       "surface": "float:functionEditor",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "anim.function.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "anim.functionEditor.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "prefs.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
       "query": "workspace.list"
     },
     {
@@ -27281,6 +27708,10 @@
       "query": "element.get"
     },
     {
+      "surface": "float:properties:camera",
+      "query": "prefs.get"
+    },
+    {
       "surface": "float:properties:contourEditor",
       "query": "agent.server.status"
     },
@@ -27483,6 +27914,10 @@
     {
       "surface": "float:properties:eraser",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:motionPoint",
+      "query": "prefs.get"
     },
     {
       "surface": "float:properties:paint",
@@ -28840,12 +29275,6 @@
       ]
     },
     {
-      "command": "anim.function.get",
-      "files": [
-        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
-      ]
-    },
-    {
       "command": "anim.function.key.add",
       "files": [
         "desktop/src/functionEditor/FunctionEditorPanel.tsx"
@@ -28979,12 +29408,15 @@
     {
       "command": "anim.path.point.select",
       "files": [
-        "desktop/src/canvas/viewMenus.ts"
+        "desktop/src/canvas/viewMenus.ts",
+        "desktop/src/panels/propertiesPage.ts",
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
       "command": "anim.path.point.set",
       "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/MotionPointPage.tsx"
       ]
     },
@@ -30441,13 +30873,43 @@
       ]
     },
     {
+      "command": "functionEditor.lockInTime",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.panelSide",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "functionEditor.plot",
       "files": [
         "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
     },
     {
+      "command": "functionEditor.pointFrame",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.pointValue",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
       "command": "functionEditor.projection",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.readout",
       "files": [
         "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
@@ -30460,6 +30922,18 @@
     },
     {
       "command": "functionEditor.reshapePreset",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.showPanel",
+      "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+      ]
+    },
+    {
+      "command": "functionEditor.showToolbars",
       "files": [
         "desktop/src/functionEditor/FunctionEditorPanel.tsx"
       ]
@@ -31109,6 +31583,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx",
@@ -31124,6 +31599,7 @@
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts",
         "desktop/src/prefs/AgentAccessPage.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -31712,13 +32188,15 @@
     {
       "command": "staging.units.coordinate",
       "files": [
-        "desktop/src/panels/TransformFields.tsx"
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts"
       ]
     },
     {
       "command": "staging.units.showSuffix",
       "files": [
-        "desktop/src/panels/TransformFields.tsx"
+        "desktop/src/panels/TransformFields.tsx",
+        "desktop/src/panels/useDistanceUnits.ts"
       ]
     },
     {

@@ -2,13 +2,13 @@
 // motion point selection brings the Properties panel's Motion point page forward. Previous / Next Motion Point (an
 // action) does here; the Motion tool's click does through the canvas's commit answer (the OS-form row shows it). An
 // agent's selection (only the kernel's `edit.selection.changed`) changes no page.
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
-import { selectedMotionPoint } from './propertiesPage';
+import { PROPERTIES_PAGE_EVENT, selectedMotionPoint, showPropertiesPage } from './propertiesPage';
 
 afterEach(cleanup);
 
@@ -49,7 +49,35 @@ const selected = (id: string) =>
   document.querySelector(`[data-tt-id="properties.page.${id}"]`)?.getAttribute('aria-selected');
 
 describe('a motion point selected by the person shows its page (F-101)', () => {
-  it('Previous / Next Motion Point brings the Motion point page forward; an agent selection does not', async () => {
+  it('Previous / Next Motion Point (the main window) asks for the Motion point page', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok(STATE),
+      'anim.path.point.select': () => ok({ pointIds: ['ch_1/mp_k'], frame: 6 }),
+    });
+    const asked: unknown[] = [];
+    const on = (e: Event) => {
+      asked.push(e instanceof CustomEvent ? (e.detail as unknown) : null);
+    };
+    window.addEventListener(PROPERTIES_PAGE_EVENT, on);
+    try {
+      render(
+        <HostProvider api={createHostApi(h)}>
+          <App />
+        </HostProvider>,
+      );
+      await screen.findByRole('toolbar', { name: 'Main toolbar' });
+      act(() => {
+        h.menu('anim.path.point.select', { nodeId: 'el_bob', relation: 'next' });
+      });
+      await waitFor(() => {
+        expect(asked).toEqual(['motionPoint']);
+      });
+    } finally {
+      window.removeEventListener(PROPERTIES_PAGE_EVENT, on);
+    }
+  });
+
+  it("the Properties panel shows the page asked for; an agent's selection asks for none", async () => {
     const h = await mount();
     expect(selected('toolOptions')).toBe('true');
     act(() => {
@@ -58,7 +86,7 @@ describe('a motion point selected by the person shows its page (F-101)', () => {
     await new Promise((r) => setTimeout(r, 30));
     expect(selected('toolOptions')).toBe('true');
     act(() => {
-      h.menu('anim.path.point.select', { nodeId: 'el_bob', relation: 'next' });
+      showPropertiesPage('motionPoint');
     });
     await waitFor(() => {
       expect(selected('motionPoint')).toBe('true');
@@ -66,7 +94,9 @@ describe('a motion point selected by the person shows its page (F-101)', () => {
   });
 
   it("the commit answer's commands tell a motion point selection", () => {
-    expect(selectedMotionPoint({ commands: [{ commandId: 'anim.path.point.select', params: {} }] })).toBe(true);
+    expect(selectedMotionPoint({ commands: [{ commandId: 'anim.path.point.select', params: {} }] })).toBe(
+      true,
+    );
     expect(selectedMotionPoint({ commands: [{ commandId: 'anim.path.point.set', params: {} }] })).toBe(false);
     expect(selectedMotionPoint(null)).toBe(false);
   });

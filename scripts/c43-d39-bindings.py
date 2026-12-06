@@ -5583,6 +5583,19 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "effect": lambda b, a, k: b["kind"] == "control" and a["kind"] == "key", "disabled": None, "osOnly": True,
                  "mcpReason": c62b_reason, "family": "scene"})
 
+    async def editor_projection():
+        g = await cmd("anim.functionEditor.get", {})
+        return {"channel": g.get("channel"), "projection": g.get("projection")}
+
+    rows.append({"name": "Function editor › Projection",
+                 "spec": f"{spec_line('anim.functionEditor.open')}; 05 line 831 (the projection selector)",
+                 "action": ("none",), "custom": seen("functionEditor.projection", choose("functionEditor.projection", "Y")),
+                 "expect": (lambda: ("anim.functionEditor.open", {}))(),
+                 "sentMatch": one("anim.functionEditor.open", lambda q: q.get("channel") == "position" and q.get("projection") == "y"),
+                 "label": None, "setup": projection_shown(), "state": editor_projection,
+                 "effect": lambda b, a, k: b["projection"] == "x" and a["projection"] == "y", "disabled": None,
+                 "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
     def on_control(v):
         c = next((c for c in v.get("controls") or []), None)
         if not c:
