@@ -137,7 +137,7 @@ async def test(t,n):
    def dialog():return js("[...document.querySelectorAll('[data-tt-id^=\"pointPaste\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,checked:e.checked,disabled:e.disabled}))")
    out['dialog']=dialog()
    for item in dialog():
-    if item.get('checked') and item['id']!='pointPaste.positionX':click(item['id'])
+    if item.get('checked') and item['id']!='pointPaste.x':click(item['id'])
    out['choices']=dialog();click('pointPaste.submit');await asyncio.sleep(.5);await ps('special X')
    if n==13:
     pick(20);D.choose_menu(['Edit','Paste Special Again']);await asyncio.sleep(.4);out['afterAgainDialog']=dialog();await ps('again')
