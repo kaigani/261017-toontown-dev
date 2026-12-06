@@ -1,6 +1,6 @@
 //! Skinning (05 §13.3; design note 11 §4; M6 C6.3a step 3): 2-D linear-blend skinning, step by step as 05 writes it.
 //!
-//! 1. D_i = B_i,current · S(L_current ÷ L_rest, 1) · B_i,rest⁻¹ ([`deformation`]).
+//! 1. D_i = B_i,current · S(L_current ÷ L_rest, 1) · B_i,rest^-1 ([`deformation`]).
 //! 2. The weight of bone i at a rest-space skin point p, with d_i the distance from p to bone i's rest segment
 //!    ([`raw_weight`]): `infinite` 1 ÷ (d_i² + 0.01)²; `elliptical` (1 − q)² inside the ellipse, else 0; a custom
 //!    region 1 ÷ (d_i² + 0.01)² inside, else 0.
@@ -35,7 +35,7 @@ impl BoneFrame {
         Mat4::translate(self.root[0], self.root[1], 0.0).mul(&Mat4::rotate(self.direction))
     }
 
-    /// B⁻¹ = R(−direction) · T(−root, 0).
+    /// B^-1 = R(−direction) · T(−root, 0).
     #[must_use]
     pub fn inverse(&self) -> Mat4 {
         Mat4::rotate(-self.direction).mul(&Mat4::translate(-self.root[0], -self.root[1], 0.0))
@@ -76,7 +76,7 @@ pub struct SkinBone {
     pub influence: Influence,
 }
 
-/// Step 1: D_i = B_current · S(L_current ÷ L_rest, 1) · B_rest⁻¹. The stretch acts along the bone's own length only.
+/// Step 1: D_i = B_current · S(L_current ÷ L_rest, 1) · B_rest^-1. The stretch acts along the bone's own length only.
 #[must_use]
 pub fn deformation(rest: &BoneFrame, current: &BoneFrame) -> Mat4 {
     let stretch = if rest.length > 0.0 { current.length / rest.length } else { 1.0 };

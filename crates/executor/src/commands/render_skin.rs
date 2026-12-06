@@ -44,7 +44,7 @@ pub(crate) struct SkinPose {
 pub(crate) struct SkinPlacement {
     /// The skeleton's plane: its drawing units → output pixels.
     pub to_pixel: Affine,
-    /// The element's fields → the skeleton's (W_skeleton⁻¹ · W_element).
+    /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
     to_skeleton: Mat4,
     pose: Arc<SkinPose>,
 }
@@ -337,7 +337,7 @@ fn grown(p: [P; 3], shared: [bool; 3], d: f64) -> [P; 3] {
 
 /// The affine map taking the unit-space triangle `u` onto `p`, or `None` for a degenerate one.
 fn triangle_map(u: [[f64; 2]; 3], p: [P; 3]) -> Option<Affine> {
-    // Solve M · u_i = p_i: with U = [u1 − u0, u2 − u0] and Q = [p1 − p0, p2 − p0], the linear part is Q · U⁻¹.
+    // Solve M · u_i = p_i: with U = [u1 − u0, u2 − u0] and Q = [p1 − p0, p2 − p0], the linear part is Q · U^-1.
     let (ux1, uy1, ux2, uy2) = (u[1][0] - u[0][0], u[1][1] - u[0][1], u[2][0] - u[0][0], u[2][1] - u[0][1]);
     let det = ux1 * uy2 - ux2 * uy1;
     if det.abs() < 1e-15 {
