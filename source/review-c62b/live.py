@@ -68,9 +68,9 @@ async def test(t,n):
    if n==2:
     channels=js("Array.from(document.querySelector('[data-tt-id=\"functionEditor.channel\"]').options).map(e=>e.value)")
     for channel in channels:
-     await choose('functionEditor.channel',channel);out['checks'].append({'channel':channel,'plot':summary(),'agent':await c('anim.function.get',{'nodeId':pg,'channel':channel})})
+     await choose('functionEditor.channel',channel);out['checks'].append({'channel':channel,'plot':summary(),'agent':await c('anim.function.get',{'nodeId':pg,'channel':channel+'.x' if channel in ['position','pivot'] else channel})})
     for channel in ['rotation','position']:
-     await choose('functionEditor.channel',channel);await choose('functionEditor.curveType','spline');out['checks'].append({'typeAfter':await c('anim.function.get',{'nodeId':pg,'channel':channel})})
+     await choose('functionEditor.channel',channel);await choose('functionEditor.curveType','spline');out['checks'].append({'typeAfter':await c('anim.function.get',{'nodeId':pg,'channel':channel+'.x' if channel=='position' else channel})})
    elif n in [3,9,16]:
     if n==9:
      for ident in ['zoomX.in','zoomX.out','zoomY.in','zoomY.out','fit','grid','grid']:
