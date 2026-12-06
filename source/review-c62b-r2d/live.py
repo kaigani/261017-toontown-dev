@@ -134,13 +134,13 @@ async def test(t,n):
      if kind in ['zone','corner']:a=[box[2]+(8 if kind=='zone' else 0),box[1]-(8 if kind=='zone' else 0)]
      out.setdefault('presses',[]).append({'label':label,'kind':kind,'box':box,'at':a})
      a=[r['x']+a[0],r['y']+a[1]];move(*a);button(True);st=time.monotonic()
-     for k in range(1,33):
+     for k in range(1,21):
       if kind in ['rotate','zone']:
-       dx=a[0]-(r['x']+cx);dy=a[1]-(r['y']+cy);angle=k/32*.45;move(r['x']+cx+dx*math.cos(angle)-dy*math.sin(angle),r['y']+cy+dx*math.sin(angle)+dy*math.cos(angle))
+       dx=a[0]-(r['x']+cx);dy=a[1]-(r['y']+cy);angle=k/20*.45;move(r['x']+cx+dx*math.cos(angle)-dy*math.sin(angle),r['y']+cy+dx*math.sin(angle)+dy*math.cos(angle))
       else:move(a[0]+k,a[1]+k*.4)
-      await asyncio.sleep(max(0,st+seconds*k/32-time.monotonic()))
-      if k in [12,24]:out.setdefault('midFrames',[]).append(await c('app.state.get',{}))
-      if k==16 and keys:old.key(0xbe);old.key(0x52,0x10);out['heldTool']=await c('anim.tool.get',{})
+      await asyncio.sleep(max(0,st+seconds*k/20-time.monotonic()))
+      if k in [8,16]:out.setdefault('midFrames',[]).append(await c('app.state.get',{}))
+      if k==10 and keys:old.key(0xbe);old.key(0x52,0x10);out['heldTool']=await c('anim.tool.get',{})
      if cancel:old.key(0x1b)
      out.setdefault('durations',[]).append({'label':label,'seconds':time.monotonic()-st});button(False);await asyncio.sleep(.5)
      out.setdefault('recorded',[]).append({'label':label,'keys':await c('anim.key.list',{'nodeId':el}),'functions':[await c('anim.function.get',{'nodeId':el,'channel':ch}) for ch in ['rotation','scale.x','scale.y']],'state':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':30})})
@@ -150,7 +150,7 @@ async def test(t,n):
     elif n==21:
      await rec('translate',seconds=2);await rec('cancel',seconds=1.6,cancel=True)
     elif n==22:
-     await rec('blocked keys',seconds=1.8,keys=True);old.key(0xbe);await asyncio.sleep(.5);await state('period after')
+     await rec('blocked keys',seconds=1.5,keys=True);old.key(0xbe);await asyncio.sleep(.5);await state('period after')
     else:
      await rec('regression translate');await undo()
      await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10});await asyncio.sleep(.6)
