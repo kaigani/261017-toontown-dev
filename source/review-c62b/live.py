@@ -126,7 +126,7 @@ async def test(t,n):
      await choose('properties.camera.fovMode','dynamic');await fields('dynamic');await c('anim.functionEditor.open',{'nodeId':cid,'channel':'rotation'});await asyncio.sleep(.4);out['dynamicPicker']=controls();await choose('properties.camera.fovMode','static');await fields('static')
     else:
      cid=cam.get('cameraId') or cam.get('elementIds',[None])[0]
-     for node,page,prefix in [(pg,'peg','peg'),(el,'element','element'),(cid,'element','camera')]:
+     for node,page,prefix in [(pg,'element','peg'),(el,'element','element'),(cid,'element','camera')]:
       await c('app.context.set',{'elementId':node,'frame':1});await c('xsheet.currentCell.set',{'elementId':node,'frame':1});await asyncio.sleep(.4);click('properties.page.'+page);click('properties.'+prefix+'.velocity');await asyncio.sleep(.4);await state('velocity '+prefix)
    elif n in [11,12]:
     await c('window.panel.set',{'panelId':'functionEditor','visible':False});await c('window.panel.set',{'panelId':'properties','visible':True});await c('edit.selection.set',{'context':'staging','ids':[pg]});await c('view.active.set',{'viewId':'cameraView'});await c('view.zoom.set',{'viewId':'cameraView','zoom':0.25});await asyncio.sleep(.5);click('animationTools.motion');await asyncio.sleep(.6)
