@@ -5937,6 +5937,41 @@ async def timeline_rows(t: Table, bob: str) -> list:
              {"nodeIds": ["TlA"], "frame": "the clicked frame"}, "a", "a",
              lambda b, a, k: key_count(a, "a") == key_count(b, "a") + 1, point=at_click({}))
 
+    # M6 C6.2b step 6 (design note 10 §7): a peg's keys in the cell menu, on TlP at the clicked frame (no cell selection:
+    # the span is the clicked frame). Copy Keys puts the key on the clipboard; Cut Keys removes it; Paste Keys pastes
+    # the key copied from frame 1 at the clicked frame. Copy and Cut start with the whole range on the clipboard, so the
+    # one frame's copy changes it (the first run: an earlier row's copy of the same frame left an equal summary).
+    peg_channels = ["position", "velocity", "pivot", "rotation", "scale", "skew"]
+
+    async def peg_keyed_whole_copied():
+        await keyed("p", list(range(1, 13)))()
+        await cmd("anim.channel.copy", {"nodeId": ctx["p"], "channels": peg_channels, "from": 1, "to": 12})
+
+    def on_peg(**extra):
+        return lambda prm, b: (all(prm.get(k) == v() if callable(v) else prm.get(k) == v for k, v in extra.items())
+                               and (isinstance(prm.get("frame"), int) and 1 <= prm["frame"] <= 12
+                                    if "frame" in prm else
+                                    isinstance(prm.get("from"), int) and prm.get("from") == prm.get("to")
+                                    and 1 <= prm["from"] <= 12))
+
+    menu_row("cell", "copyKeys", "Copy Keys", "anim.channel.copy",
+             lambda: {"nodeId": ctx["p"], "channels": peg_channels, "from": "the clicked frame", "to": "the clicked frame"},
+             "next", "p", lambda b, a, k: a["clip"] != b["clip"] and key_count(a, "p") == key_count(b, "p"),
+             peg_keyed_whole_copied, point=on_peg(nodeId=lambda: ctx["p"], channels=peg_channels))
+    menu_row("cell", "cutKeys", "Cut Keys", "anim.channel.cut",
+             lambda: {"nodeIds": [ctx["p"]], "channels": peg_channels, "from": "the clicked frame",
+                      "to": "the clicked frame"},
+             "next", "p", lambda b, a, k: a["clip"] != b["clip"] and key_count(a, "p") == key_count(b, "p") - 1,
+             peg_keyed_whole_copied, point=on_peg(nodeIds=lambda: [ctx["p"]], channels=peg_channels))
+
+    async def peg_key_copied():
+        await keyed("p", [1, 20])()
+        await cmd("anim.channel.copy", {"nodeId": ctx["p"], "channels": peg_channels, "from": 1, "to": 1})
+    menu_row("cell", "pasteKeys", "Paste Keys", "anim.channel.paste",
+             lambda: {"nodeIds": [ctx["p"]], "frame": "the clicked frame"}, "next", "p",
+             lambda b, a, k: key_count(a, "p") == key_count(b, "p") + 1, peg_key_copied,
+             point=on_peg(nodeIds=lambda: [ctx["p"]]))
+
     # M6 C6.1b: the row's motion-path switch and its row-menu item (05 §4 line 371; SI-229; design note 4 §3.9), and Peg
     # Reset (05 §6.4). The switch's state has no query of its own: it is the mark the kernel gives the row's switch
     # (aria-pressed; the window tree's `checked` in the MCP form), read as the Solo row reads its button.

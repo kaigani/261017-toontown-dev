@@ -132,6 +132,8 @@ TL_CELL_MENU = {"cut": "Cut", "copy": "Copy", "paste": "Paste", "delete": "Delet
                 "nonConstant": "Set Non-Constant Segment", "uniformLeft": "Uniform Left", "uniformRight": "Uniform Right",
                 # M6 C6.2b step 4 (SI-243).
                 "addDefaultKey": "Add Default Keyframe",
+                # M6 C6.2b step 6 (design note 10 §7): a peg's or a camera's keys.
+                "cutKeys": "Cut Keys", "copyKeys": "Copy Keys", "pasteKeys": "Paste Keys",
                 # M5 C5.2b (ruling E-2 a): the C5.2 cell commands.
                 "addExposure": "Add Exposure", "removeExposure": "Remove Exposure", "exposure1": "Set Exposure to 1",
                 "exposure2": "Set Exposure to 2", "exposure3": "Set Exposure to 3", "insertBlank": "Insert Blank Cell",

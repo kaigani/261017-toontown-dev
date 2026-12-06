@@ -1,0 +1,229 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Copy Keys: ran",
+    "ok": false,
+    "detail": "RuntimeError(\"menu item absent or disabled after the secondary click at 380, 703: timeline.cellMenu.timeline.cell.copyKeys (None); the menu shown: None; the point's row: [['DIV', 120, 692, 220, 22, 'timeline']]\")"
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Cut Keys: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1308; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800PQ2GF63D9V8GHEZ0"
+            ],
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.cut",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800PQ2GF63D9V8GHEZ0"
+              ],
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Cut Special",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Cut Special",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline cell menu \u203a Paste Keys: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1309; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.channel.paste",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800F23PV91W7FB979Y8"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.paste",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800F23PV91W7FB979Y8"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Paste Keyframes",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Paste Keyframes",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline \u203a the layout settles: the tracks canvas keeps its size and stays inside the panel",
+    "ok": true,
+    "detail": {
+      "name": "Timeline \u203a the layout settles",
+      "spec": "04 lines 600-610; M5 C5.1b",
+      "samples": [
+        {
+          "canvas": [
+            75,
+            75
+          ],
+          "panel": [
+            616,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            75,
+            75
+          ],
+          "panel": [
+            616,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            75,
+            75
+          ],
+          "panel": [
+            616,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        }
+      ],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-w8dgb7s8\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-w8dgb7s8\\D39-recent.animpkg",
+      "before": "",
+      "afterClose": "",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  }
+]

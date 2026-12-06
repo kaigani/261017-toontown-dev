@@ -466,9 +466,48 @@ export function rowMenu(
 }
 
 /** The cell context (04 line 705): the clicked row and frame. */
-export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
+/** The channels a peg's or a camera's Cut Keys and Copy Keys name: every channel of the row's kind (05 §19 item 21;
+ *  design note 10 §7). `scale` and `pivot` stand for both axes. Other rows have no key items. */
+export const KEY_CHANNELS: Readonly<Record<string, readonly string[]>> = {
+  peg: ['position', 'velocity', 'pivot', 'rotation', 'scale', 'skew'],
+  camera: ['position', 'velocity', 'rotation', 'fov'],
+};
+
+/** The cell menu at `frame` on `row`. `range` is the Timeline's cell selection when it holds the row and the frame: the
+ *  span the key items copy or cut (else the clicked frame alone). */
+export function cellMenu(
+  row: TimelineRow,
+  frame: number,
+  range?: { readonly from: number; readonly to: number },
+): TimelineMenu {
   const id = row.elementId;
   const cells = { elementIds: [id], from: frame, to: frame };
+  const span = range ?? { from: frame, to: frame };
+  const keyChannels = KEY_CHANNELS[row.type];
+  // The Timeline's copy and paste of a peg's or a camera's keys (plan §2; design note 10 §7): the rows the generic
+  // clipboard items refuse (no exposure cells).
+  const keyItems = keyChannels
+    ? [
+        {
+          id: 'timeline.cell.cutKeys',
+          label: 'Cut Keys',
+          command: 'anim.channel.cut',
+          params: { nodeIds: [id], channels: keyChannels, from: span.from, to: span.to },
+        },
+        {
+          id: 'timeline.cell.copyKeys',
+          label: 'Copy Keys',
+          command: 'anim.channel.copy',
+          params: { nodeId: id, channels: keyChannels, from: span.from, to: span.to },
+        },
+        {
+          id: 'timeline.cell.pasteKeys',
+          label: 'Paste Keys',
+          command: 'anim.channel.paste',
+          params: { nodeIds: [id], frame },
+        },
+      ]
+    : [];
   // The segment the clicked cell lies in (05 §10): `anim.segment.set` and `anim.segment.uniform.apply` name a key, so
   // the items name the key that starts the segment (at or before the frame) and, for Uniform Left, the key that ends it
   // (at or after the frame). Without such a key the clicked frame is sent and the kernel changes nothing or refuses.
@@ -599,6 +638,7 @@ export function cellMenu(row: TimelineRow, frame: number): TimelineMenu {
           command: 'anim.key.add',
           params: { nodeIds: [id], frame },
         },
+        ...keyItems,
       ],
     },
     {

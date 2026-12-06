@@ -735,11 +735,17 @@ export function TimelinePanel() {
       ? (shown.find((x) => x.elementId === selection?.currentElementId) ?? shown[0])
       : rowAtY(e.clientY - r.top);
     if (!row) return;
+    const frame = keyboard ? currentFrame : frameAtX(e.clientX - r.left);
+    // The cell selection is the key items' span when it holds the row and the frame (design note 10 §7).
+    const range =
+      selection?.elementIds.includes(row.elementId) && frame >= selection.from && frame <= selection.to
+        ? { from: selection.from, to: selection.to }
+        : undefined;
     setMenu({
       at: menuAt(e),
       id: 'timeline.cellMenu',
       label: 'Timeline cells',
-      menu: cellMenu(row, keyboard ? currentFrame : frameAtX(e.clientX - r.left)),
+      menu: cellMenu(row, frame, range),
     });
   };
   const openRulerMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {

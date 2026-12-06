@@ -78,6 +78,35 @@ describe('the Timeline context menus', () => {
     expect(ids(rowMenu(row('clipping'), [], []))).toContain('timeline.row.effectParameters');
   });
 
+  it("a peg's or a camera's keys: Cut, Copy and Paste Keys over the selected span (design note 10 §7)", () => {
+    const item = (m: TimelineMenu, id: string) => m.groups.flatMap((g) => g.items).find((i) => i.id === id);
+    const peg = cellMenu(row('peg'), 5, { from: 3, to: 9 });
+    expect(item(peg, 'timeline.cell.copyKeys')).toMatchObject({
+      command: 'anim.channel.copy',
+      params: {
+        nodeId: 'el_peg',
+        channels: ['position', 'velocity', 'pivot', 'rotation', 'scale', 'skew'],
+        from: 3,
+        to: 9,
+      },
+    });
+    expect(item(peg, 'timeline.cell.cutKeys')).toMatchObject({
+      command: 'anim.channel.cut',
+      params: { nodeIds: ['el_peg'], from: 3, to: 9 },
+    });
+    expect(item(peg, 'timeline.cell.pasteKeys')).toMatchObject({
+      command: 'anim.channel.paste',
+      params: { nodeIds: ['el_peg'], frame: 5 },
+    });
+    // No selection: the clicked frame alone; a camera's channels.
+    expect(item(cellMenu(row('camera'), 7), 'timeline.cell.copyKeys')).toMatchObject({
+      params: { nodeId: 'el_camera', channels: ['position', 'velocity', 'rotation', 'fov'], from: 7, to: 7 },
+    });
+    // A row with exposure cells keeps the generic items alone.
+    expect(item(cellMenu(row('drawing'), 5), 'timeline.cell.copyKeys')).toBeUndefined();
+    expect(item(cellMenu(row('drawing'), 5), 'timeline.cell.copy')).toBeDefined();
+  });
+
   it('act on the selected rows when the clicked row is one of them, else on the clicked row', () => {
     const r = row('peg');
     const del = (m: TimelineMenu) =>

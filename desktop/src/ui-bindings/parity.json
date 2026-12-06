@@ -5388,6 +5388,26 @@
       }
     },
     {
+      "id": "timeline.cellMenu.timeline.cell.copyKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.copy"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "channels": [
+          "position",
+          "velocity",
+          "pivot",
+          "rotation",
+          "scale",
+          "skew"
+        ],
+        "from": 3,
+        "to": 3
+      }
+    },
+    {
       "id": "timeline.cellMenu.timeline.cell.cut",
       "surface": "timelineContextMenu:cells",
       "commands": [
@@ -5395,6 +5415,28 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.cutKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.cut"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "channels": [
+          "position",
+          "velocity",
+          "pivot",
+          "rotation",
+          "scale",
+          "skew"
+        ],
+        "from": 3,
+        "to": 3
       }
     },
     {
@@ -5584,6 +5626,19 @@
       ],
       "params": {
         "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.cellMenu.timeline.cell.pasteKeys",
+      "surface": "timelineContextMenu:cells",
+      "commands": [
+        "anim.channel.paste"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_peg"
+        ],
+        "frame": 3
       }
     },
     {
@@ -28599,10 +28654,23 @@
       ]
     },
     {
+      "command": "anim.channel.copy",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "anim.channel.cut",
       "files": [
         "desktop/src/functionEditor/ChannelCutDialog.tsx",
-        "desktop/src/shell/makeActions.tsx"
+        "desktop/src/shell/makeActions.tsx",
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "anim.channel.paste",
+      "files": [
+        "desktop/src/timeline/menus.ts"
       ]
     },
     {
@@ -31739,7 +31807,19 @@
       ]
     },
     {
+      "command": "timeline.cell.copyKeys",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "timeline.cell.cut",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.cell.cutKeys",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]
@@ -31818,6 +31898,12 @@
     },
     {
       "command": "timeline.cell.paste",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
+      "command": "timeline.cell.pasteKeys",
       "files": [
         "desktop/src/timeline/menus.ts"
       ]

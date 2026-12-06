@@ -253,6 +253,27 @@ Cancel, Escape, Tab past the last control, a refusal then a corrected value).
     the rotation keys; Cancel changes nothing.
   - `anim.channel.cut` is no longer deferred.
 
+**The Timeline's copy and paste of channel keys (plan §2 line 65; 05 §19 item 21; 04 §11.14's Pegs group).**
+
+- **The problem.** On a peg's or a camera's row, the kernel refuses the cell menu's Cut, Copy and Paste
+  (`edit.wrongElementType`: the element has no exposure cells). So the Timeline cannot copy a peg's keys.
+- **The design.** On a peg's or a camera's row, the cell menu's Keyframes group gets three items:
+  - Cut Keys (`timeline.cell.cutKeys`) sends `anim.channel.cut {nodeIds: [row], channels, from, to}`.
+  - Copy Keys (`timeline.cell.copyKeys`) sends `anim.channel.copy {nodeId: row, channels, from, to}`.
+  - Paste Keys (`timeline.cell.pasteKeys`) sends `anim.channel.paste {nodeIds: [row], frame}`, at the clicked frame.
+  - `channels` is every channel of the row's kind: a peg's transform channels (`position`, `velocity`, `pivot`,
+    `rotation`, `scale`, `skew`) or a camera's (`position`, `velocity`, `rotation`, `fov`).
+  - The range `from` to `to` is the Timeline's cell selection when it holds the row and the clicked frame. Otherwise it
+    is the clicked frame alone.
+  - The kernel's refusals disable the items and give the reason, as for every menu item: no keys in the range, or
+    nothing copied to paste.
+- **What stays.** The generic Cut, Copy and Paste stay on every row (04 §11.9's coverage). On these rows they stay
+  disabled with the kernel's reason.
+- **Not applied.** The Pegs group's per-channel transfer options are not applied to these items. Cut Special's
+  dialog chooses channels. This is in the handoff.
+- **Checks:** Vitest on the items and their parameters; D-39 rows for the three items (both forms); `anim.channel.copy`
+  and `anim.channel.paste` are no longer deferred.
+
 ## 8. Tests and rows
 
 - **Vitest (built during the hold, run after it):** the plot's parse and draw (operation counts), its gestures (a drag

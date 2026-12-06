@@ -1,0 +1,13 @@
+{
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "all",
+  "seconds": 69.7,
+  "rows": 7,
+  "failed": [
+    "Timeline cell menu \u203a Copy Keys"
+  ],
+  "failures": [
+    "D-39 Timeline cell menu \u203a Copy Keys: ran: \"RuntimeError(\\\"menu item absent or disabled after the secondary click at 380, 703: timeline.cellMenu.timeline.cell.copyKeys (None); the menu shown: None; the point's row: [['DIV', 120, 692, 220, 22, 'timeline']]\\\")\""
+  ]
+}
