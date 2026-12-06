@@ -88,7 +88,7 @@ The section in `docs/canvas-format.md` (form 1.9) holds the details. In outline:
 - The 2D back end does it per vertex before drawing.
 
 Nothing else changes in how a mesh is drawn: the colour slots, gradients (their unit map applied to the rest-space
-point, so a gradient follows the skin as in the kernel's render, design note 11 §4.3) and bitmap quads.
+point, so a gradient follows the skin as in the kernel's render, design note 11 §4.3). A skin carries no bitmap reference (§1).
 
 ## 5. Long weight computations (F-93)
 

@@ -331,3 +331,80 @@ fn a_stretched_bone_thickens_a_line_along_its_length() {
     assert_eq!(img.at(292, 135), PAPER, "stretched: 16 pixels wide, not more");
     assert_eq!(img.at(268, 135), PAPER);
 }
+
+/// The TTSK stamp the Camera view would name for `element` (asked with a wrong stamp, the refusal carries it).
+fn current_stamp(h: &ExecutorHandle, element: &str) -> String {
+    let e = h.canvas_skin("cameraView", element, "0000000000000000", 0).unwrap_err();
+    assert_eq!(e.code, "canvas.stale", "{e:?}");
+    e.details["stamp"].as_str().unwrap().to_owned()
+}
+
+/// Design note 12 §2-§3, `docs/canvas-format.md` §18-§19.4: `canvas_skin` answers the skin's TTSK payload: the drawing's
+/// geometry in the skeleton's rest space with each vertex's weights, the weights those of `anim.skeleton.deform.get`
+/// at the same rest points. A pose change keeps the stamp and the payload; a zone change makes the old stamp stale.
+#[test]
+fn canvas_skin_answers_the_rest_space_geometry_and_its_weights() {
+    let (h, sq, sk, bone, _) = skinned_square();
+    // A second bone, chained, so the weights vary across the square.
+    let second =
+        ok(&h, "anim.bone.create", json!({"skeletonId": sk, "parentBoneId": bone, "tip": {"x": 1, "y": 2}}))["boneId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": second, "type": "infinite"}));
+    let stamp = current_stamp(&h, &sq);
+    let bytes = h.canvas_skin("cameraView", &sq, &stamp, 0).unwrap();
+    let p = tt_render::skin::decode_skin(&bytes).unwrap();
+    assert_eq!(p.bone_count, 2);
+    assert_eq!(p.quality, 1, "medium, the default");
+    assert_eq!(format!("el_{}", p.element_id), sq);
+    assert_eq!(format!("el_{}", p.skeleton_id), sk);
+    // The square's fill and its pencil outline, in rest space (the skeleton at the origin: ±100 du and the line).
+    assert!(
+        p.bounds[0] <= -100.0 && p.bounds[2] >= 100.0 && p.bounds[1] <= -100.0 && p.bounds[3] >= 100.0,
+        "{:?}",
+        p.bounds
+    );
+    assert!(
+        p.records.iter().any(|r| matches!(r, tt_render::canvas::Record::Solid { vertices, .. }
+            if vertices.iter().any(|v| v.flags & tt_render::canvas::VERTEX_STROKE != 0))),
+        "the outline's mesh carries the stroke flag"
+    );
+    // The weights are 05 §13.3's, as anim.skeleton.deform.get answers them at the same rest points (fields).
+    let pos = tt_render::skin::positions(&p.records);
+    let bones = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}))["bones"].as_array().unwrap().clone();
+    for i in [0, pos.len() / 2, pos.len() - 1] {
+        let q = pos[i];
+        let d = ok(
+            &h,
+            "anim.skeleton.deform.get",
+            json!({"skeletonId": sk, "points": [{"x": f64::from(q[0]) / 100.0, "y": f64::from(q[1]) / 100.0}]}),
+        );
+        for (b, bone) in bones.iter().enumerate() {
+            let want = d["points"][0]["weights"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["boneId"] == bone["id"])
+                .map_or(0.0, |w| w["w"].as_f64().unwrap());
+            let got = f64::from(p.weights[i * 2 + b]);
+            assert!((got - want).abs() < 1e-6, "vertex {i} bone {b}: {got} against {want}");
+        }
+    }
+    // A pose change: the same stamp, the same payload.
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    assert_eq!(current_stamp(&h, &sq), stamp);
+    assert_eq!(h.canvas_skin("cameraView", &sq, &stamp, 0).unwrap(), bytes);
+    // A zone change: a new stamp; the old one is stale.
+    ok(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": bone, "type": "elliptical", "lengthRadius": 3, "widthRadius": 3}),
+    );
+    let e = h.canvas_skin("cameraView", &sq, &stamp, 0).unwrap_err();
+    assert_eq!(e.code, "canvas.stale", "{e:?}");
+    // An element that is not drawn deformed has no skin payload.
+    let bob = get(&h, BOB)["id"].as_str().unwrap().to_owned();
+    let e = h.canvas_skin("cameraView", &bob, &stamp, 0).unwrap_err();
+    assert_eq!(e.code, "ref.notFound", "{e:?}");
+}

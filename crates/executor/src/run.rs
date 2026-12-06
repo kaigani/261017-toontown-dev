@@ -1308,6 +1308,36 @@ impl Core {
         })
     }
 
+    /// A skin element's payload source as the Camera view `view_id` draws it now (TTSK, `docs/canvas-format.md` §19.4):
+    /// `ref.notFound` for an element the view does not draw deformed.
+    pub(crate) fn skin_source(
+        &mut self,
+        view_id: &str,
+        element: &str,
+    ) -> Result<crate::canvas::SkinSource, CommandError> {
+        let id = tt_model::Id::parse(element)?;
+        let view = view_id.to_owned();
+        let found = self
+            .with_lent_session(|cx| crate::canvas::skin_entry(cx, &view, &id))
+            .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+        let Some((drawing, placement)) = found else {
+            return Err(CommandError::with_details(
+                "ref.notFound",
+                format!("`{element}` is not drawn deformed in `{view_id}`"),
+                serde_json::json!({ "elementId": element, "viewId": view_id }),
+            ));
+        };
+        let rev = *self
+            .session()
+            .and_then(|s| s.project.as_ref())
+            .and_then(|p| p.doc.drawing(&drawing))
+            .ok_or_else(crate::cx::no_project)?
+            .rev();
+        let stamp = placement.stamp(&id, &drawing, rev);
+        let canvas = self.canvas_source(Some(drawing.as_str()))?;
+        Ok(crate::canvas::SkinSource { canvas, element: id, placement, stamp })
+    }
+
     pub(crate) fn session_mut(&mut self) -> Option<&mut Session> {
         self.session.as_mut()
     }

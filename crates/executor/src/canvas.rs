@@ -182,6 +182,107 @@ pub(crate) fn payload(
     Ok(CanvasPayload { drawing_id: src.drawing.as_str().to_owned(), rev: drawing.identity.rev, bytes, warnings })
 }
 
+/// What a skin payload (TTSK 1.0, `docs/canvas-format.md` §18) is built from: the skin drawing's snapshot, the element
+/// and its placement in the skeleton at the Camera view's frame, and the payload's stamp.
+pub(crate) struct SkinSource {
+    pub canvas: CanvasSource,
+    pub element: Id,
+    pub placement: crate::commands::render_skin::SkinPlacement,
+    pub stamp: [u8; 8],
+}
+
+/// The skin element `element` as the Camera view `view_id` draws it now: its drawing and placement, from the view's own
+/// render list (the entry the scene answer names). `None` for an element the view does not draw deformed.
+///
+/// # Errors
+/// `view.notFound`, the render list's refusals.
+pub(crate) fn skin_entry(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+    element: &Id,
+) -> Result<Option<(Id, crate::commands::render_skin::SkinPlacement)>, CommandError> {
+    use crate::commands::render_list::{self, Overrides, Request};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let doc = cx.document()?;
+    let chain = crate::camera_view::chain(cx, &w)?;
+    let overrides = Overrides::default();
+    let req = Request {
+        scene: &chain.scene,
+        frame: chain.frame,
+        camera: None,
+        width: chain.width,
+        height: chain.height,
+        only: None,
+        overrides: &overrides,
+        never_wait: true,
+    };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "reading a skin");
+    let list = render_list::shared(cx, &req, &mut ev)?;
+    Ok(list.entries.iter().find(|en| &en.id == element).and_then(|en| Some((en.drawing.clone()?, en.skin.clone()?))))
+}
+
+/// The walk's items with their colour slots, and the colour table (as [`build`] assigns them).
+fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
+    let mut slots: Vec<Slot> = Vec::new();
+    let mut out = Vec::with_capacity(items.len());
+    for (item, tag) in items.into_iter().zip(tags) {
+        let id = match tag {
+            Tag::Colour(c) => c,
+            Tag::Bitmap(e) => e,
+        };
+        let slot = match slots.iter().position(|s| s.id == id) {
+            Some(i) => i,
+            None => {
+                let (kind, rgba) = paint_of(&item).map_or((SlotKind::Solid, [0, 0, 0, 0]), slot_of);
+                slots.push(Slot { id, kind, rgba });
+                slots.len() - 1
+            }
+        };
+        if let Ok(slot) = u16::try_from(slot) {
+            out.push((item, slot));
+        }
+    }
+    (out, slots)
+}
+
+/// The TTSK payload of a skin source (`docs/canvas-format.md` §18; design note M6-design-skinning §1-§2): the drawing's
+/// walk, its items in the skeleton's rest space sampled by the quality, tessellated, and each vertex's weights.
+///
+/// # Errors
+/// `ref.notFound` for a drawing not in the snapshot; the walk's refusals; `internal` when the payload does not encode.
+pub(crate) fn skin_payload(src: &SkinSource, generation: u64) -> Result<Vec<u8>, CommandError> {
+    let c = &src.canvas;
+    let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
+    let never = || false;
+    let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
+    let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
+    let (items, slots) = slotted(items, tags);
+    let records = src.placement.records(items);
+    let positions = tt_render::skin::positions(&records);
+    let weights = src.placement.weights_of(&positions);
+    let ulid = |id: &Id| id.as_str().split_once('_').map_or(id.as_str(), |(_, u)| u).to_owned();
+    let payload = tt_render::skin::SkinPayload {
+        generation,
+        rev: *d.rev(),
+        drawing_id: ulid(&c.drawing),
+        element_id: ulid(&src.element),
+        skeleton_id: ulid(&src.placement.skeleton),
+        quality: src.placement.quality_code(),
+        stamp: src.stamp,
+        bone_count: u32::try_from(src.placement.bone_count()).unwrap_or(u32::MAX),
+        bounds: canvas::bounds(&records),
+        slots,
+        records,
+        weights,
+    };
+    tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))
+}
+
+/// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
+pub(crate) fn stamp_hex(stamp: &[u8; 8]) -> String {
+    stamp.iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// One drawing shown in the Drawing view (02 §4.2 layers 3 to 7), back to front.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]

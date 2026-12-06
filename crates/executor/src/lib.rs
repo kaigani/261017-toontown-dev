@@ -1047,6 +1047,37 @@ impl ExecutorHandle {
         canvas::payload(&src, generation, bucket, opts)
     }
 
+    /// `canvas_skin` (`docs/canvas-format.md` §19.4): the TTSK payload of skin element `element_id` as the Camera view
+    /// `view_id` draws it now, when its stamp is `stamp` (16 hexadecimal digits). The snapshot is taken on the document
+    /// thread; the walk, the tessellation, the weights and the encoding run on the calling thread.
+    ///
+    /// # Errors
+    /// `canvas.stale` when the current stamp differs; `ref.notFound` for an element not drawn deformed; `view.notFound`,
+    /// `no.project`, the walk's refusals, `command.timeout`, `internal`.
+    pub fn canvas_skin(
+        &self,
+        view_id: &str,
+        element_id: &str,
+        stamp: &str,
+        generation: u64,
+    ) -> Result<Vec<u8>, CommandError> {
+        let (view, element) = (view_id.to_owned(), element_id.to_owned());
+        let src = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let _ = r.send(core.skin_source(&view, &element));
+            }))
+        })??;
+        let current = canvas::stamp_hex(&src.stamp);
+        if current != stamp {
+            return Err(CommandError::with_details(
+                "canvas.stale",
+                format!("the skin of `{element_id}` is now at stamp {current}"),
+                serde_json::json!({ "elementId": element_id, "stamp": current }),
+            ));
+        }
+        canvas::skin_payload(&src, generation)
+    }
+
     /// Subscribes to events (11 §9). Events are delivered after each call that produced them.
     #[must_use]
     pub fn subscribe(&self) -> Receiver<Event> {

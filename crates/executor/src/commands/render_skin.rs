@@ -37,6 +37,8 @@ pub(crate) struct SkinPose {
     samples: usize,
     /// Grid divisions of a bitmap's larger side (step 5).
     divisions: usize,
+    /// The skeleton's vector quality (TTSK's header).
+    quality: tt_model::entities::element::VectorQuality,
     /// What the weights depend on (design note 11 §4.2): the skeleton and its bones' rest frames and zones. Two poses
     /// with the same signature share the weights cache.
     signature: u64,
@@ -119,6 +121,8 @@ fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
 /// Where a deformed element is drawn.
 #[derive(Debug, Clone)]
 pub(crate) struct SkinPlacement {
+    /// The skeleton.
+    pub skeleton: Id,
     /// The skeleton's plane: its drawing units → output pixels.
     pub to_pixel: Affine,
     /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
@@ -191,12 +195,13 @@ impl<'a> Skins<'a> {
                     d,
                     samples: skin::bezier_samples(block.vector_quality),
                     divisions: skin::grid_divisions(block.vector_quality),
+                    quality: block.vector_quality,
                 });
                 poses.insert(skeleton.clone(), p.clone());
                 p
             }
         };
-        Ok(Some(SkinPlacement { to_pixel, to_skeleton: inv.mul(world), pose }))
+        Ok(Some(SkinPlacement { skeleton, to_pixel, to_skeleton: inv.mul(world), pose }))
     }
 }
 
@@ -330,6 +335,12 @@ impl SkinPlacement {
     /// line (round caps and joins at the quality's rate), each point deformed, each piece turned counter-clockwise again
     /// after the deformation so a fold cannot cancel the non-zero union.
     fn stroke(&self, path: &[El], w: f64, acc: &Affine) -> Vec<El> {
+        rings_path(self.pieces(path, w, acc, |p| self.point(p)))
+    }
+
+    /// A stroke's outline pieces (round caps and joins at the quality's rate) with every point through `map`, each piece
+    /// counter-clockwise after the map so a fold cannot cancel the non-zero union.
+    fn pieces(&self, path: &[El], w: f64, acc: &Affine, map: impl Fn(P) -> P) -> Vec<Vec<P>> {
         if !(w.is_finite() && w > 0.0) {
             return Vec::new();
         }
@@ -339,17 +350,145 @@ impl SkinPlacement {
         let mut out = Vec::new();
         for (line, closed) in self.sampled(path, acc) {
             for piece in tt_render::canvas::stroke_outline(&line, closed, w, tol.max(1e-9)) {
-                let mut q: Vec<P> = piece.into_iter().map(|p| self.point(p)).collect();
+                let mut q: Vec<P> = piece.into_iter().map(&map).collect();
                 if tt_vector::geom::signed_area(&q) < 0.0 {
                     q.reverse();
                 }
-                let Some((first, rest)) = q.split_first() else { continue };
-                out.push(El::MoveTo(first.x, first.y));
-                out.extend(rest.iter().map(|p| El::LineTo(p.x, p.y)));
-                out.push(El::Close);
+                if q.len() >= 3 {
+                    out.push(q);
+                }
             }
         }
         out
+    }
+
+    /// A point of the element's drawing (drawing units) in the skeleton's rest space, undeformed (its drawing units).
+    fn rest_point(&self, p: P) -> P {
+        let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
+        P::new(f[0] * DU_PER_FIELD, f[1] * DU_PER_FIELD)
+    }
+
+    /// The TTSK payload's key (design note 12 §3) for `element` showing `drawing` at `rev`: what the payload depends on
+    /// (the drawing and its revision, the element's rest placement in the skeleton, the pose's rest signature, the
+    /// quality), and nothing of the pose.
+    pub(crate) fn stamp(&self, element: &Id, drawing: &Id, rev: u64) -> [u8; 8] {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        element.as_str().hash(&mut h);
+        drawing.as_str().hash(&mut h);
+        rev.hash(&mut h);
+        for v in self.to_skeleton.0 {
+            v.to_bits().hash(&mut h);
+        }
+        self.pose.signature.hash(&mut h);
+        self.pose.samples.hash(&mut h);
+        h.finish().to_le_bytes()
+    }
+
+    /// The skin's records (TTSK 1.0, `docs/canvas-format.md` §18.2) from its drawing's walk items (drawing units) and
+    /// their colour slots: fills as their sampled rings, strokes as their outline pieces (the stroke flag), bitmaps as one
+    /// grid mesh in their slot, all in the skeleton's rest space, each item tessellated on its own (painter order kept).
+    pub(crate) fn records(&self, items: Vec<(Item, u16)>) -> Vec<tt_render::canvas::Record> {
+        let mut out = Vec::new();
+        for (item, slot) in items {
+            self.item_records(item, slot, &Affine::IDENTITY, &mut out);
+        }
+        out
+    }
+
+    fn item_records(&self, item: Item, slot: u16, acc: &Affine, out: &mut Vec<tt_render::canvas::Record>) {
+        use tt_render::canvas::{CanvasItem, Record, VERTEX_STROKE, tessellate_with};
+        let mut tessellate = |item: Item, stroke: bool| {
+            for mut r in tessellate_with(&[CanvasItem { item, slot, bitmap: None }], 0, true) {
+                if stroke && let Record::Solid { vertices, .. } | Record::Gradient { vertices, .. } = &mut r {
+                    for v in vertices {
+                        v.flags |= VERTEX_STROKE;
+                    }
+                }
+                out.push(r);
+            }
+        };
+        match item {
+            Item::Layer { transform, items } => {
+                let inner = acc.then_after(&Affine(transform));
+                for i in items {
+                    self.item_records(i, slot, &inner, out);
+                }
+            }
+            Item::Fill { paint: Paint::Image { width, height, unit_to_pixel, repeat: false, .. }, .. } => {
+                out.push(self.grid_record(width, height, &acc.then_after(&Affine(unit_to_pixel)), slot));
+            }
+            Item::Fill { path, rule, paint } => {
+                let rings: Vec<Vec<P>> = self
+                    .sampled(&path, acc)
+                    .into_iter()
+                    .map(|(line, _)| line.into_iter().map(|p| self.rest_point(p)).collect())
+                    .collect();
+                let path = rings_path(rings);
+                if !path.is_empty() {
+                    tessellate(Item::Fill { path, rule, paint: self.paint(paint, acc) }, false);
+                }
+            }
+            Item::Stroke { path, width, paint } => {
+                let w = width * acc.det().abs().sqrt();
+                let path = rings_path(self.pieces(&path, w, acc, |p| self.rest_point(p)));
+                if !path.is_empty() {
+                    tessellate(
+                        Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) },
+                        true,
+                    );
+                }
+            }
+        }
+    }
+
+    /// A bitmap as one grid mesh (§18.2): the quality's grid over the image (`unit` takes its unit square to the
+    /// element's drawing units), vertices row by row from the image's top-left in the rest space, two triangles per cell.
+    fn grid_record(&self, width: u16, height: u16, unit: &Affine, slot: u16) -> tt_render::canvas::Record {
+        let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
+        let (cols, rows, v) = skin::grid([0.0, 0.0], w, h, self.pose.divisions);
+        let vertices = v
+            .iter()
+            .map(|q| {
+                let r = self.rest_point(unit.apply(P::new(q[0] / w, q[1] / h)));
+                tt_render::canvas::Vertex { x: r.x as f32, y: r.y as f32, slot, flags: 0 }
+            })
+            .collect();
+        let at = |r: usize, c: usize| u32::try_from(r * (cols + 1) + c).unwrap_or(u32::MAX);
+        let mut indices = Vec::with_capacity(cols * rows * 6);
+        for r in 0..rows {
+            for c in 0..cols {
+                let (a, b, cc, d) = (at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c));
+                indices.extend([a, b, cc, a, cc, d]);
+            }
+        }
+        tt_render::canvas::Record::Solid { vertices, indices }
+    }
+
+    /// Each vertex's weights (05 §13.3 steps 2 and 3) at its rest place, `B` per vertex in the pose's bone order.
+    pub(crate) fn weights_of(&self, positions: &[[f32; 2]]) -> Vec<f32> {
+        let mut out = Vec::with_capacity(positions.len() * self.pose.bones.len());
+        for q in positions {
+            let f = [f64::from(q[0]) / DU_PER_FIELD, f64::from(q[1]) / DU_PER_FIELD];
+            out.extend(skin::weights(&self.pose.bones, f).into_iter().map(|w| w as f32));
+        }
+        out
+    }
+
+    /// The bones of the pose.
+    pub(crate) fn bone_count(&self) -> usize {
+        self.pose.bones.len()
+    }
+
+    /// The quality's TTSK code: 0 low, 1 medium, 2 high, 3 highest.
+    pub(crate) fn quality_code(&self) -> u8 {
+        use tt_model::entities::element::VectorQuality;
+        match self.pose.quality {
+            VectorQuality::Low => 0,
+            VectorQuality::Medium => 1,
+            VectorQuality::High => 2,
+            VectorQuality::Highest => 3,
+        }
     }
 
     /// A paint's unit square through the element's rest placement (gradients and textures follow rigidly).
@@ -462,6 +601,18 @@ impl SkinPlacement {
             }
         }
     }
+}
+
+/// Closed polygons as path elements.
+fn rings_path(rings: Vec<Vec<P>>) -> Vec<El> {
+    let mut out = Vec::new();
+    for q in rings {
+        let Some((first, rest)) = q.split_first() else { continue };
+        out.push(El::MoveTo(first.x, first.y));
+        out.extend(rest.iter().map(|p| El::LineTo(p.x, p.y)));
+        out.push(El::Close);
+    }
+    out
 }
 
 /// How far a mesh triangle's shared edges are moved out, in output pixels (more than an antialiased edge's half width).
