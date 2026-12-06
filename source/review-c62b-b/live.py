@@ -80,7 +80,7 @@ async def test(t,n):
   if n>=4:
    await c('anim.record.options.set',{'captureSpeed':1})
    async def recstate(label):
-    out['checks'].append({'label':label,'keys':await c('anim.key.list',{'nodeId':el}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'exposures':await c('xsheet.exposures.get',{'elementIds':[el]})})
+    out['checks'].append({'label':label,'evaluated':await c('anim.evaluate',{'nodeIds':[el],'frames':[1],'include':['animated']}),'keys':await c('anim.key.list',{'nodeId':el}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'exposures':await c('xsheet.exposures.get',{'elementIds':[el]})})
    await recstate('before')
    box=out['canvas']['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(box[0]+box[2])/2,r['y']+(box[1]+box[3])/2]
    move(*a);button(True);start=time.monotonic()
@@ -93,7 +93,13 @@ async def test(t,n):
     out['heldApp']=await c('app.state.get',{})
    out['dragSeconds']=time.monotonic()-start
    button(False);await asyncio.sleep(.7);await recstate('released')
+   if n==7:
+    old.key(0x5a,0x11);await asyncio.sleep(.4);await c('app.context.set',{'elementId':el,'frame':1});await c('window.panel.set',{'panelId':'motionRecording','visible':True});await asyncio.sleep(.4);click('motionRecording.autoExtend');out['offOption']=await c('anim.record.options.get',{})
+    move(*a);button(True);start2=time.monotonic()
+    for k in range(1,19):move(a[0]+k*2,a[1]+k*.4)
+    out['secondDragSeconds']=time.monotonic()-start2;button(False);await asyncio.sleep(.6);await recstate('off released')
    if n==6:
+
     old.key(0x5a,0x11);await asyncio.sleep(.5);await recstate('undo');old.key(0x59,0x11);await asyncio.sleep(.5);await recstate('redo')
 
   if n==3:
