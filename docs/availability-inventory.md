@@ -172,6 +172,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.add` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.key.add` | `anim.notFound` | parameter | the node, function or key the caller names does not exist |  |
 | `anim.key.add` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
+| `anim.key.add` | `anim.valueOutOfRange` | execution | the curve's value at the frame lies outside the channel's domain (SI-101: a scale passing through 0), so no key can hold it; known only once the channel is evaluated there | refuse: `c62a_key_model` |
 | `anim.key.add` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `anim.key.move` | `anim.channelUnsupported` | parameter | the channel the caller names does not apply to the node |  |
 | `anim.key.move` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |

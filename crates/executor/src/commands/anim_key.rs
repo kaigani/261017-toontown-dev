@@ -14,8 +14,8 @@ use tt_model::entities::element::{Element, ElementType, FovMode};
 use tt_registry::{CommandError, command};
 
 use super::anim_common::{
-    ChannelEdit, channel_names, check_channel, data_of, default_shape, emit_changed, frame_invalid, frame_of,
-    key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
+    ChannelEdit, channel_names, check_channel, check_value, data_of, default_shape, emit_changed, frame_invalid,
+    frame_of, key_frame, new_key, node, node_id, nodes, scene_frame, transformable, unsupported,
 };
 use super::anim_function::{edit_path, motion_frames, pose_value, put_key};
 use super::anim_path::{key_exists, put_motion_key, remove_point, retime_velocity};
@@ -201,6 +201,9 @@ pub(crate) fn anim_key_add(cx: &mut Cx, p: KeyAddParams) -> Result<KeyAddResult,
                     channel => {
                         if !edit.has_key_at(channel, local) {
                             let v = pose_value(&data, channel, f);
+                            // A key holds a value of the channel's domain (SI-101), as every other key writer checks: a
+                            // frame where the curve passes outside it (a scale through 0) takes no key.
+                            check_value(channel, v)?;
                             put_key(cx, &mut edit, e, channel, local, v)?;
                             keyed.push(c.clone());
                         }

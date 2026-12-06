@@ -236,6 +236,19 @@ fn case(ops: &[Op]) -> Result<(), TestCaseError> {
     Ok(())
 }
 
+/// The case CI's random sequence found (run 47707954704, macOS): scale.x keyed to -3 at frame 24 passes through 0 at
+/// frame 36, and a key added there would hold 0, outside the channel's domain (SI-101: |scale| in 0.001-1e6) that
+/// `anim.function.set` refuses. `anim.key.add` refuses it alike (`anim.valueOutOfRange`), so the two engines agree.
+#[test]
+fn a_key_add_where_the_curve_leaves_the_domain_is_refused_and_the_engines_agree() {
+    let ops = [Op::Set { channel: 1, frame: 24, value: -3.0 }, Op::Add { channels: vec![1], frame: 36 }];
+    case(&ops).unwrap();
+    let h = fixture();
+    write(&h, "scale.x", &BTreeMap::from([(1, 1.0), (24, -3.0), (LAST, 3.0)]));
+    let e = err(&h, "anim.key.add", json!({"nodeIds": [BOB], "frame": 36, "channels": ["scale.x"]}));
+    assert_eq!(e.code, "anim.valueOutOfRange", "{e:?}");
+}
+
 proptest! {
     #![proptest_config(ProptestConfig {
         cases: std::env::var("PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(32),
