@@ -199,9 +199,29 @@
       "varies": []
     }
   ],
+  "anim.bone.delete": [
+    {
+      "title": "Delete the Arm",
+      "result": {
+        "removed": [
+          "el_01K742SG1DA6M66PRBFSTF1J1Y"
+        ]
+      },
+      "varies": []
+    }
+  ],
   "anim.bone.influence.set": [
     {
       "title": "An elliptical zone around the Arm",
+      "result": {
+        "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y"
+      },
+      "varies": []
+    }
+  ],
+  "anim.bone.parent.set": [
+    {
+      "title": "Make the Arm a root bone",
       "result": {
         "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y"
       },

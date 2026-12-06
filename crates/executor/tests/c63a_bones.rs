@@ -367,3 +367,80 @@ fn a_skeleton_is_deleted_with_its_bones_and_its_skin_kept_or_deleted() {
     let e = dry_equals_run(&h, "anim.skeleton.delete", json!({"skeletonId": ARM})).unwrap_err();
     assert_eq!(e.code, "anim.notFound");
 }
+
+/// A bone's rest direction in skeleton space (the parent bones' rest rotations added up).
+fn rest_direction(sk: &Value, name: &str) -> f64 {
+    let b = bone(sk, name);
+    let own = b["rest"]["rotation"].as_f64().unwrap();
+    match b["parentBoneId"].as_str() {
+        Some(pid) => {
+            let parent = sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == pid).unwrap();
+            own + rest_direction(sk, parent["name"].as_str().unwrap())
+        }
+        None => own,
+    }
+}
+
+#[test]
+fn a_bone_is_reparented_keeping_its_rest_direction() {
+    let h = fixture();
+    let leg = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "root": {"x": 2, "y": 0}, "tip": {"x": 3, "y": 1}, "name": "Leg"}),
+    )["boneId"]
+        .clone();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    let dir = rest_direction(&sk, "Leg");
+    let before = steps(&h);
+    dry_equals_run(&h, "anim.bone.parent.set", json!({"boneId": leg, "parentBoneId": ARM})).unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    assert_eq!(bone(&sk, "Leg")["parentBoneId"], bone(&sk, "Arm")["id"]);
+    close(rest_direction(&sk, "Leg"), dir, "the direction kept, chained");
+    // Back to a root bone: its root is the Arm's tip (0, 2.5) and its direction kept.
+    dry_equals_run(&h, "anim.bone.parent.set", json!({"boneId": leg, "parentBoneId": null})).unwrap();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    assert_eq!(bone(&sk, "Leg")["parentBoneId"], Value::Null);
+    close(rest_direction(&sk, "Leg"), dir, "the direction kept, root");
+    close(bone(&sk, "Leg")["rest"]["x"].as_f64().unwrap(), 0.0, "root x at the Arm's tip");
+    close(bone(&sk, "Leg")["rest"]["y"].as_f64().unwrap(), 2.5, "root y at the Arm's tip");
+    // A cycle: the Arm chained to a bone of its own chain.
+    let hand =
+        ok(&h, "anim.bone.create", json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1, "y": 3}}))["boneId"]
+            .clone();
+    let e = dry_equals_run(&h, "anim.bone.parent.set", json!({"boneId": ARM, "parentBoneId": hand})).unwrap_err();
+    assert_eq!(e.code, "anim.hierarchyCycle", "{e:?}");
+}
+
+#[test]
+fn deleted_bones_hand_their_chains_up_or_take_them_along() {
+    let h = fixture();
+    let hand = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1.5, "y": 2.5}, "name": "Hand"}),
+    )["boneId"]
+        .clone();
+    ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": hand, "tip": {"x": 1.5, "y": 3.5}, "name": "Finger"}),
+    );
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    let dir = rest_direction(&sk, "Hand");
+    let before = steps(&h);
+    let r = dry_equals_run(&h, "anim.bone.delete", json!({"boneIds": [ARM]})).unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    assert_eq!(r["removed"].as_array().unwrap().len(), 1, "{r}");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    let names: Vec<&str> = sk["bones"].as_array().unwrap().iter().map(|b| b["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["Hand", "Finger"], "{names:?}");
+    assert_eq!(bone(&sk, "Hand")["parentBoneId"], Value::Null, "the Hand is a root bone now");
+    close(rest_direction(&sk, "Hand"), dir, "its direction kept");
+    // `children: delete` takes the chain along.
+    let r = ok(&h, "anim.bone.delete", json!({"boneIds": [hand], "children": "delete"}));
+    assert_eq!(r["removed"].as_array().unwrap().len(), 2, "{r}");
+    assert_eq!(ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}))["bones"], json!([]));
+    assert_eq!(err(&h, "anim.bone.delete", json!({"boneIds": [RIG]})).code, "anim.notFound");
+}

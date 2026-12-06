@@ -535,6 +535,8 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_bone::ANIM_SKELETON_SKIN_ADD,
     &anim_bone::ANIM_SKELETON_SKIN_REMOVE,
     &anim_bone::ANIM_SKELETON_DELETE,
+    &anim_bone::ANIM_BONE_PARENT_SET,
+    &anim_bone::ANIM_BONE_DELETE,
     &anim_clipboard::ANIM_POINT_COPY,
     &anim_clipboard::ANIM_POINT_PASTE,
     &anim_clipboard::ANIM_CHANNEL_COPY,

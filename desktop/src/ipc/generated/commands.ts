@@ -235,10 +235,11 @@ export const COMMAND_INDEX = {
     result: "anim.bone.delete.result",
     examples: [
       {
-        boneIds: [],
+        boneIds: [
+          "scene:\"Intro\"/element:\"Arm\"",
+        ],
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.influence.set": {
     kind: "action",
@@ -257,17 +258,16 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.parent.set": {
     kind: "action",
-    label: "Reparent a bone",
+    label: "Re-parent a bone (chain) or make it freestanding",
     summary: "Reparent a bone (null = make it a root bone)",
     params: "anim.bone.parent.set.params",
     result: "anim.bone.parent.set.result",
     examples: [
       {
-        boneId: "scene:#1",
-        parentBoneId: "scene:#1",
+        boneId: "scene:\"Intro\"/element:\"Arm\"",
+        parentBoneId: null,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.pose.set": {
     kind: "action",
@@ -12356,55 +12356,61 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "boneId",
     ],
   },
+  "anim.bone.delete.ChildrenMode": {
+    description: "What happens to a deleted bone's child chains.",
+    oneOf: [
+      {
+        description: "Each child chain goes to the deleted bone's parent, its rest direction kept.",
+        type: "string",
+        const: "reparent",
+      },
+      {
+        description: "The child chains are deleted with it.",
+        type: "string",
+        const: "delete",
+      },
+    ],
+  },
   "anim.bone.delete.params": {
-    title: "anim.bone.delete parameters",
+    title: "BoneDeleteParams",
+    description: "`anim.bone.delete` parameters.",
     type: "object",
     properties: {
       boneIds: {
+        description: "The bones.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 10000,
       },
       children: {
-        type: "string",
-        enum: [
-          "reparent",
-          "delete",
-        ],
-        default: "reparent",
+        description: "The child chains: re-parented (default) or deleted.",
+        $ref: "#/$defs/anim.bone.delete.ChildrenMode",
       },
     },
+    additionalProperties: false,
     required: [
       "boneIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`boneIds: [id]; children: enum \"reparent\"|\"delete\" = \"reparent\"`",
   },
   "anim.bone.delete.result": {
-    title: "anim.bone.delete result",
+    title: "BoneDeleteResult",
+    description: "`{removed}`.",
     type: "object",
     properties: {
       removed: {
+        description: "The bones removed.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "removed",
     ],
-    "x-spec": "`{removed}`",
-    additionalProperties: false,
   },
   "anim.bone.influence.set.InfluenceType": {
     description: "Influence type of a bone.",
@@ -12509,52 +12515,42 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.bone.parent.set.params": {
-    title: "anim.bone.parent.set parameters",
+    title: "ParentSetParams",
+    description: "`anim.bone.parent.set` parameters.",
     type: "object",
     properties: {
       boneId: {
+        description: "The bone (its chain moves with it).",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       parentBoneId: {
-        anyOf: [
-          {
-            type: "string",
-            minLength: 1,
-            maxLength: 4096,
-            description: "object ID or path reference (10 §3)",
-          },
-          {
-            type: "null",
-          },
+        description: "The new parent bone; `null` makes it a root bone.",
+        type: [
+          "string",
+          "null",
         ],
+        minLength: 1,
+        maxLength: 4096,
       },
     },
+    additionalProperties: false,
     required: [
       "boneId",
       "parentBoneId",
     ],
-    additionalProperties: false,
-    "x-spec": "`boneId: id; parentBoneId: id | null`",
   },
   "anim.bone.parent.set.result": {
-    title: "anim.bone.parent.set result",
+    title: "BoneResult",
+    description: "`{boneId}`.",
     type: "object",
     properties: {
       boneId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "boneId",
     ],
-    "x-spec": "`{boneId}`",
-    additionalProperties: false,
   },
   "anim.bone.pose.set.BonePose": {
     description: "One bone of `anim.bone.pose.set`.",
@@ -88149,12 +88145,20 @@ export interface anim_bone_create_result {
   boneId: string;
 }
 
+/** What happens to a deleted bone's child chains. */
+export type anim_bone_delete_ChildrenMode = 'reparent' | 'delete';
+
+/** `anim.bone.delete` parameters. */
 export interface anim_bone_delete_params {
+  /** The bones. */
   boneIds: string[];
-  children?: 'reparent' | 'delete';
+  /** The child chains: re-parented (default) or deleted. */
+  children?: anim_bone_delete_ChildrenMode;
 }
 
+/** `{removed}`. */
 export interface anim_bone_delete_result {
+  /** The bones removed. */
   removed: string[];
 }
 
@@ -88188,14 +88192,16 @@ export interface anim_bone_influence_set_result {
   boneId: string;
 }
 
+/** `anim.bone.parent.set` parameters. */
 export interface anim_bone_parent_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The bone (its chain moves with it). */
   boneId: string;
+  /** The new parent bone; `null` makes it a root bone. */
   parentBoneId: string | null;
 }
 
+/** `{boneId}`. */
 export interface anim_bone_parent_set_result {
-  /** object ID or path reference (10 §3) */
   boneId: string;
 }
 

@@ -196,6 +196,15 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.bone.parent.set` | `anim.hierarchyCycle` | parameter | the parent bone the caller names is the bone itself or a bone of its chain |  |
+| `anim.bone.parent.set` | `anim.notFound` | parameter | the bone or the parent bone the caller names does not exist or is not a bone |  |
+| `anim.bone.parent.set` | `arg.invalid` | parameter | the parent bone is in another skeleton |  |
+| `anim.bone.parent.set` | `element.notFound` | unreachable | the bone moved is checked first (anim.notFound) |  |
+| `anim.bone.delete` | `anim.hierarchyCycle` | unreachable | a child chain moves to an ancestor bone or to the bone group, never inside itself |  |
+| `anim.bone.delete` | `anim.lastCamera` | unreachable | the deleted nodes are bones, never a camera |  |
+| `anim.bone.delete` | `anim.notFound` | parameter | a bone the caller names does not exist or is not a bone |  |
+| `anim.bone.delete` | `arg.invalid` | unreachable | the bones and their chains are in one skeleton's scene, and no parameter element is named |  |
+| `anim.bone.delete` | `element.notFound` | unreachable | every node moved or deleted is read from the bones' own subtrees |  |
 | `anim.skeleton.set` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
 | `anim.skeleton.set` | `arg.invalid` | parameter | a bone colour that is not #RRGGBB or #RRGGBBAA |  |
 | `anim.skeleton.delete` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |

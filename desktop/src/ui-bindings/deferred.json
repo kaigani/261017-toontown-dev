@@ -6,10 +6,20 @@
       "section": "05 §13.4 (the Bone creator)",
       "location": "the Camera view's Bone creator"
     },
+    "anim.bone.delete": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.1 (deleting bones)",
+      "location": "Delete on a selected bone in the views or the Timeline"
+    },
     "anim.bone.influence.set": {
       "owner": "M6 C6.3",
       "section": "05 §13.3, §13.5 (the zone of influence)",
       "location": "the bone page and the Bone setup tool's zone handles"
+    },
+    "anim.bone.parent.set": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.1 (the bone chains)",
+      "location": "the Timeline: a bone row dragged onto another bone or the bone group"
     },
     "anim.bone.pose.set": {
       "owner": "M6 C6.3",

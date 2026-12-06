@@ -1174,3 +1174,213 @@ pub(crate) fn anim_skeleton_delete(cx: &mut Cx, p: SkeletonDeleteParams) -> Resu
     )?;
     Ok(SkeletonResult { skeleton_id: skeleton.as_str().to_owned() })
 }
+
+// ----- anim.bone.parent.set ------------------------------------------------------------------------------------------
+
+/// The rest values a bone takes under a new parent so that its rest direction is kept (design note 11 §3): chained to
+/// a bone, its root snaps to that bone's tip and its rotation becomes relative to that bone's direction; a root bone
+/// (under the bone group) keeps its rest root and its direction as its own rotation. Its length is kept.
+fn rest_under(doc: &Document, bone: &Id, parent_bone: Option<&Id>) -> Result<BoneRest, CommandError> {
+    let (root, angle, length) = rest_frame(doc, bone)?;
+    let old = rest_of(doc, bone)?;
+    Ok(match parent_bone {
+        Some(p) => {
+            let (_, pa, _) = rest_frame(doc, p)?;
+            BoneRest { x: old.x, y: old.y, rotation: tidy(wrap(angle - pa)), length }
+        }
+        None => BoneRest { x: tidy(root[0]), y: tidy(root[1]), rotation: tidy(wrap(angle)), length },
+    })
+}
+
+/// Re-parents bones in one skeleton: each under `parent` (a bone, or `None` for the bone group), its rest converted
+/// first (`rest_under`, on the document before the move).
+fn reparent_bones(cx: &mut Cx, skeleton: &Id, bones: &[Id], parent: Option<&Id>) -> Result<(), CommandError> {
+    if bones.is_empty() {
+        return Ok(());
+    }
+    let doc = cx.document()?.clone();
+    let (group, _) = groups(&doc, skeleton)?;
+    let mut changes = Changes::default();
+    for b in bones {
+        let rest = rest_under(&doc, b, parent)?;
+        changes.push(
+            EntryKey::Element(b.clone()),
+            vec![op("replace", "/bone/rest", Some(serde_json::to_value(rest).map_err(super::timing::internal)?))],
+        );
+    }
+    changes.stage(cx)?;
+    super::element::tree_move(cx, bones, Some(parent.unwrap_or(&group)), None)?;
+    for b in bones {
+        emit_static(cx, b, &["bone.rest"]);
+    }
+    Ok(())
+}
+
+/// `anim.bone.parent.set` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ParentSetParams {
+    /// The bone (its chain moves with it).
+    bone_id: String,
+    /// The new parent bone; `null` makes it a root bone.
+    #[schemars(required, schema_with = "nullable_id")]
+    parent_bone_id: Option<String>,
+}
+
+/// A required member that is an object reference or `null` (A's `id | null`).
+fn nullable_id(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({ "type": ["string", "null"], "minLength": 1, "maxLength": 4096 })
+}
+
+fn plan_parent_set(cx: &Cx, p: &ParentSetParams) -> Result<(Id, Id, Option<Id>), CommandError> {
+    let bone = bone_id(cx, &p.bone_id)?;
+    let doc = cx.document()?;
+    let skeleton = skeleton_of_bone(doc, &bone).ok_or_else(|| not_found("bone", bone.as_str()))?;
+    let parent = match &p.parent_bone_id {
+        Some(r) => {
+            let pb = bone_id(cx, r)?;
+            if skeleton_of_bone(doc, &pb).as_ref() != Some(&skeleton) {
+                return Err(bad("/parentBoneId", "the parent bone is in another skeleton"));
+            }
+            let scene =
+                doc.scene_of(&bone).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+            if h::is_within(scene.tree(), &pb, &bone) {
+                return Err(err(
+                    "anim.hierarchyCycle",
+                    "a bone cannot be chained to itself or to a bone of its own chain",
+                    json!({ "pointer": "/parentBoneId", "boneId": bone.as_str() }),
+                ));
+            }
+            Some(pb)
+        }
+        None => None,
+    };
+    Ok((bone, skeleton, parent))
+}
+
+/// `anim.bone.parent.set`'s precheck: the handler's own plan.
+pub(crate) fn precheck_parent_set(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<ParentSetParams>(v.clone()) else { return Ok(()) };
+    plan_parent_set(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.bone.parent.set",
+    precheck = precheck_parent_set,
+    kind = action,
+    label = "Re-parent a bone (chain) or make it freestanding",
+    scopes = [edit],
+    undo = "Re-parent Bone",
+    needs_project,
+    example(title = "Make the Arm a root bone", params = r#"{"boneId": "scene:\"Intro\"/element:\"Arm\"", "parentBoneId": null}"#),
+    gui = "the Timeline: drag a bone row onto another bone or onto the bone group (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_bone_parent_set(cx: &mut Cx, p: ParentSetParams) -> Result<BoneResult, CommandError> {
+    let (bone, skeleton, parent) = plan_parent_set(cx, &p)?;
+    reparent_bones(cx, &skeleton, std::slice::from_ref(&bone), parent.as_ref())?;
+    cx.emit("anim.hierarchy.changed", json!({ "nodeIds": [bone.as_str()] }));
+    Ok(BoneResult { bone_id: bone.as_str().to_owned() })
+}
+
+// ----- anim.bone.delete ----------------------------------------------------------------------------------------------
+
+/// What happens to a deleted bone's child chains.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum ChildrenMode {
+    /// Each child chain goes to the deleted bone's parent, its rest direction kept.
+    #[default]
+    Reparent,
+    /// The child chains are deleted with it.
+    Delete,
+}
+
+/// `anim.bone.delete` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct BoneDeleteParams {
+    /// The bones.
+    #[schemars(length(min = 1, max = 10_000))]
+    bone_ids: Vec<String>,
+    /// The child chains: re-parented (default) or deleted.
+    #[serde(default)]
+    children: ChildrenMode,
+}
+
+/// `{removed}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct BoneDeleteResult {
+    /// The bones removed.
+    removed: Vec<String>,
+}
+
+fn plan_bone_delete(cx: &Cx, p: &BoneDeleteParams) -> Result<Vec<Id>, CommandError> {
+    let mut out: Vec<Id> = Vec::new();
+    for r in &p.bone_ids {
+        let b = bone_id(cx, r)?;
+        if !out.contains(&b) {
+            out.push(b);
+        }
+    }
+    Ok(out)
+}
+
+/// `anim.bone.delete`'s precheck: the bones named.
+pub(crate) fn precheck_bone_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<BoneDeleteParams>(v.clone()) else { return Ok(()) };
+    plan_bone_delete(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.bone.delete",
+    precheck = precheck_bone_delete,
+    kind = action,
+    label = "Delete bones",
+    scopes = [edit],
+    undo = "Delete Bones",
+    needs_project,
+    example(title = "Delete the Arm", params = r#"{"boneIds": ["scene:\"Intro\"/element:\"Arm\""]}"#),
+    gui = "Delete on a selected bone in the views or the Timeline (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_bone_delete(cx: &mut Cx, p: BoneDeleteParams) -> Result<BoneDeleteResult, CommandError> {
+    let named = plan_bone_delete(cx, &p)?;
+    let doc = cx.document()?.clone();
+    let mut gone: Vec<Id> = Vec::new();
+    match p.children {
+        ChildrenMode::Delete => {
+            for b in &named {
+                for x in std::iter::once(b.clone()).chain(descendants(&doc, b)) {
+                    if !gone.contains(&x) {
+                        gone.push(x);
+                    }
+                }
+            }
+        }
+        ChildrenMode::Reparent => {
+            // Each surviving child chain goes to the nearest surviving ancestor bone (or the bone group).
+            for b in &named {
+                let Some(skeleton) = skeleton_of_bone(&doc, b) else { continue };
+                let scene =
+                    doc.scene_of(b).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+                let children: Vec<Id> =
+                    h::level_ids(scene.tree(), Some(b)).into_iter().filter(|c| !named.contains(c)).collect();
+                let mut up = parent_bone(&doc, b);
+                while let Some(u) = up.clone() {
+                    if !named.contains(&u) {
+                        break;
+                    }
+                    up = parent_bone(&doc, &u);
+                }
+                reparent_bones(cx, &skeleton, &children, up.as_ref())?;
+            }
+            gone.clone_from(&named);
+        }
+    }
+    let ids: Vec<String> = gone.iter().map(|i| i.as_str().to_owned()).collect();
+    super::element::element_delete(
+        cx,
+        serde_json::from_value(json!({ "elementIds": ids.clone() })).map_err(super::timing::internal)?,
+    )?;
+    Ok(BoneDeleteResult { removed: ids })
+}
