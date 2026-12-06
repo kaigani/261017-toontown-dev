@@ -131,9 +131,10 @@ async def test(t,n):
    elif n==22:
     p=fullplot();r=rect('functionEditor.plot');out['beforeRect']=r;out['beforePlot']=p;a=point(10);move(a[0]+30,a[1]+15);await asyncio.sleep(.5);out['afterRect']=rect('functionEditor.plot');await snap('hover')
    elif n==23:
+    await select(10)
     for ident in ['showPanel','showPanel','showToolbars','showToolbars']:
      click('functionEditor.'+ident);await snap(ident);a=point(10);await drag(a,[a[0],a[1]-5]);await snap('drag '+ident)
-    await choose('functionEditor.panelSide','left');await snap('left side');a=point(10);await drag(a,[a[0],a[1]-5]);await snap('left drag')
+    await choose('functionEditor.panelSide','right');await snap('right side');a=point(10);await drag(a,[a[0],a[1]-5]);await snap('right drag')
    elif n in [24,25,26]:
     await choose('functionEditor.channel','position');await choose('functionEditor.projection','x');await snap('projectionX')
     if n==24:
