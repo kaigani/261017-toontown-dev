@@ -14,7 +14,7 @@ async def test(t,n):
   await c('element.timing.set',{'elementIds':[pg,pg2],'start':1,'duration':48})
   await c('app.context.set',{'elementId':el,'frame':1})
   await c('draw.rectangle.add',{'from':{'x':-60,'y':-40},'to':{'x':60,'y':40},'layer':'new'})
-  cam=await c('anim.camera.create',{'name':'Live camera'}) if n!=16 else None;out['cameraCreate']=cam
+  cam=await c('anim.camera.create',{'name':'Live camera'});out['cameraCreate']=cam
   for f,v in [(1,0),(10,30)]:await c('anim.function.key.add',{'nodeId':pg2,'channel':'rotation','frame':f,'value':v})
   await c('anim.path.set',{'nodeId':pg2,'points':[{'kind':'key','frame':1,'x':-2,'y':0,'z':0,'tension':0.2,'continuity':0.3,'bias':0.4},{'kind':'key','frame':10,'x':2,'y':1,'z':2},{'kind':'control','frame':15,'x':3,'y':2,'z':1},{'kind':'key','frame':20,'x':4,'y':0,'z':3}]})
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
@@ -99,7 +99,10 @@ async def test(t,n):
   elif n==14:
    await select(10)
    for frame,action in [(5,'addKey'),(7,'addControl'),(7,'remove')]:
-    await c('timeline.currentFrame.set',{'frame':frame});click('properties.motionPoint.'+action);await state(action)
+    await c('timeline.currentFrame.set',{'frame':frame});
+    if action=='remove':
+     pts=(await c('anim.path.get',{'nodeId':pg2}))['points'];target=next(p for p in pts if p['kind']=='control' and p['frame']<10);await c('anim.path.point.select',{'pointIds':[target['id']],'moveCurrentFrame':False});await asyncio.sleep(.3)
+    click('properties.motionPoint.'+action);await state(action)
   elif n in [15,16,17]:
    cid=cam.get('cameraId') or cam.get('elementIds',[None])[0]
    if n==15:
@@ -123,6 +126,7 @@ async def test(t,n):
    else:
     async def rec(label,kind='translate',seconds=1.6,cancel=False,keys=False):
      import math
+     await asyncio.sleep(.5)
      cv=canvas();box=cv['furniture']['box'];r=rect('cameraView.canvas');cx=(box[0]+box[2])/2;cy=(box[1]+box[3])/2
      a=[cx,cy]
      if kind=='rotate':a=cv['furniture']['rotate']
@@ -171,7 +175,7 @@ async def test(t,n):
    out['dialog']=cd()
    for it in cd():
     if it.get('checked') and it['id']!='channelCut.rotation':click(it['id'])
-   click('channelCut.submit');await asyncio.sleep(.5);out['keysAfter']=await c('anim.key.list',{'nodeId':pg2});await state('cut');out['agentCut']=await t.raw('edit.cutSpecial',{}) if hasattr(t,'raw') else None
+   click('channelCut.submit');await asyncio.sleep(.5);out['keysAfter']=await c('anim.key.list',{'nodeId':pg2});await state('cut');out['agentCut']=await old.e.run_cmd(t.s,'edit.cutSpecial',{});out['elementsAfterAgent']=await c('element.list',{})
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
   try:button(False)
