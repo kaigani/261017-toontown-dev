@@ -415,6 +415,14 @@ fn clipboard_for(h: &ExecutorHandle, id: &str) {
     if id == "cell.clipboard.apply" {
         ok(h, "cell.clipboard.set", json!({ "elementIds": ["scene:\"Intro\"/element:\"Bob\""], "from": 1, "to": 8 }));
     }
+    // M6 C6.3a: the skin.remove example takes Bob out of the Rig's skin, so Bob is put in it first.
+    if id == "anim.skeleton.skin.remove" {
+        ok(
+            h,
+            "anim.skeleton.skin.add",
+            json!({ "skeletonId": "scene:\"Intro\"/element:\"Rig\"", "elementIds": ["scene:\"Intro\"/element:\"Bob\""] }),
+        );
+    }
     if id == "anim.camera.delete" {
         // A scene keeps at least one camera (05 §12.1): the example deletes a second one.
         ok(h, "anim.camera.create", json!({ "name": "Wide" }));

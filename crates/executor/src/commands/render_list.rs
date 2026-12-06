@@ -97,6 +97,8 @@ pub(crate) struct Entry {
     /// Bounds in output pixels.
     pub pixel_box: Option<Rect>,
     pub verdict: Verdict,
+    /// Drawn deformed by a skeleton (05 §13.3; `render_skin`): where, and with which pose.
+    pub skin: Option<super::render_skin::SkinPlacement>,
 }
 
 /// A frame's render list, back to front.
@@ -370,6 +372,7 @@ pub(crate) fn build(
     }
     let mut hidden = BTreeSet::new();
     hidden_subtrees(doc, scene.tree(), false, &mut hidden);
+    let mut skins = super::render_skin::Skins::new(doc, scene.tree());
     let mut entries = Vec::new();
     for (i, id) in order.iter().enumerate() {
         if req.only.is_some_and(|only| !only.contains(id)) {
@@ -393,8 +396,11 @@ pub(crate) fn build(
             && drawing.is_some();
         let (bounds, extent) = entry_bounds(shown, may_draw, req.never_wait)?;
         let to_pixel = plane_to_pixel(&view, &world);
-        let pixel_box = match (&to_pixel, &bounds) {
-            (Some(m), Some(b)) => Some(map_rect(m, b)),
+        // A skin element drawn deformed has its deformed box (05 §13.3; design note 11 §4.3).
+        let skin = if may_draw { skins.placement(ev, &view, id, &world, f)? } else { None };
+        let pixel_box = match (&skin, &to_pixel, &bounds) {
+            (Some(s), Some(_), Some(b)) => Some(s.pixel_box(b)),
+            (None, Some(m), Some(b)) => Some(map_rect(m, b)),
             _ => None,
         };
         let verdict = if excluded.contains(id) {
@@ -433,6 +439,7 @@ pub(crate) fn build(
             extent,
             pixel_box,
             verdict,
+            skin,
         });
     }
     composite_order(&mut entries);
@@ -469,8 +476,13 @@ pub(crate) fn items(
             crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
         b.nodes(d.nodes(), &zones)?;
         let items = b.take_items();
-        if !items.is_empty() {
-            out.push(Item::Layer { transform: m.0, items });
+        if items.is_empty() {
+            continue;
+        }
+        match &en.skin {
+            // Deformed onto the skeleton's plane (05 §13.3; `render_skin`).
+            Some(s) => out.push(Item::Layer { transform: s.to_pixel.0, items: s.deform_items(items) }),
+            None => out.push(Item::Layer { transform: m.0, items }),
         }
     }
     let used = b.work();

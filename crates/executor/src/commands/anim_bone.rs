@@ -247,6 +247,7 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
         let before = super::anim_hierarchy::worlds(&doc, &skins, frame)?;
         super::element::tree_move(cx, &skins, Some(&skin), None)?;
         super::anim_hierarchy::keep_world(cx, &before, frame)?;
+        make_deformable(cx, &skins)?;
     }
     Ok(SkeletonCreated {
         skeleton_id: skeleton.as_str().to_owned(),
@@ -1056,6 +1057,28 @@ fn bones_of(doc: &Document, skeleton: &Id) -> Result<Vec<Id>, CommandError> {
 }
 
 /// Moves nodes under `parent` (`None`: the scene's top level), keeping their world placement at the current frame.
+/// 05 line 583 ("Deformable | bool | on for skin-group members"): an element entering a skin group is made deformable,
+/// in the same step (design note 11 §4.3).
+fn make_deformable(cx: &mut Cx, ids: &[Id]) -> Result<(), CommandError> {
+    let doc = cx.document()?.clone();
+    let mut changes = Changes::default();
+    let mut changed = Vec::new();
+    for id in ids {
+        if !*element(&doc, id)?.deformable() {
+            changes.push(EntryKey::Element(id.clone()), vec![op("replace", "/deformable", Some(json!(true)))]);
+            changed.push(id.clone());
+        }
+    }
+    if changed.is_empty() {
+        return Ok(());
+    }
+    changes.stage(cx)?;
+    for id in &changed {
+        emit_static(cx, id, &["options"]);
+    }
+    Ok(())
+}
+
 fn move_keeping_world(cx: &mut Cx, ids: &[Id], parent: Option<&Id>) -> Result<(), CommandError> {
     if ids.is_empty() {
         return Ok(());
@@ -1247,6 +1270,7 @@ pub(crate) fn precheck_skin_remove(cx: &Cx, v: &Value) -> Result<(), CommandErro
 pub(crate) fn anim_skeleton_skin_add(cx: &mut Cx, p: SkinParams) -> Result<SkinResult, CommandError> {
     let (_, skin, ids) = plan_skin(cx, &p, true)?;
     move_keeping_world(cx, &ids, Some(&skin))?;
+    make_deformable(cx, &ids)?;
     Ok(SkinResult { element_ids: ids.iter().map(|i| i.as_str().to_owned()).collect() })
 }
 

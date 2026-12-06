@@ -1,0 +1,309 @@
+//! Renders and exports deform skin elements (05 §13.3; design note 11 §4.3; M6 C6.3a step 3). An element in a
+//! skeleton's skin group, deformable, under a skeleton with deformation on, is drawn deformed: its drawing's items are
+//! built in drawing units as for any element, then every point is taken into the skeleton's rest space, deformed by
+//! `tt_anim::skin` (one implementation, shared with `anim.skeleton.deform.get`), and drawn on the skeleton's plane.
+//!
+//! - **Vector geometry** (05 §13.3 step 5): every segment, straight or cubic (a straight one is a degenerate Bézier, so
+//!   a straight edge bends with the skin), is sampled by the skeleton's vector quality and each sample deformed.
+//! - **Bitmaps** (step 5): an image paint is triangulated on the quality's regular grid over the image, each triangle
+//!   filled with the image under the affine map its three deformed corners fix (a textured mesh).
+//! - **Gradients and textures on vector shapes** follow the element rigidly (their unit square through the element's
+//!   placement at rest); only their geometry deforms. Design note 11 §4.3 states this.
+//! - A stroke's width scales with the element's placement in the skeleton, not with the deformation.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use tt_anim::eval::Evaluator;
+use tt_anim::matrix::Mat4;
+use tt_anim::skin::{self, SkinBone};
+use tt_model::Id;
+use tt_model::document::Document;
+use tt_model::entities::element::{ElementType, ParamSlot};
+use tt_registry::CommandError;
+use tt_render::{El, Item, Paint};
+use tt_vector::geom::{Affine, P, Rect};
+
+use super::anim_common::eval_error;
+use super::render_list::{DU_PER_FIELD, plane_to_pixel};
+
+/// A skeleton's pose at a frame, as its skin is drawn.
+#[derive(Debug)]
+pub(crate) struct SkinPose {
+    bones: Vec<SkinBone>,
+    /// D_i per bone (05 §13.3 step 1).
+    d: Vec<Mat4>,
+    /// Samples per segment (step 5).
+    samples: usize,
+    /// Grid divisions of a bitmap's larger side (step 5).
+    divisions: usize,
+}
+
+/// Where a deformed element is drawn.
+#[derive(Debug, Clone)]
+pub(crate) struct SkinPlacement {
+    /// The skeleton's plane: its drawing units → output pixels.
+    pub to_pixel: Affine,
+    /// The element's fields → the skeleton's (W_skeleton⁻¹ · W_element).
+    to_skeleton: Mat4,
+    pose: Arc<SkinPose>,
+}
+
+/// The skeleton whose skin group holds `id` (its parent row, or an ancestor's), if any.
+fn skin_skeleton(doc: &Document, parents: &BTreeMap<Id, Option<Id>>, id: &Id) -> Option<Id> {
+    let mut at = parents.get(id).cloned().flatten();
+    while let Some(p) = at {
+        let e = doc.element(&p)?;
+        if *e.element_type() == ElementType::EffectParameter && *e.slot() == Some(ParamSlot::Skin) {
+            let s = parents.get(&p).cloned().flatten()?;
+            return doc.element(&s).is_some_and(|k| *k.element_type() == ElementType::Skeleton).then_some(s);
+        }
+        at = parents.get(&p).cloned().flatten();
+    }
+    None
+}
+
+/// What a render list's skin placements read: the scene's parents and the skeletons' poses, computed once per skeleton.
+pub(crate) struct Skins<'a> {
+    doc: &'a Document,
+    parents: BTreeMap<Id, Option<Id>>,
+    poses: BTreeMap<Id, Arc<SkinPose>>,
+}
+
+impl<'a> Skins<'a> {
+    /// For the scene with tree `tree`.
+    pub(crate) fn new(doc: &'a Document, tree: &[tt_model::entities::scene::TreeNode]) -> Self {
+        Self { doc, parents: tt_anim::hierarchy::parents(tree), poses: BTreeMap::new() }
+    }
+
+    /// The placement of element `id` (world `world`) if it is drawn deformed at `frame` through `view`: in a skin
+    /// group, deformable, its skeleton's deformation on (05 §13.3 step 6).
+    pub(crate) fn placement(
+        &mut self,
+        ev: &mut Evaluator<'_, CommandError>,
+        view: &tt_anim::camera::CameraView,
+        id: &Id,
+        world: &Mat4,
+        frame: f64,
+    ) -> Result<Option<SkinPlacement>, CommandError> {
+        let doc = self.doc;
+        let (parents, poses) = (&self.parents, &mut self.poses);
+        let Some(e) = doc.element(id) else { return Ok(None) };
+        if !*e.deformable() {
+            return Ok(None);
+        }
+        let Some(skeleton) = skin_skeleton(doc, parents, id) else { return Ok(None) };
+        let Some(block) = doc.element(&skeleton).and_then(|s| *s.skeleton()) else { return Ok(None) };
+        if !block.deformation_enabled {
+            return Ok(None);
+        }
+        let ws = ev.world(&skeleton, frame).map_err(eval_error)?;
+        let (Some(inv), Some(to_pixel)) = (ws.inverse(), plane_to_pixel(view, &ws)) else { return Ok(None) };
+        let pose = match poses.get(&skeleton) {
+            Some(p) => p.clone(),
+            None => {
+                let bones: Vec<SkinBone> =
+                    super::anim_bone::skin_bones(doc, ev, &skeleton, frame)?.into_iter().map(|(_, b)| b).collect();
+                if bones.is_empty() {
+                    return Ok(None);
+                }
+                let d = bones.iter().map(|b| skin::deformation(&b.rest, &b.current)).collect();
+                let p = Arc::new(SkinPose {
+                    bones,
+                    d,
+                    samples: skin::bezier_samples(block.vector_quality),
+                    divisions: skin::grid_divisions(block.vector_quality),
+                });
+                poses.insert(skeleton.clone(), p.clone());
+                p
+            }
+        };
+        Ok(Some(SkinPlacement { to_pixel, to_skeleton: inv.mul(world), pose }))
+    }
+}
+
+impl SkinPlacement {
+    /// A point of the element's drawing (drawing units) deformed, in the skeleton's drawing units.
+    fn point(&self, p: P) -> P {
+        let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
+        let w = skin::weights(&self.pose.bones, [f[0], f[1]]);
+        let q = skin::deform([f[0], f[1]], &w, &self.pose.d);
+        P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
+    }
+
+    /// The element's drawing units → the skeleton's, undeformed (the rest placement).
+    fn rest_affine(&self) -> Affine {
+        let m = &self.to_skeleton.0;
+        Affine([m[0], m[4], m[1], m[5], m[3] * DU_PER_FIELD, m[7] * DU_PER_FIELD])
+    }
+
+    /// The box of a rectangle (the element's drawing units) deformed, in output pixels: its edges sampled at the
+    /// quality's rate.
+    pub(crate) fn pixel_box(&self, r: &Rect) -> Rect {
+        let n = self.pose.samples.max(1);
+        let corners =
+            [P::new(r.min_x, r.min_y), P::new(r.max_x, r.min_y), P::new(r.max_x, r.max_y), P::new(r.min_x, r.max_y)];
+        let mut out: Option<Rect> = None;
+        for i in 0..4 {
+            let (a, b) = (corners[i], corners[(i + 1) % 4]);
+            for k in 0..n {
+                let t = k as f64 / n as f64;
+                let q = self.to_pixel.apply(self.point(P::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)));
+                out = Some(match out {
+                    Some(o) => o.with(q),
+                    None => Rect::of(q),
+                });
+            }
+        }
+        out.unwrap_or(*r)
+    }
+
+    /// The element's items (drawing units, possibly nested in layers) deformed onto the skeleton's drawing units.
+    pub(crate) fn deform_items(&self, items: Vec<Item>) -> Vec<Item> {
+        let mut out = Vec::with_capacity(items.len());
+        self.walk(items, &Affine::IDENTITY, &mut out);
+        out
+    }
+
+    fn walk(&self, items: Vec<Item>, acc: &Affine, out: &mut Vec<Item>) {
+        let scale = (acc.det().abs() * self.rest_affine().det().abs()).sqrt();
+        for it in items {
+            match it {
+                Item::Layer { transform, items } => self.walk(items, &acc.then_after(&Affine(transform)), out),
+                Item::Fill { path, rule, paint } => match paint {
+                    Paint::Image { rgba, width, height, unit_to_pixel, repeat: false } => {
+                        self.mesh(&rgba, width, height, &acc.then_after(&Affine(unit_to_pixel)), out);
+                    }
+                    paint => out.push(Item::Fill { path: self.path(&path, acc), rule, paint: self.paint(paint, acc) }),
+                },
+                Item::Stroke { path, width, paint } => out.push(Item::Stroke {
+                    path: self.path(&path, acc),
+                    width: width * scale,
+                    paint: self.paint(paint, acc),
+                }),
+            }
+        }
+    }
+
+    /// A paint's unit square through the element's rest placement (gradients and textures follow rigidly).
+    fn paint(&self, paint: Paint, acc: &Affine) -> Paint {
+        let rest = self.rest_affine().then_after(acc);
+        let map = |u: [f64; 6]| rest.then_after(&Affine(u)).0;
+        match paint {
+            Paint::Solid(c) => Paint::Solid(c),
+            Paint::Linear { stops, unit_to_pixel } => Paint::Linear { stops, unit_to_pixel: map(unit_to_pixel) },
+            Paint::Radial { stops, unit_to_pixel } => Paint::Radial { stops, unit_to_pixel: map(unit_to_pixel) },
+            Paint::Image { rgba, width, height, unit_to_pixel, repeat } => {
+                Paint::Image { rgba, width, height, unit_to_pixel: map(unit_to_pixel), repeat }
+            }
+        }
+    }
+
+    /// A path's segments sampled and deformed (05 §13.3 step 5): `samples` points per segment, straight or cubic, and
+    /// the closing segment too.
+    fn path(&self, path: &[El], acc: &Affine) -> Vec<El> {
+        let n = self.pose.samples.max(1);
+        let mut out = Vec::with_capacity(path.len() * n);
+        let at = |x: f64, y: f64| acc.apply(P::new(x, y));
+        let mut start = P::new(0.0, 0.0);
+        let mut cur = start;
+        let emit = |out: &mut Vec<El>, pts: Vec<[f64; 2]>| {
+            for q in pts {
+                let d = self.point(P::new(q[0], q[1]));
+                out.push(El::LineTo(d.x, d.y));
+            }
+        };
+        let line = |a: P, b: P| -> Vec<[f64; 2]> {
+            (1..=n)
+                .map(|k| {
+                    let t = k as f64 / n as f64;
+                    [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]
+                })
+                .collect()
+        };
+        for el in path {
+            match *el {
+                El::MoveTo(x, y) => {
+                    start = at(x, y);
+                    cur = start;
+                    let d = self.point(start);
+                    out.push(El::MoveTo(d.x, d.y));
+                }
+                El::LineTo(x, y) => {
+                    let b = at(x, y);
+                    emit(&mut out, line(cur, b));
+                    cur = b;
+                }
+                El::CubicTo(x1, y1, x2, y2, x, y) => {
+                    let (c1, c2, b) = (at(x1, y1), at(x2, y2), at(x, y));
+                    emit(&mut out, skin::sample_cubic([cur.x, cur.y], [c1.x, c1.y], [c2.x, c2.y], [b.x, b.y], n));
+                    cur = b;
+                }
+                El::Close => {
+                    if (cur.x - start.x).abs() > 1e-12 || (cur.y - start.y).abs() > 1e-12 {
+                        emit(&mut out, line(cur, start));
+                    }
+                    out.push(El::Close);
+                    cur = start;
+                }
+            }
+        }
+        out
+    }
+
+    /// A bitmap as a textured mesh (05 §13.3 step 5): the image's unit square (`unit` takes it to the element's drawing
+    /// units) on a regular grid of the quality's divisions of its larger side, each cell two triangles, each triangle
+    /// filled with the image under the affine map its deformed corners fix.
+    fn mesh(&self, rgba: &std::sync::Arc<Vec<u8>>, width: u16, height: u16, unit: &Affine, out: &mut Vec<Item>) {
+        let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
+        let (cols, rows, v) = skin::grid([0.0, 0.0], w, h, self.pose.divisions);
+        // Each vertex: its unit coordinates and its deformed place.
+        let uv: Vec<[f64; 2]> = v.iter().map(|q| [q[0] / w, q[1] / h]).collect();
+        let placed: Vec<P> = uv.iter().map(|q| self.point(unit.apply(P::new(q[0], q[1])))).collect();
+        let at = |r: usize, c: usize| r * (cols + 1) + c;
+        for r in 0..rows {
+            for c in 0..cols {
+                let (a, b, cc, d) = (at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c));
+                for tri in [[a, b, cc], [a, cc, d]] {
+                    let Some(m) = triangle_map(
+                        [uv[tri[0]], uv[tri[1]], uv[tri[2]]],
+                        [placed[tri[0]], placed[tri[1]], placed[tri[2]]],
+                    ) else {
+                        continue;
+                    };
+                    let p = [placed[tri[0]], placed[tri[1]], placed[tri[2]]];
+                    out.push(Item::Fill {
+                        path: vec![
+                            El::MoveTo(p[0].x, p[0].y),
+                            El::LineTo(p[1].x, p[1].y),
+                            El::LineTo(p[2].x, p[2].y),
+                            El::Close,
+                        ],
+                        rule: tt_render::Rule::NonZero,
+                        paint: Paint::Image { rgba: rgba.clone(), width, height, unit_to_pixel: m.0, repeat: false },
+                    });
+                }
+            }
+        }
+    }
+}
+
+/// The affine map taking the unit-space triangle `u` onto `p`, or `None` for a degenerate one.
+fn triangle_map(u: [[f64; 2]; 3], p: [P; 3]) -> Option<Affine> {
+    // Solve M · u_i = p_i: with U = [u1 − u0, u2 − u0] and Q = [p1 − p0, p2 − p0], the linear part is Q · U⁻¹.
+    let (ux1, uy1, ux2, uy2) = (u[1][0] - u[0][0], u[1][1] - u[0][1], u[2][0] - u[0][0], u[2][1] - u[0][1]);
+    let det = ux1 * uy2 - ux2 * uy1;
+    if det.abs() < 1e-15 {
+        return None;
+    }
+    let (ia, ib, ic, id) = (uy2 / det, -uy1 / det, -ux2 / det, ux1 / det);
+    let (qx1, qy1, qx2, qy2) = (p[1].x - p[0].x, p[1].y - p[0].y, p[2].x - p[0].x, p[2].y - p[0].y);
+    // [a c; b d] = Q · [ia ic; ib id].
+    let a = qx1 * ia + qx2 * ib;
+    let c = qx1 * ic + qx2 * id;
+    let b = qy1 * ia + qy2 * ib;
+    let d = qy1 * ic + qy2 * id;
+    let e = p[0].x - a * u[0][0] - c * u[0][1];
+    let f = p[0].y - b * u[0][0] - d * u[0][1];
+    Some(Affine([a, b, c, d, e, f]))
+}

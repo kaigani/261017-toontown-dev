@@ -99,6 +99,27 @@ The renderer (`tt-render`, 09) draws a skin element's deformed geometry: the ren
 deformed discretised paths (vector) or the deformed textured mesh (bitmap) in place of the element's own. A skinned
 case joins `raster determinism` (all three systems).
 
+**As built (step 3, `commands/render_skin.rs`):**
+- **Which elements.** An element is drawn deformed when it is in a skeleton's skin group, is deformable, and its
+  skeleton's deformation is on. Otherwise it is drawn rigidly: its world matrix already includes the skeleton's.
+- **Deformable on joining.** 05 line 583 says "Deformable | bool | on for skin-group members". An element entering a skin
+  group (`anim.skeleton.create`'s `skinIds`, `anim.skeleton.skin.add`) is made deformable in the same step. Leaving
+  the group keeps the flag. Built on the proposal (F-69), not a stop.
+- **Vector geometry.** The drawing's items are built in drawing units as for any element. Each point is taken into the
+  skeleton's rest space (W_skeleton⁻¹ · W_element), deformed, and drawn on the skeleton's plane. Every segment is
+  sampled by the quality, straight ones too (a degenerate Bézier), so a straight edge bends with the skin.
+- **Bitmaps.** An image paint is triangulated on the quality's grid over the image. Each triangle is filled with the
+  image under the affine map that its three deformed corners fix.
+- **What does not deform.** Gradients and textures on vector shapes follow the element rigidly (their unit square
+  through its rest placement); only their geometry deforms. A stroke's width scales with the element's placement, not
+  with the deformation. 05 does not say how a paint follows a deformed shape; this is the interim.
+- **The render list's box** of a deformed element is its bounds' edges deformed (sampled at the quality's rate), so the
+  frame verdict and the inspection read the deformed place.
+- **Not yet:** the weights cache and the job (§4.4), hit testing on the deformed skin (with step 4's overlay), and the
+  skinned raster determinism case.
+- **Determinism.** All the bone and skin maths use `tt_anim::num`'s functions (ADR-0019). Run 47659979826's macOS
+  check found std's `atan2` / `hypot` giving `anim.bone.reach.apply` a different last bit.
+
 ### 4.4 Long weight computations (F-93)
 
 - A weights computation estimated over the frame budget runs as a cancellable job (01 §9: progress in the status bar).

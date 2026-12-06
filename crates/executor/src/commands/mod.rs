@@ -58,6 +58,7 @@ pub(crate) mod prefs;
 pub(crate) mod project;
 pub(crate) mod render;
 pub(crate) mod render_list;
+pub(crate) mod render_skin;
 pub(crate) mod timeline;
 pub(crate) mod timing;
 pub(crate) mod tool;
