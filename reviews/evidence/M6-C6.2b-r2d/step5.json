@@ -1,0 +1,781 @@
+{
+  "step": 5,
+  "checks": [
+    {
+      "label": "initial",
+      "path": {
+        "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN800812TA8N8NZFKDCZW",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8014K0EKT8PEP53759N",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN802NW3KXZDDGYQC90VW",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8030W6XVP8RD4TD49CF",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800H01XAMRGZCD54DS8"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95Q3ZB3RDGMZC05MM1TP54M",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95Q3ZB3RDGMZC05MM1TP58R",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800KJVBTTWTHRE2RKQC",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800H01XAMRGZCD54DS8"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-d3b65d",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-d3b65d",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-d3b65d",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:31.482Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-d3b65d",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:31.509Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-d3b65d",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:31.542Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "motion"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN800BSSB44T0BVCX2NXT",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 0,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "motionPoints": [
+          {
+            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN800812TA8N8NZFKDCZW",
+            "kind": "key",
+            "frame": 1,
+            "at": [
+              210,
+              233.5
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8014K0EKT8PEP53759N",
+            "kind": "key",
+            "frame": 10,
+            "at": [
+              381.42857142857144,
+              187.7857142857143
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN802NW3KXZDDGYQC90VW",
+            "kind": "control",
+            "frame": 13.902,
+            "at": [
+              418.0017907242043,
+              148.16737225027816
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8030W6XVP8RD4TD49CF",
+            "kind": "key",
+            "frame": 20,
+            "at": [
+              486.9230769230769,
+              233.5
+            ]
+          }
+        ],
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 16256260,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nMotion\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800KJVBTTWTHRE2RKQC"
+  },
+  "dpr": 1,
+  "bindings": [
+    {
+      "commandId": "anim.depth.move",
+      "params": {
+        "direction": "backward"
+      },
+      "keys": "Primary+Alt+Down",
+      "context": "staging",
+      "isDefault": true
+    },
+    {
+      "commandId": "anim.depth.move",
+      "params": {
+        "direction": "forward"
+      },
+      "keys": "Primary+Alt+Up",
+      "context": "staging",
+      "isDefault": true
+    },
+    {
+      "commandId": "anim.tool.set",
+      "params": {
+        "tool": "rotate",
+        "cycleRotate": true
+      },
+      "keys": "Shift+R",
+      "context": "staging",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.currentElement.move",
+      "params": {
+        "direction": "previous"
+      },
+      "keys": "Alt+,",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.currentElement.move",
+      "params": {
+        "direction": "next"
+      },
+      "keys": "Alt+.",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.frame.move",
+      "params": {
+        "direction": "previous"
+      },
+      "keys": ",",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.frame.move",
+      "params": {
+        "direction": "next"
+      },
+      "keys": ".",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.frame.move",
+      "params": {
+        "direction": "previous",
+        "unit": "drawing"
+      },
+      "keys": "Shift+,",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.frame.move",
+      "params": {
+        "direction": "next",
+        "unit": "drawing"
+      },
+      "keys": "Shift+.",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "app.quit",
+      "keys": "Primary+Q",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.copy",
+      "keys": "Primary+C",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.cut",
+      "keys": "Primary+X",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.delete",
+      "keys": "Backspace",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.delete",
+      "keys": "Delete",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.deselectAll",
+      "keys": "Primary+Shift+A",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.paste",
+      "keys": "Primary+V",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.pasteSpecial",
+      "keys": "Primary+Shift+V",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.redo",
+      "keys": "Primary+Shift+Z",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.redo",
+      "keys": "Primary+Y",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.selectAll",
+      "keys": "Primary+A",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "edit.undo",
+      "keys": "Primary+Z",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "element.current.move",
+      "params": {
+        "direction": "previous",
+        "order": "xsheet"
+      },
+      "keys": "Alt+Shift+,",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "element.current.move",
+      "params": {
+        "direction": "next",
+        "order": "xsheet"
+      },
+      "keys": "Alt+Shift+.",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "element.current.move",
+      "params": {
+        "direction": "previous"
+      },
+      "keys": "[",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "element.current.move",
+      "params": {
+        "direction": "next"
+      },
+      "keys": "]",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "playback.start",
+      "keys": "Enter",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "playback.stop",
+      "keys": "Shift+Enter",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "print.run",
+      "keys": "Primary+P",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "project.close",
+      "keys": "Primary+W",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "project.create",
+      "keys": "Primary+N",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "project.open",
+      "keys": "Primary+O",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "project.save",
+      "keys": "Primary+S",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "project.saveAs",
+      "keys": "Primary+Shift+S",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "timeline.view.set",
+      "params": {
+        "revealElementId": null
+      },
+      "keys": "/",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "brush"
+      },
+      "keys": "B",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "eraser"
+      },
+      "keys": "E",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "paint"
+      },
+      "keys": "F",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "select"
+      },
+      "keys": "S",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "text"
+      },
+      "keys": "T",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "tool.group.select",
+      "params": {
+        "group": "navigate"
+      },
+      "keys": "Z",
+      "context": "drawing",
+      "isDefault": true
+    },
+    {
+      "commandId": "ui.contextHelpMode.set",
+      "params": {
+        "enabled": true
+      },
+      "keys": "Shift+F1",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "ui.help.open",
+      "keys": "F1",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.rotation.set",
+      "params": {
+        "steps": -1
+      },
+      "keys": "Shift+[",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.rotation.set",
+      "params": {
+        "steps": 1
+      },
+      "keys": "Shift+]",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.transform.reset",
+      "params": {
+        "parts": [
+          "zoom"
+        ]
+      },
+      "keys": "Primary+0",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.transform.reset",
+      "params": {
+        "parts": [
+          "zoom",
+          "rotation",
+          "pan"
+        ]
+      },
+      "keys": "Primary+Shift+0",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.transform.reset",
+      "params": {
+        "parts": [
+          "rotation"
+        ]
+      },
+      "keys": "Shift+\\",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.type.set",
+      "params": {
+        "type": "previous"
+      },
+      "keys": "Primary+Alt+V",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.zoom.set",
+      "params": {
+        "steps": -1
+      },
+      "keys": "Primary+-",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "view.zoom.set",
+      "params": {
+        "steps": 1
+      },
+      "keys": "Primary+=",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.fullScreen.set",
+      "keys": "F11",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "colour"
+      },
+      "keys": "Primary+Shift+C",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "history"
+      },
+      "keys": "Primary+Shift+H",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "properties"
+      },
+      "keys": "Primary+Shift+I",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "library"
+      },
+      "keys": "Primary+Shift+L",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "timeline"
+      },
+      "keys": "Primary+Shift+T",
+      "context": "global",
+      "isDefault": true
+    },
+    {
+      "commandId": "window.panel.set",
+      "params": {
+        "panelId": "xsheet"
+      },
+      "keys": "Primary+Shift+X",
+      "context": "global",
+      "isDefault": true
+    }
+  ],
+  "error": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m6-c62b-r1\\\\ui-bindings\\\\window-gestures.json'",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-r2d\\live.py\", line 78, in test\n    out['bindings']=await c('keymap.list',{});out['gestures']=json.loads((ROOT/'ui-bindings/window-gestures.json').read_text());await c('timeline.currentFrame.set',{'frame':15});r=rect('cameraView.canvas');a=[r['x']+r['width']*.7,r['y']+r['height']*.7];await drag(a,a,0x12);await state('alt added');out['nativeMenuActive']=bool(D.u32.GetGUIThreadInfo) if False else False\n                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m6-c62b-r1\\\\ui-bindings\\\\window-gestures.json'\n"
+}
