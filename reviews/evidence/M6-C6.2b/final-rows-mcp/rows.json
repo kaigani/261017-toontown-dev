@@ -1,0 +1,2286 @@
+[
+  {
+    "name": "Camera view context menu (scene tool) \u203a Add Camera",
+    "spec": "spec/05_scene_planning.md:1277; 05 \u00a73.2 lines 326-328; design note 4 \u00a73.5",
+    "action": [
+      "context",
+      "cameraView.canvas",
+      "cameraView.sceneMenu.addCamera"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.26
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.07
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.camera.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.create",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Camera",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Camera",
+            "agent"
+          ]
+        ],
+        "before": {
+          "order": [
+            "el_01K7JJN80034AA3WPFE5T3NC0S",
+            "el_01K7JJN800PPPVZW0VEAWVGHGJ",
+            "el_01K7JJN80094CGVF79AMCDJNCJ",
+            "el_01M94XDPV1JVRXVCSAR8ESGPVQ",
+            "el_01M94XDPV1JVRXVCSAR8ESGPVS"
+          ],
+          "rows": {
+            "el_01K7JJN80034AA3WPFE5T3NC0S": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN8008A8XDCX9KWBC3HGN": {
+              "parentId": "el_01K7JJN80034AA3WPFE5T3NC0S",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN8007HXBAGMQC52PYBM1": {
+              "parentId": "el_01K7JJN80034AA3WPFE5T3NC0S",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN800PPPVZW0VEAWVGHGJ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN80094CGVF79AMCDJNCJ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVQ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVR": {
+              "parentId": "el_01M94XDPV1JVRXVCSAR8ESGPVQ",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVS": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            }
+          },
+          "selected": [],
+          "display": "{\"allPegs\": false, \"antialiasToolOverlays\": true, \"arms\": false, \"effects\": true, \"envelopes\": false, \"frameMarkers\": true, \"pegGhosts\": false, \"pivotPath\": false, \"smoothPaths\": true}"
+        },
+        "after": {
+          "order": [
+            "el_01K7JJN800PAASSQECNJKNHKTE",
+            "el_01K7JJN80034AA3WPFE5T3NC0S",
+            "el_01K7JJN800PPPVZW0VEAWVGHGJ",
+            "el_01K7JJN80094CGVF79AMCDJNCJ",
+            "el_01M94XDPV1JVRXVCSAR8ESGPVQ",
+            "el_01M94XDPV1JVRXVCSAR8ESGPVS"
+          ],
+          "rows": {
+            "el_01K7JJN800PAASSQECNJKNHKTE": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN80034AA3WPFE5T3NC0S": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN8008A8XDCX9KWBC3HGN": {
+              "parentId": "el_01K7JJN80034AA3WPFE5T3NC0S",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN8007HXBAGMQC52PYBM1": {
+              "parentId": "el_01K7JJN80034AA3WPFE5T3NC0S",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN800PPPVZW0VEAWVGHGJ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01K7JJN80094CGVF79AMCDJNCJ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVQ": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVR": {
+              "parentId": "el_01M94XDPV1JVRXVCSAR8ESGPVQ",
+              "collapsed": false,
+              "locked": false
+            },
+            "el_01M94XDPV1JVRXVCSAR8ESGPVS": {
+              "parentId": null,
+              "collapsed": false,
+              "locked": false
+            }
+          },
+          "selected": [],
+          "display": "{\"allPegs\": false, \"antialiasToolOverlays\": true, \"arms\": false, \"effects\": true, \"envelopes\": false, \"frameMarkers\": true, \"pegGhosts\": false, \"pivotPath\": false, \"smoothPaths\": true}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view context menu (scene tool) \u203a Previous Motion Point",
+    "spec": "spec/05_scene_planning.md:1254; 05 \u00a79.6; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself"
+  },
+  {
+    "name": "Camera view context menu (scene tool) \u203a Next Motion Point",
+    "spec": "spec/05_scene_planning.md:1254; 05 \u00a79.6; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself"
+  },
+  {
+    "name": "Animation \u203a Select Current Camera",
+    "spec": "spec/05_scene_planning.md:1284; 05 \u00a76.2; design note 10 \u00a75",
+    "action": [
+      "menu",
+      [
+        "Animation",
+        "Select Current Camera"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.1
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.07
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.camera.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.select",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "current": "el_01M94XDPV1JVRXVCSAR8ESGPVR",
+          "selected": [
+            "el_01K7JJN8008A8XDCX9KWBC3HGN"
+          ]
+        },
+        "after": {
+          "current": "el_01M94XDPV1JVRXVCSAR8ESGPVR",
+          "selected": [
+            "el_01M94XDPV1JVRXVCSAR8ESGPVR"
+          ]
+        },
+        "declared": {
+          "command": "anim.camera.select",
+          "params": {}
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": [
+      "menu",
+      [
+        "Animation",
+        "Select Current Camera"
+      ]
+    ],
+    "disabled": {
+      "target": [
+        "menu",
+        [
+          "Animation",
+          "Select Current Camera"
+        ]
+      ],
+      "present": true,
+      "enabled": false,
+      "ok": true
+    }
+  },
+  {
+    "name": "Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step)",
+    "spec": "05 \u00a714.3; spec/05_scene_planning.md:1304; design note 10 \u00a76",
+    "ok": true,
+    "notRun": "a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples"
+  },
+  {
+    "name": "Timeline row menu \u203a Add Default Keyframe",
+    "spec": "spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.row.el_01K7JJN800GHVDNHRD0R2PNXZD",
+      "timeline.rowMenu.timeline.row.addDefaultKey",
+      null
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.27
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.31
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800GHVDNHRD0R2PNXZD"
+            ],
+            "frame": "the current frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800GHVDNHRD0R2PNXZD"
+              ],
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002B78W99386A13A4S",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800GHVDNHRD0R2PNXZD",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002B78W99386A13A4S"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002B78W99386A13A4S\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 19, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002B78W99386A13A4S": [],
+            "el_01K7JJN800GHVDNHRD0R2PNXZD": [],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800GHVDNHRD0R2PNXZD\", \"points\": []}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800GHVDNHRD0R2PNXZD\", \"pins\": []}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002B78W99386A13A4S",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800GHVDNHRD0R2PNXZD",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002B78W99386A13A4S"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002B78W99386A13A4S\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 19, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002B78W99386A13A4S": [],
+            "el_01K7JJN800GHVDNHRD0R2PNXZD": [
+              [
+                1,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800GHVDNHRD0R2PNXZD\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801KAV85GHABQ2A1222/mp_01K7JJN800QBCQK4SCKGBEMEKP\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800GHVDNHRD0R2PNXZD\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Add Default Keyframe",
+    "spec": "spec/05_scene_planning.md:1257; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.addDefaultKey",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN800MV6WNABNV5MR85GS"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.31
+      ],
+      [
+        "0.stateBefore",
+        0.04
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.37
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.04
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.key.add",
+          "params": {
+            "nodeIds": [
+              "TlA"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.key.add",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800MV6WNABNV5MR85GS"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Keyframe",
+            "agent"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800MV6WNABNV5MR85GS",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800MV6WNABNV5MR85GS"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 3,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800MV6WNABNV5MR85GS\", \"elementType\": \"drawing\", \"exposures\": [{\"drawing\": \"1\", \"drawingId\": \"dr_01K7JJN800CPC386NA7K9W4KMW\", \"from\": 1, \"to\": 12}], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 24, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800MV6WNABNV5MR85GS": [],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800MV6WNABNV5MR85GS",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800MV6WNABNV5MR85GS"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 3,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800MV6WNABNV5MR85GS\", \"elementType\": \"drawing\", \"exposures\": [{\"drawing\": \"1\", \"drawingId\": \"dr_01K7JJN800CPC386NA7K9W4KMW\", \"from\": 1, \"to\": 12}], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 25, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800MV6WNABNV5MR85GS": [
+              [
+                3,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Copy Keys",
+    "spec": "spec/05_scene_planning.md:1307; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.copyKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN800P38AGDF2HGQE5V2S"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.7
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.41
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.channel.copy",
+          "params": {
+            "nodeId": "el_01K7JJN800P38AGDF2HGQE5V2S",
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.copy",
+            "params": {
+              "nodeId": "el_01K7JJN800P38AGDF2HGQE5V2S",
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800FN4M389JQQ4K444F",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800P38AGDF2HGQE5V2S",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800FN4M389JQQ4K444F"
+          ],
+          "clip": "{\"itemCount\": 84, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800FN4M389JQQ4K444F\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 28, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800FN4M389JQQ4K444F": [],
+            "el_01K7JJN800P38AGDF2HGQE5V2S": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800P38AGDF2HGQE5V2S\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8006MPYCAS9VANBQ4MJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800JXG504WQ2THX1WD7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8001DMDQ96MT0W5ZHMA\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800VXRXZRW692ZY3G9P\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800A35398TEY6AY1CPV\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800Q3539SAJK53M7XCR\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8004HQXQXAZ5BY72RT5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800ZF6B0GF7NZWB7MS6\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800YRER49NCYKSF717V\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN80016A3KYR6P7M5KRX7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8007FGPQDSK7HYY5WVT\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8002N0YAJ0QJY0VHA5T\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800P38AGDF2HGQE5V2S\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800FN4M389JQQ4K444F",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800P38AGDF2HGQE5V2S",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800FN4M389JQQ4K444F"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800FN4M389JQQ4K444F\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 28, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800FN4M389JQQ4K444F": [],
+            "el_01K7JJN800P38AGDF2HGQE5V2S": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800P38AGDF2HGQE5V2S\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8006MPYCAS9VANBQ4MJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800JXG504WQ2THX1WD7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8001DMDQ96MT0W5ZHMA\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800VXRXZRW692ZY3G9P\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800A35398TEY6AY1CPV\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800Q3539SAJK53M7XCR\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8004HQXQXAZ5BY72RT5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800ZF6B0GF7NZWB7MS6\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN800YRER49NCYKSF717V\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN80016A3KYR6P7M5KRX7\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8007FGPQDSK7HYY5WVT\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN801N3QR8DPQ4F2W7TAT/mp_01K7JJN8002N0YAJ0QJY0VHA5T\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800P38AGDF2HGQE5V2S\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Cut Keys",
+    "spec": "spec/05_scene_planning.md:1308; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.cutKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN800ZBGZ0825ZB27CC2E"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.82
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.41
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.05
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800ZBGZ0825ZB27CC2E"
+            ],
+            "channels": [
+              "position",
+              "velocity",
+              "pivot",
+              "rotation",
+              "scale",
+              "skew"
+            ],
+            "from": "the clicked frame",
+            "to": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.cut",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800ZBGZ0825ZB27CC2E"
+              ],
+              "channels": [
+                "position",
+                "velocity",
+                "pivot",
+                "rotation",
+                "scale",
+                "skew"
+              ],
+              "from": 3,
+              "to": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Cut Special",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Cut Special",
+            "agent"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002RK056BMSRB1B87Y",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800ZBGZ0825ZB27CC2E",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002RK056BMSRB1B87Y"
+          ],
+          "clip": "{\"itemCount\": 84, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002RK056BMSRB1B87Y\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 44, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002RK056BMSRB1B87Y": [],
+            "el_01K7JJN800ZBGZ0825ZB27CC2E": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800ZBGZ0825ZB27CC2E\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800HFRT267WVG5WA74H\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800MDJDFVCPG91XB0SW\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800S23X0T5PPS464BME\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800NTBTFA97TCAQ7GJJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800EVF6BXSSWC0G7G7N\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800E8XTVMYHAYAJ4182\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN8005DP6K4PK5NZR1NT1\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN8005ZR7K2D591QMV7E6\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800FGDXV3SSER283JAB\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800M0BTA54DSSYZZ4QY\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800DPZQV17M9W7M6EV5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800TNH8HSNKH4F65BVW\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800ZBGZ0825ZB27CC2E\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN8002RK056BMSRB1B87Y",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800ZBGZ0825ZB27CC2E",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8002RK056BMSRB1B87Y"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN8002RK056BMSRB1B87Y\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 44, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8002RK056BMSRB1B87Y": [],
+            "el_01K7JJN800ZBGZ0825ZB27CC2E": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                2,
+                "interpolated"
+              ],
+              [
+                4,
+                "interpolated"
+              ],
+              [
+                5,
+                "interpolated"
+              ],
+              [
+                6,
+                "interpolated"
+              ],
+              [
+                7,
+                "interpolated"
+              ],
+              [
+                8,
+                "interpolated"
+              ],
+              [
+                9,
+                "interpolated"
+              ],
+              [
+                10,
+                "interpolated"
+              ],
+              [
+                11,
+                "interpolated"
+              ],
+              [
+                12,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800ZBGZ0825ZB27CC2E\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800HFRT267WVG5WA74H\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 2.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800MDJDFVCPG91XB0SW\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 4.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800NTBTFA97TCAQ7GJJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 5.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800EVF6BXSSWC0G7G7N\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 6.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800E8XTVMYHAYAJ4182\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 7.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN8005DP6K4PK5NZR1NT1\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 8.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN8005ZR7K2D591QMV7E6\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 9.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800FGDXV3SSER283JAB\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 10.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800M0BTA54DSSYZZ4QY\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 11.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800DPZQV17M9W7M6EV5\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 12.0, \"id\": \"ch_01K7JJN8017GQ78V4ARS2P6X2H/mp_01K7JJN800TNH8HSNKH4F65BVW\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [{\"constantSegment\": false, \"frame\": 3.0, \"handleMode\": \"smooth\", \"left\": {\"dt\": 0.0, \"dv\": 0.0}, \"preset\": \"linear\", \"right\": {\"dt\": 0.0, \"dv\": 0.0}, \"value\": 0.0}], \"nodeId\": \"el_01K7JJN800ZBGZ0825ZB27CC2E\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 2.0, \"value\": 0.0}, {\"frame\": 4.0, \"value\": 0.0}, {\"frame\": 5.0, \"value\": 0.0}, {\"frame\": 6.0, \"value\": 0.0}, {\"frame\": 7.0, \"value\": 0.0}, {\"frame\": 8.0, \"value\": 0.0}, {\"frame\": 9.0, \"value\": 0.0}, {\"frame\": 10.0, \"value\": 0.0}, {\"frame\": 11.0, \"value\": 0.0}, {\"frame\": 12.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline cell menu \u203a Paste Keys",
+    "spec": "spec/05_scene_planning.md:1309; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.tracks",
+      "timeline.cellMenu.timeline.cell.pasteKeys",
+      {
+        "x_of": "timeline.tracks",
+        "x": 40,
+        "y_of": "timeline.row.el_01K7JJN800PQZWQPGHY32R8B4F"
+      }
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.34
+      ],
+      [
+        "0.stateBefore",
+        0.05
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.4
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.04
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.channel.paste",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800PQZWQPGHY32R8B4F"
+            ],
+            "frame": "the clicked frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.channel.paste",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN800PQZWQPGHY32R8B4F"
+              ],
+              "frame": 3
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Paste Keyframes",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Paste Keyframes",
+            "agent"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800H538V9Q3KAY25B94",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800PQZWQPGHY32R8B4F",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800H538V9Q3KAY25B94"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800H538V9Q3KAY25B94\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 61, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800H538V9Q3KAY25B94": [],
+            "el_01K7JJN800PQZWQPGHY32R8B4F": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                20,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800PQZWQPGHY32R8B4F\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801ZG1YG6795NSSQMC2/mp_01K7JJN800T89FQFGDD69MAJMJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 20.0, \"id\": \"ch_01K7JJN801ZG1YG6795NSSQMC2/mp_01K7JJN8000RWNYQ8YGBPRZCCN\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800PQZWQPGHY32R8B4F\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 20.0, \"value\": 0.0}]}"
+        },
+        "after": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800H538V9Q3KAY25B94",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "peg",
+              "id": "el_01K7JJN800PQZWQPGHY32R8B4F",
+              "name": "TlP",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01K7JJN800PAASSQECNJKNHKTE",
+              "name": "Camera_1",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN80094CGVF79AMCDJNCJ",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800H538V9Q3KAY25B94"
+          ],
+          "clip": "{\"itemCount\": 7, \"kind\": \"keyframes\", \"options\": null, \"sourceContext\": \"timeline\", \"sourceProjectId\": \"pr_01M94XDPV1JVRXVCSAR8ESGPQJ\"}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 4,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800H538V9Q3KAY25B94\", \"elementType\": \"drawing\", \"exposures\": [], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 61, \"sceneId\": \"sc_01M94XDPV1JVRXVCSAR8ESGPVP\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800H538V9Q3KAY25B94": [],
+            "el_01K7JJN800PQZWQPGHY32R8B4F": [
+              [
+                1,
+                "interpolated"
+              ],
+              [
+                3,
+                "interpolated"
+              ],
+              [
+                20,
+                "interpolated"
+              ]
+            ],
+            "el_01K7JJN800PAASSQECNJKNHKTE": [],
+            "el_01K7JJN80094CGVF79AMCDJNCJ": []
+          },
+          "path": "{\"length\": 0.0, \"lockDepth\": false, \"nodeId\": \"el_01K7JJN800PQZWQPGHY32R8B4F\", \"points\": [{\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 1.0, \"id\": \"ch_01K7JJN801ZG1YG6795NSSQMC2/mp_01K7JJN800T89FQFGDD69MAJMJ\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 3.0, \"id\": \"ch_01K7JJN801ZG1YG6795NSSQMC2/mp_01K7JJN800P4470PWGHP24PFQ3\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}, {\"arcLength\": 0.0, \"bias\": 0.0, \"constantSegment\": false, \"continuity\": 0.0, \"frame\": 20.0, \"id\": \"ch_01K7JJN801ZG1YG6795NSSQMC2/mp_01K7JJN8000RWNYQ8YGBPRZCCN\", \"kind\": \"key\", \"lockDepth\": false, \"tension\": 0.0, \"x\": 0.0, \"y\": 0.0, \"z\": 0.0}]}",
+          "velocity": "{\"channel\": \"velocity\", \"curveType\": \"interpolation\", \"keys\": [], \"nodeId\": \"el_01K7JJN800PQZWQPGHY32R8B4F\", \"pins\": [{\"frame\": 1.0, \"value\": 0.0}, {\"frame\": 3.0, \"value\": 0.0}, {\"frame\": 20.0, \"value\": 0.0}]}"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Element page Velocity\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3; design note 10 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Peg page Velocity\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3; design note 10 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Function editor \u203a Channel",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Curve type",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Grid",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Fit",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Add key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Delete key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Sync current frame",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Reshape",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Frame (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Value (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Constant segment",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a key drag sets its value",
+    "spec": "spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a Shift drag moves the key in time",
+    "spec": "spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a primary drag duplicates the key",
+    "spec": "spec/05_scene_planning.md:1269; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: an alternate click on the curve adds a key",
+    "spec": "spec/05_scene_planning.md:1266; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: an alternate click on a key removes it",
+    "spec": "spec/05_scene_planning.md:1268; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset X (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Y (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Z (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Roll (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page FOV (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page FOV mode",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Camera page Velocity\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3, \u00a712.3; design note 10 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Motion point page X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Z (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Frame (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Lock in time",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Constant segment",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Rotation (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Tension (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Continuity (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Bias (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Motion recording \u203a Capture speed (typed)",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "ok": true,
+    "notRun": "the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself"
+  },
+  {
+    "name": "Motion recording \u203a Smoothness (typed)",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "ok": true,
+    "notRun": "the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself"
+  },
+  {
+    "name": "Motion recording \u203a Extend exposures",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "action": [
+      "dom",
+      "motionRecording.autoExtend"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.99
+      ],
+      [
+        "0.stateBefore",
+        0.0
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.08
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.0
+      ],
+      [
+        "0.steps",
+        0.01
+      ],
+      [
+        "1.stateBefore",
+        0.0
+      ],
+      [
+        "1.position",
+        0.01
+      ],
+      [
+        "1.mark",
+        0.0
+      ],
+      [
+        "1.do",
+        0.08
+      ],
+      [
+        "1.observed",
+        0.82
+      ],
+      [
+        "1.stateAfter",
+        0.0
+      ],
+      [
+        "1.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": true
+        },
+        "after": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": false
+        },
+        "declared": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.26,
+          "renderedSeq": [
+            1960
+          ]
+        },
+        "ok": true
+      },
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": false
+        },
+        "after": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": true
+        },
+        "declared": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.27,
+          "renderedSeq": [
+            1994
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline \u203a the layout settles",
+    "spec": "04 lines 600-610; M5 C5.1b",
+    "ok": true,
+    "notRun": "the canvas's size is the window's layout, read through the webview's debugging port in the OS form"
+  },
+  {
+    "name": "Function editor \u203a the layout settles",
+    "spec": "05 \u00a711.1; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the panel's size is the window's layout, read through the webview's debugging port in the OS form"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-k8_u9iox\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-k8_u9iox\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

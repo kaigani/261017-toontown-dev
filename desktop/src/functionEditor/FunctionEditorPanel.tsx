@@ -18,7 +18,7 @@ import {
   type EditorState,
   type ListedChannel,
 } from './editor';
-import { drawPlot, hitTest, parsePlot, type Plot, type PlotHit } from './plot';
+import { drawPlot, hitTest, parsePlot, plotSummary, type Plot, type PlotHit } from './plot';
 
 interface Grab {
   readonly hit: PlotHit;
@@ -462,6 +462,7 @@ export function FunctionEditorPanel() {
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
             data-tt-role="canvas"
             data-tt-id="functionEditor.plot"
+            {...(plot ? { 'data-tt-value': plotSummary(plot) } : {})}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}

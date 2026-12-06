@@ -5340,6 +5340,91 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "setup": editor_shown(selected), "state": editor_full, "effect": effect, "disabled": None,
                      "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
 
+    # The plot's gestures (window-gestures.json `functionEditor:*`; 05 §11.3; SI-237, SI-241): real drags and clicks on the
+    # plot at the points the plot publishes (its keys and a point on the curve between each pair, plot pixels), the
+    # modifiers held. Keys at 1 (0) and 9 (30), the key at 9 selected.
+    def plot_gesture(points_of, mods=(), what="a real drag"):
+        async def flow():
+            v = json.loads(t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')"
+                                    "?.getAttribute('data-tt-value') ?? 'null'") or "null")
+            if not v:
+                raise RuntimeError("the plot publishes no points")
+            pts = points_of(v)
+            box = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"functionEditor.plot\"]');"
+                           " const b = e.getBoundingClientRect(); return {x: b.x, y: b.y,"
+                           " dpr: window.devicePixelRatio || 1}; })()")
+            client = [((box["x"] + q[0]) * box["dpr"], (box["y"] + q[1]) * box["dpr"]) for q in pts]
+            vks = [{"alt": 0x12, "shift": 0x10, "ctrl": 0x11}[m] for m in mods]
+            for vk in vks:
+                u32.keybd_event(vk, 0, 0, 0)
+            times: dict = {}
+            try:
+                e6.os_drag(e2e.APP_PID["pid"], client, 0.03 * max(1, len(client) - 1), 0.05, times)
+            finally:
+                for vk in reversed(vks):
+                    u32.keybd_event(vk, 0, 2, 0)
+            if "error" in times:
+                raise RuntimeError(times["error"])
+            return f"{what} on the plot" + (f" with {'+'.join(mods)} held" if mods else "")
+        return flow
+
+    def key_at(v, frame):
+        k = next((k for k in v.get("keys") or [] if k.get("frame") == frame), None)
+        if not k:
+            raise RuntimeError(f"the plot shows no key at {frame}: {v.get('keys')}")
+        return k["at"]
+
+    def vertical(v):
+        x, y = key_at(v, 9)
+        return [(x, y), (x, y - 10), (x, y - 20), (x, y - 30)]
+
+    def horizontal(v):
+        # Leftwards, between the keys at 1 and 9 (the key at 9 is the last: rightwards it meets the node's range).
+        x, y = key_at(v, 9)
+        x1, _ = key_at(v, 1)
+        step = (x - x1) / 8
+        return [(x, y), (x - step, y), (x - 2 * step, y), (x - 3 * step, y)]
+
+    def on_key(v):
+        x, y = key_at(v, 9)
+        return [(x, y), (x, y)]
+
+    def on_curve(v):
+        m = next((m for m in v.get("mids") or [] if m.get("y") is not None), None)
+        if not m:
+            raise RuntimeError(f"the plot publishes no point on the curve: {v.get('mids')}")
+        return [(m["x"], m["y"]), (m["x"], m["y"])]
+
+    frames = lambda s_: [k[0] for k in s_["keys"]]  # noqa: E731
+    value_at = lambda s_, f: next((k[1] for k in s_["keys"] if k[0] == f), None)  # noqa: E731
+    plot_rows = (
+        ("a key drag sets its value", plot_gesture(vertical), "anim.function.key.set",
+         lambda q: on_p(q) and q.get("frame") == 9 and isinstance(q.get("value"), (int, float))
+         and q.get("newFrame") in (None, 9),
+         lambda b, a, k: frames(a) == frames(b) and value_at(a, 9) != value_at(b, 9)),
+        ("a Shift drag moves the key in time", plot_gesture(horizontal, ("shift",)), "anim.function.key.set",
+         lambda q: on_p(q) and q.get("frame") == 9 and isinstance(q.get("newFrame"), int) and 1 < q["newFrame"] < 9,
+         lambda b, a, k: 9 not in frames(a) and len(frames(a)) == len(frames(b))
+         and value_at(a, max(frames(a))) == value_at(b, 9)),
+        ("a primary drag duplicates the key", plot_gesture(horizontal, ("ctrl",)), "anim.function.key.duplicate",
+         lambda q: on_p(q) and q.get("frame") == 9 and isinstance(q.get("toFrame"), int) and 1 < q["toFrame"] < 9,
+         lambda b, a, k: 9 in frames(a) and len(frames(a)) == len(frames(b)) + 1),
+        ("an alternate click on the curve adds a key", plot_gesture(on_curve, ("alt",), "a real click"),
+         "anim.function.key.add", lambda q: on_p(q) and isinstance(q.get("frame"), int) and 1 < q["frame"] < 9,
+         lambda b, a, k: len(frames(a)) == len(frames(b)) + 1),
+        ("an alternate click on a key removes it", plot_gesture(on_key, ("alt",), "a real click"),
+         "anim.function.key.remove", lambda q: on_p(q) and q.get("frames") == [9],
+         lambda b, a, k: 9 not in frames(a) and len(frames(a)) == len(frames(b)) - 1),
+    )
+    for name, flow, command, check, effect in plot_rows:
+        rows.append({"name": f"Function editor › plot: {name}", "spec": f"{spec_line(command)}; 05 §11.3; SI-237, SI-241",
+                     "action": ("none",), "custom": flow, "expect": (lambda c: (c, {}))(command),
+                     "sentMatch": one(command, check), "undoOf": command, "setup": editor_shown(9),
+                     "state": editor_full, "effect": effect, "disabled": None, "osOnly": True,
+                     "mcpReason": "a drag or click on the plot is the person's real input at the plot's pixels; an agent "
+                                  "names the key in anim.function.key.* itself",
+                     "family": "scene"})
+
     # The camera page (05 §12.3): a camera of the peg fixture, its Element page chosen by a real click on the tab.
     def camera_page():
         async def go():
@@ -6675,6 +6760,17 @@ async def function_editor_layout_row(t: Table) -> None:
     start = time.monotonic()
     while t.cdp.js(js) is None and time.monotonic() - start < 5.0:
         await asyncio.sleep(0.2)
+    # A wait for a state (D-45): two equal reads half a second apart, bounded. The values row mounts when the panel's
+    # selected key arrives and the plot gives it room (the final OS run sampled before it: 368 then 295 pixels high, a
+    # right layout); a canvas that grows at every measure never settles, so the samples below still catch it.
+    settled_at = time.monotonic()
+    prev = t.cdp.js(js)
+    while time.monotonic() - settled_at < 8.0:
+        await asyncio.sleep(0.5)
+        now = t.cdp.js(js)
+        if now is not None and now == prev:
+            break
+        prev = now
     samples = []
     for _ in range(3):
         samples.append(t.cdp.js(js))

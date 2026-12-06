@@ -298,3 +298,21 @@ export function drawPlot(
   ctx.lineTo(plot.currentFrame.x, h);
   ctx.stroke();
 }
+
+/** The plot as the window draws it, for the e2e and the rows (M6 C6.2b, design note 10 §3): each key's point and, between
+ *  each pair of keys, a point on the curve, in plot pixels (the canvas's CSS pixels). Where a real click or drag lands. */
+export function plotSummary(p: Plot): string {
+  const mids: { x: number; y: number | null }[] = [];
+  for (let i = 1; i < p.keys.length; i++) {
+    const a = p.keys[i - 1];
+    const b = p.keys[i];
+    if (!a || !b) continue;
+    const x = Math.round((a.at[0] + b.at[0]) / 2);
+    mids.push({ x, y: p.curve[x] ?? null });
+  }
+  return JSON.stringify({
+    channel: p.channel,
+    keys: p.keys.map((k) => ({ frame: k.frame, at: k.at })),
+    mids,
+  });
+}
