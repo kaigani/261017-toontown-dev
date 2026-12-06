@@ -157,7 +157,8 @@ async def test(t,n):
      await rec('regression translate');await undo()
      await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10});await asyncio.sleep(.6)
      async def tm(f,item):
-      tr=rect('timeline.tracks');rr=rect('timeline.row.'+pg2);move(tr['x']+(f-1)*16+8,rr['y']+rr['height']/2);D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);out.setdefault('timelineMenus',[]).append(js("[...document.querySelectorAll('[data-tt-id*=timeline]')].filter(e=>/Menu/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent}))"));click('timeline.cellMenu.timeline.cell.'+item)
+      await c('timeline.view.set',{'zoomLevel':6,'firstFrame':20 if f==25 else 1});await asyncio.sleep(.5)
+      tr=rect('timeline.tracks');rr=rect('timeline.row.'+pg2);move(tr['x']+(f-(20 if f==25 else 1))*16+8,rr['y']+rr['height']/2);D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);out.setdefault('timelineMenus',[]).append(js("[...document.querySelectorAll('[data-tt-id*=timeline]')].filter(e=>/Menu/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent}))"));click('timeline.cellMenu.timeline.cell.'+item)
      await tm(1,'copyKeys');await c('cell.select',{'elementIds':[pg2],'from':25,'to':25});await asyncio.sleep(.4);await tm(25,'pasteKeys');out['pastedKeys']=await c('anim.key.list',{'nodeId':pg2});await state('pasted keys');await undo()
      await c('tool.active.set',{'toolId':'grabber'});await asyncio.sleep(.4);r=rect('cameraView.canvas');a=[r['x']+r['width']/2,r['y']+r['height']/2];await state('before pan');await drag(a,[a[0]+40,a[1]+20]);await shot('panned');await state('after pan')
   elif n in [23,24]:
