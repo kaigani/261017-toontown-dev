@@ -3140,7 +3140,15 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     async def camera_page_ready():
         await cmd("cell.select", {"elementIds": [tree["Ann"]], "from": 1, "to": 2})
         await cmd("window.panel.set", {"panelId": "timeline", "visible": True})
-        await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+        # Docked in the main window and its tab forward (an earlier row may have floated it or put another tab over it).
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+        for _ in range(30):
+            r_ = t.rect("properties.page.toolOptions")
+            if r_ and not r_.get("hidden"):
+                break
+            await asyncio.sleep(0.2)
+        else:
+            raise RuntimeError("the Properties panel shows no page tabs")
         t.click("properties.page.toolOptions")
         await asyncio.sleep(0.6)
 
@@ -3769,8 +3777,11 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         await asyncio.sleep(0.8)
 
     # Ruling F-102 item 3 (05 line 1049): while a recording is held the window makes the newest dot's frame current
-    # (`timeline.currentFrame.set`, view state, no step); a recording row's commands are the release's
-    # anim.record.run and those frame steps, which advance (each later than the one before).
+    # (`timeline.currentFrame.set`, view state, no step). What a row sees depends on its form: a gesture row's commands
+    # are its commit's (the release's anim.record.run; the frame steps are not the commit's), a custom row's are the
+    # page's invocations (the frame steps; the commit goes by the gesture channel, its undo step shows it). Either way
+    # nothing else is sent, the recording is one anim.record.run of its kind when it is seen, and the frame steps
+    # advance. The row of its own reads the kernel's frame mid-drag.
     def frame_steps(sent):
         return [(c.get("params") or {}).get("frame") for c in sent if c.get("command") == "timeline.currentFrame.set"]
 
@@ -3778,9 +3789,9 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         def check(sent, _before):
             rest = [c for c in sent if c.get("command") != "timeline.currentFrame.set"]
             steps = frame_steps(sent)
-            return (len(rest) == 1 and rest[0].get("command") == "anim.record.run"
-                    and (rest[0].get("params") or {}).get("kind") == kind
-                    and len(steps) >= 2 and steps == sorted(steps) and len(set(steps)) == len(steps))
+            seen_ok = rest == [] or (len(rest) == 1 and rest[0].get("command") == "anim.record.run"
+                                     and (rest[0].get("params") or {}).get("kind") == kind)
+            return seen_ok and steps == sorted(steps) and len(set(steps)) == len(steps)
         return check
 
     async def record_drag():
@@ -5904,30 +5915,6 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "mcpReason": "a drag on the plot is the person's real input; an agent sets the key with its command",
                  "family": "scene"})
 
-    # Step 13 (05 lines 696, 702): on the Motion point page, Lock in time unticked (the key becomes a control point),
-    # then a real drag of the Tension slider: the point's tension changes.
-    def unticked_page():
-        async def go():
-            await point_page("key")()
-            # The reviewer's first step, by real input: a click on Lock in time (the key becomes a control point).
-            t.click("properties.motionPoint.lockInTime")
-            await asyncio.sleep(1.0)
-        return go
-
-    async def untick_then_tension():
-        how = await slider_at("properties.motionPoint.tension", 0.8)()
-        await asyncio.sleep(0.8)
-        return f"(Lock in time unticked by a real click in the setup) {how}"
-
-    rows.append({"name": "Properties › Motion point page: Lock in time unticked, then the Tension slider changes the path",
-                 "spec": f"{spec_line('anim.path.point.set')}; 05 lines 696, 702; F-101 step 13",
-                 "action": ("none",), "custom": untick_then_tension, "expect": None,
-                 "sentMatch": one("anim.path.point.set", lambda q: isinstance(q.get("tension"), (int, float))),
-                 "undoOf": "anim.path.point.set", "setup": unticked_page(), "state": point_state,
-                 "effect": lambda b, a, k: (b["kind"] == "control" and a["kind"] == "control"
-                                            and (a["tension"] or 0) != (b["tension"] or 0)),
-                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
-
     # F-101 item 1 (01 line 495: "Cancelling an interaction (for example Escape during a drag) records nothing"): a real
     # press held on the plot, a real move, a real Escape with the button down, the real release: nothing is sent.
     def plot_escape(points_of, mods=()):
@@ -6186,6 +6173,30 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "sentMatch": check, "undoOf": "anim.path.point.set", "setup": point_page(kind),
                      "state": point_state, "effect": effect, "disabled": None, "osOnly": True,
                      "mcpReason": c62b_reason, "family": "scene"})
+
+    # Step 13 (05 lines 696, 702): on the Motion point page, Lock in time unticked (the key becomes a control point),
+    # then a real drag of the Tension slider: the point's tension changes.
+    def unticked_page():
+        async def go():
+            await point_page("key")()
+            # The reviewer's first step, by real input: a click on Lock in time (the key becomes a control point).
+            t.click("properties.motionPoint.lockInTime")
+            await asyncio.sleep(1.0)
+        return go
+
+    async def untick_then_tension():
+        how = await slider_at("properties.motionPoint.tension", 0.8)()
+        await asyncio.sleep(0.8)
+        return f"(Lock in time unticked by a real click in the setup) {how}"
+
+    rows.append({"name": "Properties › Motion point page: Lock in time unticked, then the Tension slider changes the path",
+                 "spec": f"{spec_line('anim.path.point.set')}; 05 lines 696, 702; F-101 step 13",
+                 "action": ("none",), "custom": untick_then_tension, "expect": None,
+                 "sentMatch": one("anim.path.point.set", lambda q: isinstance(q.get("tension"), (int, float))),
+                 "undoOf": "anim.path.point.set", "setup": unticked_page(), "state": point_state,
+                 "effect": lambda b, a, k: (b["kind"] == "control" and a["kind"] == "control"
+                                            and (a["tension"] or 0) != (b["tension"] or 0)),
+                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
 
     # Ruling F-101 item 2 (05 line 449: "Click a motion point → select it (its properties are shown, §9.4)"): the
     # Properties panel on its Tool options page; a real Motion tool click on the path's middle keyframe in the Top view

@@ -59,12 +59,12 @@ fn a_cell_range_on_a_pegs_row_is_no_cut_special_target() {
     let h = fixture();
     let peg = keyed_peg(&h);
     let before = keyed_channels(&h, &peg);
-    // A peg has no exposure cells: either the cell selection is refused, or Cut Special over it is.
-    let selected = run(&h, "cell.select", json!({"elementIds": [peg], "from": 1, "to": 12}));
-    if selected.error.is_none() {
-        let e = err(&h, "edit.cutSpecial", json!({"context": "timeline", "options": pegs_off()}));
-        assert!(["edit.wrongElementType", "ref.wrongType", "command.disabled"].contains(&e.code.as_str()), "{e:?}");
-    }
+    // A peg has no exposure cells: the cell range on its row is selectable (the Timeline draws it), and Cut Special over
+    // it is refused naming the peg (`edit.wrongElementType`).
+    ok(&h, "cell.select", json!({"elementIds": [peg], "from": 1, "to": 12}));
+    let e = err(&h, "edit.cutSpecial", json!({"context": "timeline", "options": pegs_off()}));
+    assert_eq!(e.code, "edit.wrongElementType", "{e:?}");
+    assert_eq!(e.details["elementId"], json!(peg), "{e:?}");
     assert_eq!(keyed_channels(&h, &peg), before, "no key was cut");
 }
 

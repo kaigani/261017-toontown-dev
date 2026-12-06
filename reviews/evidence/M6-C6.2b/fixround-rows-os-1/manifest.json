@@ -1,0 +1,11 @@
+{
+  "kind": "toontown.c43b.d39-bindings",
+  "mode": "os",
+  "share": "all",
+  "seconds": 4.2,
+  "rows": 0,
+  "failed": [],
+  "failures": [
+    "the table ran: \"ExceptionGroup('unhandled errors in a TaskGroup', [ExceptionGroup('unhandled errors in a TaskGroup', [UnboundLocalError(\\\"cannot access local variable 'point_state' where it is not associated with a value\\\")])])\""
+  ]
+}

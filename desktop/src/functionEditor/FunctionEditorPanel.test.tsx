@@ -446,4 +446,31 @@ describe('the plot gestures (F-99, F-101)', () => {
     expect(select.getAttribute('data-tt-gui-only')).toBe('placeholder');
     expect([...select.options].map((o) => o.value)).toEqual(['']);
   });
+
+  it("Escape during a held control point drag commits nothing (F-101 item 1; a path projection's point)", async () => {
+    const h = await mount({ channel: 'position', projection: 'x' });
+    plotNow = answer({
+      channel: 'position',
+      projection: 'x',
+      controlPoints: [{ id: 'ch_p/mp_c', frame: 12, value: 1, at: [120, 80], selected: false }],
+    });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    await waitFor(() => {
+      const v = JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as { controls?: unknown[] };
+      if (!v.controls?.length) throw new Error('no control point yet');
+    });
+    act(() => {
+      press(120, 80);
+      move(120, 70);
+      move(120, 60);
+    });
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+    release(120, 60);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commits(h)).toEqual([]);
+  });
 });

@@ -1,0 +1,17 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "the table ran",
+    "ok": false,
+    "detail": "ExceptionGroup('unhandled errors in a TaskGroup', [ExceptionGroup('unhandled errors in a TaskGroup', [UnboundLocalError(\"cannot access local variable 'point_state' where it is not associated with a value\")])])"
+  }
+]
