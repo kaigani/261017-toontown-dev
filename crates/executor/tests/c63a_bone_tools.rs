@@ -228,6 +228,34 @@ fn the_bone_creator_makes_a_skeleton_for_a_selected_drawing_in_one_step() {
     );
 }
 
+/// Ruling F-98 item 3: a Bone creator drag cancelled with Escape (the window drops its press, `scene_abort`) leaves no
+/// skeleton behind: no element, no undo step, the selected drawing still where it was; the release of the dropped grab
+/// is refused as an unknown grab and sends nothing.
+#[test]
+fn a_cancelled_bone_creator_drag_leaves_no_skeleton() {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    ok(&h, "anim.tool.set", json!({"tool": "boneCreate"}));
+    let bob = id(&h, BOB);
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [bob]}));
+    let history = ok(&h, "edit.history.get", json!({}))["entries"].clone();
+    let elements = ok(&h, "element.list", json!({}));
+    let before = get(&h, BOB);
+    let (a, b) = ((300.0, 300.0), (360.0, 260.0));
+    let grab = h.scene_press(json!({"view": "cameraView", "x": a.0, "y": a.1})).unwrap()["grabId"].as_u64().unwrap();
+    h.scene_abort(grab).unwrap();
+    let env = h.pointer_in_window_grab(
+        Origin::User,
+        json!({"view": "cameraView", "events": events(&[a, b], &[])}),
+        Some(grab),
+    );
+    let e = env.error.as_ref().unwrap_or_else(|| panic!("the dropped grab was released: {env:?}"));
+    assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("gesture.targetChanged", Some("unknownGrab")));
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], history, "no undo step");
+    assert_eq!(ok(&h, "element.list", json!({})), elements, "no skeleton");
+    assert_eq!(get(&h, BOB), before, "the drawing where it was");
+}
+
 /// Natural movement, inverse (05 §13.4): the chain's tip follows the pointer (CCD); forward: a rotation Δ of a bone adds
 /// −Δ · 0.5 to its child's local rotation.
 #[test]
