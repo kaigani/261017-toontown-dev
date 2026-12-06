@@ -236,6 +236,20 @@ impl SkinPlacement {
         out.unwrap_or(*r)
     }
 
+    /// The work units of deformed `items`: their points times the bones, an eighth of a unit each.
+    pub(crate) fn work(&self, items: &[Item]) -> usize {
+        fn points(items: &[Item]) -> usize {
+            items
+                .iter()
+                .map(|i| match i {
+                    Item::Fill { path, .. } | Item::Stroke { path, .. } => path.len(),
+                    Item::Layer { items, .. } => points(items),
+                })
+                .sum()
+        }
+        points(items).saturating_mul(self.pose.bones.len().max(1)) / 8
+    }
+
     /// The element's items (drawing units, possibly nested in layers) deformed onto the skeleton's drawing units.
     pub(crate) fn deform_items(&self, items: Vec<Item>) -> Vec<Item> {
         let mut out = Vec::with_capacity(items.len());

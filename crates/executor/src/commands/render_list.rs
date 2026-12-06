@@ -481,7 +481,13 @@ pub(crate) fn items(
         }
         match &en.skin {
             // Deformed onto the skeleton's plane (05 §13.3; `render_skin`).
-            Some(s) => out.push(Item::Layer { transform: s.to_pixel.0, items: s.deform_items(items) }),
+            Some(s) => {
+                let deformed = s.deform_items(items);
+                // The deformation's work: each deformed point against each bone (the weights, cached or not, and the
+                // sum), at an eighth of a unit (a builder unit is an anchor's whole drawing work).
+                b.charge(s.work(&deformed))?;
+                out.push(Item::Layer { transform: s.to_pixel.0, items: deformed });
+            }
             None => out.push(Item::Layer { transform: m.0, items }),
         }
     }

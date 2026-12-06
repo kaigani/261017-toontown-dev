@@ -280,6 +280,14 @@ impl<'a> Builder<'a> {
         self.work
     }
 
+    /// Charges `n` work units of the caller's own (a skin's deformation, `render_skin`) to the render's account.
+    ///
+    /// # Errors
+    /// `limit.exceeded` past the render work budget.
+    pub(crate) fn charge(&mut self, n: usize) -> Result<(), CommandError> {
+        self.spend(n)
+    }
+
     /// Takes the items built so far.
     pub(crate) fn take_items(&mut self) -> Vec<Item> {
         std::mem::take(&mut self.items)
