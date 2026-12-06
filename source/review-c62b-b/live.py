@@ -144,6 +144,21 @@ async def test(t,n):
    else:
     pick(5);old.key(0x43,0x11);pick(20);await ps('before cancel');D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['controlDialog']=dialog();click('pointPaste.cancel');await asyncio.sleep(.4);await ps('cancel')
 
+  if n==14:
+   for f,v in [(1,12),(10,42)]:await c('anim.function.key.add',{'nodeId':pg2,'channel':'rotation','frame':f,'value':v})
+   await c('edit.selection.set',{'context':'staging','ids':[pg2]});await c('view.active.set',{'viewId':'cameraView'});click('animationTools.motion');await asyncio.sleep(.3)
+   async def cs(label):out['checks'].append({'label':label,'keys':await c('anim.key.list',{'nodeId':pg2}),'history':await c('edit.history.get',{'limit':1}),'clipboard':await c('edit.clipboard.get',{'includeData':True})})
+   def cutdialog():return js("[...document.querySelectorAll('[data-tt-id^=\"channelCut\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,checked:e.checked,disabled:e.disabled}))")
+   await cs('before');D.choose_menu(['Edit','Cut Special']);await asyncio.sleep(.4);out['dialog']=cutdialog()
+   for it in cutdialog():
+    if it.get('checked') and it['id']!='channelCut.rotation':click(it['id'])
+   click('channelCut.submit');await asyncio.sleep(.5);await cs('cut');old.key(0x5a,0x11);await asyncio.sleep(.4);await cs('undo')
+   D.choose_menu(['Edit','Cut Special']);await asyncio.sleep(.3);click('channelCut.cancel');await cs('cancel')
+   D.choose_menu(['Edit','Cut Special']);await asyncio.sleep(.3)
+   for it in cutdialog():
+    if it.get('checked'):click(it['id'])
+   out['emptyDialog']=cutdialog();click('channelCut.cancel');await cs('empty cancelled')
+
   if n==3:
    import base64
    (t.work/'furniture.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['captureRuntime']=str(t.work/'furniture.png')

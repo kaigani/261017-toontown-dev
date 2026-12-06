@@ -1,0 +1,616 @@
+{
+  "step": 13,
+  "checks": [
+    {
+      "label": "before",
+      "path": {
+        "nodeId": "el_01K7JJN800448S84G683449DR3",
+        "lockDepth": false,
+        "length": 7.986528175761865,
+        "points": [
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8008MVKTZGVVPHVHDJ2",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN80154S02WD40AVVQ8ZF",
+            "kind": "control",
+            "frame": 5.929,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.032230705056982
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 5.537038432978708
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN803V8VKV5DMN74EBC0Z",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 7.986528175761865
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-194b02",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:04.809Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "selection": {
+        "context": "functionEditor",
+        "ids": [],
+        "kinds": []
+      }
+    },
+    {
+      "label": "pasted",
+      "path": {
+        "nodeId": "el_01K7JJN800448S84G683449DR3",
+        "lockDepth": false,
+        "length": 12.903571166776967,
+        "points": [
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8008MVKTZGVVPHVHDJ2",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN80154S02WD40AVVQ8ZF",
+            "kind": "control",
+            "frame": 5.422,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 2.9999999999999996
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22",
+            "kind": "key",
+            "frame": 10.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.105598600987348
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN803V8VKV5DMN74EBC0Z",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 12.903571166776967
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-194b02",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:04.809Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "selection": {
+        "context": "functionEditor",
+        "ids": [
+          "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22"
+        ],
+        "kinds": [
+          "motionPoint"
+        ]
+      }
+    },
+    {
+      "label": "undo",
+      "path": {
+        "nodeId": "el_01K7JJN800448S84G683449DR3",
+        "lockDepth": false,
+        "length": 7.986528175761865,
+        "points": [
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8008MVKTZGVVPHVHDJ2",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN80154S02WD40AVVQ8ZF",
+            "kind": "control",
+            "frame": 5.929,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.032230705056982
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 5.537038432978708
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN803V8VKV5DMN74EBC0Z",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 7.986528175761865
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-194b02",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:04.809Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "selection": {
+        "context": "functionEditor",
+        "ids": [
+          "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22"
+        ],
+        "kinds": [
+          "motionPoint"
+        ]
+      }
+    },
+    {
+      "label": "special X",
+      "path": {
+        "nodeId": "el_01K7JJN800448S84G683449DR3",
+        "lockDepth": false,
+        "length": 11.975350814380676,
+        "points": [
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8008MVKTZGVVPHVHDJ2",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN80154S02WD40AVVQ8ZF",
+            "kind": "control",
+            "frame": 5.709,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.032933002855898
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22",
+            "kind": "key",
+            "frame": 10.0,
+            "x": -2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 5.796366167985498
+          },
+          {
+            "id": "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN803V8VKV5DMN74EBC0Z",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 11.975350814380676
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-194b02",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:33:04.809Z",
+            "objectCount": 4
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "selection": {
+        "context": "functionEditor",
+        "ids": [
+          "ch_01K7JJN804MF558BWN9ECXJ4EZ/mp_01K7JJN8023T0AMCBH84GZXH22"
+        ],
+        "kinds": [
+          "motionPoint"
+        ]
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800RPJ7G30NHY71VKTH"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800BT5D0R64G1FGGWNP",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "clipboard": {
+    "kind": "motionPoint",
+    "sourceContext": "functionEditor",
+    "sourceProjectId": "pr_01M954AJH0EW2R5MG8A9MEM686",
+    "itemCount": 1,
+    "items": [
+      {
+        "channel": "position",
+        "elementId": "el_01K7JJN800448S84G683449DR3",
+        "point": {
+          "id": "mp_01K7JJN8008MVKTZGVVPHVHDJ2",
+          "type": "motionPoint",
+          "rev": 13,
+          "frame": 1,
+          "position": {
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "tension": 0.2,
+          "continuity": 0.3,
+          "bias": 0.4,
+          "constantSegment": false,
+          "lockDepth": false
+        },
+        "values": {
+          "rotation": 0.0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "pivotX": 0.0,
+          "pivotY": 0.0
+        }
+      }
+    ],
+    "options": null,
+    "payload": {
+      "projectId": "pr_01M954AJH0EW2R5MG8A9MEM686",
+      "drawings": {},
+      "banks": {},
+      "blobs": {},
+      "notes": {},
+      "elementTypes": {}
+    }
+  },
+  "dialog": [
+    {
+      "id": "pointPaste",
+      "text": "Paste Motion Point PropertiesMotion Position X Position Y Position Z Tension Continuity BiasRotation Angle Pivot (where the target pivot applies to rotation)Scale Scale X Scale Y Pivot (where the target pivot applies to scaling)CancelOK"
+    },
+    {
+      "id": "pointPaste.x",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.y",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.z",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.tension",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.continuity",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.bias",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.angle",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.rotationPivot",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scaleX",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scaleY",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scalePivot",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.cancel",
+      "text": "Cancel",
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.submit",
+      "text": "OK",
+      "disabled": false
+    }
+  ],
+  "choices": [
+    {
+      "id": "pointPaste",
+      "text": "Paste Motion Point PropertiesMotion Position X Position Y Position Z Tension Continuity BiasRotation Angle Pivot (where the target pivot applies to rotation)Scale Scale X Scale Y Pivot (where the target pivot applies to scaling)CancelOK"
+    },
+    {
+      "id": "pointPaste.x",
+      "text": "",
+      "checked": true,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.y",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.z",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.tension",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.continuity",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.bias",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.angle",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.rotationPivot",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scaleX",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scaleY",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.scalePivot",
+      "text": "",
+      "checked": false,
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.cancel",
+      "text": "Cancel",
+      "disabled": false
+    },
+    {
+      "id": "pointPaste.submit",
+      "text": "OK",
+      "disabled": false
+    }
+  ],
+  "error": "native menu label absent: Paste Special Again (have ['Undo Paste Special', 'Redo', '', 'Cut', 'Cut Special', 'Copy', 'Paste', 'Paste Special', 'Paste as New Element', 'Delete', '', 'Select All', 'Deselect All'])",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-b\\live.py\", line 143, in test\n    pick(20);D.choose_menu(['Edit','Paste Special Again']);await asyncio.sleep(.4);out['afterAgainDialog']=dialog();await ps('again')\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\scripts\\c43-d39-bindings.py\", line 447, in choose_menu\n    raise RuntimeError(f\"native menu label absent: {label} (have {labels})\")\nRuntimeError: native menu label absent: Paste Special Again (have ['Undo Paste Special', 'Redo', '', 'Cut', 'Cut Special', 'Copy', 'Paste', 'Paste Special', 'Paste as New Element', 'Delete', '', 'Select All', 'Deselect All'])\n"
+}
