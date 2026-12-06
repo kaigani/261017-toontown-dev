@@ -14,7 +14,7 @@ async def test(t,n):
   await c('element.timing.set',{'elementIds':[pg,pg2],'start':1,'duration':48})
   await c('app.context.set',{'elementId':el,'frame':1})
   await c('draw.rectangle.add',{'from':{'x':-60,'y':-40},'to':{'x':60,'y':40},'layer':'new'})
-  cam=await c('anim.camera.create',{'name':'Live camera'});out['cameraCreate']=cam
+  cam=await c('anim.camera.create',{'name':'Live camera'}) if n!=16 else None;out['cameraCreate']=cam
   for f,v in [(1,0),(10,30),(20,10)]:await c('anim.function.key.add',{'nodeId':pg,'channel':'rotation','frame':f,'value':v})
   await c('anim.path.set',{'nodeId':pg2,'points':[{'kind':'key','frame':1,'x':-2,'y':0,'z':0,'tension':0.2,'continuity':0.3,'bias':0.4},{'kind':'control','frame':5,'x':0,'y':2,'z':1},{'kind':'key','frame':10,'x':2,'y':1,'z':2},{'kind':'key','frame':20,'x':4,'y':0,'z':3}]})
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
@@ -169,7 +169,12 @@ async def test(t,n):
     if item:click('timeline.cellMenu.timeline.cell.'+item);await asyncio.sleep(.4)
     return items
    async def ts(label):out['checks'].append({'label':label,'function':await c('anim.function.get',{'nodeId':pg,'channel':'rotation'}),'history':await c('edit.history.get',{'limit':1}),'clipboard':await c('edit.clipboard.get',{'includeData':True})})
-   await ts('before');await drag(cell(pg,1),cell(pg,10));out['rangeSelection']=await c('cell.selection.get',{});out['menu']=await tm(pg,1,'copyKeys');await ts('copied');await tm(pg,25,'pasteKeys');await ts('pasted');old.key(0x5a,0x11);await asyncio.sleep(.4);await ts('undo');await tm(pg,1,'cutKeys');await ts('cut');out['drawingMenu']=await tm(el,2);old.key(0x1b)
+   await ts('before');await c('cell.select',{'elementIds':[pg],'from':1,'to':10});out['rangeSelection']=await c('cell.selection.get',{});out['menu']=await tm(pg,1,'copyKeys');await ts('copied');await tm(pg,25,'pasteKeys');await ts('pasted');old.key(0x5a,0x11);await asyncio.sleep(.4);await ts('undo');await tm(pg,1,'cutKeys');await ts('cut');out['drawingMenu']=await tm(el,2);old.key(0x1b)
+
+  if n==16:
+   await c('window.panel.set',{'panelId':'properties','visible':True});await asyncio.sleep(.4);D.choose_menu(['Animation','Select Current Camera']);await asyncio.sleep(.5)
+   async def cameras(label):out['checks'].append({'label':label,'elements':await c('element.list',{}),'selection':await c('edit.selection.get',{'context':'staging'}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':1}),'ui':js('document.body.innerText.slice(-2500)'),'timeline':js("[...document.querySelectorAll('[data-tt-id^=\"timeline.row.\"]')].map(e=>({id:e.dataset.ttId,selected:e.getAttribute('aria-selected'),class:e.className}))"),'cameraCanvas':js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value')).camera")})
+   await cameras('selected');r=rect('cameraView.canvas');move(r['x']+30,r['y']+30);D.front();D.u32.mouse_event(8,0,0,0,0);D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);out['menu']=js("[...document.querySelectorAll('[data-tt-id*=\"addCamera\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent}))");click(out['menu'][0]['id']);await asyncio.sleep(.5);await cameras('added');old.key(0x5a,0x11);await asyncio.sleep(.4);await cameras('undo')
 
   if n==3:
    import base64
