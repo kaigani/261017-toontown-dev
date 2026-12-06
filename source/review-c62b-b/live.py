@@ -77,7 +77,8 @@ async def test(t,n):
   else:
    click('animationTools.record');await asyncio.sleep(.5);out['canvas']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))")
 
-  if n>=4:
+  if n==10:out['keymap']=await c('keymap.list',{})
+  if 4<=n<=10:
    await c('anim.record.options.set',{'captureSpeed':1})
    async def recstate(label):
     out['checks'].append({'label':label,'evaluated':await c('anim.evaluate',{'nodeIds':[el],'frames':[1],'include':['animated']}),'keys':await c('anim.key.list',{'nodeId':el}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'exposures':await c('xsheet.exposures.get',{'elementIds':[el]})})
@@ -99,9 +100,9 @@ async def test(t,n):
      out[label]=[await c('anim.function.get',{'nodeId':el,'channel':ch}) for ch in ['scale.x','scale.y','rotation']]
     await scales('cornerFunctions')
     for label,kind in [('side','side'),('rotate','rotate')]:
-     await c('app.context.set',{'elementId':el,'frame':1});await asyncio.sleep(.3);cv=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");b=cv['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+b[2]+(12 if kind=='rotate' else 0),r['y']+(b[1]-12 if kind=='rotate' else (b[1]+b[3])/2)];move(*a);button(True);st=time.monotonic()
+     await c('app.context.set',{'elementId':el,'frame':1});await asyncio.sleep(.3);cv=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");b=cv['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+b[2]+(8 if kind=='rotate' else 0),r['y']+(b[1]-8 if kind=='rotate' else (b[1]+b[3])/2)];move(*a);button(True);st=time.monotonic()
      for k in range(1,19):move(a[0]+k,a[1]+k*.5)
-     out[label+'Seconds']=time.monotonic()-st;button(False);await asyncio.sleep(.5);await recstate(label);await scales(label+'Functions')
+     out[label+'Held']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");out[label+'Held'].pop('metrics',None);out[label+'Start']={'box':b,'point':a,'rect':r};out[label+'Seconds']=time.monotonic()-st;button(False);await asyncio.sleep(.5);await recstate(label);await scales(label+'Functions')
    if n==8:
     async def nextdrag(label):
      cv=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");b=cv['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(b[0]+b[2])/2,r['y']+(b[1]+b[3])/2];move(*a);button(True);st=time.monotonic()
