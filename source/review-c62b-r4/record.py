@@ -15,3 +15,5 @@ for q in d.get('zooms',[]):
  def zooms(z):return {k:v.get('view',{}).get('zoomX') if k=='editor' else v.get('zoomLevel') if k=='timeline' else v.get('zoom') for k,v in z.items()}
  print(q['label'],zooms(q['before']),zooms(q['after']))
 print('PAN',d.get('panBefore'),d.get('panAfter'))
+for q in d.get('checks',[]):
+ print('HIGHLIGHT',q['label'],q.get('fullplot',{}).get('keys'))

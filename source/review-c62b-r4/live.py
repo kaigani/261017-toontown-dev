@@ -70,10 +70,10 @@ async def test(t,n):
    await asyncio.sleep(.4)
   async def snap(label):
    q=await state(label);q['fullplot']=fullplot();q['selection']=await c('edit.selection.get',{'context':'functionEditor'});q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{})
-   if n==5:
+   if True:
     import base64
     r=rect('functionEditor.plot');folder=ROOT/'source/review-c62b-r4/runtime';folder.mkdir(exist_ok=True)
-    (folder/(label.replace(' ','-')+'.png')).write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data']))
+    (folder/(str(n)+'-'+label.replace(' ','-')+'.png')).write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data']))
    return q
   async def undo(label):
    await c('edit.undo',{});await asyncio.sleep(.5);await snap(label)
