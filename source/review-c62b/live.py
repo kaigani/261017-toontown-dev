@@ -24,6 +24,7 @@ async def test(t,n):
   def hold(v,d):
    D.front();i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(v,0),8 if d else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
   def click(i):
+   js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').scrollIntoView({block:"nearest"})');time.sleep(.15)
    r=rect(i);move(r['x']+r['width']/2,r['y']+r['height']/2);button(True);button(False);time.sleep(.3)
   async def drag(a,b,mod=None,cancel=False):
    move(*a)
