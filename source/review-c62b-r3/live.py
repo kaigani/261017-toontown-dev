@@ -150,6 +150,7 @@ async def test(t,n):
    elif n==12:
     a=mp(control=True);await drag(a,a);a=mp(10);await drag(a,a,0x10);await ms('control and key');old.key(0x2e);await ms('deleted');out['elements']=await c('element.list',{});await c('edit.undo',{});await ms('undo')
    elif n==13:
+    await c('anim.node.pathDisplay.set',{'nodeIds':[qg],'visible':True});await asyncio.sleep(.5)
     a=mp(10);await drag(a,a);await ms('P selected')
     out['allPoints']=canvas()['motionPoints'];a=mp(20,node=qg);await drag(a,a,0x10);await ms('Q extend');old.key(0x2e);await ms('Q deleted')
    elif n==14:
