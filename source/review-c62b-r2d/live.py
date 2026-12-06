@@ -89,10 +89,10 @@ async def test(t,n):
    for i,v in [('x',3),('frame',12),('frame',12.5),('frame',20)]:
     await typed('properties.motionPoint.'+i,v);await state(str(v))
   elif n==10:
-   await select(1);click('properties.motionPoint.lockInTime');await state('refused end');await select(10);click('properties.motionPoint.lockInTime');await state('unlocked');click('properties.motionPoint.lockInTime');await state('locked')
+   await select(1);click('properties.motionPoint.lockInTime');await state('refused end');old.key(0x0d);await asyncio.sleep(.3);await select(10);click('properties.motionPoint.lockInTime');await state('unlocked');click('properties.motionPoint.lockInTime');await state('locked')
   elif n in [11,12]:
    await select(10)
-   if n==12:await select(20,mod=0x10)
+   if n==12:await select(20,mod=0x11)
    await state('selected');i='properties.motionPoint.tension';js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').scrollIntoView({block:"center"})');await asyncio.sleep(.3);r=rect(i);a=[r['x']+r['width']*.5,r['y']+r['height']/2];move(*a);button(True);move(r['x']+r['width']*.8,a[1]);await shot('tension-held');await state('held');button(False);await asyncio.sleep(.5);await state('released');await undo()
   elif n==13:
    await select(control=True);await state('control');await select(10);await typed('properties.motionPoint.rotation',45);out['rotation']=await c('anim.function.get',{'nodeId':pg2,'channel':'rotation'});await state('rotation45')
@@ -101,7 +101,7 @@ async def test(t,n):
    for frame,action in [(5,'addKey'),(7,'addControl'),(7,'remove')]:
     await c('timeline.currentFrame.set',{'frame':frame});click('properties.motionPoint.'+action);await state(action)
   elif n in [15,16,17]:
-   cid=cam['cameraId']
+   cid=cam.get('cameraId') or cam.get('elementIds',[None])[0]
    if n==15:
     await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await select(10);await state('cm point');await typed('properties.motionPoint.x',5.08);await state('typed cm')
    if n==17:
@@ -125,7 +125,7 @@ async def test(t,n):
      import math
      cv=canvas();box=cv['furniture']['box'];r=rect('cameraView.canvas');cx=(box[0]+box[2])/2;cy=(box[1]+box[3])/2
      a=[cx,cy]
-     if kind=='rotate':a=cv['furniture']['rotateHandle']
+     if kind=='rotate':a=cv['furniture']['rotate']
      if kind in ['zone','corner']:a=[box[2]+(8 if kind=='zone' else 0),box[1]-(8 if kind=='zone' else 0)]
      out.setdefault('presses',[]).append({'label':label,'kind':kind,'box':box,'at':a})
      a=[r['x']+a[0],r['y']+a[1]];move(*a);button(True);st=time.monotonic()

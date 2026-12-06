@@ -4,12 +4,12 @@
     {
       "label": "initial",
       "path": {
-        "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
+        "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
         "lockDepth": false,
         "length": 9.543951131842782,
         "points": [
           {
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN800812TA8N8NZFKDCZW",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
             "kind": "key",
             "frame": 1.0,
             "x": -2.0,
@@ -23,7 +23,7 @@
             "arcLength": 0.0
           },
           {
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8014K0EKT8PEP53759N",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
             "kind": "key",
             "frame": 10.0,
             "x": 2.0,
@@ -37,7 +37,7 @@
             "arcLength": 4.5945065708979635
           },
           {
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN802NW3KXZDDGYQC90VW",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
             "kind": "control",
             "frame": 13.902,
             "x": 3.0,
@@ -49,7 +49,7 @@
             "arcLength": 6.525731617502102
           },
           {
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8030W6XVP8RD4TD49CF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
             "kind": "key",
             "frame": 20.0,
             "x": 4.0,
@@ -67,7 +67,7 @@
       "selection": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800H01XAMRGZCD54DS8"
+          "el_01K7JJN800G7MP1FSEBH3DP1EF"
         ],
         "kinds": [
           "element"
@@ -75,7 +75,7 @@
       },
       "app": {
         "project": {
-          "id": "pr_01M95Q3ZB3RDGMZC05MM1TP54M",
+          "id": "pr_01M95Q8BPEWF07RWPH23JQH6A8",
           "name": "R2D",
           "path": null,
           "dirty": true,
@@ -83,13 +83,13 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M95Q3ZB3RDGMZC05MM1TP58R",
+          "id": "sc_01M95Q8BPFKKBPPH9963HT1FFX",
           "name": "Scene-1",
           "frameCount": 48
         },
         "frame": 1,
         "element": {
-          "id": "el_01K7JJN800KJVBTTWTHRE2RKQC",
+          "id": "el_01K7JJN8008XBCM201N3DXD7N3",
           "name": "Live camera",
           "type": "camera"
         },
@@ -105,7 +105,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800H01XAMRGZCD54DS8"
+            "el_01K7JJN800G7MP1FSEBH3DP1EF"
           ],
           "kinds": [
             "element"
@@ -122,14 +122,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-d3b65d",
+            "sessionId": "s1-105284",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-d3b65d",
+          "sessionId": "s1-105284",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -162,9 +162,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-d3b65d",
+            "agentSessionId": "s1-105284",
             "agentName": "mcp",
-            "time": "2026-12-06T13:01:31.482Z",
+            "time": "2026-12-06T13:03:55.207Z",
             "objectCount": 4
           },
           {
@@ -172,9 +172,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-d3b65d",
+            "agentSessionId": "s1-105284",
             "agentName": "mcp",
-            "time": "2026-12-06T13:01:31.509Z",
+            "time": "2026-12-06T13:03:55.210Z",
             "objectCount": 3
           },
           {
@@ -182,9 +182,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-d3b65d",
+            "agentSessionId": "s1-105284",
             "agentName": "mcp",
-            "time": "2026-12-06T13:01:31.542Z",
+            "time": "2026-12-06T13:03:55.213Z",
             "objectCount": 2
           }
         ],
@@ -238,7 +238,7 @@
         "generation": 0,
         "drawings": [
           {
-            "id": "dr_01K7JJN800BSSB44T0BVCX2NXT",
+            "id": "dr_01K7JJN800QK2K64RYXJHMNRX2",
             "rev": 8,
             "bucket": -1
           }
@@ -262,8 +262,8 @@
         },
         "motionPoints": [
           {
-            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN800812TA8N8NZFKDCZW",
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
             "kind": "key",
             "frame": 1,
             "at": [
@@ -272,8 +272,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8014K0EKT8PEP53759N",
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
             "kind": "key",
             "frame": 10,
             "at": [
@@ -282,8 +282,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN802NW3KXZDDGYQC90VW",
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
             "kind": "control",
             "frame": 13.902,
             "at": [
@@ -292,8 +292,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800H01XAMRGZCD54DS8",
-            "id": "ch_01K7JJN804WE4612FX3T7BV35E/mp_01K7JJN8030W6XVP8RD4TD49CF",
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
             "kind": "key",
             "frame": 20,
             "at": [
@@ -308,10 +308,755 @@
         "lastError": null
       },
       "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nMotion\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "alt added",
+      "path": {
+        "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+        "lockDepth": false,
+        "length": 14.022025894702201,
+        "points": [
+          {
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "kind": "control",
+            "frame": 11.65,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.66935024294777
+          },
+          {
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800XV9DHK5YSJ86QC7F",
+            "kind": "key",
+            "frame": 15.0,
+            "x": 2.6593129142588383,
+            "y": -2.1434979093379427,
+            "z": 1.327928748916754,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 10.88331515436117
+          },
+          {
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 14.022025894702201
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800G7MP1FSEBH3DP1EF"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95Q8BPEWF07RWPH23JQH6A8",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95Q8BPFKKBPPH9963HT1FFX",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 15,
+        "element": {
+          "id": "el_01K7JJN8008XBCM201N3DXD7N3",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800G7MP1FSEBH3DP1EF"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-105284",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-105284",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-105284",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:03:55.207Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-105284",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:03:55.210Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-105284",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:03:55.213Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "tool": {
+        "tool": "motion"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [],
+        "failures": [],
+        "gesture": {
+          "status": "ok"
+        },
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 0,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "motionPoints": [
+          {
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "kind": "key",
+            "frame": 1,
+            "at": [
+              210,
+              233.5
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "kind": "key",
+            "frame": 10,
+            "at": [
+              381.42857142857144,
+              187.7857142857143
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "kind": "control",
+            "frame": 11.65,
+            "at": [
+              418.00294760296515,
+              148.18488421148137
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800XV9DHK5YSJ86QC7F",
+            "kind": "key",
+            "frame": 15,
+            "at": [
+              406,
+              327
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "kind": "key",
+            "frame": 20,
+            "at": [
+              486.9230769230769,
+              233.5
+            ]
+          }
+        ],
+        "drawn": 0,
+        "residentDrawings": 0,
+        "residentBytes": 16251600,
+        "lastError": null,
+        "lastGesture": {
+          "origin": "user",
+          "tool": "motion",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 4,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 38,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.transform.set",
+              "params": {
+                "nodeIds": [
+                  "el_01K7JJN800G7MP1FSEBH3DP1EF"
+                ],
+                "target": "key",
+                "frame": 15,
+                "position": {
+                  "x": -0.6127772469357529,
+                  "y": -3.8155691604211888
+                },
+                "relative": true
+              }
+            }
+          ]
+        }
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 15\n1 selected\nAgent acting: mcp (Get application state)"
     }
   ],
   "cameraCreate": {
-    "cameraId": "el_01K7JJN800KJVBTTWTHRE2RKQC"
+    "cameraId": "el_01K7JJN8008XBCM201N3DXD7N3"
   },
   "dpr": 1,
   "bindings": [
@@ -776,6 +1521,121 @@
       "isDefault": true
     }
   ],
-  "error": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m6-c62b-r1\\\\ui-bindings\\\\window-gestures.json'",
-  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-r2d\\live.py\", line 78, in test\n    out['bindings']=await c('keymap.list',{});out['gestures']=json.loads((ROOT/'ui-bindings/window-gestures.json').read_text());await c('timeline.currentFrame.set',{'frame':15});r=rect('cameraView.canvas');a=[r['x']+r['width']*.7,r['y']+r['height']*.7];await drag(a,a,0x12);await state('alt added');out['nativeMenuActive']=bool(D.u32.GetGUIThreadInfo) if False else False\n                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\kaiga\\\\work\\\\review\\\\m6-c62b-r1\\\\ui-bindings\\\\window-gestures.json'\n"
+  "gestures": {
+    "$comment": "Gesture rows on the window and the dock (ruling D-35: a gesture row is an action entry): what the user does with the pointer outside the canvas tools' gesture table, and the commands it sends. Each row names the product files that send them; the gate (crates/executor/tests/common/parity_gate.rs) requires a call site of each command in one of those files, and the manifest carries the rows as its `windowGestures` section.",
+    "rows": [
+      {
+        "id": "dock:drop",
+        "surface": "dock",
+        "gesture": "drag a panel's tab and drop it on another area, tab group or edge (01 \u00c2\u00a75.4)",
+        "commands": [
+          "window.panel.move"
+        ],
+        "files": [
+          "desktop/src/dock/DockArea.tsx"
+        ]
+      },
+      {
+        "id": "dock:splitter",
+        "surface": "dock",
+        "gesture": "drag a splitter between dock areas (01 \u00c2\u00a75.4; SI-118)",
+        "commands": [
+          "window.panel.move"
+        ],
+        "files": [
+          "desktop/src/dock/DockArea.tsx"
+        ]
+      },
+      {
+        "id": "window:moveResize",
+        "surface": "mainWindow",
+        "gesture": "move or resize the main window by its native frame (01 \u00c2\u00a712, the geometry commands)",
+        "commands": [
+          "window.geometry.set"
+        ],
+        "files": [
+          "desktop/src-tauri/src/shell.rs"
+        ]
+      },
+      {
+        "id": "canvas:activate",
+        "surface": "canvas",
+        "gesture": "a press in a view window that is not the active view activates it (views note V9; SI-142)",
+        "commands": [
+          "view.active.set"
+        ],
+        "files": [
+          "desktop/src/canvas/CanvasView.tsx"
+        ]
+      },
+      {
+        "id": "xsheet:columnWidth",
+        "surface": "xsheet",
+        "gesture": "drag a column header's border in the Exposure Sheet (04 \u00c2\u00a712.2): a window-only drag that previews the width and sends one command at release",
+        "commands": [
+          "xsheet.columnWidth.set"
+        ],
+        "files": [
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      },
+      {
+        "id": "xsheet:lightTableMove",
+        "surface": "xsheet",
+        "gesture": "drag a static light table item to another place in the list (04 \u00c2\u00a715.3): a window-only drag, one command at release",
+        "commands": [
+          "xsheet.lightTable.move"
+        ],
+        "files": [
+          "desktop/src/xsheet/LightTablePanel.tsx"
+        ]
+      },
+      {
+        "id": "xsheet:elementListMove",
+        "surface": "xsheet",
+        "gesture": "drag an item of the Exposure Sheet's element list to another place (04 \u00c2\u00a712.6): a window-only drag, one command with the complete order at release",
+        "commands": [
+          "element.order.set"
+        ],
+        "files": [
+          "desktop/src/xsheet/ElementListPanel.tsx"
+        ]
+      },
+      {
+        "id": "functionEditor:plotClick",
+        "surface": "functionEditor",
+        "gesture": "a click on the plot with the alternate modifier: on the curve adds a key, on a key removes it (05 \u00c2\u00a711.3; SI-237, SI-241)",
+        "commands": [
+          "anim.function.key.add",
+          "anim.function.key.remove"
+        ],
+        "files": [
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+        ]
+      },
+      {
+        "id": "functionEditor:keyDrag",
+        "surface": "functionEditor",
+        "gesture": "drag a key or a handle on the plot: its value, its time with Shift (stopping one frame short of its neighbours), its handle (05 \u00c2\u00a711.3; SI-241)",
+        "commands": [
+          "anim.function.key.set"
+        ],
+        "files": [
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+        ]
+      },
+      {
+        "id": "functionEditor:duplicateDrag",
+        "surface": "functionEditor",
+        "gesture": "a horizontal drag of a key with the primary modifier duplicates it at the frame where it is released (05 \u00c2\u00a711.3; SI-241)",
+        "commands": [
+          "anim.function.key.duplicate"
+        ],
+        "files": [
+          "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+        ]
+      }
+    ]
+  },
+  "nativeMenuActive": false
 }
