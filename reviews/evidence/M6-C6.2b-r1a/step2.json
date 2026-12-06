@@ -1,0 +1,824 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "channel": "position",
+      "plot": {
+        "channel": "position",
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              630
+            ]
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              230
+            ]
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              30
+            ]
+          }
+        ],
+        "mids": [
+          {
+            "x": 151,
+            "y": 452.556
+          },
+          {
+            "x": 415,
+            "y": 129.914
+          }
+        ]
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "position.x",
+        "curveType": "spline",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": -2.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": null
+          },
+          {
+            "frame": 10.0,
+            "value": 2.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": null
+          },
+          {
+            "frame": 20.0,
+            "value": 4.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": null
+          }
+        ],
+        "pins": []
+      }
+    },
+    {
+      "channel": "velocity",
+      "plot": {
+        "channel": "velocity",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "velocity",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": [
+          {
+            "frame": 1.0,
+            "value": 0.0
+          },
+          {
+            "frame": 10.0,
+            "value": 5.537355006096039
+          },
+          {
+            "frame": 20.0,
+            "value": 7.9868447488791965
+          }
+        ]
+      }
+    },
+    {
+      "channel": "pivot.x",
+      "plot": {
+        "channel": "pivot.x",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "pivot.x",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": []
+      }
+    },
+    {
+      "channel": "pivot.y",
+      "plot": {
+        "channel": "pivot.y",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "pivot.y",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": []
+      }
+    },
+    {
+      "channel": "rotation",
+      "plot": {
+        "channel": "rotation",
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              630
+            ]
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              30
+            ]
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              430
+            ]
+          }
+        ],
+        "mids": [
+          {
+            "x": 151,
+            "y": 330.586
+          },
+          {
+            "x": 415,
+            "y": 230.172
+          }
+        ]
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      }
+    },
+    {
+      "channel": "scale.x",
+      "plot": {
+        "channel": "scale.x",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "scale.x",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": []
+      }
+    },
+    {
+      "channel": "scale.y",
+      "plot": {
+        "channel": "scale.y",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "scale.y",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": []
+      }
+    },
+    {
+      "channel": "skew",
+      "plot": {
+        "channel": "skew",
+        "keys": [],
+        "mids": []
+      },
+      "agent": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "skew",
+        "curveType": "interpolation",
+        "keys": [],
+        "pins": []
+      }
+    },
+    {
+      "typeAfter": {
+        "nodeId": "el_01K7JJN800F2Z77R2ZG81SX513",
+        "channel": "rotation",
+        "curveType": "spline",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN8000BVEQ67KNJNRZPNJ"
+  },
+  "dpr": 1,
+  "options": [
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.curveType",
+      "options": [
+        {
+          "value": "spline",
+          "disabled": false,
+          "text": "spline"
+        },
+        {
+          "value": "interpolation",
+          "disabled": false,
+          "text": "interpolation"
+        },
+        {
+          "value": "velocityBased",
+          "disabled": false,
+          "text": "velocityBased"
+        }
+      ]
+    },
+    {
+      "id": "functionEditor.channel",
+      "options": [
+        {
+          "value": "position",
+          "disabled": false,
+          "text": "position"
+        },
+        {
+          "value": "velocity",
+          "disabled": false,
+          "text": "velocity"
+        },
+        {
+          "value": "pivot.x",
+          "disabled": false,
+          "text": "pivot.x"
+        },
+        {
+          "value": "pivot.y",
+          "disabled": false,
+          "text": "pivot.y"
+        },
+        {
+          "value": "rotation",
+          "disabled": false,
+          "text": "rotation"
+        },
+        {
+          "value": "scale.x",
+          "disabled": false,
+          "text": "scale.x"
+        },
+        {
+          "value": "scale.y",
+          "disabled": false,
+          "text": "scale.y"
+        },
+        {
+          "value": "skew",
+          "disabled": false,
+          "text": "skew"
+        }
+      ]
+    }
+  ],
+  "error": "page script failed: {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 78, 'scriptId': '219', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': \"TypeError: Cannot read properties of null (reading 'options')\\n    at <anonymous>:1:79\", 'objectId': '-7231773521228980639.2.2'}}"
+}

@@ -1,0 +1,904 @@
+{
+  "step": 8,
+  "checks": [
+    {
+      "label": "before",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M953XG9P9Z3M4Z7NAM2635S4",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800SS8ZCXZXP755Y7C2",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800X1V8B5QSAGDVA9VM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.534Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.538Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.557Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "exposures": {
+        "sceneId": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+        "rev": 9,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007NPV8HC94A6P69HJ",
+                "from": 1,
+                "to": 5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "released",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 41,
+          "firstFrame": 1.0,
+          "lastFrame": 41.0,
+          "channels": [
+            "position"
+          ],
+          "sha256": "9e0c10afecc5246cd8705ef466a9aa29644467d5e6116b029111f987aa82cb5f",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 41.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M953XG9P9Z3M4Z7NAM2635S4",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 41,
+        "element": {
+          "id": "el_01K7JJN800SS8ZCXZXP755Y7C2",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800X1V8B5QSAGDVA9VM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.534Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.538Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.557Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "exposures": {
+        "sceneId": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+        "rev": 14,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007NPV8HC94A6P69HJ",
+                "from": 1,
+                "to": 41
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "append",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 81,
+          "firstFrame": 1.0,
+          "lastFrame": 81.0,
+          "channels": [
+            "position"
+          ],
+          "sha256": "58e34fb1d121d9e75ac313c4c29bc24c2b0e5d997d84fce6d746c923dae250ac",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 81.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M953XG9P9Z3M4Z7NAM2635S4",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+          "name": "Scene-1",
+          "frameCount": 81
+        },
+        "frame": 81,
+        "element": {
+          "id": "el_01K7JJN800SS8ZCXZXP755Y7C2",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800X1V8B5QSAGDVA9VM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.534Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.538Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.557Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 14
+      },
+      "exposures": {
+        "sceneId": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+        "rev": 15,
+        "sceneLength": 81,
+        "from": 1,
+        "to": 81,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007NPV8HC94A6P69HJ",
+                "from": 1,
+                "to": 81
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "overwrite",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 60,
+          "firstFrame": 1.0,
+          "lastFrame": 60.0,
+          "channels": [
+            "position"
+          ],
+          "sha256": "cb419d5710501e74762e7d40f4ca5d5d02e22408ccdc381332315cf0b6a44295",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 60.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M953XG9P9Z3M4Z7NAM2635S4",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+          "name": "Scene-1",
+          "frameCount": 81
+        },
+        "frame": 60,
+        "element": {
+          "id": "el_01K7JJN800SS8ZCXZXP755Y7C2",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800X1V8B5QSAGDVA9VM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.534Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.538Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-852680",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:25:56.557Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 15,
+        "cleanPosition": 0,
+        "total": 15
+      },
+      "exposures": {
+        "sceneId": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+        "rev": 15,
+        "sceneLength": 81,
+        "from": 1,
+        "to": 81,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN8007NPV8HC94A6P69HJ",
+                "from": 1,
+                "to": 81
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800SS8ZCXZXP755Y7C2"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN8007NPV8HC94A6P69HJ",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "dragSeconds": 1.702999999979511,
+  "firstPath": {
+    "nodeId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+    "lockDepth": false,
+    "length": 0.2293628362164937,
+    "points": {
+      "count": 41,
+      "firstFrame": 1.0,
+      "lastFrame": 41.0,
+      "channels": [],
+      "sha256": "e200fe13d2daaced7b6d3bf6ad770585563129dde02232919df086cf9e85b058",
+      "samples": [
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN800STBG076EYYJQ9J3G",
+          "kind": "key",
+          "frame": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.0
+        },
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN8183YBN85M16QFY3JTE",
+          "kind": "key",
+          "frame": 41.0,
+          "x": 0.22500000000000003,
+          "y": -0.043750000000000004,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.2293628362164937
+        }
+      ]
+    }
+  },
+  "extraDragSeconds": [
+    1.672000000020489,
+    1.6869999999180436
+  ],
+  "appendPath": {
+    "nodeId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+    "lockDepth": false,
+    "length": 0.38846186198346566,
+    "points": {
+      "count": 81,
+      "firstFrame": 1.0,
+      "lastFrame": 81.0,
+      "channels": [],
+      "sha256": "36e76e8a7bab306132a02ef058f9900777e46e219ab4e045d6d291e44c0b5b40",
+      "samples": [
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN800STBG076EYYJQ9J3G",
+          "kind": "key",
+          "frame": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.0
+        },
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN818FDEQ2E4HRE18430F",
+          "kind": "key",
+          "frame": 81.0,
+          "x": 0.09467370779859693,
+          "y": -0.13500545222634378,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.38846186198346566
+        }
+      ]
+    }
+  },
+  "overwriteBefore": {
+    "project": {
+      "id": "pr_01M953XG9P9Z3M4Z7NAM2635S4",
+      "name": "Live B",
+      "path": null,
+      "dirty": true,
+      "globalLibraryDirty": false,
+      "readOnly": false
+    },
+    "scene": {
+      "id": "sc_01M953XG9P9Z3M4Z7NAM2635X8",
+      "name": "Scene-1",
+      "frameCount": 81
+    },
+    "frame": 20,
+    "element": {
+      "id": "el_01K7JJN800SS8ZCXZXP755Y7C2",
+      "name": "Live camera",
+      "type": "camera"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+      "viewId": "cameraView",
+      "panelId": "cameraView",
+      "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+      "context": "staging",
+      "ids": [
+        "el_01K7JJN800X1V8B5QSAGDVA9VM"
+      ],
+      "kinds": [
+        "element"
+      ]
+    },
+    "workspace": {
+      "name": "Default",
+      "modified": true
+    },
+    "playback": {
+      "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "fullScreen": false
+  },
+  "overwritePath": {
+    "nodeId": "el_01K7JJN800X1V8B5QSAGDVA9VM",
+    "lockDepth": false,
+    "length": 0.2679235131902352,
+    "points": {
+      "count": 60,
+      "firstFrame": 1.0,
+      "lastFrame": 60.0,
+      "channels": [],
+      "sha256": "307add3ddf1150608972a22d3915165b8270a02c80b6ed50838a9b805bbe9d98",
+      "samples": [
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN800STBG076EYYJQ9J3G",
+          "kind": "key",
+          "frame": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.0
+        },
+        {
+          "id": "ch_01K7JJN819BPBH84FWVAZXRGSM/mp_01K7JJN8182KWDW2VK9NKX84Q9",
+          "kind": "key",
+          "frame": 60.0,
+          "x": -0.023920862289539352,
+          "y": -0.11269247874149528,
+          "z": 0.0,
+          "tension": 1.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constantSegment": false,
+          "lockDepth": false,
+          "arcLength": 0.2679235131902352
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "appendPreservesBefore41": true,
+    "overwritePreservesBefore20": true
+  }
+}

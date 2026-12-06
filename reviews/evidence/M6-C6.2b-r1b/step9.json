@@ -1,0 +1,3940 @@
+{
+  "step": 9,
+  "checks": [
+    {
+      "label": "before",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": []
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M9542ZYKTRBDEQC7ECABXFBQ",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800DD5F3S29H3WKMK4A",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8006EYR42BMT7MRQ6QA"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.409Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.415Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.456Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "exposures": {
+        "sceneId": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+        "rev": 9,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X7MQA74RFWDRK428",
+                "from": 1,
+                "to": 5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "released",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 41,
+          "firstFrame": 1.0,
+          "lastFrame": 41.0,
+          "channels": [
+            "scale.x",
+            "scale.y"
+          ],
+          "sha256": "fd778abfbff8a7547d88ae5932b330347575731e62af4f8727ee93b5aa3b4668",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 41.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M9542ZYKTRBDEQC7ECABXFBQ",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 41,
+        "element": {
+          "id": "el_01K7JJN800DD5F3S29H3WKMK4A",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8006EYR42BMT7MRQ6QA"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.409Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.415Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.456Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 13,
+        "cleanPosition": 0,
+        "total": 13
+      },
+      "exposures": {
+        "sceneId": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+        "rev": 14,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X7MQA74RFWDRK428",
+                "from": 1,
+                "to": 41
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "side",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 41,
+          "firstFrame": 1.0,
+          "lastFrame": 41.0,
+          "channels": [
+            "scale.x",
+            "scale.y"
+          ],
+          "sha256": "fd778abfbff8a7547d88ae5932b330347575731e62af4f8727ee93b5aa3b4668",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 41.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M9542ZYKTRBDEQC7ECABXFBQ",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 41,
+        "element": {
+          "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+          "name": "Live drawing",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800X7MQA74RFWDRK428",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8006EYR42BMT7MRQ6QA"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.409Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.415Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.456Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 14
+      },
+      "exposures": {
+        "sceneId": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+        "rev": 14,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X7MQA74RFWDRK428",
+                "from": 1,
+                "to": 41
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "rotate",
+      "evaluated": {
+        "frames": [
+          {
+            "frame": 1.0,
+            "nodes": [
+              {
+                "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+                "kind": "drawing",
+                "localFrame": 1.0,
+                "animated": {
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  },
+                  "rotation": 0.0,
+                  "scale": {
+                    "x": 1.0,
+                    "y": 1.0
+                  },
+                  "skew": 0.0,
+                  "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "velocity": 0.0,
+                  "orientAngle": 0.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "keys": {
+        "keys": {
+          "count": 41,
+          "firstFrame": 1.0,
+          "lastFrame": 41.0,
+          "channels": [
+            "scale.x",
+            "scale.y"
+          ],
+          "sha256": "fd778abfbff8a7547d88ae5932b330347575731e62af4f8727ee93b5aa3b4668",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 41.0,
+              "channels": [
+                "scale.x",
+                "scale.y"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M9542ZYKTRBDEQC7ECABXFBQ",
+          "name": "Live B",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+          "name": "Live drawing",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800X7MQA74RFWDRK428",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "cameraView",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8006EYR42BMT7MRQ6QA"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "fullScreen": false
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.409Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.415Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-73de5c",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:28:56.456Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 14,
+        "cleanPosition": 0,
+        "total": 14
+      },
+      "exposures": {
+        "sceneId": "sc_01M9542ZYKTRBDEQC7ECABXFFV",
+        "rev": 14,
+        "sceneLength": 48,
+        "from": 1,
+        "to": 48,
+        "columns": [
+          {
+            "elementId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "name": "Live drawing",
+            "elementType": "drawing",
+            "visible": true,
+            "exposures": [
+              {
+                "drawing": "1",
+                "drawingId": "dr_01K7JJN800X7MQA74RFWDRK428",
+                "from": 1,
+                "to": 41
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800DD5F3S29H3WKMK4A"
+  },
+  "dpr": 1,
+  "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800X7MQA74RFWDRK428",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null
+  },
+  "dragSeconds": 1.718000000109896,
+  "cornerFunctions": [
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.x",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "2e6d9cc50dff271e8ca3a3b531f043babc5f690225a8af0fa541a4d45c5b2e2f",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.279030664248627,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.y",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "2e6d9cc50dff271e8ca3a3b531f043babc5f690225a8af0fa541a4d45c5b2e2f",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.279030664248627,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "rotation",
+      "curveType": "interpolation",
+      "keys": [],
+      "pins": []
+    }
+  ],
+  "sideHeld": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800X7MQA74RFWDRK428",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": true,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "record",
+      "view": "cameraView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "events": [
+        {
+          "type": "down",
+          "x": 682,
+          "y": 295,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        {
+          "type": "move",
+          "x": 682,
+          "y": 295,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 295,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 295,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 296,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 296,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 296,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 296,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 296,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 296,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 296,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 296,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 296,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 296,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 297,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 297,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 297,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 298,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 298,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 298,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 298,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 298,
+          "modifiers": [],
+          "dt": 15,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 298,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 298,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 298,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 298,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 298,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 298,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 701,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 701,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 701,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 702,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 702,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 702,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 703,
+          "y": 299,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 703,
+          "y": 299,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 703,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 704,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 704,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 705,
+          "y": 300,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 705,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 705,
+          "y": 300,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 706,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 706,
+          "y": 300,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 706,
+          "y": 300,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 707,
+          "y": 300,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 707,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 707,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 708,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 708,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 708,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 709,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 709,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 709,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 710,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 710,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 711,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 711,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 711,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 712,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 712,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 712,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 713,
+          "y": 301,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 713,
+          "y": 301,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 713,
+          "y": 302,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 714,
+          "y": 302,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 714,
+          "y": 302,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 714,
+          "y": 302,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 715,
+          "y": 302,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 715,
+          "y": 302,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 715,
+          "y": 302,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 716,
+          "y": 302,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 716,
+          "y": 302,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 717,
+          "y": 302,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 717,
+          "y": 303,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 717,
+          "y": 303,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 718,
+          "y": 303,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 718,
+          "y": 303,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "up",
+          "x": 718,
+          "y": 303,
+          "modifiers": [],
+          "dt": 11,
+          "pressure": 1
+        }
+      ],
+      "eventCount": 104,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "anim.record.run",
+          "params": {
+            "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "kind": "scale",
+            "handle": "corner",
+            "startFrame": 1,
+            "samples": [
+              {
+                "t": 0,
+                "x": 0.6375000000000002,
+                "y": -0.43750000000000006
+              },
+              {
+                "t": 0.016,
+                "x": 0.6375000000000002,
+                "y": -0.43750000000000006
+              },
+              {
+                "t": 0.032,
+                "x": 0.6437500000000002,
+                "y": -0.43750000000000006
+              },
+              {
+                "t": 0.049,
+                "x": 0.6437500000000002,
+                "y": -0.43750000000000006
+              },
+              {
+                "t": 0.066,
+                "x": 0.6437500000000002,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.083,
+                "x": 0.6500000000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.099,
+                "x": 0.6500000000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.116,
+                "x": 0.6500000000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.132,
+                "x": 0.6562500000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.149,
+                "x": 0.6562500000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.165,
+                "x": 0.6562500000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.182,
+                "x": 0.6625000000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.198,
+                "x": 0.6625000000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.216,
+                "x": 0.6687500000000001,
+                "y": -0.44375000000000003
+              },
+              {
+                "t": 0.232,
+                "x": 0.6687500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.249,
+                "x": 0.6687500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.265,
+                "x": 0.6750000000000002,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.282,
+                "x": 0.6750000000000002,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.298,
+                "x": 0.6750000000000002,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.315,
+                "x": 0.6812500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.331,
+                "x": 0.6812500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.348,
+                "x": 0.6812500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.364,
+                "x": 0.6875000000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.381,
+                "x": 0.6875000000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.397,
+                "x": 0.6875000000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.414,
+                "x": 0.6937500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.43,
+                "x": 0.6937500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.448,
+                "x": 0.6937500000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.464,
+                "x": 0.7000000000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.481,
+                "x": 0.7000000000000001,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.497,
+                "x": 0.7062500000000002,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.514,
+                "x": 0.7062500000000002,
+                "y": -0.45000000000000007
+              },
+              {
+                "t": 0.53,
+                "x": 0.7062500000000002,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.547,
+                "x": 0.7125000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.563,
+                "x": 0.7125000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.581,
+                "x": 0.7125000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.596,
+                "x": 0.7187500000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.613,
+                "x": 0.7187500000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.629,
+                "x": 0.7187500000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.646,
+                "x": 0.7250000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.662,
+                "x": 0.7250000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.679,
+                "x": 0.7250000000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.695,
+                "x": 0.7312500000000001,
+                "y": -0.45625000000000004
+              },
+              {
+                "t": 0.712,
+                "x": 0.7312500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.728,
+                "x": 0.7312500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.745,
+                "x": 0.7375000000000002,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.761,
+                "x": 0.7375000000000002,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.778,
+                "x": 0.7437500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.794,
+                "x": 0.7437500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.811,
+                "x": 0.7437500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.827,
+                "x": 0.7500000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.844,
+                "x": 0.7500000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.86,
+                "x": 0.7500000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.877,
+                "x": 0.7562500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.893,
+                "x": 0.7562500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.91,
+                "x": 0.7562500000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.926,
+                "x": 0.7625000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.943,
+                "x": 0.7625000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.959,
+                "x": 0.7625000000000001,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.976,
+                "x": 0.7687500000000002,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 0.992,
+                "x": 0.7687500000000002,
+                "y": -0.4625000000000001
+              },
+              {
+                "t": 1.009,
+                "x": 0.7687500000000002,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.026,
+                "x": 0.7750000000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.043,
+                "x": 0.7750000000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.059,
+                "x": 0.7812500000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.076,
+                "x": 0.7812500000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.092,
+                "x": 0.7812500000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.109,
+                "x": 0.7875000000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.125,
+                "x": 0.7875000000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.142,
+                "x": 0.7875000000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.158,
+                "x": 0.7937500000000001,
+                "y": -0.46875000000000006
+              },
+              {
+                "t": 1.175,
+                "x": 0.7937500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.191,
+                "x": 0.7937500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.208,
+                "x": 0.8000000000000002,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.224,
+                "x": 0.8000000000000002,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.241,
+                "x": 0.8000000000000002,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.257,
+                "x": 0.8062500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.274,
+                "x": 0.8062500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.29,
+                "x": 0.8062500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.307,
+                "x": 0.8125000000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.323,
+                "x": 0.8125000000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.34,
+                "x": 0.8187500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.356,
+                "x": 0.8187500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.373,
+                "x": 0.8187500000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.389,
+                "x": 0.8250000000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.406,
+                "x": 0.8250000000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.422,
+                "x": 0.8250000000000001,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.439,
+                "x": 0.8312500000000002,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.455,
+                "x": 0.8312500000000002,
+                "y": -0.47500000000000003
+              },
+              {
+                "t": 1.472,
+                "x": 0.8312500000000002,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.488,
+                "x": 0.8375000000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.505,
+                "x": 0.8375000000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.521,
+                "x": 0.8375000000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.538,
+                "x": 0.8437500000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.554,
+                "x": 0.8437500000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.572,
+                "x": 0.8437500000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.588,
+                "x": 0.8500000000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.605,
+                "x": 0.8500000000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.622,
+                "x": 0.8562500000000001,
+                "y": -0.48125000000000007
+              },
+              {
+                "t": 1.639,
+                "x": 0.8562500000000001,
+                "y": -0.48750000000000004
+              },
+              {
+                "t": 1.656,
+                "x": 0.8562500000000001,
+                "y": -0.48750000000000004
+              },
+              {
+                "t": 1.672,
+                "x": 0.8625000000000002,
+                "y": -0.48750000000000004
+              },
+              {
+                "t": 1.689,
+                "x": 0.8625000000000002,
+                "y": -0.48750000000000004
+              },
+              {
+                "t": 1.7,
+                "x": 0.8625000000000002,
+                "y": -0.48750000000000004
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "sideStart": {
+    "box": [
+      477.6,
+      154.60000000000002,
+      682.4,
+      295.4
+    ],
+    "point": [
+      802.4,
+      309.0
+    ],
+    "rect": {
+      "x": 120,
+      "y": 84,
+      "width": 1160,
+      "height": 450,
+      "top": 84,
+      "right": 1280,
+      "bottom": 534,
+      "left": 120
+    }
+  },
+  "sideSeconds": 1.702999999979511,
+  "sideFunctions": [
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.x",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "392657a4f3224b64f17b4e59a0d5c949576025bc30bf39de9c978ddae43b92e5",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.176470588235294,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.y",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "2e6d9cc50dff271e8ca3a3b531f043babc5f690225a8af0fa541a4d45c5b2e2f",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.279030664248627,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "rotation",
+      "curveType": "interpolation",
+      "keys": [],
+      "pins": []
+    }
+  ],
+  "rotateHeld": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800X7MQA74RFWDRK428",
+        "rev": 8,
+        "bucket": 1
+      }
+    ],
+    "failures": [],
+    "gesture": {
+      "status": "ok"
+    },
+    "selection": {
+      "objects": 0,
+      "handles": 8,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 1,
+      "boxes": 1,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "furniture": {
+      "tool": "scene:record",
+      "box": [
+        477.6,
+        154.60000000000002,
+        682.4,
+        295.4
+      ]
+    },
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 41769448,
+    "lastError": null,
+    "lastGesture": {
+      "origin": "user",
+      "tool": "record",
+      "view": "cameraView",
+      "pointerType": "mouse",
+      "drawingToView": [
+        1.5999999999999999,
+        0,
+        0,
+        -1.5999999999999999,
+        580,
+        225
+      ],
+      "events": [
+        {
+          "type": "down",
+          "x": 682,
+          "y": 225,
+          "modifiers": [],
+          "dt": 0,
+          "pressure": 1,
+          "button": "left"
+        },
+        {
+          "type": "move",
+          "x": 682,
+          "y": 225,
+          "modifiers": [],
+          "dt": 6,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 682,
+          "y": 225,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 682,
+          "y": 225,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 225,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 225,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 225,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 225,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 683,
+          "y": 225,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 225,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 226,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 226,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 226,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 226,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 684,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 227,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 685,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 686,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 687,
+          "y": 227,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 227,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 228,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 228,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 228,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 228,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 228,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 688,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 689,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 690,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 691,
+          "y": 229,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 229,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 230,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 230,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 230,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 230,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 230,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 692,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 231,
+          "modifiers": [],
+          "dt": 18,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 693,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 694,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 695,
+          "y": 231,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 231,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 232,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 232,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 232,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 232,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 696,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 697,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 698,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 699,
+          "y": 233,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 233,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 234,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 234,
+          "modifiers": [],
+          "dt": 17,
+          "pressure": 1
+        },
+        {
+          "type": "move",
+          "x": 700,
+          "y": 234,
+          "modifiers": [],
+          "dt": 16,
+          "pressure": 1
+        },
+        {
+          "type": "up",
+          "x": 700,
+          "y": 234,
+          "modifiers": [],
+          "dt": 14,
+          "pressure": 1
+        }
+      ],
+      "eventCount": 104,
+      "status": "ok",
+      "code": null,
+      "commands": [
+        {
+          "commandId": "anim.record.run",
+          "params": {
+            "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+            "kind": "scale",
+            "handle": "horizontal",
+            "startFrame": 1,
+            "samples": [
+              {
+                "t": 0,
+                "x": 0.6375000000000002,
+                "y": 0
+              },
+              {
+                "t": 0.006,
+                "x": 0.6375000000000002,
+                "y": 0
+              },
+              {
+                "t": 0.022,
+                "x": 0.6375000000000002,
+                "y": 0
+              },
+              {
+                "t": 0.039,
+                "x": 0.6375000000000002,
+                "y": 0
+              },
+              {
+                "t": 0.055,
+                "x": 0.6437500000000002,
+                "y": 0
+              },
+              {
+                "t": 0.072,
+                "x": 0.6437500000000002,
+                "y": 0
+              },
+              {
+                "t": 0.088,
+                "x": 0.6437500000000002,
+                "y": 0
+              },
+              {
+                "t": 0.105,
+                "x": 0.6437500000000002,
+                "y": 0
+              },
+              {
+                "t": 0.121,
+                "x": 0.6437500000000002,
+                "y": 0
+              },
+              {
+                "t": 0.139,
+                "x": 0.6500000000000001,
+                "y": 0
+              },
+              {
+                "t": 0.155,
+                "x": 0.6500000000000001,
+                "y": -0.006250000000000001
+              },
+              {
+                "t": 0.172,
+                "x": 0.6500000000000001,
+                "y": -0.006250000000000001
+              },
+              {
+                "t": 0.189,
+                "x": 0.6500000000000001,
+                "y": -0.006250000000000001
+              },
+              {
+                "t": 0.206,
+                "x": 0.6500000000000001,
+                "y": -0.006250000000000001
+              },
+              {
+                "t": 0.222,
+                "x": 0.6500000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.239,
+                "x": 0.6562500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.255,
+                "x": 0.6562500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.273,
+                "x": 0.6562500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.289,
+                "x": 0.6562500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.306,
+                "x": 0.6562500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.322,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.339,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.355,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.372,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.388,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.405,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.421,
+                "x": 0.6625000000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.438,
+                "x": 0.6687500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.454,
+                "x": 0.6687500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.471,
+                "x": 0.6687500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.487,
+                "x": 0.6687500000000001,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.504,
+                "x": 0.6750000000000002,
+                "y": -0.012500000000000002
+              },
+              {
+                "t": 0.52,
+                "x": 0.6750000000000002,
+                "y": -0.018750000000000003
+              },
+              {
+                "t": 0.537,
+                "x": 0.6750000000000002,
+                "y": -0.018750000000000003
+              },
+              {
+                "t": 0.553,
+                "x": 0.6750000000000002,
+                "y": -0.018750000000000003
+              },
+              {
+                "t": 0.57,
+                "x": 0.6750000000000002,
+                "y": -0.018750000000000003
+              },
+              {
+                "t": 0.586,
+                "x": 0.6750000000000002,
+                "y": -0.018750000000000003
+              },
+              {
+                "t": 0.603,
+                "x": 0.6750000000000002,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.619,
+                "x": 0.6812500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.636,
+                "x": 0.6812500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.652,
+                "x": 0.6812500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.669,
+                "x": 0.6812500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.685,
+                "x": 0.6812500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.702,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.718,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.735,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.751,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.768,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.784,
+                "x": 0.6875000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.801,
+                "x": 0.6937500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.817,
+                "x": 0.6937500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.834,
+                "x": 0.6937500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.85,
+                "x": 0.6937500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.867,
+                "x": 0.6937500000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.883,
+                "x": 0.7000000000000001,
+                "y": -0.025000000000000005
+              },
+              {
+                "t": 0.9,
+                "x": 0.7000000000000001,
+                "y": -0.03125
+              },
+              {
+                "t": 0.916,
+                "x": 0.7000000000000001,
+                "y": -0.03125
+              },
+              {
+                "t": 0.933,
+                "x": 0.7000000000000001,
+                "y": -0.03125
+              },
+              {
+                "t": 0.949,
+                "x": 0.7000000000000001,
+                "y": -0.03125
+              },
+              {
+                "t": 0.966,
+                "x": 0.7000000000000001,
+                "y": -0.03125
+              },
+              {
+                "t": 0.982,
+                "x": 0.7000000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 0.999,
+                "x": 0.7062500000000002,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.015,
+                "x": 0.7062500000000002,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.033,
+                "x": 0.7062500000000002,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.049,
+                "x": 0.7062500000000002,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.066,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.082,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.099,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.115,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.132,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.148,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.165,
+                "x": 0.7125000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.181,
+                "x": 0.7187500000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.198,
+                "x": 0.7187500000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.214,
+                "x": 0.7187500000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.231,
+                "x": 0.7187500000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.247,
+                "x": 0.7187500000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.264,
+                "x": 0.7250000000000001,
+                "y": -0.037500000000000006
+              },
+              {
+                "t": 1.28,
+                "x": 0.7250000000000001,
+                "y": -0.043750000000000004
+              },
+              {
+                "t": 1.297,
+                "x": 0.7250000000000001,
+                "y": -0.043750000000000004
+              },
+              {
+                "t": 1.313,
+                "x": 0.7250000000000001,
+                "y": -0.043750000000000004
+              },
+              {
+                "t": 1.33,
+                "x": 0.7250000000000001,
+                "y": -0.043750000000000004
+              },
+              {
+                "t": 1.346,
+                "x": 0.7250000000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.363,
+                "x": 0.7312500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.379,
+                "x": 0.7312500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.396,
+                "x": 0.7312500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.412,
+                "x": 0.7312500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.429,
+                "x": 0.7312500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.445,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.462,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.478,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.495,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.511,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.528,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.545,
+                "x": 0.7375000000000002,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.562,
+                "x": 0.7437500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.578,
+                "x": 0.7437500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.595,
+                "x": 0.7437500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.611,
+                "x": 0.7437500000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.628,
+                "x": 0.7500000000000001,
+                "y": -0.05000000000000001
+              },
+              {
+                "t": 1.645,
+                "x": 0.7500000000000001,
+                "y": -0.05625000000000001
+              },
+              {
+                "t": 1.662,
+                "x": 0.7500000000000001,
+                "y": -0.05625000000000001
+              },
+              {
+                "t": 1.678,
+                "x": 0.7500000000000001,
+                "y": -0.05625000000000001
+              },
+              {
+                "t": 1.692,
+                "x": 0.7500000000000001,
+                "y": -0.05625000000000001
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "rotateStart": {
+    "box": [
+      445.7236960764474,
+      115.40471015021295,
+      714.2763039235526,
+      334.59528984978704
+    ],
+    "point": [
+      842.2763039235526,
+      191.40471015021296
+    ],
+    "rect": {
+      "x": 120,
+      "y": 84,
+      "width": 1160,
+      "height": 450,
+      "top": 84,
+      "right": 1280,
+      "bottom": 534,
+      "left": 120
+    }
+  },
+  "rotateSeconds": 1.702999999979511,
+  "rotateFunctions": [
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.x",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "392657a4f3224b64f17b4e59a0d5c949576025bc30bf39de9c978ddae43b92e5",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.176470588235294,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "scale.y",
+      "curveType": "interpolation",
+      "keys": {
+        "count": 41,
+        "firstFrame": 1.0,
+        "lastFrame": 41.0,
+        "channels": [],
+        "sha256": "2e6d9cc50dff271e8ca3a3b531f043babc5f690225a8af0fa541a4d45c5b2e2f",
+        "samples": [
+          {
+            "frame": 1.0,
+            "value": 1.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 41.0,
+            "value": 1.279030664248627,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ]
+      },
+      "pins": []
+    },
+    {
+      "nodeId": "el_01K7JJN8006EYR42BMT7MRQ6QA",
+      "channel": "rotation",
+      "curveType": "interpolation",
+      "keys": [],
+      "pins": []
+    }
+  ],
+  "comparisons": {
+    "cornerScaleXYEqual": true,
+    "sideRetainsY": true,
+    "rotationAttemptRetainsScales": true
+  }
+}
