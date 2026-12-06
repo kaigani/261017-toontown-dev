@@ -70,6 +70,11 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   rests over a toolbar button, the status bar's description stays empty until the pointer moves; 01 line 876 would
   have it name the button under the pointer (C6.1c round 3, step 5; an observation, not a finding).
 
+- **Owned by M11 C11.1 (ruling F-85 option b):** a smaller function plot answer. The window's plot read of a
+  1,000-key channel at 1,000 columns carries about 190 KB (the curve once a column, the keys with their handles); the
+  curve as rounded or binary numbers would cut the transfer and the host's serialisation. The read's bound is 33 ms
+  (F-85); C6.2b measured 27.5 to 30.3 ms p95 on the efficiency cores (`reviews/M6-C6.2b-handoff.md` §6).
+
 ## 4. The spec issues M6 raised (SI-225 onward)
 
 | SI | Interim decision | Question for the user |
@@ -90,6 +95,9 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-238 | the recording options per user in the settings store, no 01 §7.3 key (ruling F-64) | add three keys to 01 §7.3? |
 | SI-240 | a recording onto a `velocityBased` channel with earlier keys keeps the curve type, exact at each recorded frame (ruling F-68) | refuse, convert or keep? |
 | SI-239 | `anim.point.paste` answers `applied: [property]`, `skipped: [{property, reason, pointIds}]` (ruling F-66) | confirm the element types of the row's two arrays? |
+| SI-241 | the function editor's remove, duplicate and timing modifiers: Alt+click removes, primary+drag duplicates, Shift+drag moves in time (interim) | which keys? |
+| SI-243 | Add Default Keyframe is 05's Add keyframe (`anim.key.add` at the row's or the clicked frame) | or the channels' default values? |
+| SI-244 | Cut Special in the scene: the window sends `anim.channel.cut`; an agent's `edit.cutSpecial` in the staging context refuses, naming it (ruling F-88, interim) | should `edit.cutSpecial` take channels there, or refuse? |
 
 ## 5. Other questions for the user
 
@@ -163,6 +171,10 @@ Windows run passes 55 minutes, its test step is split into two jobs by crate or 
   facts in one per-frame notice, in place of several reads, changes that design and goes to M11 C11.1. On a GPU-less
   runner the D-39 playStop row's time ranged from 9.7 to 503.1 s. C6.2b bounds the queue (one read in flight per
   component and kind, F-82 item 3); this item is the cut in the reads themselves.
+- **The function editor's drag preview on a very long channel (ruling F-86).** A key drag previews through one read a
+  move. On a 1,000-key channel that read takes about 43 ms p95 on the efficiency cores (about 22 ms on the performance
+  cores), so the preview shows every second or third move; the newest position always wins, so it never falls behind.
+  At the sample scene's size (10 keys) it is within one display frame (5 ms).
 - **Top / Side navigation at a thinning-bucket crossing (ruling F-76; M11 C11.1).** On the plan's scene the work per
   frame while navigating is **not reliably met on either core type** (ruling F-83 item 4): 6.4 to 9.0 / 9.7 to 15.7 ms
   p95 (performance / efficiency cores) against 8 ms. That spans the builder's receipts (C6.1c handoff §4: 8.4 / 12.9;

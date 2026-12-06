@@ -3101,6 +3101,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   staging context is unchanged: it cuts the nodes.
 - **Question:** should `edit.cutSpecial` in the staging context take channels (and do the channel cut itself), or
   refuse there and point to `anim.channel.cut`?
+- **Interim ruling (F-88, until the user rules):** an agent's `edit.cutSpecial` in the staging context refuses, with a
+  message naming `anim.channel.cut`; it never cuts the nodes. No parameter or result of the command changes (D-57). The
+  window is unaffected (its Cut Special there sends `anim.channel.cut`).
 
 ## Spec A additions proposed by M4, for the user
 
