@@ -1407,21 +1407,18 @@ impl ExecutorHandle {
                 .unwrap_or_else(|| Err(crate::cx::no_project()))?;
             // Ruling F-85 (c): a plain read (no preview) is read from the session as it is, outside a staged run; the
             // staging is for the preview's dry run only.
-            if preview.is_none() {
+            let Some((command, params)) = preview else {
                 return core
                     .with_lent_session(|cx| crate::commands::function_editor::plot(cx, &req))
                     .unwrap_or_else(|| Err(crate::cx::no_project()));
-            }
-            let command = "anim.function.key.set";
+            };
             let entry = core
                 .registry()
                 .get(command)
                 .copied()
                 .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
             let env = core.run_staged(&crate::types::Origin::User, command, entry.id(), "plot", true, |cx| {
-                if let Some(params) = preview {
-                    crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
-                }
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
                 crate::commands::function_editor::plot(cx, &req)
             });
             match env.error {

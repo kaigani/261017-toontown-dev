@@ -1243,6 +1243,7 @@ async function surfaces(): Promise<Surface[]> {
     nodeId: 'el_bob',
     channel: 'rotation',
     projection: '',
+    staticOffset: 0,
     frames: [0, 40],
     values: [-10, 10],
     width: 400,

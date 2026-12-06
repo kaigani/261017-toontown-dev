@@ -3,7 +3,16 @@
 // (SI-237, SI-241) and the dragged key's edit (a timing drag stops one frame short of its neighbours, 05 §11.3).
 import { describe, expect, it } from 'vitest';
 
-import { dragEdit, editorStateOf, functionOf, plotAction } from './editor';
+import {
+  dragEdit,
+  editorStateOf,
+  functionOf,
+  grabbedOf,
+  handleFields,
+  handleOffset,
+  plotAction,
+  regrab,
+} from './editor';
 import { drawPlot, frameAt, hitTest, parsePlot, timingRange, valueAt, type PlotContext } from './plot';
 
 const answer = {
@@ -83,9 +92,13 @@ describe('the function editor plot (05 §11.2)', () => {
 
   it('draws the curve once per run of columns, every key, and the current frame (operation counts)', () => {
     const calls: Record<string, number> = {};
-    const count = (name: string) => () => {
-      calls[name] = (calls[name] ?? 0) + 1;
-    };
+    const ys: number[] = [];
+    const count =
+      (name: string) =>
+      (...args: unknown[]) => {
+        calls[name] = (calls[name] ?? 0) + 1;
+        if ((name === 'lineTo' || name === 'moveTo') && typeof args[1] === 'number') ys.push(args[1]);
+      };
     const ctx = {
       fillStyle: '',
       strokeStyle: '',
@@ -108,6 +121,89 @@ describe('the function editor plot (05 §11.2)', () => {
     expect(calls['fillText']).toBe(3);
     // No more line segments than columns, handles and the current frame.
     expect(calls['lineTo'] ?? 0).toBeLessThanOrEqual(401 + 2 + 1);
+    // F-99 item 8: and at least the curve itself: one segment between each two adjacent drawn columns, one move per
+    // run of columns, and the curve's own rows among the points drawn (an empty curve would fail all three).
+    const curve = parsePlot(answer).curve;
+    let segments = 0;
+    let runs = 0;
+    curve.forEach((y, i) => {
+      if (y === null) return;
+      if (i > 0 && curve[i - 1] !== null) segments++;
+      else runs++;
+    });
+    expect(segments).toBeGreaterThan(0);
+    expect(calls['lineTo'] ?? 0).toBeGreaterThanOrEqual(segments);
+    expect(calls['moveTo'] ?? 0).toBeGreaterThanOrEqual(runs);
+    const drawn = curve.filter((y): y is number => y !== null);
+    for (const y of [drawn[0], drawn[Math.floor(drawn.length / 2)], drawn[drawn.length - 1]]) {
+      expect(ys.some((v) => Math.abs(v - (y ?? Number.NaN)) < 1e-9)).toBe(true);
+    }
+  });
+
+  it('F-99 item 2: a grab follows the key by its id, and a key gone or changed under the drag ends it', () => {
+    const p = parsePlot(answer);
+    const g = grabbedOf(p, { kind: 'key', index: 1 });
+    expect(g).toEqual({ kind: 'key', id: 'ch_r/k2', frame: 20, value: 5 });
+    if (!g) throw new Error('no grab');
+    // A key inserted before it (an agent's change): the grab finds its key at the new index.
+    const inserted = parsePlot({
+      ...answer,
+      keys: [{ id: 'ch_r/k0', frame: 2, value: 1, at: [20, 90], constant: false }, ...answer.keys],
+    });
+    expect(regrab(inserted, g)).toEqual({ kind: 'key', index: 2 });
+    // Its value changed under the drag, or the key gone: no hit, nothing to commit.
+    const changed = parsePlot({ ...answer, keys: answer.keys.map((k) => (k.id === 'ch_r/k2' ? { ...k, value: 6 } : k)) });
+    expect(regrab(changed, g)).toBeNull();
+    expect(regrab(parsePlot({ ...answer, keys: answer.keys.filter((k) => k.id !== 'ch_r/k2') }), g)).toBeNull();
+    // A handle keeps its side.
+    const h = grabbedOf(p, { kind: 'handle', index: 0, side: 'right' });
+    if (!h) throw new Error('no handle grab');
+    expect(regrab(inserted, h)).toEqual({ kind: 'handle', index: 1, side: 'right' });
+  });
+
+  it("F-99 item 7: a handle's angle and length (05 lines 769-770) and back, in display units", () => {
+    // Right handle 4 frames out, 4 units up: 45 degrees, length sqrt(32).
+    const r = handleFields({ dt: 4, dv: 4 }, 'right', 1);
+    expect(r.angle).toBeCloseTo(45, 9);
+    expect(r.length).toBeCloseTo(Math.sqrt(32), 9);
+    expect(handleOffset(r.angle, r.length, 'right', 1)).toEqual({ dt: 4, dv: 4 });
+    // A left handle points back: 4 frames back, 4 units down is the same +45 degree slope.
+    const l = handleFields({ dt: -4, dv: -4 }, 'left', 1);
+    expect(l.angle).toBeCloseTo(45, 9);
+    expect(handleOffset(l.angle, l.length, 'left', 1)).toEqual({ dt: -4, dv: -4 });
+    // Display units: centimetres (2.54 a field) change the angle and the length, the offset back is in fields.
+    const cm = handleFields({ dt: 2, dv: 1 }, 'right', 2.54);
+    expect(cm.angle).toBeCloseTo((Math.atan2(2.54, 2) * 180) / Math.PI, 9);
+    expect(handleOffset(cm.angle, cm.length, 'right', 2.54).dv).toBeCloseTo(1, 9);
+    // Angles stay within -90 to +90; a vertical handle has no frame offset.
+    expect(handleOffset(120, 2, 'right', 1)).toEqual({ dt: 0, dv: 2 });
+    expect(handleFields({ dt: 0, dv: 0 }, 'right', 1)).toEqual({ angle: 0, length: 0 });
+  });
+
+  it("F-99 item 3: a control point's drag moves only its value", () => {
+    const p = parsePlot({
+      ...answer,
+      controlPoints: [{ id: 'ch_p/mp_c', frame: 9.5, value: 3, at: [95, 70], selected: true }],
+    });
+    expect(p.controlPoints[0]?.selected).toBe(true);
+    const none = { alt: false, primary: false, shift: false };
+    expect(plotAction({ kind: 'controlPoint', index: 0 }, none, true)).toBe('point');
+    expect(dragEdit(p, { kind: 'controlPoint', index: 0 }, 'point', 300, 50)).toEqual({
+      frame: 9.5,
+      value: valueAt(p, 50),
+      pointId: 'ch_p/mp_c',
+    });
+    expect(grabbedOf(p, { kind: 'controlPoint', index: 0 })).toEqual({
+      kind: 'controlPoint',
+      id: 'ch_p/mp_c',
+      frame: 9.5,
+      value: 3,
+    });
+  });
+
+  it('F-99 item 4: the static offset comes with the answer; absent, it is unknown', () => {
+    expect(parsePlot({ ...answer, staticOffset: 2.5 }).staticOffset).toBe(2.5);
+    expect(parsePlot(answer).staticOffset).toBeNull();
   });
 
   it('reads the editor state and names a path projection by its coordinate', () => {

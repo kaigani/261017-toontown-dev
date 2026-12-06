@@ -34,6 +34,7 @@ import {
 import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
 import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
 import { sceneFamilyChosen } from '../canvas/toolFamily';
+import { showPropertiesPage } from '../panels/propertiesPage';
 import type { CompletedRef } from '../timeline/dialogOpen';
 
 /** The engine's own failures, which a typed value's submission leaves to the failure path (E-82 items 5 and 8). */
@@ -686,6 +687,13 @@ export function makeActions(
           Object.assign(p, chosen);
         }
         return run(command, p);
+      }
+      // Previous / Next Motion Point (or any person's motion point selection by an action): the point's page comes
+      // forward (F-101 item 2).
+      case 'anim.path.point.select': {
+        const env = await run(command, p);
+        if (env.status === 'ok') showPropertiesPage('motionPoint');
+        return env;
       }
       default:
         return run(command, p);

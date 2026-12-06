@@ -1,0 +1,222 @@
+// The function editor panel's gestures (05 §11.3; M6 C6.2b fix round, rulings F-99 and F-101):
+// - the commit is computed from the release position, not the last move (F-99 item 1);
+// - Escape and a lost capture cancel every plot gesture: nothing committed, the preview cleared (F-101 item 1);
+// - a refresh between press and release: the drag follows the grabbed key by its id (a key inserted before it), and
+//   ends with a status line, committing nothing, when that key changed under it (F-99 item 2);
+// - a path projection's commits subtract the static offset of the plot's own answer (F-99 item 4), and a control point
+//   moves along the projected axis only (F-99 item 3).
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { App } from '../App';
+import { createHostApi, HostProvider } from '../ipc';
+import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
+
+afterEach(cleanup);
+
+const STATE = {
+  ...NO_PROJECT_STATE,
+  project: {
+    id: 'pr_1',
+    name: 'Walk',
+    path: '/p/Walk.animpkg',
+    dirty: false,
+    globalLibraryDirty: false,
+    readOnly: false,
+  },
+  scene: { id: 'sc_1', name: 'Scene 1', frameCount: 48 },
+  frame: 5,
+  mode: 'staging',
+  startScreenVisible: false,
+};
+
+const VIEW = { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'bottom' };
+
+const KEYS = [
+  { id: 'ch_r/k1', frame: 4, value: 0, at: [40, 100], constant: false, right: [60, 90], rightOffset: { dt: 2, dv: 1 } },
+  { id: 'ch_r/k2', frame: 20, value: 5, at: [200, 50], constant: false, left: [180, 60], leftOffset: { dt: -2, dv: -1 } },
+  { id: 'ch_r/k3', frame: 30, value: -5, at: [300, 150], constant: false },
+];
+
+function answer(over: Record<string, unknown> = {}) {
+  return {
+    nodeId: 'el_bob',
+    channel: 'rotation',
+    projection: '',
+    staticOffset: 0,
+    frames: [0, 40],
+    values: [-10, 10],
+    width: 400,
+    height: 200,
+    curve: Array.from({ length: 401 }, (_, x) => 100 - x / 8),
+    keys: KEYS,
+    controlPoints: [],
+    currentFrame: { frame: 5, x: 50 },
+    rulers: { frames: [{ frame: 0, x: 0, label: '0' }], values: [{ value: 0, y: 100, label: '0°' }] },
+    ...over,
+  };
+}
+
+let plotNow: Record<string, unknown> = answer();
+
+async function mount(editor: Record<string, unknown> = {}): Promise<ScriptedHost> {
+  plotNow = answer();
+  const h = createScriptedHost({
+    'app.state.get': () => ok(STATE),
+    'anim.functionEditor.get': () =>
+      ok({ nodeId: 'el_bob', channel: 'rotation', projection: '', selectedFrames: [], syncFrame: false, view: VIEW, ...editor }),
+    'anim.function.list': () =>
+      ok({ channels: [{ channel: 'rotation', curveType: 'spline', keyCount: 3, allowedCurveTypes: ['spline', 'interpolation'] }] }),
+    function_plot: () => plotNow,
+  });
+  render(
+    <HostProvider api={createHostApi(h)}>
+      <App floatPanel="functionEditor" />
+    </HostProvider>,
+  );
+  await waitFor(() => {
+    const c = document.querySelector('[data-tt-id="functionEditor.plot"]');
+    if (!c?.getAttribute('data-tt-value')) throw new Error('no plot yet');
+  });
+  return h;
+}
+
+const canvas = () => {
+  const c = document.querySelector('[data-tt-id="functionEditor.plot"]');
+  if (!(c instanceof HTMLCanvasElement)) throw new Error('no plot canvas');
+  return c;
+};
+const sent = (h: ScriptedHost, command: string) =>
+  h.sent.filter((s) => s.command === command && !s.dryRun).map((s) => s.params);
+const commits = (h: ScriptedHost) =>
+  h.sent.filter((s) => !s.dryRun && /^anim\.(function|path)\./.test(s.command) && !s.command.endsWith('.list'));
+
+type Mods = { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean };
+const press = (x: number, y: number, m: Mods = {}) => {
+  fireEvent.pointerDown(canvas(), { button: 0, buttons: 1, clientX: x, clientY: y, pointerId: 1, ...m });
+};
+const move = (x: number, y: number, m: Mods = {}) => {
+  fireEvent.pointerMove(canvas(), { buttons: 1, clientX: x, clientY: y, pointerId: 1, ...m });
+};
+const release = (x: number, y: number, m: Mods = {}) => {
+  fireEvent.pointerUp(canvas(), { button: 0, clientX: x, clientY: y, pointerId: 1, ...m });
+};
+
+describe('the plot gestures (F-99, F-101)', () => {
+  it('a value drag commits where the key is dropped, not where it last moved (F-99 item 1)', async () => {
+    const h = await mount();
+    press(200, 50);
+    move(200, 60);
+    // Values -10 to 10 over 200 px: row 60 is 4, row 80 (the drop) is 2.
+    release(200, 80);
+    await waitFor(() => {
+      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 }]);
+    });
+  });
+
+  const gestures: [string, () => void, Mods][] = [
+    ['value', () => {
+      press(200, 50);
+      move(200, 70);
+    }, {}],
+    ['timing', () => {
+      press(200, 50, { shiftKey: true });
+      move(240, 50, { shiftKey: true });
+    }, { shiftKey: true }],
+    ['duplicate', () => {
+      press(200, 50, { ctrlKey: true, metaKey: true });
+      move(240, 50, { ctrlKey: true, metaKey: true });
+    }, { ctrlKey: true, metaKey: true }],
+    ['handle', () => {
+      press(60, 90);
+      move(70, 80);
+    }, {}],
+  ];
+
+  for (const [name, start, mods] of gestures) {
+    it(`Escape during a held ${name} drag commits nothing and clears the preview (F-101 item 1)`, async () => {
+      const h = await mount();
+      act(start);
+      act(() => {
+        fireEvent.keyDown(window, { key: 'Escape' });
+      });
+      release(250, 120, mods);
+      await new Promise((r) => setTimeout(r, 30));
+      expect(commits(h)).toEqual([]);
+    });
+
+    it(`a lost capture during a held ${name} drag commits nothing (F-101 item 1)`, async () => {
+      const h = await mount();
+      act(start);
+      act(() => {
+        fireEvent.lostPointerCapture(canvas(), { pointerId: 1 });
+      });
+      release(250, 120, mods);
+      await new Promise((r) => setTimeout(r, 30));
+      expect(commits(h)).toEqual([]);
+    });
+  }
+
+  it('a refresh between press and release: the drag follows the key by its id (F-99 item 2)', async () => {
+    const h = await mount();
+    press(200, 50);
+    move(200, 60);
+    // An agent inserts a key before it; the plot is read again while the drag is held.
+    plotNow = answer({ keys: [{ id: 'ch_r/k0', frame: 2, value: 1, at: [20, 90], constant: false }, ...KEYS] });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    await waitFor(() => {
+      expect(canvas().getAttribute('data-tt-value')).toContain('ch_r');
+      expect(JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}').keys.length).toBe(4);
+    });
+    release(200, 80);
+    await waitFor(() => {
+      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'rotation', frame: 20, value: 2 }]);
+    });
+  });
+
+  it('a refresh that changes the grabbed key ends the drag with a status line and commits nothing (F-99 item 2)', async () => {
+    const h = await mount();
+    press(200, 50);
+    move(200, 60);
+    plotNow = answer({ keys: KEYS.map((k) => (k.id === 'ch_r/k2' ? { ...k, value: 7, at: [200, 30] } : k)) });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    expect(await screen.findByText(/The key changed under the drag/)).toBeTruthy();
+    release(200, 80);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commits(h)).toEqual([]);
+  });
+
+  it("a path projection's value commit subtracts the answer's own static offset; a control point moves on its axis (F-99 items 3, 4)", async () => {
+    const h = await mount({ channel: 'position', projection: 'x' });
+    plotNow = answer({
+      channel: 'position',
+      projection: 'x',
+      staticOffset: 3,
+      controlPoints: [{ id: 'ch_p/mp_c', frame: 25, value: 2, at: [250, 80], selected: false }],
+    });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    await waitFor(() => {
+      expect(JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}').controls?.length).toBe(1);
+    });
+    press(200, 50);
+    move(200, 60);
+    release(200, 80);
+    await waitFor(() => {
+      // The drop's effective value 2, less the offset 3.
+      expect(sent(h, 'anim.function.key.set')).toEqual([{ nodeId: 'el_bob', channel: 'position.x', frame: 20, value: -1 }]);
+    });
+    press(250, 80);
+    move(250, 70);
+    release(250, 60);
+    await waitFor(() => {
+      // Row 60 is 4; less the offset 3: x 1. The point's frame is not sent (only its value moves).
+      expect(sent(h, 'anim.path.point.set')).toEqual([{ pointIds: ['ch_p/mp_c'], x: 1 }]);
+    });
+  });
+});

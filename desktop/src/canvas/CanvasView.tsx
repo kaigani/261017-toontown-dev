@@ -45,6 +45,7 @@ import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import { isRecordPress, recordDotsOf, recordDotsTris, recordSamples, type RecordSample } from './recordDots';
 import { setRecordingHeld } from './recordingHold';
+import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
@@ -1229,6 +1230,8 @@ export function CanvasView({
             : { status: env.status };
         // A refused gesture: the status line, as every input's refusal (rulings D-81, D-87; `refusals.ts`).
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
+        // The person's click selected a motion point: its page comes forward (F-101 item 2).
+        else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
         // The overlay stays until the committed drawing is drawn (C43B-R2S-02: no deadline after a step), briefly when
         // nothing changed, and not at all after a refusal; an answer for a gesture that is no longer current (a later
         // press, another generation, a closed window) clears nothing.

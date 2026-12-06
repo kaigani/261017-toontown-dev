@@ -2,10 +2,24 @@
 // (`anim.functionEditor.get`, announced by the host-only `shell.functionEditor`) and computes the plot (`function_plot`);
 // this panel draws them and sends one command per gesture. A drag previews through the plot read (`preview`), so the
 // committed curve equals the last preview (F-33).
+//
+// The fix round of C6.2b (rulings F-99, F-101):
+// - every gesture's commit is computed from the release position, under the move's constraints (F-99 item 1);
+// - a drag holds the grabbed key, handle or control point by its object id; when it is gone or changed under the drag
+//   (an agent's change), the drag ends with a status line and nothing is committed to another key (item 2);
+// - a path projection's static offset comes from the same plot answer as the plot (`staticOffset`); nothing that
+//   depends on it is committed while it is unknown (item 4); every read is ticketed and the tickets end at unmount;
+// - distances (a path projection, a pivot) show and are typed in the coordinate unit (item 6);
+// - the handle angle and length fields, a control point's selection and value, Lock in time, the pan tool, the readout,
+//   and the editing panel's and tool bars' show / hide and side (item 7);
+// - Escape and a lost capture cancel every plot gesture: nothing committed, the preview cleared (item 8; F-101 item 1).
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
+import { distanceField, useDistanceUnits } from '../panels/useDistanceUnits';
+import { AXES, tidy, UNIT_FACTOR, type Axis } from '../panels/transformModel';
 import { useActions } from '../shell/actionsApi';
 import { optionRef, runChosen } from '../shell/listControl';
+import { useMessages } from '../shell/messagesApi';
 import { NumericField } from '../shell/NumericField';
 import { useShell } from '../state/context';
 import {
@@ -13,27 +27,53 @@ import {
   EASINGS,
   editorStateOf,
   functionOf,
+  grabbedOf,
+  handleFields,
+  handleOffset,
   PATH,
   plotAction,
+  regrab,
   type EditorState,
+  type Grabbed,
   type ListedChannel,
 } from './editor';
-import { drawPlot, hitTest, parsePlot, plotSummary, type Plot, type PlotHit } from './plot';
+import { drawPlot, frameAt, hitTest, parsePlot, plotSummary, valueAt, type Plot, type PlotHit } from './plot';
 
 interface Grab {
   readonly hit: PlotHit;
+  /** What the press grabbed, by identity (F-99 item 2); null for the curve and nothing. */
+  readonly grabbed: Grabbed | null;
   readonly x0: number;
   readonly y0: number;
   readonly mods: { alt: boolean; primary: boolean; shift: boolean };
   moved: boolean;
-  edit: Record<string, unknown> | null;
+  /** A pan drag (the pan tool): the window at the press. */
+  readonly pan: PlotWindow | null;
+}
+
+interface PlotWindow {
+  readonly frames: readonly [number, number];
+  readonly values: readonly [number, number];
 }
 
 const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
+const SIDES = ['left', 'right', 'top', 'bottom'] as const;
+const CHANGED_LINE = 'The key changed under the drag (another change arrived): nothing was committed.';
+
+/** A distance channel's axis (its values are in fields, shown in the coordinate unit), or null. */
+function distanceAxis(s: EditorState | null): Axis | null {
+  if (!s) return null;
+  if (s.channel === PATH) return AXES[(s.projection || 'x') as 'x' | 'y' | 'z'] ?? AXES.x;
+  if (s.channel === 'pivot.x') return AXES.x;
+  if (s.channel === 'pivot.y') return AXES.y;
+  return null;
+}
 
 export function FunctionEditorPanel() {
   const { engine } = useShell();
   const actions = useActions();
+  const messages = useMessages();
+  const units = useDistanceUnits();
   const [state, setState] = useState<EditorState | null>(null);
   const [channels, setChannels] = useState<ListedChannel[]>([]);
   const [plot, setPlot] = useState<Plot | null>(null);
@@ -42,23 +82,34 @@ export function FunctionEditorPanel() {
   // The Reshape preset chosen (applied by the Reshape button).
   const [preset, setPreset] = useState<string>(EASINGS[0]);
   const [revision, setRevision] = useState(0);
-  /** The static offset of a path projection (effective = animated + offset; 05 line 836): from the kernel's two reads. */
-  const [offset, setOffset] = useState(0);
+  // The plot's tool (05 §11.2: Select or pan) and the panned window (null: the kernel's fitted, zoomed view).
+  const [tool, setTool] = useState<'select' | 'pan'>('select');
+  const [win, setWin] = useState<PlotWindow | null>(null);
+  // The readout (05 line 838): the frame and value under the pointer.
+  const [hover, setHover] = useState<{ frame: number; value: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const grab = useRef<Grab | null>(null);
   const plotSeq = useRef(0);
   const previewSeq = useRef(0);
-  // What is shown: nothing when the editor shows nothing; a static offset only on a path projection.
+  const stateSeq = useRef(0);
+  const listSeq = useRef(0);
+  // What is shown: nothing when the editor shows nothing.
   const shownPlot = state ? plot : null;
   const shownChannels = state ? channels : [];
-  const pathOffset = state?.channel === PATH ? offset : 0;
+  // The static offset of the plot shown (05 line 836), from its own answer; null: unknown.
+  const offset = shownPlot ? shownPlot.staticOffset : null;
+  const axis = distanceAxis(state);
+  const dist = axis ? distanceField(units, axis) : null;
+  const factor = axis ? UNIT_FACTOR[units.unit] : 1;
 
+  // The state: the newest of the reads and the notices wins (a late read never replaces a newer notice).
   const readState = useCallback(() => {
+    const seq = ++stateSeq.current;
     void engine
       .run('anim.functionEditor.get', {})
       .done.then((env) => {
-        setState(env.status === 'ok' ? editorStateOf(env.result) : null);
+        if (seq === stateSeq.current) setState(env.status === 'ok' ? editorStateOf(env.result) : null);
       })
       .catch(() => undefined);
   }, [engine]);
@@ -71,8 +122,10 @@ export function FunctionEditorPanel() {
     readState();
     void engine
       .onEvent((e) => {
-        if (e.name === 'shell.functionEditor') setState(editorStateOf(e.payload));
-        else if (e.name === 'doc.changed' || e.name === 'app.context.changed') setRevision((r) => r + 1);
+        if (e.name === 'shell.functionEditor') {
+          stateSeq.current++;
+          setState(editorStateOf(e.payload));
+        } else if (e.name === 'doc.changed' || e.name === 'app.context.changed') setRevision((r) => r + 1);
       })
       .then((u) => {
         if (stopped) u();
@@ -83,21 +136,34 @@ export function FunctionEditorPanel() {
       });
     return () => {
       stopped = true;
+      stateSeq.current++;
       unlisten?.();
     };
   }, [engine, readState]);
 
-  // The channel picker's list for the node shown.
+  // The channel picker's list for the node shown: only the newest list, and only for the node still shown.
+  const nodeId = state?.nodeId ?? null;
   useEffect(() => {
-    if (!state) return;
+    if (!nodeId) return;
+    const seq = ++listSeq.current;
     void engine
-      .run('anim.function.list', { nodeId: state.nodeId })
+      .run('anim.function.list', { nodeId })
       .done.then((env) => {
+        if (seq !== listSeq.current) return;
         const list = (env.result as { channels?: ListedChannel[] } | undefined)?.channels;
         setChannels(env.status === 'ok' && Array.isArray(list) ? list : []);
       })
       .catch(() => undefined);
-  }, [engine, state?.nodeId, revision, state]);
+    return () => {
+      listSeq.current++;
+    };
+  }, [engine, nodeId, revision]);
+
+  // A panned window belongs to the channel it was panned on.
+  const shownKey = state ? `${state.nodeId}|${state.channel}|${state.projection}` : '';
+  useEffect(() => {
+    setWin(null);
+  }, [shownKey]);
 
   // The plot's size follows the panel's.
   useEffect(() => {
@@ -117,33 +183,63 @@ export function FunctionEditorPanel() {
     };
   }, []);
 
-  // The plot: asked again when the state, the document, the frame or the size changes; the newest answer wins.
+  const windowed = useCallback(
+    (req: Record<string, unknown>) => (win ? { ...req, frames: win.frames, values: win.values } : req),
+    [win],
+  );
+
+  // The plot: asked again when the state, the document, the frame, the size or the window changes; the newest answer
+  // wins, and an answer after the panel is gone is dropped (its ticket ended, F-99 item 8).
   useEffect(() => {
     if (!state || size.w < 1 || size.h < 1 || !engine.functionPlot) return;
     const seq = ++plotSeq.current;
     void engine
-      .functionPlot({ width: size.w, height: size.h })
+      .functionPlot(windowed({ width: size.w, height: size.h }))
       .then((v) => {
         if (seq === plotSeq.current) setPlot(parsePlot(v));
       })
       .catch(() => {
         if (seq === plotSeq.current) setPlot(null);
       });
-  }, [engine, state, size, revision]);
+    return () => {
+      plotSeq.current++;
+    };
+  }, [engine, state, size, revision, windowed]);
+  useEffect(
+    () => () => {
+      previewSeq.current++;
+    },
+    [],
+  );
 
-  // A path projection's static offset: the plot's effective values against the channel's own (05 line 836).
+  const cancelDrag = useCallback((line?: string) => {
+    const g = grab.current;
+    grab.current = null;
+    previewSeq.current++;
+    setPreview(null);
+    if (g?.pan) setWin(g.pan);
+    if (line) messages.status(line, 'warning');
+  }, [messages]);
+
+  // A newer plot under a held drag: the grabbed key must still be the one pressed (F-99 item 2).
   useEffect(() => {
-    if (state?.channel !== PATH || !plot || plot.keys.length === 0) return;
-    void engine
-      .run('anim.function.get', { nodeId: state.nodeId, channel: functionOf(state) })
-      .done.then((env) => {
-        const keys = (env.result as { keys?: { frame: number; value: number }[] } | undefined)?.keys ?? [];
-        const k = plot.keys[0];
-        const own = keys.find((q) => q.frame === k?.frame);
-        setOffset(k && own ? k.value - own.value : 0);
-      })
-      .catch(() => undefined);
-  }, [engine, state, plot]);
+    const g = grab.current;
+    if (g?.grabbed && plot && !regrab(plot, g.grabbed)) cancelDrag(CHANGED_LINE);
+  }, [plot, cancelDrag]);
+
+  // Escape during a held plot drag cancels it: nothing committed, the preview cleared (01 line 495; F-101 item 1).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !grab.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      cancelDrag();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [cancelDrag]);
 
   // Draw (the preview while dragging).
   useEffect(() => {
@@ -170,12 +266,18 @@ export function FunctionEditorPanel() {
     : {};
   const run = (command: string, params: Record<string, unknown>) =>
     actions.run(command, state ? { nodeId: state.nodeId, channel: fn, ...params } : params);
+  const projectionAxis = (state?.projection || 'x') as 'x' | 'y' | 'z';
+  /** A control point's value commit: its own coordinate (the effective value less the static offset). */
+  const setPoint = (id: string, effective: number) => {
+    if (offset === null) return;
+    void actions.run('anim.path.point.set', { pointIds: [id], [projectionAxis]: effective - offset });
+  };
 
   const askPreview = (edit: Record<string, unknown>) => {
     if (!engine.functionPlot) return;
     const seq = ++previewSeq.current;
     void engine
-      .functionPlot({ width: size.w, height: size.h, preview: edit })
+      .functionPlot(windowed({ width: size.w, height: size.h, preview: edit }))
       .then((v) => {
         if (seq === previewSeq.current && grab.current) setPreview(parsePlot(v));
       })
@@ -187,30 +289,58 @@ export function FunctionEditorPanel() {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
+  /** The hit of a held drag in the plot now (the grabbed key by identity); null when it changed under the drag. */
+  const hitNow = (g: Grab, p: Plot): PlotHit | null => (g.grabbed ? regrab(p, g.grabbed) : g.hit);
+
   const onDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!plot || e.button !== 0) return;
     const { x, y } = local(e);
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      // A synthetic event has no capturable pointer.
+    }
+    const hit = tool === 'pan' ? ({ kind: 'none' } as const) : hitTest(plot, x, y);
     grab.current = {
-      hit: hitTest(plot, x, y),
+      hit,
+      grabbed: grabbedOf(plot, hit),
       x0: x,
       y0: y,
       mods: { alt: e.altKey, primary: isMac ? e.metaKey : e.ctrlKey, shift: e.shiftKey },
       moved: false,
-      edit: null,
+      pan: tool === 'pan' ? { frames: plot.frames, values: plot.values } : null,
     };
   };
 
   const onMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const g = grab.current;
-    if (!g || !plot) return;
+    if (!plot) return;
     const { x, y } = local(e);
+    if (!g) {
+      setHover({ frame: frameAt(plot, x), value: valueAt(plot, y) });
+      return;
+    }
     if (!g.moved && Math.hypot(x - g.x0, y - g.y0) < 3) return;
     g.moved = true;
-    const action = plotAction(g.hit, g.mods, true);
-    g.edit = dragEdit(plot, g.hit, action, x, y);
+    if (g.pan) {
+      // The pan tool: the window follows the pointer (frames across, values up).
+      const df = ((x - g.x0) / plot.width) * (g.pan.frames[1] - g.pan.frames[0]);
+      const dv = ((y - g.y0) / plot.height) * (g.pan.values[1] - g.pan.values[0]);
+      setWin({
+        frames: [g.pan.frames[0] - df, g.pan.frames[1] - df],
+        values: [g.pan.values[0] + dv, g.pan.values[1] + dv],
+      });
+      return;
+    }
+    const hit = hitNow(g, plot);
+    if (!hit) {
+      cancelDrag(CHANGED_LINE);
+      return;
+    }
+    const action = plotAction(hit, g.mods, true);
+    const edit = dragEdit(plot, hit, action, x, y);
     // A duplicate previews nothing in the kernel (no such preview): the release adds the copy.
-    if (g.edit && action !== 'duplicate') askPreview(g.edit);
+    if (edit && action !== 'duplicate') askPreview(edit);
   };
 
   const onUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -218,32 +348,51 @@ export function FunctionEditorPanel() {
     grab.current = null;
     previewSeq.current++;
     setPreview(null);
-    (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    if (!g || !plot || !state) return;
-    const action = plotAction(g.hit, g.mods, g.moved);
-    const key = g.hit.kind === 'key' || g.hit.kind === 'handle' ? plot.keys[g.hit.index] : undefined;
+    const target = e.currentTarget as HTMLElement;
+    try {
+      if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
+    } catch {
+      // A synthetic event has no capturable pointer.
+    }
+    if (!g || !plot || !state || g.pan) return;
+    const hit = hitNow(g, plot);
+    if (!hit) {
+      messages.status(CHANGED_LINE, 'warning');
+      return;
+    }
+    const action = plotAction(hit, g.mods, g.moved);
+    // The commit is computed from the release position, under the move's constraints (F-99 item 1).
+    const { x, y } = local(e);
+    const edit = g.moved ? dragEdit(plot, hit, action, x, y) : null;
+    const key = hit.kind === 'key' || hit.kind === 'handle' ? plot.keys[hit.index] : undefined;
+    const point = hit.kind === 'controlPoint' ? plot.controlPoints[hit.index] : undefined;
     switch (action) {
       case 'add':
-        if (g.hit.kind === 'curve') void run('anim.function.key.add', { frame: Math.round(g.hit.frame) });
+        if (hit.kind === 'curve') void run('anim.function.key.add', { frame: Math.round(hit.frame) });
         return;
       case 'remove':
         if (key) void run('anim.function.key.remove', { frames: [key.frame] });
         return;
-      case 'select':
-        if (key?.id) void actions.run('edit.selection.set', { context: 'functionEditor', ids: [key.id] });
+      case 'select': {
+        const id = key?.id ?? point?.id;
+        if (id) void actions.run('edit.selection.set', { context: 'functionEditor', ids: [id] });
         return;
+      }
       case 'duplicate':
-        if (key && g.edit)
-          void run('anim.function.key.duplicate', { frame: key.frame, toFrame: g.edit['newFrame'] });
+        if (key && edit) void run('anim.function.key.duplicate', { frame: key.frame, toFrame: edit['newFrame'] });
         return;
       case 'timing':
       case 'handle':
-        if (g.edit) void run('anim.function.key.set', g.edit);
+        if (edit) void run('anim.function.key.set', edit);
         return;
       case 'value':
-        // The command takes the channel's own value: a path projection's effective value less its static offset.
-        if (g.edit && typeof g.edit['value'] === 'number')
-          void run('anim.function.key.set', { ...g.edit, value: g.edit['value'] - pathOffset });
+        // The command takes the channel's own value: a path projection's effective value less its static offset,
+        // which comes from the plot's own answer; unknown, nothing is committed (F-99 item 4).
+        if (edit && typeof edit['value'] === 'number' && offset !== null)
+          void run('anim.function.key.set', { ...edit, value: edit['value'] - offset });
+        return;
+      case 'point':
+        if (point && edit && typeof edit['value'] === 'number') setPoint(point.id, edit['value']);
         return;
       default:
         return;
@@ -251,8 +400,150 @@ export function FunctionEditorPanel() {
   };
 
   const selectedKey = shownPlot?.keys.find((k) => state?.selectedFrames.includes(k.frame)) ?? null;
+  const selectedPoint = shownPlot?.controlPoints.find((c) => c.selected) ?? null;
   const listed = shownChannels.find((c) => c.channel === state?.channel);
+  const spline = listed?.curveType === 'spline';
   const view = (params: Record<string, unknown>) => actions.run('anim.functionEditor.view.set', params);
+  const zoomBy = (z: 'zoomX' | 'zoomY', f: number) => {
+    if (!state) return;
+    // A panned window zooms about its middle; the kernel's zoom is set as well (its view state).
+    if (win) {
+      const scale = (r: readonly [number, number]): [number, number] => {
+        const mid = (r[0] + r[1]) / 2;
+        const half = (r[1] - r[0]) / 2 / f;
+        return [mid - half, mid + half];
+      };
+      setWin(z === 'zoomX' ? { ...win, frames: scale(win.frames) } : { ...win, values: scale(win.values) });
+    }
+    void view({ [z]: state.view[z] * f });
+  };
+  const shownValue = (v: number) => (dist ? dist.format(v * factor) : tidy(v));
+  const readout = hover ?? (selectedKey ?? selectedPoint ?? null);
+  const side = state?.view.panelSide ?? 'left';
+  const panelFirst = side === 'left' || side === 'top';
+  const rowLayout = side === 'left' || side === 'right';
+
+  /** A handle's angle or length field (05 lines 769-770, 834): the other member kept, committed as `{dt, dv}`. */
+  const handleField = (which: 'left' | 'right', member: 'angle' | 'length') => {
+    if (!selectedKey) return null;
+    const o = which === 'left' ? selectedKey.leftOffset : selectedKey.rightOffset;
+    const f = o ? handleFields(o, which, factor) : { angle: 0, length: 0 };
+    const id = `functionEditor.${which}${member === 'angle' ? 'Angle' : 'Length'}`;
+    const label = `${which === 'left' ? 'Left' : 'Right'} handle ${member}${member === 'angle' ? ' (°)' : ''}`;
+    return (
+      <label key={id} className="field">
+        {label}{' '}
+        <NumericField
+          id={id}
+          label={label}
+          value={f[member]}
+          range={member === 'angle' ? { min: -90, max: 90 } : { min: 0 }}
+          command="anim.function.key.set"
+          disabled={!spline || !o}
+          disabledReason="handles are shown for spline keys only (05 line 834)"
+          onCommit={(v) =>
+            run('anim.function.key.set', {
+              frame: selectedKey.frame,
+              [which]: handleOffset(
+                member === 'angle' ? v : f.angle,
+                member === 'length' ? v : f.length,
+                which,
+                factor,
+              ),
+            })
+          }
+        />
+      </label>
+    );
+  };
+
+  const values = state?.view.showPanel !== false && (selectedKey || selectedPoint) && (
+    <div
+      className="function-editor-values"
+      data-tt-role="group"
+      data-tt-id="functionEditor.values"
+      style={rowLayout ? { width: 200, flex: 'none', overflow: 'auto' } : { flex: 'none' }}
+    >
+      {selectedKey && (
+        <>
+          <NumericField
+            id="functionEditor.frame"
+            label="Frame"
+            value={selectedKey.frame}
+            range={{ min: 1, integer: true }}
+            command="anim.function.key.set"
+            onCommit={(v) => run('anim.function.key.set', { frame: selectedKey.frame, newFrame: v })}
+          />
+          <NumericField
+            id="functionEditor.value"
+            label={dist ? `Value (${dist.unit})` : 'Value'}
+            value={dist ? dist.shown(selectedKey.value) : selectedKey.value}
+            range={{}}
+            command="anim.function.key.set"
+            disabled={offset === null}
+            disabledReason="the plot's static offset is not known yet"
+            {...(dist ? { format: dist.format, parse: dist.parse } : {})}
+            onCommit={(v) =>
+              offset === null
+                ? Promise.resolve(null)
+                : run('anim.function.key.set', {
+                    frame: selectedKey.frame,
+                    value: (dist ? dist.stored(v) : v) - offset,
+                  })
+            }
+          />
+          {handleField('left', 'angle')}
+          {handleField('left', 'length')}
+          {handleField('right', 'angle')}
+          {handleField('right', 'length')}
+          <label>
+            <input
+              type="checkbox"
+              data-tt-role="toggle"
+              data-tt-id="functionEditor.constant"
+              data-tt-command="anim.function.key.set"
+              checked={selectedKey.constant}
+              onChange={(e) =>
+                void run('anim.function.key.set', {
+                  frame: selectedKey.frame,
+                  constantSegment: e.target.checked,
+                })
+              }
+            />
+            Constant segment
+          </label>
+        </>
+      )}
+      {!selectedKey && selectedPoint && (
+        <>
+          <div className="field">
+            Frame{' '}
+            <span data-tt-role="text" data-tt-id="functionEditor.pointFrame">
+              {tidy(selectedPoint.frame)}
+            </span>
+          </div>
+          <NumericField
+            id="functionEditor.pointValue"
+            label={dist ? `Value (${dist.unit})` : 'Value'}
+            value={dist ? dist.shown(selectedPoint.value) : selectedPoint.value}
+            range={{}}
+            command="anim.path.point.set"
+            disabled={offset === null}
+            disabledReason="the plot's static offset is not known yet"
+            {...(dist ? { format: dist.format, parse: dist.parse } : {})}
+            onCommit={(v) =>
+              offset === null
+                ? Promise.resolve(null)
+                : actions.run('anim.path.point.set', {
+                    pointIds: [selectedPoint.id],
+                    [projectionAxis]: (dist ? dist.stored(v) : v) - offset,
+                  })
+            }
+          />
+        </>
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -265,13 +556,43 @@ export function FunctionEditorPanel() {
       data-tt-id="functionEditor"
       data-tt-label="Function editor"
     >
-      <header className="function-editor-header" data-tt-role="text" data-tt-id="functionEditor.header">
-        {state
-          ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${state.nodeId}`
-          : 'Nothing selected'}
+      <header className="function-editor-header">
+        <span data-tt-role="text" data-tt-id="functionEditor.header">
+          {state
+            ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${state.nodeId}`
+            : 'Nothing selected'}
+        </span>
+        {state && (
+          <button
+            type="button"
+            data-tt-role="toggle"
+            data-tt-id="functionEditor.showToolbars"
+            data-tt-command="anim.functionEditor.view.set"
+            data-tt-params={JSON.stringify({ showToolbars: !state.view.showToolbars })}
+            aria-pressed={state.view.showToolbars}
+            onClick={() => void view({ showToolbars: !state.view.showToolbars })}
+          >
+            Tool bars
+          </button>
+        )}
       </header>
       {state?.view.showToolbars && (
         <div className="function-editor-toolbar" role="toolbar">
+          {(['select', 'pan'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              data-tt-role="button"
+              data-tt-id={`functionEditor.tool.${t}`}
+              data-tt-gui-only="navigate"
+              aria-pressed={tool === t}
+              onClick={() => {
+                setTool(t);
+              }}
+            >
+              {t === 'select' ? 'Select' : 'Pan'}
+            </button>
+          ))}
           <select
             aria-label="Channel"
             data-tt-role="list"
@@ -358,7 +679,10 @@ export function FunctionEditorPanel() {
             data-tt-id="functionEditor.fit"
             data-tt-command="anim.functionEditor.view.set"
             data-tt-params={JSON.stringify({ fit: true })}
-            onClick={() => void view({ fit: true })}
+            onClick={() => {
+              setWin(null);
+              void view({ fit: true });
+            }}
           >
             Fit
           </button>
@@ -373,7 +697,9 @@ export function FunctionEditorPanel() {
                 data-tt-role="button"
                 data-tt-id={`functionEditor.${z}.${String(dir)}`}
                 data-tt-command="anim.functionEditor.view.set"
-                onClick={() => void view({ [z]: state.view[z] * Number(f) })}
+                onClick={() => {
+                  zoomBy(z, Number(f));
+                }}
               >
                 {`${z === 'zoomX' ? 'Frames' : 'Values'} ${dir === 'in' ? '+' : '−'}`}
               </button>
@@ -402,6 +728,29 @@ export function FunctionEditorPanel() {
           >
             Delete key
           </button>
+          {state.channel === PATH && (
+            <button
+              type="button"
+              data-tt-role="button"
+              data-tt-id="functionEditor.lockInTime"
+              data-tt-command="anim.path.point.set"
+              disabled={!selectedPoint}
+              title={
+                selectedPoint
+                  ? 'Turn the selected control point into a keyframe (05 line 852)'
+                  : 'Select a control point first (05 line 852)'
+              }
+              {...(selectedPoint
+                ? { 'data-tt-params': JSON.stringify({ pointIds: [selectedPoint.id], lockInTime: true }) }
+                : {})}
+              onClick={() => {
+                if (selectedPoint)
+                  void actions.run('anim.path.point.set', { pointIds: [selectedPoint.id], lockInTime: true });
+              }}
+            >
+              Lock in time
+            </button>
+          )}
           <label className="function-editor-sync">
             <input
               type="checkbox"
@@ -445,13 +794,48 @@ export function FunctionEditorPanel() {
           >
             Reshape
           </button>
+          <button
+            type="button"
+            data-tt-role="toggle"
+            data-tt-id="functionEditor.showPanel"
+            data-tt-command="anim.functionEditor.view.set"
+            data-tt-params={JSON.stringify({ showPanel: !state.view.showPanel })}
+            aria-pressed={state.view.showPanel}
+            onClick={() => void view({ showPanel: !state.view.showPanel })}
+          >
+            Editing panel
+          </button>
+          <select
+            aria-label="Editing panel side"
+            data-tt-role="list"
+            data-tt-id="functionEditor.panelSide"
+            data-tt-command="anim.functionEditor.view.set"
+            value={side}
+            onChange={runChosen(actions)}
+          >
+            {SIDES.map((s) => (
+              <option
+                key={s}
+                value={s}
+                {...optionRef('functionEditor.panelSide', s, s, 'anim.functionEditor.view.set', { panelSide: s })}
+              >
+                {s}
+              </option>
+            ))}
+          </select>
         </div>
       )}
       <div
         className="function-editor-body"
-        data-side={state?.view.panelSide ?? 'right'}
-        style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
+        data-side={side}
+        style={{
+          display: 'flex',
+          flexDirection: rowLayout ? (panelFirst ? 'row' : 'row-reverse') : panelFirst ? 'column' : 'column-reverse',
+          flex: 1,
+          minHeight: 0,
+        }}
       >
+        {values}
         <div
           className="function-editor-plot"
           ref={boxRef}
@@ -459,57 +843,34 @@ export function FunctionEditorPanel() {
         >
           <canvas
             ref={canvasRef}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              cursor: tool === 'pan' ? 'grab' : 'default',
+            }}
             data-tt-role="canvas"
             data-tt-id="functionEditor.plot"
             {...(plot ? { 'data-tt-value': plotSummary(plot) } : {})}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
+            onPointerLeave={() => {
+              setHover(null);
+            }}
             onPointerCancel={() => {
-              grab.current = null;
-              setPreview(null);
+              cancelDrag();
+            }}
+            onLostPointerCapture={() => {
+              // A lost capture cancels the gesture (F-101 item 1); after a release the grab is already gone.
+              if (grab.current) cancelDrag();
             }}
           />
         </div>
-        {state?.view.showPanel !== false && selectedKey && (
-          <div className="function-editor-values" data-tt-role="group" data-tt-id="functionEditor.values">
-            <NumericField
-              id="functionEditor.frame"
-              label="Frame"
-              value={selectedKey.frame}
-              range={{ min: 1, integer: true }}
-              command="anim.function.key.set"
-              onCommit={(v) => run('anim.function.key.set', { frame: selectedKey.frame, newFrame: v })}
-            />
-            <NumericField
-              id="functionEditor.value"
-              label="Value"
-              value={selectedKey.value}
-              range={{}}
-              command="anim.function.key.set"
-              onCommit={(v) =>
-                run('anim.function.key.set', { frame: selectedKey.frame, value: v - pathOffset })
-              }
-            />
-            <label>
-              <input
-                type="checkbox"
-                data-tt-role="toggle"
-                data-tt-id="functionEditor.constant"
-                data-tt-command="anim.function.key.set"
-                checked={selectedKey.constant}
-                onChange={(e) =>
-                  void run('anim.function.key.set', {
-                    frame: selectedKey.frame,
-                    constantSegment: e.target.checked,
-                  })
-                }
-              />
-              Constant segment
-            </label>
-          </div>
-        )}
+      </div>
+      <div className="function-editor-readout" data-tt-role="text" data-tt-id="functionEditor.readout">
+        {readout ? `Frame ${tidy(readout.frame)} · Value ${shownValue(readout.value)}` : ''}
       </div>
     </div>
   );

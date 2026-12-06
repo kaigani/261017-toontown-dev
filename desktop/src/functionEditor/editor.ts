@@ -1,6 +1,6 @@
 // The function editor's state and gestures as data (05 §11; M6 C6.2b, design note 10 §3): the panel's pure parts,
 // tested apart from the panel.
-import { frameAt, timingRange, valueAt, type Plot, type PlotHit } from './plot';
+import { frameAt, timingRange, valueAt, type HandleOffset, type Plot, type PlotHit } from './plot';
 
 /** `anim.functionEditor.get`'s answer (ruling F-61). */
 export interface EditorState {
@@ -77,13 +77,15 @@ export function plotAction(
   hit: PlotHit,
   mods: { alt: boolean; primary: boolean; shift: boolean },
   moved: boolean,
-): 'add' | 'remove' | 'duplicate' | 'timing' | 'value' | 'handle' | 'select' | 'none' {
+): 'add' | 'remove' | 'duplicate' | 'timing' | 'value' | 'handle' | 'point' | 'select' | 'none' {
   if (!moved) {
     if (mods.alt && hit.kind === 'curve') return 'add';
     if (mods.alt && hit.kind === 'key') return 'remove';
     return hit.kind === 'key' || hit.kind === 'controlPoint' ? 'select' : 'none';
   }
   if (hit.kind === 'handle') return 'handle';
+  // A path projection's control point: only its value moves (05 lines 858-859; F-99 item 3).
+  if (hit.kind === 'controlPoint') return 'point';
   if (hit.kind !== 'key') return 'none';
   if (mods.primary) return 'duplicate';
   if (mods.shift) return 'timing';
@@ -103,6 +105,10 @@ export function dragEdit(
     if (!k) return null;
     return { frame: k.frame, [hit.side]: { dt: frameAt(plot, x) - k.frame, dv: valueAt(plot, y) - k.value } };
   }
+  if (hit.kind === 'controlPoint') {
+    const c = plot.controlPoints[hit.index];
+    return c && action === 'point' ? { frame: c.frame, value: valueAt(plot, y), pointId: c.id } : null;
+  }
   if (hit.kind !== 'key') return null;
   const k = plot.keys[hit.index];
   if (!k) return null;
@@ -112,4 +118,63 @@ export function dragEdit(
     return { frame: k.frame, newFrame: Math.min(hi, Math.max(lo, Math.round(frameAt(plot, x)))) };
   }
   return null;
+}
+
+/** What a press grabbed, by identity (ruling F-99 item 2): the key's object id (F-80) or the control point's, with its
+ *  frame and value at the press. A drag follows this, never the index. */
+export interface Grabbed {
+  readonly kind: 'key' | 'handle' | 'controlPoint';
+  readonly id: string | null;
+  readonly frame: number;
+  readonly value: number;
+  readonly side?: 'left' | 'right';
+}
+
+/** The identity of a press's hit, or null for the curve and nothing. */
+export function grabbedOf(plot: Plot, hit: PlotHit): Grabbed | null {
+  if (hit.kind === 'key' || hit.kind === 'handle') {
+    const k = plot.keys[hit.index];
+    if (!k) return null;
+    return { kind: hit.kind, id: k.id, frame: k.frame, value: k.value, ...(hit.kind === 'handle' ? { side: hit.side } : {}) };
+  }
+  if (hit.kind === 'controlPoint') {
+    const c = plot.controlPoints[hit.index];
+    return c ? { kind: 'controlPoint', id: c.id, frame: c.frame, value: c.value } : null;
+  }
+  return null;
+}
+
+/** The grabbed key, handle or control point in a newer plot, as a hit with its index there; null when it is gone or
+ *  changed under the drag (its frame or value differs from the press's): the drag then ends and commits nothing. */
+export function regrab(plot: Plot, g: Grabbed): PlotHit | null {
+  const same = (frame: number, value: number) => frame === g.frame && Math.abs(value - g.value) < 1e-9;
+  if (g.kind === 'controlPoint') {
+    const i = plot.controlPoints.findIndex((c) => c.id === g.id);
+    const c = plot.controlPoints[i];
+    return c && same(c.frame, c.value) ? { kind: 'controlPoint', index: i } : null;
+  }
+  const i = g.id === null ? plot.keys.findIndex((k) => k.frame === g.frame) : plot.keys.findIndex((k) => k.id === g.id);
+  const k = plot.keys[i];
+  if (!k || !same(k.frame, k.value)) return null;
+  return g.kind === 'handle' && g.side ? { kind: 'handle', index: i, side: g.side } : { kind: 'key', index: i };
+}
+
+/** A handle as the values panel shows it (05 lines 769-770): the angle, -90 to +90 degrees, from the value change per
+ *  frame in display units, and the length, the distance to the key point in the same units. `factor` converts the
+ *  channel's value units to display units (a distance's coordinate unit; 1 otherwise). */
+export function handleFields(o: HandleOffset, side: 'left' | 'right', factor: number): { angle: number; length: number } {
+  const s = side === 'right' ? 1 : -1;
+  const dv = o.dv * factor;
+  const angle = o.dt === 0 && dv === 0 ? 0 : (Math.atan2(s * dv, s * o.dt) * 180) / Math.PI;
+  return { angle, length: Math.hypot(o.dt, dv) };
+}
+
+/** The offset `{dt, dv}` a handle's angle and length give (the inverse of `handleFields`): dt points away from the key
+ *  on the handle's side, the angle is kept within -90 to +90 degrees. */
+export function handleOffset(angle: number, length: number, side: 'left' | 'right', factor: number): HandleOffset {
+  const s = side === 'right' ? 1 : -1;
+  const a = (Math.max(-90, Math.min(90, angle)) * Math.PI) / 180;
+  const len = Math.max(0, length);
+  const tidy = (v: number) => Number(v.toFixed(9));
+  return { dt: tidy(s * len * Math.cos(a)), dv: tidy((s * len * Math.sin(a)) / factor) };
 }

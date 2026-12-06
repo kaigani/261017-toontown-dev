@@ -14,6 +14,14 @@ export interface PlotKey {
   /** The handles' tips in plot pixels (`spline` only). */
   readonly left: Px | null;
   readonly right: Px | null;
+  /** The handles' own offsets `{dt, dv}` (frames, the channel's value units; `spline` only; F-99 item 7). */
+  readonly leftOffset: HandleOffset | null;
+  readonly rightOffset: HandleOffset | null;
+}
+
+export interface HandleOffset {
+  readonly dt: number;
+  readonly dv: number;
 }
 
 export interface PlotControlPoint {
@@ -21,12 +29,17 @@ export interface PlotControlPoint {
   readonly frame: number;
   readonly value: number;
   readonly at: Px;
+  /** In the function editor's selection (F-99 items 3 and 7). */
+  readonly selected: boolean;
 }
 
 export interface Plot {
   readonly nodeId: string;
   readonly channel: string;
   readonly projection: string;
+  /** The static offset the values carry (05 line 836; F-99 item 4): `null` when the answer does not say (nothing that
+   *  depends on it is committed then). */
+  readonly staticOffset: number | null;
   readonly frames: readonly [number, number];
   readonly values: readonly [number, number];
   readonly width: number;
@@ -65,6 +78,10 @@ const px = (v: unknown, at: string): Px => {
   return [num(a[0], `${at}/0`), num(a[1], `${at}/1`)];
 };
 const pair = (v: unknown, at: string): readonly [number, number] => px(v, at);
+const offset = (v: unknown, at: string): HandleOffset => {
+  const o = rec(v, at);
+  return { dt: num(o['dt'], `${at}/dt`), dv: num(o['dv'], `${at}/dv`) };
+};
 
 /** The plot answer, read strictly (a malformed answer is refused whole, never half-drawn). */
 export function parsePlot(v: unknown): Plot {
@@ -75,6 +92,7 @@ export function parsePlot(v: unknown): Plot {
     nodeId: str(o['nodeId'], 'plot/nodeId'),
     channel: str(o['channel'], 'plot/channel'),
     projection: typeof o['projection'] === 'string' ? o['projection'] : '',
+    staticOffset: o['staticOffset'] == null ? null : num(o['staticOffset'], 'plot/staticOffset'),
     frames: pair(o['frames'], 'plot/frames'),
     values: pair(o['values'], 'plot/values'),
     width: num(o['width'], 'plot/width'),
@@ -93,6 +111,8 @@ export function parsePlot(v: unknown): Plot {
         constant: q['constant'] === true,
         left: q['left'] == null ? null : px(q['left'], `${at}/left`),
         right: q['right'] == null ? null : px(q['right'], `${at}/right`),
+        leftOffset: q['leftOffset'] == null ? null : offset(q['leftOffset'], `${at}/leftOffset`),
+        rightOffset: q['rightOffset'] == null ? null : offset(q['rightOffset'], `${at}/rightOffset`),
       };
     }),
     controlPoints: arr(o['controlPoints'], 'plot/controlPoints').map((c, i) => {
@@ -103,6 +123,7 @@ export function parsePlot(v: unknown): Plot {
         frame: num(q['frame'], `${at}/frame`),
         value: num(q['value'], `${at}/value`),
         at: px(q['at'], `${at}/at`),
+        selected: q['selected'] === true,
       };
     }),
     currentFrame: {
@@ -312,7 +333,8 @@ export function plotSummary(p: Plot): string {
   }
   return JSON.stringify({
     channel: p.channel,
-    keys: p.keys.map((k) => ({ frame: k.frame, at: k.at })),
+    keys: p.keys.map((k) => ({ frame: k.frame, at: k.at, left: k.left, right: k.right })),
+    controls: p.controlPoints.map((c) => ({ id: c.id, frame: c.frame, at: c.at, selected: c.selected })),
     mids,
   });
 }

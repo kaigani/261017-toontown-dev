@@ -484,6 +484,11 @@ pub(crate) fn anim_function_editor_view_set(cx: &mut Cx, p: ViewParams) -> Resul
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct PlotPreview {
     frame: f64,
+    /// A path projection's control point (its object id): the preview is that point moved along the projected axis to
+    /// `value` (05 lines 858-859: "only their value is editable"; ruling F-99 items 3 and 7), `anim.path.point.set` as
+    /// a dry run, in place of a key's edit.
+    #[serde(default)]
+    point_id: Option<String>,
     #[serde(default)]
     new_frame: Option<f64>,
     #[serde(default)]
@@ -837,7 +842,7 @@ fn tidy_px(v: f64) -> f64 {
 ///
 /// # Errors
 /// As [`plot`]'s choice of node and channel.
-pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<Value>, CommandError> {
+pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<(&'static str, Value)>, CommandError> {
     let Some(p) = &r.preview else { return Ok(None) };
     let (node, channel, projection) = match (&r.node_id, &r.channel) {
         (Some(n), Some(c)) => (node_id(cx, n)?, c.clone(), r.projection.clone().unwrap_or_else(|| "x".to_owned())),
@@ -850,6 +855,22 @@ pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<Value>,
     // The plot shows the effective position of a path projection: an edit writes the animated value that gives the
     // dragged effective value (05 line 836: edits subtract the static offset).
     let off = projection_offset(cx, &node, &channel, &projection)?;
+    if let Some(point) = &p.point_id {
+        if channel != PATH {
+            return Err(err(
+                "arg.invalid",
+                "a control point is previewed on a path projection".to_owned(),
+                json!({ "pointer": "/preview/pointId" }),
+            ));
+        }
+        let v = p.value.ok_or_else(|| {
+            err("arg.invalid", "a control point's preview names its value".to_owned(), json!({ "pointer": "/preview/value" }))
+        })?;
+        let axis = if matches!(projection.as_str(), "x" | "y" | "z") { projection.clone() } else { "x".to_owned() };
+        let mut params = json!({ "pointIds": [point] });
+        params[axis] = json!(v - off);
+        return Ok(Some(("anim.path.point.set", params)));
+    }
     let function = if channel == PATH { format!("position.{projection}") } else { channel };
     let mut params = json!({ "nodeId": node.as_str(), "channel": function, "frame": p.frame });
     if let Some(v) = p.new_frame {
@@ -864,5 +885,5 @@ pub(crate) fn preview_command(cx: &Cx, r: &PlotRequest) -> Result<Option<Value>,
     if let Some(v) = &p.right {
         params["right"] = v.clone();
     }
-    Ok(Some(params))
+    Ok(Some(("anim.function.key.set", params)))
 }
