@@ -63,7 +63,7 @@ async def test(t,n):
    else:old.key(0x1b if finish=='escape' else 0x0d)
    await asyncio.sleep(.4)
   async def snap(label):
-   q=await state(label);q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{});return q
+   q=await state(label);q['selection']=await c('edit.selection.get',{'context':'functionEditor'});q['visibleText']=js('document.body.innerText.slice(-2400)');q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{});return q
   async def undo(label):
    await c('edit.undo',{});await asyncio.sleep(.5);await snap(label)
   async def select(f):
