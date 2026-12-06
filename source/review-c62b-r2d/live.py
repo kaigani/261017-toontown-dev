@@ -67,7 +67,7 @@ async def test(t,n):
   await state('initial')
   if n==1:await shot('points')
   elif n==2:
-   click('properties.page.tool');await select(10);await state('clicked10')
+   click('properties.page.toolOptions');await select(10);await state('clicked10')
   elif n==3:
    await select(10);await state('before');a=point(10);move(*a);button(True);move(a[0]+20,a[1]+10);await shot('mid-drag');await state('held');move(a[0]+40,a[1]+20);button(False);await asyncio.sleep(.5);await state('released');await undo()
   elif n==4:
