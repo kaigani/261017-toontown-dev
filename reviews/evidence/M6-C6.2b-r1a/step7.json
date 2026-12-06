@@ -4,7 +4,7 @@
     {
       "label": "55 enter",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -21,7 +21,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -80,9 +80,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -90,9 +90,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -100,9 +100,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -110,9 +110,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -159,7 +159,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -336,7 +336,7 @@
     {
       "label": "65 blur",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -353,7 +353,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -412,9 +412,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -422,9 +422,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -432,9 +432,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -442,9 +442,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -491,7 +491,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -668,7 +668,7 @@
     {
       "label": "75 escape",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -685,7 +685,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -744,9 +744,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -754,9 +754,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -764,9 +764,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -774,9 +774,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -823,7 +823,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -1000,7 +1000,7 @@
     {
       "label": "abc enter",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -1017,7 +1017,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -1076,9 +1076,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -1086,9 +1086,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -1096,9 +1096,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -1106,9 +1106,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -1155,7 +1155,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -1332,7 +1332,7 @@
     {
       "label": "occupied frame",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -1349,7 +1349,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -1408,9 +1408,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -1418,9 +1418,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -1428,9 +1428,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -1438,9 +1438,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -1487,7 +1487,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -1664,7 +1664,7 @@
     {
       "label": "constant",
       "editor": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "projection": "",
         "selectedFrames": [
@@ -1681,7 +1681,7 @@
         }
       },
       "function": {
-        "nodeId": "el_01K7JJN800DXF7300W59ZQ2S0T",
+        "nodeId": "el_01K7JJN800P696CARDJ9ZFXPTT",
         "channel": "rotation",
         "curveType": "interpolation",
         "keys": [
@@ -1740,9 +1740,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.885Z",
+            "time": "2026-12-06T07:07:05.676Z",
             "objectCount": 4
           },
           {
@@ -1750,9 +1750,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.889Z",
+            "time": "2026-12-06T07:07:05.706Z",
             "objectCount": 3
           },
           {
@@ -1760,9 +1760,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.892Z",
+            "time": "2026-12-06T07:07:05.740Z",
             "objectCount": 2
           },
           {
@@ -1770,9 +1770,9 @@
             "stepId": "u-4",
             "label": "Attach",
             "source": "agent",
-            "agentSessionId": "s1-f6515c",
+            "agentSessionId": "s1-988750",
             "agentName": "mcp",
-            "time": "2026-12-06T06:59:42.896Z",
+            "time": "2026-12-06T07:07:05.769Z",
             "objectCount": 1
           }
         ],
@@ -1819,7 +1819,7 @@
       "controls": [
         {
           "id": "functionEditor.header",
-          "text": "rotation \u2014 el_01K7JJN800DXF7300W59ZQ2S0T"
+          "text": "rotation \u2014 el_01K7JJN800P696CARDJ9ZFXPTT"
         },
         {
           "id": "functionEditor.channel",
@@ -1995,7 +1995,7 @@
     }
   ],
   "cameraCreate": {
-    "cameraId": "el_01K7JJN800M7A184J06QWHQ3A9"
+    "cameraId": "el_01K7JJN800KPHGBET5CQCTKRSV"
   },
   "dpr": 1,
   "midEval": {
@@ -2004,7 +2004,7 @@
         "frame": 15.0,
         "nodes": [
           {
-            "id": "el_01K7JJN800DXF7300W59ZQ2S0T",
+            "id": "el_01K7JJN800P696CARDJ9ZFXPTT",
             "kind": "peg",
             "localFrame": 15.0,
             "animated": {

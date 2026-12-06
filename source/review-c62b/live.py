@@ -100,7 +100,11 @@ async def test(t,n):
      await asyncio.sleep(.4);await state(val+' '+finish)
     click('functionEditor.frame');old.key(0x41,0x11);old.text('20');old.key(0x0d);await asyncio.sleep(.4);await state('occupied frame');click('functionEditor.constant');await asyncio.sleep(.4);await state('constant');out['midEval']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[15],'include':['animated']})
    elif n==8:
-    click('functionEditor.syncFrame');a=point(20);await drag(a,a);await state('sync click20');out['context']=await c('app.state.get',{})
+    async def syncstate(label):
+     await state(label);out['checks'][-1]['app']=await c('app.state.get',{});out['checks'][-1]['indicator']=fullplot()['currentFrame']
+    async def ruler(f):
+     r=rect('timeline.ruler');a=[r['x']+(f-1)*16+8,r['y']+r['height']/2];await drag(a,a)
+    click('functionEditor.syncFrame');a=point(20);await drag(a,a);await syncstate('sync click20');await ruler(10);await syncstate('sync ruler10');click('functionEditor.syncFrame');a=point(20);await drag(a,a);await syncstate('off click20');await ruler(1);await syncstate('off ruler1')
    elif n==10:
     await choose('functionEditor.channel','position')
     for axis in ['x','y','z']:
@@ -140,7 +144,7 @@ async def test(t,n):
      shot=t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data'];(t.work/'motion.png').write_bytes(base64.b64decode(shot));out['captureRuntime']=str(t.work/'motion.png')
      await drag(a,[a[0]+32,a[1]+16]);await pathstate('drag point');old.key(0x2e);await asyncio.sleep(.5);await pathstate('delete point');out['elementsAfterDelete']=await c('element.list',{})
     else:
-     for item in ['next','previous','previous','next','next']:
+     for item in ['next','previous','previous','previous','next','next','next']:
       r=rect('cameraView.canvas');move(r['x']+r['width']*.4,r['y']+r['height']*.4);D.front();D.u32.mouse_event(8,0,0,0,0);D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);click('cameraView.sceneMenu.motionPoint.'+item);await asyncio.sleep(.4);await pathstate(item)
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
