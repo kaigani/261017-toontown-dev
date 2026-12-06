@@ -143,7 +143,7 @@ async def test(t,n):
    def mp(f=None,control=False,node=None):
     qs=canvas()['motionPoints'];q=next(q for q in qs if (q['kind']=='control' if control else q['frame']==f) and (not node or q.get('nodeId')==node));r=rect('cameraView.canvas');return [r['x']+q['at'][0],r['y']+q['at'][1]]
    async def ms(label):
-    await asyncio.sleep(.4);out.setdefault('motionChecks',[]).append({'label':label,'selection':await c('edit.selection.get',{'context':'functionEditor'}),'P':await c('anim.path.get',{'nodeId':pg}),'Q':await c('anim.path.get',{'nodeId':qg}),'history':await c('edit.history.get',{'limit':1000}),'app':await c('app.state.get',{}),'canvas':canvas(),'fields':js("[...document.querySelectorAll('[data-tt-id^=\"properties.motionPoint\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,value:e.value}))")})
+    await asyncio.sleep(.4);out.setdefault('motionChecks',[]).append({'label':label,'focus':js('document.activeElement?.outerHTML.slice(0,300)'),'cellSelection':await c('cell.selection.get',{}),'timeline':await c('timeline.rows.list',{'from':1,'to':48}),'cell':js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>e.dataset.ttId.startsWith('timeline') && e.hasAttribute('data-tt-value')).map(e=>({id:e.dataset.ttId,value:e.getAttribute('data-tt-value')}))"),'selection':await c('edit.selection.get',{'context':'functionEditor'}),'P':await c('anim.path.get',{'nodeId':pg}),'Q':await c('anim.path.get',{'nodeId':qg}),'history':await c('edit.history.get',{'limit':1000}),'app':await c('app.state.get',{}),'canvas':canvas(),'fields':js("[...document.querySelectorAll('[data-tt-id^=\"properties.motionPoint\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,value:e.value}))")})
    click('animationTools.motion');await ms('motion initial')
    if n==11:
     a=mp(1);await drag(a,a);a=mp(10);await drag(a,a,0x10);await ms('two selected')
@@ -151,12 +151,12 @@ async def test(t,n):
    elif n==12:
     a=mp(control=True);await drag(a,a);a=mp(10);await drag(a,a,0x10);await ms('control and key');old.key(0x2e);await ms('deleted');out['elements']=await c('element.list',{});await c('edit.undo',{});await ms('undo')
    elif n==13:
-    await c('anim.node.pathDisplay.set',{'nodeIds':[qg],'visible':True});await asyncio.sleep(.5)
+    await c('anim.display.frameMarkers.set',{'enabled':False});await c('anim.node.pathDisplay.set',{'nodeIds':[qg],'visible':True});await asyncio.sleep(.5)
     a=mp(10);await drag(a,a);await ms('P selected')
     out['allPoints']=canvas()['motionPoints'];a=mp(20,node=qg);out['Qhit']={'point':a,'hit':js('document.elementFromPoint('+str(a[0])+','+str(a[1])+')?.outerHTML.slice(0,300)')};await drag(a,a,0x10);out['Qgesture']=canvas().get('gesture');await ms('Q extend');old.key(0x2e);await ms('Q deleted')
    elif n==14:
     out['timelineButtons']=js("[...document.querySelectorAll('[data-tt-id^=\"timeline.\"]')].filter(e=>e.tagName==='BUTTON').map(e=>e.dataset.ttId)")
-    click('timeline.showAll');click('animationTools.record');await ms('before record')
+    click('timeline.showAll');click('animationTools.record');click('timeline.showAll');await ms('before record')
     r=rect('cameraView.canvas');a=[r['x']+r['width']*.5-80,r['y']+r['height']*.5];move(*a);button(True);move(a[0]+15,a[1]+10);await ms('held before keys')
     old.key(0x27);old.key(0x28);old.key(0x5a,0x11);await ms('held after keys');move(a[0]+30,a[1]+20);button(False);await ms('released')
    else:
