@@ -125,8 +125,19 @@ case joins `raster determinism` (all three systems).
 - **The weights cache** (§4.2) is per thread, keyed by the pose's rest signature (the skeleton, each bone's rest frame
   and zone, in order) and the point's exact rest place. It keeps the four most recent signatures, each bounded to
   2^20 points. A pose change reuses the weights; a rest or zone change gathers them again.
-- **Not yet:** the job for long weight computations (§4.4), hit testing on the deformed skin (with step 4's overlay),
-  and the skinned raster determinism case.
+- **The geometry kept per key** (§4.2, built for F-96's per-frame budget): a render list keeps, per thread, the eight
+  most recent skins' rest-space geometry (each point once, with its weights, and the fills, outline pieces and grids as
+  point indices), under the skin's key (design note 12 §3). A frame at a new pose only sums each point's deformation
+  and builds the paths from the deformed points. The first receipts (geometry and weights rebuilt from the walk each
+  frame) gave 4.45-4.77 ms on the efficiency cores against the 4 ms bound; with the kept geometry, 2.95-3.06 ms in four
+  receipts of five (the handoff has all five).
+- **The key covers the colours and the opening.** A render's paints are resolved colours, so the key holds the palette
+  stamp and the scene's palette styles (design note 12 §3). Revisions repeat across a reopen (C61A-R1S-04), so a kept
+  geometry also names the drawing it was built from (a weak reference to the document's allocation, which every edit
+  and every opening makes anew, and which cannot be reused while it is held): a reopen at the same revision with other
+  content builds again (test `c63a_skin_render`).
+- **Not yet:** nothing of §4.3. The job for long weight computations (§4.4), hit testing on the deformed skin and the
+  skinned raster golden are built (see their sections and the handoff).
 - **Determinism.** All the bone and skin maths use `tt_anim::num`'s functions (ADR-0019). Run 47659979826's macOS
   check found std's `atan2` / `hypot` giving `anim.bone.reach.apply` a different last bit.
 

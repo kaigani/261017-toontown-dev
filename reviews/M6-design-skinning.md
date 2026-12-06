@@ -56,6 +56,15 @@ The key is the skin element, its drawing and revision, the element's rest placem
 (W_skeleton^-1 · W_element at the frame, its exact bits), the rest signature (the skeleton and each bone's rest frame
 and zone, in bone order) and the quality.
 
+**As built:** the key also holds the colours, the palette stamp (as the scene answer's `paletteStamp`) and the scene's
+palette styles. The payload's colour table and its gradient records carry resolved colours, and the kernel's renders
+draw resolved paints, so a colour change must give a new key. No M6 command changes a palette (`colour.swatch.set` is
+M7 C7.1); the test saves the skinned project twice, once with a swatch recoloured, and the two stamps differ
+(`c63a_skin_render`). The kernel's own caches by key (the finished payloads here, the render list's kept geometry in
+design note 11 §4.3) also name the drawing they were built from, as a weak reference to its allocation: revisions
+repeat across a reopen (C61A-R1S-04), allocations do not while held. The stamp the window sees is the same across such
+a reopen, as TTRD's drawing revision is; the window's loads follow TTRD's rule there (C6.3b).
+
 - A pose change keys nothing: the weights do not depend on the pose (05 §13.3 step 2).
 - A rest, zone, quality, drawing or placement change gives a new key, so a new payload.
 - The scene answer names the key's stamp per skin entry (§4). The window loads a payload once per stamp, as it does
@@ -107,6 +116,22 @@ point, so a gradient follows the skin as in the kernel's render, design note 11 
 - **The end.** When the job ends, `canvas.changed` names the skin entry, and the window loads the payload.
 - **Exports and renders** never wait on a job: they compute what they need inside their own work account, and refuse
   with `limit.exceeded` past it (built in step 3). They never draw an undeformed skin silently.
+- **As built, the records kept across a rest change.** The payload's rest-space records (the walk, sampled and
+  tessellated in the skeleton's rest space) do not depend on the bones. The registry keeps the four most recent by their
+  own key (the payload's key without the rest signature; the drawing's allocation as above), so a rest or zone change,
+  as the Bone setup tool makes at every step of a drag, computes only the weights again (test `c63a_skin_render`).
+  - Measured on the 10,095-vertex receipt skin (30 bones): 11.3 ms a rest change before, 3.2 ms after (performance
+    cores, unpinned).
+  - Before it, the tessellation made the plan's CI shape (§12: the 10,000-vertex skin over a 1,000-vertex one, ≤ 15)
+    15.1. The shared tessellator grows faster than the vertices when one line gets denser at the same size (more edges
+    cross each sweep line): 0.28 µs a vertex at 1,040 vertices, 0.77 at 10,095. The weights themselves grow linearly
+    (0.26 µs a vertex).
+  - A drawing edit still tessellates, as the drawing's own TTRD payload does.
+  - Now the shape is 5.5-10.5 over five pinned receipts (`tests/c63a_budget_shapes.rs` in CI).
+- **As built, the receipt's ratio.** The first receipts compared `anim.skeleton.deform.get` on 10,000 and 1,000 points
+  with the ≤ 15 shape and gave up to 15.2. That command's answer names 30 weights for every point (300,000 numbers at
+  10,000 points), so its JSON grows the ratio, not the weights. The receipt now keeps it for reference only, with no
+  bound, and compares the payload's weights, where §12 puts the shape.
 
 **As built (kernel, `skin_jobs.rs`).**
 - **The estimate.** `canvas_skin` builds a payload's records on the calling thread (the walk and the tessellation are

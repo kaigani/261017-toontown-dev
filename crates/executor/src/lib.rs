@@ -1087,14 +1087,23 @@ impl ExecutorHandle {
                 serde_json::json!({ "elementId": element_id, "stamp": current, "jobId": job }),
             )
         };
-        match self.skin_jobs.find(&src.stamp) {
+        let drawing = src.canvas.doc.drawing_shared(&src.canvas.drawing).cloned().ok_or_else(crate::cx::no_project)?;
+        match self.skin_jobs.find(&src.stamp, &drawing) {
             skin_jobs::Found::Ready(b) => return Ok(b.as_ref().clone()),
             skin_jobs::Found::Pending(job) => return Err(pending(job)),
             skin_jobs::Found::Absent => {}
         }
         // The walk and the tessellation here; the weights inline within about a frame's work, else as a cancellable
         // job (F-93; design note 12 §5), during which the skin's content is refused (`anim.busyDeforming`).
-        let parts = canvas::skin_parts(&src)?;
+        let key = src.placement.parts_key(&src.element, &src.canvas.drawing, *drawing.rev());
+        let parts = match self.skin_jobs.parts(&key, &drawing) {
+            Some(kept) => kept.with_bones(src.placement.bone_count()),
+            None => {
+                let built = canvas::skin_parts(&src)?;
+                self.skin_jobs.keep_parts(key, &drawing, Arc::new(built.clone()));
+                built
+            }
+        };
         if parts.work() <= skin_jobs::INLINE_WORK {
             let weights = src.placement.weights_of(&parts.positions());
             return canvas::skin_encode(&src, parts, weights, generation);
@@ -1105,6 +1114,7 @@ impl ExecutorHandle {
         }
         let registry = self.skin_jobs.clone();
         let stamp_bytes = src.stamp;
+        let built_from = Arc::downgrade(&drawing);
         let job = self.jobs.submit("canvas_skin", "host", move |progress| {
             let positions = parts.positions();
             let chunk = 4096;
@@ -1119,13 +1129,12 @@ impl ExecutorHandle {
                     ));
                 }
                 weights.extend(src.placement.weights_of(part));
-                #[expect(clippy::cast_precision_loss, reason = "a point count is far below 2^52")]
                 let done = ((i + 1) * chunk).min(positions.len()) as f64 / positions.len().max(1) as f64;
                 progress.report(done, "Deforming the skin");
             }
             match canvas::skin_encode(&src, parts, weights, generation) {
                 Ok(bytes) => {
-                    registry.finish(&stamp_bytes, Some(bytes));
+                    registry.finish(&stamp_bytes, Some((built_from, bytes)));
                     Ok(serde_json::json!({ "stamp": canvas::stamp_hex(&stamp_bytes) }))
                 }
                 Err(e) => {

@@ -282,6 +282,186 @@ fn the_weights_cache_follows_the_rest_values_and_zones() {
     assert_eq!(img.at(410, 135), PAPER);
 }
 
+/// The rest-space records are kept across a rest or zone change (design note 12 §5: only the weights are computed
+/// again): an engine that asked for the payload before a zone and a rest change answers, after them, the records and
+/// weights of an engine that asked only after them.
+#[test]
+fn kept_records_serve_a_rest_and_zone_change_with_new_weights() {
+    let payload = |h: &ExecutorHandle, sq: &str| {
+        tt_render::skin::decode_skin(&{
+            let st = current_stamp(h, sq);
+            h.canvas_skin("cameraView", sq, &st, 0).unwrap()
+        })
+        .unwrap()
+    };
+    let change = |h: &ExecutorHandle, bone: &str| {
+        let zone = json!({"boneId": bone, "type": "elliptical", "lengthRadius": 1.5, "widthRadius": 0.6});
+        ok(h, "anim.bone.influence.set", zone);
+        ok(h, "anim.bone.rest.set", json!({"boneId": bone, "rotation": 30}));
+    };
+    let (warm, sq, _, bone, _) = skinned_square();
+    let before = payload(&warm, &sq);
+    change(&warm, &bone);
+    let after = payload(&warm, &sq);
+    let (fresh, fsq, _, fbone, _) = skinned_square();
+    change(&fresh, &fbone);
+    let want = payload(&fresh, &fsq);
+    assert_eq!(after.records, before.records, "the same rest-space records");
+    assert_ne!(after.weights, before.weights, "new weights");
+    assert_eq!((after.records, after.weights), (want.records, want.weights), "as a fresh engine answers");
+}
+
+/// Saves `doc` (with the fixture's one media blob) to `name` in a new temporary folder and opens it in a new engine.
+fn open_saved(doc: &tt_model::document::Document, name: &str) -> ExecutorHandle {
+    use tt_persist::container::{BlobData, Blobs};
+    let mut blobs = Blobs::default();
+    blobs.insert(
+        "media/as_01K742SG0G5HPQ0RBF5X4DSR0W.wav".into(),
+        BlobData::Bytes(std::sync::Arc::new(vec![0; 352_844])),
+    );
+    let dir = c13_support::tmp();
+    let preserved = tt_persist::load::Preserved::default();
+    let input = tt_persist::save::SaveInput {
+        doc,
+        preserved: &preserved,
+        blobs: &blobs,
+        session: None,
+        saved_at: "2026-10-01T09:00:00Z".into(),
+    };
+    let path = dir.join(name);
+    tt_persist::save::save_package(&path, &input, None).unwrap();
+    let h = c13_support::spawn(&dir.join("user"));
+    c13_support::job_ok(&h, "project.open", json!({ "path": path.to_string_lossy() }));
+    h
+}
+
+/// The skin's key covers the colours (design note 12 §3; a render's paints and a payload's gradient stops are resolved
+/// colours). No M6 command changes a palette (`colour.swatch.set` and `colour.palette.create` are M7 C7.1), so the
+/// skinned project is saved twice, the second time with the square's swatch given another colour and a new revision
+/// (as `colour.swatch.set` gives it): the two openings differ only there, and their skin stamps differ; a third opening
+/// of the first copy gives the first stamp again.
+#[test]
+fn a_colour_change_gives_the_skin_a_new_stamp() {
+    let (h, sq, ..) = skinned_square();
+    let doc = h.snapshot().unwrap().unwrap();
+    let (colour, _) = solids(&h, 1)[0].clone();
+    let other = solids(&h, 2)[1].0.clone();
+    let pal = doc.palettes().find(|p| p.swatches().iter().any(|s| s.colour_id().as_str() == colour)).unwrap();
+    let json = serde_json::to_value(pal).unwrap();
+    let swatches = json["swatches"].as_array().unwrap();
+    let i = swatches.iter().position(|s| s["colourId"] == colour.as_str()).unwrap();
+    let j = swatches.iter().position(|s| s["colourId"] == other.as_str()).unwrap();
+    let style = swatches[i]["values"].as_object().unwrap().keys().next().unwrap().clone();
+    let new = swatches[j]["values"][&style]["rgba"].clone();
+    assert_ne!(new, swatches[i]["values"][&style]["rgba"], "another colour");
+    let ops = vec![
+        replace(&format!("/swatches/{i}/values/{style}/rgba"), new),
+        replace(&format!("/swatches/{i}/rev"), json!(doc.document_rev())),
+    ];
+    assert_ne!(swatches[i]["rev"], json!(doc.document_rev()), "a new revision of the swatch");
+    let (recoloured, _) = doc.with_patched_entries(&[(EntryKey::Palette(pal.id().clone()), ops)]).unwrap();
+    let stamp = |h: &ExecutorHandle| current_stamp(h, &sq);
+    let first = stamp(&open_saved(&doc, "Skin.animpkg"));
+    assert_ne!(stamp(&open_saved(&recoloured, "Recoloured.animpkg")), first, "a colour change changes the stamp");
+    assert_eq!(stamp(&open_saved(&doc, "Skin.animpkg")), first, "the same content gives the same stamp");
+}
+
+/// The skin caches after a reopen at the same revision (as C61A-R1S-04 for the views): a project closed without saving
+/// and opened again reaches the same revision with other content (a stroke added elsewhere). The kept geometry of a
+/// deformed render and the finished payload of a skin job (a line skin of about 2,800 vertices and 30 bones, past a
+/// frame's work) answer the new content, as a fresh engine does.
+#[test]
+fn the_skin_caches_answer_the_new_content_after_a_reopen_at_the_same_revision() {
+    let path = std::env::temp_dir().join(format!("tt-c63-reopen-{}.animpkg", std::process::id()));
+    let p = path.to_string_lossy().into_owned();
+    let warm = fixture();
+    clear(&warm);
+    let el = ok(&warm, "element.create", json!({"type": "drawing", "name": "Line", "sceneId": INTRO}))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let points: Vec<serde_json::Value> = (0..90)
+        .map(|i| {
+            let t = f64::from(i) / 89.0;
+            json!({"x": -300.0 + 600.0 * t, "y": 80.0 * (t * 23.0).sin()})
+        })
+        .collect();
+    ok(
+        &warm,
+        "draw.stroke.add",
+        json!({"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": false, "thickness": 8}),
+    );
+    let sk = ok(&warm, "anim.skeleton.create", json!({"name": "Body", "skinIds": [el]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut first_bone = String::new();
+    for i in 0..30 {
+        let x = -3.0 + 0.2 * f64::from(i);
+        let b = ok(
+            &warm,
+            "anim.bone.create",
+            json!({"skeletonId": sk, "root": {"x": x, "y": 0}, "tip": {"x": x + 0.18, "y": 0}}),
+        );
+        if i == 0 {
+            first_bone = b["boneId"].as_str().unwrap().to_owned();
+        }
+    }
+    ok(&warm, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": first_bone, "rotation": 20}]}));
+    let saved = ok(&warm, "project.saveAs", json!({"path": p, "onExists": "overwrite"}));
+    if let Some(job) = saved.get("jobId") {
+        ok(&warm, "job.wait", json!({"jobId": job, "timeoutMs": 60_000}));
+    }
+    let reopen = |h: &ExecutorHandle| {
+        ok(h, "project.close", json!({"onUnsaved": "discard"}));
+        let opened = ok(h, "project.open", json!({"path": p, "onUnsaved": "fail"}));
+        if let Some(job) = opened.get("jobId") {
+            ok(h, "job.wait", json!({"jobId": job, "timeoutMs": 60_000}));
+        }
+    };
+    let edit = |h: &ExecutorHandle, y: f64| {
+        let line = json!([{"x": -200.0, "y": y}, {"x": 200.0, "y": y}]);
+        ok(
+            h,
+            "draw.stroke.add",
+            json!({"elementId": el, "frame": 1, "kind": "pencil", "points": line, "thickness": 8}),
+        );
+    };
+    let payload = |h: &ExecutorHandle| -> (String, Vec<u8>) {
+        let st = current_stamp(h, &el);
+        let bytes = match h.canvas_skin("cameraView", &el, &st, 0) {
+            Ok(b) => b,
+            Err(e) => {
+                assert_eq!(e.code, "canvas.pending", "a job: {e:?}");
+                let job = e.details["jobId"].as_str().unwrap().to_owned();
+                h.jobs().wait(&job, std::time::Duration::from_secs(120)).unwrap();
+                h.canvas_skin("cameraView", &el, &st, 0).unwrap()
+            }
+        };
+        (st, bytes)
+    };
+    let look = |h: &ExecutorHandle| (frame1(h).rgba, payload(h));
+    // The warm engine draws with the stroke at y = 150, is closed without saving, reopened, and given it at y = -150.
+    reopen(&warm);
+    edit(&warm, 150.0);
+    let first = look(&warm);
+    reopen(&warm);
+    edit(&warm, -150.0);
+    let second = look(&warm);
+    assert_eq!(first.1.0, second.1.0, "the same stamp (the same revision) after the reopen");
+    // A fresh engine (empty caches) opened on the saved project, given the stroke at y = -150.
+    let fresh = fixture();
+    reopen(&fresh);
+    edit(&fresh, -150.0);
+    let want = look(&fresh);
+    assert!(first.0 != want.0 && first.1.1 != want.1.1, "the two openings' contents differ");
+    assert!(second.0 == want.0, "the warm engine's deformed render is the fresh engine's");
+    assert!(second.1.1 == want.1.1, "the warm engine's skin payload is the fresh engine's");
+    ok(&warm, "project.close", json!({"onUnsaved": "discard"}));
+    ok(&fresh, "project.close", json!({"onUnsaved": "discard"}));
+    let _ = std::fs::remove_file(&path);
+}
+
 /// Design note 12 §1: a stroke's outline deforms, as the view deforms it. A vertical pencil line 20 du wide (8 pixels)
 /// at x = 0, skinned to the bone from (−1, 0) to (1, 0) stretched 2 → 4: x′ = −1 + 2 (x + 1), so the line is drawn at
 /// x = 1 field (pixel 280) and 16 pixels wide (its width along the bone doubles).

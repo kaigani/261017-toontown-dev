@@ -372,7 +372,7 @@ pub(crate) fn build(
     }
     let mut hidden = BTreeSet::new();
     hidden_subtrees(doc, scene.tree(), false, &mut hidden);
-    let mut skins = super::render_skin::Skins::new(doc, scene.tree());
+    let mut skins = super::render_skin::Skins::new(doc, scene);
     let mut entries = Vec::new();
     for (i, id) in order.iter().enumerate() {
         if req.only.is_some_and(|only| !only.contains(id)) {
@@ -471,24 +471,44 @@ pub(crate) fn items(
     let mut b = Builder::in_drawing_units(doc, blobs, styles, work);
     let mut out = Vec::new();
     for en in list.entries.iter().filter(|en| en.verdict == Verdict::Drawn) {
-        let (Some(d), Some(m)) = (en.drawing.as_ref().and_then(|d| doc.drawing(d)), en.to_pixel) else { continue };
-        let zones: BTreeMap<String, crate::planar::LayerZones> =
-            crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-        b.nodes(d.nodes(), &zones)?;
-        let items = b.take_items();
-        if items.is_empty() {
+        let (Some(d), Some(m)) = (en.drawing.as_ref().and_then(|d| doc.drawing_shared(d)), en.to_pixel) else {
             continue;
-        }
-        match &en.skin {
-            // Deformed onto the skeleton's plane (05 §13.3; `render_skin`).
-            Some(s) => {
-                let deformed = s.deform_items(items);
-                // The deformation's work: each deformed point against each bone (the weights, cached or not, and the
-                // sum), at an eighth of a unit (a builder unit is an anchor's whole drawing work).
-                b.charge(s.work(&deformed))?;
-                out.push(Item::Layer { transform: s.to_pixel.0, items: deformed });
+        };
+        // A skin drawn deformed (05 §13.3; `render_skin`): its geometry and weights kept per key (design note 11 §4.2),
+        // so a frame at a new pose only sums each point's deformation.
+        let kept = en.skin.as_ref().and_then(|s| {
+            let key = s.stamp(&en.id, d.id(), *d.rev());
+            super::render_skin::cached_geometry(&key, d).map(|g| (key, g))
+        });
+        let geometry = match (&en.skin, kept) {
+            (Some(_), Some((_, g))) => Some(g),
+            _ => {
+                let zones: BTreeMap<String, crate::planar::LayerZones> =
+                    crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
+                b.nodes(d.nodes(), &zones)?;
+                let items = b.take_items();
+                if items.is_empty() {
+                    continue;
+                }
+                match &en.skin {
+                    Some(s) => {
+                        let g = std::sync::Arc::new(s.geometry(items));
+                        super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
+                        Some(g)
+                    }
+                    None => {
+                        out.push(Item::Layer { transform: m.0, items });
+                        None
+                    }
+                }
             }
-            None => out.push(Item::Layer { transform: m.0, items }),
+        };
+        if let (Some(s), Some(g)) = (&en.skin, geometry) {
+            let deformed = s.instantiate(&g);
+            // The deformation's work: each deformed point against each bone, at an eighth of a unit (a builder unit is
+            // an anchor's whole drawing work).
+            b.charge(s.work(&deformed))?;
+            out.push(Item::Layer { transform: s.to_pixel.0, items: deformed });
         }
     }
     let used = b.work();

@@ -31,8 +31,10 @@ use super::render_list::{DU_PER_FIELD, plane_to_pixel};
 #[derive(Debug)]
 pub(crate) struct SkinPose {
     bones: Vec<SkinBone>,
-    /// D_i per bone (05 §13.3 step 1).
-    d: Vec<Mat4>,
+    /// The bones prepared for the weights (05 §13.3 steps 2-3), once per pose.
+    prepared: skin::Prepared,
+    /// D_i per bone (05 §13.3 step 1), as the plane's affine maps.
+    d: Vec<[f64; 6]>,
     /// Samples per segment (step 5).
     samples: usize,
     /// Grid divisions of a bitmap's larger side (step 5).
@@ -53,7 +55,40 @@ const CACHED_POINTS: usize = 1 << 20;
 
 type Weights = std::rc::Rc<[f64]>;
 /// One signature's cached weights, by rest place.
-type PointWeights = std::collections::HashMap<[u64; 2], Weights>;
+type PointWeights = std::collections::HashMap<[u64; 2], Weights, PointHash>;
+
+/// A fast hash for a point's two coordinate bits (the default SipHash dominated a frame's deformation, plan §12): a
+/// multiplicative mix. The keys are a document's own geometry, not an adversary's input.
+#[derive(Debug, Clone, Copy, Default)]
+struct PointHash;
+
+impl std::hash::BuildHasher for PointHash {
+    type Hasher = PointHasher;
+    fn build_hasher(&self) -> PointHasher {
+        PointHasher(0)
+    }
+}
+
+/// See [`PointHash`].
+#[derive(Debug, Clone, Copy)]
+struct PointHasher(u64);
+
+impl std::hash::Hasher for PointHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for b in bytes {
+            self.0 = (self.0.rotate_left(5) ^ u64::from(*b)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        }
+    }
+    fn write_u64(&mut self, v: u64) {
+        self.0 = (self.0.rotate_left(5) ^ v).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+    fn write_usize(&mut self, v: usize) {
+        self.write_u64(v as u64);
+    }
+}
 
 thread_local! {
     static WEIGHTS: std::cell::RefCell<Vec<(u64, PointWeights)>> =
@@ -96,7 +131,7 @@ fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
     if let Some(w) = hit {
         return w;
     }
-    let computed: Weights = skin::weights(&pose.bones, f).into();
+    let computed: Weights = pose.prepared.weights(f).into();
     WEIGHTS.with(|w| {
         let mut all = w.borrow_mut();
         let at = match all.iter().position(|(s, _)| *s == pose.signature) {
@@ -105,7 +140,7 @@ fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
                 if all.len() >= CACHED_SIGNATURES {
                     all.remove(0);
                 }
-                all.push((pose.signature, std::collections::HashMap::new()));
+                all.push((pose.signature, std::collections::HashMap::with_hasher(PointHash)));
                 all.len() - 1
             }
         };
@@ -128,6 +163,9 @@ pub(crate) struct SkinPlacement {
     /// The element's fields → the skeleton's (W_skeleton^-1 · W_element).
     to_skeleton: Mat4,
     pose: Arc<SkinPose>,
+    /// The colours' key: the palette stamp and the scene's palette styles (the paints a render resolves, the gradient
+    /// stops a payload carries).
+    palette: u64,
 }
 
 /// The skeleton whose skin group holds `id` (its parent row, or an ancestor's), if any.
@@ -149,12 +187,30 @@ pub(crate) struct Skins<'a> {
     doc: &'a Document,
     parents: BTreeMap<Id, Option<Id>>,
     poses: BTreeMap<Id, Arc<SkinPose>>,
+    scene: &'a tt_model::entities::scene::Scene,
+    /// The colours' key ([`SkinPlacement`]), computed with the first placement.
+    palette: Option<u64>,
 }
 
 impl<'a> Skins<'a> {
-    /// For the scene with tree `tree`.
-    pub(crate) fn new(doc: &'a Document, tree: &[tt_model::entities::scene::TreeNode]) -> Self {
-        Self { doc, parents: tt_anim::hierarchy::parents(tree), poses: BTreeMap::new() }
+    /// For scene `scene`.
+    pub(crate) fn new(doc: &'a Document, scene: &'a tt_model::entities::scene::Scene) -> Self {
+        Self { doc, parents: tt_anim::hierarchy::parents(scene.tree()), poses: BTreeMap::new(), scene, palette: None }
+    }
+
+    /// The palette stamp and the scene's palette styles, hashed.
+    fn palette(&mut self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let (doc, scene) = (self.doc, self.scene);
+        *self.palette.get_or_insert_with(|| {
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            crate::canvas::palette_stamp(doc).hash(&mut h);
+            for (p, st) in scene.palette_styles() {
+                p.as_str().hash(&mut h);
+                st.as_str().hash(&mut h);
+            }
+            h.finish()
+        })
     }
 
     /// The placement of element `id` (world `world`) if it is drawn deformed at `frame` through `view`: in a skin
@@ -188,9 +244,10 @@ impl<'a> Skins<'a> {
                 if bones.is_empty() {
                     return Ok(None);
                 }
-                let d = bones.iter().map(|b| skin::deformation(&b.rest, &b.current)).collect();
+                let d = bones.iter().map(|b| skin::affine2(&skin::deformation(&b.rest, &b.current))).collect();
                 let p = Arc::new(SkinPose {
                     signature: signature(&skeleton, &bones),
+                    prepared: skin::Prepared::new(&bones),
                     bones,
                     d,
                     samples: skin::bezier_samples(block.vector_quality),
@@ -201,7 +258,8 @@ impl<'a> Skins<'a> {
                 p
             }
         };
-        Ok(Some(SkinPlacement { skeleton, to_pixel, to_skeleton: inv.mul(world), pose }))
+        let palette = self.palette();
+        Ok(Some(SkinPlacement { skeleton, to_pixel, to_skeleton: inv.mul(world), pose, palette }))
     }
 }
 
@@ -210,7 +268,7 @@ impl SkinPlacement {
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
         let w = cached_weights(&self.pose, [f[0], f[1]]);
-        let q = skin::deform([f[0], f[1]], &w, &self.pose.d);
+        let q = skin::deform2([f[0], f[1]], &w, &self.pose.d);
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
     }
 
@@ -284,35 +342,6 @@ impl SkinPlacement {
         points(items).saturating_mul(self.pose.bones.len().max(1)) / 8
     }
 
-    /// The element's items (drawing units, possibly nested in layers) deformed onto the skeleton's drawing units.
-    pub(crate) fn deform_items(&self, items: Vec<Item>) -> Vec<Item> {
-        let mut out = Vec::with_capacity(items.len());
-        self.walk(items, &Affine::IDENTITY, &mut out);
-        out
-    }
-
-    fn walk(&self, items: Vec<Item>, acc: &Affine, out: &mut Vec<Item>) {
-        for it in items {
-            match it {
-                Item::Layer { transform, items } => self.walk(items, &acc.then_after(&Affine(transform)), out),
-                Item::Fill { path, rule, paint } => match paint {
-                    Paint::Image { rgba, width, height, unit_to_pixel, repeat: false } => {
-                        self.mesh(&rgba, width, height, &acc.then_after(&Affine(unit_to_pixel)), out);
-                    }
-                    paint => out.push(Item::Fill { path: self.path(&path, acc), rule, paint: self.paint(paint, acc) }),
-                },
-                // A stroke's outline deforms, as the view deforms it (design note M6-design-skinning §1): a stretched
-                // bone thickens a line along its length.
-                Item::Stroke { path, width, paint } => {
-                    let path = self.stroke(&path, width * acc.det().abs().sqrt(), acc);
-                    if !path.is_empty() {
-                        out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) });
-                    }
-                }
-            }
-        }
-    }
-
     /// A path's subpaths sampled by the quality, undeformed, in the element's drawing units after `acc`: each a polyline
     /// with its closed flag.
     fn sampled(&self, path: &[El], acc: &Affine) -> Vec<(Vec<P>, bool)> {
@@ -360,13 +389,6 @@ impl SkinPlacement {
         out
     }
 
-    /// A stroke of width `w` (the element's drawing units after `acc`) as its deformed outline: the pieces of its sampled
-    /// line (round caps and joins at the quality's rate), each point deformed, each piece turned counter-clockwise again
-    /// after the deformation so a fold cannot cancel the non-zero union.
-    fn stroke(&self, path: &[El], w: f64, acc: &Affine) -> Vec<El> {
-        rings_path(self.pieces(path, w, acc, |p| self.point(p)))
-    }
-
     /// A stroke's outline pieces (round caps and joins at the quality's rate) with every point through `map`, each piece
     /// counter-clockwise after the map so a fold cannot cancel the non-zero union.
     fn pieces(&self, path: &[El], w: f64, acc: &Affine, map: impl Fn(P) -> P) -> Vec<Vec<P>> {
@@ -411,6 +433,24 @@ impl SkinPlacement {
         }
         self.pose.signature.hash(&mut h);
         self.pose.samples.hash(&mut h);
+        self.palette.hash(&mut h);
+        h.finish().to_le_bytes()
+    }
+
+    /// The key of the skin's rest-space records ([`Self::records`]): the stamp's parts but the bones, which the records
+    /// do not depend on (a rest or zone change keeps them; only the weights are computed again).
+    pub(crate) fn parts_key(&self, element: &Id, drawing: &Id, rev: u64) -> [u8; 8] {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        element.as_str().hash(&mut h);
+        drawing.as_str().hash(&mut h);
+        rev.hash(&mut h);
+        for v in self.to_skeleton.0 {
+            v.to_bits().hash(&mut h);
+        }
+        self.pose.samples.hash(&mut h);
+        self.pose.divisions.hash(&mut h);
+        self.palette.hash(&mut h);
         h.finish().to_le_bytes()
     }
 
@@ -499,7 +539,7 @@ impl SkinPlacement {
         let mut out = Vec::with_capacity(positions.len() * self.pose.bones.len());
         for q in positions {
             let f = [f64::from(q[0]) / DU_PER_FIELD, f64::from(q[1]) / DU_PER_FIELD];
-            out.extend(skin::weights(&self.pose.bones, f).into_iter().map(|w| w as f32));
+            out.extend(self.pose.prepared.weights(f).into_iter().map(|w| w as f32));
         }
         out
     }
@@ -533,89 +573,231 @@ impl SkinPlacement {
             }
         }
     }
+}
 
-    /// A path's segments sampled and deformed (05 §13.3 step 5): `samples` points per segment, straight or cubic, and
-    /// the closing segment too.
-    fn path(&self, path: &[El], acc: &Affine) -> Vec<El> {
+/// A skin's discretised geometry in rest space with each point's weights (design note 11 §4.2: computed once per key, the
+/// payload's stamp, which a pose change keeps). A frame only sums each point's weighted deformation.
+#[derive(Debug)]
+pub(crate) struct SkinGeometry {
+    /// Rest places, skeleton-space fields.
+    points: Vec<[f64; 2]>,
+    /// `bones` weights per point.
+    weights: Vec<f64>,
+    bones: usize,
+    items: Vec<GeoItem>,
+}
+
+#[derive(Debug)]
+enum GeoItem {
+    /// A fill's rings (point indices), sampled by the quality, explicitly closed rings with their closing segment.
+    Fill { rule: tt_render::Rule, paint: Paint, rings: Vec<(Vec<usize>, bool)> },
+    /// A stroke's outline pieces (point indices), each turned counter-clockwise again after the deformation.
+    Stroke { paint: Paint, pieces: Vec<Vec<usize>> },
+    /// A bitmap's grid (05 §13.3 step 5): its vertices' unit coordinates and point indices, row by row.
+    Mesh { rgba: Arc<Vec<u8>>, width: u16, height: u16, cols: usize, rows: usize, uv: Vec<[f64; 2]>, at: Vec<usize> },
+}
+
+/// A bitmap grid's parts, for [`SkinPlacement::mesh_items`].
+#[derive(Clone, Copy)]
+struct Grid<'a> {
+    rgba: &'a Arc<Vec<u8>>,
+    width: u16,
+    height: u16,
+    cols: usize,
+    rows: usize,
+    uv: &'a [[f64; 2]],
+}
+
+/// Skin geometries kept per thread (the document thread draws), by key.
+const GEOMETRIES: usize = 8;
+
+/// A kept geometry: its key, the drawing it was built from (revisions repeat across a reopen, C61A-R1S-04; the
+/// drawing's allocation does not while it is held) and the geometry.
+type KeptGeometry = ([u8; 8], std::sync::Weak<tt_model::entities::drawing::Drawing>, Arc<SkinGeometry>);
+
+thread_local! {
+    static GEOMETRY: std::cell::RefCell<Vec<KeptGeometry>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The kept geometry of `key` built from `drawing`, if any.
+pub(crate) fn cached_geometry(
+    key: &[u8; 8],
+    drawing: &Arc<tt_model::entities::drawing::Drawing>,
+) -> Option<Arc<SkinGeometry>> {
+    GEOMETRY.with(|g| {
+        g.borrow()
+            .iter()
+            .find(|(k, d, _)| k == key && std::ptr::eq(d.as_ptr(), Arc::as_ptr(drawing)))
+            .map(|(_, _, v)| v.clone())
+    })
+}
+
+/// Keeps `geometry` of `drawing` under `key` (the oldest dropped past [`GEOMETRIES`]).
+pub(crate) fn keep_geometry(
+    key: [u8; 8],
+    drawing: &Arc<tt_model::entities::drawing::Drawing>,
+    geometry: Arc<SkinGeometry>,
+) {
+    GEOMETRY.with(|g| {
+        let mut all = g.borrow_mut();
+        all.retain(|(k, _, _)| *k != key);
+        if all.len() >= GEOMETRIES {
+            all.remove(0);
+        }
+        all.push((key, Arc::downgrade(drawing), geometry));
+    });
+}
+
+impl SkinPlacement {
+    /// The skin's geometry from its drawing's walk items (drawing units): sampled, in rest space, each point weighed.
+    pub(crate) fn geometry(&self, items: Vec<Item>) -> SkinGeometry {
+        let mut g =
+            SkinGeometry { points: Vec::new(), weights: Vec::new(), bones: self.pose.bones.len(), items: Vec::new() };
+        self.geo_walk(items, &Affine::IDENTITY, &mut g);
+        g
+    }
+
+    /// A point of the element's drawing (drawing units) added to `g`: its rest place and its weights.
+    fn geo_add(&self, g: &mut SkinGeometry, p: P) -> usize {
+        let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
+        g.points.push([f[0], f[1]]);
+        g.weights.extend(self.pose.prepared.weights([f[0], f[1]]));
+        g.points.len() - 1
+    }
+
+    fn geo_walk(&self, items: Vec<Item>, acc: &Affine, g: &mut SkinGeometry) {
         let n = self.pose.samples.max(1);
-        let mut out = Vec::with_capacity(path.len() * n);
-        let at = |x: f64, y: f64| acc.apply(P::new(x, y));
-        let mut start = P::new(0.0, 0.0);
-        let mut cur = start;
-        let emit = |out: &mut Vec<El>, pts: Vec<[f64; 2]>| {
-            for q in pts {
-                let d = self.point(P::new(q[0], q[1]));
-                out.push(El::LineTo(d.x, d.y));
-            }
-        };
-        let line = |a: P, b: P| -> Vec<[f64; 2]> {
-            (1..=n)
-                .map(|k| {
-                    let t = k as f64 / n as f64;
-                    [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]
-                })
-                .collect()
-        };
-        for el in path {
-            match *el {
-                El::MoveTo(x, y) => {
-                    start = at(x, y);
-                    cur = start;
-                    let d = self.point(start);
-                    out.push(El::MoveTo(d.x, d.y));
+        for it in items {
+            match it {
+                Item::Layer { transform, items } => self.geo_walk(items, &acc.then_after(&Affine(transform)), g),
+                Item::Fill { paint: Paint::Image { rgba, width, height, unit_to_pixel, repeat: false }, .. } => {
+                    let unit = acc.then_after(&Affine(unit_to_pixel));
+                    let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
+                    let (cols, rows, v) = skin::grid([0.0, 0.0], w, h, self.pose.divisions);
+                    let uv: Vec<[f64; 2]> = v.iter().map(|q| [q[0] / w, q[1] / h]).collect();
+                    let at = uv.iter().map(|q| self.geo_add(g, unit.apply(P::new(q[0], q[1])))).collect();
+                    g.items.push(GeoItem::Mesh { rgba, width, height, cols, rows, uv, at });
                 }
-                El::LineTo(x, y) => {
-                    let b = at(x, y);
-                    emit(&mut out, line(cur, b));
-                    cur = b;
-                }
-                El::CubicTo(x1, y1, x2, y2, x, y) => {
-                    let (c1, c2, b) = (at(x1, y1), at(x2, y2), at(x, y));
-                    emit(&mut out, skin::sample_cubic([cur.x, cur.y], [c1.x, c1.y], [c2.x, c2.y], [b.x, b.y], n));
-                    cur = b;
-                }
-                El::Close => {
-                    if (cur.x - start.x).abs() > 1e-12 || (cur.y - start.y).abs() > 1e-12 {
-                        emit(&mut out, line(cur, start));
+                Item::Fill { path, rule, paint } => {
+                    let mut rings = Vec::new();
+                    for (line, closed) in self.sampled(&path, acc) {
+                        let mut idx: Vec<usize> = line.iter().map(|q| self.geo_add(g, *q)).collect();
+                        // An explicit close's segment is sampled too (05 §13.3 step 5: a straight segment bends).
+                        if closed
+                            && let (Some(&first), Some(&last)) = (line.first(), line.last())
+                            && (last.x - first.x).abs().max((last.y - first.y).abs()) > 1e-12
+                        {
+                            for k in 1..n {
+                                let t = k as f64 / n as f64;
+                                idx.push(self.geo_add(
+                                    g,
+                                    P::new(last.x + (first.x - last.x) * t, last.y + (first.y - last.y) * t),
+                                ));
+                            }
+                        }
+                        rings.push((idx, closed));
                     }
-                    out.push(El::Close);
-                    cur = start;
+                    let paint = self.paint(paint, acc);
+                    g.items.push(GeoItem::Fill { rule, paint, rings });
+                }
+                Item::Stroke { path, width, paint } => {
+                    let w = width * acc.det().abs().sqrt();
+                    let pieces = self
+                        .pieces(&path, w, acc, |q| q)
+                        .into_iter()
+                        .map(|piece| piece.into_iter().map(|q| self.geo_add(g, q)).collect())
+                        .collect();
+                    let paint = self.paint(paint, acc);
+                    g.items.push(GeoItem::Stroke { paint, pieces });
+                }
+            }
+        }
+    }
+
+    /// The skin's items at this pose (the skeleton's drawing units): each point's Σ w_i · D_i · p (05 §13.3 step 4),
+    /// each stroke piece counter-clockwise again, each bitmap triangle under the map its deformed corners fix.
+    pub(crate) fn instantiate(&self, g: &SkinGeometry) -> Vec<Item> {
+        let b = g.bones.max(1);
+        let pts: Vec<P> = g
+            .points
+            .iter()
+            .enumerate()
+            .map(|(i, q)| {
+                let w = g.weights.get(i * b..(i + 1) * b).unwrap_or(&[]);
+                let d = skin::deform2(*q, w, &self.pose.d);
+                P::new(d[0] * DU_PER_FIELD, d[1] * DU_PER_FIELD)
+            })
+            .collect();
+        let at = |i: usize| pts.get(i).copied().unwrap_or(P::new(0.0, 0.0));
+        let mut out = Vec::with_capacity(g.items.len());
+        for it in &g.items {
+            match it {
+                GeoItem::Fill { rule, paint, rings } => {
+                    let mut path = Vec::new();
+                    for (ring, closed) in rings {
+                        let Some((first, rest)) = ring.split_first() else { continue };
+                        let p0 = at(*first);
+                        path.push(El::MoveTo(p0.x, p0.y));
+                        path.extend(rest.iter().map(|i| {
+                            let q = at(*i);
+                            El::LineTo(q.x, q.y)
+                        }));
+                        if *closed {
+                            path.push(El::Close);
+                        }
+                    }
+                    out.push(Item::Fill { path, rule: *rule, paint: paint.clone() });
+                }
+                GeoItem::Stroke { paint, pieces } => {
+                    let rings: Vec<Vec<P>> = pieces
+                        .iter()
+                        .map(|piece| {
+                            let mut q: Vec<P> = piece.iter().map(|i| at(*i)).collect();
+                            if tt_vector::geom::signed_area(&q) < 0.0 {
+                                q.reverse();
+                            }
+                            q
+                        })
+                        .filter(|q| q.len() >= 3)
+                        .collect();
+                    let path = rings_path(rings);
+                    if !path.is_empty() {
+                        out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint: paint.clone() });
+                    }
+                }
+                GeoItem::Mesh { rgba, width, height, cols, rows, uv, at: idx } => {
+                    let placed: Vec<P> = idx.iter().map(|i| at(*i)).collect();
+                    let grid = Grid { rgba, width: *width, height: *height, cols: *cols, rows: *rows, uv };
+                    self.mesh_items(&grid, &placed, &mut out);
                 }
             }
         }
         out
     }
 
-    /// A bitmap as a textured mesh (05 §13.3 step 5): the image's unit square (`unit` takes it to the element's drawing
-    /// units) on a regular grid of the quality's divisions of its larger side, each cell two triangles, each triangle
-    /// filled with the image under the affine map its deformed corners fix.
-    fn mesh(&self, rgba: &std::sync::Arc<Vec<u8>>, width: u16, height: u16, unit: &Affine, out: &mut Vec<Item>) {
-        let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
-        let (cols, rows, v) = skin::grid([0.0, 0.0], w, h, self.pose.divisions);
-        // Each vertex: its unit coordinates and its deformed place.
-        let uv: Vec<[f64; 2]> = v.iter().map(|q| [q[0] / w, q[1] / h]).collect();
-        let placed: Vec<P> = uv.iter().map(|q| self.point(unit.apply(P::new(q[0], q[1])))).collect();
+    /// A bitmap grid's triangles (05 §13.3 step 5), each filled with the image under the affine map its deformed corners
+    /// fix. The seams: triangles sharing an edge inside a pixel would each cover it in part, and the two partial covers
+    /// composite to less than the image (the conflation of antialiased edges); each edge shared with a neighbour is moved
+    /// out by `SEAM_PX` output pixels, so neighbours overlap there under their own maps; the border edges stay.
+    fn mesh_items(&self, grid: &Grid<'_>, placed: &[P], out: &mut Vec<Item>) {
+        let Grid { rgba, width, height, cols, rows, uv } = *grid;
         let at = |r: usize, c: usize| r * (cols + 1) + c;
-        // The seams: triangles sharing an edge inside a pixel would each cover it in part, and the two partial covers
-        // composite to less than the image (the conflation of antialiased edges). Each edge shared with a neighbour is
-        // moved out by `SEAM_PX` output pixels, so neighbours overlap there under their own maps (the same image);
-        // the image's border edges stay, so nothing spills past it.
         let du_per_px = 1.0 / self.to_pixel.det().abs().sqrt().max(1e-12);
         let grow = SEAM_PX * du_per_px;
         for r in 0..rows {
             for c in 0..cols {
                 let (a, b, cc, d) = (at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c));
-                // Per triangle: its corners and which of its edges (corner i to corner i + 1) are shared.
                 for (tri, shared) in
                     [([a, b, cc], [r > 0, c + 1 < cols, true]), ([a, cc, d], [true, r + 1 < rows, c > 0])]
                 {
-                    let Some(m) = triangle_map(
-                        [uv[tri[0]], uv[tri[1]], uv[tri[2]]],
-                        [placed[tri[0]], placed[tri[1]], placed[tri[2]]],
+                    let (Some(u), Some(q)) = (
+                        tri.iter().map(|i| uv.get(*i).copied()).collect::<Option<Vec<_>>>(),
+                        tri.iter().map(|i| placed.get(*i).copied()).collect::<Option<Vec<_>>>(),
                     ) else {
                         continue;
                     };
-                    let p = grown([placed[tri[0]], placed[tri[1]], placed[tri[2]]], shared, grow);
+                    let Some(m) = triangle_map([u[0], u[1], u[2]], [q[0], q[1], q[2]]) else { continue };
+                    let p = grown([q[0], q[1], q[2]], shared, grow);
                     out.push(Item::Fill {
                         path: vec![
                             El::MoveTo(p[0].x, p[0].y),

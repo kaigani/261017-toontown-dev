@@ -7,7 +7,9 @@
 //! Shared by the executor handle (which starts the jobs on `canvas_skin`) and the session (whose staging checks it).
 
 use std::collections::{BTreeMap, VecDeque};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
+
+use tt_model::entities::drawing::Drawing;
 
 /// The work units (sampled points × bones) a payload may take inline: about a frame (design note 12 §5; plan §12's
 /// 10,000-point, 30-bone skin is 300,000 and goes to a job).
@@ -15,6 +17,17 @@ pub(crate) const INLINE_WORK: usize = 60_000;
 
 /// Finished payloads kept, by stamp (the window loads each once).
 const KEPT: usize = 16;
+
+/// Rest-space records kept, by their key (a rest change of a skeleton being set up asks for the same parts again).
+const PARTS: usize = 4;
+
+/// Kept records: their key ([`crate::commands::render_skin::SkinPlacement::parts_key`]), the drawing they were built
+/// from and the parts.
+type KeptParts = ([u8; 8], Weak<Drawing>, Arc<crate::canvas::SkinParts>);
+
+/// A finished payload: its stamp, the drawing it was built from (revisions repeat across a reopen, C61A-R1S-04; the
+/// drawing's allocation does not while it is held) and its bytes.
+type Done = ([u8; 8], Weak<Drawing>, Arc<Vec<u8>>);
 
 #[derive(Debug, Clone)]
 struct Running {
@@ -27,7 +40,8 @@ struct Running {
 #[derive(Debug, Default)]
 struct Inner {
     running: BTreeMap<[u8; 8], Running>,
-    done: VecDeque<([u8; 8], Arc<Vec<u8>>)>,
+    done: VecDeque<Done>,
+    parts: VecDeque<KeptParts>,
 }
 
 /// The registry of skin payload jobs.
@@ -51,15 +65,36 @@ impl SkinJobs {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The payload of `stamp`, its running job, or nothing.
-    pub(crate) fn find(&self, stamp: &[u8; 8]) -> Found {
+    /// The payload of `stamp` built from `drawing`, its running job, or nothing.
+    pub(crate) fn find(&self, stamp: &[u8; 8], drawing: &Arc<Drawing>) -> Found {
         let g = self.lock();
-        if let Some((_, b)) = g.done.iter().find(|(s, _)| s == stamp) {
+        if let Some((_, _, b)) =
+            g.done.iter().find(|(s, d, _)| s == stamp && std::ptr::eq(d.as_ptr(), Arc::as_ptr(drawing)))
+        {
             return Found::Ready(b.clone());
         }
         match g.running.get(stamp) {
             Some(r) => Found::Pending(r.job.clone()),
             None => Found::Absent,
+        }
+    }
+
+    /// The kept parts of `key` built from `drawing`, if any.
+    pub(crate) fn parts(&self, key: &[u8; 8], drawing: &Arc<Drawing>) -> Option<Arc<crate::canvas::SkinParts>> {
+        let g = self.lock();
+        g.parts
+            .iter()
+            .find(|(k, d, _)| k == key && std::ptr::eq(d.as_ptr(), Arc::as_ptr(drawing)))
+            .map(|(_, _, p)| p.clone())
+    }
+
+    /// Keeps `parts` of `drawing` under `key` (the oldest dropped past [`PARTS`]).
+    pub(crate) fn keep_parts(&self, key: [u8; 8], drawing: &Arc<Drawing>, parts: Arc<crate::canvas::SkinParts>) {
+        let mut g = self.lock();
+        g.parts.retain(|(k, _, _)| *k != key);
+        g.parts.push_back((key, Arc::downgrade(drawing), parts));
+        while g.parts.len() > PARTS {
+            g.parts.pop_front();
         }
     }
 
@@ -81,13 +116,14 @@ impl SkinJobs {
         }
     }
 
-    /// The job of `stamp` ended: with its payload, or without (cancelled, or failed; the next ask starts it again).
-    pub(crate) fn finish(&self, stamp: &[u8; 8], bytes: Option<Vec<u8>>) {
+    /// The job of `stamp` ended: with its payload (built from `drawing`), or without (cancelled, or failed; the next ask
+    /// starts it again).
+    pub(crate) fn finish(&self, stamp: &[u8; 8], built: Option<(Weak<Drawing>, Vec<u8>)>) {
         let mut g = self.lock();
         g.running.remove(stamp);
-        if let Some(b) = bytes {
-            g.done.retain(|(s, _)| s != stamp);
-            g.done.push_back((*stamp, Arc::new(b)));
+        if let Some((drawing, b)) = built {
+            g.done.retain(|(s, _, _)| s != stamp);
+            g.done.push_back((*stamp, drawing, Arc::new(b)));
             while g.done.len() > KEPT {
                 g.done.pop_front();
             }

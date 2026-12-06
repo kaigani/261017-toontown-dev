@@ -455,11 +455,12 @@ pub(crate) fn anim_skeleton_deform_get(cx: &mut Cx, p: DeformGetParams) -> Resul
     ev.charge(n.saturating_mul(DEFORM_POINT_BONE_COST))?;
     let skin: Vec<tt_anim::skin::SkinBone> = bones.iter().map(|(_, b)| b.clone()).collect();
     let d: Vec<tt_anim::matrix::Mat4> = skin.iter().map(|b| tt_anim::skin::deformation(&b.rest, &b.current)).collect();
+    let prepared = tt_anim::skin::Prepared::new(&skin);
     let points = p
         .points
         .iter()
         .map(|q| {
-            let w = tt_anim::skin::weights(&skin, [q.x, q.y]);
+            let w = prepared.weights([q.x, q.y]);
             let moved = if enabled { tt_anim::skin::deform([q.x, q.y], &w, &d) } else { [q.x, q.y] };
             let at = world.apply([moved[0], moved[1], 0.0]);
             DeformedPoint {

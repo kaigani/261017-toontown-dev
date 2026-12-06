@@ -743,6 +743,14 @@ impl Document {
         self.drawings.get(id).map(AsRef::as_ref)
     }
 
+    /// A drawing by ID as the document shares it: an edit of the drawing, and every opening of a project, makes a new
+    /// allocation, so a cache that holds a [`std::sync::Weak`] of it can tell its content from another's of the same
+    /// revision.
+    #[must_use]
+    pub fn drawing_shared(&self, id: &Id) -> Option<&Arc<Drawing>> {
+        self.drawings.get(id)
+    }
+
     /// Drawings in ID order.
     pub fn drawings(&self) -> impl Iterator<Item = &Drawing> {
         self.drawings.values().map(AsRef::as_ref)

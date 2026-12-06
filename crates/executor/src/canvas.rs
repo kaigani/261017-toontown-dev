@@ -246,6 +246,7 @@ fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
 }
 
 /// A skin payload before its weights: the records, the colour table and the drawing's revision.
+#[derive(Debug, Clone)]
 pub(crate) struct SkinParts {
     records: Vec<tt_render::canvas::Record>,
     slots: Vec<Slot>,
@@ -257,6 +258,11 @@ impl SkinParts {
     /// The vertices in weight order.
     pub(crate) fn positions(&self) -> Vec<[f32; 2]> {
         tt_render::skin::positions(&self.records)
+    }
+
+    /// The same parts for a skeleton of `bones` bones (kept parts serve any bones: their records do not depend on them).
+    pub(crate) fn with_bones(&self, bones: usize) -> SkinParts {
+        SkinParts { bones, ..self.clone() }
     }
 
     /// The weights' work: vertices × bones (design note 12 §5's estimate).
@@ -960,6 +966,11 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         camera: None,
         overlays: None,
     })
+}
+
+/// The palette stamp alone (as the scene answer's `paletteStamp`): changes when any palette, style or swatch changes.
+pub(crate) fn palette_stamp(doc: &Document) -> u64 {
+    colours_of(doc, None).1
 }
 
 /// Every solid colour id's value and the palette stamp. `styles` maps a palette to the style the scene uses (the final

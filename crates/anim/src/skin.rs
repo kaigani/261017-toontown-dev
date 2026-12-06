@@ -148,9 +148,95 @@ pub fn raw_weight(b: &SkinBone, p: [f64; 2]) -> f64 {
 /// deformed).
 #[must_use]
 pub fn weights(bones: &[SkinBone], p: [f64; 2]) -> Vec<f64> {
-    let raw: Vec<f64> = bones.iter().map(|b| raw_weight(b, p)).collect();
-    let total: f64 = raw.iter().sum();
-    if total > 0.0 && total.is_finite() { raw.iter().map(|w| w / total).collect() } else { vec![0.0; bones.len()] }
+    Prepared::new(bones).weights(p)
+}
+
+/// One bone as the weights read it, worked out once per pose: its rest segment and its zone in the bone's frame.
+#[derive(Debug, Clone, PartialEq)]
+enum PreparedZone {
+    Infinite,
+    Elliptical { mid: [f64; 2], cos: f64, sin: f64, a: f64, b: f64 },
+    Region(Vec<[f64; 2]>),
+}
+
+/// A skeleton's bones prepared for many points (steps 2 and 3): the same weights as [`raw_weight`] and [`weights`],
+/// without recomputing each bone's rest tip and zone frame per point.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Prepared {
+    bones: Vec<([f64; 2], [f64; 2], PreparedZone)>,
+}
+
+impl Prepared {
+    /// For `bones`, in their order.
+    #[must_use]
+    pub fn new(bones: &[SkinBone]) -> Self {
+        let bones = bones
+            .iter()
+            .map(|b| {
+                let (root, tip) = (b.rest.root, b.rest.tip());
+                let zone = match &b.influence {
+                    Influence::Infinite => PreparedZone::Infinite,
+                    Influence::Elliptical { length_radius, width_radius } => {
+                        let m = b.rest.matrix().apply([b.rest.length / 2.0, 0.0, 0.0]);
+                        PreparedZone::Elliptical {
+                            mid: [m[0], m[1]],
+                            cos: num::cos_deg(b.rest.direction),
+                            sin: num::sin_deg(b.rest.direction),
+                            a: *length_radius,
+                            b: *width_radius,
+                        }
+                    }
+                    Influence::Region(poly) => PreparedZone::Region(poly.clone()),
+                };
+                (root, tip, zone)
+            })
+            .collect();
+        Self { bones }
+    }
+
+    /// The bones.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.bones.len()
+    }
+
+    /// Whether there are none.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.bones.is_empty()
+    }
+
+    /// Bone `i`'s raw weight at `p` (step 2).
+    fn raw(&self, i: usize, p: [f64; 2]) -> f64 {
+        let (root, tip, zone) = &self.bones[i];
+        match zone {
+            PreparedZone::Infinite => inverse_square(segment_distance(p, *root, *tip)),
+            PreparedZone::Elliptical { mid, cos, sin, a, b } => {
+                if *a <= 0.0 || *b <= 0.0 {
+                    return 0.0;
+                }
+                let (dx, dy) = (p[0] - mid[0], p[1] - mid[1]);
+                let (x, y) = (dx * cos + dy * sin, -dx * sin + dy * cos);
+                let q = ((x / a).powi(2) + (y / b).powi(2)).sqrt();
+                if q < 1.0 { (1.0 - q).powi(2) } else { 0.0 }
+            }
+            PreparedZone::Region(poly) => {
+                if poly.len() >= 3 && inside(p, poly) {
+                    inverse_square(segment_distance(p, *root, *tip))
+                } else {
+                    0.0
+                }
+            }
+        }
+    }
+
+    /// Steps 2 and 3 at `p`: every bone's weight, normalised to sum 1, all zero when the total is 0.
+    #[must_use]
+    pub fn weights(&self, p: [f64; 2]) -> Vec<f64> {
+        let raw: Vec<f64> = (0..self.bones.len()).map(|i| self.raw(i, p)).collect();
+        let total: f64 = raw.iter().sum();
+        if total > 0.0 && total.is_finite() { raw.iter().map(|w| w / total).collect() } else { vec![0.0; raw.len()] }
+    }
 }
 
 /// Step 4 in skeleton space: p′ = Σ w_i · D_i · p, or p itself when every weight is 0.
@@ -166,6 +252,30 @@ pub fn deform(p: [f64; 2], weights: &[f64], d: &[Mat4]) -> [f64; 2] {
         let q = m.apply([p[0], p[1], 0.0]);
         out[0] += w * q[0];
         out[1] += w * q[1];
+    }
+    if any { out } else { p }
+}
+
+/// D_i's X/Y part as an affine `[a, b, c, d, e, f]` (`x' = a x + c y + e`, `y' = b x + d y + f`): the deformation acts in
+/// the skeleton's plane, so this is all of it that a point in the plane meets.
+#[must_use]
+pub fn affine2(m: &Mat4) -> [f64; 6] {
+    let v = &m.0;
+    [v[0], v[4], v[1], v[5], v[3], v[7]]
+}
+
+/// Step 4 with each D_i as [`affine2`]: the same sum as [`deform`] for a point in the skeleton's plane.
+#[must_use]
+pub fn deform2(p: [f64; 2], weights: &[f64], d: &[[f64; 6]]) -> [f64; 2] {
+    let mut out = [0.0, 0.0];
+    let mut any = false;
+    for (w, m) in weights.iter().zip(d) {
+        if *w == 0.0 {
+            continue;
+        }
+        any = true;
+        out[0] += w * (m[0] * p[0] + m[2] * p[1] + m[4]);
+        out[1] += w * (m[1] * p[0] + m[3] * p[1] + m[5]);
     }
     if any { out } else { p }
 }
