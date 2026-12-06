@@ -41,6 +41,24 @@ export const EASINGS = [
 ] as const;
 
 /** The channel the key commands take: a path projection's coordinate, else the channel. */
+/** What a person reads for each channel (05 line 829's words; ruling F-106): the ids stay the commands' own. */
+const CHANNEL_LABELS: Record<string, string> = {
+  position: 'motion path',
+  'pivot.x': 'pivot path',
+  'pivot.y': 'pivot path',
+  'scale.x': 'scale X',
+  'scale.y': 'scale Y',
+  fov: 'FOV',
+  'bone.x': 'position X',
+  'bone.y': 'position Y',
+  'bone.length': 'length',
+};
+
+/** A channel's label (its id where 05 uses the id's word: velocity, rotation, skew). */
+export function channelLabel(channel: string): string {
+  return CHANNEL_LABELS[channel] ?? channel;
+}
+
 export function functionOf(s: Pick<EditorState, 'channel' | 'projection'>): string {
   return s.channel === PATH ? `${PATH}.${s.projection || 'x'}` : s.channel;
 }
@@ -79,9 +97,12 @@ export function plotAction(
   moved: boolean,
 ): 'add' | 'remove' | 'duplicate' | 'timing' | 'value' | 'handle' | 'point' | 'select' | 'none' {
   if (!moved) {
+    // A click on a handle is a click on its key (F-106 item 2: zero-length handles lie on their key, and a press and
+    // release with no move selects it, 05 line 846; the first-move rule is for drags).
+    const onKey = hit.kind === 'key' || (hit.kind === 'handle' && hit.pick === 'keyAndHandles');
     if (mods.alt && hit.kind === 'curve') return 'add';
-    if (mods.alt && hit.kind === 'key') return 'remove';
-    return hit.kind === 'key' || hit.kind === 'controlPoint' ? 'select' : 'none';
+    if (mods.alt && onKey) return 'remove';
+    return hit.kind === 'key' || hit.kind === 'handle' || hit.kind === 'controlPoint' ? 'select' : 'none';
   }
   if (hit.kind === 'handle') return 'handle';
   // A path projection's control point: only its value moves (05 lines 858-859; F-99 item 3).

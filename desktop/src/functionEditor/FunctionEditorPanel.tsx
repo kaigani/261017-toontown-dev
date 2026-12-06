@@ -36,6 +36,7 @@ import {
   editorStateOf,
   functionOf,
   grabbedOf,
+  channelLabel,
   defaultHandleLength,
   handleFields,
   handleOffset,
@@ -783,7 +784,13 @@ export function FunctionEditorPanel() {
       <header className="function-editor-header">
         <span data-tt-role="text" data-tt-id="functionEditor.header">
           {state
-            ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${
+            ? `${channelLabel(state.channel)}${
+                state.channel === PATH
+                  ? ` (${(state.projection || 'x').toUpperCase()})`
+                  : state.channel === PIVOT_X || state.channel === PIVOT_Y
+                    ? ` (${state.channel === PIVOT_X ? 'X' : 'Y'})`
+                    : ''
+              } — ${
                 nodeName?.id === state.nodeId ? nodeName.name : state.nodeId
               }${stagingEmpty === true && currentId === state.nodeId ? ' (current element)' : ''}`
             : 'Nothing selected'}
@@ -837,12 +844,12 @@ export function FunctionEditorPanel() {
                   {...optionRef(
                     'functionEditor.channel',
                     c.channel,
-                    c.channel === PIVOT_X ? 'pivot path' : c.channel,
+                    channelLabel(c.channel),
                     'anim.functionEditor.open',
                     { nodeId: state.nodeId, channel: c.channel },
                   )}
                 >
-                  {c.channel === PIVOT_X ? 'pivot path' : c.channel}
+                  {channelLabel(c.channel)}
                 </option>
               ))}
           </select>

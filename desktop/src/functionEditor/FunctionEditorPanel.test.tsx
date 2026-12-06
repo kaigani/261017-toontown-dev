@@ -703,7 +703,7 @@ describe('the plot gestures (F-99, F-101)', () => {
       if (!(e instanceof HTMLSelectElement) || e.options.length < 3) throw new Error('no channel list');
       return e;
     });
-    expect([...channel.options].map((o) => o.textContent)).toEqual(['position', 'pivot path', 'rotation']);
+    expect([...channel.options].map((o) => o.textContent)).toEqual(['motion path', 'pivot path', 'rotation']);
     expect(channel.value).toBe('pivot.x');
     const pivot = document.querySelector('[data-tt-id="functionEditor.pivotProjection"]');
     if (!(pivot instanceof HTMLSelectElement)) throw new Error('no pivot projection');
@@ -755,6 +755,28 @@ describe('the plot gestures (F-99, F-101)', () => {
       expect(document.querySelector('[data-tt-id="functionEditor.header"]')?.textContent).toBe(
         'rotation — Bob (current element)',
       );
+    });
+  });
+
+  it('F-106 item 2: a click with no move on a key under zero-length handles selects the key', async () => {
+    const zero = KEYS.map((k) => (k.frame === 20 ? { ...k, left: [200, 50], right: [200, 50] } : k));
+    const h = await mount();
+    plotNow = answer({ keys: zero });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    await waitFor(() => {
+      const v = JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as {
+        keys?: { frame: number; left?: unknown }[];
+      };
+      if (!v.keys?.some((k) => k.frame === 20 && k.left)) throw new Error('no zero-length handles yet');
+    });
+    act(() => {
+      press(200, 50);
+      release(200, 50);
+    });
+    await waitFor(() => {
+      expect(sent(h, 'edit.selection.set')).toContainEqual({ context: 'functionEditor', ids: ['ch_r/k2'] });
     });
   });
 });

@@ -6461,6 +6461,95 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "mcpReason": "the menu acts on the panel the person focused; an agent names the editor's command",
                  "family": "scene"})
 
+    # F-106 item 3 (05 line 834; the reviewer's sequence, its frame change by the next-frame key): Sync on, a click on the
+    # key at 9, the next frame (10), Sync off, a click on the key at 9 again: the selection, the editor's selected frame
+    # and the values panel's Frame agree on 9.
+    def frame_field():
+        return t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.frame\"]')?.value ?? null")
+
+    async def sync_sequence():
+        t.click("functionEditor.syncFrame")
+        await asyncio.sleep(0.5)
+        await plot_gesture(on_key, (), "a real click")()
+        await asyncio.sleep(0.5)
+        front()
+        key(0xBE)  # . : the next frame
+        await asyncio.sleep(0.6)
+        t.click("functionEditor.syncFrame")
+        await asyncio.sleep(0.5)
+        await plot_gesture(on_key, (), "a real click")()
+        await asyncio.sleep(0.8)
+        return "Sync on, a real click on the key at 9, the next-frame key, Sync off, a real click on the key at 9"
+
+    async def one_state():
+        g = await cmd("anim.functionEditor.get", {})
+        sel = await cmd("edit.selection.get", {"context": "functionEditor"})
+        return {"selected": g.get("selectedFrames"), "ids": len(sel.get("ids") or []), "field": frame_field()}
+
+    rows.append({"name": "Function editor › after a Sync sequence the selection, the selected frame and the fields agree",
+                 "spec": "05 lines 834-836; design note 10 §3; ruling F-106 item 3", "action": ("none",),
+                 "custom": sync_sequence, "expect": None,
+                 "sentMatch": lambda sent, before: sum(1 for c in sent if c.get("command") == "edit.selection.set") >= 2,
+                 "label": None, "setup": editor_shown(9), "state": one_state,
+                 "effect": lambda b, a, k: a["selected"] == [9] and a["ids"] == 1 and a["field"] == "9",
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the sequence is the person's real clicks and key; the kernel's rule has its own test",
+                 "family": "scene"})
+
+    # F-106 item 4 (05 line 858): a real click on a projection's keyframe point shows its Frame and Value fields at once.
+    def key12_point(v):
+        x, y = key_at(v, 12)
+        return [(x, y), (x, y)]
+
+    async def projection_fields():
+        g = await cmd("anim.functionEditor.get", {})
+        value = t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.value\"]')?.value ?? null")
+        return {"selected": g.get("selectedFrames"), "frame": frame_field(), "value": value}
+
+    rows.append({"name": "Function editor › a click on a projection's keyframe shows its Frame and Value fields",
+                 "spec": "05 line 858; ruling F-106 item 4", "action": ("none",),
+                 "custom": plot_gesture(key12_point, (), "a real click"),
+                 "expect": (lambda: ("edit.selection.set", {}))(),
+                 "sentMatch": one("edit.selection.set", lambda q: q.get("context") == "functionEditor"),
+                 "label": None, "setup": projection_shown(select_control=False), "state": projection_fields,
+                 "effect": lambda b, a, k: a["selected"] == [12] and a["frame"] == "12" and a["value"] is not None,
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "a click on the plot is the person's real input; an agent selects with edit.selection.set",
+                 "family": "scene"})
+
+    # F-106 item 1 (05 line 829): a camera with a static FOV lists no FOV; made dynamic, it does.
+    def camera_editor():
+        async def go():
+            await fixture("peg")
+            made = await cmd("anim.camera.create", {"name": "FovCam"})
+            ctx["cam"] = made.get("cameraId")
+            await cmd("anim.functionEditor.open", {"nodeId": ctx["cam"], "channel": "rotation"})
+            await cmd("window.panel.set", {"panelId": "functionEditor", "visible": True})
+            await asyncio.sleep(0.8)
+        return go
+
+    def picker_options():
+        return t.cdp.js("[...(document.querySelector('[data-tt-id=\"functionEditor.channel\"]')?.options ?? [])]"
+                        ".map(o => o.value)")
+
+    async def make_dynamic():
+        before = picker_options()
+        await cmd("anim.camera.set", {"cameraId": ctx["cam"], "fovMode": "dynamic"})
+        await asyncio.sleep(0.8)
+        ctx["fovBefore"] = before
+        return f"an agent's anim.camera.set fovMode dynamic (the picker before: {before})"
+
+    async def fov_listed():
+        return {"options": picker_options(), "before": ctx.get("fovBefore")}
+
+    rows.append({"name": "Function editor › a camera's FOV is listed only while dynamic",
+                 "spec": f"{spec_line('anim.function.list')}; 05 line 829; ruling F-106 item 1", "action": ("none",),
+                 "custom": make_dynamic, "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "setup": camera_editor(), "state": fov_listed,
+                 "effect": lambda b, a, k: "fov" not in (a["before"] or []) and "fov" in (a["options"] or []),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the picker is the window's list; an agent reads anim.function.list", "family": "scene"})
+
     # F-105 item 2 (05 line 852): the Delete button removes the selected control point.
     rows.append({"name": "Function editor › Delete removes the selected control point",
                  "spec": f"{spec_line('anim.path.point.remove')}; 05 line 852; ruling F-105 item 2",
