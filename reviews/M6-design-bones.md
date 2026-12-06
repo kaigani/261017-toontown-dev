@@ -115,8 +115,11 @@ case joins `raster determinism` (all three systems).
   - So each shared edge is moved out by 0.75 output pixel, and neighbours overlap under their own maps. The image's
     border edges stay, so nothing spills past it. The test image then draws exactly.
 - **What does not deform.** Gradients and textures on vector shapes follow the element rigidly (their unit square
-  through its rest placement); only their geometry deforms. A stroke's width scales with the element's placement, not
-  with the deformation. 05 does not say how a paint follows a deformed shape; this is the interim.
+  through its rest placement); only their geometry deforms. 05 does not say how a paint follows a deformed shape; this
+  is the interim.
+- **Strokes deform as their outline** (design note 12 §1): the stroke's line is sampled by the quality, its round-capped,
+  round-joined pieces are built, every point deformed, and the pieces filled (each turned counter-clockwise again, so a
+  fold cannot cancel their union). A stretched bone thickens a line along its length, as the view will draw it.
 - **The render list's box** of a deformed element is its bounds' edges deformed (sampled at the quality's rate), so the
   frame verdict and the inspection read the deformed place.
 - **The weights cache** (§4.2) is per thread, keyed by the pose's rest signature (the skeleton, each bone's rest frame

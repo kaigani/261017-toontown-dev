@@ -258,7 +258,6 @@ impl SkinPlacement {
     }
 
     fn walk(&self, items: Vec<Item>, acc: &Affine, out: &mut Vec<Item>) {
-        let scale = (acc.det().abs() * self.rest_affine().det().abs()).sqrt();
         for it in items {
             match it {
                 Item::Layer { transform, items } => self.walk(items, &acc.then_after(&Affine(transform)), out),
@@ -268,13 +267,89 @@ impl SkinPlacement {
                     }
                     paint => out.push(Item::Fill { path: self.path(&path, acc), rule, paint: self.paint(paint, acc) }),
                 },
-                Item::Stroke { path, width, paint } => out.push(Item::Stroke {
-                    path: self.path(&path, acc),
-                    width: width * scale,
-                    paint: self.paint(paint, acc),
-                }),
+                // A stroke's outline deforms, as the view deforms it (design note M6-design-skinning §1): a stretched
+                // bone thickens a line along its length.
+                Item::Stroke { path, width, paint } => {
+                    let path = self.stroke(&path, width * acc.det().abs().sqrt(), acc);
+                    if !path.is_empty() {
+                        out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) });
+                    }
+                }
             }
         }
+    }
+
+    /// A path's subpaths sampled by the quality, undeformed, in the element's drawing units after `acc`: each a polyline
+    /// with its closed flag.
+    fn sampled(&self, path: &[El], acc: &Affine) -> Vec<(Vec<P>, bool)> {
+        let n = self.pose.samples.max(1);
+        let at = |x: f64, y: f64| acc.apply(P::new(x, y));
+        let mut out: Vec<(Vec<P>, bool)> = Vec::new();
+        let mut cur = P::new(0.0, 0.0);
+        for el in path {
+            match *el {
+                El::MoveTo(x, y) => {
+                    cur = at(x, y);
+                    out.push((vec![cur], false));
+                }
+                El::LineTo(x, y) => {
+                    let b = at(x, y);
+                    if let Some((line, _)) = out.last_mut() {
+                        line.extend((1..=n).map(|k| {
+                            let t = k as f64 / n as f64;
+                            P::new(cur.x + (b.x - cur.x) * t, cur.y + (b.y - cur.y) * t)
+                        }));
+                    }
+                    cur = b;
+                }
+                El::CubicTo(x1, y1, x2, y2, x, y) => {
+                    let (c1, c2, b) = (at(x1, y1), at(x2, y2), at(x, y));
+                    if let Some((line, _)) = out.last_mut() {
+                        line.extend(
+                            skin::sample_cubic([cur.x, cur.y], [c1.x, c1.y], [c2.x, c2.y], [b.x, b.y], n)
+                                .into_iter()
+                                .map(|q| P::new(q[0], q[1])),
+                        );
+                    }
+                    cur = b;
+                }
+                El::Close => {
+                    if let Some((line, closed)) = out.last_mut() {
+                        *closed = true;
+                        if let Some(&first) = line.first() {
+                            cur = first;
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// A stroke of width `w` (the element's drawing units after `acc`) as its deformed outline: the pieces of its sampled
+    /// line (round caps and joins at the quality's rate), each point deformed, each piece turned counter-clockwise again
+    /// after the deformation so a fold cannot cancel the non-zero union.
+    fn stroke(&self, path: &[El], w: f64, acc: &Affine) -> Vec<El> {
+        if !(w.is_finite() && w > 0.0) {
+            return Vec::new();
+        }
+        // A round part's chord error for a quarter circle in `samples` chords: r (1 − cos(90° ÷ samples)).
+        let n = self.pose.samples.max(1);
+        let tol = (w / 2.0) * (1.0 - tt_anim::num::cos_deg(90.0 / n as f64));
+        let mut out = Vec::new();
+        for (line, closed) in self.sampled(path, acc) {
+            for piece in tt_render::canvas::stroke_outline(&line, closed, w, tol.max(1e-9)) {
+                let mut q: Vec<P> = piece.into_iter().map(|p| self.point(p)).collect();
+                if tt_vector::geom::signed_area(&q) < 0.0 {
+                    q.reverse();
+                }
+                let Some((first, rest)) = q.split_first() else { continue };
+                out.push(El::MoveTo(first.x, first.y));
+                out.extend(rest.iter().map(|p| El::LineTo(p.x, p.y)));
+                out.push(El::Close);
+            }
+        }
+        out
     }
 
     /// A paint's unit square through the element's rest placement (gradients and textures follow rigidly).

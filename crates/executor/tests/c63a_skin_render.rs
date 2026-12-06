@@ -281,3 +281,53 @@ fn the_weights_cache_follows_the_rest_values_and_zones() {
     assert_eq!(img.at(390, 135), rgba, "the right edge at x = 4 fields");
     assert_eq!(img.at(410, 135), PAPER);
 }
+
+/// Design note 12 §1: a stroke's outline deforms, as the view deforms it. A vertical pencil line 20 du wide (8 pixels)
+/// at x = 0, skinned to the bone from (−1, 0) to (1, 0) stretched 2 → 4: x′ = −1 + 2 (x + 1), so the line is drawn at
+/// x = 1 field (pixel 280) and 16 pixels wide (its width along the bone doubles).
+#[test]
+fn a_stretched_bone_thickens_a_line_along_its_length() {
+    let h = fixture();
+    clear(&h);
+    let (c, rgba) = solids(&h, 1)[0].clone();
+    let id = ok(&h, "element.create", json!({ "type": "drawing", "name": "Line", "sceneId": INTRO }))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(
+        &h,
+        "draw.stroke.add",
+        json!({ "elementId": id, "frame": 1, "kind": "pencil", "points": [{"x": 0, "y": -100}, {"x": 0, "y": 100}],
+                "fit": false, "thickness": 20, "colourId": c }),
+    );
+    let d = drawing_at(&h, &id, 1);
+    let name = get(&h, &d)["name"].as_str().unwrap().to_owned();
+    ok(
+        &h,
+        "xsheet.exposures.set",
+        json!({ "columns": [{ "elementId": id, "from": 1, "to": 48, "exposures": [{ "drawing": name, "from": 1, "to": 48 }] }] }),
+    );
+    let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [id]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let bone = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 1, "y": 0}}),
+    )["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": bone, "type": "infinite"}));
+    let img = frame1(&h);
+    assert_eq!(img.at(240, 135), rgba, "at rest: the line at x = 0");
+    assert_eq!(img.at(247, 135), PAPER, "at rest: 8 pixels wide");
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    let img = frame1(&h);
+    assert_eq!(img.at(280, 135), rgba, "stretched: the line at x = 1 field");
+    assert_eq!(img.at(286, 135), rgba, "stretched: wider than 8 pixels");
+    assert_eq!(img.at(274, 135), rgba);
+    assert_eq!(img.at(292, 135), PAPER, "stretched: 16 pixels wide, not more");
+    assert_eq!(img.at(268, 135), PAPER);
+}

@@ -321,6 +321,14 @@ fn fill_rings(rings: &[Vec<P>], rule: Rule, tol: f64, slot: u16, flags: u16, out
     out.push(&buffers.vertices, &buffers.indices, slot, flags)
 }
 
+/// The closed pieces, each counter-clockwise, whose non-zero union is the round-capped, round-joined stroke of `line`
+/// (width `w`, round parts within `tol`): the outline the interactive canvas tessellates, for a caller that deforms it
+/// before filling (a skeleton's skin, design note M6-design-skinning §1).
+#[must_use]
+pub fn stroke_outline(line: &[P], closed: bool, w: f64, tol: f64) -> Vec<Vec<P>> {
+    stroke_pieces(line, closed, w, tol, true)
+}
+
 /// The closed pieces whose non-zero union is a round-capped, round-joined stroke of `line` (width `w`); without
 /// `joins`, only the caps are round (`display.fastPencilRendering`: approximate pencil strokes, 01 §7.2).
 fn stroke_pieces(line: &[P], closed: bool, w: f64, tol: f64, joins: bool) -> Vec<Vec<P>> {
