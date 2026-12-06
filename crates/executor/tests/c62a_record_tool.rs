@@ -109,6 +109,39 @@ fn the_record_tools_furniture_and_the_top_view() {
     assert_eq!((e.code.as_str(), e.details["reason"].as_str()), ("arg.invalid", Some("orthographicView")));
 }
 
+/// Ruling F-102 item 2 (C62B-R1B-02; 05 lines 1045, 1047): the box shows a rotation handle (from this furniture, above
+/// the top side), and a drag on it records rotation only: rotation keys from the start frame, no position or scale keys.
+#[test]
+fn the_rotation_handle_is_drawn_and_records_rotation_only() {
+    let h = ready();
+    let f = furniture(&h, "cameraView");
+    let rotates: Vec<&Value> = f["handles"].as_array().unwrap().iter().filter(|x| x["kind"] == "rotate").collect();
+    assert_eq!(rotates.len(), 1, "one rotation handle: {f}");
+    let at = handle(&f, "rotate", 0);
+    let b = &f["box"];
+    let top = b[1].as_f64().unwrap().min(b[3].as_f64().unwrap());
+    assert!(at.1 < top, "above the box: {at:?} against {b}");
+    let channels = |h: &ExecutorHandle| -> Vec<(u64, Vec<String>)> {
+        ok(h, "anim.key.list", json!({"nodeId": BOB}))["keys"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|k| k["frame"].as_f64().unwrap() >= 30.0)
+            .map(|k| {
+                let c = k["channels"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_owned()).collect();
+                (k["frame"].as_f64().unwrap() as u64, c)
+            })
+            .collect()
+    };
+    let before = channels(&h);
+    let cmd = released(&h, "cameraView", drag_events(at, 40.0, 30.0));
+    assert_eq!((cmd["params"]["kind"].as_str(), cmd["params"]["handle"].as_str()), (Some("rotate"), Some("corner")));
+    let after = channels(&h);
+    let added: Vec<_> = after.iter().filter(|k| !before.contains(k)).collect();
+    assert!(added.len() > 3, "keys on the recorded frames: {added:?}");
+    assert!(added.iter().all(|(_, c)| c == &vec!["rotation".to_owned()]), "rotation keys only: {added:?}");
+}
+
 /// F-34: the dots of the last read are the frames the release keys; the agent's command on the sent samples keys the same.
 #[test]
 fn the_last_dots_are_the_committed_keys() {

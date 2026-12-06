@@ -447,8 +447,8 @@ pub struct SceneToolBox {
     pub mapping: Option<String>,
 }
 
-/// The scene answer's form (`docs/canvas-format.md` §11.2).
-pub const SCENE_FORM: &str = "1.7";
+/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17).
+pub const SCENE_FORM: &str = "1.8";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);

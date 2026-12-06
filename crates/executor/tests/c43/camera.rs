@@ -89,8 +89,9 @@ fn cv1_the_occurrences_are_the_renderers_elements_and_plane_matrices() {
     // absent, as the renderer has them.
     let s = scene(&h);
     assert_eq!(
-        s["sceneForm"], "1.7",
-        "form 1.7 since M6 C6.1c fix round 3 (the build sequence, docs/canvas-format.md §16; 1.6 the selected motion \
+        s["sceneForm"], "1.8",
+        "form 1.8 since the M6 C6.2b fix round (the Record tool's rotation handle, docs/canvas-format.md §17; 1.7 the \
+         build sequence, §16; 1.6 the selected motion \
          points, §15; 1.5 the Top and Side overlay \
          in plane units, §14; 1.4 the answer cut down to what changed, §13; 1.3 the Top and Side views and the staging \
          overlays, §12)"

@@ -43,6 +43,7 @@ import contextlib
 import ctypes
 import importlib.util
 import json
+import math
 import os
 import shutil
 import socket
@@ -3808,6 +3809,44 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "a recording is the person's real drag in real time (its samples' times); an agent records "
                               "with anim.record.run and its samples"})
+
+    # Ruling F-102 item 2 (C62B-R1B-02; 05 lines 1045, 1047): the Record tool's rotation handle, drawn from the
+    # kernel's furniture (form 1.8; the Camera view's summary carries it as drawn); a real drag from it around the box
+    # records rotation: the keys it adds are rotation keys only.
+    async def rotate_handle_at():
+        for _ in range(40):
+            at = ((camera_summary().get("furniture") or {}).get("rotate"))
+            if at:
+                hand["rotate"] = (at[0], at[1])
+                return
+            await asyncio.sleep(0.25)
+        raise RuntimeError(f"the Camera view draws no rotation handle: {camera_summary().get('furniture')}")
+
+    async def rotate_drag():
+        x, y = hand["rotate"]
+        cx, cy = hand["centre"]
+        r = max(math.hypot(x - cx, y - cy), 10.0)
+        a0 = math.atan2(y - cy, x - cx)
+        return [(cx + r * math.cos(a0 + 0.05 * i), cy + r * math.sin(a0 + 0.05 * i)) for i in range(26)]
+
+    async def added_channels():
+        keys = (await cmd("anim.key.list", {"nodeId": tree["Ann"]})).get("keys") or []
+        return {"keys": sorted([k.get("frame"), sorted(k.get("channels") or [])] for k in keys)}
+
+    def rotation_only(b, a, _k):
+        added = [k for k in a["keys"] if k not in b["keys"]]
+        return len(added) > 3 and all(ch == ["rotation"] for _f, ch in added)
+
+    rows.append({"name": "Camera view › the Record tool's rotation handle (drawn) records rotation keys only",
+                 "spec": "05 §14.3 lines 1045, 1047; docs/canvas-format.md §17; ruling F-102 item 2",
+                 "action": ("gesture", "cameraView", "record", rotate_drag, []),
+                 "expect": ("anim.record.run", {}), "sentMatch": recorded_once("rotate"), "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen,
+                                     rotate_handle_at),
+                 "state": added_channels, "effect": rotation_only,
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "a recording is the person's real drag in real time; an agent records rotation with "
+                              "anim.record.run {kind: rotate}"})
 
     # Ruling F-102 item 1 (C62B-R1B-01; 05 line 1032): the Motion recording panel hidden and the Select tool chosen; a
     # real click on the palette's Record shows the panel (the kernel's arrangement and the window's panel on screen).

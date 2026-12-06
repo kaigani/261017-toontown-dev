@@ -47,7 +47,7 @@ fn is_stamp(v: &Value) -> bool {
 fn every_whole_part_carries_a_stamp_and_the_form_is_1_4() {
     let h = ready();
     let v = answer(&h, None);
-    assert_eq!(v["sceneForm"], "1.7", "form 1.7 since C6.1c fix round 3 (the build sequence)");
+    assert_eq!(v["sceneForm"], "1.8", "form 1.8 since the C6.2b fix round (1.7 the build sequence, kept)");
     let paths = v["staging"]["paths"].as_array().unwrap();
     assert!(!paths.is_empty());
     assert!(paths.iter().all(|p| is_stamp(&p["stamp"]) && p["points"].is_array()), "{paths:?}");

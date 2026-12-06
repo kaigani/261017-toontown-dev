@@ -49,6 +49,15 @@ export interface StagingPath {
   current: Pt2 | null;
 }
 
+/** The Record tool's rotation handle of a furniture as a summary member (`{rotate: at}`), or nothing (F-102 item 2). */
+export function rotateHandleOf(f: { handles: readonly { kind: string; at: Pt2 }[] }): { rotate?: Pt2 } {
+  const h = f.handles.find((x) => x.kind === 'rotate');
+  return h ? { rotate: h.at } : {};
+}
+
+/** A furniture handle's kind (R12; `rotate` from form 1.8). */
+export type HandleKind = 'corner' | 'side' | 'skew' | 'rotate';
+
 export interface StagingFurniture {
   tool: string;
   /** The box the kernel hits, view pixels, axis-aligned (a Top or Side answer's plane parts: the extent of `corners`). */
@@ -56,7 +65,8 @@ export interface StagingFurniture {
   /** Form 1.5, a Top or Side answer's plane parts (§14.1, R20): the view box's four corners in plane units, in its order
    *  (x0 y0, x1 y0, x1 y1, x0 y1); `null` in a Camera view and in the view-pixel copy. */
   corners?: [Pt2, Pt2, Pt2, Pt2] | null;
-  handles: { kind: 'corner' | 'side' | 'skew'; index: number; at: Pt2 }[];
+  /** `rotate` (form 1.8, docs/canvas-format.md §17): the Record tool's rotation handle, index 0. */
+  handles: { kind: HandleKind; index: number; at: Pt2 }[];
   pivot: Pt2 | null;
   circle: { centre: Pt2; radius: number } | null;
 }
@@ -310,7 +320,8 @@ function delta(v: unknown, at: string): StagingDelta {
 
 const HANDLE_KINDS = new Set(['corner', 'side', 'skew']);
 
-function furnitureOf(v: unknown): StagingFurniture | null {
+/** R12, R20, R23: the furniture; `rotation` (form 1.8) admits the Record tool's rotation handle. */
+function furnitureOf(v: unknown, rotation = false): StagingFurniture | null {
   if (v === null) return null;
   const o = rec(v, 'staging/furniture');
   // R20 (§14.1): `corners` (a Top or Side answer, plane units) or `box` (view pixels), never both; the scene's parse
@@ -333,11 +344,17 @@ function furnitureOf(v: unknown): StagingFurniture | null {
     const at = `staging/furniture/handles/${String(i)}`;
     const r = rec(h, at);
     const kind = text(r['kind'], `${at}/kind`);
-    if (!HANDLE_KINDS.has(kind)) throw new TypeError(`${at}/kind: unknown ${kind}`);
+    if (!HANDLE_KINDS.has(kind) && !(rotation && kind === 'rotate'))
+      throw new TypeError(`${at}/kind: unknown ${kind}`);
     const index = fin(r['index'], `${at}/index`);
     if (!Number.isInteger(index) || index < 0 || index > 3) throw new TypeError(`${at}/index: not 0-3`);
-    return { kind: kind as 'corner' | 'side' | 'skew', index, at: pt2(r['at'], `${at}/at`) };
+    // R23 (form 1.8): the rotation handle has index 0.
+    if (kind === 'rotate' && index !== 0) throw new TypeError(`${at}/index: a rotation handle is index 0`);
+    return { kind: kind as HandleKind, index, at: pt2(r['at'], `${at}/at`) };
   });
+  // R23: at most one rotation handle.
+  if (handles.filter((h) => h.kind === 'rotate').length > 1)
+    throw new TypeError('staging/furniture/handles: more than one rotation handle');
   const c = o['circle'];
   let circle: StagingFurniture['circle'] = null;
   if (c !== null) {
@@ -389,7 +406,7 @@ export function stagingPathOf(x: unknown, at: string, stamped = false): StagingP
 }
 
 /** R12, R13 (and R18 with `stamped`, form 1.4): the staging overlays; every member present. */
-export function stagingOf(v: unknown, stamped = false, selection = false): StagingOverlay {
+export function stagingOf(v: unknown, stamped = false, selection = false, rotation = false): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
     'paths',
@@ -469,7 +486,7 @@ export function stagingOf(v: unknown, stamped = false, selection = false): Stagi
     ghosts,
     arms,
     nudge,
-    furniture: furnitureOf(o['furniture']),
+    furniture: furnitureOf(o['furniture'], rotation),
     display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),

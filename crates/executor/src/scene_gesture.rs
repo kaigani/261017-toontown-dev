@@ -51,6 +51,10 @@ pub(crate) const CIRCLE_OUT_PX: f64 = 12.0;
 /// See [`CIRCLE_OUT_PX`].
 pub(crate) const CIRCLE_MIN_PX: f64 = 24.0;
 
+/// The Record tool's rotation handle sits this far above the box's top side midpoint (05 §14.3 item 1: "a bounding box
+/// with scale handles and a rotation handle"; ruling F-102 item 2).
+pub(crate) const RECORD_ROTATE_OUT_PX: f64 = 24.0;
+
 /// Whether `tool` is a scene gesture tool.
 #[must_use]
 pub(crate) fn is_scene(tool: &str) -> bool {
@@ -230,6 +234,12 @@ pub(crate) fn furniture(
             for (i, c) in skew_handles(&b).iter().enumerate() {
                 handles.push(HandleAt { kind: "skew".into(), index: i, at: [c.x, c.y] });
             }
+        }
+        // The Record tool's rotation handle (05 §14.3 item 1; F-102 item 2): a drag on it records rotation, as the
+        // rotation zone outside a corner does.
+        if tool == SCENE_RECORD {
+            let r = record_rotate_handle(&b);
+            handles.push(HandleAt { kind: "rotate".into(), index: 0, at: [r.x, r.y] });
         }
     }
     let circle = (tool == SCENE_ROTATE && !ortho).then(|| {
@@ -449,6 +459,12 @@ fn midpoints(b: &[f64; 4]) -> [Point; 4] {
     [Point { x: cx, y: b[1] }, Point { x: b[2], y: cy }, Point { x: cx, y: b[3] }, Point { x: b[0], y: cy }]
 }
 
+/// The Record tool's rotation handle (view pixels, y down): above the top side's midpoint.
+fn record_rotate_handle(b: &[f64; 4]) -> Point {
+    let top = midpoints(b)[0];
+    Point { x: top.x, y: top.y - RECORD_ROTATE_OUT_PX }
+}
+
 fn skew_handles(b: &[f64; 4]) -> [Point; 4] {
     let m = midpoints(b);
     [
@@ -498,6 +514,10 @@ pub(crate) fn handle_at(tool: &str, ortho: bool, b: &[f64; 4], pivot: Option<Poi
     }
     if tool == SCENE_SCALE {
         return None;
+    }
+    // The Record tool's rotation handle (F-102 item 2), drawn from this furniture.
+    if tool == SCENE_RECORD && dist(record_rotate_handle(b), p) <= HANDLE_PX {
+        return Some(Handle::Rotate);
     }
     // The Record tool's box has scale handles and the rotation zone, no skew handles (05 §14.3 item 1).
     let k = skew_handles(b);

@@ -32,6 +32,18 @@ const furniture = (tool: string, extra: Partial<StagingFurniture> = {}): Staging
 });
 
 describe('the scene hover cursor', () => {
+  it("Record (form 1.8; F-102 item 2): the rotation handle above the box and the corner zone show the rotate cursor", () => {
+    const f = furniture('scene:record');
+    const withHandle: StagingFurniture = {
+      ...f,
+      handles: [...f.handles, { kind: 'rotate', index: 0, at: [150, 76] }],
+    };
+    expect(sceneCursor(withHandle, [], [151, 77])).toBe('grab');
+    // The rotation zone outside a corner records rotation too (the kernel's `Handle::Rotate`).
+    expect(sceneCursor(withHandle, [], [92, 92])).toBe('grab');
+    expect(sceneCursor(withHandle, [], [101, 101])).toBe('nwse-resize');
+  });
+
   it('Transform: corners and sides scale, inside moves, outside a corner rotates, the pivot moves the pivot', () => {
     const f = furniture('scene:transform', { pivot: [150, 130] });
     expect(sceneCursor(f, [], [101, 101])).toBe('nwse-resize');

@@ -37,9 +37,12 @@ export function sceneCursor(furniture: StagingFurniture | null, markers: readonl
       const h = f.handles.find((x) => x.kind === kind && dist(x.at, p) <= HANDLE_PX);
       if (h) return handleCursor(kind, h.index);
     }
+    // The Record tool's rotation handle (form 1.8; F-102 item 2): a press there records rotation.
+    if (f.handles.some((x) => x.kind === 'rotate' && dist(x.at, p) <= HANDLE_PX)) return 'grab';
     const [x0, y0, x1, y1] = f.box;
     const inside = p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1;
-    const rotating = tool === 'scene:select' || tool === 'scene:transform';
+    // The rotation zone outside a corner: Select and Transform rotate there, the Record tool records rotation.
+    const rotating = tool === 'scene:select' || tool === 'scene:transform' || tool === 'scene:record';
     if (!inside && rotating && f.handles.some((h) => h.kind === 'corner')) {
       const corners: Pt[] = [
         [x0, y0],

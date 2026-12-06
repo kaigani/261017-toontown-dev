@@ -420,7 +420,7 @@ fn the_scene_answer_names_the_selected_motion_points() {
     let h = ready(6);
     let selection = |h: &ExecutorHandle| {
         let a = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
-        assert_eq!(a["sceneForm"], "1.7");
+        assert_eq!(a["sceneForm"], "1.8");
         a["staging"]["pointSelection"].clone()
     };
     assert_eq!(selection(&h), json!([]), "nothing selected");

@@ -177,7 +177,12 @@ export function drawFurniture(moving: Pen, f: StagingFurniture): { handles: numb
   let handles = 0;
   for (const h of f.handles) {
     if (h.kind === 'skew') moving.disc(h.at, HANDLE_SIZE / 2, SELECTION_ACCENT);
-    else moving.square(h.at, HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
+    else if (h.kind === 'rotate') {
+      // The Record tool's rotation handle (05 §14.3 item 1; F-102 item 2): a disc on a stem from the box's top side.
+      const top = Math.min(b[1], b[3]);
+      moving.stroke(h.at, [0, 0], [0, top - h.at[1]], 1, SELECTION_ACCENT);
+      moving.disc(h.at, HANDLE_SIZE / 2 + 1, SELECTION_ACCENT);
+    } else moving.square(h.at, HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
     handles++;
   }
   if (f.pivot) {

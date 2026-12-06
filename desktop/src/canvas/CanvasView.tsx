@@ -58,6 +58,7 @@ import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPag
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
+import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
 import {
@@ -1088,6 +1089,7 @@ export function CanvasView({
         scene?.viewType ?? null,
         scene?.staging?.furniture?.tool ?? null,
         scene?.staging?.furniture?.box ?? null,
+        scene?.staging?.furniture?.handles.find((h) => h.kind === 'rotate')?.at ?? null,
         scene?.cameras ?? null,
         previewKind,
         pv,
@@ -1123,8 +1125,15 @@ export function CanvasView({
         ...(cameraShown ? { camera: cameraShown } : {}),
         // The scene tool's furniture box in view pixels (M6 C6.1b): where a press grabs the selection, for the e2e and
         // the measurements (the window's own picture of the answer; the kernel classifies the press).
+        // With the Record tool, its rotation handle as drawn (form 1.8; F-102 item 2).
         ...(scene?.staging?.furniture
-          ? { furniture: { tool: scene.staging.furniture.tool, box: scene.staging.furniture.box } }
+          ? {
+              furniture: {
+                tool: scene.staging.furniture.tool,
+                box: scene.staging.furniture.box,
+                ...rotateHandleOf(scene.staging.furniture),
+              },
+            }
           : {}),
         // The drawn motion points in view pixels (M6 C6.2b): where the measurements press a point (design note 10 §8).
         ...(scene?.staging?.paths.length

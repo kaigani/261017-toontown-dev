@@ -98,6 +98,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R21-point-selection.json': 'staging/pointSelection/1: no drawn motion point',
     // Form 1.7 (§16.2; ruling F-83 item 6): the build sequence is an unsigned 64-bit integer.
     'R22-build-seq.json': 'buildSeq',
+    // Form 1.8 (§17.2; ruling F-102 item 2): the Record tool's rotation handle is index 0.
+    'R23-rotate-index.json': 'a rotation handle is index 0',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -132,6 +134,24 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       paths: Object.fromEntries((a.staging?.paths ?? []).map((p) => [p.nodeId, p.stamp])),
       segments: a.segmentsStamp,
     });
+  });
+
+  it("form 1.8 lists the Record tool's rotation handle (§17); an older form refuses it; at most one", () => {
+    const raw = load('valid', 'camera-1.8-record.json');
+    const f = parseSceneAnswer(raw).scene.staging?.furniture;
+    const rotate = f?.handles.filter((h) => h.kind === 'rotate') ?? [];
+    expect(rotate).toHaveLength(1);
+    expect(rotate[0]?.index).toBe(0);
+    expect(rotate[0]?.at[1]).toBeLessThan(f?.box[1] ?? 0);
+    const older = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+    older.scene['sceneForm'] = '1.7';
+    expect(() => parseSceneAnswer(older)).toThrow('kind: unknown rotate');
+    const two = JSON.parse(JSON.stringify(raw)) as {
+      scene: { staging: { furniture: { handles: unknown[] } } };
+    };
+    const hs = two.scene.staging.furniture.handles;
+    hs.push(hs[hs.length - 1]);
+    expect(() => parseSceneAnswer(two)).toThrow('more than one rotation handle');
   });
 
   it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {
