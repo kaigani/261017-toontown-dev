@@ -77,6 +77,34 @@ describe('a motion point selected by the person shows its page (F-101)', () => {
     }
   });
 
+  it('F-102 item 6: Animation › Select Current Camera asks for the Element page (the camera made current)', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok(STATE),
+      'anim.camera.select': () => ok({ cameraId: 'el_cam' }),
+    });
+    const asked: unknown[] = [];
+    const on = (e: Event) => {
+      asked.push(e instanceof CustomEvent ? (e.detail as unknown) : null);
+    };
+    window.addEventListener(PROPERTIES_PAGE_EVENT, on);
+    try {
+      render(
+        <HostProvider api={createHostApi(h)}>
+          <App />
+        </HostProvider>,
+      );
+      await screen.findByRole('toolbar', { name: 'Main toolbar' });
+      act(() => {
+        h.menu('anim.camera.select', {});
+      });
+      await waitFor(() => {
+        expect(asked).toEqual(['element']);
+      });
+    } finally {
+      window.removeEventListener(PROPERTIES_PAGE_EVENT, on);
+    }
+  });
+
   it("the Properties panel shows the page asked for; an agent's selection asks for none", async () => {
     const h = await mount();
     expect(selected('toolOptions')).toBe('true');

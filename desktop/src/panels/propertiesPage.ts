@@ -1,13 +1,19 @@
-// Which Properties page a person's own selection brings forward (05 line 449: "Click a motion point → select it (its
-// properties are shown, §9.4)"; ruling F-101 item 2). The Properties panel's page otherwise changes only by a click on
-// its tab (no earlier note or ruling sets a rule for it). When the person selects a motion point (a Motion tool click,
-// Previous / Next Motion Point), the window asks for the Motion point page; a visible Properties panel shows it. An
-// agent's selection asks for nothing.
+// Which Properties page a person's own selection brings forward: one rule (rulings F-101 item 2 and F-102 item 6). The
+// Properties panel's page otherwise changes only by a click on its tab (no earlier note or ruling sets a rule for it).
+// - A person's motion point selection (a Motion tool click, Previous / Next Motion Point; 05 line 449: "Click a motion
+//   point → select it (its properties are shown, §9.4)") asks for the Motion point page.
+// - Select Current Camera (05 line 480: the camera selected in the views and the Timeline, its properties shown) makes
+//   the camera the current element and asks for the Element page, where the current camera's fields are (05 §12.3).
+// A visible Properties panel shows the page asked for. Any other selection, and every agent's selection (only the
+// kernel's events reach the window), asks for nothing: the panel keeps the page the person chose.
 
 export const PROPERTIES_PAGE_EVENT = 'tt-properties-page';
 
+/** The pages a selection may ask for. */
+export type SelectionPage = 'motionPoint' | 'element';
+
 /** Asks a visible Properties panel to show `page`. */
-export function showPropertiesPage(page: 'motionPoint'): void {
+export function showPropertiesPage(page: SelectionPage): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(PROPERTIES_PAGE_EVENT, { detail: page }));
 }

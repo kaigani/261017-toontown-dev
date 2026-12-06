@@ -3134,17 +3134,35 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "disabled": None, "family": "scene", "osOnly": True, "mcpReason": menu_reason})
 
     # M6 C6.2b step 4 (05 §6.2; design note 10 §5): Animation › Select Current Camera selects the scene's current camera.
+    # Ruling F-102 item 6 (C62B-R1B-06; 05 line 480): after it the camera's row is the Timeline's selected row (drawn
+    # on screen) and the Properties panel shows the camera's page (the Element page with the camera's fields).
+    async def camera_page_ready():
+        await cmd("cell.select", {"elementIds": [tree["Ann"]], "from": 1, "to": 2})
+        await cmd("window.panel.set", {"panelId": "timeline", "visible": True})
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+        t.click("properties.page.toolOptions")
+        await asyncio.sleep(0.6)
+
     async def current_camera_selected():
         cur = await cmd("anim.camera.current.get", {})
         sel = await cmd("edit.selection.get", {"context": "staging"})
-        return {"current": cur.get("cameraId"), "selected": sorted(sel.get("ids") or [])}
+        cam = cur.get("cameraId")
+        row = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"timeline.row.' + %s + '\"]');"
+                       " return e ? e.classList.contains('selected') : null; })()" % json.dumps(cam))
+        page = t.cdp.js("document.querySelector('[data-tt-id=\"properties.page.element\"]')"
+                        "?.getAttribute('aria-selected') ?? null")
+        fields = t.cdp.js("document.querySelector('[data-tt-id=\"properties.camera\"]') !== null")
+        return {"current": cam, "selected": sorted(sel.get("ids") or []), "row": row, "page": page,
+                "fields": fields}
 
-    rows.append({"name": "Animation › Select Current Camera",
-                 "spec": f"{spec_line('anim.camera.select')}; 05 §6.2; design note 10 §5",
+    rows.append({"name": "Animation › Select Current Camera (the Timeline row selected, the camera's page shown)",
+                 "spec": f"{spec_line('anim.camera.select')}; 05 §6.2, line 480; design note 10 §5; F-102 item 6",
                  "action": ("menu", ["Animation", "Select Current Camera"]),
                  "expect": ("anim.camera.select", {}), "label": None,
-                 "setup": tree_setup(pick("Ann")), "state": current_camera_selected,
-                 "effect": lambda b, a, k: a["selected"] == [a["current"]] and b["selected"] != a["selected"],
+                 "setup": tree_setup(pick("Ann"), camera_page_ready), "state": current_camera_selected,
+                 "effect": lambda b, a, k: (a["selected"] == [a["current"]] and b["selected"] != a["selected"]
+                                            and a["row"] is True and b["page"] != "true" and a["page"] == "true"
+                                            and a["fields"] is True),
                  "disabled": ("menu", ["Animation", "Select Current Camera"]), "family": "scene"})
 
     # Ruling F-102 item 5 (C62B-R1B-05; 01 §6.3 lines 570-571, 05 §15 line 1090): Edit › Paste Special Again repeats the

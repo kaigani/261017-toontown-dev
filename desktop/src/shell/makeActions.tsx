@@ -695,6 +695,13 @@ export function makeActions(
         if (env.status === 'ok') showPropertiesPage('motionPoint');
         return env;
       }
+      // Select Current Camera (F-102 item 6): the camera is selected in the views and the Timeline and made current; its
+      // page (the Element page, the camera's fields) comes forward. One rule with F-101 item 2 (propertiesPage.ts).
+      case 'anim.camera.select': {
+        const env = await run(command, p);
+        if (env.status === 'ok') showPropertiesPage('element');
+        return env;
+      }
       default:
         return run(command, p);
     }

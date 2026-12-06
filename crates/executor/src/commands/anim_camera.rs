@@ -618,7 +618,13 @@ pub(crate) fn anim_camera_select(cx: &mut Cx, _p: NoParams) -> Result<CameraResu
     // 05 §6.2: selected in the views and in the Timeline (the window shows its properties from the selection).
     let camera = current_camera(cx)?;
     let ids = vec![camera.as_str().to_owned()];
+    // Ruling F-102 item 6 (C62B-R1B-06): the camera's row is the Timeline's selected row, so a cell selection gives way
+    // (the Timeline draws the cells' rows while cells are selected, `cell.selection.get`).
+    cx.app_mut().set_selection(super::common::EditContext::Xsheet.as_str(), Vec::new());
     cx.app_mut().set_selection(super::common::EditContext::Staging.as_str(), ids.clone());
     cx.app_mut().set_selection(super::common::EditContext::Timeline.as_str(), ids);
+    // As a click on its row name does (element.select, element.current.set): the camera is the current element, whose
+    // page (the Properties panel's Element page, the camera's fields, 05 §12.3) the window brings forward (F-102 item 6).
+    super::element_read::put_current_element(cx, &camera)?;
     Ok(CameraResult { camera_id: camera.as_str().to_owned() })
 }
