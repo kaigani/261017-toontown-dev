@@ -1,0 +1,2492 @@
+{
+  "step": 13,
+  "checks": [
+    {
+      "label": "selected middle",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 7.9868447488791965,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.929,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.032547278174313
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 5.537355006096039
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 7.9868447488791965
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame  Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "10",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "30",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "x 3",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.281,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame  Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "10",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "3",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "30",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "frame 11",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame  Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "11",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "3",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "28",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "frame 11.5",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame Enter a whole number. Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "11",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "3",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "28",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "frame 20",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame a key already exists at frame 20 Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "11",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "3",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "28",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "unlock first",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame  Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "-2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "unlock middle",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame a key already exists at frame 20 Lock in time Constant segmentPosition (fields)X Y Z At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "",
+          "value": "11",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "3",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.atFrame",
+          "text": "At the keyframe's frameRotation (\u00b0) Scale X Scale Y Pivot X (fields) Pivot Y (fields) ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.rotation",
+          "text": "",
+          "value": "28",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleX",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.scaleY",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotX",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.pivotY",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "tension 1",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live pegFrame 5.76 Lock in time Constant segmentPosition (fields)X Y Z Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "5.76"
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": true,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "tension 2",
+      "path": {
+        "nodeId": "el_01K7JJN800N6WG8PNWJZ4Q3EWB",
+        "lockDepth": false,
+        "length": 8.165649508614667,
+        "points": [
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN800RJS2XKPWTH4KWXBX",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN801S64EVYRBE98WB0E7",
+            "kind": "control",
+            "frame": 5.757,
+            "x": 0.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 3.0493772943140742
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN802JA5AQBXNC5BF0XYA",
+            "kind": "key",
+            "frame": 11.0,
+            "x": 3.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 6.410949125102966
+          },
+          {
+            "id": "ch_01K7JJN8045XH00FG1E3YK1FGA/mp_01K7JJN8037G6JCHYHGF6T4J9T",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 8.165649508614667
+          }
+        ]
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.608Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.635Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.668Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-2ea5ba",
+            "agentName": "mcp",
+            "time": "2026-12-06T07:03:42.695Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "ui": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint",
+          "text": "Owner Live peg (2 points)Frame 5.76 Lock in time Constant segmentPosition (fields)X Y Z Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00"
+        },
+        {
+          "id": "properties.motionPoint.owner",
+          "text": "Live peg"
+        },
+        {
+          "id": "properties.motionPoint.count",
+          "text": " (2 points)"
+        },
+        {
+          "id": "properties.motionPoint.frame",
+          "text": "5.76"
+        },
+        {
+          "id": "properties.motionPoint.lockInTime",
+          "text": "",
+          "value": "on",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.constantSegment",
+          "text": "",
+          "value": "on",
+          "disabled": true,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.position",
+          "text": "Position (fields)X Y Z ",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.x",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.y",
+          "text": "",
+          "value": "2",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.z",
+          "text": "",
+          "value": "1",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tcb",
+          "text": "Tension, continuity, biasTension  0.00Continuity  0.00Bias  0.00",
+          "disabled": false
+        },
+        {
+          "id": "properties.motionPoint.tension",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.tension.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.continuity",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.continuity.value",
+          "text": "0.00",
+          "value": "0.00"
+        },
+        {
+          "id": "properties.motionPoint.bias",
+          "text": "",
+          "value": "0",
+          "disabled": false,
+          "readOnly": false
+        },
+        {
+          "id": "properties.motionPoint.bias.value",
+          "text": "0.00",
+          "value": "0.00"
+        }
+      ]
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN8001148PWEP9WTYRVKE"
+  },
+  "dpr": 1
+}
