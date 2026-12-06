@@ -35,6 +35,7 @@ import {
   editorStateOf,
   functionOf,
   grabbedOf,
+  defaultHandleLength,
   handleFields,
   handleOffset,
   PATH,
@@ -155,7 +156,15 @@ export function FunctionEditorPanel() {
         } else if (e.name === 'app.state.changed') {
           const f = (e.payload as { state?: { frame?: unknown } } | null)?.state?.frame;
           if (typeof f === 'number') setFrameNow(f);
-        } else if (e.name === 'doc.changed' || e.name === 'app.context.changed') setRevision((r) => r + 1);
+        } else if (
+          e.name === 'doc.changed' ||
+          e.name === 'app.context.changed' ||
+          // A motion point selected or deselected: the plot's control points carry `selected` (found with real input:
+          // a control point selected after the plot was read stayed unselected, and Lock in time disabled).
+          (e.name === 'edit.selection.changed' &&
+            (e.payload as { context?: unknown } | null)?.context === 'functionEditor')
+        )
+          setRevision((r) => r + 1);
       })
       .then((u) => {
         if (stopped) u();
@@ -292,9 +301,16 @@ export function FunctionEditorPanel() {
       e.stopPropagation();
       cancelDrag();
     };
+    // The window losing focus during a held drag cancels it too: Windows takes Ctrl+Escape (the duplicate modifier
+    // held, then Escape) for its Start menu, and the page never sees the Escape (found with real input).
+    const onBlur = () => {
+      if (grab.current) cancelDrag();
+    };
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', onBlur);
     };
   }, [cancelDrag]);
 
@@ -508,7 +524,15 @@ export function FunctionEditorPanel() {
               frame: selectedKey.frame,
               [which]: handleOffset(
                 member === 'angle' ? v : f.angle,
-                member === 'length' ? v : f.length,
+                member === 'length'
+                  ? v
+                  : f.length > 0
+                    ? f.length
+                    : defaultHandleLength(
+                        (shownPlot?.keys ?? []).map((k) => k.frame),
+                        selectedKey.frame,
+                        which,
+                      ),
                 which,
                 factor,
               ),

@@ -5802,9 +5802,15 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         x, y = c["at"]
         return [(x, y), (x, y - 8), (x, y - 16), (x, y - 24)]
 
+    async def control_drag():
+        how = await plot_gesture(on_control)()
+        await asyncio.sleep(0.4)
+        line = t.cdp.js("document.querySelector('[data-tt-id=\"status.line\"]')?.textContent ?? ''")
+        return f"{how} (status line after: {line!r})"
+
     rows.append({"name": "Function editor › plot: a control point's drag moves only its value",
                  "spec": f"{spec_line('anim.path.point.set')}; 05 lines 858-859; ruling F-99 item 3",
-                 "action": ("none",), "custom": plot_gesture(on_control),
+                 "action": ("none",), "custom": control_drag,
                  "expect": (lambda: ("anim.path.point.set", {}))(),
                  "sentMatch": one("anim.path.point.set", lambda q: q.get("pointIds") == [ctx["mp"]]
                                   and isinstance(q.get("x"), (int, float)) and "frame" not in q),
@@ -5955,8 +5961,17 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                 for vk in reversed(vks):
                     u32.keybd_event(vk, 0, 2, 0)
             await asyncio.sleep(1.0)
+            note = ""
+            if "ctrl" in mods:
+                # Windows takes Ctrl+Escape for its Start menu (the page sees a focus loss, which cancels the drag):
+                # the menu is closed and the application brought back to the front for the rows after this one.
+                key(0x1B)
+                await asyncio.sleep(0.4)
+                front()
+                await asyncio.sleep(0.6)
+                note = "; Windows took Ctrl+Escape (its Start menu), closed after"
             return "a real drag on the plot held, a real Escape with the button down, the real release" + (
-                f" ({'+'.join(mods)} held)" if mods else "")
+                f" ({'+'.join(mods)} held)" if mods else "") + note
         return flow
 
     def handle_tip(v):
@@ -5982,13 +5997,18 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                 "?.getAttribute('data-tt-value') ?? 'null'") or "null") or {}
         return {"frames": v.get("frames"), "values": v.get("values")}
 
+    def pressed(ident):
+        return t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                        "?.getAttribute('aria-pressed') ?? null" % json.dumps(ident))
+
     async def pan_flow():
         t.click("functionEditor.tool.pan")
         await asyncio.sleep(0.4)
+        on = pressed("functionEditor.tool.pan")
         how = await plot_gesture(lambda v: [(200, 120), (170, 110), (140, 100), (110, 90)])()
         await asyncio.sleep(0.6)
         t.click("functionEditor.tool.select")
-        return f"a real click on Pan, {how}"
+        return f"a real click on Pan (pressed: {on}), {how}"
 
     rows.append({"name": "Function editor › the pan tool moves the plot's window",
                  "spec": "05 line 832 (Tools: pan); ruling F-99 item 7", "action": ("none",), "custom": pan_flow,
@@ -6185,9 +6205,15 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         return go
 
     async def untick_then_tension():
+        state_ = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"properties.motionPoint.tension\"]');"
+                          " if (!e) return null; const b = e.getBoundingClientRect(); const top ="
+                          " document.elementFromPoint(b.x + b.width * 0.8, b.y + b.height / 2);"
+                          " return {disabled: !!e.disabled, value: e.value, w: b.width, top: top ? (top.getAttribute("
+                          "'data-tt-id') || top.tagName) : null}; })()")
+        ctx["sliderSeen"] = state_
         how = await slider_at("properties.motionPoint.tension", 0.8)()
         await asyncio.sleep(0.8)
-        return f"(Lock in time unticked by a real click in the setup) {how}"
+        return f"(Lock in time unticked by a real click in the setup; the slider before: {ctx.get('sliderSeen')}) {how}"
 
     rows.append({"name": "Properties › Motion point page: Lock in time unticked, then the Tension slider changes the path",
                  "spec": f"{spec_line('anim.path.point.set')}; 05 lines 696, 702; F-101 step 13",

@@ -184,6 +184,19 @@ export function handleFields(
   return { angle, length: Math.hypot(o.dt, dv) };
 }
 
+/** The length (frames) an angle typed on a zero-length handle gives it: a third of the frame gap to the neighbouring
+ *  key on that side, 1 frame at the curve's end (a zero length has no direction to turn; F-99 item 7, found with real
+ *  input in the fix round's rows). */
+export function defaultHandleLength(
+  frames: readonly number[],
+  frame: number,
+  side: 'left' | 'right',
+): number {
+  const i = frames.indexOf(frame);
+  const n = i < 0 ? undefined : frames[side === 'left' ? i - 1 : i + 1];
+  return n === undefined ? 1 : Math.abs(frame - n) / 3;
+}
+
 /** The offset `{dt, dv}` a handle's angle and length give (the inverse of `handleFields`): dt points away from the key
  *  on the handle's side, the angle is kept within -90 to +90 degrees. */
 export function handleOffset(

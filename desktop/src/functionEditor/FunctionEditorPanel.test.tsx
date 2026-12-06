@@ -473,4 +473,72 @@ describe('the plot gestures (F-99, F-101)', () => {
     await new Promise((r) => setTimeout(r, 30));
     expect(commits(h)).toEqual([]);
   });
+
+  it('the window losing focus during a held drag cancels it (Windows takes Ctrl+Escape for its Start menu)', async () => {
+    const h = await mount();
+    act(() => {
+      press(200, 50, { ctrlKey: true, metaKey: true });
+      move(240, 50, { ctrlKey: true, metaKey: true });
+    });
+    act(() => {
+      fireEvent.blur(window);
+    });
+    release(240, 50, { ctrlKey: true, metaKey: true });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commits(h)).toEqual([]);
+  });
+
+  it("a motion point selected after the plot was read: the plot is read again (its control points' selection)", async () => {
+    const h = await mount();
+    const reads = () => h.sent.filter((s) => s.command === 'function_plot').length;
+    const before = reads();
+    act(() => {
+      h.event('edit.selection.changed', { context: 'functionEditor', ids: ['ch_p/mp_c'] });
+    });
+    await waitFor(() => {
+      expect(reads()).toBeGreaterThan(before);
+    });
+    // Another context's selection reads nothing more.
+    const now = reads();
+    act(() => {
+      h.event('edit.selection.changed', { context: 'staging', ids: ['el_bob'] });
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(reads()).toBe(now);
+  });
+
+  it('a typed angle on a zero-length handle gives it a third of the gap to the neighbouring key', async () => {
+    const zero = KEYS.map((k) =>
+      k.frame === 20
+        ? {
+            ...k,
+            left: [200, 50],
+            right: [200, 50],
+            leftOffset: { dt: 0, dv: 0 },
+            rightOffset: { dt: 0, dv: 0 },
+          }
+        : k,
+    );
+    const h = await mount({ selectedFrames: [20] });
+    plotNow = answer({ keys: zero });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    const field = await waitFor(() => {
+      const f = document.querySelector('[data-tt-id="functionEditor.rightAngle"]');
+      if (!(f instanceof HTMLInputElement)) throw new Error('no right angle field');
+      return f;
+    });
+    fireEvent.change(field, { target: { value: '10' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sent(h, 'anim.function.key.set').length).toBe(1);
+    });
+    const p: Record<string, unknown> = sent(h, 'anim.function.key.set')[0] ?? {};
+    const r = p['right'] as { dt: number; dv: number };
+    // The next key is at 30: a third of the 10-frame gap, turned 10 degrees.
+    expect(Math.hypot(r.dt, r.dv)).toBeCloseTo(10 / 3, 6);
+    expect(r.dt).toBeGreaterThan(0);
+    expect(r.dv).toBeGreaterThan(0);
+  });
 });
