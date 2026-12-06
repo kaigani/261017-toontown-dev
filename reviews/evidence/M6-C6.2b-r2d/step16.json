@@ -1,0 +1,265 @@
+{
+  "step": 16,
+  "checks": [
+    {
+      "label": "initial",
+      "path": {
+        "nodeId": "el_01K7JJN800NCB5JDEJFDRV6MZG",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804S0RDN1YRG5TWKTFF/mp_01K7JJN800MMBN9K1N1GM4W0XR",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804S0RDN1YRG5TWKTFF/mp_01K7JJN801H7WDF00PS5KX985Q",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804S0RDN1YRG5TWKTFF/mp_01K7JJN802WHERS351NSASGJDX",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804S0RDN1YRG5TWKTFF/mp_01K7JJN8034V83CJC0PAKE3QC6",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800NCB5JDEJFDRV6MZG"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QA98PF16FQGD9R8VHCKGX",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QA98PF16FQGD9R8VHCKN1",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN8002TY8YQXCR2PTJ57R",
+          "name": "D",
+          "type": "drawing"
+        },
+        "drawing": {
+          "id": "dr_01K7JJN800RKCGBHQQ3XKZD4BB",
+          "name": "1"
+        },
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800NCB5JDEJFDRV6MZG"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-888981",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-888981",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-888981",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:04:58.256Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-888981",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:04:58.260Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-888981",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:04:58.278Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "tool": {
+        "tool": "select"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": null,
+        "overlay": false,
+        "drawn": 0,
+        "residentDrawings": 0,
+        "residentBytes": 10834400,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Get application state)"
+    }
+  ],
+  "cameraCreate": null,
+  "dpr": 1,
+  "error": "'NoneType' object has no attribute 'get'",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-r2d\\live.py\", line 104, in test\n    cid=cam.get('cameraId') or cam.get('elementIds',[None])[0]\n        ^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get'\n"
+}
