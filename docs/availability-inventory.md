@@ -312,7 +312,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.segment.uniform.apply` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
 | `anim.segment.uniform.apply` | `anim.frameNotInteger` | parameter | a key frame must be an integer |  |
 | `anim.segment.uniform.apply` | `anim.notFound` | parameter | the function the caller names does not exist |  |
-| `anim.tool.set` | `command.notImplemented` | parameter | the caller's `tool`: Motion and Record are M6 C6.2's and the bone tools M6 C6.3's (ruling F-2) |  |
 | `anim.depth.move` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.depth.move` | `anim.notTransformable` | precheck | the target element has no transformation | refuse: sound-current · pass: element |
 | `anim.depth.move` | `anim.valueOutOfRange` | parameter | the nudge the caller asks for takes the node past the position limit |  |

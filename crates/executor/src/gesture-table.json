@@ -402,6 +402,56 @@
       ]
     },
     {
+      "view": "camera",
+      "tool": "scene:boneCreate",
+      "commands": [
+        "anim.skeleton.create",
+        "anim.bone.create"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneSetup",
+      "commands": [
+        "anim.bone.rest.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneManipulate",
+      "commands": [
+        "anim.bone.pose.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInverse",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneForward",
+      "commands": [
+        "anim.bone.reach.apply"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneInfluence",
+      "commands": [
+        "anim.bone.influence.set"
+      ]
+    },
+    {
+      "view": "camera",
+      "tool": "scene:boneParent",
+      "commands": [
+        "anim.bone.parent.set"
+      ]
+    },
+    {
       "view": "drawing",
       "tool": "*",
       "commands": [

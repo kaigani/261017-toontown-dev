@@ -141,6 +141,10 @@ pub struct StagingOverlay {
     /// The display options this overlay was built with (ruling F-44: one state with `anim.display.get` and the display
     /// items' check marks); the window draws the paths and the furniture smoothed or not by them (F-45 item 4).
     pub display: Option<OverlayDisplay>,
+    /// Form 1.9 (`docs/canvas-format.md` §19.6): the Camera view's bone overlay, each shown skeleton's bones, root
+    /// marker and zones; absent without one, and in the Top and Side views.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bones: Option<Vec<crate::bone_gesture::SkeletonBones>>,
     /// For a press only ([`build_for_pick`]): the kept ticks shared with the answer that kept them, not copied into
     /// `markers` (the pick bound, F-14). Never serialized.
     #[serde(skip)]
@@ -1115,6 +1119,12 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     let frame = f64::from(m.frame());
     let mut ev = evaluator(doc, "drawing the scene views' paths");
     let mut out = StagingOverlay { display: Some(display.into()), ..StagingOverlay::default() };
+    if full && let SceneMapping::Camera(chain) = m {
+        let bones = crate::bone_gesture::overlay(cx, chain, display.envelopes)?;
+        if !bones.is_empty() {
+            out.bones = Some(bones);
+        }
+    }
     let nodes = displayed(cx, &scene);
     let cacheable = cx.reads_committed();
     let project = doc.project().id().as_str().to_owned();

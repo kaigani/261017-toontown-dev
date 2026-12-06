@@ -28,6 +28,7 @@ mod addressing;
 pub mod agents;
 mod align;
 mod app;
+mod bone_gesture;
 mod camera_view;
 pub mod canvas;
 pub mod commands;

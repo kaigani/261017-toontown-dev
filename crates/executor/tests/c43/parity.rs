@@ -273,6 +273,7 @@ fn the_gesture_table_is_the_drivers_both_ways() {
     named.extend(named_commands(include_str!("../../src/scene_gesture.rs")));
     named.extend(named_commands(include_str!("../../src/contour_gesture.rs")));
     named.extend(named_commands(include_str!("../../src/envelope_gesture.rs")));
+    named.extend(named_commands(include_str!("../../src/bone_gesture.rs")));
     // The Text tool's module also holds its input path, whose keystrokes apply a pending format with
     // `draw.textFormat.set` (SI-195): typing, not a gesture, so not a gesture row (the Text panel binds it).
     named.extend(
@@ -632,6 +633,56 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
             .unwrap();
         let at = crate::camera::apply(&v, mk["at"][0].as_f64().unwrap(), mk["at"][1].as_f64().unwrap());
         put("camera", row, answered(&h, json!({ "view": "cameraView", "events": click(at, &[]) })));
+    }
+    // M6 C6.3a (design note 11 §6): the bone tools in the Camera view, each from the bone overlay's points (the
+    // fixture's skeleton "Rig" and its bone "Arm", selected).
+    {
+        let fresh = |tool: &str| {
+            let h = ready();
+            ok(&h, "anim.tool.set", json!({ "tool": tool }));
+            let arm = crate::camera::id_of(&h, "scene:\"Intro\"/element:\"Arm\"");
+            ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [arm] }));
+            let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+            let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+            let p = |q: &Value| crate::camera::apply(&v, q[0].as_f64().unwrap(), q[1].as_f64().unwrap());
+            let b = &s["staging"]["bones"][0]["bones"][0];
+            (h, p(&b["root"]), p(&b["tip"]))
+        };
+        let req = |pts: &[(f64, f64)]| json!({ "view": "cameraView", "events": drag(pts, &[]) });
+        let mid = |a: (f64, f64), b: (f64, f64)| ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+        // The Bone creator: chained to the selected Arm; and, with Bob selected and no skeleton active, a skeleton made
+        // with the bone.
+        let (h, _, tip) = fresh("boneCreate");
+        put("camera", "scene:boneCreate", answered(&h, req(&[tip, (tip.0 + 40.0, tip.1 - 20.0)])));
+        let (h, _, _) = fresh("boneCreate");
+        ok(&h, "edit.selection.set", json!({ "context": "staging", "ids": [crate::camera::BOB] }));
+        put("camera", "scene:boneCreate", answered(&h, req(&[(300.0, 300.0), (360.0, 260.0)])));
+        for (tool, row) in [
+            ("boneSetup", "scene:boneSetup"),
+            ("boneManipulate", "scene:boneManipulate"),
+            ("boneInverse", "scene:boneInverse"),
+        ] {
+            let (h, _, tip) = fresh(tool);
+            put("camera", row, answered(&h, req(&[tip, (tip.0 + 20.0, tip.1 - 30.0)])));
+        }
+        let (h, root, tip) = fresh("boneForward");
+        let m = mid(root, tip);
+        put("camera", "scene:boneForward", answered(&h, req(&[m, (m.0, m.1 - 30.0)])));
+        let (h, _, _) = fresh("boneInfluence");
+        ok(
+            &h,
+            "anim.bone.influence.set",
+            json!({ "boneId": "scene:\"Intro\"/element:\"Arm\"", "type": "elliptical", "regionPath": [] }),
+        );
+        ok(&h, "anim.display.envelopes.set", json!({ "enabled": true }));
+        let s = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+        let v = crate::camera::matrix(&s["camera"]["cameraToView"]);
+        let z = &s["staging"]["bones"][0]["zones"][0]["points"][0];
+        let at = crate::camera::apply(&v, z[0].as_f64().unwrap(), z[1].as_f64().unwrap());
+        put("camera", "scene:boneInfluence", answered(&h, req(&[at, (at.0 + 15.0, at.1)])));
+        let (h, root, tip) = fresh("boneParent");
+        let m = mid(root, tip);
+        put("camera", "scene:boneParent", answered(&h, req(&[m, (m.0 + 300.0, m.1 + 200.0)])));
     }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).

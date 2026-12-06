@@ -714,14 +714,24 @@ fn g11_the_scene_tool_and_the_drawing_tool_are_independent() {
     ok(&h, "tool.active.set", json!({ "toolId": "pencil" }));
     assert_eq!(ok(&h, "anim.tool.get", json!({}))["tool"], "transform");
     // M6 C6.1 builds Rotate, Skew, Scale and cycle rotate (05 §5.0 line 393), C6.2a the Motion and Record tools (design
-    // notes 6 §2, 7 §3); the bone tools are C6.3's (ruling F-2; precheck equal to the handler). Each change leaves the
-    // drawing tool alone.
-    for t in ["rotate", "skew", "scale", "motion", "record"] {
+    // notes 6 §2, 7 §3), C6.3a the bone tools (ruling F-2; design note 11 §6). Each change leaves the drawing tool alone.
+    for t in [
+        "rotate",
+        "skew",
+        "scale",
+        "motion",
+        "record",
+        "boneCreate",
+        "boneSetup",
+        "boneManipulate",
+        "boneInverse",
+        "boneForward",
+        "boneInfluence",
+        "boneParent",
+    ] {
         assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": t }))["tool"], json!(t));
         assert_eq!(ok(&h, "tool.active.get", json!({}))["toolId"], "pencil");
     }
-    let e = err(&h, "anim.tool.set", json!({ "tool": "boneCreate" }));
-    assert_eq!((e.code.as_str(), e.details["owner"].as_str()), ("command.notImplemented", Some("M6 C6.3")));
     // Cycle rotate: Rotate ↔ Skew; from another tool it starts at Rotate (or at `tool` when that is Skew).
     ok(&h, "anim.tool.set", json!({ "tool": "transform" }));
     assert_eq!(ok(&h, "anim.tool.set", json!({ "tool": "select", "cycleRotate": true }))["tool"], "rotate");

@@ -37,8 +37,33 @@ pub(crate) const SCENE_MOTION: &str = "scene:motion";
 /// The Motion recording tool (05 §14.3; M6 C6.2a, design note 7 §3).
 pub(crate) const SCENE_RECORD: &str = "scene:record";
 /// Every scene gesture tool.
-pub(crate) const SCENE_GESTURE_TOOLS: &[&str] =
-    &[SCENE_SELECT, SCENE_TRANSFORM, SCENE_SKEW, SCENE_ROTATE, SCENE_SCALE, SCENE_MOTION, SCENE_RECORD];
+/// The bone tools (05 §13.4; M6 C6.3a, `bone_gesture`): Camera view only.
+pub(crate) const SCENE_BONE_TOOLS: &[&str] = &[
+    "scene:boneCreate",
+    "scene:boneSetup",
+    "scene:boneManipulate",
+    "scene:boneInverse",
+    "scene:boneForward",
+    "scene:boneInfluence",
+    "scene:boneParent",
+];
+
+pub(crate) const SCENE_GESTURE_TOOLS: &[&str] = &[
+    SCENE_SELECT,
+    SCENE_TRANSFORM,
+    SCENE_SKEW,
+    SCENE_ROTATE,
+    SCENE_SCALE,
+    SCENE_MOTION,
+    SCENE_RECORD,
+    "scene:boneCreate",
+    "scene:boneSetup",
+    "scene:boneManipulate",
+    "scene:boneInverse",
+    "scene:boneForward",
+    "scene:boneInfluence",
+    "scene:boneParent",
+];
 
 /// The pick tolerance in view pixels (05 §3.5).
 pub(crate) const PICK_PX: f64 = 4.0;
@@ -75,6 +100,13 @@ pub(crate) fn acting_tool(stored: &str, mods: Mods) -> &'static str {
         "scale" => SCENE_SCALE,
         "motion" => SCENE_MOTION,
         "record" => SCENE_RECORD,
+        "boneCreate" => "scene:boneCreate",
+        "boneSetup" => "scene:boneSetup",
+        "boneManipulate" => "scene:boneManipulate",
+        "boneInverse" => "scene:boneInverse",
+        "boneForward" => "scene:boneForward",
+        "boneInfluence" => "scene:boneInfluence",
+        "boneParent" => "scene:boneParent",
         _ => SCENE_SELECT,
     }
 }
@@ -119,6 +151,8 @@ pub(crate) enum Grab {
     Indicator { node: Id },
     /// The Motion tool: a selected node's path between its points, at the curve location picked (segment, parameter).
     PathAt { node: Id, segment: u32, s: f64 },
+    /// A bone tool's grab (05 §13.4; `bone_gesture`).
+    Bone(crate::bone_gesture::BoneGrab),
     /// Nothing a drag acts on (a rubber band).
     Empty,
 }
@@ -143,6 +177,7 @@ impl Grab {
                 }
             }
             Self::Inside => json!({ "kind": "inside" }),
+            Self::Bone(b) => b.to_json(),
             Self::Arm { peg } => json!({ "kind": "arm", "pegId": peg.as_str() }),
             Self::Ghost { child } => json!({ "kind": "ghost", "childId": child.as_str() }),
             Self::Wedge { camera } => json!({ "kind": "wedge", "cameraId": camera.as_str() }),
@@ -690,8 +725,13 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     // takes the furniture (its handles, the arms, the box's inside: the current tool's handle) or a ghost; a click takes
     // a frame marker, else content (design note 2 §3).
     let mut grab = Grab::Empty;
-    // The Motion tool shows the path, not the box's furniture (05 §5.6).
-    if tool != SCENE_MOTION
+    // The bone tools act in the Camera view only (05 §13.4): their own pick (`bone_gesture`); none in Top or Side.
+    if SCENE_BONE_TOOLS.contains(&tool) {
+        if !ortho {
+            let chain = camera_view::chain(cx, &w)?;
+            grab = Grab::Bone(crate::bone_gesture::press(cx, &chain, tool.trim_start_matches("scene:"), v)?);
+        }
+    } else if tool != SCENE_MOTION
         && let Some(b) = bbox
         && let Some(h) = handle_at(tool, ortho, &b, pivot, v)
     {
@@ -991,6 +1031,14 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
     }
     if tool == SCENE_RECORD && !is_click {
         return record_commands(cx, &pr, &st.samples);
+    }
+    if let Grab::Bone(b) = &pr.grab {
+        let SceneMapping::Camera(chain) = &pr.mapping else { return Ok(Vec::new()) };
+        let drag = crate::bone_gesture::BoneDrag { p0, pn: pn.v, mods: st.mods, is_click };
+        return crate::bone_gesture::commands(cx, chain, tool.trim_start_matches("scene:"), b, drag);
+    }
+    if SCENE_BONE_TOOLS.contains(&tool) {
+        return Ok(Vec::new());
     }
     match pr.grab.clone() {
         Grab::Ghost { child } if !is_click => {

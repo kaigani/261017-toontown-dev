@@ -53,7 +53,7 @@ fn parent_of(doc: &Document, id: &Id) -> Option<Id> {
 }
 
 /// A skeleton's bone group and skin group (its parameter rows with the slots `bones` and `skin`, 05 §13.1).
-fn groups(doc: &Document, skeleton: &Id) -> Result<(Id, Id), CommandError> {
+pub(crate) fn groups(doc: &Document, skeleton: &Id) -> Result<(Id, Id), CommandError> {
     let scene =
         doc.scene_of(skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| not_found("skeleton", skeleton.as_str()))?;
     let node = h::find(scene.tree(), skeleton).ok_or_else(|| not_found("skeleton", skeleton.as_str()))?;
@@ -68,7 +68,7 @@ fn groups(doc: &Document, skeleton: &Id) -> Result<(Id, Id), CommandError> {
 }
 
 /// The parent bone of a bone (`None` for a root bone, whose parent is the bone group).
-fn parent_bone(doc: &Document, bone: &Id) -> Option<Id> {
+pub(crate) fn parent_bone(doc: &Document, bone: &Id) -> Option<Id> {
     parent_of(doc, bone).filter(|p| doc.element(p).is_some_and(|e| *e.element_type() == ElementType::Bone))
 }
 
@@ -112,7 +112,7 @@ pub(crate) fn rest_frame(doc: &Document, bone: &Id) -> Result<([f64; 2], f64, f6
 }
 
 /// A bone's current frame in skeleton space at a scene frame (the same rule over its values at that frame).
-fn current_frame(
+pub(crate) fn current_frame(
     doc: &Document,
     ev: &mut tt_anim::eval::Evaluator<'_, CommandError>,
     bone: &Id,
@@ -328,7 +328,7 @@ pub(crate) fn anim_skeleton_get(cx: &mut Cx, p: SkeletonGetParams) -> Result<Val
 // ----- anim.skeleton.deform.get --------------------------------------------------------------------------------------
 
 /// A skeleton's bones depth first, a chain's parent before its children, in the bone group's order (05 §13.1).
-fn bone_order(doc: &Document, bone_group: &Id) -> Result<Vec<Id>, CommandError> {
+pub(crate) fn bone_order(doc: &Document, bone_group: &Id) -> Result<Vec<Id>, CommandError> {
     let scene = doc.scene_of(bone_group).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
     let mut order = Vec::new();
     let mut stack: Vec<Id> = h::level_ids(scene.tree(), Some(bone_group)).into_iter().rev().collect();
@@ -979,7 +979,7 @@ pub(crate) struct RootSelectParams {
 }
 
 /// The skeleton above a node: itself, the skeleton of a bone, or the skeleton whose skin group holds it.
-fn skeleton_above(doc: &Document, id: &Id) -> Option<Id> {
+pub(crate) fn skeleton_above(doc: &Document, id: &Id) -> Option<Id> {
     let kind = |x: &Id| doc.element(x).map(|e| *e.element_type());
     match kind(id)? {
         ElementType::Skeleton => Some(id.clone()),

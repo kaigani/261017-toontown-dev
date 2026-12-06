@@ -172,6 +172,33 @@ release command (F-62's rule), as the Motion tool.
 - **The new-chain modifier:** 05 names no key; interim the alternate modifier (as SI-237 did), raised as a spec issue.
 - A held bone-tool drag answers `gesture.targetChanged` at the release when its target changed (the existing rule).
 
+**As built (step 4, `bone_gesture.rs`).**
+- **Activation.** `anim.tool.set` takes the seven bone tools (F-2's refusal removed). They act in the Camera view
+  only; in the Top and Side views a bone tool's drag does nothing.
+- **The pick.** It reads each bone's root and tip at the frame through the skeleton's plane: the points
+  `staging.bones` carries (§7). The order is:
+  1. the active tool's handles of the selected bone (Setup and Manipulator: the root, for root bones, then the tip;
+     Influence: an elliptical zone's two radius handles or a custom region's vertices);
+  2. any bone's tip;
+  3. any bone's body (4 view pixels).
+- **The Bone creator.**
+  - Chained to the selected bone (or current bone), or freestanding with the alternate modifier (interim, as
+    SI-237).
+  - The gesture is drawn at the frame's pose and the bone is made in rest space. So the release point is taken
+    relative to the parent's frame now and put in its rest frame, and the new (unkeyed) bone shows its tip at the
+    release point.
+  - With no skeleton active and a drawing or image selected: `anim.skeleton.create` (at the element's level, the
+    element in its skin, named "Skeleton N") and `anim.bone.create` naming it by path, in one batch, one undo step.
+- **Bone setup** computes from the rest frames; the **Bone manipulator** from the frame's pose, keyed with
+  skeleton-space rotations. Inverse and forward natural movement send `anim.bone.reach.apply`. CCD stops after 20
+  iterations (05 line 974), so a far target may be met within a pixel or two, not exactly.
+- **The gesture table** has the seven Camera rows; the parity battery drives each. The bone commands the gestures
+  send are bound by them and no longer deferred; the others stay deferred to C6.3b.
+- **The furniture.** The answer does not yet list the bone tools' handles in `furniture`: the current window refuses
+  handle kinds it does not know (R12 of form 1.8). They come with C6.3b's window, which reads form 1.9. The kernel picks
+  from the same root and tip points the overlay carries.
+- Tests: `c63a_bone_tools.rs` (11), each expectation from the gesture's geometry in view pixels.
+
 ## 7. The scene answer's bone overlay (a canvas-format section first, F-56)
 
 A new form of the scene answer (`docs/canvas-format.md` §19.6, form 1.9, written before the code) carries, for each shown skeleton: its

@@ -1,0 +1,345 @@
+//! M6 C6.3a step 4 (builder), design note 11 §6 (05 §13.4): the bone tools in the gesture kernel, Camera view only.
+//! Each drag starts from points the scene answer's bone overlay gives (`docs/canvas-format.md` §19.6), mapped to view
+//! pixels by the answer's `cameraToView`. Each expected result comes from the gesture's own geometry in view pixels
+//! (ruling F-98 item 2): a tip dragged ends at the release point; a body dragged keeps its length and turns its tip
+//! onto the ray from its root through the release point; a root dragged moves by the drag.
+//!
+//! The fixture's skeleton "Rig" has the bone "Arm" (rest at (0, 1) pointing up, length 1.5; rotation keyed 0 at frame 1,
+//! so at frame 1 it points along +X).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+
+mod common;
+
+use common::*;
+use serde_json::{Value, json};
+use tt_executor::{ExecutorHandle, Origin};
+
+const RIG: &str = "scene:\"Intro\"/element:\"Rig\"";
+const ARM: &str = "scene:\"Intro\"/element:\"Arm\"";
+const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+
+type V = (f64, f64);
+
+fn events(points: &[V], mods: &[&str]) -> Vec<Value> {
+    let n = points.len();
+    points
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let ty = if i == 0 {
+                "down"
+            } else if i + 1 == n {
+                "up"
+            } else {
+                "move"
+            };
+            json!({"type": ty, "x": p.0, "y": p.1, "modifiers": mods})
+        })
+        .collect()
+}
+
+/// A drag in a view from `a` to `b` in eight steps; the commands it sent.
+fn drag(h: &ExecutorHandle, view: &str, a: V, b: V, mods: &[&str]) -> Vec<Value> {
+    let pts: Vec<V> =
+        (0..=8).map(|k| (a.0 + (b.0 - a.0) * f64::from(k) / 8.0, a.1 + (b.1 - a.1) * f64::from(k) / 8.0)).collect();
+    let env = h.pointer(Origin::User, json!({"view": view, "events": events(&pts, mods)}));
+    assert!(env.is_ok(), "{env:?}");
+    env.result.unwrap()["commands"].as_array().cloned().unwrap_or_default()
+}
+
+fn id(h: &ExecutorHandle, r: &str) -> String {
+    get(h, r)["id"].as_str().unwrap().to_owned()
+}
+
+fn scene(h: &ExecutorHandle) -> Value {
+    serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap()
+}
+
+/// A bone's root and tip in view pixels, from the overlay (camera output pixels) and the answer's `cameraToView`.
+fn bone_view(h: &ExecutorHandle, bone: &str) -> (V, V) {
+    let sc = scene(h);
+    let m: Vec<f64> = sc["camera"]["cameraToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let to_view = |p: &Value| {
+        let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+        (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+    };
+    let b = sc["staging"]["bones"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no bone overlay: {}", sc["staging"]))
+        .iter()
+        .flat_map(|s| s["bones"].as_array().unwrap().clone())
+        .find(|b| b["boneId"] == bone)
+        .unwrap_or_else(|| panic!("no bone {bone} in the overlay"));
+    (to_view(&b["root"]), to_view(&b["tip"]))
+}
+
+fn near(a: V, b: V, tol: f64, what: &str) {
+    let d = ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt();
+    assert!(d <= tol, "{what}: {a:?} against {b:?} ({d} px)");
+}
+
+fn len(a: V, b: V) -> f64 {
+    ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt()
+}
+
+/// The fixture at frame 1 with `tool`, the Arm selected.
+fn ready(tool: &str) -> (ExecutorHandle, String) {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    ok(&h, "anim.tool.set", json!({"tool": tool}));
+    let arm = id(&h, ARM);
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [arm]}));
+    (h, arm)
+}
+
+/// A point turned about `c` by `deg` degrees in view pixels.
+fn turned(c: V, p: V, deg: f64) -> V {
+    let (s, co) = deg.to_radians().sin_cos();
+    let (dx, dy) = (p.0 - c.0, p.1 - c.1);
+    (c.0 + dx * co - dy * s, c.1 + dx * s + dy * co)
+}
+
+#[test]
+fn the_bone_tools_are_chosen_and_the_overlay_draws_the_bones() {
+    let (h, arm) = ready("boneManipulate");
+    assert_eq!(ok(&h, "anim.tool.get", json!({}))["tool"], "boneManipulate");
+    let sc = scene(&h);
+    let rig = &sc["staging"]["bones"][0];
+    assert_eq!(rig["skeletonId"], id(&h, RIG));
+    assert_eq!(rig["bones"][0]["boneId"], arm);
+    assert_eq!(rig["bones"][0]["selected"], true);
+    assert!(rig["rootMarker"].is_array(), "show root is on in the fixture");
+    let (root, tip) = bone_view(&h, &arm);
+    assert!(len(root, tip) > 5.0, "the Arm is drawn with a length: {root:?} {tip:?}");
+}
+
+/// The Bone manipulator's round tip handle (05 §13.4: "rotate and stretch in one movement"): the tip ends at the release
+/// point; keyed at the current frame.
+#[test]
+fn the_manipulators_tip_handle_puts_the_tip_at_the_pointer() {
+    let (h, arm) = ready("boneManipulate");
+    let (root, tip) = bone_view(&h, &arm);
+    let to = turned(root, (root.0 + (tip.0 - root.0) * 1.4, root.1 + (tip.1 - root.1) * 1.4), 40.0);
+    let sent = drag(&h, "cameraView", tip, to, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.pose.set", "{sent:?}");
+    let (r2, t2) = bone_view(&h, &arm);
+    near(r2, root, 1e-6, "the root stays");
+    near(t2, to, 0.5, "the tip at the pointer");
+}
+
+/// The Bone manipulator's body drag (05 §13.4: "drag the body → rotate"): the length kept, the tip on the ray from the
+/// root through the release point.
+#[test]
+fn the_manipulators_body_drag_turns_the_bone_about_its_root() {
+    let (h, arm) = ready("boneManipulate");
+    let (root, tip) = bone_view(&h, &arm);
+    let mid = ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0);
+    let to = turned(root, mid, -60.0);
+    drag(&h, "cameraView", mid, to, &[]);
+    let (r2, t2) = bone_view(&h, &arm);
+    near(r2, root, 1e-6, "the root stays");
+    assert!((len(r2, t2) - len(root, tip)).abs() < 0.5, "the length kept");
+    near(t2, turned(root, tip, -60.0), 0.5, "the tip turned by the swept angle");
+}
+
+/// The Bone manipulator's square root handle (root bones): the root moves by the drag.
+#[test]
+fn the_manipulators_root_handle_moves_a_root_bone() {
+    let (h, arm) = ready("boneManipulate");
+    let (root, tip) = bone_view(&h, &arm);
+    let to = (root.0 + 30.0, root.1 + 18.0);
+    drag(&h, "cameraView", root, to, &[]);
+    let (r2, t2) = bone_view(&h, &arm);
+    near(r2, to, 0.5, "the root moved by the drag");
+    near(t2, (tip.0 + 30.0, tip.1 + 18.0), 0.5, "the tip with it");
+}
+
+/// Bone setup (05 §13.4: "Edits rest values without animation"): the tip handle sets the rest, no key is made.
+#[test]
+fn bone_setup_edits_the_rest_values() {
+    let (h, arm) = ready("boneSetup");
+    // At rest the Arm points up: its rotation key (0 at frame 1) is removed so the frame shows the rest.
+    ok(&h, "anim.function.key.remove", json!({"nodeId": ARM, "channel": "rotation", "frames": [1]}));
+    let (root, tip) = bone_view(&h, &arm);
+    let to = turned(root, tip, 30.0);
+    let sent = drag(&h, "cameraView", tip, to, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.rest.set", "{sent:?}");
+    let (_, t2) = bone_view(&h, &arm);
+    near(t2, to, 0.5, "the rest tip at the pointer");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    let keys =
+        ok(&h, "anim.function.get", json!({"nodeId": ARM, "channel": "rotation"}))["keys"].as_array().unwrap().len();
+    assert_eq!(keys, 0, "no key: {sk}");
+}
+
+/// The Bone creator (05 §13.4): chained to the selected bone (its root at that bone's tip, its tip at the release);
+/// with the new-chain modifier (interim: the alternate one) freestanding from the press point.
+#[test]
+fn the_bone_creator_chains_to_the_selected_bone_or_starts_a_new_chain() {
+    let (h, arm) = ready("boneCreate");
+    let (_, tip) = bone_view(&h, &arm);
+    let to = (tip.0 + 40.0, tip.1 - 25.0);
+    let sent = drag(&h, "cameraView", (tip.0 + 5.0, tip.1 + 5.0), to, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.create", "{sent:?}");
+    let new = ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"][0].as_str().unwrap().to_owned();
+    let (r, t) = bone_view(&h, &new);
+    near(r, tip, 0.5, "chained: the root at the Arm's tip");
+    near(t, to, 0.5, "the tip at the release");
+    // The new bone is selected, so the next is chained to it; with the alternate modifier, freestanding.
+    let (a, b) = ((tip.0 - 60.0, tip.1 + 40.0), (tip.0 - 20.0, tip.1 + 70.0));
+    drag(&h, "cameraView", a, b, &["alt"]);
+    let free = ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"][0].as_str().unwrap().to_owned();
+    let (r, t) = bone_view(&h, &free);
+    near(r, a, 0.5, "freestanding: the root at the press");
+    near(t, b, 0.5, "the tip at the release");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    let parent =
+        |b: &str| sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == b).unwrap()["parentBoneId"].clone();
+    assert_eq!(parent(&new), json!(arm));
+    assert_eq!(parent(&free), Value::Null);
+}
+
+/// The Bone creator with no skeleton active and a drawing element selected (05 §13.4): a skeleton is made, the element
+/// in its skin, and the bone, in one undo step.
+#[test]
+fn the_bone_creator_makes_a_skeleton_for_a_selected_drawing_in_one_step() {
+    let h = fixture();
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    ok(&h, "anim.tool.set", json!({"tool": "boneCreate"}));
+    let bob = id(&h, BOB);
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [bob]}));
+    let steps = |h: &ExecutorHandle| ok(h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len();
+    let before = steps(&h);
+    let (a, b) = ((300.0, 300.0), (360.0, 260.0));
+    let sent = drag(&h, "cameraView", a, b, &[]);
+    let ids: Vec<&str> = sent.iter().map(|c| c["commandId"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["anim.skeleton.create", "anim.bone.create"], "{sent:?}");
+    assert_eq!(steps(&h), before + 1, "one undo step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": "scene:\"Intro\"/element:\"Skeleton 1\""}));
+    assert_eq!(sk["skinIds"], json!([bob]));
+    let bone = sk["bones"][0]["id"].as_str().unwrap().to_owned();
+    let (r, t) = bone_view(&h, &bone);
+    near(r, a, 0.5, "the root at the press");
+    near(t, b, 0.5, "the tip at the release");
+    ok(&h, "edit.undo", json!({}));
+    assert_eq!(
+        err(&h, "anim.skeleton.get", json!({"skeletonId": "scene:\"Intro\"/element:\"Skeleton 1\""})).code,
+        "anim.notFound"
+    );
+}
+
+/// Natural movement, inverse (05 §13.4): the chain's tip follows the pointer (CCD); forward: a rotation Δ of a bone adds
+/// −Δ · 0.5 to its child's local rotation.
+#[test]
+fn natural_movement_inverse_reaches_and_forward_lags_the_child() {
+    let (h, arm) = ready("boneCreate");
+    let (_, tip) = bone_view(&h, &arm);
+    let to = (tip.0 + 50.0, tip.1);
+    drag(&h, "cameraView", (tip.0 + 3.0, tip.1), to, &[]);
+    let child = ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"][0].as_str().unwrap().to_owned();
+    // Inverse: the child's tip dragged to a point the two-bone chain reaches.
+    ok(&h, "anim.tool.set", json!({"tool": "boneInverse"}));
+    let (root, _) = bone_view(&h, &arm);
+    let (_, ctip) = bone_view(&h, &child);
+    let target = turned(root, ctip, -25.0);
+    let sent = drag(&h, "cameraView", ctip, target, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.reach.apply", "{sent:?}");
+    let (_, reached) = bone_view(&h, &child);
+    // CCD stops after at most 20 iterations (05 line 974), so the tip may stop short of the 0.001-field tolerance: it
+    // comes most of the way, within 2 view pixels here.
+    assert!(len(reached, target) < len(ctip, target) / 10.0, "the tip moved toward the target");
+    near(reached, target, 2.0, "the chain's tip at the target");
+    // Forward: the Arm's body turned by 30 degrees in view pixels; the child's local rotation moves by −15.
+    ok(&h, "anim.tool.set", json!({"tool": "boneForward"}));
+    let local = |h: &ExecutorHandle| {
+        let sk = ok(h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+        sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == child).unwrap()["current"]["rotation"]
+            .as_f64()
+            .unwrap()
+    };
+    let (arm_rot, before) = {
+        let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+        let a = sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == arm).unwrap()["current"]["rotation"]
+            .as_f64()
+            .unwrap();
+        (a, local(&h))
+    };
+    let (r, t) = bone_view(&h, &arm);
+    let mid = ((r.0 + t.0) / 2.0, (r.1 + t.1) / 2.0);
+    drag(&h, "cameraView", mid, turned(r, mid, -30.0), &[]);
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    let arm_after = sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == arm).unwrap()["current"]["rotation"]
+        .as_f64()
+        .unwrap();
+    let delta = arm_after - arm_rot;
+    assert!(delta.abs() > 1.0, "the Arm turned ({delta})");
+    assert!(
+        (local(&h) - before + delta / 2.0).abs() < 1e-6,
+        "the child lags by half: {} against {}",
+        local(&h),
+        before - delta / 2.0
+    );
+}
+
+/// Bone influence (05 §13.4): an elliptical zone's length radius handle dragged along the bone's axis ends at the
+/// release point (the zone's outline point on the axis, from the overlay).
+#[test]
+fn bone_influence_drags_a_zone_radius() {
+    let (h, arm) = ready("boneInfluence");
+    ok(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": ARM, "type": "elliptical", "lengthRadius": 1.0, "widthRadius": 0.4, "regionPath": []}),
+    );
+    ok(&h, "anim.display.envelopes.set", json!({"enabled": true}));
+    let sc = scene(&h);
+    let m: Vec<f64> = sc["camera"]["cameraToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let v = |p: &Value| {
+        let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+        (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+    };
+    let zone = &sc["staging"]["bones"][0]["zones"][0]["points"];
+    let (handle, opposite) = (v(&zone[0]), v(&zone[16]));
+    let mid = ((handle.0 + opposite.0) / 2.0, (handle.1 + opposite.1) / 2.0);
+    let to = (mid.0 + (handle.0 - mid.0) * 1.5, mid.1 + (handle.1 - mid.1) * 1.5);
+    let sent = drag(&h, "cameraView", handle, to, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.influence.set", "{sent:?}");
+    let sc = scene(&h);
+    let zone = &sc["staging"]["bones"][0]["zones"][0]["points"];
+    near(v(&zone[0]), to, 0.5, "the length radius handle at the release");
+    let _ = arm;
+}
+
+/// Bone parent (05 §13.4): a freestanding bone dropped onto another becomes its child; onto empty space, a root again.
+#[test]
+fn bone_parent_drops_a_chain_onto_a_bone_or_empty_space() {
+    let (h, arm) = ready("boneCreate");
+    let (root, _) = bone_view(&h, &arm);
+    let (a, b) = ((root.0 - 80.0, root.1 + 60.0), (root.0 - 40.0, root.1 + 90.0));
+    drag(&h, "cameraView", a, b, &["alt"]);
+    let free = ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"][0].as_str().unwrap().to_owned();
+    ok(&h, "anim.tool.set", json!({"tool": "boneParent"}));
+    let (r, t) = bone_view(&h, &free);
+    let (ar, at) = bone_view(&h, &arm);
+    let mid = ((r.0 + t.0) / 2.0, (r.1 + t.1) / 2.0);
+    let sent = drag(&h, "cameraView", mid, ((ar.0 + at.0) / 2.0, (ar.1 + at.1) / 2.0), &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.parent.set", "{sent:?}");
+    let parent = |h: &ExecutorHandle| {
+        let sk = ok(h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+        sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == free).unwrap()["parentBoneId"].clone()
+    };
+    assert_eq!(parent(&h), json!(arm));
+    let (r, t) = bone_view(&h, &free);
+    let mid = ((r.0 + t.0) / 2.0, (r.1 + t.1) / 2.0);
+    drag(&h, "cameraView", mid, (mid.0 + 200.0, mid.1 + 150.0), &[]);
+    assert_eq!(parent(&h), Value::Null);
+}
+
+/// "All bone tools act in the Camera view": in the Top view a bone tool's drag does nothing.
+#[test]
+fn a_bone_tool_does_nothing_in_the_top_view() {
+    let (h, _) = ready("boneManipulate");
+    ok(&h, "window.panel.set", json!({"panelId": "topView", "visible": true}));
+    let sent = drag(&h, "topView", (100.0, 100.0), (150.0, 120.0), &[]);
+    assert!(sent.is_empty(), "{sent:?}");
+}
