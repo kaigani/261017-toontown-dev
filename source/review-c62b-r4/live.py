@@ -99,7 +99,8 @@ async def test(t,n):
     h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move((x-o.x)/out['dpr'],(y-o.y)/out['dpr']);button(True);button(False);time.sleep(.25)
    D.click_screen=screen_click
    async def press(panel,ident):
-    await c('window.panel.set',{'panelId':panel,'visible':True});await asyncio.sleep(.5);click(ident)
+    await c('window.panel.set',{'panelId':panel,'visible':True});await asyncio.sleep(.5);click('tab.'+panel+'.title');click(ident)
+    out.setdefault('panelTabs',[]).append(js('''[...document.querySelectorAll('[role="tab"]')].map(e=>({id:e.dataset.ttId,selected:e.getAttribute('aria-selected'),group:e.closest('.dv-groupview')?.textContent.slice(0,150)}))'''))
    async def zoom(label,key=False):
     async def z():return {'editor':await c('anim.functionEditor.get',{}),'camera':await c('view.transform.get',{'viewId':'cameraView'}),'top':await c('view.transform.get',{'viewId':'topView'}),'timeline':await c('timeline.view.set',{})}
     b=await z()
@@ -111,13 +112,14 @@ async def test(t,n):
    elif n==7:
     await press('cameraView','cameraView.canvas');await press('functionEditor','functionEditor.plot');await zoom('camera then editor');await press('topView','topView.canvas');await zoom('top');await press('functionEditor','functionEditor.plot');await zoom('top then editor')
    else:
+    await c('timeline.view.set',{'zoomLevel':3})
     await press('timeline','timeline.tracks');await zoom('timeline');await press('cameraView','cameraView.canvas');await zoom('camera key',True)
   elif n==9:
    await select(10);a=point(10);await drag(a,[a[0],a[1]-20]);await snap('value drag')
    a=point(10);b=point(20);p=[(a[0]+b[0])/2,(a[1]+b[1])/2];await drag(p,p,0x12);await snap('alt add');old.key(0x2e);await asyncio.sleep(.5);await snap('delete')
    click('functionEditor.syncFrame');click('timeline.showAll');r=rect('timeline.ruler');a=[r['x']+19*16+8,r['y']+r['height']/2];await drag(a,a);await snap('sync20')
    click('animationTools.select');r=rect('cameraView.canvas');a=[r['right']-25,r['y']+25];await drag(a,a);await snap('empty select')
-   click('animationTools.grabber');out['panBefore']=await c('view.transform.get',{'viewId':'cameraView'});await drag(a,[a[0]-40,a[1]+30]);out['panAfter']=await c('view.transform.get',{'viewId':'cameraView'})
+   await c('tool.active.set',{'toolId':'grabber'});out['panBefore']=await c('view.transform.get',{'viewId':'cameraView'});await drag(a,[a[0]-40,a[1]+30]);out['panAfter']=await c('view.transform.get',{'viewId':'cameraView'})
   else:raise RuntimeError('unknown step')
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
