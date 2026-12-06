@@ -145,7 +145,7 @@ async def test(t,n):
     elif n==25:
      q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,a);await snap('selected control');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0],a[1]-15]);await snap('control value');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0]+30,a[1]],0x10);await snap('control timing');click('functionEditor.lockInTime');await snap('locked')
     else:
-     await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await asyncio.sleep(.5);await select(10);await snap('centimetres before');await typed('value',12.7);await snap('centimetres typed');await choose('functionEditor.channel','rotation');await select(10);await snap('rotation degrees')
+     await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await asyncio.sleep(.5);await select(10);await c('timeline.currentFrame.set',{'frame':10});await c('anim.functionEditor.syncFrame.set',{'enabled':True});await c('anim.functionEditor.syncFrame.set',{'enabled':False});await asyncio.sleep(.5);await snap('centimetres before');await typed('value',12.7);await snap('centimetres typed');await choose('functionEditor.channel','rotation');await select(10);await snap('rotation degrees')
    elif n==27:
     for action in ['add','remove']:
      a=point(10);move(*a);button(True);move(a[0],a[1]-20)
