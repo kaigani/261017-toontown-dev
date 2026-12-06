@@ -88,7 +88,10 @@ async def test(t,n):
    move(*a);button(True);start=time.monotonic()
    for k in range(1,19):
     move(a[0]+k*2,a[1]+k*.4)
+   if n==10:
+    old.key(0xbe);out['afterFrameKey']=await c('app.state.get',{});old.key(0x52,0x10);out['afterToolKey']=await c('anim.tool.get',{});old.key(0x1b);out['afterEscape']=await c('app.state.get',{})
    if n==5:
+
     import base64
     (t.work/'held.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['heldCaptureRuntime']=str(t.work/'held.png')
     out['heldCanvas']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");out['heldCanvas'].pop('metrics',None)
@@ -120,6 +123,14 @@ async def test(t,n):
    if n==6:
 
     old.key(0x5a,0x11);await asyncio.sleep(.5);await recstate('undo');old.key(0x59,0x11);await asyncio.sleep(.5);await recstate('redo')
+
+  if n in [11,12,13]:
+   await c('edit.selection.set',{'context':'staging','ids':[pg2]});await c('view.zoom.set',{'viewId':'cameraView','zoom':0.25});click('animationTools.motion');await asyncio.sleep(.5)
+   def cv():return js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))")
+   def pick(f):
+    v=cv();k=next(p for p in v['motionPoints'] if p['frame']==f);r=rect('cameraView.canvas');move(r['x']+k['at'][0],r['y']+k['at'][1]);button(True);button(False);time.sleep(.35)
+   async def ps(label):out['checks'].append({'label':label,'path':await c('anim.path.get',{'nodeId':pg2}),'history':await c('edit.history.get',{'limit':1}),'selection':await c('edit.selection.get',{'context':'functionEditor'})})
+   await ps('before');pick(1);old.key(0x43,0x11);out['clipboard']=await c('edit.clipboard.get',{'includeData':True});pick(10);old.key(0x56,0x11);await asyncio.sleep(.4);await ps('pasted');old.key(0x5a,0x11);await asyncio.sleep(.4);await ps('undo')
 
   if n==3:
    import base64
