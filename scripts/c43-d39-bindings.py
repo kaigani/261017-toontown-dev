@@ -3767,6 +3767,21 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         t.click("animationTools.record")
         await asyncio.sleep(0.8)
 
+    # Ruling F-102 item 3 (05 line 1049): while a recording is held the window makes the newest dot's frame current
+    # (`timeline.currentFrame.set`, view state, no step); a recording row's commands are the release's
+    # anim.record.run and those frame steps, which advance (each later than the one before).
+    def frame_steps(sent):
+        return [(c.get("params") or {}).get("frame") for c in sent if c.get("command") == "timeline.currentFrame.set"]
+
+    def recorded_once(kind):
+        def check(sent, _before):
+            rest = [c for c in sent if c.get("command") != "timeline.currentFrame.set"]
+            steps = frame_steps(sent)
+            return (len(rest) == 1 and rest[0].get("command") == "anim.record.run"
+                    and (rest[0].get("params") or {}).get("kind") == kind
+                    and len(steps) >= 2 and steps == sorted(steps) and len(set(steps)) == len(steps))
+        return check
+
     async def record_drag():
         x, y = hand["centre"]
         return [(x + 2 * i, y + (i % 5)) for i in range(26)]
@@ -3785,7 +3800,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                          "box (one step)",
                  "spec": f"05 §14.3; {spec_line('anim.record.run')}; design note 10 §6",
                  "action": ("gesture", "cameraView", "record", record_drag, []),
-                 "expect": ("anim.record.run", {}), "match": has({"kind": "translate"}), "label": "Record Motion",
+                 "expect": ("anim.record.run", {}), "sentMatch": recorded_once("translate"), "label": "Record Motion",
                  "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
                  "state": record_state,
                  "effect": lambda b, a, k: (b["tool"] == "record" and a["keys"] > b["keys"] + 3
@@ -3862,9 +3877,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         st["frame"] = (await cmd("app.state.get", {})).get("frame")
         return st
 
-    def only_record(sent, before):
-        names = [c.get("command") for c in sent]
-        return names == ["anim.record.run"] and (sent[0].get("params") or {}).get("kind") == "translate"
+    only_record = recorded_once("translate")
 
     rows.append({"name": "Camera view › keys pressed during a held recording do not run; the release records once",
                  "spec": "05 line 1056; ruling F-90", "action": ("none",), "custom": held_record_flow(False),
@@ -3878,13 +3891,68 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                               "gesture (D-12)"})
     rows.append({"name": "Camera view › Escape during a held recording cancels it; nothing is committed",
                  "spec": "05 line 1056, line 399; ruling F-90", "action": ("none",), "custom": held_record_flow(True),
-                 "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "expect": None,
+                 "sentMatch": lambda sent, before: (all(c.get("command") == "timeline.currentFrame.set" for c in sent)
+                                                    and len(frame_steps(sent)) >= 2
+                                                    and frame_steps(sent)[-1] == before.get("frame")),
+                 "label": None,
                  "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
                  "state": held_state,
                  "effect": lambda b, a, k: a == b,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "the held press and the keys are the person's real input; an agent's change waits for the "
                               "gesture (D-12)"})
+
+    mid: dict = {}
+
+    async def advancing_flow():
+        x, y = hand["centre"]
+        box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
+                       ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()")
+        h = front()
+        origin = wintypes.POINT(0, 0)
+        u32.ClientToScreen(h, ctypes.byref(origin))
+
+        def at(px, py):
+            return (origin.x + int((box["x"] + px) * box["dpr"]), origin.y + int((box["y"] + py) * box["dpr"]))
+
+        mid.clear()
+        u32.SetCursorPos(*at(x, y))
+        time.sleep(0.15)
+        if not e6._send_button(True):
+            raise RuntimeError("SendInput refused the press")
+        try:
+            for i in range(1, 31):
+                u32.SetCursorPos(*at(x + 2 * i, y + (i % 4)))
+                time.sleep(0.04)
+            # Mid-drag, the button still down: the kernel's current frame.
+            mid["frame"] = (await cmd("app.state.get", {})).get("frame")
+            for i in range(31, 41):
+                u32.SetCursorPos(*at(x + 2 * i, y + (i % 4)))
+                time.sleep(0.04)
+        finally:
+            e6._send_button(False)
+        await asyncio.sleep(1.2)
+        return f"a real recording press held about 1.6 s (the current frame read mid-drag: {mid.get('frame')}), the real release"
+
+    async def advancing_state():
+        st = await held_state()
+        keys = (await cmd("anim.key.list", {"nodeId": tree["Ann"]})).get("keys") or []
+        st["lastKey"] = max((k.get("frame") or 0 for k in keys), default=None)
+        st["mid"] = mid.get("frame")
+        return st
+
+    rows.append({"name": "Camera view › the current frame advances while a recording is held",
+                 "spec": "05 line 1049; design note 7 §2 step 6; ruling F-102 item 3", "action": ("none",),
+                 "custom": advancing_flow, "expect": ("anim.record.run", {}), "sentMatch": recorded_once("translate"),
+                 "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": advancing_state,
+                 "effect": lambda b, a, k: (a["mid"] is not None and b["frame"] is not None and a["mid"] > b["frame"]
+                                            and a["lastKey"] is not None and a["frame"] >= a["lastKey"] > a["mid"] - 1),
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the held press is the person's real input in real time; an agent records with "
+                              "anim.record.run, whose answer is the frame after it"})
 
     async def lost_capture_flow():
         # A real press on Ann's furniture, held and moved; an agent asks to move Ann meanwhile (user priority: the

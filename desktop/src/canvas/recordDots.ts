@@ -59,6 +59,27 @@ export function recordDotsOf(answer: unknown): RecordDot[] {
   });
 }
 
+/** A held recording's current frame (ruling F-102 item 3; 05 line 1049): `start` the press's frame (the first dot's),
+ *  `at` the frame the window last made current. */
+export interface RecordFrame {
+  readonly start: number;
+  readonly at: number;
+}
+
+/** The frame a dots answer makes current: its newest dot's, when that is not the frame already made current; null when
+ *  the frame stays (no dots, or the same frame). */
+export function recordFrameFollow(prev: RecordFrame | null, dots: readonly RecordDot[]): RecordFrame | null {
+  const first = dots[0];
+  const last = dots[dots.length - 1];
+  if (!first || !last || prev?.at === last.frame) return null;
+  return { start: prev?.start ?? first.frame, at: last.frame };
+}
+
+/** The frame a cancelled or refused recording puts back: the press's, when the recording moved the frame; else null. */
+export function recordFrameBackTo(rf: RecordFrame | null): number | null {
+  return rf && rf.at !== rf.start ? rf.start : null;
+}
+
 /** The dot's radius in view pixels; the newest dot is drawn twice as large (the frame the recording has reached). */
 export const DOT_RADIUS = 2.5;
 const DOT_COLOUR: Rgba = [240, 115, 25, 255];

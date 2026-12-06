@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WireEvent } from './input';
-import { isRecordPress, recordDotsOf, recordDotsTris, recordSamples } from './recordDots';
+import {
+  isRecordPress,
+  recordDotsOf,
+  recordDotsTris,
+  recordFrameBackTo,
+  recordFrameFollow,
+  recordSamples,
+} from './recordDots';
 
 const ev = (type: WireEvent['type'], x: number, y: number, dt: number): WireEvent => ({
   type,
@@ -75,5 +82,24 @@ describe('the Record tool dots', () => {
     const first = xs.filter((x) => x < 5);
     const newest = xs.filter((x) => x >= 5);
     expect(Math.max(...newest) - 10).toBeCloseTo(2 * Math.max(...first), 5);
+  });
+});
+
+describe('the current frame during a held recording (F-102 item 3; 05 line 1049)', () => {
+  const dots = (frames: number[]) => frames.map((frame) => ({ frame, at: [0, 0] as const }));
+  it('follows the newest dot, once per new frame, from the press frame', () => {
+    const a = recordFrameFollow(null, dots([30]));
+    expect(a).toEqual({ start: 30, at: 30 });
+    const b = recordFrameFollow(a, dots([30, 31, 32]));
+    expect(b).toEqual({ start: 30, at: 32 });
+    // The same newest frame: nothing to send.
+    expect(recordFrameFollow(b, dots([30, 31, 32]))).toBeNull();
+    // No dots (a refused read): the frame stays.
+    expect(recordFrameFollow(b, [])).toBeNull();
+  });
+  it('a cancelled or refused recording puts back the press frame, only when it moved', () => {
+    expect(recordFrameBackTo({ start: 30, at: 34 })).toBe(30);
+    expect(recordFrameBackTo({ start: 30, at: 30 })).toBeNull();
+    expect(recordFrameBackTo(null)).toBeNull();
   });
 });

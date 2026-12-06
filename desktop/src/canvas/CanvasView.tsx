@@ -43,7 +43,16 @@ import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
-import { isRecordPress, recordDotsOf, recordDotsTris, recordSamples, type RecordSample } from './recordDots';
+import {
+  isRecordPress,
+  recordDotsOf,
+  recordDotsTris,
+  recordFrameBackTo,
+  recordFrameFollow,
+  recordSamples,
+  type RecordFrame,
+  type RecordSample,
+} from './recordDots';
 import { setRecordingHeld } from './recordingHold';
 import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
@@ -212,6 +221,17 @@ export function CanvasView({
     // The Record tool's dots (design note 10 §6): one per frame the release would key, read with the samples so far.
     let recordOverlay: ViewTris | null = null;
     let recordAsk: LatestAsk<RecordSample[], unknown> | null = null;
+    // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
+    // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
+    // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
+    // a cancelled or refused recording puts it back. Null: no recording moved the frame.
+    let recordFrame: RecordFrame | null = null;
+    const recordFrameBack = () => {
+      const back = recordFrameBackTo(recordFrame);
+      recordFrame = null;
+      if (back !== null)
+        void engine.run('timeline.currentFrame.set', { frame: back }).done.catch(() => undefined);
+    };
     // D-53 (C43B-R4-01; preview note PV5): the view the current gesture was made in. Its preview and overlay are drawn
     // only there, with that view's mapping: not under the Camera type after a Drawing-type press, again on return.
     let owner: GestureView | null = null;
@@ -506,8 +526,10 @@ export function CanvasView({
       setRecordingHeld(false);
       if (collector.cancel()) {
         overlay = null;
-        // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent.
+        // Escape restores the state before the drag (05 line 399; PV1): the preview is dropped, nothing was sent; a
+        // recording's advanced frame goes back (F-102 item 3).
         endPreview();
+        recordFrameBack();
         // A lost capture ends the modal state only once its checked abort has answered (ruling F-51, as a commit's
         // end follows its answer, SI-157): an agent change waiting on the gesture runs after the comparison.
         if (lost) order.endAfter(dropped.catch(() => undefined));
@@ -1220,8 +1242,19 @@ export function CanvasView({
       // A scene view's release names the grab its press recorded (design note 2 §7).
       const grab = scenePress;
       scenePress = null;
+      const recorded = recordFrame;
+      recordFrame = null;
+      // No dots answer after the release moves the frame (the drawn dots stay until the commit is drawn).
+      recordAsk?.stop();
+      recordAsk = null;
       const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
       void order.commitThenEnd(request).then((env) => {
+        // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
+        // the frame the press had comes back (F-102 item 3).
+        if (env.status === 'error' && recorded) {
+          recordFrame = recorded;
+          recordFrameBack();
+        }
         lastRecord = stringifyWireJson(gestureRecord('user', tool, mapping, req, env));
         metrics?.answered(performance.now());
         lastGesture =
@@ -1511,13 +1544,21 @@ export function CanvasView({
         },
         (a) => {
           let next: ViewTris | null;
+          let dots: ReturnType<typeof recordDotsOf> = [];
           try {
-            next = a === null ? null : recordDotsTris(recordDotsOf(a));
+            dots = a === null ? [] : recordDotsOf(a);
+            next = a === null ? null : recordDotsTris(dots);
           } catch {
             next = null;
           }
           if (next || recordOverlay) viewVersion++;
           recordOverlay = next;
+          // The current frame advances with the frames captured (F-102 item 3).
+          const moved = recordFrameFollow(recordFrame, dots);
+          if (moved) {
+            recordFrame = moved;
+            void engine.run('timeline.currentFrame.set', { frame: moved.at }).done.catch(() => undefined);
+          }
         },
         () => {
           if (recordOverlay) viewVersion++;
