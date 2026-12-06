@@ -176,6 +176,17 @@ async def test(t,n):
    async def cameras(label):out['checks'].append({'label':label,'elements':await c('element.list',{}),'selection':await c('edit.selection.get',{'context':'staging'}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':1}),'ui':js('document.body.innerText.slice(-2500)'),'timeline':js("[...document.querySelectorAll('[data-tt-id^=\"timeline.row.\"]')].map(e=>({id:e.dataset.ttId,selected:e.getAttribute('aria-selected'),class:e.className}))"),'cameraCanvas':js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value')).camera")})
    await cameras('selected');r=rect('cameraView.canvas');move(r['x']+30,r['y']+30);D.front();D.u32.mouse_event(8,0,0,0,0);D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);out['menu']=js("[...document.querySelectorAll('[data-tt-id*=\"addCamera\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent}))");click(out['menu'][0]['id']);await asyncio.sleep(.5);await cameras('added');old.key(0x5a,0x11);await asyncio.sleep(.4);await cameras('undo')
 
+  if n==17:
+   await c('app.context.set',{'elementId':pg,'frame':1});await c('edit.selection.set',{'context':'staging','ids':[pg]});await c('anim.tool.set',{'tool':'select'});await c('anim.functionEditor.open',{'nodeId':pg,'channel':'rotation'})
+   for panelId in ['properties','functionEditor','motionRecording']:await c('window.panel.set',{'panelId':panelId,'visible':True})
+   await asyncio.sleep(.5);click('properties.page.element');click('functionEditor.header')
+   def panels():return {'plot':summary(),'properties':js("[...document.querySelectorAll('[data-tt-id^=\"properties.\"]')].map(e=>({id:e.dataset.ttId,value:e.value,text:e.tagName==='INPUT'?'':e.textContent}))"),'record':panel()}
+   out['beforePlay']=panels();old.key(0x0d);await asyncio.sleep(1);out['playing1']=panels();await asyncio.sleep(1);out['playing2']=panels();await asyncio.sleep(3);old.key(0x0d,0x10);await asyncio.sleep(.8);out['stopped']=panels();out['stoppedApp']=await c('app.state.get',{});out['stoppedEditor']=await c('anim.functionEditor.get',{});out['stoppedEvaluate']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[out['stoppedApp']['frame']],'include':['animated']})
+   import base64,io
+   from PIL import Image,ImageChops
+   agent=await c('inspect.screenshot',{'target':'cameraView'});out['agentCaptureMetadata']={k:v for k,v in agent.items() if k!='png'}
+   (t.work/'agent.png').write_bytes(base64.b64decode(agent['png']));r=rect('cameraView.canvas');snap=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data'];(t.work/'window.png').write_bytes(base64.b64decode(snap));a=Image.open(t.work/'agent.png').convert('RGBA');b=Image.open(t.work/'window.png').convert('RGBA');out['captureComparison']={'agentSize':a.size,'windowSize':b.size,'equal':a.size==b.size and ImageChops.difference(a,b).getbbox() is None}
+
   if n==3:
    import base64
    (t.work/'furniture.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['captureRuntime']=str(t.work/'furniture.png')
