@@ -70,6 +70,11 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   rests over a toolbar button, the status bar's description stays empty until the pointer moves; 01 line 876 would
   have it name the button under the pointer (C6.1c round 3, step 5; an observation, not a finding).
 
+- **Owned by M9 (ruling F-94): the skeleton motion templates.** 05 §13.7: "The application SHOULD ship ready-made
+  skeleton motion templates (library, section 08) for human and animal rigs in front, side and three-quarter views,
+  covering at least walking, running, jumping, dancing, waving, sitting, stretching and idle head movements. The content
+  is to be authored fresh." They go with M9's library.
+
 - **Owned by M11 C11.1 (ruling F-85 option b):** a smaller function plot answer. The window's plot read of a
   1,000-key channel at 1,000 columns carries about 190 KB (the curve once a column, the keys with their handles); the
   curve as rounded or binary numbers would cut the transfer and the host's serialisation. The read's bound is 33 ms
