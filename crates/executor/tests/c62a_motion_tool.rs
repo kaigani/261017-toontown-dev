@@ -484,7 +484,10 @@ fn the_motion_point_read_says_which_pivots_a_node_takes() {
     let (key, _) = drawn_point(&h, "topView", "key", None);
     let got = h.motion_points(json!({"pointIds": [key]})).unwrap()["points"][0].clone();
     assert_eq!(got["pivotApplies"], json!({"rotation": true, "scaling": true}), "an element's two pivots");
-    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "PivotPeg"}))["elementIds"][0].as_str().unwrap().to_owned();
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "PivotPeg"}))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
     for (frame, x) in [(1, 0.0), (12, 3.0)] {
         ok(&h, "anim.transform.set", json!({"nodeIds": [peg], "frame": frame, "position": {"x": x, "y": 0, "z": 0}}));
     }
@@ -497,7 +500,10 @@ fn the_motion_point_read_says_which_pivots_a_node_takes() {
         .as_str()
         .unwrap()
         .to_owned();
-    for (mode, want) in [("scaling", json!({"rotation": false, "scaling": true})), ("rotation", json!({"rotation": true, "scaling": false}))] {
+    for (mode, want) in [
+        ("scaling", json!({"rotation": false, "scaling": true})),
+        ("rotation", json!({"rotation": true, "scaling": false})),
+    ] {
         ok(&h, "doc.object.patch", json!({"targets": [peg], "props": {"transform": {"applyPivotTo": mode}}}));
         let q = h.motion_points(json!({"pointIds": [pkey.clone()]})).unwrap()["points"][0].clone();
         assert_eq!(q["pivotApplies"], want, "a peg whose pivot applies to {mode}");

@@ -47,7 +47,11 @@ fn an_agents_cut_special_in_the_staging_context_is_refused_and_the_users_is_not(
             let before = rev(&h);
             let run = as_origin(&h, origin, params, false);
             // The precheck equals the handler for this origin and context.
-            assert_eq!(dry.error.as_ref().map(|e| e.code.clone()), run.error.as_ref().map(|e| e.code.clone()), "{who} {context}");
+            assert_eq!(
+                dry.error.as_ref().map(|e| e.code.clone()),
+                run.error.as_ref().map(|e| e.code.clone()),
+                "{who} {context}"
+            );
             let refused = who == "agent" && context == "staging";
             if refused {
                 let e = run.error.expect("refused");
