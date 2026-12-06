@@ -3,11 +3,6 @@
   "checks": [
     {
       "typed": "2",
-      "agent": {
-        "captureSpeed": 2.0,
-        "smoothness": 50,
-        "autoExtendExposure": true
-      },
       "panel": [
         {
           "id": "motionRecording",
@@ -93,11 +88,6 @@
     },
     {
       "typed": "0",
-      "agent": {
-        "captureSpeed": 2.0,
-        "smoothness": 50,
-        "autoExtendExposure": true
-      },
       "panel": [
         {
           "id": "motionRecording",
@@ -183,11 +173,6 @@
     },
     {
       "typed": "11",
-      "agent": {
-        "captureSpeed": 2.0,
-        "smoothness": 50,
-        "autoExtendExposure": true
-      },
       "panel": [
         {
           "id": "motionRecording",

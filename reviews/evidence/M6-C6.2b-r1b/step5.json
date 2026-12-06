@@ -53,40 +53,7 @@
         },
         "startScreenVisible": false,
         "modal": null,
-        "agentSessions": [
-          {
-            "sessionId": "s1-f58664",
-            "name": "mcp",
-            "acting": false
-          }
-        ],
-        "fullScreen": false,
-        "agent": {
-          "sessionId": "s1-f58664",
-          "client": "mcp",
-          "policy": "autonomous",
-          "scopes": [
-            "read",
-            "edit",
-            "ui",
-            "input",
-            "files.read",
-            "files.write",
-            "prefs",
-            "library.global"
-          ],
-          "paused": false,
-          "limits": {
-            "policy": "autonomous",
-            "maxJobs": 2,
-            "maxBatchSteps": 1000,
-            "maxInlineImagePx": 2048,
-            "maxInlineBytes": 52428800,
-            "askInApp": true,
-            "letAgentMoveView": true,
-            "highlightAgentChanges": true
-          }
-        }
+        "fullScreen": false
       },
       "history": {
         "entries": [
@@ -152,360 +119,33 @@
     {
       "label": "released",
       "keys": {
-        "keys": [
-          {
-            "frame": 1.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 2.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 3.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 4.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 5.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 6.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 7.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 8.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 9.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 10.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 11.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 12.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 13.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 14.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 15.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 16.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 17.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 18.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 19.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 20.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 21.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 22.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 23.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 24.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 25.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 26.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 27.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 28.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 29.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 30.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 31.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 32.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 33.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 34.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 35.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 36.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 37.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 38.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 39.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 40.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 41.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 42.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 43.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          },
-          {
-            "frame": 44.0,
-            "channels": [
-              "position"
-            ],
-            "constant": [],
-            "descendantKeyed": false
-          }
-        ]
+        "keys": {
+          "count": 44,
+          "firstFrame": 1.0,
+          "lastFrame": 44.0,
+          "channels": [
+            "position"
+          ],
+          "sha256": "387ed67e8a3986d9c1d6a57d3539401675aa57d233c3e5ef0b96a719106d8379",
+          "samples": [
+            {
+              "frame": 1.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            },
+            {
+              "frame": 44.0,
+              "channels": [
+                "position"
+              ],
+              "constant": [],
+              "descendantKeyed": false
+            }
+          ]
+        }
       },
       "app": {
         "project": {
@@ -554,40 +194,7 @@
         },
         "startScreenVisible": false,
         "modal": null,
-        "agentSessions": [
-          {
-            "sessionId": "s1-f58664",
-            "name": "mcp",
-            "acting": false
-          }
-        ],
-        "fullScreen": false,
-        "agent": {
-          "sessionId": "s1-f58664",
-          "client": "mcp",
-          "policy": "autonomous",
-          "scopes": [
-            "read",
-            "edit",
-            "ui",
-            "input",
-            "files.read",
-            "files.write",
-            "prefs",
-            "library.global"
-          ],
-          "paused": false,
-          "limits": {
-            "policy": "autonomous",
-            "maxJobs": 2,
-            "maxBatchSteps": 1000,
-            "maxInlineImagePx": 2048,
-            "maxInlineBytes": 52428800,
-            "askInApp": true,
-            "letAgentMoveView": true,
-            "highlightAgentChanges": true
-          }
-        }
+        "fullScreen": false
       },
       "history": {
         "entries": [
@@ -799,40 +406,7 @@
       "kind": "gesture",
       "title": "record"
     },
-    "agentSessions": [
-      {
-        "sessionId": "s1-f58664",
-        "name": "mcp",
-        "acting": false
-      }
-    ],
-    "fullScreen": false,
-    "agent": {
-      "sessionId": "s1-f58664",
-      "client": "mcp",
-      "policy": "autonomous",
-      "scopes": [
-        "read",
-        "edit",
-        "ui",
-        "input",
-        "files.read",
-        "files.write",
-        "prefs",
-        "library.global"
-      ],
-      "paused": false,
-      "limits": {
-        "policy": "autonomous",
-        "maxJobs": 2,
-        "maxBatchSteps": 1000,
-        "maxInlineImagePx": 2048,
-        "maxInlineBytes": 52428800,
-        "askInApp": true,
-        "letAgentMoveView": true,
-        "highlightAgentChanges": true
-      }
-    }
+    "fullScreen": false
   },
   "dragSeconds": 1.8120000001508743
 }

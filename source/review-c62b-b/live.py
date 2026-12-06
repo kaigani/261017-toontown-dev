@@ -180,8 +180,11 @@ async def test(t,n):
    await c('app.context.set',{'elementId':pg,'frame':1});await c('edit.selection.set',{'context':'staging','ids':[pg]});await c('anim.tool.set',{'tool':'select'});await c('anim.functionEditor.open',{'nodeId':pg,'channel':'rotation'})
    for panelId in ['properties','functionEditor','motionRecording']:await c('window.panel.set',{'panelId':panelId,'visible':True})
    await asyncio.sleep(.5);click('properties.page.element');click('functionEditor.header')
-   def panels():return {'plot':summary(),'properties':js("[...document.querySelectorAll('[data-tt-id^=\"properties.\"]')].map(e=>({id:e.dataset.ttId,value:e.value,text:e.tagName==='INPUT'?'':e.textContent}))"),'record':panel()}
-   out['beforePlay']=panels();old.key(0x0d);await asyncio.sleep(1);out['playing1']=panels();await asyncio.sleep(1);out['playing2']=panels();await asyncio.sleep(3);old.key(0x0d,0x10);await asyncio.sleep(.8);out['stopped']=panels();out['stoppedApp']=await c('app.state.get',{});out['stoppedEditor']=await c('anim.functionEditor.get',{});out['stoppedEvaluate']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[out['stoppedApp']['frame']],'include':['animated']})
+   def panels():
+    import base64
+    (t.work/('plot'+str(time.monotonic())+'.png')).write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']))
+    return {'plot':summary(),'indicator':fullplot()['currentFrame'],'properties':js("[...document.querySelectorAll('[data-tt-id^=\"properties.\"]')].map(e=>({id:e.dataset.ttId,value:e.value,text:e.tagName==='INPUT'?'':e.textContent}))"),'record':panel()}
+   await c('playback.loop.set',{'enabled':True});click('functionEditor.zoomX.out');click('functionEditor.zoomX.out');click('functionEditor.header');out['beforePlay']=panels();old.key(0x0d);await asyncio.sleep(1);out['playing1']=panels();await asyncio.sleep(1);out['playing2']=panels();await asyncio.sleep(3);old.key(0x0d,0x10);await asyncio.sleep(.8);out['stopped']=panels();out['stoppedApp']=await c('app.state.get',{});out['stoppedEditor']=await c('anim.functionEditor.get',{});out['stoppedEvaluate']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[out['stoppedApp']['frame']],'include':['animated']})
    import base64,io
    from PIL import Image,ImageChops
    agent=await c('inspect.screenshot',{'target':'cameraView'});out['agentCaptureMetadata']={k:v for k,v in agent.items() if k!='png'}

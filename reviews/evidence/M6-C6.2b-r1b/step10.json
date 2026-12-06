@@ -86,40 +86,7 @@
         },
         "startScreenVisible": false,
         "modal": null,
-        "agentSessions": [
-          {
-            "sessionId": "s1-42261e",
-            "name": "mcp",
-            "acting": false
-          }
-        ],
-        "fullScreen": false,
-        "agent": {
-          "sessionId": "s1-42261e",
-          "client": "mcp",
-          "policy": "autonomous",
-          "scopes": [
-            "read",
-            "edit",
-            "ui",
-            "input",
-            "files.read",
-            "files.write",
-            "prefs",
-            "library.global"
-          ],
-          "paused": false,
-          "limits": {
-            "policy": "autonomous",
-            "maxJobs": 2,
-            "maxBatchSteps": 1000,
-            "maxInlineImagePx": 2048,
-            "maxInlineBytes": 52428800,
-            "askInApp": true,
-            "letAgentMoveView": true,
-            "highlightAgentChanges": true
-          }
-        }
+        "fullScreen": false
       },
       "history": {
         "entries": [
@@ -267,40 +234,7 @@
         },
         "startScreenVisible": false,
         "modal": null,
-        "agentSessions": [
-          {
-            "sessionId": "s1-42261e",
-            "name": "mcp",
-            "acting": false
-          }
-        ],
-        "fullScreen": false,
-        "agent": {
-          "sessionId": "s1-42261e",
-          "client": "mcp",
-          "policy": "autonomous",
-          "scopes": [
-            "read",
-            "edit",
-            "ui",
-            "input",
-            "files.read",
-            "files.write",
-            "prefs",
-            "library.global"
-          ],
-          "paused": false,
-          "limits": {
-            "policy": "autonomous",
-            "maxJobs": 2,
-            "maxBatchSteps": 1000,
-            "maxInlineImagePx": 2048,
-            "maxInlineBytes": 52428800,
-            "askInApp": true,
-            "letAgentMoveView": true,
-            "highlightAgentChanges": true
-          }
-        }
+        "fullScreen": false
       },
       "history": {
         "entries": [
@@ -921,40 +855,7 @@
       "kind": "gesture",
       "title": "record"
     },
-    "agentSessions": [
-      {
-        "sessionId": "s1-42261e",
-        "name": "mcp",
-        "acting": false
-      }
-    ],
-    "fullScreen": false,
-    "agent": {
-      "sessionId": "s1-42261e",
-      "client": "mcp",
-      "policy": "autonomous",
-      "scopes": [
-        "read",
-        "edit",
-        "ui",
-        "input",
-        "files.read",
-        "files.write",
-        "prefs",
-        "library.global"
-      ],
-      "paused": false,
-      "limits": {
-        "policy": "autonomous",
-        "maxJobs": 2,
-        "maxBatchSteps": 1000,
-        "maxInlineImagePx": 2048,
-        "maxInlineBytes": 52428800,
-        "askInApp": true,
-        "letAgentMoveView": true,
-        "highlightAgentChanges": true
-      }
-    }
+    "fullScreen": false
   },
   "afterToolKey": {
     "tool": "rotate"
@@ -1006,40 +907,7 @@
     },
     "startScreenVisible": false,
     "modal": null,
-    "agentSessions": [
-      {
-        "sessionId": "s1-42261e",
-        "name": "mcp",
-        "acting": false
-      }
-    ],
-    "fullScreen": false,
-    "agent": {
-      "sessionId": "s1-42261e",
-      "client": "mcp",
-      "policy": "autonomous",
-      "scopes": [
-        "read",
-        "edit",
-        "ui",
-        "input",
-        "files.read",
-        "files.write",
-        "prefs",
-        "library.global"
-      ],
-      "paused": false,
-      "limits": {
-        "policy": "autonomous",
-        "maxJobs": 2,
-        "maxBatchSteps": 1000,
-        "maxInlineImagePx": 2048,
-        "maxInlineBytes": 52428800,
-        "askInApp": true,
-        "letAgentMoveView": true,
-        "highlightAgentChanges": true
-      }
-    }
+    "fullScreen": false
   },
   "dragSeconds": 2.1869999999180436
 }
