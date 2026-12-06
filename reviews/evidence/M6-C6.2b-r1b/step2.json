@@ -1,0 +1,446 @@
+{
+  "step": 2,
+  "checks": [
+    {
+      "typed": "2",
+      "agent": {
+        "captureSpeed": 2.0,
+        "smoothness": 50,
+        "autoExtendExposure": true
+      },
+      "panel": [
+        {
+          "id": "motionRecording",
+          "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 50,
+            "width": 580,
+            "height": 175,
+            "top": 50,
+            "right": 1280,
+            "bottom": 225,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.captureSpeed",
+          "text": "",
+          "value": "2",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 84,
+            "width": 165,
+            "height": 23,
+            "top": 84,
+            "right": 865,
+            "bottom": 107,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.smoothness",
+          "text": "",
+          "value": "50",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 130,
+            "width": 165,
+            "height": 23,
+            "top": 130,
+            "right": 865,
+            "bottom": 153,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.autoExtend",
+          "text": "",
+          "value": "on",
+          "checked": true,
+          "disabled": false,
+          "rect": {
+            "x": 704,
+            "y": 162,
+            "width": 113,
+            "height": 13,
+            "top": 162,
+            "right": 817,
+            "bottom": 175,
+            "left": 704
+          }
+        },
+        {
+          "id": "motionRecording.hint",
+          "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 191,
+            "width": 580,
+            "height": 34,
+            "top": 191,
+            "right": 1280,
+            "bottom": 225,
+            "left": 700
+          }
+        }
+      ],
+      "visibleText": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) \nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Motion-recording options)"
+    },
+    {
+      "typed": "0",
+      "agent": {
+        "captureSpeed": 2.0,
+        "smoothness": 50,
+        "autoExtendExposure": true
+      },
+      "panel": [
+        {
+          "id": "motionRecording",
+          "text": "Capture speed (\u00d7 the frame rate) Motion-recording options (persisted user settings): The value is from 0.1 to 10.Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 50,
+            "width": 580,
+            "height": 243,
+            "top": 50,
+            "right": 1280,
+            "bottom": 293,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.captureSpeed",
+          "text": "",
+          "value": "2",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 84,
+            "width": 165,
+            "height": 23,
+            "top": 84,
+            "right": 865,
+            "bottom": 107,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.smoothness",
+          "text": "",
+          "value": "50",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 198,
+            "width": 165,
+            "height": 23,
+            "top": 198,
+            "right": 865,
+            "bottom": 221,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.autoExtend",
+          "text": "",
+          "value": "on",
+          "checked": true,
+          "disabled": false,
+          "rect": {
+            "x": 704,
+            "y": 230,
+            "width": 113,
+            "height": 13,
+            "top": 230,
+            "right": 817,
+            "bottom": 243,
+            "left": 704
+          }
+        },
+        {
+          "id": "motionRecording.hint",
+          "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 259,
+            "width": 580,
+            "height": 34,
+            "top": 259,
+            "right": 1280,
+            "bottom": 293,
+            "left": 700
+          }
+        }
+      ],
+      "visibleText": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) Motion-recording options (persisted user settings): The value is from 0.1 to 10.\nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nMotion-recording options (persisted user settings): The value is from 0.1 to 10.\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Motion-recording options)"
+    },
+    {
+      "typed": "11",
+      "agent": {
+        "captureSpeed": 2.0,
+        "smoothness": 50,
+        "autoExtendExposure": true
+      },
+      "panel": [
+        {
+          "id": "motionRecording",
+          "text": "Capture speed (\u00d7 the frame rate) Motion-recording options (persisted user settings): The value is from 0.1 to 10.Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 50,
+            "width": 580,
+            "height": 243,
+            "top": 50,
+            "right": 1280,
+            "bottom": 293,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.captureSpeed",
+          "text": "",
+          "value": "2",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 84,
+            "width": 165,
+            "height": 23,
+            "top": 84,
+            "right": 865,
+            "bottom": 107,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.smoothness",
+          "text": "",
+          "value": "50",
+          "checked": false,
+          "disabled": false,
+          "rect": {
+            "x": 700,
+            "y": 198,
+            "width": 165,
+            "height": 23,
+            "top": 198,
+            "right": 865,
+            "bottom": 221,
+            "left": 700
+          }
+        },
+        {
+          "id": "motionRecording.autoExtend",
+          "text": "",
+          "value": "on",
+          "checked": true,
+          "disabled": false,
+          "rect": {
+            "x": 704,
+            "y": 230,
+            "width": 113,
+            "height": 13,
+            "top": 230,
+            "right": 817,
+            "bottom": 243,
+            "left": 704
+          }
+        },
+        {
+          "id": "motionRecording.hint",
+          "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+          "rect": {
+            "x": 700,
+            "y": 259,
+            "width": 580,
+            "height": 34,
+            "top": 259,
+            "right": 1280,
+            "bottom": 293,
+            "left": 700
+          }
+        }
+      ],
+      "visibleText": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nPath peg\n-\no\n.\nLive peg\no\n.\nLive drawing\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) Motion-recording options (persisted user settings): The value is from 0.1 to 10.\nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nMotion-recording options (persisted user settings): The value is from 0.1 to 10.\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Motion-recording options)"
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800R4890K7M2GEW2X03"
+  },
+  "dpr": 1,
+  "defaults": [
+    {
+      "id": "motionRecording",
+      "text": "Capture speed (\u00d7 the frame rate) Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+      "rect": {
+        "x": 700,
+        "y": 50,
+        "width": 580,
+        "height": 175,
+        "top": 50,
+        "right": 1280,
+        "bottom": 225,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.captureSpeed",
+      "text": "",
+      "value": "1",
+      "checked": false,
+      "disabled": false,
+      "rect": {
+        "x": 700,
+        "y": 84,
+        "width": 165,
+        "height": 23,
+        "top": 84,
+        "right": 865,
+        "bottom": 107,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.smoothness",
+      "text": "",
+      "value": "50",
+      "checked": false,
+      "disabled": false,
+      "rect": {
+        "x": 700,
+        "y": 130,
+        "width": 165,
+        "height": 23,
+        "top": 130,
+        "right": 865,
+        "bottom": 153,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.autoExtend",
+      "text": "",
+      "value": "on",
+      "checked": true,
+      "disabled": false,
+      "rect": {
+        "x": 704,
+        "y": 162,
+        "width": 113,
+        "height": 13,
+        "top": 162,
+        "right": 817,
+        "bottom": 175,
+        "left": 704
+      }
+    },
+    {
+      "id": "motionRecording.hint",
+      "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+      "rect": {
+        "x": 700,
+        "y": 191,
+        "width": 580,
+        "height": 34,
+        "top": 191,
+        "right": 1280,
+        "bottom": 225,
+        "left": 700
+      }
+    }
+  ],
+  "agentDefaults": {
+    "captureSpeed": 1.0,
+    "smoothness": 50,
+    "autoExtendExposure": true
+  },
+  "agent10": [
+    {
+      "id": "motionRecording",
+      "text": "Capture speed (\u00d7 the frame rate) Motion-recording options (persisted user settings): The value is from 0.1 to 10.Smoothness  Extend the animated drawings' exposures over the recorded framesChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+      "rect": {
+        "x": 700,
+        "y": 50,
+        "width": 580,
+        "height": 243,
+        "top": 50,
+        "right": 1280,
+        "bottom": 293,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.captureSpeed",
+      "text": "",
+      "value": "2",
+      "checked": false,
+      "disabled": false,
+      "rect": {
+        "x": 700,
+        "y": 84,
+        "width": 165,
+        "height": 23,
+        "top": 84,
+        "right": 865,
+        "bottom": 107,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.smoothness",
+      "text": "",
+      "value": "10",
+      "checked": false,
+      "disabled": false,
+      "rect": {
+        "x": 700,
+        "y": 198,
+        "width": 165,
+        "height": 23,
+        "top": 198,
+        "right": 865,
+        "bottom": 221,
+        "left": 700
+      }
+    },
+    {
+      "id": "motionRecording.autoExtend",
+      "text": "",
+      "value": "on",
+      "checked": true,
+      "disabled": false,
+      "rect": {
+        "x": 704,
+        "y": 230,
+        "width": 113,
+        "height": 13,
+        "top": 230,
+        "right": 817,
+        "bottom": 243,
+        "left": 704
+      }
+    },
+    {
+      "id": "motionRecording.hint",
+      "text": "Choose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.",
+      "rect": {
+        "x": 700,
+        "y": 259,
+        "width": 580,
+        "height": 34,
+        "top": 259,
+        "right": 1280,
+        "bottom": 293,
+        "left": 700
+      }
+    }
+  ]
+}
