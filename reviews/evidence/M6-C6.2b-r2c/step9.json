@@ -1,0 +1,2979 @@
+{
+  "step": 9,
+  "checks": [
+    {
+      "label": "initial",
+      "editor": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "projection": "",
+        "selectedFrames": [],
+        "syncFrame": false,
+        "view": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "function": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.668Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.672Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.675Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.678Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 9,
+        "cleanPosition": 0,
+        "total": 9
+      },
+      "plot": {
+        "channel": "rotation",
+        "current": 1,
+        "frames": [
+          0.05,
+          20.95
+        ],
+        "values": [
+          -1.5,
+          31.5
+        ],
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              583.227
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              27.773
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              398.076
+            ],
+            "left": null,
+            "right": null
+          }
+        ],
+        "controls": [],
+        "mids": [
+          {
+            "x": 151,
+            "y": 306.043
+          },
+          {
+            "x": 415,
+            "y": 213.084
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "functionEditor.header",
+          "text": "rotation \u2014 P"
+        },
+        {
+          "id": "functionEditor.showToolbars",
+          "text": "Tool bars",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.select",
+          "text": "Select",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.pan",
+          "text": "Pan",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel",
+          "text": "positionvelocitypivot.xpivot.yrotationscale.xscale.yskew",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.position",
+          "text": "position",
+          "value": "position",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.velocity",
+          "text": "velocity",
+          "value": "velocity",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.x",
+          "text": "pivot.x",
+          "value": "pivot.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.y",
+          "text": "pivot.y",
+          "value": "pivot.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.rotation",
+          "text": "rotation",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.x",
+          "text": "scale.x",
+          "value": "scale.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.y",
+          "text": "scale.y",
+          "value": "scale.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.skew",
+          "text": "skew",
+          "value": "skew",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType",
+          "text": "splineinterpolationvelocityBased",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.spline",
+          "text": "spline",
+          "value": "spline",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.interpolation",
+          "text": "interpolation",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.velocityBased",
+          "text": "velocityBased",
+          "value": "velocityBased",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.grid",
+          "text": "Grid",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.fit",
+          "text": "Fit",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.in",
+          "text": "Frames +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.out",
+          "text": "Frames \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.in",
+          "text": "Values +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.out",
+          "text": "Values \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.addKey",
+          "text": "Add key",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.deleteKey",
+          "text": "Delete key",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "id": "functionEditor.syncFrame",
+          "text": "",
+          "value": "on",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshapePreset",
+          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
+          "value": "constant",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshape",
+          "text": "Reshape",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.showPanel",
+          "text": "Editing panel",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide",
+          "text": "leftrighttopbottom",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.left",
+          "text": "left",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.right",
+          "text": "right",
+          "value": "right",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.top",
+          "text": "top",
+          "value": "top",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.bottom",
+          "text": "bottom",
+          "value": "bottom",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.plot",
+          "text": ""
+        },
+        {
+          "id": "functionEditor.readout",
+          "text": ""
+        }
+      ],
+      "status": "",
+      "gesture": null,
+      "path": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "lockDepth": false,
+        "length": 9.54408688389941,
+        "points": [
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN800CRXGR9H6RQWM0NVS",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN801R79EQHWY41HZTNS5",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.594642322954593
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN802AQ55G5PZ0MYNQH3P",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525867369558731
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN803C8Y50H9VEMBG396H",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.54408688389941
+          }
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95NW9ZYDEK8MM1SH3K1D1H8",
+          "name": "R2C",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95NW9ZYDEK8MM1SH3K1D1NC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800QZR4GDBC083JZHBY",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "functionEditor",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800AFCVKJ4Y6HAATDFM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54195e",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54195e",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      }
+    },
+    {
+      "label": "added15",
+      "editor": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "projection": "",
+        "selectedFrames": [],
+        "syncFrame": false,
+        "view": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "function": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 15.0,
+            "value": 20.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.668Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.672Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.675Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.678Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 10
+      },
+      "plot": {
+        "channel": "rotation",
+        "current": 1,
+        "frames": [
+          0.05,
+          20.95
+        ],
+        "values": [
+          -1.5,
+          31.5
+        ],
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              583.227
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              27.773
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 15,
+            "at": [
+              414.88,
+              212.924
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              398.076
+            ],
+            "left": null,
+            "right": null
+          }
+        ],
+        "controls": [],
+        "mids": [
+          {
+            "x": 151,
+            "y": 306.043
+          },
+          {
+            "x": 346,
+            "y": 121.012
+          },
+          {
+            "x": 484,
+            "y": 305.155
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "functionEditor.header",
+          "text": "rotation \u2014 P"
+        },
+        {
+          "id": "functionEditor.showToolbars",
+          "text": "Tool bars",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.select",
+          "text": "Select",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.pan",
+          "text": "Pan",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel",
+          "text": "positionvelocitypivot.xpivot.yrotationscale.xscale.yskew",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.position",
+          "text": "position",
+          "value": "position",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.velocity",
+          "text": "velocity",
+          "value": "velocity",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.x",
+          "text": "pivot.x",
+          "value": "pivot.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.y",
+          "text": "pivot.y",
+          "value": "pivot.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.rotation",
+          "text": "rotation",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.x",
+          "text": "scale.x",
+          "value": "scale.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.y",
+          "text": "scale.y",
+          "value": "scale.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.skew",
+          "text": "skew",
+          "value": "skew",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType",
+          "text": "splineinterpolationvelocityBased",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.spline",
+          "text": "spline",
+          "value": "spline",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.interpolation",
+          "text": "interpolation",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.velocityBased",
+          "text": "velocityBased",
+          "value": "velocityBased",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.grid",
+          "text": "Grid",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.fit",
+          "text": "Fit",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.in",
+          "text": "Frames +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.out",
+          "text": "Frames \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.in",
+          "text": "Values +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.out",
+          "text": "Values \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.addKey",
+          "text": "Add key",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.deleteKey",
+          "text": "Delete key",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "id": "functionEditor.syncFrame",
+          "text": "",
+          "value": "on",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshapePreset",
+          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
+          "value": "constant",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshape",
+          "text": "Reshape",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.showPanel",
+          "text": "Editing panel",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide",
+          "text": "leftrighttopbottom",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.left",
+          "text": "left",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.right",
+          "text": "right",
+          "value": "right",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.top",
+          "text": "top",
+          "value": "top",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.bottom",
+          "text": "bottom",
+          "value": "bottom",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.plot",
+          "text": ""
+        },
+        {
+          "id": "functionEditor.readout",
+          "text": "Frame 15.00431 \u00b7 Value 19.995908"
+        }
+      ],
+      "status": "",
+      "gesture": "{\"hit\":\"curve\",\"action\":\"add\",\"moved\":false,\"offset\":true,\"at\":[415,213],\"plot\":[580,611],\"tool\":\"select\"}",
+      "path": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "lockDepth": false,
+        "length": 9.54408688389941,
+        "points": [
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN800CRXGR9H6RQWM0NVS",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN801R79EQHWY41HZTNS5",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.594642322954593
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN802AQ55G5PZ0MYNQH3P",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525867369558731
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN803C8Y50H9VEMBG396H",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.54408688389941
+          }
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95NW9ZYDEK8MM1SH3K1D1H8",
+          "name": "R2C",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95NW9ZYDEK8MM1SH3K1D1NC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800QZR4GDBC083JZHBY",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "functionEditor",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800AFCVKJ4Y6HAATDFM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54195e",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54195e",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      }
+    },
+    {
+      "label": "removed15",
+      "editor": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "projection": "",
+        "selectedFrames": [],
+        "syncFrame": false,
+        "view": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "function": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.668Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.672Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.675Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.678Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "plot": {
+        "channel": "rotation",
+        "current": 1,
+        "frames": [
+          0.05,
+          20.95
+        ],
+        "values": [
+          -1.5,
+          31.5
+        ],
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              583.227
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              27.773
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              398.076
+            ],
+            "left": null,
+            "right": null
+          }
+        ],
+        "controls": [],
+        "mids": [
+          {
+            "x": 151,
+            "y": 306.043
+          },
+          {
+            "x": 415,
+            "y": 213.084
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "functionEditor.header",
+          "text": "rotation \u2014 P"
+        },
+        {
+          "id": "functionEditor.showToolbars",
+          "text": "Tool bars",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.select",
+          "text": "Select",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.pan",
+          "text": "Pan",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel",
+          "text": "positionvelocitypivot.xpivot.yrotationscale.xscale.yskew",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.position",
+          "text": "position",
+          "value": "position",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.velocity",
+          "text": "velocity",
+          "value": "velocity",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.x",
+          "text": "pivot.x",
+          "value": "pivot.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.y",
+          "text": "pivot.y",
+          "value": "pivot.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.rotation",
+          "text": "rotation",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.x",
+          "text": "scale.x",
+          "value": "scale.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.y",
+          "text": "scale.y",
+          "value": "scale.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.skew",
+          "text": "skew",
+          "value": "skew",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType",
+          "text": "splineinterpolationvelocityBased",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.spline",
+          "text": "spline",
+          "value": "spline",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.interpolation",
+          "text": "interpolation",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.velocityBased",
+          "text": "velocityBased",
+          "value": "velocityBased",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.grid",
+          "text": "Grid",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.fit",
+          "text": "Fit",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.in",
+          "text": "Frames +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.out",
+          "text": "Frames \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.in",
+          "text": "Values +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.out",
+          "text": "Values \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.addKey",
+          "text": "Add key",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.deleteKey",
+          "text": "Delete key",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "id": "functionEditor.syncFrame",
+          "text": "",
+          "value": "on",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshapePreset",
+          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
+          "value": "constant",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshape",
+          "text": "Reshape",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.showPanel",
+          "text": "Editing panel",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide",
+          "text": "leftrighttopbottom",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.left",
+          "text": "left",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.right",
+          "text": "right",
+          "value": "right",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.top",
+          "text": "top",
+          "value": "top",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.bottom",
+          "text": "bottom",
+          "value": "bottom",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.plot",
+          "text": ""
+        },
+        {
+          "id": "functionEditor.readout",
+          "text": "Frame 15.00431 \u00b7 Value 19.995908"
+        }
+      ],
+      "status": "",
+      "gesture": "{\"hit\":\"key\",\"action\":\"remove\",\"moved\":false,\"offset\":true,\"at\":[415,213],\"plot\":[580,611],\"tool\":\"select\"}",
+      "path": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "lockDepth": false,
+        "length": 9.54408688389941,
+        "points": [
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN800CRXGR9H6RQWM0NVS",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN801R79EQHWY41HZTNS5",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.594642322954593
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN802AQ55G5PZ0MYNQH3P",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525867369558731
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN803C8Y50H9VEMBG396H",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.54408688389941
+          }
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95NW9ZYDEK8MM1SH3K1D1H8",
+          "name": "R2C",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95NW9ZYDEK8MM1SH3K1D1NC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800QZR4GDBC083JZHBY",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "functionEditor",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800AFCVKJ4Y6HAATDFM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54195e",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54195e",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      }
+    },
+    {
+      "label": "undo action",
+      "editor": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "projection": "",
+        "selectedFrames": [],
+        "syncFrame": false,
+        "view": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        }
+      },
+      "function": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "channel": "rotation",
+        "curveType": "interpolation",
+        "keys": [
+          {
+            "frame": 1.0,
+            "value": 0.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 10.0,
+            "value": 30.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 15.0,
+            "value": 20.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          },
+          {
+            "frame": 20.0,
+            "value": 10.0,
+            "constantSegment": false,
+            "handleMode": "smooth",
+            "left": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "right": {
+              "dt": 0.0,
+              "dv": 0.0
+            },
+            "preset": "linear"
+          }
+        ],
+        "pins": []
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.668Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.672Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.675Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-54195e",
+            "agentName": "mcp",
+            "time": "2026-12-06T12:39:51.678Z",
+            "objectCount": 1
+          }
+        ],
+        "position": 10,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "plot": {
+        "channel": "rotation",
+        "current": 1,
+        "frames": [
+          0.05,
+          20.95
+        ],
+        "values": [
+          -1.5,
+          31.5
+        ],
+        "keys": [
+          {
+            "frame": 1,
+            "at": [
+              26.364,
+              583.227
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 10,
+            "at": [
+              276.124,
+              27.773
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 15,
+            "at": [
+              414.88,
+              212.924
+            ],
+            "left": null,
+            "right": null
+          },
+          {
+            "frame": 20,
+            "at": [
+              553.636,
+              398.076
+            ],
+            "left": null,
+            "right": null
+          }
+        ],
+        "controls": [],
+        "mids": [
+          {
+            "x": 151,
+            "y": 306.043
+          },
+          {
+            "x": 346,
+            "y": 121.012
+          },
+          {
+            "x": 484,
+            "y": 305.155
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "functionEditor.header",
+          "text": "rotation \u2014 P"
+        },
+        {
+          "id": "functionEditor.showToolbars",
+          "text": "Tool bars",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.select",
+          "text": "Select",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.tool.pan",
+          "text": "Pan",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel",
+          "text": "positionvelocitypivot.xpivot.yrotationscale.xscale.yskew",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.position",
+          "text": "position",
+          "value": "position",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.velocity",
+          "text": "velocity",
+          "value": "velocity",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.x",
+          "text": "pivot.x",
+          "value": "pivot.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.pivot.y",
+          "text": "pivot.y",
+          "value": "pivot.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.rotation",
+          "text": "rotation",
+          "value": "rotation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.x",
+          "text": "scale.x",
+          "value": "scale.x",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.scale.y",
+          "text": "scale.y",
+          "value": "scale.y",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.channel.skew",
+          "text": "skew",
+          "value": "skew",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType",
+          "text": "splineinterpolationvelocityBased",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.spline",
+          "text": "spline",
+          "value": "spline",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.interpolation",
+          "text": "interpolation",
+          "value": "interpolation",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.curveType.velocityBased",
+          "text": "velocityBased",
+          "value": "velocityBased",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.grid",
+          "text": "Grid",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.fit",
+          "text": "Fit",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.in",
+          "text": "Frames +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomX.out",
+          "text": "Frames \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.in",
+          "text": "Values +",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.zoomY.out",
+          "text": "Values \u2212",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.addKey",
+          "text": "Add key",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.deleteKey",
+          "text": "Delete key",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "id": "functionEditor.syncFrame",
+          "text": "",
+          "value": "on",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshapePreset",
+          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
+          "value": "constant",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.reshape",
+          "text": "Reshape",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.showPanel",
+          "text": "Editing panel",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide",
+          "text": "leftrighttopbottom",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.left",
+          "text": "left",
+          "value": "left",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.right",
+          "text": "right",
+          "value": "right",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.top",
+          "text": "top",
+          "value": "top",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.panelSide.bottom",
+          "text": "bottom",
+          "value": "bottom",
+          "disabled": false
+        },
+        {
+          "id": "functionEditor.plot",
+          "text": ""
+        },
+        {
+          "id": "functionEditor.readout",
+          "text": "Frame 15.00431 \u00b7 Value 19.995908"
+        }
+      ],
+      "status": "",
+      "gesture": "{\"hit\":\"key\",\"action\":\"remove\",\"moved\":false,\"offset\":true,\"at\":[415,213],\"plot\":[580,611],\"tool\":\"select\"}",
+      "path": {
+        "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+        "lockDepth": false,
+        "length": 9.54408688389941,
+        "points": [
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN800CRXGR9H6RQWM0NVS",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN801R79EQHWY41HZTNS5",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.594642322954593
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN802AQ55G5PZ0MYNQH3P",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525867369558731
+          },
+          {
+            "id": "ch_01K7JJN804QGCKCQFV2NFN683Y/mp_01K7JJN803C8Y50H9VEMBG396H",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.54408688389941
+          }
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95NW9ZYDEK8MM1SH3K1D1H8",
+          "name": "R2C",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95NW9ZYDEK8MM1SH3K1D1NC",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800QZR4GDBC083JZHBY",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "functionEditor",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800AFCVKJ4Y6HAATDFM"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54195e",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54195e",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      }
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800QZR4GDBC083JZHBY"
+  },
+  "dpr": 1,
+  "evalBefore": {
+    "frames": [
+      {
+        "frame": 15.0,
+        "nodes": [
+          {
+            "id": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+            "kind": "peg",
+            "localFrame": 15.0,
+            "animated": {
+              "position": {
+                "x": 3.2720901611945923,
+                "y": 1.6720712510832456,
+                "z": 1.3279287489167546
+              },
+              "rotation": 20.0,
+              "scale": {
+                "x": 1.0,
+                "y": 1.0
+              },
+              "skew": 0.0,
+              "pivot": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "velocity": 7.069364603427002,
+              "orientAngle": 0.0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "plotBefore": {
+    "nodeId": "el_01K7JJN800AFCVKJ4Y6HAATDFM",
+    "channel": "rotation",
+    "projection": "",
+    "staticOffset": 0,
+    "frames": [
+      0.05,
+      20.95
+    ],
+    "values": [
+      -1.5,
+      31.5
+    ],
+    "width": 580,
+    "height": 611,
+    "columns": 580,
+    "curve": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      581.812,
+      579.588,
+      577.364,
+      575.14,
+      572.916,
+      570.692,
+      568.468,
+      566.244,
+      564.02,
+      561.797,
+      559.573,
+      557.349,
+      555.125,
+      552.901,
+      550.677,
+      548.453,
+      546.229,
+      544.005,
+      541.781,
+      539.557,
+      537.333,
+      535.109,
+      532.885,
+      530.661,
+      528.437,
+      526.213,
+      523.989,
+      521.765,
+      519.542,
+      517.318,
+      515.094,
+      512.87,
+      510.646,
+      508.422,
+      506.198,
+      503.974,
+      501.75,
+      499.526,
+      497.302,
+      495.078,
+      492.854,
+      490.63,
+      488.406,
+      486.182,
+      483.958,
+      481.734,
+      479.511,
+      477.287,
+      475.063,
+      472.839,
+      470.615,
+      468.391,
+      466.167,
+      463.943,
+      461.719,
+      459.495,
+      457.271,
+      455.047,
+      452.823,
+      450.599,
+      448.375,
+      446.151,
+      443.927,
+      441.703,
+      439.479,
+      437.256,
+      435.032,
+      432.808,
+      430.584,
+      428.36,
+      426.136,
+      423.912,
+      421.688,
+      419.464,
+      417.24,
+      415.016,
+      412.792,
+      410.568,
+      408.344,
+      406.12,
+      403.896,
+      401.672,
+      399.448,
+      397.224,
+      395.001,
+      392.777,
+      390.553,
+      388.329,
+      386.105,
+      383.881,
+      381.657,
+      379.433,
+      377.209,
+      374.985,
+      372.761,
+      370.537,
+      368.313,
+      366.089,
+      363.865,
+      361.641,
+      359.417,
+      357.193,
+      354.97,
+      352.746,
+      350.522,
+      348.298,
+      346.074,
+      343.85,
+      341.626,
+      339.402,
+      337.178,
+      334.954,
+      332.73,
+      330.506,
+      328.282,
+      326.058,
+      323.834,
+      321.61,
+      319.386,
+      317.162,
+      314.938,
+      312.715,
+      310.491,
+      308.267,
+      306.043,
+      303.819,
+      301.595,
+      299.371,
+      297.147,
+      294.923,
+      292.699,
+      290.475,
+      288.251,
+      286.027,
+      283.803,
+      281.579,
+      279.355,
+      277.131,
+      274.907,
+      272.683,
+      270.46,
+      268.236,
+      266.012,
+      263.788,
+      261.564,
+      259.34,
+      257.116,
+      254.892,
+      252.668,
+      250.444,
+      248.22,
+      245.996,
+      243.772,
+      241.548,
+      239.324,
+      237.1,
+      234.876,
+      232.652,
+      230.429,
+      228.205,
+      225.981,
+      223.757,
+      221.533,
+      219.309,
+      217.085,
+      214.861,
+      212.637,
+      210.413,
+      208.189,
+      205.965,
+      203.741,
+      201.517,
+      199.293,
+      197.069,
+      194.845,
+      192.621,
+      190.397,
+      188.174,
+      185.95,
+      183.726,
+      181.502,
+      179.278,
+      177.054,
+      174.83,
+      172.606,
+      170.382,
+      168.158,
+      165.934,
+      163.71,
+      161.486,
+      159.262,
+      157.038,
+      154.814,
+      152.59,
+      150.366,
+      148.142,
+      145.919,
+      143.695,
+      141.471,
+      139.247,
+      137.023,
+      134.799,
+      132.575,
+      130.351,
+      128.127,
+      125.903,
+      123.679,
+      121.455,
+      119.231,
+      117.007,
+      114.783,
+      112.559,
+      110.335,
+      108.111,
+      105.888,
+      103.664,
+      101.44,
+      99.216,
+      96.992,
+      94.768,
+      92.544,
+      90.32,
+      88.096,
+      85.872,
+      83.648,
+      81.424,
+      79.2,
+      76.976,
+      74.752,
+      72.528,
+      70.304,
+      68.08,
+      65.856,
+      63.633,
+      61.409,
+      59.185,
+      56.961,
+      54.737,
+      52.513,
+      50.289,
+      48.065,
+      45.841,
+      43.617,
+      41.393,
+      39.169,
+      36.945,
+      34.721,
+      32.497,
+      30.273,
+      28.049,
+      28.941,
+      30.275,
+      31.61,
+      32.944,
+      34.279,
+      35.613,
+      36.947,
+      38.282,
+      39.616,
+      40.95,
+      42.285,
+      43.619,
+      44.954,
+      46.288,
+      47.622,
+      48.957,
+      50.291,
+      51.625,
+      52.96,
+      54.294,
+      55.628,
+      56.963,
+      58.297,
+      59.632,
+      60.966,
+      62.3,
+      63.635,
+      64.969,
+      66.303,
+      67.638,
+      68.972,
+      70.306,
+      71.641,
+      72.975,
+      74.31,
+      75.644,
+      76.978,
+      78.313,
+      79.647,
+      80.981,
+      82.316,
+      83.65,
+      84.985,
+      86.319,
+      87.653,
+      88.988,
+      90.322,
+      91.656,
+      92.991,
+      94.325,
+      95.659,
+      96.994,
+      98.328,
+      99.663,
+      100.997,
+      102.331,
+      103.666,
+      105,
+      106.334,
+      107.669,
+      109.003,
+      110.338,
+      111.672,
+      113.006,
+      114.341,
+      115.675,
+      117.009,
+      118.344,
+      119.678,
+      121.012,
+      122.347,
+      123.681,
+      125.016,
+      126.35,
+      127.684,
+      129.019,
+      130.353,
+      131.687,
+      133.022,
+      134.356,
+      135.691,
+      137.025,
+      138.359,
+      139.694,
+      141.028,
+      142.362,
+      143.697,
+      145.031,
+      146.365,
+      147.7,
+      149.034,
+      150.369,
+      151.703,
+      153.037,
+      154.372,
+      155.706,
+      157.04,
+      158.375,
+      159.709,
+      161.044,
+      162.378,
+      163.712,
+      165.047,
+      166.381,
+      167.715,
+      169.05,
+      170.384,
+      171.718,
+      173.053,
+      174.387,
+      175.722,
+      177.056,
+      178.39,
+      179.725,
+      181.059,
+      182.393,
+      183.728,
+      185.062,
+      186.396,
+      187.731,
+      189.065,
+      190.4,
+      191.734,
+      193.068,
+      194.403,
+      195.737,
+      197.071,
+      198.406,
+      199.74,
+      201.075,
+      202.409,
+      203.743,
+      205.078,
+      206.412,
+      207.746,
+      209.081,
+      210.415,
+      211.749,
+      213.084,
+      214.418,
+      215.753,
+      217.087,
+      218.421,
+      219.756,
+      221.09,
+      222.424,
+      223.759,
+      225.093,
+      226.428,
+      227.762,
+      229.096,
+      230.431,
+      231.765,
+      233.099,
+      234.434,
+      235.768,
+      237.102,
+      238.437,
+      239.771,
+      241.106,
+      242.44,
+      243.774,
+      245.109,
+      246.443,
+      247.777,
+      249.112,
+      250.446,
+      251.781,
+      253.115,
+      254.449,
+      255.784,
+      257.118,
+      258.452,
+      259.787,
+      261.121,
+      262.455,
+      263.79,
+      265.124,
+      266.459,
+      267.793,
+      269.127,
+      270.462,
+      271.796,
+      273.13,
+      274.465,
+      275.799,
+      277.134,
+      278.468,
+      279.802,
+      281.137,
+      282.471,
+      283.805,
+      285.14,
+      286.474,
+      287.808,
+      289.143,
+      290.477,
+      291.812,
+      293.146,
+      294.48,
+      295.815,
+      297.149,
+      298.483,
+      299.818,
+      301.152,
+      302.486,
+      303.821,
+      305.155,
+      306.49,
+      307.824,
+      309.158,
+      310.493,
+      311.827,
+      313.161,
+      314.496,
+      315.83,
+      317.165,
+      318.499,
+      319.833,
+      321.168,
+      322.502,
+      323.836,
+      325.171,
+      326.505,
+      327.839,
+      329.174,
+      330.508,
+      331.843,
+      333.177,
+      334.511,
+      335.846,
+      337.18,
+      338.514,
+      339.849,
+      341.183,
+      342.518,
+      343.852,
+      345.186,
+      346.521,
+      347.855,
+      349.189,
+      350.524,
+      351.858,
+      353.192,
+      354.527,
+      355.861,
+      357.196,
+      358.53,
+      359.864,
+      361.199,
+      362.533,
+      363.867,
+      365.202,
+      366.536,
+      367.871,
+      369.205,
+      370.539,
+      371.874,
+      373.208,
+      374.542,
+      375.877,
+      377.211,
+      378.545,
+      379.88,
+      381.214,
+      382.549,
+      383.883,
+      385.217,
+      386.552,
+      387.886,
+      389.22,
+      390.555,
+      391.889,
+      393.224,
+      394.558,
+      395.892,
+      397.227,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076,
+      398.076
+    ],
+    "keys": [
+      {
+        "frame": 1,
+        "value": 0,
+        "at": [
+          26.364,
+          583.227
+        ],
+        "constant": false,
+        "id": "ch_01K7JJN801FXKC6K259M6MJFCZ/ky_01K7JJN800TQ2NXEBZNGEZQF09"
+      },
+      {
+        "frame": 10,
+        "value": 30,
+        "at": [
+          276.124,
+          27.773
+        ],
+        "constant": false,
+        "id": "ch_01K7JJN801FXKC6K259M6MJFCZ/ky_01K7JJN8001J739SMG415BSMGX"
+      },
+      {
+        "frame": 20,
+        "value": 10,
+        "at": [
+          553.636,
+          398.076
+        ],
+        "constant": false,
+        "id": "ch_01K7JJN801FXKC6K259M6MJFCZ/ky_01K7JJN800S1TX6GTYM0F3SQHV"
+      }
+    ],
+    "controlPoints": [],
+    "currentFrame": {
+      "frame": 1,
+      "x": 26.364
+    },
+    "rulers": {
+      "frames": [
+        {
+          "frame": 2,
+          "x": 54.115,
+          "label": "2"
+        },
+        {
+          "frame": 4,
+          "x": 109.617,
+          "label": "4"
+        },
+        {
+          "frame": 6,
+          "x": 165.12,
+          "label": "6"
+        },
+        {
+          "frame": 8,
+          "x": 220.622,
+          "label": "8"
+        },
+        {
+          "frame": 10,
+          "x": 276.124,
+          "label": "10"
+        },
+        {
+          "frame": 12,
+          "x": 331.627,
+          "label": "12"
+        },
+        {
+          "frame": 14,
+          "x": 387.129,
+          "label": "14"
+        },
+        {
+          "frame": 16,
+          "x": 442.632,
+          "label": "16"
+        },
+        {
+          "frame": 18,
+          "x": 498.134,
+          "label": "18"
+        },
+        {
+          "frame": 20,
+          "x": 553.636,
+          "label": "20"
+        }
+      ],
+      "values": [
+        {
+          "value": 0,
+          "y": 583.227,
+          "label": "0\u00b0"
+        },
+        {
+          "value": 2,
+          "y": 546.197,
+          "label": "2\u00b0"
+        },
+        {
+          "value": 4,
+          "y": 509.167,
+          "label": "4\u00b0"
+        },
+        {
+          "value": 6,
+          "y": 472.136,
+          "label": "6\u00b0"
+        },
+        {
+          "value": 8,
+          "y": 435.106,
+          "label": "8\u00b0"
+        },
+        {
+          "value": 10,
+          "y": 398.076,
+          "label": "10\u00b0"
+        },
+        {
+          "value": 12,
+          "y": 361.045,
+          "label": "12\u00b0"
+        },
+        {
+          "value": 14,
+          "y": 324.015,
+          "label": "14\u00b0"
+        },
+        {
+          "value": 16,
+          "y": 286.985,
+          "label": "16\u00b0"
+        },
+        {
+          "value": 18,
+          "y": 249.955,
+          "label": "18\u00b0"
+        },
+        {
+          "value": 20,
+          "y": 212.924,
+          "label": "20\u00b0"
+        },
+        {
+          "value": 22,
+          "y": 175.894,
+          "label": "22\u00b0"
+        },
+        {
+          "value": 24,
+          "y": 138.864,
+          "label": "24\u00b0"
+        },
+        {
+          "value": 26,
+          "y": 101.833,
+          "label": "26\u00b0"
+        },
+        {
+          "value": 28,
+          "y": 64.803,
+          "label": "28\u00b0"
+        },
+        {
+          "value": 30,
+          "y": 27.773,
+          "label": "30\u00b0"
+        }
+      ]
+    }
+  }
+}
