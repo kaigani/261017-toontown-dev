@@ -93,8 +93,17 @@ async def test(t,n):
     out['heldApp']=await c('app.state.get',{})
    out['dragSeconds']=time.monotonic()-start
    button(False);await asyncio.sleep(.7);await recstate('released')
+   if n==8:
+    async def nextdrag(label):
+     cv=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");b=cv['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(b[0]+b[2])/2,r['y']+(b[1]+b[3])/2];move(*a);button(True);st=time.monotonic()
+     for k in range(1,19):move(a[0]-k,a[1]+k)
+     out.setdefault('extraDragSeconds',[]).append(time.monotonic()-st);button(False);await asyncio.sleep(.5);await recstate(label);out[label+'Path']=await c('anim.path.get',{'nodeId':el})
+    out['firstPath']=await c('anim.path.get',{'nodeId':el});await nextdrag('append')
+    r=rect('timeline.ruler');move(r['x']+19*16+8,r['y']+r['height']/2);button(True);button(False);await asyncio.sleep(.4);out['overwriteBefore']=await c('app.state.get',{});await nextdrag('overwrite')
    if n==7:
     old.key(0x5a,0x11);await asyncio.sleep(.4);await c('app.context.set',{'elementId':el,'frame':1});await c('window.panel.set',{'panelId':'motionRecording','visible':True});await asyncio.sleep(.4);click('motionRecording.autoExtend');out['offOption']=await c('anim.record.options.get',{})
+    out['secondBefore']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");out['secondBefore'].pop('metrics',None);out['secondSelection']=await c('edit.selection.get',{'context':'staging'});out['secondTool']=await c('anim.tool.get',{});out['secondHit']=js('document.elementFromPoint('+str(a[0])+','+str(a[1])+').outerHTML.slice(0,500)')
+    box=out['secondBefore']['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(box[0]+box[2])/2,r['y']+(box[1]+box[3])/2]
     move(*a);button(True);start2=time.monotonic()
     for k in range(1,19):move(a[0]+k*2,a[1]+k*.4)
     out['secondDragSeconds']=time.monotonic()-start2;button(False);await asyncio.sleep(.6);await recstate('off released')
