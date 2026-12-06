@@ -201,20 +201,31 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.create": {
     kind: "action",
-    label: "Create a bone",
+    label: "Create a bone (chained to a parent bone, or freestanding)",
     summary: "Create a bone (chained to a parent bone, or freestanding)",
     params: "anim.bone.create.params",
     result: "anim.bone.create.result",
     examples: [
       {
-        skeletonId: "scene:#1",
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        root: {
+          x: 1,
+          y: 0,
+        },
         tip: {
           x: 1,
-          y: 1,
+          y: 2,
+        },
+      },
+      {
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        parentBoneId: "scene:\"Intro\"/element:\"Arm\"",
+        tip: {
+          x: 1,
+          y: 3,
         },
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.delete": {
     kind: "action",
@@ -258,16 +269,21 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.pose.set": {
     kind: "action",
-    label: "Pose bones by angles/lengths at a frame",
+    label: "Pose bones by angles/lengths at a frame (keys)",
     summary: "Pose bones by angles/lengths at a frame (keys)",
     params: "anim.bone.pose.set.params",
     result: "anim.bone.pose.set.result",
     examples: [
       {
-        bones: [],
+        frame: 1,
+        bones: [
+          {
+            boneId: "scene:\"Intro\"/element:\"Arm\"",
+            rotation: 45,
+          },
+        ],
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.reach.apply": {
     kind: "action",
@@ -285,16 +301,16 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.rest.set": {
     kind: "action",
-    label: "Set rest",
+    label: "Set rest (setup) values",
     summary: "Set rest (setup) values",
     params: "anim.bone.rest.set.params",
     result: "anim.bone.rest.set.result",
     examples: [
       {
-        boneId: "scene:#1",
+        boneId: "scene:\"Intro\"/element:\"Arm\"",
+        length: 2,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.camera.create": {
     kind: "action",
@@ -1423,9 +1439,13 @@ export const COMMAND_INDEX = {
     params: "anim.skeleton.create.params",
     result: "anim.skeleton.create.result",
     examples: [
-      {},
+      {
+        name: "Rig2",
+        skinIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
+      },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.deform.get": {
     kind: "query",
@@ -1462,10 +1482,10 @@ export const COMMAND_INDEX = {
     result: "anim.skeleton.get.result",
     examples: [
       {
-        skeletonId: "scene:#1",
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        frame: 1,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.restPose.apply": {
     kind: "action",
@@ -12252,82 +12272,85 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "toolCount",
     ],
   },
+  "anim.bone.create.Point": {
+    description: "A 2-D point.",
+    type: "object",
+    properties: {
+      x: {
+        description: "X.",
+        type: "number",
+      },
+      y: {
+        description: "Y.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "x",
+      "y",
+    ],
+  },
   "anim.bone.create.params": {
-    title: "anim.bone.create parameters",
+    title: "BoneCreateParams",
+    description: "`anim.bone.create` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       parentBoneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The parent bone: the new bone is chained to it, its root at the parent's tip.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       root: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
+        description: "A freestanding bone's root (skeleton space; refused for a chained bone).",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.bone.create.Point",
           },
-          y: {
-            type: "number",
+          {
+            type: "null",
           },
-        },
-        required: [
-          "x",
-          "y",
         ],
-        additionalProperties: false,
+        default: null,
       },
       tip: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
-          },
-          y: {
-            type: "number",
-          },
-        },
-        required: [
-          "x",
-          "y",
-        ],
-        additionalProperties: false,
+        description: "The tip (skeleton space).",
+        $ref: "#/$defs/anim.bone.create.Point",
       },
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name (default: \"Bone N\").",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
       "tip",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; parentBoneId?: id; root?: point; tip: point; name?: string`",
   },
   "anim.bone.create.result": {
-    title: "anim.bone.create result",
+    title: "BoneResult",
+    description: "`{boneId}`.",
     type: "object",
     properties: {
       boneId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "boneId",
     ],
-    "x-spec": "`{boneId}`",
-    additionalProperties: false,
   },
   "anim.bone.delete.params": {
     title: "anim.bone.delete parameters",
@@ -12494,98 +12517,112 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{boneId}`",
     additionalProperties: false,
   },
+  "anim.bone.pose.set.BonePose": {
+    description: "One bone of `anim.bone.pose.set`.",
+    type: "object",
+    properties: {
+      boneId: {
+        description: "The bone.",
+        type: "string",
+      },
+      rotation: {
+        description: "Rotation (degrees; see `rotationSpace`).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      length: {
+        description: "Length (fields, more than 0.01).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      x: {
+        description: "X (fields; root bones only).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+      y: {
+        description: "Y (fields; root bones only).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "boneId",
+    ],
+  },
+  "anim.bone.pose.set.RotationSpace": {
+    description: "The space a pose's rotation is given in.",
+    oneOf: [
+      {
+        description: "Relative to the parent bone's direction (a root bone: the skeleton's +X), as stored.",
+        type: "string",
+        const: "local",
+      },
+      {
+        description: "From the skeleton's +X axis; converted to the bone's local angle at the frame.",
+        type: "string",
+        const: "skeleton",
+      },
+    ],
+  },
   "anim.bone.pose.set.params": {
-    title: "anim.bone.pose.set parameters",
+    title: "PoseSetParams",
+    description: "`anim.bone.pose.set` parameters.",
     type: "object",
     properties: {
       frame: {
-        type: "integer",
+        description: "The scene frame of the keys (default: the current frame).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       bones: {
+        description: "The bones and their values.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            boneId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            rotation: {
-              type: "number",
-            },
-            length: {
-              type: "number",
-              minimum: 0.01,
-            },
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-          },
-          required: [
-            "boneId",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.bone.pose.set.BonePose",
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 10000,
       },
       rotationSpace: {
-        type: "string",
-        enum: [
-          "local",
-          "skeleton",
-        ],
-        default: "local",
+        description: "The space of the rotations.",
+        $ref: "#/$defs/anim.bone.pose.set.RotationSpace",
       },
     },
+    additionalProperties: false,
     required: [
       "bones",
     ],
-    additionalProperties: false,
-    "x-spec": "`frame?: int; bones: [object {boneId, rotation?, length?, x?, y?}]; rotationSpace: enum \"local\"|\"skeleton\" = \"local\"`",
   },
   "anim.bone.pose.set.result": {
-    title: "anim.bone.pose.set result",
+    title: "PoseResult",
+    description: "`{keyed: [{boneId, channels}]}`.",
     type: "object",
     properties: {
       keyed: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            boneId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            channels: {
-              type: "array",
-              items: {
-                type: "string",
-                maxLength: 65536,
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "boneId",
-            "channels",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
     },
     required: [
       "keyed",
     ],
-    "x-spec": "`{keyed: [{boneId, channels[]}]}`",
-    additionalProperties: false,
   },
   "anim.bone.reach.apply.params": {
     title: "anim.bone.reach.apply parameters",
@@ -12677,51 +12714,64 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.bone.rest.set.params": {
-    title: "anim.bone.rest.set parameters",
+    title: "RestSetParams",
+    description: "`anim.bone.rest.set` parameters.",
     type: "object",
     properties: {
       boneId: {
+        description: "The bone.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       x: {
-        type: "number",
+        description: "Rest X (fields; root bones only).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       y: {
-        type: "number",
+        description: "Rest Y (fields; root bones only).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       rotation: {
-        type: "number",
+        description: "Rest rotation (degrees; relative to the parent bone's direction for a chained bone).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       length: {
-        type: "number",
-        minimum: 0.01,
+        description: "Rest length (fields, more than 0.01).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "boneId",
     ],
-    additionalProperties: false,
-    "x-spec": "`boneId: id; x?: number; y?: number; rotation?: number; length?: number (0.01..)`",
   },
   "anim.bone.rest.set.result": {
-    title: "anim.bone.rest.set result",
+    title: "BoneResult",
+    description: "`{boneId}`.",
     type: "object",
     properties: {
       boneId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "boneId",
     ],
-    "x-spec": "`{boneId}`",
-    additionalProperties: false,
   },
   "anim.camera.create.Xyz": {
     description: "A partial 3-D point parameter.",
@@ -18917,54 +18967,54 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.skeleton.create.params": {
-    title: "anim.skeleton.create parameters",
+    title: "SkeletonCreateParams",
+    description: "`anim.skeleton.create` parameters.",
     type: "object",
     properties: {
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name (default: \"Skeleton N\").",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       parentId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The parent node (default: the scene's top level).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       skinIds: {
-        type: "array",
+        description: "Drawing or image elements moved into the skin group, keeping their world placement.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`name?: string; parentId?: id; skinIds?: [id]`",
   },
   "anim.skeleton.create.result": {
-    title: "anim.skeleton.create result",
+    title: "SkeletonCreated",
+    description: "`{skeletonId, boneGroupId, skinGroupId}`.",
     type: "object",
     properties: {
       skeletonId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       boneGroupId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       skinGroupId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
@@ -18972,8 +19022,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "boneGroupId",
       "skinGroupId",
     ],
-    "x-spec": "`{skeletonId, boneGroupId, skinGroupId}`",
-    additionalProperties: false,
   },
   "anim.skeleton.deform.get.params": {
     title: "anim.skeleton.deform.get parameters",
@@ -19110,212 +19158,30 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.skeleton.get.params": {
-    title: "anim.skeleton.get parameters",
+    title: "SkeletonGetParams",
+    description: "`anim.skeleton.get` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       frame: {
-        type: "integer",
-      },
-    },
-    required: [
-      "skeletonId",
-    ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; frame?: int`",
-  },
-  "anim.skeleton.get.spec.Skeleton": {
-    type: "object",
-    properties: {
-      skeletonId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      boneGroupId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      skinGroupId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
-      },
-      skinIds: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        maxItems: 100000,
-      },
-      vectorQuality: {
-        type: "string",
-        maxLength: 65536,
-      },
-      bones: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            parentBoneId: {
-              anyOf: [
-                {
-                  type: "string",
-                  minLength: 1,
-                  maxLength: 4096,
-                  description: "object ID or path reference (10 §3)",
-                },
-                {
-                  type: "null",
-                },
-              ],
-            },
-            rest: {
-              type: "object",
-              properties: {
-                x: {
-                  type: "number",
-                },
-                y: {
-                  type: "number",
-                },
-                rotation: {
-                  type: "number",
-                },
-                length: {
-                  type: "integer",
-                },
-              },
-              additionalProperties: false,
-              required: [
-                "x",
-                "y",
-                "rotation",
-                "length",
-              ],
-            },
-            current: {
-              type: "object",
-              properties: {
-                x: {
-                  type: "number",
-                },
-                y: {
-                  type: "number",
-                },
-                rotation: {
-                  type: "number",
-                },
-                length: {
-                  type: "integer",
-                },
-                rootWorld: {
-                  type: "object",
-                  properties: {
-                    x: {
-                      type: "number",
-                    },
-                    y: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "x",
-                    "y",
-                  ],
-                },
-                tipWorld: {
-                  type: "object",
-                  properties: {
-                    x: {
-                      type: "number",
-                    },
-                    y: {
-                      type: "number",
-                    },
-                  },
-                  additionalProperties: false,
-                  required: [
-                    "x",
-                    "y",
-                  ],
-                },
-              },
-              additionalProperties: false,
-              required: [
-                "x",
-                "y",
-                "rotation",
-                "length",
-                "rootWorld",
-                "tipWorld",
-              ],
-            },
-            influence: {
-              type: "object",
-              properties: {
-                type: {
-                  type: "string",
-                  maxLength: 65536,
-                },
-              },
-              additionalProperties: false,
-              required: [
-                "type",
-              ],
-            },
-          },
-          additionalProperties: false,
-          required: [
-            "id",
-            "name",
-            "parentBoneId",
-            "rest",
-            "current",
-            "influence",
-          ],
-        },
-        maxItems: 100000,
+        description: "The scene frame of the current values (default: the current frame).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
     required: [
       "skeletonId",
-      "boneGroupId",
-      "skinGroupId",
-      "skinIds",
-      "vectorQuality",
-      "bones",
     ],
-    "x-specSection": "05",
   },
   "anim.skeleton.get.result": {
-    $ref: "#/$defs/anim.skeleton.get.spec.Skeleton",
-    title: "anim.skeleton.get result",
-    "x-spec": "`Skeleton` (§19.4)",
+    title: "AnyValue",
   },
   "anim.skeleton.restPose.apply.params": {
     title: "anim.skeleton.restPose.apply parameters",
@@ -88172,24 +88038,30 @@ export interface agent_typedTools_set_result {
   toolCount: number;
 }
 
-export interface anim_bone_create_params {
-  /** object ID or path reference (10 §3) */
-  skeletonId: string;
-  /** object ID or path reference (10 §3) */
-  parentBoneId?: string;
-  root?: {
-    x: number;
-    y: number;
-  };
-  tip: {
-    x: number;
-    y: number;
-  };
-  name?: string;
+/** A 2-D point. */
+export interface anim_bone_create_Point {
+  /** X. */
+  x: number;
+  /** Y. */
+  y: number;
 }
 
+/** `anim.bone.create` parameters. */
+export interface anim_bone_create_params {
+  /** The skeleton. */
+  skeletonId: string;
+  /** The parent bone: the new bone is chained to it, its root at the parent's tip. */
+  parentBoneId?: string | null;
+  /** A freestanding bone's root (skeleton space; refused for a chained bone). */
+  root?: anim_bone_create_Point | null;
+  /** The tip (skeleton space). */
+  tip: anim_bone_create_Point;
+  /** Name (default: "Bone N"). */
+  name?: string | null;
+}
+
+/** `{boneId}`. */
 export interface anim_bone_create_result {
-  /** object ID or path reference (10 §3) */
   boneId: string;
 }
 
@@ -88230,25 +88102,36 @@ export interface anim_bone_parent_set_result {
   boneId: string;
 }
 
-export interface anim_bone_pose_set_params {
-  frame?: number | bigint;
-  bones: ({
-    /** object ID or path reference (10 §3) */
-    boneId: string;
-    rotation?: number;
-    length?: number;
-    x?: number;
-    y?: number;
-  })[];
-  rotationSpace?: 'local' | 'skeleton';
+/** One bone of `anim.bone.pose.set`. */
+export interface anim_bone_pose_set_BonePose {
+  /** The bone. */
+  boneId: string;
+  /** Rotation (degrees; see `rotationSpace`). */
+  rotation?: number | null;
+  /** Length (fields, more than 0.01). */
+  length?: number | null;
+  /** X (fields; root bones only). */
+  x?: number | null;
+  /** Y (fields; root bones only). */
+  y?: number | null;
 }
 
+/** The space a pose's rotation is given in. */
+export type anim_bone_pose_set_RotationSpace = 'local' | 'skeleton';
+
+/** `anim.bone.pose.set` parameters. */
+export interface anim_bone_pose_set_params {
+  /** The scene frame of the keys (default: the current frame). */
+  frame?: number | null;
+  /** The bones and their values. */
+  bones: anim_bone_pose_set_BonePose[];
+  /** The space of the rotations. */
+  rotationSpace?: anim_bone_pose_set_RotationSpace;
+}
+
+/** `{keyed: [{boneId, channels}]}`. */
 export interface anim_bone_pose_set_result {
-  keyed: ({
-    /** object ID or path reference (10 §3) */
-    boneId: string;
-    channels: string[];
-  })[];
+  keyed: unknown[];
 }
 
 export interface anim_bone_reach_apply_params {
@@ -88273,17 +88156,22 @@ export interface anim_bone_reach_apply_result {
   error: number;
 }
 
+/** `anim.bone.rest.set` parameters. */
 export interface anim_bone_rest_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The bone. */
   boneId: string;
-  x?: number;
-  y?: number;
-  rotation?: number;
-  length?: number;
+  /** Rest X (fields; root bones only). */
+  x?: number | null;
+  /** Rest Y (fields; root bones only). */
+  y?: number | null;
+  /** Rest rotation (degrees; relative to the parent bone's direction for a chained bone). */
+  rotation?: number | null;
+  /** Rest length (fields, more than 0.01). */
+  length?: number | null;
 }
 
+/** `{boneId}`. */
 export interface anim_bone_rest_set_result {
-  /** object ID or path reference (10 §3) */
   boneId: string;
 }
 
@@ -90134,19 +90022,20 @@ export interface anim_segment_uniform_apply_result {
   channels: string[];
 }
 
+/** `anim.skeleton.create` parameters. */
 export interface anim_skeleton_create_params {
-  name?: string;
-  /** object ID or path reference (10 §3) */
-  parentId?: string;
-  skinIds?: string[];
+  /** Name (default: "Skeleton N"). */
+  name?: string | null;
+  /** The parent node (default: the scene's top level). */
+  parentId?: string | null;
+  /** Drawing or image elements moved into the skin group, keeping their world placement. */
+  skinIds?: string[] | null;
 }
 
+/** `{skeletonId, boneGroupId, skinGroupId}`. */
 export interface anim_skeleton_create_result {
-  /** object ID or path reference (10 §3) */
   skeletonId: string;
-  /** object ID or path reference (10 §3) */
   boneGroupId: string;
-  /** object ID or path reference (10 §3) */
   skinGroupId: string;
 }
 
@@ -90183,53 +90072,15 @@ export interface anim_skeleton_delete_result {
   skeletonId: string;
 }
 
+/** `anim.skeleton.get` parameters. */
 export interface anim_skeleton_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
-  frame?: number | bigint;
+  /** The scene frame of the current values (default: the current frame). */
+  frame?: number | null;
 }
 
-export interface anim_skeleton_get_spec_Skeleton {
-  /** object ID or path reference (10 §3) */
-  skeletonId: string;
-  /** object ID or path reference (10 §3) */
-  boneGroupId: string;
-  /** object ID or path reference (10 §3) */
-  skinGroupId: string;
-  skinIds: string[];
-  vectorQuality: string;
-  bones: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-    parentBoneId: string | null;
-    rest: {
-      x: number;
-      y: number;
-      rotation: number;
-      length: number | bigint;
-    };
-    current: {
-      x: number;
-      y: number;
-      rotation: number;
-      length: number | bigint;
-      rootWorld: {
-        x: number;
-        y: number;
-      };
-      tipWorld: {
-        x: number;
-        y: number;
-      };
-    };
-    influence: {
-      type: string;
-    };
-  })[];
-}
-
-export type anim_skeleton_get_result = anim_skeleton_get_spec_Skeleton;
+export type anim_skeleton_get_result = unknown;
 
 export interface anim_skeleton_restPose_apply_params {
   /** object ID or path reference (10 §3) */

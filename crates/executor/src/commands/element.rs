@@ -2933,3 +2933,80 @@ pub(crate) fn precheck_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
         Ok(())
     })
 }
+
+// ----- M6 C6.3a: the bone and skeleton commands' element work (design note 11 §1) ---------------------------------------
+
+/// Creates one bone element (05 §13.1) under `parent` (the skeleton's bone group, or a parent bone for a chained bone),
+/// last among its siblings (bones created earlier are listed first, the front of the bone display order), named `name`
+/// or "Bone N"; the bone block holds `rest` and an `infinite` influence. Stages it into `changes`; returns its id.
+pub(crate) fn create_bone(
+    cx: &mut Cx,
+    changes: &mut Changes,
+    scene: &Id,
+    parent: &Id,
+    name: Option<&str>,
+    rest: tt_model::entities::element::BoneRest,
+) -> Result<Id, CommandError> {
+    let doc = cx.document()?.clone();
+    let sc = doc.scene(scene).ok_or_else(|| internal("scene"))?;
+    let mut taken = super::timing::scene_names(&doc, sc);
+    let name = match name {
+        Some(n) => {
+            let base = element_name(n, "/name")?;
+            if taken.contains(&base) {
+                return Err(duplicate_name(&base, "/name"));
+            }
+            base
+        }
+        None => {
+            default_names(ElementType::Bone, &taken, 1).into_iter().next().ok_or_else(|| internal("a bone name"))?
+        }
+    };
+    let bar = (1, scene_len(&doc, scene));
+    let mut extra = Vec::new();
+    let (n, node) = build(cx, changes, ElementType::Bone, name, bar, &mut taken, &mut extra)?;
+    let id = n.id.clone();
+    let mut json = n.json.clone();
+    json["bone"] = json!({
+        "rest": rest,
+        "influence": { "type": "infinite", "lengthRadius": 0.75 * rest.length, "widthRadius": 0.35 * rest.length, "region": null },
+    });
+    let news = vec![NewElement { id: n.id, json, column: n.column }];
+    let at = h::level_ids(sc.tree(), Some(parent)).len();
+    place(&doc, changes, scene, &news, vec![node], Slot { parent: Some(parent), index: Some(at), after: None })?;
+    Ok(id)
+}
+
+/// Moves elements under `parent` at `index` in their scene's tree (05 §13.1), without `element.parent.set`'s parentable
+/// rule: a skeleton's bone group, skin group and bones take their children only through the bone and skeleton commands.
+/// Stages the tree and announces the reparenting.
+pub(crate) fn tree_move(cx: &mut Cx, ids: &[Id], parent: &Id, index: Option<usize>) -> Result<(), CommandError> {
+    let doc = cx.document()?.clone();
+    let scene = one_scene(&doc, ids)?;
+    let sc = doc.scene(&scene).ok_or_else(|| internal("scene"))?;
+    let mut tree = sc.tree().clone();
+    for id in ids {
+        if h::is_within(&tree, parent, id) {
+            return Err(err(
+                "anim.hierarchyCycle",
+                "a node cannot be attached to itself or to one of its descendants",
+                json!({ "elementId": id.as_str(), "parentId": parent.as_str() }),
+            ));
+        }
+    }
+    let mut index = index;
+    for id in ids {
+        if let Some(n) = h::detach(&mut tree, id) {
+            h::attach(&mut tree, Some(parent), index, n);
+            index = index.map(|i| i + 1);
+        }
+    }
+    let mut changes = Changes::default();
+    if tree != *sc.tree() {
+        changes.push(EntryKey::Scene(scene.clone()), vec![op("replace", "/tree", Some(tree_json(&tree)?))]);
+    }
+    changes.stage(cx)?;
+    let strs: Vec<String> = ids.iter().map(|i| i.as_str().to_owned()).collect();
+    emit_state(cx, &scene, &strs, "reparented");
+    Ok(())
+}

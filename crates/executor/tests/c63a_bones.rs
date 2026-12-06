@@ -1,0 +1,210 @@
+//! M6 C6.3a step 2 (builder), design note 11 §3 (05 §13.1-§13.5): `anim.skeleton.create`, `anim.skeleton.get`,
+//! `anim.bone.create`, `anim.bone.rest.set` and `anim.bone.pose.set`. Each command's effect and refusals, the precheck
+//! equal to the handler (a dry run answers what the run answers), and one undo step each. The fixture's skeleton "Rig"
+//! has the bone "Arm" (rest x 0, y 1, rotation 90, length 1.5; rotation keyed 0 at frame 1).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+
+mod common;
+
+use common::*;
+use serde_json::{Value, json};
+use tt_executor::{ExecutorHandle, InvokeOptions};
+
+const RIG: &str = "scene:\"Intro\"/element:\"Rig\"";
+const ARM: &str = "scene:\"Intro\"/element:\"Arm\"";
+const BOB: &str = "scene:\"Intro\"/element:\"Bob\"";
+
+fn close(a: f64, b: f64, what: &str) {
+    assert!((a - b).abs() < 1e-6, "{what}: {a} against {b}");
+}
+
+fn bone<'a>(sk: &'a Value, name: &str) -> &'a Value {
+    sk["bones"].as_array().unwrap().iter().find(|b| b["name"] == name).unwrap_or_else(|| panic!("no {name}: {sk}"))
+}
+
+/// The dry run's outcome equals the run's (the precheck is the handler's own plan).
+fn dry_equals_run(h: &ExecutorHandle, id: &str, params: Value) -> Result<Value, tt_registry::CommandError> {
+    let dry = with(h, id, params.clone(), InvokeOptions { dry_run: true, ..InvokeOptions::default() });
+    let env = run(h, id, params);
+    assert_eq!(dry.error.as_ref().map(|e| e.code.clone()), env.error.as_ref().map(|e| e.code.clone()), "{id}");
+    match env.error {
+        Some(e) => Err(e),
+        None => Ok(env.result.unwrap_or(Value::Null)),
+    }
+}
+
+fn steps(h: &ExecutorHandle) -> usize {
+    ok(h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len()
+}
+
+#[test]
+fn a_skeleton_is_made_with_its_two_groups_and_its_skin_keeps_its_place() {
+    let h = fixture();
+    let before = steps(&h);
+    let world = |h: &ExecutorHandle| {
+        let r = ok(h, "anim.evaluate", json!({"nodeIds": [BOB], "frames": [1]}));
+        r["frames"][0]["nodes"][0]["world"]["matrix"].clone()
+    };
+    let w0 = world(&h);
+    let made = dry_equals_run(&h, "anim.skeleton.create", json!({"name": "Rig2", "skinIds": [BOB]})).unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": made["skeletonId"], "frame": 1}));
+    assert_eq!(sk["boneGroupId"], made["boneGroupId"]);
+    assert_eq!(sk["skinGroupId"], made["skinGroupId"]);
+    assert_eq!(sk["bones"], json!([]), "a new skeleton has no bones");
+    let bob = get(&h, BOB)["id"].clone();
+    assert_eq!(sk["skinIds"], json!([bob]), "Bob is in the skin group");
+    let w1 = world(&h);
+    for (a, b) in w0.as_array().unwrap().iter().zip(w1.as_array().unwrap()) {
+        close(a.as_f64().unwrap(), b.as_f64().unwrap(), "Bob's world placement kept");
+    }
+    // A skin element is a drawing or image element.
+    let e = dry_equals_run(&h, "anim.skeleton.create", json!({"skinIds": [RIG]})).unwrap_err();
+    assert_eq!(e.code, "ref.wrongType", "{e:?}");
+}
+
+#[test]
+fn the_skeleton_read_gives_each_bone_rest_and_current_values() {
+    let h = fixture();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    let arm = bone(&sk, "Arm");
+    assert_eq!(arm["parentBoneId"], Value::Null, "a root bone");
+    for (k, v) in [("x", 0.0), ("y", 1.0), ("rotation", 90.0), ("length", 1.5)] {
+        close(arm["rest"][k].as_f64().unwrap(), v, &format!("rest {k}"));
+    }
+    // Current: rotation keyed 0 at frame 1 (absolute); x, y and length unkeyed are the rest values.
+    for (k, v) in [("x", 0.0), ("y", 1.0), ("rotation", 0.0), ("length", 1.5)] {
+        close(arm["current"][k].as_f64().unwrap(), v, &format!("current {k}"));
+    }
+    // The tip is the length along the bone's direction from its root, in world space (the skeleton's placement).
+    let (r, t) = (&arm["current"]["rootWorld"], &arm["current"]["tipWorld"]);
+    let d = (t["x"].as_f64().unwrap() - r["x"].as_f64().unwrap())
+        .hypot(t["y"].as_f64().unwrap() - r["y"].as_f64().unwrap());
+    assert!(d > 0.0, "{arm}");
+    // A node that is not a skeleton is refused.
+    assert_eq!(err(&h, "anim.skeleton.get", json!({"skeletonId": ARM})).code, "anim.notFound");
+}
+
+#[test]
+fn a_freestanding_bone_takes_its_rest_from_root_and_tip_and_is_selected() {
+    let h = fixture();
+    let before = steps(&h);
+    let r = dry_equals_run(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "root": {"x": 1, "y": 0}, "tip": {"x": 1, "y": 2}, "name": "Leg"}),
+    )
+    .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    let leg = bone(&sk, "Leg");
+    assert_eq!(leg["id"], r["boneId"]);
+    assert_eq!(leg["parentBoneId"], Value::Null);
+    for (k, v) in [("x", 1.0), ("y", 0.0), ("rotation", 90.0), ("length", 2.0)] {
+        close(leg["rest"][k].as_f64().unwrap(), v, &format!("rest {k}"));
+    }
+    // 05 §13.4: the new bone is selected.
+    assert_eq!(ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"], json!([r["boneId"]]));
+    // Refusals: no root and no parent; a tip on the root.
+    let e = dry_equals_run(&h, "anim.bone.create", json!({"skeletonId": RIG, "tip": {"x": 1, "y": 2}})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/root")));
+    let e = dry_equals_run(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "root": {"x": 1, "y": 1}, "tip": {"x": 1, "y": 1.005}}),
+    )
+    .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/tip")));
+}
+
+#[test]
+fn a_chained_bone_starts_at_its_parents_tip_with_a_relative_rest_rotation() {
+    let h = fixture();
+    // The Arm at rest: root (0, 1), direction 90 degrees, length 1.5: its tip at (0, 2.5). A tip at (1.5, 2.5) points
+    // along +X: 0 degrees in skeleton space, -90 relative to the Arm.
+    let r = dry_equals_run(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1.5, "y": 2.5}, "name": "Hand"}),
+    )
+    .unwrap();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    let hand = bone(&sk, "Hand");
+    assert_eq!(hand["id"], r["boneId"]);
+    assert_eq!(hand["parentBoneId"], bone(&sk, "Arm")["id"]);
+    close(hand["rest"]["rotation"].as_f64().unwrap(), -90.0, "rest rotation relative to the parent");
+    close(hand["rest"]["length"].as_f64().unwrap(), 1.5, "rest length");
+    // A chained bone takes no root.
+    let e = dry_equals_run(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 3}}),
+    )
+    .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/root")));
+    // A parent bone in another skeleton is refused.
+    let other = ok(&h, "anim.skeleton.create", json!({"name": "Other"}))["skeletonId"].clone();
+    let e = dry_equals_run(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": other, "parentBoneId": ARM, "tip": {"x": 1, "y": 3}}),
+    )
+    .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/parentBoneId")));
+}
+
+#[test]
+fn rest_values_are_set_and_a_chained_bone_has_no_rest_position() {
+    let h = fixture();
+    let before = steps(&h);
+    dry_equals_run(&h, "anim.bone.rest.set", json!({"boneId": ARM, "length": 2, "x": 0.5})).unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    close(bone(&sk, "Arm")["rest"]["length"].as_f64().unwrap(), 2.0, "rest length");
+    close(bone(&sk, "Arm")["rest"]["x"].as_f64().unwrap(), 0.5, "rest x");
+    let hand =
+        ok(&h, "anim.bone.create", json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 2, "y": 3}}))["boneId"]
+            .clone();
+    let e = dry_equals_run(&h, "anim.bone.rest.set", json!({"boneId": hand, "y": 1})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("anim.boneChained", Some("/y")));
+    let e = dry_equals_run(&h, "anim.bone.rest.set", json!({"boneId": ARM, "length": 0.005})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/length")));
+    assert_eq!(err(&h, "anim.bone.rest.set", json!({"boneId": RIG, "length": 1})).code, "anim.notFound");
+}
+
+#[test]
+fn a_pose_keys_the_bones_and_a_skeleton_space_rotation_is_made_local() {
+    let h = fixture();
+    let hand = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1.5, "y": 2.5}, "name": "Hand"}),
+    )["boneId"]
+        .clone();
+    // At frame 1 the Arm's rotation is keyed 0: the Hand's skeleton-space 30 degrees is 30 relative to it.
+    ok(&h, "anim.function.key.set", json!({"nodeId": ARM, "channel": "rotation", "frame": 1, "value": 20}));
+    let before = steps(&h);
+    let r = dry_equals_run(
+        &h,
+        "anim.bone.pose.set",
+        json!({"frame": 1, "rotationSpace": "skeleton", "bones": [
+        {"boneId": hand, "rotation": 50, "length": 2},
+        {"boneId": ARM, "x": 0.25}]}),
+    )
+    .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    assert_eq!(r["keyed"][0]["channels"], json!(["rotation", "bone.length"]), "{r}");
+    assert_eq!(r["keyed"][1]["channels"], json!(["bone.x"]), "{r}");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    // Local = 50 (skeleton space) - 20 (the Arm's direction at frame 1).
+    close(bone(&sk, "Hand")["current"]["rotation"].as_f64().unwrap(), 30.0, "local rotation");
+    close(bone(&sk, "Hand")["current"]["length"].as_f64().unwrap(), 2.0, "keyed length");
+    close(bone(&sk, "Arm")["current"]["x"].as_f64().unwrap(), 0.25, "keyed x");
+    // Refusals: a chained bone's position; a length too short.
+    let e =
+        dry_equals_run(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": hand, "x": 1}]})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("anim.boneChained", Some("/bones/0/x")));
+    let e = dry_equals_run(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": ARM, "length": 0}]}))
+        .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/bones/0/length")));
+}

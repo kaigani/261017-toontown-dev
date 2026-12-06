@@ -183,6 +183,47 @@
       "varies": []
     }
   ],
+  "anim.bone.create": [
+    {
+      "title": "A freestanding bone in the Rig",
+      "result": {
+        "boneId": "el_01K7JJN800RXHD55052GG3NDRM"
+      },
+      "varies": []
+    },
+    {
+      "title": "A bone chained to the Arm",
+      "result": {
+        "boneId": "el_01K7JJN800RXHD55052GG3NDRM"
+      },
+      "varies": []
+    }
+  ],
+  "anim.bone.pose.set": [
+    {
+      "title": "Turn the Arm to 45 degrees at frame 1",
+      "result": {
+        "keyed": [
+          {
+            "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+            "channels": [
+              "rotation"
+            ]
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.bone.rest.set": [
+    {
+      "title": "Lengthen the Arm at rest",
+      "result": {
+        "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y"
+      },
+      "varies": []
+    }
+  ],
   "anim.camera.create": [
     {
       "title": "A wide camera, made current",
@@ -1810,6 +1851,76 @@
         "channels": [
           "rotation",
           "velocity"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.create": [
+    {
+      "title": "A skeleton with Bob as its skin",
+      "result": {
+        "skeletonId": "el_01K7JJN800RXHD55052GG3NDRM",
+        "boneGroupId": "el_01K7JJN801N0AE1Z0RRCTVH07Z",
+        "skinGroupId": "el_01K7JJN8023FJ8358KMGS10XYV"
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.get": [
+    {
+      "title": "The Rig's bones at frame 1",
+      "result": {
+        "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH",
+        "boneGroupId": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
+        "skinGroupId": "el_01K742SG1C65EBSWTVDPTZ7EJ0",
+        "skinIds": [],
+        "vectorQuality": "medium",
+        "bones": [
+          {
+            "id": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+            "name": "Arm",
+            "parentBoneId": null,
+            "rest": {
+              "x": 0.0,
+              "y": 1.0,
+              "rotation": 90.0,
+              "length": 1.5
+            },
+            "current": {
+              "x": 0.0,
+              "y": 1.0,
+              "rotation": 0.0,
+              "length": 1.5,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 1.0
+              },
+              "tipWorld": {
+                "x": 1.5,
+                "y": 1.0
+              }
+            },
+            "influence": {
+              "type": "elliptical",
+              "lengthRadius": 1.125,
+              "widthRadius": 0.525,
+              "region": [
+                {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "x": 1.0,
+                  "y": 0.0
+                },
+                {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              ]
+            }
+          }
         ]
       },
       "varies": []

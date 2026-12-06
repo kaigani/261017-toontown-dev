@@ -198,6 +198,33 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
+| `anim.bone.create` | `anim.notFound` | parameter | the skeleton or the parent bone the caller names does not exist or is not of that kind |  |
+| `anim.bone.create` | `arg.invalid` | parameter | a root given for a chained bone, neither a root nor a parent bone, a parent bone in another skeleton, a tip within 0.01 field of the root, or a coordinate that is not finite |  |
+| `anim.bone.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken in the skeleton's scene |  |
+| `anim.bone.pose.set` | `anim.boneChained` | parameter | an x or y given for a chained bone (it starts at its parent's tip, 05 §13.2) |  |
+| `anim.bone.pose.set` | `anim.channelUnsupported` | unreachable | a bone has every channel the pose keys (rotation, bone.length, bone.x, bone.y): the key writer's channel check never refuses here |  |
+| `anim.bone.pose.set` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame by default) outside 1-100000 or outside the bone's range |  |
+| `anim.bone.pose.set` | `anim.frameNotInteger` | parameter | the frame the caller gives is not a whole frame of the bone (keys sit on whole frames) |  |
+| `anim.bone.pose.set` | `anim.notFound` | parameter | a bone the caller names does not exist or is not a bone |  |
+| `anim.bone.pose.set` | `arg.invalid` | parameter | a rotation, x or y that is not finite, or a length of 0.01 field or less |  |
+| `anim.bone.rest.set` | `anim.boneChained` | parameter | a rest x or y given for a chained bone (05 §13.2) |  |
+| `anim.bone.rest.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.rest.set` | `arg.invalid` | parameter | a value that is not finite, or a length of 0.01 field or less |  |
+| `anim.skeleton.create` | `anim.frameInvalid` | unreachable | the skin's world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.create` | `anim.hierarchyCycle` | unreachable | the skin group is new: moving the skin elements into it makes no cycle |  |
+| `anim.skeleton.create` | `anim.notFound` | parameter | a skin element the caller names does not exist |  |
+| `anim.skeleton.create` | `anim.valueOutOfRange` | parameter | keeping a skin element's world placement under the skin group would need a value outside its range |  |
+| `anim.skeleton.create` | `arg.invalid` | parameter | a parameter value element.create refuses (an empty name) |  |
+| `anim.skeleton.create` | `command.disabled` | unreachable | a project always has a current scene: it is created with one, and no implemented command removes it |  |
+| `anim.skeleton.create` | `element.countOutOfRange` | unreachable | one skeleton is created (element.create's count is 1) |  |
+| `anim.skeleton.create` | `element.nameDuplicate` | parameter | the name the caller gives is taken |  |
+| `anim.skeleton.create` | `element.nameTooLong` | parameter | the name is too long |  |
+| `anim.skeleton.create` | `element.notCellBased` | unreachable | no cell parameter is passed to element.create |  |
+| `anim.skeleton.create` | `element.notFound` | parameter | the parent the caller names does not exist |  |
+| `anim.skeleton.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
+| `anim.skeleton.get` | `anim.frameInvalid` | parameter | the frame the caller gives is outside 1-100000 |  |
+| `anim.skeleton.get` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.get` | `anim.valueOutOfRange` | parameter | the frame the caller gives is out of range |  |
 | `anim.record.options.set` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
 | `anim.record.run` | `anim.channelUnsupported` | parameter | the node the caller names has no channel of the recorded kind |  |
 | `anim.record.run` | `anim.frameInvalid` | parameter | the start frame the caller gives (or the current frame chosen by default) outside 1-100000 or inside a repeated loop cycle, or a recording that would end past frame 100000, or a drawing recorded past its range with auto-extend off |  |
