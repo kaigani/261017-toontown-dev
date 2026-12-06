@@ -595,3 +595,35 @@ can arrive after the answer the change's notice asked for.
 
 The valid Top answer of form 1.6 moves to 1.7 with a `buildSeq` (`top-1.7.json`), with one corrupt answer for R22 (a
 negative `buildSeq`).
+
+## 17. Form 1.8: the Record tool's rotation handle (M6 C6.2b fix round, ruling F-102 item 2; design note M6-design-recording §3)
+
+`sceneForm` is `"1.8"` from the C6.2b fix round. 05 §14.3 item 1 gives the Record tool's box "scale handles and a
+rotation handle", and item 2 records rotation from "the rotation handle or a corner rotation zone". Before this form the
+furniture listed the scale handles only; the rotation zone (outside a corner) was hit but not drawn, so a person could
+not find it (C62B-R1B-02). The kernel now lists the rotation handle, and the window draws it from the answer.
+
+### 17.1 Member changed
+
+| Member | Change |
+|---|---|
+| `staging.furniture.handles[].kind` | May be `"rotate"`: the Record tool's rotation handle, index 0, at a point above the box's top side (the kernel places it 24 view pixels above the top side's midpoint). A press within the handle size of it records rotation, as the rotation zone does. Only the Record tool's furniture lists it, at most once. |
+
+A form 1.7 reader refuses the new kind (R12), so the form changes; nothing else does.
+
+### 17.2 Validation
+
+- **R12** reads, for an answer of form 1.8 or later: a handle's `kind` is `corner`, `side`, `skew` or `rotate`. In an
+  older form `rotate` is refused as before.
+- **R23** In an answer of form 1.8, a `rotate` handle has index 0, and a furniture lists at most one. An answer with
+  another index or a second one is refused.
+
+### 17.3 Meaning for the window
+
+The window draws the rotation handle as a disc on a stem from the box's top side. A press on it is the kernel's to
+resolve (`Handle::Rotate`), like every handle.
+
+### 17.4 Golden corpus
+
+One valid Camera answer of form 1.8 with the Record tool's furniture and its rotation handle (`camera-1.8-record.json`),
+and one corrupt answer for R23 (a `rotate` handle with index 1).
