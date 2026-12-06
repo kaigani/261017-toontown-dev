@@ -153,11 +153,11 @@ async def test(t,n):
      await rec('blocked keys',seconds=1.8,keys=True);old.key(0xbe);await asyncio.sleep(.5);await state('period after')
     else:
      await rec('regression translate');await undo()
-     await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10})
+     await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10});await asyncio.sleep(.6)
      async def tm(f,item):
       tr=rect('timeline.tracks');rr=rect('timeline.row.'+pg2);move(tr['x']+(f-1)*16+8,rr['y']+rr['height']/2);D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);click('timeline.cellMenu.timeline.cell.'+item)
-     await tm(1,'copyKeys');await tm(25,'pasteKeys');out['pastedKeys']=await c('anim.key.list',{'nodeId':pg2});await state('pasted keys');await undo()
-     click('animationTools.grabber');r=rect('cameraView.canvas');a=[r['x']+r['width']/2,r['y']+r['height']/2];await state('before pan');await drag(a,[a[0]+40,a[1]+20]);await shot('panned');await state('after pan')
+     await tm(1,'copyKeys');await c('cell.select',{'elementIds':[pg2],'from':25,'to':25});await asyncio.sleep(.4);await tm(25,'pasteKeys');out['pastedKeys']=await c('anim.key.list',{'nodeId':pg2});await state('pasted keys');await undo()
+     await c('tool.active.set',{'toolId':'grabber'});await asyncio.sleep(.4);r=rect('cameraView.canvas');a=[r['x']+r['width']/2,r['y']+r['height']/2];await state('before pan');await drag(a,[a[0]+40,a[1]+20]);await shot('panned');await state('after pan')
   elif n in [23,24]:
    def dialog():return js("[...document.querySelectorAll('[data-tt-id^=\"pointPaste\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,checked:e.checked,disabled:e.disabled}))")
    if n==24:
