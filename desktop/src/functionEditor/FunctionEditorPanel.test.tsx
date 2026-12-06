@@ -59,9 +59,13 @@ function answer(over: Record<string, unknown> = {}) {
 
 let plotNow: Record<string, unknown> = answer();
 
-async function mount(editor: Record<string, unknown> = {}): Promise<ScriptedHost> {
+async function mount(
+  editor: Record<string, unknown> = {},
+  extra: Parameters<typeof createScriptedHost>[0] = {},
+): Promise<ScriptedHost> {
   plotNow = answer();
   const h = createScriptedHost({
+    ...extra,
     'app.state.get': () => ok(STATE),
     'anim.functionEditor.get': () =>
       ok({ nodeId: 'el_bob', channel: 'rotation', projection: '', selectedFrames: [], syncFrame: false, view: VIEW, ...editor }),
@@ -217,6 +221,28 @@ describe('the plot gestures (F-99, F-101)', () => {
     await waitFor(() => {
       // Row 60 is 4; less the offset 3: x 1. The point's frame is not sent (only its value moves).
       expect(sent(h, 'anim.path.point.set')).toEqual([{ pointIds: ['ch_p/mp_c'], x: 1 }]);
+    });
+  });
+
+  it("F-99 item 6: a path projection's Value shows and is typed in the coordinate unit (centimetres)", async () => {
+    const h = await mount(
+      { channel: 'position', projection: 'x', selectedFrames: [20] },
+      { 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }) },
+    );
+    plotNow = answer({ channel: 'position', projection: 'x', staticOffset: 1 });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    const field = await waitFor(() => {
+      const f = document.querySelector('[data-tt-id="functionEditor.value"]');
+      if (!(f instanceof HTMLInputElement) || f.value !== '12.7') throw new Error('no value in cm yet');
+      return f;
+    });
+    // 2.54 cm is 1 field; less the static offset 1: the channel's own 0.
+    fireEvent.change(field, { target: { value: '2.54' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sent(h, 'anim.function.key.set')).toContainEqual({ nodeId: 'el_bob', channel: 'position.x', frame: 20, value: 0 });
     });
   });
 });

@@ -61,8 +61,12 @@ const CONTROL = {
   arcLength: 4,
 };
 
-async function page(points: () => unknown[]): Promise<ScriptedHost> {
+async function page(
+  points: () => unknown[],
+  extra: Parameters<typeof createScriptedHost>[0] = {},
+): Promise<ScriptedHost> {
   const h = createScriptedHost({
+    ...extra,
     'app.state.get': () => ok(STATE),
     motion_points: () => ({ points: points() }),
   });
@@ -171,6 +175,21 @@ describe('the Motion point page (05 §9.4)', () => {
     } finally {
       window.removeEventListener(PATH_PREVIEW_EVENT, listen);
     }
+  });
+
+  it('F-99 item 6: the position and the pivots show and are typed in the coordinate unit (centimetres)', async () => {
+    const h = await page(() => [KEY], { 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }), });
+    await waitFor(() => {
+      expect(el('properties.motionPoint.x', HTMLInputElement).value).toBe('3.81');
+    });
+    expect(el('properties.motionPoint.y', HTMLInputElement).value).toBe('-5.08');
+    expect(el('properties.motionPoint.pivotX', HTMLInputElement).value).toBe('1.27');
+    const x = el('properties.motionPoint.x', HTMLInputElement);
+    fireEvent.change(x, { target: { value: '2.54' } });
+    fireEvent.keyDown(x, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sent(h, 'anim.path.point.set')).toContainEqual({ pointIds: ['ch_1/mp_k'], x: 1 });
+    });
   });
 
   it('reads again when the selection changes', async () => {

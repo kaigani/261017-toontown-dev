@@ -14,6 +14,8 @@ import { useShell } from '../state/context';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
 import { parseCamera, type CameraFacts } from './cameraModel';
+import { AXES, type Axis } from './transformModel';
+import { distanceField, useDistanceUnits } from './useDistanceUnits';
 
 type Obj = Record<string, unknown>;
 
@@ -33,6 +35,8 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
   const [camera, setCamera] = useState<CameraFacts | null>(null);
   const gate = useReadGate();
   const queue = useReadQueue();
+  // The offsets in the coordinate unit (05 line 840; ruling F-99 item 6).
+  const units = useDistanceUnits();
 
   const read = useCallback((): Promise<void> => {
     const live = gate();
@@ -87,23 +91,28 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
     value: number,
     members: (v: number) => Obj,
     range: { min?: number; max?: number } = {},
-  ) => (
-    <div key={id} className="field">
-      <label>
-        {label}{' '}
-        <NumericField
-          id={`${PREFIX}.${id}`}
-          label={label}
-          value={value}
-          range={range}
-          command={COMMAND}
-          params={set(members(value))}
-          disabled={!enabled}
-          onCommit={(v) => actions.submitTyped(COMMAND, set(members(v)))}
-        />
-      </label>
-    </div>
-  );
+    axis: Axis | null = null,
+  ) => {
+    const d = axis ? distanceField(units, axis) : null;
+    return (
+      <div key={id} className="field">
+        <label>
+          {d ? `${label} (${d.unit})` : label}{' '}
+          <NumericField
+            id={`${PREFIX}.${id}`}
+            label={label}
+            value={d ? d.shown(value) : value}
+            range={range}
+            command={COMMAND}
+            params={set(members(value))}
+            disabled={!enabled}
+            {...(d ? { format: d.format, parse: d.parse } : {})}
+            onCommit={(v) => actions.submitTyped(COMMAND, set(members(d ? d.stored(v) : v)))}
+          />
+        </label>
+      </div>
+    );
+  };
   const at = camera.position;
   return (
     <>
@@ -114,10 +123,10 @@ export function CameraFields({ cameraId, frame }: { cameraId: string; frame: num
         </span>
       </div>
       <fieldset className="field-group" data-tt-role="group" data-tt-id={`${PREFIX}.offset`}>
-        <legend>Offset (fields)</legend>
-        {field('offsetX', 'Offset X', at.x, (v) => ({ position: { ...at, x: v } }))}
-        {field('offsetY', 'Offset Y', at.y, (v) => ({ position: { ...at, y: v } }))}
-        {field('offsetZ', 'Offset Z', at.z, (v) => ({ position: { ...at, z: v } }))}
+        <legend>Offset</legend>
+        {field('offsetX', 'Offset X', at.x, (v) => ({ position: { ...at, x: v } }), {}, AXES.x)}
+        {field('offsetY', 'Offset Y', at.y, (v) => ({ position: { ...at, y: v } }), {}, AXES.y)}
+        {field('offsetZ', 'Offset Z', at.z, (v) => ({ position: { ...at, z: v } }), {}, AXES.z)}
       </fieldset>
       {field('roll', 'Roll (°)', camera.roll, (v) => ({ roll: v }))}
       <label className="field">

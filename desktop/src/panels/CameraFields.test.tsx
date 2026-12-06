@@ -49,8 +49,9 @@ const CAMERA = {
   resolution: { w: 1920, h: 1080 },
 };
 
-async function page(): Promise<ScriptedHost> {
+async function page(extra: Parameters<typeof createScriptedHost>[0] = {}): Promise<ScriptedHost> {
   const h = createScriptedHost({
+    ...extra,
     'app.state.get': () => ok(STATE),
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_cam', currentFrame: 5 }),
@@ -85,7 +86,8 @@ describe('the camera page (05 §12.3)', () => {
     await waitFor(() => {
       expect(el('properties.camera.resolution', HTMLElement).textContent).toBe('1920 × 1080');
     });
-    expect(el('properties.camera.offsetX', HTMLInputElement).value).toBe('0.5');
+    // A distance in the coordinate unit with its direction suffix (05 §1.2; F-99 item 6).
+    expect(el('properties.camera.offsetX', HTMLInputElement).value).toBe('0.5 E');
     expect(el('properties.camera.roll', HTMLInputElement).value).toBe('10');
     expect(el('properties.camera.fovMode', HTMLSelectElement).value).toBe('static');
     expect(sent(h, 'anim.camera.get')).toContainEqual({ cameraId: 'el_cam', frame: 5 });
@@ -111,6 +113,20 @@ describe('the camera page (05 §12.3)', () => {
     fireEvent.change(el('properties.camera.fovMode', HTMLSelectElement), { target: { value: 'dynamic' } });
     await waitFor(() => {
       expect(sent(h, 'anim.camera.set')).toContainEqual({ cameraId: 'el_cam', fovMode: 'dynamic' });
+    });
+  });
+
+  it('F-99 item 6: the offsets show and are typed in the coordinate unit (centimetres)', async () => {
+    const h = await page({ 'prefs.get': () => ok({ values: { 'staging.units.coordinate': 'centimetres', 'staging.units.showSuffix': false } }), });
+    await waitFor(() => {
+      expect(el('properties.camera.offsetX', HTMLInputElement).value).toBe('1.27');
+    });
+    expect(el('properties.camera.offsetZ', HTMLInputElement).value).toBe('40.64');
+    const x = el('properties.camera.offsetX', HTMLInputElement);
+    fireEvent.change(x, { target: { value: '2.54' } });
+    fireEvent.keyDown(x, { key: 'Enter' });
+    await waitFor(() => {
+      expect(sent(h, 'anim.camera.set')).toContainEqual({ cameraId: 'el_cam', position: { x: 1, y: -1, z: 16 } });
     });
   });
 

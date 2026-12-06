@@ -16,6 +16,8 @@ import { useShell } from '../state/context';
 import { useReadGate } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
 import { parseMotionPoints, selectionFacts, TCB, type MotionPoint } from './motionPointModel';
+import { AXES, type Axis } from './transformModel';
+import { distanceField, useDistanceUnits } from './useDistanceUnits';
 
 const COMMAND = 'anim.path.point.set';
 const PREFIX = 'properties.motionPoint';
@@ -32,6 +34,8 @@ export function MotionPointPage() {
   useRenderProbe('MotionPointPage');
   const { engine } = useShell();
   const actions = useActions();
+  // Distances in the coordinate unit (05 line 840; ruling F-99 item 6).
+  const units = useDistanceUnits();
   const [points, setPoints] = useState<MotionPoint[] | null>(null);
   const gate = useReadGate();
 
@@ -117,23 +121,29 @@ export function MotionPointPage() {
     members: (v: number) => Record<string, unknown>,
     range: { min?: number; max?: number; integer?: boolean } = {},
     disabled = false,
-  ) => (
-    <div key={id} className="field">
-      <label>
-        {label}{' '}
-        <NumericField
-          id={`${PREFIX}.${id}`}
-          label={label}
-          value={value}
-          range={range}
-          command={COMMAND}
-          params={set(members(value))}
-          disabled={!enabled || disabled}
-          onCommit={(v) => actions.submitTyped(COMMAND, set(members(v)))}
-        />
-      </label>
-    </div>
-  );
+    axis: Axis | null = null,
+  ) => {
+    // A distance shows and is typed in the coordinate unit and is committed in fields (F-99 item 6).
+    const d = axis ? distanceField(units, axis) : null;
+    return (
+      <div key={id} className="field">
+        <label>
+          {d ? `${label} (${d.unit})` : label}{' '}
+          <NumericField
+            id={`${PREFIX}.${id}`}
+            label={label}
+            value={d ? d.shown(value) : value}
+            range={range}
+            command={COMMAND}
+            params={set(members(value))}
+            disabled={!enabled || disabled}
+            {...(d ? { format: d.format, parse: d.parse } : {})}
+            onCommit={(v) => actions.submitTyped(COMMAND, set(members(d ? d.stored(v) : v)))}
+          />
+        </label>
+      </div>
+    );
+  };
   const checkbox = (
     id: string,
     label: string,
@@ -232,10 +242,10 @@ export function MotionPointPage() {
         !facts.allKeys,
       )}
       <fieldset className="field-group" data-tt-role="group" data-tt-id={`${PREFIX}.position`}>
-        <legend>Position (fields)</legend>
-        {numeric('x', 'X', first.x, (v) => ({ x: v }))}
-        {numeric('y', 'Y', first.y, (v) => ({ y: v }))}
-        {numeric('z', 'Z', first.z, (v) => ({ z: v }))}
+        <legend>Position</legend>
+        {numeric('x', 'X', first.x, (v) => ({ x: v }), {}, false, AXES.x)}
+        {numeric('y', 'Y', first.y, (v) => ({ y: v }), {}, false, AXES.y)}
+        {numeric('z', 'Z', first.z, (v) => ({ z: v }), {}, false, AXES.z)}
       </fieldset>
       {facts.allKeys && first.atFrame && (
         <fieldset className="field-group" data-tt-role="group" data-tt-id={`${PREFIX}.atFrame`}>
@@ -247,12 +257,24 @@ export function MotionPointPage() {
           {numeric('scaleY', 'Scale Y', first.atFrame.scale.y, (v) => ({
             scale: { x: first.atFrame?.scale.x ?? 1, y: v },
           }))}
-          {numeric('pivotX', 'Pivot X (fields)', first.atFrame.pivot.x, (v) => ({
-            pivot: { x: v, y: first.atFrame?.pivot.y ?? 0 },
-          }))}
-          {numeric('pivotY', 'Pivot Y (fields)', first.atFrame.pivot.y, (v) => ({
-            pivot: { x: first.atFrame?.pivot.x ?? 0, y: v },
-          }))}
+          {numeric(
+            'pivotX',
+            'Pivot X',
+            first.atFrame.pivot.x,
+            (v) => ({ pivot: { x: v, y: first.atFrame?.pivot.y ?? 0 } }),
+            {},
+            false,
+            AXES.x,
+          )}
+          {numeric(
+            'pivotY',
+            'Pivot Y',
+            first.atFrame.pivot.y,
+            (v) => ({ pivot: { x: first.atFrame?.pivot.x ?? 0, y: v } }),
+            {},
+            false,
+            AXES.y,
+          )}
         </fieldset>
       )}
       <fieldset className="field-group" data-tt-role="group" data-tt-id={`${PREFIX}.tcb`}>

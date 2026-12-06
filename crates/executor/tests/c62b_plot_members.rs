@@ -98,3 +98,37 @@ fn a_plain_read_is_the_committed_state() {
                                     "preview": {"frame": 12, "value": 20}}));
     assert_eq!(previewed["curve"], after["curve"], "the staged preview of the same edit equals the plain read");
 }
+
+/// F-99 items 3 and 7 (05 lines 858-859: "control points are shown at their derived passage frames and only their value
+/// is editable"): a preview naming a control point is that point moved along the projected axis (`anim.path.point.set`
+/// as a dry run, the effective value less the static offset); it commits nothing, and the committed plot equals it.
+#[test]
+fn a_control_points_preview_is_its_committed_move() {
+    let h = fixture();
+    let bob = get(&h, BOB)["id"].as_str().unwrap().to_owned();
+    ok(&h, "anim.transform.set", json!({"nodeIds": [bob], "target": "static", "position": {"x": 1.0, "y": 0, "z": 0}}));
+    let req = |preview: Option<Value>| {
+        let mut r = json!({"nodeId": bob, "channel": "position", "projection": "x", "width": 300, "height": 120, "frames": [1, 30], "values": [-20.0, 20.0]});
+        if let Some(p) = preview {
+            r["preview"] = p;
+        }
+        r
+    };
+    let before = plot(&h, req(None));
+    let cp = before["controlPoints"][0].clone();
+    let id = cp["id"].as_str().unwrap().to_owned();
+    let history = ok(&h, "edit.history.get", json!({}))["entries"].clone();
+    let previewed = plot(&h, req(Some(json!({"frame": cp["frame"], "value": 7.5, "pointId": id}))));
+    assert_ne!(previewed["curve"], before["curve"], "the preview moves the point");
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"], history, "a preview commits nothing");
+    // The effective 7.5 less the static offset 1: the point's own x 6.5.
+    ok(&h, "anim.path.point.set", json!({"pointIds": [id], "x": 6.5}));
+    let committed = plot(&h, req(None));
+    assert_eq!(committed["curve"], previewed["curve"], "the committed plot is the preview's");
+    // A point preview on a 1-D channel is refused.
+    let e = h
+        .function_plot(json!({"nodeId": bob, "channel": "rotation", "width": 100, "height": 50,
+                              "preview": {"frame": 1, "value": 1, "pointId": "x"}}))
+        .unwrap_err();
+    assert_eq!(e.code, "arg.invalid");
+}
