@@ -28,6 +28,7 @@ async def test(t,n):
   def hold(v,d):
    D.front();i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(v,0),8 if d else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
   def click(i):
+   out.setdefault('clicks',[]).append(i)
    js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').scrollIntoView({block:"nearest"})');time.sleep(.15)
    r=rect(i);move(r['x']+r['width']/2,r['y']+r['height']/2);button(True);button(False);time.sleep(.3)
   async def drag(a,b,mod=None,cancel=False):
@@ -156,7 +157,7 @@ async def test(t,n):
      await rec('regression translate');await undo()
      await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10});await asyncio.sleep(.6)
      async def tm(f,item):
-      tr=rect('timeline.tracks');rr=rect('timeline.row.'+pg2);move(tr['x']+(f-1)*16+8,rr['y']+rr['height']/2);D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);click('timeline.cellMenu.timeline.cell.'+item)
+      tr=rect('timeline.tracks');rr=rect('timeline.row.'+pg2);move(tr['x']+(f-1)*16+8,rr['y']+rr['height']/2);D.front();D.u32.mouse_event(8,0,0,0,0);D.front();D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);out.setdefault('timelineMenus',[]).append(js("[...document.querySelectorAll('[data-tt-id*=timeline]')].filter(e=>/Menu/.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent}))"));click('timeline.cellMenu.timeline.cell.'+item)
      await tm(1,'copyKeys');await c('cell.select',{'elementIds':[pg2],'from':25,'to':25});await asyncio.sleep(.4);await tm(25,'pasteKeys');out['pastedKeys']=await c('anim.key.list',{'nodeId':pg2});await state('pasted keys');await undo()
      await c('tool.active.set',{'toolId':'grabber'});await asyncio.sleep(.4);r=rect('cameraView.canvas');a=[r['x']+r['width']/2,r['y']+r['height']/2];await state('before pan');await drag(a,[a[0]+40,a[1]+20]);await shot('panned');await state('after pan')
   elif n in [23,24]:
@@ -178,7 +179,10 @@ async def test(t,n):
    for it in cd():
     if it.get('checked') and it['id']!='channelCut.rotation':click(it['id'])
    click('channelCut.submit');await asyncio.sleep(.5);out['keysAfter']=await c('anim.key.list',{'nodeId':pg2});await state('cut');out['agentCut']=await old.e.run_cmd(t.s,'edit.cutSpecial',{});out['elementsAfterAgent']=await c('element.list',{})
- except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
+ except Exception as e:
+  out['error']=str(e);out['trace']=traceback.format_exc()
+  try:await shot('error')
+  except Exception:pass
  finally:
   try:button(False)
   except Exception:pass
