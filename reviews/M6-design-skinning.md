@@ -1,6 +1,7 @@
 # M6 C6.3 design note 12: the deformed skin in the interactive views (05 §13.3; ruling F-92 (B))
 
-Builder: Claude Opus 5.5. Branch `m6-staging-animation`. Status: **proposed**. F-92 item 1 asks for this note to be
+Builder: Claude Opus 5.5. Branch `m6-staging-animation`. Status: **proposed**; its formats are in `docs/canvas-format.md`
+§18 (TTSK 1.0) and §19 (scene form 1.9). F-92 item 1 asks for this note to be
 pushed before the window code and before the canvas-format section. It answers three questions:
 
 - what the kernel sends once (the weights, and the rest-space points they belong to);
@@ -75,8 +76,8 @@ The section in `docs/canvas-format.md` (form 1.9) holds the details. In outline:
   - `state` is `ready` (the payload exists), `pending` (its weights are being computed, §5) or `cancelled`.
 - **Undeformed skin elements** (deformable off, deformation off, or no bone) are ordinary entries with their own
   `matrix`, as today. Their world matrix already includes the skeleton's.
-- **Form 1.4's stamps** keep an unchanged pose from resending the matrices: `skeletons` is a stamped part, its stamp
-  the pose's.
+- **`skeletons` is sent whole** in every answer, as form 1.4 sends its small members: six numbers per bone. The heavy
+  part, the payload, is already loaded once per key.
 
 **The window's part** (C6.3b) is the one sum: each vertex p of a skin payload is drawn at
 `plane · Σ_i w_i · D_i · p`, with p itself when every weight is zero.
@@ -127,6 +128,9 @@ runs at two vector qualities, for a vector skin and for a bitmap skin.
     stated with the figures.
 - **Seams.** The bitmap mesh's seams are handled in the kernel by growing shared edges (design note 11 §4.3). The
   window draws the quads as one mesh with shared vertices, so it has no seams to grow.
+- **Bitmap pixels.** The view does not yet draw a bitmap's pixels: a TTRD bitmap quad is drawn in its mean colour until
+  pixels are transported (SI-137). Until then the bitmap case of the three-way row compares coverage (where the
+  deformed image is), not colour, and the handoff says so.
 
 ## 7. Order of work
 
