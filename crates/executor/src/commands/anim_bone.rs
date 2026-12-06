@@ -9,8 +9,9 @@ use serde_json::{Value, json};
 use tt_anim::hierarchy as h;
 use tt_anim::num::tidy;
 use tt_model::Id;
+use tt_model::change::PatchOp;
 use tt_model::document::{Document, EntryKey};
-use tt_model::entities::element::{BoneRest, Element, ElementType, ParamSlot};
+use tt_model::entities::element::{BoneRest, Element, ElementType, InfluenceType, ParamSlot, VectorQuality};
 use tt_registry::{CommandError, codes, command};
 
 use super::anim_common::{
@@ -628,4 +629,253 @@ pub(crate) fn anim_bone_pose_set(cx: &mut Cx, p: PoseSetParams) -> Result<PoseRe
         emit_changed(cx, data, edit);
     }
     Ok(PoseResult { keyed })
+}
+
+// ----- anim.skeleton.set ---------------------------------------------------------------------------------------------
+
+/// `anim.skeleton.set` parameters (the `SkeletonBlock` members given; 05 §13.6).
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct SkeletonSetParams {
+    /// The skeleton.
+    skeleton_id: String,
+    /// The bone colour.
+    #[serde(default)]
+    #[schemars(regex(pattern = r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"))]
+    bone_colour: Option<String>,
+    /// Show the track.
+    #[serde(default)]
+    show_track: Option<bool>,
+    /// Show the root.
+    #[serde(default)]
+    show_root: Option<bool>,
+    /// Show the bones.
+    #[serde(default)]
+    show_bones: Option<bool>,
+    /// Show the zones of influence.
+    #[serde(default)]
+    show_influence: Option<bool>,
+    /// The deformation quality.
+    #[serde(default)]
+    vector_quality: Option<VectorQuality>,
+    /// Deformation on.
+    #[serde(default)]
+    deformation_enabled: Option<bool>,
+}
+
+/// `{skeletonId}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SkeletonResult {
+    skeleton_id: String,
+}
+
+fn plan_skeleton_set(cx: &Cx, p: &SkeletonSetParams) -> Result<(Id, Vec<PatchOp>), CommandError> {
+    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let mut ops = Vec::new();
+    if let Some(c) = &p.bone_colour {
+        let c = tt_model::value::Colour::parse(c).map_err(|e| bad("/boneColour", e.message().to_owned()))?;
+        ops.push(op("replace", "/skeleton/boneColour", Some(json!(c.to_string()))));
+    }
+    for (k, v) in [
+        ("showTrack", p.show_track),
+        ("showRoot", p.show_root),
+        ("showBones", p.show_bones),
+        ("showInfluence", p.show_influence),
+        ("deformationEnabled", p.deformation_enabled),
+    ] {
+        if let Some(v) = v {
+            ops.push(op("replace", &format!("/skeleton/{k}"), Some(json!(v))));
+        }
+    }
+    if let Some(q) = p.vector_quality {
+        ops.push(op(
+            "replace",
+            "/skeleton/vectorQuality",
+            Some(serde_json::to_value(q).map_err(super::timing::internal)?),
+        ));
+    }
+    Ok((skeleton, ops))
+}
+
+/// `anim.skeleton.set`'s precheck: the handler's own plan.
+pub(crate) fn precheck_skeleton_set(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<SkeletonSetParams>(v.clone()) else { return Ok(()) };
+    plan_skeleton_set(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.skeleton.set",
+    precheck = precheck_skeleton_set,
+    kind = action,
+    label = "Set skeleton properties",
+    scopes = [edit],
+    undo = "Set Skeleton",
+    needs_project,
+    example(title = "Hide the Rig's zones of influence", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "showInfluence": false}"#),
+    gui = "the Properties panel's skeleton page (05 §13.6; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_set(cx: &mut Cx, p: SkeletonSetParams) -> Result<SkeletonResult, CommandError> {
+    let (skeleton, ops) = plan_skeleton_set(cx, &p)?;
+    if !ops.is_empty() {
+        let mut changes = Changes::default();
+        changes.push(EntryKey::Element(skeleton.clone()), ops);
+        changes.stage(cx)?;
+        emit_static(cx, &skeleton, &["skeleton"]);
+    }
+    Ok(SkeletonResult { skeleton_id: skeleton.as_str().to_owned() })
+}
+
+// ----- anim.bone.influence.set ---------------------------------------------------------------------------------------
+
+/// `anim.bone.influence.set` parameters (05 §13.3: the zone of influence).
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct InfluenceSetParams {
+    /// The bone.
+    bone_id: String,
+    /// Infinite or elliptical.
+    #[serde(default, rename = "type")]
+    influence_type: Option<InfluenceType>,
+    /// The zone's radius along the bone (fields, 0 or more).
+    #[serde(default)]
+    length_radius: Option<f64>,
+    /// The zone's radius across the bone (fields, 0 or more).
+    #[serde(default)]
+    width_radius: Option<f64>,
+    /// An explicit region in rest space (a polygon of at least three points); empty clears it.
+    #[serde(default)]
+    #[schemars(length(max = 100_000))]
+    region_path: Option<Vec<Point>>,
+}
+
+fn plan_influence(cx: &Cx, p: &InfluenceSetParams) -> Result<(Id, Vec<PatchOp>), CommandError> {
+    let bone = bone_id(cx, &p.bone_id)?;
+    let mut ops = Vec::new();
+    if let Some(t) = p.influence_type {
+        ops.push(op(
+            "replace",
+            "/bone/influence/type",
+            Some(serde_json::to_value(t).map_err(super::timing::internal)?),
+        ));
+    }
+    for (k, v, ptr) in
+        [("lengthRadius", p.length_radius, "/lengthRadius"), ("widthRadius", p.width_radius, "/widthRadius")]
+    {
+        let Some(v) = v else { continue };
+        if !v.is_finite() || v < 0.0 {
+            return Err(bad(ptr, format!("a radius is a finite number of fields, 0 or more (was {v})")));
+        }
+        ops.push(op("replace", &format!("/bone/influence/{k}"), Some(json!(v))));
+    }
+    if let Some(path) = &p.region_path {
+        if !path.is_empty() && path.len() < 3 {
+            return Err(bad("/regionPath", "a region is a polygon of at least three points (or empty, to clear it)"));
+        }
+        for (i, q) in path.iter().enumerate() {
+            check_finite(q.x, &format!("/regionPath/{i}/x"))?;
+            check_finite(q.y, &format!("/regionPath/{i}/y"))?;
+        }
+        let region = if path.is_empty() {
+            Value::Null
+        } else {
+            json!(path.iter().map(|q| json!({ "x": q.x, "y": q.y })).collect::<Vec<_>>())
+        };
+        ops.push(op("replace", "/bone/influence/region", Some(region)));
+    }
+    Ok((bone, ops))
+}
+
+/// `anim.bone.influence.set`'s precheck: the handler's own plan.
+pub(crate) fn precheck_influence(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<InfluenceSetParams>(v.clone()) else { return Ok(()) };
+    plan_influence(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.bone.influence.set",
+    precheck = precheck_influence,
+    kind = action,
+    label = "Set zone of influence",
+    scopes = [edit],
+    undo = "Set Bone Influence",
+    needs_project,
+    example(title = "An elliptical zone around the Arm", params = r#"{"boneId": "scene:\"Intro\"/element:\"Arm\"", "type": "elliptical", "lengthRadius": 1, "widthRadius": 0.5}"#),
+    gui = "the bone page's zone of influence; the Bone setup tool's zone handles (05 §13.3, §13.5; window M6 C6.3b)",
+)]
+pub(crate) fn anim_bone_influence_set(cx: &mut Cx, p: InfluenceSetParams) -> Result<BoneResult, CommandError> {
+    let (bone, ops) = plan_influence(cx, &p)?;
+    if !ops.is_empty() {
+        let mut changes = Changes::default();
+        changes.push(EntryKey::Element(bone.clone()), ops);
+        changes.stage(cx)?;
+        emit_static(cx, &bone, &["bone.influence"]);
+    }
+    Ok(BoneResult { bone_id: bone.as_str().to_owned() })
+}
+
+// ----- anim.skeleton.root.select -------------------------------------------------------------------------------------
+
+/// `anim.skeleton.root.select` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct RootSelectParams {
+    /// A bone, a skin element or the skeleton itself (default: the current element).
+    #[serde(default)]
+    from_id: Option<String>,
+}
+
+/// The skeleton above a node: itself, the skeleton of a bone, or the skeleton whose skin group holds it.
+fn skeleton_above(doc: &Document, id: &Id) -> Option<Id> {
+    let kind = |x: &Id| doc.element(x).map(|e| *e.element_type());
+    match kind(id)? {
+        ElementType::Skeleton => Some(id.clone()),
+        ElementType::Bone => skeleton_of_bone(doc, id),
+        _ => {
+            // Up the tree to a skin group (a parameter row of slot `skin`), then its skeleton.
+            let mut at = parent_of(doc, id)?;
+            loop {
+                if doc.element(&at).is_some_and(|e| *e.slot() == Some(ParamSlot::Skin)) {
+                    return parent_of(doc, &at).filter(|s| kind(s) == Some(ElementType::Skeleton));
+                }
+                at = parent_of(doc, &at)?;
+            }
+        }
+    }
+}
+
+fn plan_root_select(cx: &Cx, p: &RootSelectParams) -> Result<Id, CommandError> {
+    let from = match &p.from_id {
+        Some(r) => node_id(cx, r)?,
+        None => cx.app().element.clone().ok_or_else(|| not_found("node", "the current element"))?,
+    };
+    skeleton_above(cx.document()?, &from).ok_or_else(|| {
+        err(
+            "anim.notFound",
+            "no skeleton above this node: it is not a bone, a skin element or a skeleton",
+            json!({ "pointer": "/fromId", "nodeId": from.as_str() }),
+        )
+    })
+}
+
+/// `anim.skeleton.root.select`'s precheck: the handler's own plan.
+pub(crate) fn precheck_root_select(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<RootSelectParams>(v.clone()) else { return Ok(()) };
+    plan_root_select(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.skeleton.root.select",
+    precheck = precheck_root_select,
+    kind = ui,
+    label = "Select the skeleton of the current bone / skin",
+    scopes = [ui],
+    needs_project,
+    example(title = "Select the Arm's skeleton", params = r#"{"fromId": "scene:\"Intro\"/element:\"Arm\""}"#),
+    gui = "the scene views' menu and the Timeline row menu: Select Skeleton (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_root_select(cx: &mut Cx, p: RootSelectParams) -> Result<SkeletonResult, CommandError> {
+    let skeleton = plan_root_select(cx, &p)?;
+    cx.app_mut().set_selection(super::common::EditContext::Staging.as_str(), vec![skeleton.as_str().to_owned()]);
+    Ok(SkeletonResult { skeleton_id: skeleton.as_str().to_owned() })
 }

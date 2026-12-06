@@ -199,6 +199,15 @@
       "varies": []
     }
   ],
+  "anim.bone.influence.set": [
+    {
+      "title": "An elliptical zone around the Arm",
+      "result": {
+        "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y"
+      },
+      "varies": []
+    }
+  ],
   "anim.bone.pose.set": [
     {
       "title": "Turn the Arm to 45 degrees at frame 1",
@@ -1922,6 +1931,24 @@
             }
           }
         ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.root.select": [
+    {
+      "title": "Select the Arm's skeleton",
+      "result": {
+        "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH"
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.set": [
+    {
+      "title": "Hide the Rig's zones of influence",
+      "result": {
+        "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH"
       },
       "varies": []
     }

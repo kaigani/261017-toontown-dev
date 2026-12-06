@@ -242,16 +242,18 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.influence.set": {
     kind: "action",
-    label: "Influence type and zone",
+    label: "Set zone of influence",
     summary: "Influence type and zone",
     params: "anim.bone.influence.set.params",
     result: "anim.bone.influence.set.result",
     examples: [
       {
-        boneId: "scene:#1",
+        boneId: "scene:\"Intro\"/element:\"Arm\"",
+        type: "elliptical",
+        lengthRadius: 1,
+        widthRadius: 0.5,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.parent.set": {
     kind: "action",
@@ -1502,27 +1504,28 @@ export const COMMAND_INDEX = {
   },
   "anim.skeleton.root.select": {
     kind: "ui",
-    label: "Select the skeleton root of the current bone/skin element",
+    label: "Select the skeleton of the current bone / skin",
     summary: "Select the skeleton root of the current bone/skin element",
     params: "anim.skeleton.root.select.params",
     result: "anim.skeleton.root.select.result",
     examples: [
-      {},
+      {
+        fromId: "scene:\"Intro\"/element:\"Arm\"",
+      },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.set": {
     kind: "action",
-    label: "Skeleton display and quality options",
+    label: "Set skeleton properties",
     summary: "Skeleton display and quality options",
     params: "anim.skeleton.set.params",
     result: "anim.skeleton.set.result",
     examples: [
       {
-        skeletonId: "scene:#1",
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        showInfluence: false,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.skin.add": {
     kind: "action",
@@ -12402,72 +12405,107 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     "x-spec": "`{removed}`",
     additionalProperties: false,
   },
+  "anim.bone.influence.set.InfluenceType": {
+    description: "Influence type of a bone.",
+    oneOf: [
+      {
+        description: "Unlimited (default).",
+        type: "string",
+        const: "infinite",
+      },
+      {
+        description: "Elliptical zone.",
+        type: "string",
+        const: "elliptical",
+      },
+    ],
+  },
+  "anim.bone.influence.set.Point": {
+    description: "A 2-D point.",
+    type: "object",
+    properties: {
+      x: {
+        description: "X.",
+        type: "number",
+      },
+      y: {
+        description: "Y.",
+        type: "number",
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "x",
+      "y",
+    ],
+  },
   "anim.bone.influence.set.params": {
-    title: "anim.bone.influence.set parameters",
+    title: "InfluenceSetParams",
+    description: "`anim.bone.influence.set` parameters (05 §13.3: the zone of influence).",
     type: "object",
     properties: {
       boneId: {
+        description: "The bone.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       type: {
-        type: "string",
-        enum: [
-          "infinite",
-          "elliptical",
+        description: "Infinite or elliptical.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.bone.influence.set.InfluenceType",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       lengthRadius: {
-        type: "number",
+        description: "The zone's radius along the bone (fields, 0 or more).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       widthRadius: {
-        type: "number",
+        description: "The zone's radius across the bone (fields, 0 or more).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
       },
       regionPath: {
-        type: "array",
+        description: "An explicit region in rest space (a polygon of at least three points); empty clears it.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
-          type: "object",
-          properties: {
-            x: {
-              type: "number",
-            },
-            y: {
-              type: "number",
-            },
-          },
-          required: [
-            "x",
-            "y",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/anim.bone.influence.set.Point",
         },
         maxItems: 100000,
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "boneId",
     ],
-    additionalProperties: false,
-    "x-spec": "`boneId: id; type?: enum \"infinite\"|\"elliptical\"; lengthRadius?: number; widthRadius?: number; regionPath?: [point]`",
   },
   "anim.bone.influence.set.result": {
-    title: "anim.bone.influence.set result",
+    title: "BoneResult",
+    description: "`{boneId}`.",
     type: "object",
     properties: {
       boneId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "boneId",
     ],
-    "x-spec": "`{boneId}`",
-    additionalProperties: false,
   },
   "anim.bone.parent.set.params": {
     title: "anim.bone.parent.set parameters",
@@ -19230,98 +19268,147 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.skeleton.root.select.params": {
-    title: "anim.skeleton.root.select parameters",
+    title: "RootSelectParams",
+    description: "`anim.skeleton.root.select` parameters.",
     type: "object",
     properties: {
       fromId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "A bone, a skin element or the skeleton itself (default: the current element).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`fromId?: id`",
   },
   "anim.skeleton.root.select.result": {
-    title: "anim.skeleton.root.select result",
+    title: "SkeletonResult",
+    description: "`{skeletonId}`.",
     type: "object",
     properties: {
       skeletonId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "skeletonId",
     ],
-    "x-spec": "`{skeletonId}`",
-    additionalProperties: false,
+  },
+  "anim.skeleton.set.VectorQuality": {
+    description: "Skeleton rendering quality.",
+    oneOf: [
+      {
+        description: "Low.",
+        type: "string",
+        const: "low",
+      },
+      {
+        description: "Medium (default).",
+        type: "string",
+        const: "medium",
+      },
+      {
+        description: "High.",
+        type: "string",
+        const: "high",
+      },
+      {
+        description: "Highest.",
+        type: "string",
+        const: "highest",
+      },
+    ],
   },
   "anim.skeleton.set.params": {
-    title: "anim.skeleton.set parameters",
+    title: "SkeletonSetParams",
+    description: "`anim.skeleton.set` parameters (the `SkeletonBlock` members given; 05 §13.6).",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       boneColour: {
-        type: "string",
+        description: "The bone colour.",
+        type: [
+          "string",
+          "null",
+        ],
         pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-        description: "#RRGGBB or #RRGGBBAA",
+        default: null,
       },
       showTrack: {
-        type: "boolean",
+        description: "Show the track.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       showRoot: {
-        type: "boolean",
+        description: "Show the root.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       showBones: {
-        type: "boolean",
+        description: "Show the bones.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       showInfluence: {
-        type: "boolean",
+        description: "Show the zones of influence.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       vectorQuality: {
-        type: "string",
-        enum: [
-          "low",
-          "medium",
-          "high",
-          "highest",
+        description: "The deformation quality.",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.skeleton.set.VectorQuality",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       deformationEnabled: {
-        type: "boolean",
+        description: "Deformation on.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; boneColour?: colour; showTrack?: bool; showRoot?: bool; showBones?: bool; showInfluence?: bool; vectorQuality?: enum \"low\"|\"medium\"|\"high\"|\"highest\"; deformationEnabled?: bool`",
   },
   "anim.skeleton.set.result": {
-    title: "anim.skeleton.set result",
+    title: "SkeletonResult",
+    description: "`{skeletonId}`.",
     type: "object",
     properties: {
       skeletonId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "skeletonId",
     ],
-    "x-spec": "`{skeletonId}`",
-    additionalProperties: false,
   },
   "anim.skeleton.skin.add.params": {
     title: "anim.skeleton.skin.add parameters",
@@ -88074,20 +88161,33 @@ export interface anim_bone_delete_result {
   removed: string[];
 }
 
-export interface anim_bone_influence_set_params {
-  /** object ID or path reference (10 §3) */
-  boneId: string;
-  type?: 'infinite' | 'elliptical';
-  lengthRadius?: number;
-  widthRadius?: number;
-  regionPath?: ({
-    x: number;
-    y: number;
-  })[];
+/** Influence type of a bone. */
+export type anim_bone_influence_set_InfluenceType = 'infinite' | 'elliptical';
+
+/** A 2-D point. */
+export interface anim_bone_influence_set_Point {
+  /** X. */
+  x: number;
+  /** Y. */
+  y: number;
 }
 
+/** `anim.bone.influence.set` parameters (05 §13.3: the zone of influence). */
+export interface anim_bone_influence_set_params {
+  /** The bone. */
+  boneId: string;
+  /** Infinite or elliptical. */
+  type?: anim_bone_influence_set_InfluenceType | null;
+  /** The zone's radius along the bone (fields, 0 or more). */
+  lengthRadius?: number | null;
+  /** The zone's radius across the bone (fields, 0 or more). */
+  widthRadius?: number | null;
+  /** An explicit region in rest space (a polygon of at least three points); empty clears it. */
+  regionPath?: anim_bone_influence_set_Point[] | null;
+}
+
+/** `{boneId}`. */
 export interface anim_bone_influence_set_result {
-  /** object ID or path reference (10 §3) */
   boneId: string;
 }
 
@@ -90093,31 +90193,42 @@ export interface anim_skeleton_restPose_apply_result {
   frames: (number | bigint)[];
 }
 
+/** `anim.skeleton.root.select` parameters. */
 export interface anim_skeleton_root_select_params {
-  /** object ID or path reference (10 §3) */
-  fromId?: string;
+  /** A bone, a skin element or the skeleton itself (default: the current element). */
+  fromId?: string | null;
 }
 
+/** `{skeletonId}`. */
 export interface anim_skeleton_root_select_result {
-  /** object ID or path reference (10 §3) */
   skeletonId: string;
 }
 
+/** Skeleton rendering quality. */
+export type anim_skeleton_set_VectorQuality = 'low' | 'medium' | 'high' | 'highest';
+
+/** `anim.skeleton.set` parameters (the `SkeletonBlock` members given; 05 §13.6). */
 export interface anim_skeleton_set_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
-  /** #RRGGBB or #RRGGBBAA */
-  boneColour?: string;
-  showTrack?: boolean;
-  showRoot?: boolean;
-  showBones?: boolean;
-  showInfluence?: boolean;
-  vectorQuality?: 'low' | 'medium' | 'high' | 'highest';
-  deformationEnabled?: boolean;
+  /** The bone colour. */
+  boneColour?: string | null;
+  /** Show the track. */
+  showTrack?: boolean | null;
+  /** Show the root. */
+  showRoot?: boolean | null;
+  /** Show the bones. */
+  showBones?: boolean | null;
+  /** Show the zones of influence. */
+  showInfluence?: boolean | null;
+  /** The deformation quality. */
+  vectorQuality?: anim_skeleton_set_VectorQuality | null;
+  /** Deformation on. */
+  deformationEnabled?: boolean | null;
 }
 
+/** `{skeletonId}`. */
 export interface anim_skeleton_set_result {
-  /** object ID or path reference (10 §3) */
   skeletonId: string;
 }
 

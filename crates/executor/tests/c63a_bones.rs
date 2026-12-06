@@ -208,3 +208,75 @@ fn a_pose_keys_the_bones_and_a_skeleton_space_rotation_is_made_local() {
         .unwrap_err();
     assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/bones/0/length")));
 }
+
+fn element_block(h: &ExecutorHandle, r: &str, block: &str) -> Value {
+    get(h, r)[block].clone()
+}
+
+#[test]
+fn skeleton_properties_are_set_one_step_and_a_bad_colour_is_refused() {
+    let h = fixture();
+    let before = steps(&h);
+    dry_equals_run(
+        &h,
+        "anim.skeleton.set",
+        json!({"skeletonId": RIG, "boneColour": "#FF8000", "showInfluence": false, "vectorQuality": "high", "deformationEnabled": false}),
+    )
+    .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let b = element_block(&h, RIG, "skeleton");
+    assert_eq!(b["showInfluence"], false, "{b}");
+    assert_eq!(b["vectorQuality"], "high", "{b}");
+    assert_eq!(b["deformationEnabled"], false, "{b}");
+    assert!(b["boneColour"].as_str().unwrap().to_uppercase().starts_with("#FF8000"), "{b}");
+    assert_eq!(err(&h, "anim.skeleton.set", json!({"skeletonId": ARM, "showRoot": true})).code, "anim.notFound");
+}
+
+#[test]
+fn a_zone_of_influence_is_set_and_a_region_needs_three_points() {
+    let h = fixture();
+    let before = steps(&h);
+    dry_equals_run(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": ARM, "type": "elliptical", "lengthRadius": 1, "widthRadius": 0.5,
+               "regionPath": [{"x": 0, "y": 0}, {"x": 1, "y": 0}, {"x": 0, "y": 1}]}),
+    )
+    .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let inf = element_block(&h, ARM, "bone")["influence"].clone();
+    assert_eq!(inf["type"], "elliptical", "{inf}");
+    assert_eq!(inf["lengthRadius"], 1.0, "{inf}");
+    assert_eq!(inf["widthRadius"], 0.5, "{inf}");
+    assert_eq!(inf["region"].as_array().unwrap().len(), 3, "{inf}");
+    // An empty region clears it.
+    ok(&h, "anim.bone.influence.set", json!({"boneId": ARM, "regionPath": []}));
+    assert_eq!(element_block(&h, ARM, "bone")["influence"]["region"], Value::Null);
+    let e = dry_equals_run(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": ARM, "regionPath": [{"x": 0, "y": 0}, {"x": 1, "y": 1}]}),
+    )
+    .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/regionPath")));
+    let e = dry_equals_run(&h, "anim.bone.influence.set", json!({"boneId": ARM, "widthRadius": -1})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/widthRadius")));
+}
+
+#[test]
+fn the_skeleton_above_a_bone_or_a_skin_element_is_selected() {
+    let h = fixture();
+    let rig = get(&h, RIG)["id"].clone();
+    let r = dry_equals_run(&h, "anim.skeleton.root.select", json!({"fromId": ARM})).unwrap();
+    assert_eq!(r["skeletonId"], rig);
+    assert_eq!(ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"], json!([rig]));
+    // A skin element's skeleton.
+    let made = ok(&h, "anim.skeleton.create", json!({"name": "Rig2", "skinIds": [BOB]}));
+    let r = dry_equals_run(&h, "anim.skeleton.root.select", json!({"fromId": BOB})).unwrap();
+    assert_eq!(r["skeletonId"], made["skeletonId"]);
+    // The skeleton itself; and a node with no skeleton above it.
+    assert_eq!(ok(&h, "anim.skeleton.root.select", json!({"fromId": RIG}))["skeletonId"], rig);
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "Lone"}))["elementIds"][0].clone();
+    let e = dry_equals_run(&h, "anim.skeleton.root.select", json!({"fromId": peg})).unwrap_err();
+    assert_eq!(e.code, "anim.notFound", "{e:?}");
+}

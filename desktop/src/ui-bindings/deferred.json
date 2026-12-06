@@ -6,6 +6,11 @@
       "section": "05 §13.4 (the Bone creator)",
       "location": "the Camera view's Bone creator"
     },
+    "anim.bone.influence.set": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.3, §13.5 (the zone of influence)",
+      "location": "the bone page and the Bone setup tool's zone handles"
+    },
     "anim.bone.pose.set": {
       "owner": "M6 C6.3",
       "section": "05 §13.4, §13.5 (the Bone manipulator)",
@@ -25,6 +30,16 @@
       "owner": "M6 C6.3",
       "section": "05 §13.5, §13.6 (the bone and skeleton pages)",
       "location": "the Properties panel's bone and skeleton pages"
+    },
+    "anim.skeleton.root.select": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.1 (Select Skeleton)",
+      "location": "the scene views' menu and the Timeline row menu"
+    },
+    "anim.skeleton.set": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.6 (the skeleton page)",
+      "location": "the Properties panel's skeleton page"
     },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",

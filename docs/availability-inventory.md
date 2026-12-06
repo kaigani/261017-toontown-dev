@@ -196,6 +196,11 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.skeleton.set` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.set` | `arg.invalid` | parameter | a bone colour that is not #RRGGBB or #RRGGBBAA |  |
+| `anim.skeleton.root.select` | `anim.notFound` | parameter | the node the caller names (or the current element) has no skeleton above it: not a bone, a skin element or a skeleton |  |
+| `anim.bone.influence.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.influence.set` | `arg.invalid` | parameter | a radius that is negative or not finite, a region of one or two points, or a region point that is not finite |  |
 | `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
 | `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
 | `anim.bone.create` | `anim.notFound` | parameter | the skeleton or the parent bone the caller names does not exist or is not of that kind |  |
