@@ -25,8 +25,10 @@ weights."
   polylines). Triangulating adds no point on a ring, so the mesh's boundary is the sampled outline, point for point.
 - **Strokes** (pencil lines and the like) become their outline pieces in rest space (the existing `stroke_pieces`,
   round joins and caps at the quality's sampling), then are triangulated as fills.
-- **Bitmaps.** An image is cut on the quality's regular grid (1/8, 1/16, 1/32 or 1/64 of its larger side, step 5).
-  Each cell is a bitmap quad whose four corners are mesh points.
+- **Bitmaps.** An image is cut on the quality's regular grid (1/8, 1/16, 1/32 or 1/64 of its larger side, step 5)
+  and carried as one mesh of the grid's vertices in the image's texture slot. A TTRD bitmap reference means the whole
+  image's corners and cannot stand for a cell. The grid's image coordinates come with bitmap pixel transport (SI-137),
+  in a later TTSK version. Until then the view draws the mesh in the image's mean colour, as it draws every bitmap.
 - **The kernel's renders change to match, so one answer holds (F-92 item 3).** Today `render_skin` strokes a
   deformed centreline at a fixed width. It will deform the stroke's outline instead, the same outline the window
   deforms, so a stretched bone thickens a line along its length in the render as in the view.
@@ -40,10 +42,9 @@ fetches a drawing's TTRD). Its layout goes in `docs/canvas-format.md` before the
 
 - a header: the skin element, the skeleton, the drawing and its revision, the rest signature (§3), the vector
   quality, the bone count `B`, and the vertex count;
-- the colour table and the records of TTRD 1.0 (§3-§4 there), unchanged in layout: solid meshes, gradient meshes and
-  bitmap quads. Their coordinates are rest-space skeleton drawing units, not the drawing's own;
-- the weights: `B` × `f32` per vertex, in vertex order across the records (a bitmap quad's four corners count as four
-  vertices). They are normalised as 05 §13.3 step 3 says, all zero for a point no bone reaches. They are dense: an
+- the colour table and the mesh records of TTRD 1.0 (§3-§4 there), unchanged in layout: solid and gradient meshes (no
+  bitmap reference). Their coordinates are rest-space skeleton drawing units, not the drawing's own;
+- the weights: `B` × `f32` per vertex, in vertex order across the records. They are normalised as 05 §13.3 step 3 says, all zero for a point no bone reaches. They are dense: an
   `infinite` zone is never zero, so a sparse list would be as long. They come from `tt_anim::skin::weights`, the
   function `anim.skeleton.deform.get` and the renders use.
 

@@ -44,6 +44,10 @@
     "rule": "S6"
   },
   {
+    "file": "corrupt/S7-bitmap-reference.ttsk",
+    "rule": "S7"
+  },
+  {
     "file": "corrupt/S8-quality.ttsk",
     "rule": "S8"
   },

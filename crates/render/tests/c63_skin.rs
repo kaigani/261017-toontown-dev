@@ -120,16 +120,14 @@ fn vector() -> SkinPayload {
     }
 }
 
-/// A bitmap skin: two grid cells of one image, each a bitmap reference, two bones.
+/// A bitmap skin (§18.2): an 8 × 4 image on a grid of two cells, one solid mesh of the grid's vertices row by row from
+/// the top-left, every vertex in the image's texture slot, two bones.
 fn bitmap() -> SkinPayload {
-    let cell = |x0: f32, x1: f32| Record::Bitmap {
-        width: 8,
-        height: 4,
-        quad: [x0, 20.0, x1, 20.0, x1, -20.0, x0, -20.0],
-        image_id: "banks/bk_1/dr_1/node.png".into(),
-        slot: 0,
-    };
-    let records = vec![cell(-40.0, 0.0), cell(0.0, 40.0)];
+    let v = |x: f32, y: f32| Vertex { x, y, slot: 0, flags: 0 };
+    let records = vec![Record::Solid {
+        vertices: vec![v(-40.0, 20.0), v(0.0, 20.0), v(40.0, 20.0), v(-40.0, -20.0), v(0.0, -20.0), v(40.0, -20.0)],
+        indices: vec![0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4],
+    }];
     let n = positions(&records).len();
     SkinPayload {
         generation: 3,
@@ -157,17 +155,13 @@ fn the_vector_and_bitmap_skins_round_trip_byte_for_byte() {
     }
 }
 
-/// §18.3: the vertices in weight order: mesh vertices record by record, then bitmap corners record by record.
+/// §18.3: the vertices in weight order, record by record; a bitmap reference (which TTSK 1.0 does not hold) adds none.
 #[test]
-fn weights_follow_mesh_vertices_then_bitmap_corners() {
-    let mut records = vector().records;
-    records.insert(1, bitmap().records[0].clone());
-    let p = positions(&records);
-    assert_eq!(p.len(), 4 + 3 + 4);
+fn weights_follow_the_records_vertices() {
+    let p = positions(&vector().records);
+    assert_eq!(p.len(), 4 + 3);
     assert_eq!(p[0], [-100.0, -50.0]);
-    assert_eq!(p[4], [-100.0, 60.0], "the stroke's mesh before any corner, though the bitmap record is between");
-    assert_eq!(p[7], [-40.0, 20.0], "then the bitmap's top-left corner");
-    assert_eq!(p[10], [-40.0, -20.0], "and its bottom-left last");
+    assert_eq!(p[4], [-100.0, 60.0], "the stroke's mesh after the fill's");
 }
 
 #[test]
@@ -182,6 +176,35 @@ fn the_encoder_refuses_what_the_format_cannot_hold() {
     let mut p = vector();
     p.element_id = "short".into();
     assert!(encode_skin(&p).is_err(), "an element id of the wrong length");
+    let mut p = vector();
+    p.records.push(Record::Bitmap { width: 8, height: 4, quad: [0.0; 8], image_id: "img".into(), slot: 0 });
+    assert!(encode_skin(&p).is_err(), "a bitmap reference (§18.2)");
+}
+
+/// A valid empty payload with one bitmap reference appended (and the record count set to 1): only S7 refuses it.
+fn with_bitmap_reference() -> Vec<u8> {
+    let mut p = vector();
+    p.records.clear();
+    p.weights.clear();
+    p.bounds = [0.0; 4];
+    let mut b = encode_skin(&p).unwrap();
+    let id = b"img0";
+    let mut rec = Vec::new();
+    rec.extend_from_slice(&3u16.to_le_bytes());
+    rec.extend_from_slice(&0u16.to_le_bytes());
+    rec.extend_from_slice(&(52u32 + 4).to_le_bytes());
+    rec.extend_from_slice(&8u16.to_le_bytes());
+    rec.extend_from_slice(&4u16.to_le_bytes());
+    for v in [0f32, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0] {
+        rec.extend_from_slice(&v.to_le_bytes());
+    }
+    rec.extend_from_slice(&4u16.to_le_bytes());
+    rec.extend_from_slice(&0u16.to_le_bytes());
+    rec.extend_from_slice(id);
+    rec.extend_from_slice(&0u32.to_le_bytes());
+    b.extend_from_slice(&rec);
+    b[60..64].copy_from_slice(&1u32.to_le_bytes());
+    b
 }
 
 #[test]
@@ -209,6 +232,7 @@ fn every_validation_rule_refuses_its_corrupt_file() {
         ("S5", "trailing-bytes", Box::new(|b| b.extend_from_slice(&[0, 0, 0, 0]))),
         // The second vertex's weights 0.25 / 0.75 become 0.25 / 0.5: they no longer sum to 1.
         ("S6", "not-normalised", Box::new(move |b| set(b, weights_at + 12, &0.5f32.to_le_bytes()))),
+        ("S7", "bitmap-reference", Box::new(|b| *b = with_bitmap_reference())),
         ("S8", "quality", Box::new(|b| b[10] = 4)),
         ("S9", "weight-above-one", Box::new(move |b| set(b, weights_at, &1.5f32.to_le_bytes()))),
         ("S9", "non-finite-weight", Box::new(move |b| set(b, weights_at + 4, &f32::NAN.to_le_bytes()))),
@@ -227,7 +251,7 @@ fn every_validation_rule_refuses_its_corrupt_file() {
         corpus(&file, &b);
         index.push(json!({ "file": file, "rule": rule }));
     }
-    for rule in ["S1", "S2", "S3", "S4", "S5", "S6", "S8", "S9", "S10"] {
+    for rule in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"] {
         assert!(cells.iter().any(|c| c.0 == rule), "{rule} has a cell");
     }
     corpus_json("corrupt.json", &Value::Array(index));

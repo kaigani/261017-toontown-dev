@@ -42,25 +42,19 @@ pub struct SkinPayload {
     pub weights: Vec<f32>,
 }
 
-/// The vertices of `records` in weight order (§18.3): each mesh vertex of each mesh record in order, then each bitmap
-/// reference's corners (top-left, top-right, bottom-right, bottom-left) in record order.
+/// The vertices of `records` in weight order (§18.3): each mesh record's vertices, in record order. TTSK 1.0 holds no
+/// bitmap reference (§18.2), so a kind 3 record contributes none.
 #[must_use]
 pub fn positions(records: &[Record]) -> Vec<[f32; 2]> {
-    let mut out = Vec::new();
-    for r in records {
-        match r {
+    records
+        .iter()
+        .flat_map(|r| match r {
             Record::Solid { vertices, .. } | Record::Gradient { vertices, .. } => {
-                out.extend(vertices.iter().map(|v| [v.x, v.y]));
+                vertices.iter().map(|v| [v.x, v.y]).collect::<Vec<_>>()
             }
-            Record::Bitmap { .. } => {}
-        }
-    }
-    for r in records {
-        if let Record::Bitmap { quad, .. } = r {
-            out.extend([[quad[0], quad[1]], [quad[2], quad[3]], [quad[4], quad[5]], [quad[6], quad[7]]]);
-        }
-    }
-    out
+            Record::Bitmap { .. } => Vec::new(),
+        })
+        .collect()
 }
 
 /// Encodes one skin payload.
@@ -77,6 +71,9 @@ pub fn encode_skin(p: &SkinPayload) -> Result<Vec<u8>, EncodeError> {
     }
     if p.bone_count == 0 {
         return Err(EncodeError("a skin payload needs at least one bone".into()));
+    }
+    if p.records.iter().any(|r| matches!(r, Record::Bitmap { .. })) {
+        return Err(EncodeError("TTSK 1.0 holds no bitmap reference; a bitmap skin is a grid mesh (§18.2)".into()));
     }
     let n = positions(&p.records).len();
     if n.checked_mul(p.bone_count as usize) != Some(p.weights.len()) {
@@ -176,6 +173,9 @@ pub fn decode_skin(b: &[u8]) -> Result<SkinPayload, FormatError> {
     stamp.copy_from_slice(&b[144..152]);
     let mut r = Reader { b, at: HEADER_LEN, end: b.len(), overrun: "V5" };
     let (slots, records) = read_body(&mut r, slot_count, record_count)?;
+    if records.iter().any(|r| matches!(r, Record::Bitmap { .. })) {
+        return Err(bad("S7", "a bitmap reference, which TTSK 1.0 does not hold"));
+    }
     let n = positions(&records).len();
     if n != vertex_count as usize {
         return Err(bad("S4", format!("a vertex count of {vertex_count}; the records hold {n}")));

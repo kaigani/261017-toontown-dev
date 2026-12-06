@@ -657,7 +657,7 @@ section that follows the records.
 | 58 | 2 | `u16` | flags | reserved |
 | 60 | 4 | `u32` | record count | as TTRD (§4) |
 | 64 | 4 | `u32` | bone count `B` | at least 1: the skeleton's bones, in the order of `anim.skeleton.get` (depth first, the bone group's order) |
-| 68 | 4 | `u32` | vertex count `N` | every mesh vertex of every record in record order, then each bitmap reference's four corners in record order (§18.3) |
+| 68 | 4 | `u32` | vertex count `N` | every mesh vertex of every record, in record order (§18.3) |
 | 72 | 16 | 4 × `f32` | bounds | min x, min y, max x, max y of every vertex and corner, rest-space skeleton drawing units |
 | 88 | 26 | `bytes[26]` | element id | the skin element's ULID (its id is `el_` followed by these characters) |
 | 114 | 2 | | padding | |
@@ -669,21 +669,23 @@ The colour table follows at offset 152, then the records, then the weights.
 
 ### 18.2 Records
 
-TTRD 1.0's records (§4) in painter order, with every coordinate in the skeleton's rest-space drawing units (y up):
+TTRD 1.0's mesh records (§4.1-§4.3: kinds 1 and 2) in painter order, with every coordinate in the skeleton's
+rest-space drawing units (y up). TTSK 1.0 holds no bitmap reference (kind 3, refused under S7):
 
 - **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2).
   A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
-- **Strokes** are their round-capped, round-joined outline pieces, sampled and unioned in rest space, then
-  triangulated (kind 1, vertex flag 1).
-- **Bitmaps** are cut on the quality's grid: one bitmap reference (kind 3) per grid cell, its quad the cell's corners
-  in rest space. Until bitmap pixels are transported (SI-137) a quad is drawn with its slot's colour, as in TTRD.
+- **Strokes** are their round-capped, round-joined outline pieces (the pieces the kernel's render deforms), unioned
+  in rest space, then triangulated (kind 1, vertex flag 1).
+- **Bitmaps** are cut on the quality's grid and carried as one solid mesh (kind 1): the grid's vertices row by row from
+  the image's top-left, two triangles per cell, every vertex in the image's texture slot. It is drawn in the slot's
+  mean colour, as TTRD draws a bitmap reference until bitmap pixels are transported (SI-137). A kind 3 record means
+  the whole image's corners and cannot stand for a cell, so the image coordinates of the grid come with pixel
+  transport, in a later major version.
 
 ### 18.3 Weights
 
-Immediately after the last record: `N` × `B` × `f32`, vertex by vertex, bone by bone. The vertices are counted in this
-order:
-- each mesh vertex of each kind 1 or 2 record, in record order and vertex order;
-- then each kind 3 record's corners, in record order: top-left, top-right, bottom-right, bottom-left.
+Immediately after the last record: `N` × `B` × `f32`, vertex by vertex, bone by bone, the vertices in record order
+and, within a record, in vertex order.
 
 A vertex's `B` weights are 05 §13.3's normalised weights at its rest position. They sum to 1 (within 1e-5), or are all
 zero for a point no bone reaches (it is drawn at its rest place, moved rigidly by the skeleton).
@@ -702,8 +704,9 @@ A reader validates the whole payload and refuses it with the first rule it break
    - a vector quality above 3: **S8**;
    - a bone count of 0: **S4**;
    - a bounds value not finite: **S9**.
-5. The colour table and the records under TTRD's rules (§8 steps 6 and 7), reported as TTRD's V4-V9.
-6. The vertex count differs from the vertices and corners the records hold: **S4**.
+5. The colour table and the records under TTRD's rules (§8 steps 6 and 7), reported as TTRD's V4-V9; then a record of
+   kind 3: **S7**.
+6. The vertex count differs from the vertices the records hold: **S4**.
 7. The weights: fewer or more than `N × B × 4` bytes after the last record: **S5**. A weight not finite, or outside
    0-1: **S9**. A vertex whose weights neither sum to 1 within 1e-5 nor are all zero: **S6**.
 
@@ -715,6 +718,7 @@ A reader validates the whole payload and refuses it with the first rule it break
 | S4 | a bone count of 0, or a vertex count that does not match the records |
 | S5 | a weights section of the wrong length (truncated, or bytes after the last weight) |
 | S6 | a vertex's weights that are not normalised |
+| S7 | a bitmap reference (kind 3), which TTSK 1.0 does not hold |
 | S8 | an unknown vector quality |
 | S9 | a non-finite float, or a weight outside 0-1 |
 | S10 | an id that is not 26 Crockford base-32 characters |
