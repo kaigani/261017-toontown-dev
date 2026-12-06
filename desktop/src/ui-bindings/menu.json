@@ -221,6 +221,15 @@
         },
         {
           "kind": "command",
+          "command": "edit.pasteSpecial",
+          "label": "Paste Special Again",
+          "params": {
+            "useLast": true
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
           "command": "edit.pasteAsNewElement",
           "label": "Paste as New Element",
           "enabledWithoutProject": false

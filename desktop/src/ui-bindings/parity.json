@@ -23082,6 +23082,16 @@
       ]
     },
     {
+      "id": "menu:Edit/Paste Special Again",
+      "surface": "menu",
+      "commands": [
+        "edit.pasteSpecial"
+      ],
+      "params": {
+        "useLast": true
+      }
+    },
+    {
       "id": "menu:Edit/Paste as New Element",
       "surface": "menu",
       "commands": [

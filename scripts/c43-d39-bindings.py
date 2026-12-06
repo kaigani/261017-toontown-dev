@@ -3147,6 +3147,45 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "effect": lambda b, a, k: a["selected"] == [a["current"]] and b["selected"] != a["selected"],
                  "disabled": ("menu", ["Animation", "Select Current Camera"]), "family": "scene"})
 
+    # Ruling F-102 item 5 (C62B-R1B-05; 01 §6.3 lines 570-571, 05 §15 line 1090): Edit › Paste Special Again repeats the
+    # last paste special with the same choices, without asking. Ann's path's first key (tension 0.5) is copied and
+    # pasted onto its last key with Tension alone; the last key's tension is set back to 0 and it stays selected. The
+    # real menu click pastes the tension again (0.5), leaves its position (x 1), and no dialog opens.
+    point_only = {k: k == "tension" for k in ("x", "y", "z", "tension", "continuity", "bias", "angle", "rotationPivot",
+                                               "scaleX", "scaleY", "scalePivot")}
+
+    async def pasted_once():
+        ids = path_points["ids"]
+        await cmd("anim.tool.set", {"tool": "motion"})
+        await cmd("anim.path.point.set", {"pointIds": [ids[0]], "tension": 0.5})
+        await cmd("anim.path.point.select", {"pointIds": [ids[0]], "moveCurrentFrame": False})
+        clip = (await cmd("edit.copy", {})).get("clipboard") or {}
+        if clip.get("kind") != "motionPoint":
+            raise RuntimeError(f"the copy did not take the motion point: {clip}")
+        await cmd("anim.path.point.select", {"pointIds": [ids[2]], "moveCurrentFrame": False})
+        await cmd("edit.pasteSpecial", {"options": point_only})
+        await cmd("anim.path.point.set", {"pointIds": [ids[2]], "tension": 0})
+        await focus_view("cameraView")
+
+    async def last_key():
+        pts = (await cmd("anim.path.get", {"nodeId": tree["Ann"]})).get("points") or []
+        k = next((q for q in pts if q.get("id") == path_points["ids"][2]), {})
+        dialog = t.cdp.js("document.querySelector('[role=\"dialog\"]') !== null")
+        return {"tension": k.get("tension"), "x": k.get("x"), "dialog": dialog}
+
+    async def tool_back():
+        with contextlib.suppress(Exception):
+            await cmd("anim.tool.set", {"tool": "select"})
+
+    rows.append({"name": "Edit › Paste Special Again (a motion point: the last choices, no dialog)",
+                 "spec": f"{spec_line('edit.pasteSpecial')}; 01 §6.3 lines 570-571; 05 §15 line 1090; F-102 item 5",
+                 "action": ("menu", ["Edit", "Paste Special Again"]),
+                 "expect": ("edit.pasteSpecial", {"useLast": True}), "match": has({"useLast": True}),
+                 "label": "Paste Special", "setup": tree_setup(pick("Ann"), ann_path, pasted_once), "state": last_key,
+                 "effect": lambda b, a, k: (b["tension"] == 0 and a["tension"] == 0.5 and a["x"] == b["x"] == 1
+                                            and a["dialog"] is False),
+                 "after": tool_back, "disabled": ("menu", ["Edit", "Paste Special Again"]), "family": "scene"})
+
     # ----- M6 C6.1b round 1: the staging keys (ruling F-41, F-46 item 4), the camera wedge's press (F-46 item 2) and
     # Attach to Next Object disabled with its reason (F-47 item 3) -----
     async def staging_mode():

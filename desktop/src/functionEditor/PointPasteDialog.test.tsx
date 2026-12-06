@@ -122,6 +122,24 @@ describe('Paste Special with a motion point (05 §15)', () => {
     expect(screen.queryByRole('dialog', { name: 'Paste Motion Point Properties' })).toBeNull();
   });
 
+  it('F-102 item 5: Edit › Paste Special Again (`useLast`) sends the last choices without a dialog', async () => {
+    const menu = (await import('../ui-bindings/menu.json')).default as {
+      menus: { id: string; items: { command?: string; label?: string; params?: unknown }[] }[];
+    };
+    const item = menu.menus
+      .find((m) => m.id === 'edit')
+      ?.items.find((i) => i.label === 'Paste Special Again');
+    expect(item).toMatchObject({ command: 'edit.pasteSpecial', params: { useLast: true } });
+    const h = await app(KEY_CLIP);
+    act(() => {
+      h.menu('edit.pasteSpecial', { useLast: true });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'edit.pasteSpecial')).toEqual([{ useLast: true }]);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it("F-87: a pivot row no target takes is disabled; a paste's skipped targets are reported on the status line", async () => {
     const h = await app(KEY_CLIP);
     h.handlers['motion_points'] = () => ({
