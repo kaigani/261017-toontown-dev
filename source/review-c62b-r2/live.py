@@ -123,6 +123,7 @@ async def test(t,n):
    elif n==18:
     click('functionEditor.syncFrame');await select(20);await snap('sync key20');r=rect('timeline.ruler');a=[r['x']+9*16+8,r['y']+r['height']/2];await drag(a,a);await snap('ruler10');click('functionEditor.syncFrame');await select(20);await snap('off key20')
    elif n==19:
+    await c('anim.functionEditor.view.set',{'zoomX':0.5,'zoomY':0.5});await asyncio.sleep(.5)
     for ident in ['zoomX.in','zoomX.out','zoomY.in','zoomY.out','fit','grid','grid']:
      click('functionEditor.'+ident);out.setdefault('rulerPlots',[]).append({'action':ident,'plot':fullplot()});await snap(ident)
    elif n==21:
