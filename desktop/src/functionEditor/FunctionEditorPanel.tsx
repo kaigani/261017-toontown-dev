@@ -257,6 +257,10 @@ export function FunctionEditorPanel() {
   return (
     <div
       className="function-editor"
+      // The panel fills its dock area and the plot takes what the header, the tools and the values leave (the canvas
+      // never sizes its own box: drawn at the device pixel ratio with no size of its own, it grew at every measure and
+      // pushed the values below the window; the C6.2b OS-form rows; as the Timeline's, M5 C5.1b).
+      style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, overflow: 'hidden' }}
       data-tt-role="panel"
       data-tt-id="functionEditor"
       data-tt-label="Function editor"
@@ -443,10 +447,19 @@ export function FunctionEditorPanel() {
           </button>
         </div>
       )}
-      <div className="function-editor-body" data-side={state?.view.panelSide ?? 'right'}>
-        <div className="function-editor-plot" ref={boxRef}>
+      <div
+        className="function-editor-body"
+        data-side={state?.view.panelSide ?? 'right'}
+        style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
+      >
+        <div
+          className="function-editor-plot"
+          ref={boxRef}
+          style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0 }}
+        >
           <canvas
             ref={canvasRef}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
             data-tt-role="canvas"
             data-tt-id="functionEditor.plot"
             onPointerDown={onDown}

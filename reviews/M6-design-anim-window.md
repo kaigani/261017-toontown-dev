@@ -91,6 +91,14 @@ registry commands, so the registry, the generated command files and Spec A do no
   control point: only its value, 05 §11.4), lock in time, the readout, and the panel side and toolbar visibility
   controls.
 
+- *Found by the OS-form rows (C6.2b), fixed:* the panel had no layout of its own. The plot's canvas, drawn at the
+  device pixel ratio with no CSS size, sized its own box, which grew at every measure. The panel then ran past the
+  window, and its values row (frame, value, constant) was out of reach of a real click. The panel is now a column that
+  fills its dock area; the plot takes the rest, and its canvas is positioned at 100 % of its box (the Timeline's M5
+  C5.1b layout). An OS-form row, "Function editor › the layout settles", samples the plot's size and the values'
+  place. The lists declare each option's reference (C43B-R2-03). Reshape is a preset chooser and a Reshape button,
+  because a commanded list may not have a placeholder option.
+
 ## 4. The motion path UI (05 §9.4 to §9.6; plan §7)
 
 - **The Motion tool** in the three scene views: the press and release go through `scene_gesture` and `gesture_commit`

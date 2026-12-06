@@ -1,0 +1,246 @@
+[
+  {
+    "check": "D-39 Function editor \u203a Channel: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Curve type: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Grid: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Fit: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Add key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Sync current frame: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Reshape: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Value (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset X (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset Y (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Offset Z (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Roll (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page FOV (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page FOV mode: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Camera page Velocity\u2026: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Z (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Lock in time: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Rotation (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Tension (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Continuity (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Bias (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the layout settles: runs in the OS form only (the panel's size is the window's layout, read through the webview's debugging port in the OS form)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-vch50sdr\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-vch50sdr\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  }
+]

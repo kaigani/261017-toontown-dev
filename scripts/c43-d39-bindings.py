@@ -4367,6 +4367,20 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     if rest_share and (not only or any("Timeline" in o for o in only)):
         await e2e.run_cmd(t.s, "window.panel.set", {"panelId": "timeline", "visible": True, "focus": True})
         await timeline_layout_row(t)
+    if rest_share and (not only or any("Function editor" in o for o in only)):
+        # M6 C6.2b: the function editor on a peg's rotation keys, the key at 9 selected (its values row shown).
+        rc = e2e.run_cmd
+        made = await rc(t.s, "element.create", {"type": "peg"})
+        pg = ((made.get("result") or {}).get("elementIds") or [None])[0]
+        if pg:
+            for f, v in ((1, 0), (9, 30)):
+                await rc(t.s, "anim.function.key.add", {"nodeId": pg, "channel": "rotation", "frame": f, "value": v})
+            await rc(t.s, "anim.functionEditor.open", {"nodeId": pg, "channel": "rotation"})
+            await rc(t.s, "app.context.set", {"elementId": pg, "frame": 9})
+            await rc(t.s, "anim.functionEditor.syncFrame.set", {"enabled": True})
+            await rc(t.s, "anim.functionEditor.syncFrame.set", {"enabled": False})
+            await rc(t.s, "window.panel.set", {"panelId": "functionEditor", "visible": True, "focus": True})
+        await function_editor_layout_row(t)
     if rest_share and (not only or any("browser" in o for o in only)):
         await browser_chrome_row(t)
     if rest_share:
@@ -5169,6 +5183,256 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "setup": element_page(key_), "state": editor_state,
                      "effect": (lambda k: lambda b, a, _k: a["channel"] == "velocity" and a["nodeId"] == ctx[k])(key_),
                      "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+
+    # ----- M6 C6.2b (design note 10 §3-§5): the function editor panel, the camera page and the motion point page. Each row
+    # is the person's real input on the control; the references name the node and channel the panel shows, which the
+    # MCP form's declared reference (collected on the parity fixture's node) does not, so they run in the OS form. -----
+    c62b_reason = ("the reference names the node, channel or point the panel shows, completed by the panel the person "
+                   "sees; an agent names them in the command itself")
+
+    def choose_up(ident, value):
+        async def flow():
+            t.click(ident)
+            await asyncio.sleep(0.3)
+            t.cdp.js("(() => { const s = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                     " s.focus(); })()" % json.dumps(ident))
+            key(0x26)
+            key(0x0D)
+            return f"a real click on the list, Up, Enter ({value})"
+        return flow
+
+    def seen(ident, flow):
+        # The control scrolled into the panel's view first: a short panel (the values fields, the TCB sliders) keeps it
+        # below the fold, and a real click there lands elsewhere (the first run of these rows).
+        async def go():
+            t.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']')"
+                     "?.scrollIntoView({block: 'center'})" % json.dumps(ident))
+            await asyncio.sleep(0.3)
+            return await flow()
+        return go
+
+    def slider_at(ident, fraction):
+        async def flow():
+            r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                         " if (!e) return null; const b = e.getBoundingClientRect();"
+                         " return {x: b.x + b.width * %f, y: b.y + b.height / 2}; })()" % (json.dumps(ident), fraction))
+            if not r:
+                raise RuntimeError(f"no {ident}")
+            front()
+            click_screen(*screen_of(r["x"], r["y"]))
+            return f"a real click on the slider {ident} at {fraction:.2f} of its width"
+        return flow
+
+    def editor_shown(selected):
+        async def go():
+            await fixture("peg")
+            pg = ctx["p"]
+            for f, v in ((1, 0), (9, 30)):
+                await cmd("anim.function.key.add", {"nodeId": pg, "channel": "rotation", "frame": f, "value": v})
+            await cmd("anim.functionEditor.open", {"nodeId": pg, "channel": "rotation"})
+            await cmd("anim.functionEditor.view.set", {"zoomX": 1, "zoomY": 1, "grid": True})
+            # The selected frame: the current frame through Sync (on, then off: the selection stays).
+            await cmd("app.context.set", {"elementId": pg, "frame": selected})
+            await cmd("anim.functionEditor.syncFrame.set", {"enabled": True})
+            await cmd("anim.functionEditor.syncFrame.set", {"enabled": False})
+            await cmd("window.panel.set", {"panelId": "functionEditor", "visible": True})
+            await asyncio.sleep(1.0)
+        return go
+
+    async def editor_full():
+        g = await cmd("anim.functionEditor.get", {})
+        f = (await run("anim.function.get", {"nodeId": ctx["p"], "channel": "rotation"})).get("result") or {}
+        return {"channel": g.get("channel"), "view": json.dumps(g.get("view"), sort_keys=True),
+                "sync": g.get("syncFrame"), "selected": g.get("selectedFrames"), "curve": f.get("curveType"),
+                "keys": [[k.get("frame"), k.get("value"), k.get("constantSegment"), k.get("preset")]
+                         for k in f.get("keys") or []]}
+
+    def one(command, check):
+        return lambda sent, before: (len(sent) == 1 and sent[0].get("command") == command
+                                     and bool(check(sent[0].get("params") or {})))
+
+    on_p = lambda prm: prm.get("nodeId") == ctx["p"]  # noqa: E731
+    editor_rows = (
+        ("Channel", choose("functionEditor.channel", "the next channel"), 9,
+         one("anim.functionEditor.open", lambda q: on_p(q) and q.get("channel") not in (None, "rotation")),
+         lambda b, a, k: a["channel"] != b["channel"], None),
+        # Keys added through anim.function.key.add are interpolated, and this rotation channel allows spline and
+        # interpolation (velocityBased is disabled in the list): Up to spline.
+        ("Curve type", choose_up("functionEditor.curveType", "spline"), 9,
+         one("anim.function.curveType.set", lambda q: on_p(q) and q.get("curveType") == "spline"),
+         lambda b, a, k: a["curve"] == "spline", "anim.function.curveType.set"),
+        ("Grid", clicked_only("functionEditor.grid"), 9,
+         one("anim.functionEditor.view.set", lambda q: q.get("grid") is False),
+         lambda b, a, k: a["view"] != b["view"], None),
+        ("Fit", clicked_only("functionEditor.fit"), 9,
+         one("anim.functionEditor.view.set", lambda q: q.get("fit") is True),
+         lambda b, a, k: True, None),
+        ("Add key", clicked_only("functionEditor.addKey"), 5,
+         one("anim.function.key.add", lambda q: on_p(q) and q.get("frame") == 5),
+         lambda b, a, k: len(a["keys"]) == len(b["keys"]) + 1, "anim.function.key.add"),
+        ("Delete key", clicked_only("functionEditor.deleteKey"), 9,
+         one("anim.function.key.remove", lambda q: on_p(q) and q.get("frames") == [9]),
+         lambda b, a, k: len(a["keys"]) == len(b["keys"]) - 1, "anim.function.key.remove"),
+        ("Sync current frame", clicked_only("functionEditor.syncFrame"), 9,
+         one("anim.functionEditor.syncFrame.set", lambda q: q.get("enabled") is True),
+         lambda b, a, k: a["sync"] is True and b["sync"] is not True, None),
+        # The segment after the selected key (frame 1 to 9): the last key starts none.
+        ("Reshape", clicked_only("functionEditor.reshape"), 1,
+         one("anim.function.preset.apply", lambda q: on_p(q) and isinstance(q.get("preset"), str) and q.get("frame") == 1),
+         lambda b, a, k: a["keys"] != b["keys"], "anim.function.preset.apply"),
+        ("Frame (typed)", seen("functionEditor.frame", typed_value("functionEditor.frame", "7")), 9,
+         one("anim.function.key.set", lambda q: on_p(q) and q.get("frame") == 9 and q.get("newFrame") == 7),
+         lambda b, a, k: any(x[0] == 7 for x in a["keys"]), "anim.function.key.set"),
+        ("Value (typed)", seen("functionEditor.value", typed_value("functionEditor.value", "45")), 9,
+         one("anim.function.key.set", lambda q: on_p(q) and q.get("frame") == 9 and q.get("value") == 45),
+         lambda b, a, k: any(x[0] == 9 and x[1] == 45 for x in a["keys"]), "anim.function.key.set"),
+        ("Constant segment", seen("functionEditor.constant", clicked_only("functionEditor.constant")), 9,
+         one("anim.function.key.set", lambda q: on_p(q) and q.get("constantSegment") is True),
+         lambda b, a, k: any(x[0] == 9 and x[2] is True for x in a["keys"]), "anim.function.key.set"),
+    )
+    for z, axis in (("zoomX", "X"), ("zoomY", "Y")):
+        for d_, word in (("in", "in"), ("out", "out")):
+            editor_rows += ((f"Zoom {axis} {word}", clicked_only(f"functionEditor.{z}.{d_}"), 9,
+                             one("anim.functionEditor.view.set", (lambda zz: lambda q: isinstance(q.get(zz), (int, float)))(z)),
+                             lambda b, a, k: a["view"] != b["view"], None),)
+    for name, flow, selected, check, effect, undo_of in editor_rows:
+        rows.append({"name": f"Function editor › {name}", "spec": "05 §11.2-§11.4; design note 10 §3",
+                     "action": ("none",), "custom": flow, "expect": (lambda: ("anim.functionEditor.view.set", {}))(),
+                     "sentMatch": check, **({"undoOf": undo_of} if undo_of else {"label": None}),
+                     "setup": editor_shown(selected), "state": editor_full, "effect": effect, "disabled": None,
+                     "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
+    # The camera page (05 §12.3): a camera of the peg fixture, its Element page chosen by a real click on the tab.
+    def camera_page():
+        async def go():
+            await fixture("peg")
+            # Unnamed: the kernel gives a unique default (the fixture keeps earlier rows' cameras).
+            made = await cmd("element.create", {"type": "camera"})
+            ctx["cam"] = (made.get("elementIds") or [None])[0]
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+            await cmd("app.context.set", {"elementId": ctx["cam"], "frame": 5})
+            await cmd("xsheet.currentCell.set", {"elementId": ctx["cam"], "frame": 5})
+            await asyncio.sleep(0.6)
+            t.click("properties.page.element")
+            await asyncio.sleep(0.8)
+        return go
+
+    async def camera_state():
+        c = await cmd("anim.camera.get", {"cameraId": ctx["cam"], "frame": 5})
+        g = await cmd("anim.functionEditor.get", {})
+        return {"position": c.get("position"), "roll": c.get("roll"), "fov": c.get("fov"), "fovMode": c.get("fovMode"),
+                "editor": [g.get("nodeId"), g.get("channel")]}
+
+    on_cam = lambda prm: prm.get("cameraId") == ctx["cam"]  # noqa: E731
+    camera_rows = (
+        ("Offset X (typed)", seen("properties.camera.offsetX", typed_value("properties.camera.offsetX", "2")),
+         one("anim.camera.set", lambda q: on_cam(q) and (q.get("position") or {}).get("x") == 2),
+         lambda b, a, k: (a["position"] or {}).get("x") == 2),
+        ("Offset Y (typed)", seen("properties.camera.offsetY", typed_value("properties.camera.offsetY", "-1")),
+         one("anim.camera.set", lambda q: on_cam(q) and (q.get("position") or {}).get("y") == -1),
+         lambda b, a, k: (a["position"] or {}).get("y") == -1),
+        ("Offset Z (typed)", seen("properties.camera.offsetZ", typed_value("properties.camera.offsetZ", "20")),
+         one("anim.camera.set", lambda q: on_cam(q) and (q.get("position") or {}).get("z") == 20),
+         lambda b, a, k: (a["position"] or {}).get("z") == 20),
+        ("Roll (typed)", seen("properties.camera.roll", typed_value("properties.camera.roll", "15")),
+         one("anim.camera.set", lambda q: on_cam(q) and q.get("roll") == 15), lambda b, a, k: a["roll"] == 15),
+        ("FOV (typed)", seen("properties.camera.fov", typed_value("properties.camera.fov", "60")),
+         one("anim.camera.set", lambda q: on_cam(q) and q.get("fov") == 60), lambda b, a, k: a["fov"] == 60),
+        ("FOV mode", choose("properties.camera.fovMode", "dynamic"),
+         one("anim.camera.set", lambda q: on_cam(q) and q.get("fovMode") == "dynamic"),
+         lambda b, a, k: a["fovMode"] == "dynamic"),
+    )
+    for name, flow, check, effect in camera_rows:
+        rows.append({"name": f"Properties › Camera page {name}", "spec": f"{spec_line('anim.camera.set')}; 05 §12.3",
+                     "action": ("none",), "custom": flow, "expect": (lambda: ("anim.camera.set", {}))(),
+                     "sentMatch": check, "undoOf": "anim.camera.set", "setup": camera_page(), "state": camera_state,
+                     "effect": effect, "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    rows.append({"name": "Properties › Camera page Velocity…",
+                 "spec": f"{spec_line('anim.functionEditor.open')}; 05 §10.3, §12.3; design note 10 §5",
+                 "action": ("none",), "custom": clicked_only("properties.camera.velocity"),
+                 "expect": (lambda: ("anim.functionEditor.open", {}))(),
+                 "sentMatch": lambda sent, before: [(c.get("command"), c.get("params")) for c in sent] == [
+                     ("anim.functionEditor.open", {"nodeId": ctx["cam"], "channel": "velocity"}),
+                     ("window.panel.set", {"panelId": "functionEditor", "visible": True})],
+                 "label": None, "setup": camera_page(), "state": camera_state,
+                 "effect": lambda b, a, k: a["editor"] == [ctx["cam"], "velocity"], "disabled": None, "osOnly": True,
+                 "mcpReason": tab, "family": "scene"})
+
+    # The motion point page (05 §9.4): the peg's path of three keyframes, the middle one selected; the page chosen by a
+    # real click on its tab.
+    def point_page(kind="key"):
+        async def go():
+            await fixture("peg")
+            pg = ctx["p"]
+            await cmd("anim.path.set", {"nodeId": pg, "points": [
+                {"kind": "key", "frame": 1, "x": 0, "y": 0, "z": 0},
+                {"kind": kind, "frame": 6, "x": 0.5, "y": 0.4, "z": 0},
+                {"kind": "key", "frame": 12, "x": 1, "y": 0, "z": 0}]})
+            pts = (await cmd("anim.path.get", {"nodeId": pg})).get("points") or []
+            ctx["mp"] = pts[1].get("id")
+            await cmd("anim.path.point.select", {"pointIds": [ctx["mp"]], "moveCurrentFrame": False})
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+            await asyncio.sleep(0.6)
+            t.click("properties.page.motionPoint")
+            await asyncio.sleep(0.8)
+        return go
+
+    async def point_state():
+        pts = (await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or []
+        mine = next((q for q in pts if q.get("id") == ctx.get("mp")), None) or {}
+        ev = await cmd("anim.evaluate", {"nodeIds": [ctx["p"]], "frames": [6], "include": ["animated"]})
+        an = ((((ev.get("frames") or [{}])[0].get("nodes") or [{}])[0]).get("animated")) or {}
+        return {"kind": mine.get("kind"), "frame": mine.get("frame"), "x": mine.get("x"), "y": mine.get("y"),
+                "z": mine.get("z"), "tension": mine.get("tension"), "continuity": mine.get("continuity"),
+                "bias": mine.get("bias"), "constant": mine.get("constantSegment"),
+                "rotation": an.get("rotation"), "scale": an.get("scale"), "pivot": an.get("pivot"),
+                "count": len(pts)}
+
+    on_mp = lambda prm: prm.get("pointIds") == [ctx["mp"]]  # noqa: E731
+    point_rows = (
+        ("X (typed)", typed_value("properties.motionPoint.x", "0.75"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("x") == 0.75), lambda b, a, k: a["x"] == 0.75),
+        ("Y (typed)", typed_value("properties.motionPoint.y", "0.2"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("y") == 0.2), lambda b, a, k: a["y"] == 0.2),
+        ("Z (typed)", typed_value("properties.motionPoint.z", "1"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("z") == 1), lambda b, a, k: a["z"] == 1),
+        ("Frame (typed)", typed_value("properties.motionPoint.frame", "7"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("frame") == 7), lambda b, a, k: a["frame"] == 7),
+        ("Lock in time", clicked_only("properties.motionPoint.lockInTime"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("lockInTime") is False),
+         lambda b, a, k: b["kind"] == "key" and a["kind"] == "control"),
+        ("Constant segment", clicked_only("properties.motionPoint.constantSegment"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("constantSegment") is True),
+         lambda b, a, k: a["constant"] is True),
+        ("Rotation (typed)", typed_value("properties.motionPoint.rotation", "30"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and q.get("rotation") == 30),
+         lambda b, a, k: a["rotation"] == 30),
+        ("Scale X (typed)", typed_value("properties.motionPoint.scaleX", "2"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and (q.get("scale") or {}).get("x") == 2),
+         lambda b, a, k: (a["scale"] or {}).get("x") == 2),
+        ("Scale Y (typed)", typed_value("properties.motionPoint.scaleY", "3"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and (q.get("scale") or {}).get("y") == 3),
+         lambda b, a, k: (a["scale"] or {}).get("y") == 3),
+        ("Pivot X (typed)", typed_value("properties.motionPoint.pivotX", "0.5"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and (q.get("pivot") or {}).get("x") == 0.5),
+         lambda b, a, k: (a["pivot"] or {}).get("x") == 0.5),
+        ("Pivot Y (typed)", typed_value("properties.motionPoint.pivotY", "-0.5"), "key",
+         one("anim.path.point.set", lambda q: on_mp(q) and (q.get("pivot") or {}).get("y") == -0.5),
+         lambda b, a, k: (a["pivot"] or {}).get("y") == -0.5),
+    )
+    for prop, label in (("tension", "Tension"), ("continuity", "Continuity"), ("bias", "Bias")):
+        point_rows += ((f"{label} (slider)", seen(f"properties.motionPoint.{prop}",
+                                                  slider_at(f"properties.motionPoint.{prop}", 0.75)), "control",
+                        one("anim.path.point.set", (lambda pp: lambda q: on_mp(q) and isinstance(q.get(pp), (int, float))
+                                                    and q.get(pp) > 0)(prop)),
+                        (lambda pp: lambda b, a, k: (a[pp] or 0) > (b[pp] or 0))(prop)),)
+    for name, flow, kind, check, effect in point_rows:
+        rows.append({"name": f"Properties › Motion point page {name}",
+                     "spec": f"{spec_line('anim.path.point.set')}; 05 §9.4; design note 10 §4",
+                     "action": ("none",), "custom": flow, "expect": (lambda: ("anim.path.point.set", {}))(),
+                     "sentMatch": check, "undoOf": "anim.path.point.set", "setup": point_page(kind),
+                     "state": point_state, "effect": effect, "disabled": None, "osOnly": True,
+                     "mcpReason": c62b_reason, "family": "scene"})
 
     # M5 ruling E-82 item 7 (C52B-R1-02; 04 lines 862 to 863, 1250 to 1256): Previous / Next Element in Exposure Sheet
     # (Alt+Shift+, and Alt+Shift+.: `order: "xsheet"` whatever has the focus) and Previous / Next Element ([ and ]: the
@@ -6274,6 +6538,41 @@ async def timeline_layout_row(t: Table) -> None:
           and all(x["canvasBottom"] <= x["panel"][1] and x["scroll"] <= 0 for x in samples))
     rec.update({"samples": samples, "ok": ok})
     t.run.check(ok, f"D-39 {rec['name']}: the tracks canvas keeps its size and stays inside the panel", rec)
+    t.rows.append(rec)
+    t.run.save("rows.json", t.rows)
+
+
+async def function_editor_layout_row(t: Table) -> None:
+    """M6 C6.2b: the function editor panel fills its dock area and stays inside it: its plot canvas keeps its size and
+    the values row stays inside the panel and the window. The canvas once sized its own box (drawn at the device pixel
+    ratio with no size of its own, it grew at every measure) and pushed the values below the window, where no real
+    click reaches them (the C6.2b OS-form rows). Sampled three times over two seconds."""
+    rec = {"name": "Function editor › the layout settles", "spec": "05 §11.1; design note 10 §3"}
+    if isinstance(t, McpTable):
+        reason = "the panel's size is the window's layout, read through the webview's debugging port in the OS form"
+        rec.update({"ok": True, "notRun": reason})
+        t.run.check(True, f"D-39 {rec['name']}: runs in the OS form only ({reason})", None)
+        t.rows.append(rec)
+        t.run.save("rows.json", t.rows)
+        return
+    js = ("(() => { const p = document.querySelector('[data-tt-id=\"functionEditor\"]');"
+          " const c = document.querySelector('[data-tt-id=\"functionEditor.plot\"]');"
+          " const v = document.querySelector('[data-tt-id=\"functionEditor.values\"]'); if (!p || !c) return null;"
+          " const a = p.getBoundingClientRect(), b = c.getBoundingClientRect(), w = v ? v.getBoundingClientRect() : null;"
+          " return {canvas: [Math.round(b.width), Math.round(b.height)], panelBottom: Math.round(a.bottom),"
+          " valuesBottom: w ? Math.round(w.bottom) : null, window: window.innerHeight}; })()")
+    start = time.monotonic()
+    while t.cdp.js(js) is None and time.monotonic() - start < 5.0:
+        await asyncio.sleep(0.2)
+    samples = []
+    for _ in range(3):
+        samples.append(t.cdp.js(js))
+        await asyncio.sleep(1.0)
+    ok = (all(x is not None for x in samples) and len({json.dumps(x["canvas"]) for x in samples}) == 1
+          and all(x["panelBottom"] <= x["window"] and (x["valuesBottom"] is None or x["valuesBottom"] <= x["panelBottom"])
+                  for x in samples))
+    rec.update({"samples": samples, "ok": ok})
+    t.run.check(ok, f"D-39 {rec['name']}: the plot keeps its size and the values stay inside the panel and the window", rec)
     t.rows.append(rec)
     t.run.save("rows.json", t.rows)
 

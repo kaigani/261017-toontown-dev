@@ -1,0 +1,4416 @@
+[
+  {
+    "name": "Function editor \u203a Channel",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.55
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.36
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the list, Down, Enter (the next channel)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN800T74816T8B672T84Z",
+              "channel": "scale.x"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "scale.x",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Curve type",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.41
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.36
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the list, Up, Enter (spline)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.curveType.set",
+            "params": {
+              "nodeId": "el_01K7JJN800W4KZH3MMR65NDD1Z",
+              "channel": "rotation",
+              "curveType": "spline"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Curve Type",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Curve Type",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "spline",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Grid",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.44
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.79
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.grid",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "grid": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": false, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Fit",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.39
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.78
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.fit",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "fit": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Add key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.45
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.addKey",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.add",
+            "params": {
+              "nodeId": "el_01K7JJN800PSQS1YDBD2RC2YPY",
+              "channel": "rotation",
+              "frame": 5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            5.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            5.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              5.0,
+              15.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Delete key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.39
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.deleteKey",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.remove",
+            "params": {
+              "nodeId": "el_01K7JJN800P7K9EFK4F66KYJSY",
+              "channel": "rotation",
+              "frames": [
+                9
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Sync current frame",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.32
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.syncFrame",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.syncFrame.set",
+            "params": {
+              "enabled": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": true,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Reshape",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.48
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.79
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.reshape",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.preset.apply",
+            "params": {
+              "nodeId": "el_01K7JJN8007VY7XK1HRDAMCDE7",
+              "channel": "rotation",
+              "preset": "constant",
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Reshape Curve",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Reshape Curve",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            1.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            1.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              true,
+              "constant"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Frame (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.42
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.35
+      ],
+      [
+        "0.observed",
+        1.02
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.frame, 7 typed, Enter",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800RDDRJ76WV4KAGK5H",
+              "channel": "rotation",
+              "frame": 9,
+              "newFrame": 7
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              7.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Value (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.34
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.36
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.value, 45 typed, Enter",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800CHKXYW1DN91N13SR",
+              "channel": "rotation",
+              "frame": 9,
+              "value": 45
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              45.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Constant segment",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.37
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.08
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.constant",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN8008HF88QWMMH1SJE31",
+              "channel": "rotation",
+              "frame": 9,
+              "constantSegment": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              true,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Zoom X in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.4
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.zoomX.in",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomX": 2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 2.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Zoom X out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.35
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.zoomX.out",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomX": 0.5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 0.5, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Zoom Y in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.38
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.zoomY.in",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomY": 2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 2.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Zoom Y out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.41
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on functionEditor.zoomY.out",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomY": 0.5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 1.0}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "after": {
+          "channel": "rotation",
+          "view": "{\"grid\": true, \"panelSide\": \"left\", \"showPanel\": true, \"showToolbars\": true, \"zoomX\": 1.0, \"zoomY\": 0.5}",
+          "sync": false,
+          "selected": [
+            9.0
+          ],
+          "curve": "interpolation",
+          "keys": [
+            [
+              1.0,
+              0.0,
+              false,
+              "linear"
+            ],
+            [
+              9.0,
+              30.0,
+              false,
+              "linear"
+            ]
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page Offset X (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.49
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.36
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.offsetX, 2 typed, Enter",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN800CAEFCJ15PTWD6EZM",
+              "position": {
+                "x": 2,
+                "y": 0,
+                "z": 16
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800CAEFCJ15PTWD6EZM",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 2.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800CAEFCJ15PTWD6EZM",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Y (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.58
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.35
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.offsetY, -1 typed, Enter",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN800XWQQHBPGXHBZ4E7K",
+              "position": {
+                "x": 0,
+                "y": -1,
+                "z": 16
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800XWQQHBPGXHBZ4E7K",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": -1.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800XWQQHBPGXHBZ4E7K",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page Offset Z (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.01
+      ],
+      [
+        "setup",
+        2.57
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.37
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.offsetZ, 20 typed, Enter",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN800ERM4R0SG3PF0AVH2",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 20
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800ERM4R0SG3PF0AVH2",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 20.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800ERM4R0SG3PF0AVH2",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page Roll (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.57
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.35
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.roll, 15 typed, Enter",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN80054V94HAT6S0NNF9N",
+              "roll": 15
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN80054V94HAT6S0NNF9N",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 15.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN80054V94HAT6S0NNF9N",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page FOV (typed)",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.55
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.35
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.fov, 60 typed, Enter",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN800H505P2F2Z0BT3Z7N",
+              "fov": 60
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800H505P2F2Z0BT3Z7N",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 60.0,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800H505P2F2Z0BT3Z7N",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page FOV mode",
+    "spec": "spec/05_scene_planning.md:1281; 05 \u00a712.3",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.56
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.34
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the list, Down, Enter (dynamic)",
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01K7JJN800FQRV5S2ZYQDR79QX",
+              "fovMode": "dynamic"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN800FQRV5S2ZYQDR79QX",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "dynamic",
+          "editor": [
+            "el_01K7JJN800FQRV5S2ZYQDR79QX",
+            "rotation"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Camera page Velocity\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3, \u00a712.3; design note 10 \u00a75",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.58
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.camera.velocity",
+        "expected": {
+          "command": "anim.functionEditor.open",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN8001EPMNAGFHQQQ18DF",
+              "channel": "velocity"
+            }
+          },
+          {
+            "command": "window.panel.set",
+            "params": {
+              "panelId": "functionEditor",
+              "visible": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN8001EPMNAGFHQQQ18DF",
+            "rotation"
+          ]
+        },
+        "after": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 16.0
+          },
+          "roll": 0.0,
+          "fov": 41.11209043916693,
+          "fovMode": "static",
+          "editor": [
+            "el_01K7JJN8001EPMNAGFHQQQ18DF",
+            "velocity"
+          ]
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.54
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.06
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.x, 0.75 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803WDE13WYPKQAXM7PQ/mp_01K7JJN801VC263M1EBKC295JE"
+              ],
+              "x": 0.75
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.75,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.5
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.05
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.y, 0.2 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803XG6R0YFCYKAPHG4A/mp_01K7JJN801SYMSHDHXC4H04VEB"
+              ],
+              "y": 0.2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.2,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Z (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.52
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.04
+      ],
+      [
+        "0.observed",
+        1.02
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.z, 1 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803XJ1NDKJYSFQGQ5XS/mp_01K7JJN801K3WQJ4Y111E4PYN6"
+              ],
+              "z": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 1.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Frame (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.52
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.04
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.frame, 7 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803P3VW7QBK3RTTWF0A/mp_01K7JJN80112JBS6AFY6APG5QK"
+              ],
+              "frame": 7
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 7.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Lock in time",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.5
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.lockInTime",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8037WYD9FEGXYTH1W9J/mp_01K7JJN8013VPKA8Q53PDW5X93"
+              ],
+              "lockInTime": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "control",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Constant segment",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.48
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.77
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.constantSegment",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803E6ZWPDHSTFHE8XKY/mp_01K7JJN801A423VJYAMB1F25X4"
+              ],
+              "constantSegment": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": true,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Rotation (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.55
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.05
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.rotation, 30 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803B0YDQYJ8XE04YYHT/mp_01K7JJN801FSDE94Z0Y3GV936Q"
+              ],
+              "rotation": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 30.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.54
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.04
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.scaleX, 2 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803KY4FMBJWDEKZ8DBY/mp_01K7JJN8013ENTH7YXVMJPX1EX"
+              ],
+              "scale": {
+                "x": 2,
+                "y": 1
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 2.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.62
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.04
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.scaleY, 3 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8031E3YNCH4W8EQDHPT/mp_01K7JJN801XGEF6WFT4B5AM0T7"
+              ],
+              "scale": {
+                "x": 1,
+                "y": 3
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 3.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.51
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.05
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.pivotX, 0.5 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803YAJMBWPD3CZM3A9R/mp_01K7JJN8016YPYDBAQ64Q2RDVZ"
+              ],
+              "pivot": {
+                "x": 0.5,
+                "y": 0
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.5,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.51
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.06
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on properties.motionPoint.pivotY, -0.5 typed, Enter",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN80381A7J7VAN4JDC5B3/mp_01K7JJN801QEMBY170RFDNHCJH"
+              ],
+              "pivot": {
+                "x": 0,
+                "y": -0.5
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "key",
+          "frame": 6.0,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": false,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": -0.5
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Tension (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.51
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.38
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the slider properties.motionPoint.tension at 0.75 of its width",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803B9YP8RHPVYBAFXCZ/mp_01K7JJN801NAMHRFKQJ1KZ17DN"
+              ],
+              "tension": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "control",
+          "frame": 6.5,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "control",
+          "frame": 6.5,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.63,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Continuity (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.55
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.39
+      ],
+      [
+        "0.observed",
+        1.01
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the slider properties.motionPoint.continuity at 0.75 of its width",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803WT4GGC9HRQP3W47A/mp_01K7JJN801ZRWPQY4XNGY3BWP9"
+              ],
+              "continuity": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "control",
+          "frame": 6.5,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "control",
+          "frame": 6.5,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.63,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Motion point page Bias (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "action": [
+      "none"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.49
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        1.38
+      ],
+      [
+        "0.observed",
+        1.0
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "a real click on the slider properties.motionPoint.bias at 0.75 of its width",
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8031D0NDN9HQSTV98DK/mp_01K7JJN801MS0D3XNXRQH4DC3C"
+              ],
+              "bias": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "before": {
+          "kind": "control",
+          "frame": 6.5,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.0,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "after": {
+          "kind": "control",
+          "frame": 6.36,
+          "x": 0.5,
+          "y": 0.4,
+          "z": 0.0,
+          "tension": 0.0,
+          "continuity": 0.0,
+          "bias": 0.63,
+          "constant": null,
+          "rotation": 0.0,
+          "scale": {
+            "x": 1.0,
+            "y": 1.0
+          },
+          "pivot": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "count": 3
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a the layout settles",
+    "spec": "05 \u00a711.1; design note 10 \u00a73",
+    "samples": [
+      {
+        "canvas": [
+          830,
+          295
+        ],
+        "panelBottom": 771,
+        "valuesBottom": 771,
+        "window": 800
+      },
+      {
+        "canvas": [
+          830,
+          295
+        ],
+        "panelBottom": 771,
+        "valuesBottom": 771,
+        "window": 800
+      },
+      {
+        "canvas": [
+          830,
+          295
+        ],
+        "panelBottom": 771,
+        "valuesBottom": 771,
+        "window": 800
+      }
+    ],
+    "ok": true
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1,
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "os",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-1rs1an74\\D39-recent.animpkg",
+    "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-1rs1an74\\D39-recent.animpkg",
+    "before": "",
+    "afterClose": "",
+    "sent": [],
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "os",
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "onStatusBar": [
+      "Status Bar",
+      "Status Bar"
+    ],
+    "onEffectsInViews": [
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "before": [
+      "",
+      ""
+    ],
+    "afterClose": [
+      "",
+      ""
+    ],
+    "sent": [],
+    "ok": true
+  }
+]
