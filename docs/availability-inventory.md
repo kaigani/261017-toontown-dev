@@ -129,6 +129,10 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.camera.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `anim.camera.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
 | `anim.camera.current.get` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.get` | `command.disabled` | execution | no current scene (the camera page's read, M6 C6.2b) | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
+| `anim.camera.get` | `anim.frameInvalid` | parameter | the frame the caller gives is outside 1-100000 |  |
+| `anim.camera.get` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
+| `anim.camera.get` | `anim.valueOutOfRange` | execution | the camera's evaluation at the frame reaches a value out of range |  |
 | `anim.camera.current.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.list` | `command.disabled` | precheck | nothing selected, or no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `anim.camera.select` | `anim.notFound` | precheck | the current scene has no current camera | untestable: every scene is created with a camera that is current (05 §2.7), and a scene's last camera cannot be deleted (`anim.lastCamera`) |
