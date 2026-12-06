@@ -49,12 +49,12 @@ pub(crate) fn next_object(doc: &Document, id: &Id) -> Option<Id> {
 // ----- keepWorld ------------------------------------------------------------------------------------------------------
 
 /// A node's world matrix and effective local values at a frame, before a reparenting.
-pub(crate) struct Before {
+struct Before {
     id: Id,
     world: Mat4,
 }
 
-pub(crate) fn worlds(doc: &Document, ids: &[Id], frame: f64) -> Result<Vec<Before>, CommandError> {
+fn worlds(doc: &Document, ids: &[Id], frame: f64) -> Result<Vec<Before>, CommandError> {
     let mut ev = evaluator(doc, "keeping the world placement");
     ids.iter().map(|id| Ok(Before { id: id.clone(), world: ev.world(id, frame).map_err(eval_error)? })).collect()
 }
@@ -71,7 +71,7 @@ fn wrap(d: f64) -> f64 {
 
 /// Stages the static corrections that keep each node's world matrix at `frame` (05 line 531; SI-233: the correction goes
 /// to the static values only). Returns whether any node could only be approximated.
-pub(crate) fn keep_world(cx: &mut Cx, before: &[Before], frame: f64) -> Result<bool, CommandError> {
+fn keep_world(cx: &mut Cx, before: &[Before], frame: f64) -> Result<bool, CommandError> {
     let doc = cx.document()?.clone();
     let mut ev = evaluator(&doc, "keeping the world placement");
     let mut changes = Changes::default();

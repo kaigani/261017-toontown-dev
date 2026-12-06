@@ -3369,6 +3369,108 @@
   "specExamples": []
  },
  {
+  "id": "anim.bone.create",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.create parameters",
+   "type": "object",
+   "properties": {
+    "skeletonId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "parentBoneId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "root": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ],
+     "additionalProperties": false
+    },
+    "tip": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ],
+     "additionalProperties": false
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 65536
+    }
+   },
+   "required": [
+    "skeletonId",
+    "tip"
+   ],
+   "additionalProperties": false,
+   "x-spec": "`skeletonId: id; parentBoneId?: id; root?: point; tip: point; name?: string`"
+  },
+  "result": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.create result",
+   "type": "object",
+   "properties": {
+    "boneId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    }
+   },
+   "required": [
+    "boneId"
+   ],
+   "x-spec": "`{boneId}`",
+   "additionalProperties": false
+  },
+  "samples": {
+   "params": {
+    "skeletonId": "scene:#1",
+    "parentBoneId": "scene:#1",
+    "root": {
+     "x": 1,
+     "y": 1
+    },
+    "tip": {
+     "x": 1,
+     "y": 1
+    },
+    "name": "example"
+   },
+   "result": {
+    "boneId": "scene:#1"
+   }
+  },
+  "placeholders": [],
+  "specExamples": []
+ },
+ {
   "id": "anim.bone.delete",
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3594,6 +3696,131 @@
   "specExamples": []
  },
  {
+  "id": "anim.bone.pose.set",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.pose.set parameters",
+   "type": "object",
+   "properties": {
+    "frame": {
+     "type": "integer"
+    },
+    "bones": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "boneId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "object ID or path reference (10 §3)"
+       },
+       "rotation": {
+        "type": "number"
+       },
+       "length": {
+        "type": "number",
+        "minimum": 0.01
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "boneId"
+      ],
+      "additionalProperties": false
+     },
+     "maxItems": 100000
+    },
+    "rotationSpace": {
+     "type": "string",
+     "enum": [
+      "local",
+      "skeleton"
+     ],
+     "default": "local"
+    }
+   },
+   "required": [
+    "bones"
+   ],
+   "additionalProperties": false,
+   "x-spec": "`frame?: int; bones: [object {boneId, rotation?, length?, x?, y?}]; rotationSpace: enum \"local\"|\"skeleton\" = \"local\"`"
+  },
+  "result": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.pose.set result",
+   "type": "object",
+   "properties": {
+    "keyed": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "boneId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "object ID or path reference (10 §3)"
+       },
+       "channels": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 65536
+        },
+        "maxItems": 100000
+       }
+      },
+      "required": [
+       "boneId",
+       "channels"
+      ],
+      "additionalProperties": false
+     },
+     "maxItems": 100000
+    }
+   },
+   "required": [
+    "keyed"
+   ],
+   "x-spec": "`{keyed: [{boneId, channels[]}]}`",
+   "additionalProperties": false
+  },
+  "samples": {
+   "params": {
+    "frame": 1,
+    "bones": [
+     {
+      "boneId": "scene:#1",
+      "rotation": 1,
+      "length": 1,
+      "x": 1,
+      "y": 1
+     }
+    ],
+    "rotationSpace": "local"
+   },
+   "result": {
+    "keyed": [
+     {
+      "boneId": "scene:#1",
+      "channels": [
+       "example"
+      ]
+     }
+    ]
+   }
+  },
+  "placeholders": [],
+  "specExamples": []
+ },
+ {
   "id": "anim.bone.reach.apply",
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3706,6 +3933,152 @@
     ],
     "reached": true,
     "error": 1
+   }
+  },
+  "placeholders": [],
+  "specExamples": []
+ },
+ {
+  "id": "anim.bone.rest.set",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.rest.set parameters",
+   "type": "object",
+   "properties": {
+    "boneId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "rotation": {
+     "type": "number"
+    },
+    "length": {
+     "type": "number",
+     "minimum": 0.01
+    }
+   },
+   "required": [
+    "boneId"
+   ],
+   "additionalProperties": false,
+   "x-spec": "`boneId: id; x?: number; y?: number; rotation?: number; length?: number (0.01..)`"
+  },
+  "result": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.bone.rest.set result",
+   "type": "object",
+   "properties": {
+    "boneId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    }
+   },
+   "required": [
+    "boneId"
+   ],
+   "x-spec": "`{boneId}`",
+   "additionalProperties": false
+  },
+  "samples": {
+   "params": {
+    "boneId": "scene:#1",
+    "x": 1,
+    "y": 1,
+    "rotation": 1,
+    "length": 1
+   },
+   "result": {
+    "boneId": "scene:#1"
+   }
+  },
+  "placeholders": [],
+  "specExamples": []
+ },
+ {
+  "id": "anim.skeleton.create",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.skeleton.create parameters",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "maxLength": 65536
+    },
+    "parentId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "skinIds": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "object ID or path reference (10 §3)"
+     },
+     "maxItems": 100000
+    }
+   },
+   "additionalProperties": false,
+   "x-spec": "`name?: string; parentId?: id; skinIds?: [id]`"
+  },
+  "result": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.skeleton.create result",
+   "type": "object",
+   "properties": {
+    "skeletonId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "boneGroupId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "skinGroupId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    }
+   },
+   "required": [
+    "skeletonId",
+    "boneGroupId",
+    "skinGroupId"
+   ],
+   "x-spec": "`{skeletonId, boneGroupId, skinGroupId}`",
+   "additionalProperties": false
+  },
+  "samples": {
+   "params": {
+    "name": "example",
+    "parentId": "scene:#1",
+    "skinIds": [
+     "scene:#1"
+    ]
+   },
+   "result": {
+    "skeletonId": "scene:#1",
+    "boneGroupId": "scene:#1",
+    "skinGroupId": "scene:#1"
    }
   },
   "placeholders": [],
@@ -3893,6 +4266,314 @@
   },
   "placeholders": [],
   "specExamples": []
+ },
+ {
+  "id": "anim.skeleton.get",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.skeleton.get parameters",
+   "type": "object",
+   "properties": {
+    "skeletonId": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "object ID or path reference (10 §3)"
+    },
+    "frame": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "skeletonId"
+   ],
+   "additionalProperties": false,
+   "x-spec": "`skeletonId: id; frame?: int`"
+  },
+  "result": {
+   "$ref": "#/$defs/spec.Skeleton",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "title": "anim.skeleton.get result",
+   "x-spec": "`Skeleton` (§19.4)",
+   "$defs": {
+    "spec.Skeleton": {
+     "type": "object",
+     "properties": {
+      "skeletonId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "object ID or path reference (10 §3)"
+      },
+      "boneGroupId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "object ID or path reference (10 §3)"
+      },
+      "skinGroupId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096,
+       "description": "object ID or path reference (10 §3)"
+      },
+      "skinIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "object ID or path reference (10 §3)"
+       },
+       "maxItems": 100000
+      },
+      "vectorQuality": {
+       "type": "string",
+       "maxLength": 65536
+      },
+      "bones": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "object ID or path reference (10 §3)"
+         },
+         "name": {
+          "type": "string",
+          "maxLength": 65536
+         },
+         "parentBoneId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "object ID or path reference (10 §3)"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "rest": {
+          "type": "object",
+          "properties": {
+           "x": {
+            "type": "number"
+           },
+           "y": {
+            "type": "number"
+           },
+           "rotation": {
+            "type": "number"
+           },
+           "length": {
+            "type": "integer"
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "x",
+           "y",
+           "rotation",
+           "length"
+          ]
+         },
+         "current": {
+          "type": "object",
+          "properties": {
+           "x": {
+            "type": "number"
+           },
+           "y": {
+            "type": "number"
+           },
+           "rotation": {
+            "type": "number"
+           },
+           "length": {
+            "type": "integer"
+           },
+           "rootWorld": {
+            "type": "object",
+            "properties": {
+             "x": {
+              "type": "number"
+             },
+             "y": {
+              "type": "number"
+             }
+            },
+            "additionalProperties": false,
+            "required": [
+             "x",
+             "y"
+            ]
+           },
+           "tipWorld": {
+            "type": "object",
+            "properties": {
+             "x": {
+              "type": "number"
+             },
+             "y": {
+              "type": "number"
+             }
+            },
+            "additionalProperties": false,
+            "required": [
+             "x",
+             "y"
+            ]
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "x",
+           "y",
+           "rotation",
+           "length",
+           "rootWorld",
+           "tipWorld"
+          ]
+         },
+         "influence": {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "maxLength": 65536
+           }
+          },
+          "additionalProperties": false,
+          "required": [
+           "type"
+          ]
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "name",
+         "parentBoneId",
+         "rest",
+         "current",
+         "influence"
+        ]
+       },
+       "maxItems": 100000
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "skeletonId",
+      "boneGroupId",
+      "skinGroupId",
+      "skinIds",
+      "vectorQuality",
+      "bones"
+     ],
+     "x-specSection": "05"
+    }
+   }
+  },
+  "samples": {
+   "params": {
+    "skeletonId": "scene:#1",
+    "frame": 1
+   },
+   "result": {
+    "skeletonId": "scene:#1",
+    "boneGroupId": "scene:#1",
+    "skinGroupId": "scene:#1",
+    "skinIds": [
+     "scene:#1"
+    ],
+    "vectorQuality": "example",
+    "bones": [
+     {
+      "id": "scene:#1",
+      "name": "example",
+      "parentBoneId": "scene:#1",
+      "rest": {
+       "x": 1,
+       "y": 1,
+       "rotation": 1,
+       "length": 1
+      },
+      "current": {
+       "x": 1,
+       "y": 1,
+       "rotation": 1,
+       "length": 1,
+       "rootWorld": {
+        "x": 1,
+        "y": 1
+       },
+       "tipWorld": {
+        "x": 1,
+        "y": 1
+       }
+      },
+      "influence": {
+       "type": "example"
+      }
+     }
+    ]
+   }
+  },
+  "placeholders": [],
+  "specExamples": [
+   {
+    "part": "result",
+    "type": "spec.Skeleton",
+    "section": "05",
+    "literal": true,
+    "value": {
+     "skeletonId": "s1",
+     "boneGroupId": "g1",
+     "skinGroupId": "g2",
+     "skinIds": [
+      "e7"
+     ],
+     "vectorQuality": "medium",
+     "bones": [
+      {
+       "id": "b1",
+       "name": "Bone 1",
+       "parentBoneId": null,
+       "rest": {
+        "x": 0,
+        "y": -2,
+        "rotation": 90,
+        "length": 2
+       },
+       "current": {
+        "x": 0,
+        "y": -2,
+        "rotation": 80,
+        "length": 2,
+        "rootWorld": {
+         "x": 0,
+         "y": -2
+        },
+        "tipWorld": {
+         "x": 0.35,
+         "y": -0.03
+        }
+       },
+       "influence": {
+        "type": "infinite"
+       }
+      }
+     ]
+    }
+   }
+  ]
  },
  {
   "id": "anim.skeleton.restPose.apply",
