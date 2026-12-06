@@ -127,7 +127,20 @@ async def test(t,n):
      cid=cam.get('cameraId') or cam.get('elementIds',[None])[0]
      for node,page,prefix in [(pg,'peg','peg'),(el,'element','element'),(cid,'element','camera')]:
       await c('app.context.set',{'elementId':node,'frame':1});await c('xsheet.currentCell.set',{'elementId':node,'frame':1});await asyncio.sleep(.4);click('properties.page.'+page);click('properties.'+prefix+'.velocity');await asyncio.sleep(.4);await state('velocity '+prefix)
-   elif n in [11,12]:out['note']='Procedure not implemented; no claim of live coverage.'
+   elif n in [11,12]:
+    await c('window.panel.set',{'panelId':'functionEditor','visible':False});await c('window.panel.set',{'panelId':'properties','visible':True});await c('edit.selection.set',{'context':'staging','ids':[pg]});await c('view.active.set',{'viewId':'cameraView'});await c('view.zoom.set',{'viewId':'cameraView','zoom':0.25});await asyncio.sleep(.5);click('animationTools.motion');await asyncio.sleep(.6)
+    def canvas():return json.loads(js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value')"))
+    out['canvasBefore']=canvas()
+    async def pathstate(label):
+     out['checks'].append({'label':label,'path':await c('anim.path.get',{'nodeId':pg}),'selection':await c('edit.selection.get',{'context':'functionEditor'}),'app':await c('app.state.get',{}),'ui':js('document.body.innerText.slice(-3500)'),'history':await c('edit.history.get',{'limit':4})})
+    pts=canvas()['motionPoints'];r=rect('cameraView.canvas');k=next(q for q in pts if q['frame']==10);a=[r['x']+k['at'][0],r['y']+k['at'][1]];await drag(a,a);await pathstate('click key')
+    if n==11:
+     import base64
+     shot=t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data'];(t.work/'motion.png').write_bytes(base64.b64decode(shot));out['captureRuntime']=str(t.work/'motion.png')
+     await drag(a,[a[0]+32,a[1]+16]);await pathstate('drag point');old.key(0x2e);await asyncio.sleep(.5);await pathstate('delete point');out['elementsAfterDelete']=await c('element.list',{})
+    else:
+     for item in ['next','previous','previous','next','next']:
+      r=rect('cameraView.canvas');move(r['x']+r['width']*.4,r['y']+r['height']*.4);D.front();D.u32.mouse_event(8,0,0,0,0);D.u32.mouse_event(16,0,0,0,0);await asyncio.sleep(.3);click('cameraView.sceneMenu.motionPoint.'+item);await asyncio.sleep(.4);await pathstate(item)
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
   try:button(False)
