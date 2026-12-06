@@ -13,7 +13,14 @@
 // - the handle angle and length fields, a control point's selection and value, Lock in time, the pan tool, the readout,
 //   and the editing panel's and tool bars' show / hide and side (item 7);
 // - Escape and a lost capture cancel every plot gesture: nothing committed, the preview cleared (item 8; F-101 item 1).
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 
 import { distanceField, useDistanceUnits } from '../panels/useDistanceUnits';
 import { AXES, tidy, UNIT_FACTOR, type Axis } from '../panels/transformModel';
@@ -37,7 +44,17 @@ import {
   type Grabbed,
   type ListedChannel,
 } from './editor';
-import { atFrame, drawPlot, frameAt, hitTest, parsePlot, plotSummary, valueAt, type Plot, type PlotHit } from './plot';
+import {
+  atFrame,
+  drawPlot,
+  frameAt,
+  hitTest,
+  parsePlot,
+  plotSummary,
+  valueAt,
+  type Plot,
+  type PlotHit,
+} from './plot';
 
 interface Grab {
   readonly hit: PlotHit;

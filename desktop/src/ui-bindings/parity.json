@@ -26773,6 +26773,10 @@
     },
     {
       "command": "timeline.currentFrame.set",
+      "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "timeline.currentFrame.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -29182,6 +29186,12 @@
       ]
     },
     {
+      "command": "anim.camera.select",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "anim.camera.set",
       "files": [
         "desktop/src/panels/CameraFields.tsx"
@@ -29580,6 +29590,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/Toolbars.tsx",
@@ -32594,6 +32605,7 @@
     {
       "command": "timeline.currentFrame.set",
       "files": [
+        "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/timeline/dialogOpen.tsx"

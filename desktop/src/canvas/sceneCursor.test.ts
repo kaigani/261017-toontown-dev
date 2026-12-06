@@ -32,7 +32,7 @@ const furniture = (tool: string, extra: Partial<StagingFurniture> = {}): Staging
 });
 
 describe('the scene hover cursor', () => {
-  it("Record (form 1.8; F-102 item 2): the rotation handle above the box and the corner zone show the rotate cursor", () => {
+  it('Record (form 1.8; F-102 item 2): the rotation handle above the box and the corner zone show the rotate cursor', () => {
     const f = furniture('scene:record');
     const withHandle: StagingFurniture = {
       ...f,
