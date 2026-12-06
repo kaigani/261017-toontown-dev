@@ -10,7 +10,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
-import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
+import {
+  createScriptedHost,
+  fail,
+  NO_PROJECT_STATE,
+  ok,
+  type ScriptedHost,
+} from '../test-support/scriptedHost';
 
 afterEach(cleanup);
 
@@ -540,5 +546,44 @@ describe('the plot gestures (F-99, F-101)', () => {
     expect(Math.hypot(r.dt, r.dv)).toBeCloseTo(10 / 3, 6);
     expect(r.dt).toBeGreaterThan(0);
     expect(r.dv).toBeGreaterThan(0);
+  });
+
+  it("F-101 step 7: after refused field values, a click on Constant segment sets the segment (the reviewer's sequence)", async () => {
+    const h = await mount(
+      { selectedFrames: [20] },
+      {
+        'anim.function.key.set': (p: unknown) =>
+          (p as { newFrame?: unknown }).newFrame === 30
+            ? fail('anim.keyExists', 'a key exists at frame 30', { frame: 30 })
+            : ok({ modifiedIds: [] }),
+      },
+    );
+    const field = (id: string) =>
+      waitFor(() => {
+        const f = document.querySelector(`[data-tt-id="functionEditor.${id}"]`);
+        if (!(f instanceof HTMLInputElement)) throw new Error(`no ${id}`);
+        return f;
+      });
+    const value = await field('value');
+    fireEvent.change(value, { target: { value: 'abc' } });
+    fireEvent.keyDown(value, { key: 'Enter' });
+    const frame = await field('frame');
+    fireEvent.change(frame, { target: { value: '30' } });
+    fireEvent.keyDown(frame, { key: 'Enter' });
+    // The refused frame returns the field to the key's own frame.
+    await waitFor(() => {
+      expect(frame.value).toBe('20');
+    });
+    const constant = await field('constant');
+    fireEvent.blur(frame);
+    fireEvent.click(constant);
+    await waitFor(() => {
+      expect(sent(h, 'anim.function.key.set')).toContainEqual({
+        nodeId: 'el_bob',
+        channel: 'rotation',
+        frame: 20,
+        constantSegment: true,
+      });
+    });
   });
 });

@@ -5872,6 +5872,37 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "disabled": None, "osOnly": True,
                  "mcpReason": "the header is the window's text; an agent reads anim.functionEditor.get", "family": "scene"})
 
+    # Step 7 (05 line 835), the reviewer's own sequence: the key at 9 selected; "abc" typed in Value (refused at the
+    # field), 20 typed in Frame (refused: the key at 20 is there), then a real click on Constant segment. The click
+    # must set the segment whatever the fields' refusals left on screen.
+    def editor_three_keys():
+        async def go():
+            await editor_shown(9)()
+            await cmd("anim.function.key.add", {"nodeId": ctx["p"], "channel": "rotation", "frame": 20, "value": 10})
+            await asyncio.sleep(0.8)
+        return go
+
+    async def refusals_then_constant():
+        await typed_value("functionEditor.value", "abc")()
+        await asyncio.sleep(0.6)
+        await typed_value("functionEditor.frame", "20")()
+        await asyncio.sleep(0.8)
+        seen_ = t.cdp.js("(() => { const v = document.querySelector('[data-tt-id=\"functionEditor.values\"]');"
+                         " const f = document.querySelector('[data-tt-id=\"functionEditor.frame\"]');"
+                         " return {values: v ? v.textContent : null, frame: f ? f.value : null}; })()")
+        t.click("functionEditor.constant")
+        await asyncio.sleep(0.8)
+        return f"'abc' and Enter in Value, '20' and Enter in Frame (the panel then: {seen_}), a real click on Constant segment"
+
+    rows.append({"name": "Function editor › Constant segment after refused field values (the reviewer's sequence)",
+                 "spec": "05 line 835; 05 line 834 (values commit on confirm); E-53; F-101 step 7",
+                 "action": ("none",), "custom": refusals_then_constant, "expect": None,
+                 "sentMatch": lambda sent, before: any((c.get("params") or {}).get("constantSegment") is True
+                                                       for c in sent if c.get("command") == "anim.function.key.set"),
+                 "undoOf": "anim.function.key.set", "setup": editor_three_keys(), "state": editor_full,
+                 "effect": lambda b, a, k: any(x[0] == 9 and x[2] is True for x in a["keys"]),
+                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
     # Step 2 (05 line 830): the motion path's curve type selector is shown with every type disabled (the path has no
     # curve type: anim.function.list answers null and no allowed type).
     async def path_selector_state():

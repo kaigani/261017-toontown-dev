@@ -342,6 +342,11 @@ export function FunctionEditorPanel() {
     : {};
   const run = (command: string, params: Record<string, unknown>) =>
     actions.run(command, state ? { nodeId: state.nodeId, channel: fn, ...params } : params);
+  // A value the person typed in a field (ruling E-53): a refusal goes to the field and the status line, never to a
+  // message box (found with real input, F-101 step 7: `run`'s message box held the refused Frame on screen and took
+  // the next click, so Constant segment did nothing).
+  const typed = (command: string, params: Record<string, unknown>) =>
+    actions.submitTyped(command, state ? { nodeId: state.nodeId, channel: fn, ...params } : params);
   const projectionAxis = ((state?.projection ?? '') || 'x') as 'x' | 'y' | 'z';
   /** A control point's value commit: its own coordinate (the effective value less the static offset). */
   const setPoint = (id: string, effective: number) => {
@@ -543,7 +548,7 @@ export function FunctionEditorPanel() {
           disabled={!spline || !o}
           disabledReason="handles are shown for spline keys only (05 line 834)"
           onCommit={(v) =>
-            run('anim.function.key.set', {
+            typed('anim.function.key.set', {
               frame: selectedKey.frame,
               [which]: handleOffset(
                 member === 'angle' ? v : f.angle,
@@ -581,7 +586,7 @@ export function FunctionEditorPanel() {
             value={selectedKey.frame}
             range={{ min: 1, integer: true }}
             command="anim.function.key.set"
-            onCommit={(v) => run('anim.function.key.set', { frame: selectedKey.frame, newFrame: v })}
+            onCommit={(v) => typed('anim.function.key.set', { frame: selectedKey.frame, newFrame: v })}
           />
           <NumericField
             id="functionEditor.value"
@@ -595,7 +600,7 @@ export function FunctionEditorPanel() {
             onCommit={(v) =>
               offset === null
                 ? Promise.resolve(null)
-                : run('anim.function.key.set', {
+                : typed('anim.function.key.set', {
                     frame: selectedKey.frame,
                     value: (dist ? dist.stored(v) : v) - offset,
                   })
@@ -643,7 +648,7 @@ export function FunctionEditorPanel() {
             onCommit={(v) =>
               offset === null
                 ? Promise.resolve(null)
-                : actions.run('anim.path.point.set', {
+                : actions.submitTyped('anim.path.point.set', {
                     pointIds: [selectedPoint.id],
                     [projectionAxis]: (dist ? dist.stored(v) : v) - offset,
                   })
