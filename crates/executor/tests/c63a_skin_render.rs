@@ -130,3 +130,129 @@ fn a_deformed_render_repeats_exactly() {
     let b = frame1(&h);
     assert_eq!(a.png, b.png);
 }
+
+mod c13_support;
+
+use serde_json::Value;
+use tt_model::change::PatchOp;
+use tt_model::document::EntryKey;
+
+fn image() -> (u32, u32, Vec<u8>) {
+    let (w, h) = (8u32, 4u32);
+    let mut px = Vec::new();
+    for y in 0..h {
+        for x in 0..w {
+            if (x, y) == (5, 2) {
+                px.extend([0, 0, 0, 0]);
+            } else {
+                px.extend([u8::try_from(20 + x * 25).unwrap(), u8::try_from(30 + y * 50).unwrap(), 200, 255]);
+            }
+        }
+    }
+    (w, h, px)
+}
+
+fn replace(path: &str, value: Value) -> PatchOp {
+    PatchOp {
+        op: "replace",
+        from: None,
+        path: path.into(),
+        range: None,
+        value: Some(value),
+        old_value: None,
+        elided: false,
+    }
+}
+
+/// Opens the fixture with its image element's bitmap replaced by the test image at native size, its top-left on output
+/// pixel (`k`, `m`) of a render at the camera size.
+fn open_with_bitmap(k: u32, m: u32) -> (ExecutorHandle, String, String) {
+    use tt_persist::container::{BlobData, Blobs};
+    let doc = tt_model::fixture::sample_document(1).unwrap();
+    let (cw, ch) = (f64::from(*doc.project().camera_width()), f64::from(*doc.project().camera_height()));
+    let bg = doc.elements().find(|e| e.name() == "Background").unwrap();
+    let element = bg.id().as_str().to_owned();
+    let drawing = bg.exposure().as_ref().unwrap()[0].0.clone().unwrap();
+    let node = doc.drawing(&drawing).unwrap().nodes()[0].id().as_str().to_owned();
+    let (w, h, px) = image();
+    let png = tt_render::encode_png(&px, w, h).unwrap();
+    let entry = format!("banks/{}/{}/{node}.png", doc.bank_of(&drawing).unwrap().as_str(), drawing.as_str());
+    let sha = {
+        use sha2::Digest;
+        sha2::Sha256::digest(&png).iter().map(|b| format!("{b:02x}")).collect::<String>()
+    };
+    // Native size: s = 1200 / camera width du per pixel; the image's top-left at drawing point (tx, ty).
+    let s = 1200.0 / cw;
+    let (tx, ty) = (-600.0 + s * f64::from(k), 600.0 * ch / cw - s * f64::from(m));
+    let ops = vec![
+        replace("/nodes/0/width", json!(w)),
+        replace("/nodes/0/height", json!(h)),
+        replace("/nodes/0/transform", json!([s, 0, 0, -s, tx, ty])),
+        replace(
+            "/nodes/0/image",
+            json!({ "entry": entry, "mediaType": "image/png", "size": png.len(), "sha256": sha }),
+        ),
+    ];
+    let (doc, _) = doc.with_patched_entries(&[(EntryKey::Drawing(drawing.clone()), ops)]).unwrap();
+    let mut blobs = Blobs::default();
+    blobs.insert(entry, BlobData::Bytes(std::sync::Arc::new(png)));
+    blobs.insert(
+        "media/as_01K742SG0G5HPQ0RBF5X4DSR0W.wav".into(),
+        BlobData::Bytes(std::sync::Arc::new(vec![0; 352_844])),
+    );
+    let dir = c13_support::tmp();
+    let preserved = tt_persist::load::Preserved::default();
+    let input = tt_persist::save::SaveInput {
+        doc: &doc,
+        preserved: &preserved,
+        blobs: &blobs,
+        session: None,
+        saved_at: "2026-10-01T09:00:00Z".into(),
+    };
+    let path = dir.join("Bitmap.animpkg");
+    tt_persist::save::save_package(&path, &input, None).unwrap();
+    let h = c13_support::spawn(&dir.join("user"));
+    c13_support::job_ok(&h, "project.open", json!({ "path": path.to_string_lossy() }));
+    ok(&h, "element.visibility.set", json!({ "elementIds": [BOB], "scope": "scene", "visible": false }));
+    (h, element, node)
+}
+
+/// Step 5: "Bitmap images are triangulated on a regular grid … and drawn as textured meshes." The 8 × 4 image of
+/// `c33_bitmap` at native size (one image pixel one output pixel) in a skeleton's skin, its one bone moved 0.25 field
+/// along X (40 output pixels: 1920 pixels for the camera's 12 fields): every image pixel is drawn 40 pixels to the right.
+/// The grid's cells are half a pixel here, so every pixel is crossed by shared triangle edges: the drawn image equals
+/// the image only because those edges do not leave seams (`render_skin`'s grown shared edges).
+#[test]
+fn a_bitmap_skin_is_drawn_as_a_textured_mesh() {
+    let (k, m) = (100, 50);
+    let (h, element, _) = open_with_bitmap(k, m);
+    let made = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [element]}));
+    let sk = made["skeletonId"].as_str().unwrap().to_owned();
+    let bone = ok(&h, "anim.bone.create", json!({"skeletonId": sk, "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 0}}))
+        ["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": bone, "type": "infinite"}));
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "x": 0.25}]}));
+    let r = render(&h, json!({ "frame": 1 }));
+    let (w, hh, px) = image();
+    let white = [255u8, 255, 255, 255];
+    let mut worst = 0u8;
+    for y in 0..hh {
+        for x in 0..w {
+            let i = ((y * w + x) * 4) as usize;
+            let want = if px[i + 3] == 0 { white } else { [px[i], px[i + 1], px[i + 2], 255] };
+            let got = r.at(k + 40 + x, m + y);
+            for c in 0..4 {
+                worst = worst.max(got[c].abs_diff(want[c]));
+            }
+        }
+    }
+    assert_eq!(worst, 0, "the moved image differs by {worst}");
+    // The old place is empty and nothing spills past the moved image's edges.
+    assert_eq!(r.at(k + 2, m + 1), white);
+    for (x, y) in [(k + 40 - 1, m + 1), (k + 40 + w, m + 1)] {
+        assert_eq!(r.at(x, y), white, "outside at ({x}, {y})");
+    }
+}

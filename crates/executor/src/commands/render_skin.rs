@@ -261,17 +261,26 @@ impl SkinPlacement {
         let uv: Vec<[f64; 2]> = v.iter().map(|q| [q[0] / w, q[1] / h]).collect();
         let placed: Vec<P> = uv.iter().map(|q| self.point(unit.apply(P::new(q[0], q[1])))).collect();
         let at = |r: usize, c: usize| r * (cols + 1) + c;
+        // The seams: triangles sharing an edge inside a pixel would each cover it in part, and the two partial covers
+        // composite to less than the image (the conflation of antialiased edges). Each edge shared with a neighbour is
+        // moved out by `SEAM_PX` output pixels, so neighbours overlap there under their own maps (the same image);
+        // the image's border edges stay, so nothing spills past it.
+        let du_per_px = 1.0 / self.to_pixel.det().abs().sqrt().max(1e-12);
+        let grow = SEAM_PX * du_per_px;
         for r in 0..rows {
             for c in 0..cols {
                 let (a, b, cc, d) = (at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c));
-                for tri in [[a, b, cc], [a, cc, d]] {
+                // Per triangle: its corners and which of its edges (corner i to corner i + 1) are shared.
+                for (tri, shared) in
+                    [([a, b, cc], [r > 0, c + 1 < cols, true]), ([a, cc, d], [true, r + 1 < rows, c > 0])]
+                {
                     let Some(m) = triangle_map(
                         [uv[tri[0]], uv[tri[1]], uv[tri[2]]],
                         [placed[tri[0]], placed[tri[1]], placed[tri[2]]],
                     ) else {
                         continue;
                     };
-                    let p = [placed[tri[0]], placed[tri[1]], placed[tri[2]]];
+                    let p = grown([placed[tri[0]], placed[tri[1]], placed[tri[2]]], shared, grow);
                     out.push(Item::Fill {
                         path: vec![
                             El::MoveTo(p[0].x, p[0].y),
@@ -286,6 +295,44 @@ impl SkinPlacement {
             }
         }
     }
+}
+
+/// How far a mesh triangle's shared edges are moved out, in output pixels (more than an antialiased edge's half width).
+const SEAM_PX: f64 = 0.75;
+
+/// Triangle `p` with each edge `i` (corner i to corner i + 1) for which `shared[i]` holds moved outwards by `d`: each
+/// corner is where its two (moved or kept) edge lines meet, its move capped at four times `d` (a sharp corner).
+fn grown(p: [P; 3], shared: [bool; 3], d: f64) -> [P; 3] {
+    let area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
+    if area.abs() < 1e-18 || d <= 0.0 {
+        return p;
+    }
+    // Outward unit normals: for a counter-clockwise triangle (area > 0) the right-hand normal of each edge points out.
+    let normal = |i: usize| -> P {
+        let (a, b) = (p[i], p[(i + 1) % 3]);
+        let (ex, ey) = (b.x - a.x, b.y - a.y);
+        let len = (ex * ex + ey * ey).sqrt().max(1e-18);
+        if area > 0.0 { P::new(ey / len, -ex / len) } else { P::new(-ey / len, ex / len) }
+    };
+    let off = |i: usize| if shared[i] { d } else { 0.0 };
+    let mut out = p;
+    for (i, corner) in out.iter_mut().enumerate() {
+        // Corner i lies on edge i − 1 (from corner i − 1) and edge i (to corner i + 1): solve n1 · x = d1, n2 · x = d2.
+        let (j, k) = ((i + 2) % 3, i);
+        let (n1, n2, d1, d2) = (normal(j), normal(k), off(j), off(k));
+        let det = n1.x * n2.y - n1.y * n2.x;
+        if det.abs() < 1e-12 {
+            continue;
+        }
+        let (mut x, mut y) = ((d1 * n2.y - d2 * n1.y) / det, (n1.x * d2 - n2.x * d1) / det);
+        let len = (x * x + y * y).sqrt();
+        if len > 4.0 * d {
+            x *= 4.0 * d / len;
+            y *= 4.0 * d / len;
+        }
+        *corner = P::new(p[i].x + x, p[i].y + y);
+    }
+    out
 }
 
 /// The affine map taking the unit-space triangle `u` onto `p`, or `None` for a degenerate one.

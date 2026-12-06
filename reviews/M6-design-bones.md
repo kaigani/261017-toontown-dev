@@ -110,6 +110,10 @@ case joins `raster determinism` (all three systems).
   sampled by the quality, straight ones too (a degenerate Bézier), so a straight edge bends with the skin.
 - **Bitmaps.** An image paint is triangulated on the quality's grid over the image. Each triangle is filled with the
   image under the affine map that its three deformed corners fix.
+  - Triangles sharing an edge inside a pixel would each cover it in part, and the two partial covers composite to less
+    than the image (the conflation of antialiased edges): an 8 × 4 image drew 35 % too pale.
+  - So each shared edge is moved out by 0.75 output pixel, and neighbours overlap under their own maps. The image's
+    border edges stay, so nothing spills past it. The test image then draws exactly.
 - **What does not deform.** Gradients and textures on vector shapes follow the element rigidly (their unit square
   through its rest placement); only their geometry deforms. A stroke's width scales with the element's placement, not
   with the deformation. 05 does not say how a paint follows a deformed shape; this is the interim.
