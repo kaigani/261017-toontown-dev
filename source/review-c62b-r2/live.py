@@ -65,7 +65,7 @@ async def test(t,n):
   async def snap(label):
    q=await state(label);q['path']=await c('anim.path.get',{'nodeId':pg});q['app']=await c('app.state.get',{});return q
   async def undo(label):
-   old.key(0x5a,0x11);await asyncio.sleep(.5);await snap(label)
+   await c('edit.undo',{});await asyncio.sleep(.5);await snap(label)
   async def select(f):
    a=point(f);await drag(a,a)
   if n==1:
