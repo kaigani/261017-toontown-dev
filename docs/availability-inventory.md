@@ -198,6 +198,29 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
 | `anim.skeleton.set` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
 | `anim.skeleton.set` | `arg.invalid` | parameter | a bone colour that is not #RRGGBB or #RRGGBBAA |  |
+| `anim.skeleton.delete` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.delete` | `anim.hierarchyCycle` | unreachable | the skin elements move to the skeleton's own level, outside the skeleton |  |
+| `anim.skeleton.delete` | `anim.lastCamera` | unreachable | a skeleton's subtree holds bones, its groups and drawing or image skin elements, never a camera |  |
+| `anim.skeleton.delete` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.delete` | `anim.valueOutOfRange` | parameter | keeping a skin element's world placement at the skeleton's level would need a value outside its range |  |
+| `anim.skeleton.delete` | `arg.invalid` | unreachable | the skin elements and the deleted nodes are all in the skeleton's scene, and no parameter element is named |  |
+| `anim.skeleton.delete` | `element.notFound` | unreachable | every node named is read from the skeleton's own subtree |  |
+| `anim.skeleton.restPose.apply` | `anim.channelUnsupported` | unreachable | a bone has every channel the rest pose keys (rotation, bone.length, bone.x, bone.y) |  |
+| `anim.skeleton.restPose.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside a bone's range |  |
+| `anim.skeleton.restPose.apply` | `anim.frameNotInteger` | parameter | a keyframe of the skeleton that is not a whole frame of every bone (bones with different bars) |  |
+| `anim.skeleton.restPose.apply` | `anim.notFound` | parameter | the skeleton the caller names does not exist or is not a skeleton |  |
+| `anim.skeleton.skin.add` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.skin.add` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
+| `anim.skeleton.skin.add` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
+| `anim.skeleton.skin.add` | `anim.valueOutOfRange` | parameter | keeping an element's world placement under the skin group would need a value outside its range |  |
+| `anim.skeleton.skin.add` | `arg.invalid` | parameter | an element in another scene than the skeleton's |  |
+| `anim.skeleton.skin.add` | `element.notFound` | unreachable | every node moved is checked in the skeleton's scene first (arg.invalid with its pointer) |  |
+| `anim.skeleton.skin.remove` | `anim.frameInvalid` | unreachable | the world placement is kept at the current frame, which is always within 1-100000 |  |
+| `anim.skeleton.skin.remove` | `anim.hierarchyCycle` | unreachable | the skin group and the skeleton's level are never inside a skin element (skin elements are drawings or images, which take no children here) |  |
+| `anim.skeleton.skin.remove` | `anim.notFound` | parameter | the skeleton or an element the caller names does not exist |  |
+| `anim.skeleton.skin.remove` | `anim.valueOutOfRange` | parameter | keeping an element's world placement at the skeleton's level would need a value outside its range |  |
+| `anim.skeleton.skin.remove` | `arg.invalid` | parameter | an element that is not in this skeleton's skin group, or in another scene |  |
+| `anim.skeleton.skin.remove` | `element.notFound` | unreachable | every node moved is checked in the skeleton's scene first (arg.invalid with its pointer) |  |
 | `anim.skeleton.root.select` | `anim.notFound` | parameter | the node the caller names (or the current element) has no skeleton above it: not a bone, a skin element or a skeleton |  |
 | `anim.bone.influence.set` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
 | `anim.bone.influence.set` | `arg.invalid` | parameter | a radius that is negative or not finite, a region of one or two points, or a region point that is not finite |  |

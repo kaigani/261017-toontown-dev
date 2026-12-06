@@ -1465,16 +1465,15 @@ export const COMMAND_INDEX = {
   },
   "anim.skeleton.delete": {
     kind: "action",
-    label: "Delete a skeleton",
+    label: "Delete skeleton (optionally keep skin elements)",
     summary: "Delete a skeleton (skin elements are moved out to its level)",
     params: "anim.skeleton.delete.params",
     result: "anim.skeleton.delete.result",
     examples: [
       {
-        skeletonId: "scene:#1",
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.get": {
     kind: "query",
@@ -1491,16 +1490,16 @@ export const COMMAND_INDEX = {
   },
   "anim.skeleton.restPose.apply": {
     kind: "action",
-    label: "Copy the rest pose to the current frame or to all keyframes",
+    label: "Key rest pose at the current frame or all keyframes",
     summary: "Copy the rest pose to the current frame or to all keyframes",
     params: "anim.skeleton.restPose.apply.params",
     result: "anim.skeleton.restPose.apply.result",
     examples: [
       {
-        skeletonId: "scene:#1",
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        frame: 1,
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.root.select": {
     kind: "ui",
@@ -1529,31 +1528,33 @@ export const COMMAND_INDEX = {
   },
   "anim.skeleton.skin.add": {
     kind: "action",
-    label: "Put elements into the skin group",
+    label: "Move elements into the skin group",
     summary: "Put elements into the skin group",
     params: "anim.skeleton.skin.add.params",
     result: "anim.skeleton.skin.add.result",
     examples: [
       {
-        skeletonId: "scene:#1",
-        elementIds: [],
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        elementIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.skeleton.skin.remove": {
     kind: "action",
-    label: "Take elements out of the skin group",
+    label: "Move elements out of the skin group",
     summary: "Take elements out of the skin group",
     params: "anim.skeleton.skin.remove.params",
     result: "anim.skeleton.skin.remove.result",
     examples: [
       {
-        skeletonId: "scene:#1",
-        elementIds: [],
+        skeletonId: "scene:\"Intro\"/element:\"Rig\"",
+        elementIds: [
+          "scene:\"Intro\"/element:\"Bob\"",
+        ],
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.snapLastKey.set": {
     kind: "toggle",
@@ -19158,42 +19159,37 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     additionalProperties: false,
   },
   "anim.skeleton.delete.params": {
-    title: "anim.skeleton.delete parameters",
+    title: "SkeletonDeleteParams",
+    description: "`anim.skeleton.delete` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       keepSkin: {
+        description: "Move the skin elements out to the skeleton's level (keeping their world placement) instead of deleting them.",
         type: "boolean",
         default: true,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; keepSkin: bool = true`",
   },
   "anim.skeleton.delete.result": {
-    title: "anim.skeleton.delete result",
+    title: "SkeletonResult",
+    description: "`{skeletonId}`.",
     type: "object",
     properties: {
       skeletonId: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
       "skeletonId",
     ],
-    "x-spec": "`{skeletonId}`",
-    additionalProperties: false,
   },
   "anim.skeleton.get.params": {
     title: "SkeletonGetParams",
@@ -19221,51 +19217,68 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
   "anim.skeleton.get.result": {
     title: "AnyValue",
   },
+  "anim.skeleton.restPose.apply.RestScope": {
+    description: "Where `anim.skeleton.restPose.apply` keys the rest pose.",
+    oneOf: [
+      {
+        description: "At one frame.",
+        type: "string",
+        const: "frame",
+      },
+      {
+        description: "At every frame where any bone of the skeleton has a key (05 line 936).",
+        type: "string",
+        const: "allKeyframes",
+      },
+    ],
+  },
   "anim.skeleton.restPose.apply.params": {
-    title: "anim.skeleton.restPose.apply parameters",
+    title: "RestPoseParams",
+    description: "`anim.skeleton.restPose.apply` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       scope: {
-        type: "string",
-        enum: [
-          "frame",
-          "allKeyframes",
-        ],
-        default: "frame",
+        description: "One frame or every keyframe.",
+        $ref: "#/$defs/anim.skeleton.restPose.apply.RestScope",
       },
       frame: {
-        type: "integer",
+        description: "The frame (`scope: frame`; default: the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        default: null,
+        minimum: 1,
+        maximum: 100000,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; scope: enum \"frame\"|\"allKeyframes\" = \"frame\"; frame?: int`",
   },
   "anim.skeleton.restPose.apply.result": {
-    title: "anim.skeleton.restPose.apply result",
+    title: "RestPoseResult",
+    description: "`{frames}`.",
     type: "object",
     properties: {
       frames: {
+        description: "The scene frames keyed.",
         type: "array",
         items: {
           type: "integer",
+          maximum: 9223372036854775807n,
+          minimum: -9223372036854775808n,
         },
-        maxItems: 100000,
       },
     },
     required: [
       "frames",
     ],
-    "x-spec": "`{frames[]}`",
-    additionalProperties: false,
   },
   "anim.skeleton.root.select.params": {
     title: "RootSelectParams",
@@ -19411,102 +19424,86 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "anim.skeleton.skin.add.params": {
-    title: "anim.skeleton.skin.add parameters",
+    title: "SkinParams",
+    description: "`anim.skeleton.skin.add` and `.remove` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       elementIds: {
+        description: "The drawing or image elements.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
+        minItems: 1,
         maxItems: 100000,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
       "elementIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; elementIds: [id]`",
   },
   "anim.skeleton.skin.add.result": {
-    title: "anim.skeleton.skin.add result",
+    title: "SkinResult",
+    description: "`{elementIds}`.",
     type: "object",
     properties: {
       elementIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "elementIds",
     ],
-    "x-spec": "`{elementIds}`",
-    additionalProperties: false,
   },
   "anim.skeleton.skin.remove.params": {
-    title: "anim.skeleton.skin.remove parameters",
+    title: "SkinParams",
+    description: "`anim.skeleton.skin.add` and `.remove` parameters.",
     type: "object",
     properties: {
       skeletonId: {
+        description: "The skeleton.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       elementIds: {
+        description: "The drawing or image elements.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
+        minItems: 1,
         maxItems: 100000,
       },
     },
+    additionalProperties: false,
     required: [
       "skeletonId",
       "elementIds",
     ],
-    additionalProperties: false,
-    "x-spec": "`skeletonId: id; elementIds: [id]`",
   },
   "anim.skeleton.skin.remove.result": {
-    title: "anim.skeleton.skin.remove result",
+    title: "SkinResult",
+    description: "`{elementIds}`.",
     type: "object",
     properties: {
       elementIds: {
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "elementIds",
     ],
-    "x-spec": "`{elementIds}`",
-    additionalProperties: false,
   },
   "anim.snapLastKey.set.params": {
     title: "EnabledParams",
@@ -90161,14 +90158,16 @@ export interface anim_skeleton_deform_get_result {
   })[];
 }
 
+/** `anim.skeleton.delete` parameters. */
 export interface anim_skeleton_delete_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
+  /** Move the skin elements out to the skeleton's level (keeping their world placement) instead of deleting them. */
   keepSkin?: boolean;
 }
 
+/** `{skeletonId}`. */
 export interface anim_skeleton_delete_result {
-  /** object ID or path reference (10 §3) */
   skeletonId: string;
 }
 
@@ -90182,14 +90181,22 @@ export interface anim_skeleton_get_params {
 
 export type anim_skeleton_get_result = unknown;
 
+/** Where `anim.skeleton.restPose.apply` keys the rest pose. */
+export type anim_skeleton_restPose_apply_RestScope = 'frame' | 'allKeyframes';
+
+/** `anim.skeleton.restPose.apply` parameters. */
 export interface anim_skeleton_restPose_apply_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
-  scope?: 'frame' | 'allKeyframes';
-  frame?: number | bigint;
+  /** One frame or every keyframe. */
+  scope?: anim_skeleton_restPose_apply_RestScope;
+  /** The frame (`scope: frame`; default: the current frame). */
+  frame?: number | null;
 }
 
+/** `{frames}`. */
 export interface anim_skeleton_restPose_apply_result {
+  /** The scene frames keyed. */
   frames: (number | bigint)[];
 }
 
@@ -90232,22 +90239,28 @@ export interface anim_skeleton_set_result {
   skeletonId: string;
 }
 
+/** `anim.skeleton.skin.add` and `.remove` parameters. */
 export interface anim_skeleton_skin_add_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
+  /** The drawing or image elements. */
   elementIds: string[];
 }
 
+/** `{elementIds}`. */
 export interface anim_skeleton_skin_add_result {
   elementIds: string[];
 }
 
+/** `anim.skeleton.skin.add` and `.remove` parameters. */
 export interface anim_skeleton_skin_remove_params {
-  /** object ID or path reference (10 §3) */
+  /** The skeleton. */
   skeletonId: string;
+  /** The drawing or image elements. */
   elementIds: string[];
 }
 
+/** `{elementIds}`. */
 export interface anim_skeleton_skin_remove_result {
   elementIds: string[];
 }

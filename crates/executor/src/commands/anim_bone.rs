@@ -245,7 +245,7 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
     if !skins.is_empty() {
         let frame = scene_frame(cx, None)?;
         let before = super::anim_hierarchy::worlds(&doc, &skins, frame)?;
-        super::element::tree_move(cx, &skins, &skin, None)?;
+        super::element::tree_move(cx, &skins, Some(&skin), None)?;
         super::anim_hierarchy::keep_world(cx, &before, frame)?;
     }
     Ok(SkeletonCreated {
@@ -877,5 +877,300 @@ pub(crate) fn precheck_root_select(cx: &Cx, v: &Value) -> Result<(), CommandErro
 pub(crate) fn anim_skeleton_root_select(cx: &mut Cx, p: RootSelectParams) -> Result<SkeletonResult, CommandError> {
     let skeleton = plan_root_select(cx, &p)?;
     cx.app_mut().set_selection(super::common::EditContext::Staging.as_str(), vec![skeleton.as_str().to_owned()]);
+    Ok(SkeletonResult { skeleton_id: skeleton.as_str().to_owned() })
+}
+
+// ----- shared by the skeleton's structure commands -------------------------------------------------------------------
+
+/// Every node under `root` in its scene's tree (depth first, `root` excluded).
+fn descendants(doc: &Document, root: &Id) -> Vec<Id> {
+    let Some(scene) = doc.scene_of(root).and_then(|s| doc.scene(s)) else { return Vec::new() };
+    let mut out = Vec::new();
+    let mut stack: Vec<Id> = h::level_ids(scene.tree(), Some(root)).into_iter().rev().collect();
+    while let Some(n) = stack.pop() {
+        stack.extend(h::level_ids(scene.tree(), Some(&n)).into_iter().rev());
+        out.push(n);
+    }
+    out
+}
+
+/// The bones of a skeleton (every node under its bone group).
+fn bones_of(doc: &Document, skeleton: &Id) -> Result<Vec<Id>, CommandError> {
+    let (bones, _) = groups(doc, skeleton)?;
+    Ok(descendants(doc, &bones)
+        .into_iter()
+        .filter(|b| doc.element(b).is_some_and(|e| *e.element_type() == ElementType::Bone))
+        .collect())
+}
+
+/// Moves nodes under `parent` (`None`: the scene's top level), keeping their world placement at the current frame.
+fn move_keeping_world(cx: &mut Cx, ids: &[Id], parent: Option<&Id>) -> Result<(), CommandError> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let frame = scene_frame(cx, None)?;
+    let doc = cx.document()?.clone();
+    let before = super::anim_hierarchy::worlds(&doc, ids, frame)?;
+    super::element::tree_move(cx, ids, parent, None)?;
+    super::anim_hierarchy::keep_world(cx, &before, frame)?;
+    Ok(())
+}
+
+// ----- anim.skeleton.restPose.apply ----------------------------------------------------------------------------------
+
+/// Where `anim.skeleton.restPose.apply` keys the rest pose.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum RestScope {
+    /// At one frame.
+    #[default]
+    Frame,
+    /// At every frame where any bone of the skeleton has a key (05 line 936).
+    AllKeyframes,
+}
+
+/// `anim.skeleton.restPose.apply` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct RestPoseParams {
+    /// The skeleton.
+    skeleton_id: String,
+    /// One frame or every keyframe.
+    #[serde(default)]
+    scope: RestScope,
+    /// The frame (`scope: frame`; default: the current frame).
+    #[serde(default)]
+    #[schemars(range(min = 1, max = 100_000))]
+    frame: Option<i64>,
+}
+
+/// `{frames}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RestPoseResult {
+    /// The scene frames keyed.
+    frames: Vec<i64>,
+}
+
+/// The bones and the scene frames the rest pose is keyed at (each frame a whole frame of every bone).
+fn plan_rest_pose(cx: &Cx, p: &RestPoseParams) -> Result<(Vec<Id>, Vec<f64>), CommandError> {
+    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let doc = cx.document()?;
+    let bones = bones_of(doc, &skeleton)?;
+    let mut budget = Budget::new("applying the rest pose");
+    let frames: Vec<f64> = match p.scope {
+        RestScope::Frame => vec![scene_frame(cx, p.frame.map(|f| f as f64))?],
+        RestScope::AllKeyframes => {
+            let mut all = std::collections::BTreeSet::new();
+            for b in &bones {
+                let data = data_of(doc, b, &mut budget)?;
+                let e = element(doc, b)?;
+                for c in e.channels().iter().flat_map(|cs| cs.values()) {
+                    for k in c.keys().iter().flatten() {
+                        budget.spend(1)?;
+                        all.insert(data.bar.scene(f64::from(*k.frame())).round() as i64);
+                    }
+                }
+            }
+            all.into_iter().map(|f| f as f64).collect()
+        }
+    };
+    for b in &bones {
+        let data = data_of(doc, b, &mut budget)?;
+        for f in &frames {
+            key_frame(&data, *f)?;
+        }
+    }
+    Ok((bones, frames))
+}
+
+/// `anim.skeleton.restPose.apply`'s precheck: the handler's own plan.
+pub(crate) fn precheck_rest_pose(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<RestPoseParams>(v.clone()) else { return Ok(()) };
+    plan_rest_pose(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.skeleton.restPose.apply",
+    precheck = precheck_rest_pose,
+    kind = action,
+    label = "Key rest pose at the current frame or all keyframes",
+    scopes = [edit],
+    undo = "Apply Rest Pose",
+    needs_project,
+    example(title = "The Rig's rest pose at frame 1", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "frame": 1}"#),
+    gui = "the skeleton page and the Bone manipulator's menu: Rest Pose (05 line 936; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_rest_pose_apply(cx: &mut Cx, p: RestPoseParams) -> Result<RestPoseResult, CommandError> {
+    let (bones, frames) = plan_rest_pose(cx, &p)?;
+    let doc = cx.document()?.clone();
+    let mut changes = Changes::default();
+    let mut edits = Vec::new();
+    for b in &bones {
+        let data = data_of(&doc, b, &mut Budget::new("applying the rest pose"))?;
+        let e = element(&doc, b)?.clone();
+        let rest = rest_of(&doc, b)?;
+        let mut keys = vec![("rotation", rest.rotation), ("bone.length", rest.length)];
+        if !chained(&doc, b) {
+            keys.extend([("bone.x", rest.x), ("bone.y", rest.y)]);
+        }
+        let mut edit = ChannelEdit::read(&doc, b)?;
+        for f in &frames {
+            let local = key_frame(&data, *f)?;
+            for (ch, v) in &keys {
+                put_key(cx, &mut edit, &e, ch, local, *v)?;
+            }
+        }
+        edit.stage(&mut changes)?;
+        edits.push((data, edit));
+    }
+    changes.stage(cx)?;
+    for (data, edit) in &edits {
+        emit_changed(cx, data, edit);
+    }
+    Ok(RestPoseResult { frames: frames.iter().map(|f| *f as i64).collect() })
+}
+
+// ----- anim.skeleton.skin.add / .remove ------------------------------------------------------------------------------
+
+/// `anim.skeleton.skin.add` and `.remove` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct SkinParams {
+    /// The skeleton.
+    skeleton_id: String,
+    /// The drawing or image elements.
+    #[schemars(length(min = 1, max = 100_000))]
+    element_ids: Vec<String>,
+}
+
+/// `{elementIds}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SkinResult {
+    element_ids: Vec<String>,
+}
+
+fn plan_skin(cx: &Cx, p: &SkinParams, adding: bool) -> Result<(Id, Id, Vec<Id>), CommandError> {
+    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let doc = cx.document()?;
+    let (_, skin) = groups(doc, &skeleton)?;
+    let ids = skin_elements(cx, &p.element_ids, "/elementIds")?;
+    let scene = doc.scene_of(&skeleton);
+    for (i, id) in ids.iter().enumerate() {
+        if doc.scene_of(id) != scene {
+            return Err(bad(&format!("/elementIds/{i}"), "a skin element is in its skeleton's scene"));
+        }
+        let inside = parent_of(doc, id).as_ref() == Some(&skin);
+        if !adding && !inside {
+            return Err(bad(&format!("/elementIds/{i}"), "the element is not in this skeleton's skin group"));
+        }
+    }
+    Ok((skeleton, skin, ids))
+}
+
+/// `anim.skeleton.skin.add`'s precheck: the handler's own plan.
+pub(crate) fn precheck_skin_add(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<SkinParams>(v.clone()) else { return Ok(()) };
+    plan_skin(cx, &p, true).map(|_| ())
+}
+
+/// `anim.skeleton.skin.remove`'s precheck: the handler's own plan.
+pub(crate) fn precheck_skin_remove(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<SkinParams>(v.clone()) else { return Ok(()) };
+    plan_skin(cx, &p, false).map(|_| ())
+}
+
+#[command(
+    id = "anim.skeleton.skin.add",
+    precheck = precheck_skin_add,
+    kind = action,
+    label = "Move elements into the skin group",
+    scopes = [edit],
+    undo = "Add to Skin",
+    needs_project,
+    example(title = "Bob into the Rig's skin", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "elementIds": ["scene:\"Intro\"/element:\"Bob\""]}"#),
+    gui = "the Timeline: drag an element onto the skin group (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_skin_add(cx: &mut Cx, p: SkinParams) -> Result<SkinResult, CommandError> {
+    let (_, skin, ids) = plan_skin(cx, &p, true)?;
+    move_keeping_world(cx, &ids, Some(&skin))?;
+    Ok(SkinResult { element_ids: ids.iter().map(|i| i.as_str().to_owned()).collect() })
+}
+
+#[command(
+    id = "anim.skeleton.skin.remove",
+    precheck = precheck_skin_remove,
+    kind = action,
+    label = "Move elements out of the skin group",
+    scopes = [edit],
+    undo = "Remove from Skin",
+    needs_project,
+    example(title = "Bob out of the Rig's skin", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "elementIds": ["scene:\"Intro\"/element:\"Bob\""]}"#),
+    gui = "the Timeline: drag an element out of the skin group (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_skin_remove(cx: &mut Cx, p: SkinParams) -> Result<SkinResult, CommandError> {
+    let (skeleton, _, ids) = plan_skin(cx, &p, false)?;
+    // Out to the skeleton's level, world placement kept.
+    let level = parent_of(cx.document()?, &skeleton);
+    move_keeping_world(cx, &ids, level.as_ref())?;
+    Ok(SkinResult { element_ids: ids.iter().map(|i| i.as_str().to_owned()).collect() })
+}
+
+// ----- anim.skeleton.delete ------------------------------------------------------------------------------------------
+
+/// `anim.skeleton.delete` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct SkeletonDeleteParams {
+    /// The skeleton.
+    skeleton_id: String,
+    /// Move the skin elements out to the skeleton's level (keeping their world placement) instead of deleting them.
+    #[serde(default = "yes")]
+    keep_skin: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// `anim.skeleton.delete`'s precheck: the skeleton reference.
+pub(crate) fn precheck_skeleton_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<SkeletonDeleteParams>(v.clone()) else { return Ok(()) };
+    skeleton_id(cx, &p.skeleton_id).map(|_| ())
+}
+
+#[command(
+    id = "anim.skeleton.delete",
+    precheck = precheck_skeleton_delete,
+    kind = action,
+    label = "Delete skeleton (optionally keep skin elements)",
+    scopes = [edit],
+    undo = "Delete Skeleton",
+    needs_project,
+    example(title = "Delete the Rig, keeping its skin", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\""}"#),
+    gui = "the Timeline row menu and Element › Delete on a skeleton (05 §13.1; window M6 C6.3b)",
+)]
+pub(crate) fn anim_skeleton_delete(cx: &mut Cx, p: SkeletonDeleteParams) -> Result<SkeletonResult, CommandError> {
+    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let doc = cx.document()?.clone();
+    let (_, skin) = groups(&doc, &skeleton)?;
+    let skin_top = h::level_ids(
+        doc.scene_of(&skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?.tree(),
+        Some(&skin),
+    );
+    let mut gone: Vec<Id> = bones_of(&doc, &skeleton)?;
+    if p.keep_skin {
+        let level = parent_of(&doc, &skeleton);
+        move_keeping_world(cx, &skin_top, level.as_ref())?;
+    } else {
+        gone.extend(descendants(&doc, &skin));
+    }
+    gone.push(skeleton.clone());
+    let ids: Vec<String> = gone.iter().map(|i| i.as_str().to_owned()).collect();
+    super::element::element_delete(
+        cx,
+        serde_json::from_value(json!({ "elementIds": ids })).map_err(super::timing::internal)?,
+    )?;
     Ok(SkeletonResult { skeleton_id: skeleton.as_str().to_owned() })
 }

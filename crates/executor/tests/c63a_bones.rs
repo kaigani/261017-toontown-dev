@@ -280,3 +280,90 @@ fn the_skeleton_above_a_bone_or_a_skin_element_is_selected() {
     let e = dry_equals_run(&h, "anim.skeleton.root.select", json!({"fromId": peg})).unwrap_err();
     assert_eq!(e.code, "anim.notFound", "{e:?}");
 }
+
+#[test]
+fn the_rest_pose_is_keyed_at_a_frame_or_at_every_keyframe() {
+    let h = fixture();
+    let hand = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1.5, "y": 2.5}, "name": "Hand"}),
+    )["boneId"]
+        .clone();
+    ok(
+        &h,
+        "anim.bone.pose.set",
+        json!({"frame": 5, "bones": [{"boneId": hand, "rotation": 10}, {"boneId": ARM, "rotation": 40}]}),
+    );
+    let before = steps(&h);
+    let r = dry_equals_run(&h, "anim.skeleton.restPose.apply", json!({"skeletonId": RIG, "frame": 5})).unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    assert_eq!(r["frames"], json!([5]));
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 5}));
+    close(bone(&sk, "Arm")["current"]["rotation"].as_f64().unwrap(), 90.0, "the Arm at rest");
+    close(bone(&sk, "Hand")["current"]["rotation"].as_f64().unwrap(), -90.0, "the Hand at rest (relative)");
+    // Every keyframe: the Arm's key at 1 and the pose's at 5.
+    ok(&h, "anim.bone.pose.set", json!({"frame": 5, "bones": [{"boneId": ARM, "rotation": 40}]}));
+    let r = ok(&h, "anim.skeleton.restPose.apply", json!({"skeletonId": RIG, "scope": "allKeyframes"}));
+    assert_eq!(r["frames"], json!([1, 5]), "{r}");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    close(bone(&sk, "Arm")["current"]["rotation"].as_f64().unwrap(), 90.0, "rest at frame 1");
+}
+
+#[test]
+fn skin_elements_go_in_and_out_keeping_their_place() {
+    let h = fixture();
+    let made = ok(&h, "anim.skeleton.create", json!({"name": "Rig2"}));
+    let world = |h: &ExecutorHandle| {
+        ok(h, "anim.evaluate", json!({"nodeIds": [BOB], "frames": [1]}))["frames"][0]["nodes"][0]["world"]["matrix"]
+            .clone()
+    };
+    let w0 = world(&h);
+    let before = steps(&h);
+    dry_equals_run(&h, "anim.skeleton.skin.add", json!({"skeletonId": made["skeletonId"], "elementIds": [BOB]}))
+        .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": made["skeletonId"]}));
+    assert_eq!(sk["skinIds"], json!([get(&h, BOB)["id"]]));
+    dry_equals_run(&h, "anim.skeleton.skin.remove", json!({"skeletonId": made["skeletonId"], "elementIds": [BOB]}))
+        .unwrap();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": made["skeletonId"]}));
+    assert_eq!(sk["skinIds"], json!([]));
+    for (a, b) in w0.as_array().unwrap().iter().zip(world(&h).as_array().unwrap()) {
+        close(a.as_f64().unwrap(), b.as_f64().unwrap(), "Bob's world placement kept");
+    }
+    // Removing an element that is not in the skin group; adding one that is no drawing or image.
+    let e =
+        dry_equals_run(&h, "anim.skeleton.skin.remove", json!({"skeletonId": made["skeletonId"], "elementIds": [BOB]}))
+            .unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/elementIds/0")));
+    let e =
+        dry_equals_run(&h, "anim.skeleton.skin.add", json!({"skeletonId": made["skeletonId"], "elementIds": [RIG]}))
+            .unwrap_err();
+    assert_eq!(e.code, "ref.wrongType", "{e:?}");
+}
+
+#[test]
+fn a_skeleton_is_deleted_with_its_bones_and_its_skin_kept_or_deleted() {
+    for keep in [true, false] {
+        let h = fixture();
+        let made = ok(&h, "anim.skeleton.create", json!({"name": "Rig2", "skinIds": [BOB]}));
+        ok(
+            &h,
+            "anim.bone.create",
+            json!({"skeletonId": made["skeletonId"], "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 0}, "name": "B1"}),
+        );
+        let before = steps(&h);
+        dry_equals_run(&h, "anim.skeleton.delete", json!({"skeletonId": made["skeletonId"], "keepSkin": keep}))
+            .unwrap();
+        assert_eq!(steps(&h), before + 1, "keepSkin {keep}: one step");
+        assert_eq!(err(&h, "anim.skeleton.get", json!({"skeletonId": made["skeletonId"]})).code, "anim.notFound");
+        let found = ok(&h, "doc.object.find", json!({"type": "element", "name": "B1"}));
+        assert_eq!(found["items"].as_array().map(Vec::len).unwrap_or(0), 0, "the bone is gone");
+        let bob = run(&h, "doc.object.get", json!({"ref": BOB}));
+        assert_eq!(bob.error.is_none(), keep, "keepSkin {keep}: Bob kept or deleted");
+    }
+    let h = fixture();
+    let e = dry_equals_run(&h, "anim.skeleton.delete", json!({"skeletonId": ARM})).unwrap_err();
+    assert_eq!(e.code, "anim.notFound");
+}

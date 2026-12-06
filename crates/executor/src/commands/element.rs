@@ -2977,16 +2977,23 @@ pub(crate) fn create_bone(
     Ok(id)
 }
 
-/// Moves elements under `parent` at `index` in their scene's tree (05 §13.1), without `element.parent.set`'s parentable
-/// rule: a skeleton's bone group, skin group and bones take their children only through the bone and skeleton commands.
-/// Stages the tree and announces the reparenting.
-pub(crate) fn tree_move(cx: &mut Cx, ids: &[Id], parent: &Id, index: Option<usize>) -> Result<(), CommandError> {
+/// Moves elements under `parent` (`None`: the scene's top level) at `index` in their scene's tree (05 §13.1), without
+/// `element.parent.set`'s parentable rule: a skeleton's bone group, skin group and bones take their children only through
+/// the bone and skeleton commands. Stages the tree and announces the reparenting.
+pub(crate) fn tree_move(
+    cx: &mut Cx,
+    ids: &[Id],
+    parent: Option<&Id>,
+    index: Option<usize>,
+) -> Result<(), CommandError> {
     let doc = cx.document()?.clone();
     let scene = one_scene(&doc, ids)?;
     let sc = doc.scene(&scene).ok_or_else(|| internal("scene"))?;
     let mut tree = sc.tree().clone();
     for id in ids {
-        if h::is_within(&tree, parent, id) {
+        if let Some(parent) = parent
+            && h::is_within(&tree, parent, id)
+        {
             return Err(err(
                 "anim.hierarchyCycle",
                 "a node cannot be attached to itself or to one of its descendants",
@@ -2997,7 +3004,7 @@ pub(crate) fn tree_move(cx: &mut Cx, ids: &[Id], parent: &Id, index: Option<usiz
     let mut index = index;
     for id in ids {
         if let Some(n) = h::detach(&mut tree, id) {
-            h::attach(&mut tree, Some(parent), index, n);
+            h::attach(&mut tree, parent, index, n);
             index = index.map(|i| i + 1);
         }
     }

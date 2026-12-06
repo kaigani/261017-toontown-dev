@@ -1876,6 +1876,15 @@
       "varies": []
     }
   ],
+  "anim.skeleton.delete": [
+    {
+      "title": "Delete the Rig, keeping its skin",
+      "result": {
+        "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH"
+      },
+      "varies": []
+    }
+  ],
   "anim.skeleton.get": [
     {
       "title": "The Rig's bones at frame 1",
@@ -1935,6 +1944,17 @@
       "varies": []
     }
   ],
+  "anim.skeleton.restPose.apply": [
+    {
+      "title": "The Rig's rest pose at frame 1",
+      "result": {
+        "frames": [
+          1
+        ]
+      },
+      "varies": []
+    }
+  ],
   "anim.skeleton.root.select": [
     {
       "title": "Select the Arm's skeleton",
@@ -1949,6 +1969,28 @@
       "title": "Hide the Rig's zones of influence",
       "result": {
         "skeletonId": "el_01K742SG1AC44Z1PPR4WQ603NH"
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.skin.add": [
+    {
+      "title": "Bob into the Rig's skin",
+      "result": {
+        "elementIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "anim.skeleton.skin.remove": [
+    {
+      "title": "Bob out of the Rig's skin",
+      "result": {
+        "elementIds": [
+          "el_01K742SG11W3SGB8Q1H50W74VB"
+        ]
       },
       "varies": []
     }
