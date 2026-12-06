@@ -3776,6 +3776,30 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "mcpReason": "a recording is the person's real drag in real time (its samples' times); an agent records "
                               "with anim.record.run and its samples"})
 
+    # Ruling F-102 item 1 (C62B-R1B-01; 05 line 1032): the Motion recording panel hidden and the Select tool chosen; a
+    # real click on the palette's Record shows the panel (the kernel's arrangement and the window's panel on screen).
+    async def record_panel_hidden():
+        await cmd("anim.tool.set", {"tool": "select"})
+        await cmd("window.toolbar.set", {"toolbarId": "animationTools", "visible": True})
+        await cmd("window.panel.set", {"panelId": "motionRecording", "visible": False})
+        await asyncio.sleep(0.6)
+
+    async def record_panel_state():
+        panels = await cmd("window.panel.list", {})
+        listed = panels if isinstance(panels, list) else panels.get("panels") or []
+        kernel = any(p.get("panelId") == "motionRecording" and p.get("visible") is True for p in listed)
+        on_screen = t.cdp.js("document.querySelector('[data-tt-id=\"motionRecording\"]') !== null")
+        return {"kernel": kernel, "screen": on_screen, "tool": (await cmd("anim.tool.get", {})).get("tool")}
+
+    rows.append({"name": "Animation tools › Record (a real click) shows the Motion recording panel",
+                 "spec": f"05 line 1032; {spec_line('anim.tool.set')}; F-102 item 1",
+                 "action": ("dom", "animationTools.record"),
+                 "expect": ("anim.tool.set", {"tool": "record"}), "label": None,
+                 "setup": tree_setup(record_panel_hidden), "state": record_panel_state,
+                 "effect": lambda b, a, k: (not b["kernel"] and not b["screen"] and a["kernel"] and a["screen"]
+                                            and a["tool"] == "record"),
+                 "after": record_after, "disabled": None, "family": "scene"})
+
     # Ruling F-90 (05 line 1056: "During a recording other scene interaction is blocked"): a real recording press held,
     # then the frame-step key (.) and a scene tool key (Shift+R) pressed mid-drag: neither runs, and the release records
     # once. With Escape pressed before the release, the recording is cancelled and nothing is committed.

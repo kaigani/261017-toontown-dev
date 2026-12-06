@@ -160,6 +160,12 @@ pub(crate) fn anim_tool_set(cx: &mut Cx, p: ToolParams) -> Result<ToolResult, Co
             cx.app_mut().set_selection(ctx.as_str(), kept);
         }
     }
+    // Ruling F-102 item 1 (05 line 1032): choosing the Motion recording tool (the palette, its key or an agent) shows its
+    // panel and brings its tab forward; closing the panel later leaves the tool chosen. View state: the arrangement's
+    // change is announced with the invocation (`workspace.changed`), and no undo step is made.
+    if tool == "record" {
+        cx.ui_mut().set_panel("motionRecording", Some(true), None, false, None)?;
+    }
     if changed {
         cx.emit("anim.tool.changed", json!({ "tool": tool }));
     }
