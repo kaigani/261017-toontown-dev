@@ -1,0 +1,810 @@
+[
+  {
+    "check": "D-39 Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: runs in the OS form only (the drag is the window's real input; an agent sets the field of view with anim.camera.set (c62a_wedge's three-way row))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a the Grabber's drag pans the view (no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 line 660; 05 \u00a73.1; ruling F-81 item 1 (C61C-R1-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": 48,
+                "y": 24
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a holding the temporary-pan key (Space) with Select active pans (no step): runs in the OS form only (a held key is the person's; an agent pans with view.pan.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's click zooms the view (no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 \u00a77.5; 05 \u00a73.1; ruling F-81 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 200,
+                "y": 150
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a View \u203a Centre on Pointer pans to the point under the pointer (no step): runs in the OS form only (the pointer's position is the person's; an agent centres with view.pan.set {centre})",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 line 658; ruling F-83 item 1 (C61C-R2-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 9.5625,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": -75,
+                "y": -129
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a double click with the Zoom tool resets the zoom (no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window declares exactly the command, which changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a key bound to Centre on Pointer centres on the point under the pointer (no step): runs in the OS form only (the pointer's position is the person's; an agent centres with view.pan.set {centre})",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): runs in the OS form only (the pan, the zoom and the drag are the person's real input on the panned view; an agent moves an element with anim.transform.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a keys pressed during a held recording do not run; the release records once: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a arrow keys left with the Timeline during a held recording move nothing: runs in the OS form only (the held press and the keys are the person's real input)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once: runs in the OS form only (the held press and the accelerators are the person's real input)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a Escape during a held recording cancels it; nothing is committed: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Channel: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Curve type: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Grid: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Fit: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Add key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete key: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Sync current frame: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Reshape: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Value (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y in: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y out: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a key drag sets its value: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a Shift drag moves the key in time: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a primary drag duplicates the key: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on the curve adds a key: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on a key removes it: runs in the OS form only (a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Left handle angle (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Left handle length (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Right handle angle (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Right handle length (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Editing panel: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Tool bars: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Editing panel side: runs in the OS form only (a list's option is the person's choice in the open list; each option declares its reference (the parity manifest))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Control point value (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Lock in time: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Projection: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a control point's drag moves only its value: runs in the OS form only (a drag on the plot is the person's real input at the plot's pixels; an agent moves the point with anim.path.point.set itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a after an agent deletes the selected peg, the header names the node shown: runs in the OS form only (the header is the window's text; an agent reads anim.functionEditor.get)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment after refused field values (the reviewer's sequence): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the motion path's curve type selector (shown, no type enabled): runs in the OS form only (the selector is the window's control; an agent reads anim.function.list)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: with Sync off, a click on a key selects it: runs in the OS form only (a click on the plot is the person's real input at the plot's pixels; an agent selects with edit.selection.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a click with no move on a key under zero-length handles selects it: runs in the OS form only (a click on the plot is the person's real input at the plot's pixels; an agent selects with edit.selection.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a keyframe's vertical drag in a path projection moves its coordinate: runs in the OS form only (a drag on the plot is the person's real input; an agent sets the key with its command)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held value drag commits nothing: runs in the OS form only (Escape with the button held is the person's real input during the person's drag)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held timing drag commits nothing: runs in the OS form only (Escape with the button held is the person's real input during the person's drag)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held duplicate drag commits nothing: runs in the OS form only (Escape with the button held is the person's real input during the person's drag)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held handle drag commits nothing: runs in the OS form only (Escape with the button held is the person's real input during the person's drag)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the pan tool moves the plot's window: runs in the OS form only (the pan is the person's view of the plot, not a command; an agent reads another window with the plot read's frames and values)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the current-frame line follows playback and is right after stop: runs in the OS form only (the line is the window's drawing during the person's playback; an agent reads the frame with app.state.get)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Z (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Frame (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Lock in time: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Constant segment: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Rotation (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot X (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot Y (typed): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Tension (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Continuity (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Bias (slider): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page: Lock in time unticked, then the Tension slider changes the path: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Add keyframe: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Add control point: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Remove: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Next: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Previous: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the header marks the current element when nothing is selected: runs in the OS form only (the header is the window's text; an agent reads anim.functionEditor.get and the selection)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Pivot projection (the pivot path's Y): runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the mouse wheel zooms the plot about the pointer: runs in the OS form only (the wheel is the person's view of the plot, not a command)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a Zoom In with the function editor focused zooms its plot: runs in the OS form only (the menu acts on the panel the person focused; an agent names the editor's command)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a a projection keyframe's typed Frame: the moved key keeps its fields: runs in the OS form only (the typed Frame is the person's real input; the kernel's rule has its own test (c62b_key_moves))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a a Shift timing drag: the moved key keeps its fields: runs in the OS form only (the timing drag is the person's real input at the plot's pixels; the kernel's rule has its own test (c62b_key_moves))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a after the editor then the camera is pressed, View \u203a Zoom In zooms the camera: runs in the OS form only (which surface the person pressed last is real input; an agent names the view (view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a after the camera then the editor is pressed, View \u203a Zoom In zooms the editor: runs in the OS form only (which surface the person pressed last is real input; an agent names the view (view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a after the editor then the timeline is pressed, View \u203a Zoom In zooms the timeline: runs in the OS form only (which surface the person pressed last is real input; an agent names the view (view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a after the top then the editor is pressed, View \u203a Zoom In zooms the editor: runs in the OS form only (which surface the person pressed last is real input; an agent names the view (view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 View \u203a after the editor then the camera is pressed, the Zoom In key zooms the camera: runs in the OS form only (which surface the person pressed last is real input; an agent names the view (view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a after a Sync sequence the selection, the selected frame and the fields agree: runs in the OS form only (the sequence is the person's real clicks and key; the kernel's rule has its own test)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a a click on a projection's keyframe shows its Frame and Value fields: runs in the OS form only (a click on the plot is the person's real input; an agent selects with edit.selection.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a a camera's FOV is listed only while dynamic: runs in the OS form only (the picker is the window's list; an agent reads anim.function.list)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete removes the selected control point: runs in the OS form only (the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a a Motion tool click on a motion point shows its Properties page: runs in the OS form only (the page shown is the window's answer to the person's own click; an agent's selection changes no page (F-101 item 2))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both: runs in the OS form only (the clicks are the person's; an agent names the points in anim.path.point.select)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks: Delete removes both: runs in the OS form only (the clicks and the key are the person's; an agent names the points)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Timeline \u203a the layout settles: runs in the OS form only (the canvas's size is the window's layout, read through the webview's debugging port in the OS form)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Function editor \u203a the layout settles: runs in the OS form only (the panel's size is the window's layout, read through the webview's debugging port in the OS form)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-rdvje07d\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-rdvje07d\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  }
+]
