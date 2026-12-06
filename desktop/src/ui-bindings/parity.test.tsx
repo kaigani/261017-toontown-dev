@@ -1379,6 +1379,19 @@ async function surfaces(): Promise<Surface[]> {
   });
   out.push(await settled('float:properties:motionPoint', document.body));
   cleanup();
+
+  // M6 C6.2b (05 §14.2; design note 10 §6): the Motion recording panel, the Record tool's options.
+  const recording = host(true);
+  recording.handlers['anim.record.options.get'] = () =>
+    ok({ captureSpeed: 1, smoothness: 50, autoExtendExposure: true });
+  mark(recording);
+  mount(recording, 'motionRecording');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="motionRecording.captureSpeed"]'))
+      throw new Error('no recording options yet');
+  });
+  out.push(await settled('float:motionRecording', document.body));
+  cleanup();
   return out;
 }
 

@@ -933,6 +933,29 @@
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ]
       }
+    },
+    "float:motionRecording": {
+      "description": "the Motion recording panel (05 §14.2; M6 C6.2b, design note 10 §6): the Record tool's options, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.record.options.get": ["desktop/src/panels/MotionRecordingPanel.tsx"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
     }
   },
   "plumbing": {

@@ -3584,6 +3584,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "mcpReason": "the pan, the zoom and the drag are the person's real input on the panned view; an agent "
                               "moves an element with anim.transform.set"})
 
+
     attach_seen: dict = {}
 
     async def attach_disabled_flow():
@@ -3698,6 +3699,43 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "effect": lambda b, a, k: a["static"] == b["static"] and "no parent peg" in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
                  "mcpReason": "the status line is the window's: an agent's press answers the refusal to the agent"})
+
+    # M6 C6.2b (05 §14.3; design note 10 §6): the Record tool chosen by a real click on the Animation tools palette, then
+    # a real drag from inside Ann's box in the Camera view (a recording acts there only: the Top and Side views refuse
+    # it, `orthographicView`), about 0.75 s long: the release records one anim.record.run (one step, "Record Motion"),
+    # a key on each recorded frame.
+    async def record_tool_chosen():
+        await cmd("window.toolbar.set", {"toolbarId": "animationTools", "visible": True})
+        await asyncio.sleep(0.6)
+        t.click("animationTools.record")
+        await asyncio.sleep(0.8)
+
+    async def record_drag():
+        x, y = hand["centre"]
+        return [(x + 2 * i, y + (i % 5)) for i in range(26)]
+
+    async def record_state():
+        keys = (await cmd("anim.key.list", {"nodeId": tree["Ann"]})).get("keys") or []
+        doc = await cmd("doc.state.get", {})
+        return {"keys": len(keys), "rev": doc.get("documentRev"), "tool": (await cmd("anim.tool.get", {})).get("tool")}
+
+    async def record_after():
+        with contextlib.suppress(Exception):
+            await cmd("anim.key.remove", {"nodeIds": [tree["Ann"]], "all": True})
+        await cmd("anim.tool.set", {"tool": "select"})
+
+    rows.append({"name": "Camera view › the Record tool (a real click on the palette) records a real drag from inside the "
+                         "box (one step)",
+                 "spec": f"05 §14.3; {spec_line('anim.record.run')}; design note 10 §6",
+                 "action": ("gesture", "cameraView", "record", record_drag, []),
+                 "expect": ("anim.record.run", {}), "match": has({"kind": "translate"}), "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": record_state,
+                 "effect": lambda b, a, k: (b["tool"] == "record" and a["keys"] > b["keys"] + 3
+                                            and a["rev"] == (b["rev"] or 0) + 1),
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "a recording is the person's real drag in real time (its samples' times); an agent records "
+                              "with anim.record.run and its samples"})
 
     async def lost_capture_flow():
         # A real press on Ann's furniture, held and moved; an agent asks to move Ann meanwhile (user priority: the
@@ -5433,6 +5471,44 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      "sentMatch": check, "undoOf": "anim.path.point.set", "setup": point_page(kind),
                      "state": point_state, "effect": effect, "disabled": None, "osOnly": True,
                      "mcpReason": c62b_reason, "family": "scene"})
+
+    # M6 C6.2b (05 §14.2; design note 10 §6): the Motion recording panel, shown with the options at their defaults (they
+    # are kept per user, so each row starts from 05's defaults). The typed fields run in the OS form; the checkbox in
+    # both.
+    async def recording_defaults():
+        await cmd("anim.record.options.set", {"captureSpeed": 1, "smoothness": 50, "autoExtendExposure": True})
+
+    def recording_panel():
+        async def go():
+            await fixture("peg")
+            await recording_defaults()
+            await cmd("window.panel.set", {"panelId": "motionRecording", "visible": True})
+            await asyncio.sleep(0.8)
+        return go
+
+    async def recording_state():
+        return await cmd("anim.record.options.get", {})
+
+    typed_reason = ("the field declares its current value, so the MCP form's declared reference sends it unchanged; an "
+                    "agent names the new value in the command itself")
+    for name, ident, text, member, value in (("Capture speed (typed)", "motionRecording.captureSpeed", "2.5",
+                                              "captureSpeed", 2.5),
+                                             ("Smoothness (typed)", "motionRecording.smoothness", "20", "smoothness", 20)):
+        rows.append({"name": f"Motion recording › {name}", "spec": f"{spec_line('anim.record.options.set')}; 05 §14.2",
+                     "action": ("none",), "custom": seen(ident, typed_value(ident, text)),
+                     "expect": (lambda: ("anim.record.options.set", {}))(),
+                     "sentMatch": (lambda m, v: one("anim.record.options.set", lambda q: q == {m: v}))(member, value),
+                     "label": None, "setup": recording_panel(), "state": recording_state,
+                     "effect": (lambda m, v: lambda b, a, k: a.get(m) == v and b.get(m) != v)(member, value),
+                     "disabled": None, "osOnly": True, "mcpReason": typed_reason, "family": "scene"})
+    rows.append({"name": "Motion recording › Extend exposures", "spec": f"{spec_line('anim.record.options.set')}; 05 §14.2",
+                 "action": ("dom", "motionRecording.autoExtend"),
+                 "expect": lambda b: ("anim.record.options.set", {"autoExtendExposure": not b.get("autoExtendExposure")}),
+                 "label": None, "setup": recording_panel(), "state": recording_state, "toggle": True,
+                 "effect": lambda b, a, k: a.get("autoExtendExposure") == (not b.get("autoExtendExposure")),
+                 # A user setting: available without a project too (no `needs_project`), so no disabled check.
+                 "disabled": None,
+                 "shows": ("motionRecording.autoExtend", lambda n, a: n.get("checked") == a.get("autoExtendExposure"))})
 
     # M5 ruling E-82 item 7 (C52B-R1-02; 04 lines 862 to 863, 1250 to 1256): Previous / Next Element in Exposure Sheet
     # (Alt+Shift+, and Alt+Shift+.: `order: "xsheet"` whatever has the focus) and Previous / Next Element ([ and ]: the

@@ -13686,7 +13686,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       option: {
-        description: "The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`).",
+        description: "The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`, or\n`recording`: the motion recording options, `anim.record.options.get`'s answer).",
         type: "string",
       },
       value: {
@@ -88606,7 +88606,7 @@ export type anim_display_changed_params = Record<string, unknown>;
 
 /** `anim.display.changed` payload. */
 export interface anim_display_changed_result {
-  /** The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`). */
+  /** The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`, or `recording`: the motion recording options, `anim.record.options.get`'s answer). */
   option: string;
   /** Its value now. */
   value: unknown;

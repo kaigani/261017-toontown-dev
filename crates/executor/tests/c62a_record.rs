@@ -251,9 +251,15 @@ fn the_options_are_one_state_with_their_defaults_and_ranges() {
         ok(&h, "anim.record.options.get", json!({})),
         json!({"captureSpeed": 1.0, "smoothness": 50, "autoExtendExposure": true})
     );
+    let rx = h.subscribe();
     let set = ok(&h, "anim.record.options.set", json!({"captureSpeed": 2.5, "smoothness": 20}));
     assert_eq!(set["options"], ok(&h, "anim.record.options.get", json!({})));
     assert_eq!(set["options"]["captureSpeed"], 2.5);
+    // M6 C6.2b: a change is announced once as a preference of this area (the options panel follows it); the same values
+    // again say nothing.
+    ok(&h, "anim.record.options.set", json!({"captureSpeed": 2.5}));
+    let changed: Vec<Value> = rx.try_iter().filter(|e| e.name == "anim.display.changed").map(|e| e.payload).collect();
+    assert_eq!(changed, vec![json!({"option": "recording", "value": set["options"]})]);
     for bad in [
         json!({"captureSpeed": 0.05}),
         json!({"captureSpeed": 11}),

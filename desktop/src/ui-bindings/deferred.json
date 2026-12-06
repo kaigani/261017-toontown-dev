@@ -1,16 +1,6 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
-    "anim.record.options.get": {
-      "owner": "M6 C6.2",
-      "section": "05 §14.1-§14.2 (the options panel)",
-      "location": "the motion recording options panel (window M6 C6.2b)"
-    },
-    "anim.record.options.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §14.2",
-      "location": "the motion recording options panel (window M6 C6.2b)"
-    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",

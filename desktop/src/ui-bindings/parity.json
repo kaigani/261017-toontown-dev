@@ -97,7 +97,8 @@
     "float:properties:peg",
     "float:functionEditor",
     "float:properties:camera",
-    "float:properties:motionPoint"
+    "float:properties:motionPoint",
+    "float:motionRecording"
   ],
   "dom": [
     {
@@ -988,6 +989,36 @@
       ],
       "params": {
         "position": 1
+      }
+    },
+    {
+      "id": "motionRecording.autoExtend",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "autoExtendExposure": false
+      }
+    },
+    {
+      "id": "motionRecording.captureSpeed",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "captureSpeed": 1
+      }
+    },
+    {
+      "id": "motionRecording.smoothness",
+      "surface": "float:motionRecording",
+      "commands": [
+        "anim.record.options.set"
+      ],
+      "params": {
+        "smoothness": 50
       }
     },
     {
@@ -25960,6 +25991,10 @@
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.record.options.get",
+      "file": "desktop/src/panels/MotionRecordingPanel.tsx"
+    },
+    {
       "command": "anim.tool.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
     },
@@ -27015,6 +27050,70 @@
     },
     {
       "surface": "float:history",
+      "query": "workspace.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "anim.record.options.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:motionRecording",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:motionRecording",
       "query": "workspace.list"
     },
     {
@@ -28694,6 +28793,7 @@
     {
       "command": "anim.display.changed",
       "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/state/store.ts"
       ]
     },
@@ -28898,6 +28998,18 @@
       "command": "anim.pegOnlyNoPeg",
       "files": [
         "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.record.options.get",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "anim.record.options.set",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
       ]
     },
     {
@@ -30776,6 +30888,30 @@
       ]
     },
     {
+      "command": "motionRecording.autoExtend",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.captureSpeed",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.hint",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
+      "command": "motionRecording.smoothness",
+      "files": [
+        "desktop/src/panels/MotionRecordingPanel.tsx"
+      ]
+    },
+    {
       "command": "o.json",
       "files": [
         "desktop/src-tauri/src/diagnostics.rs"
@@ -31136,6 +31272,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/PenPanel.tsx",
         "desktop/src/panels/TextPanel.tsx",

@@ -98,8 +98,14 @@ fn merged(
     gui = "Motion recording options panel (05 §14.2; window M6 C6.2b)",
 )]
 pub(crate) fn anim_record_options_set(cx: &mut Cx, p: OptionsParams) -> Result<OptionsResult, CommandError> {
-    let o = merged(cx.ui().drawing().recording, p.capture_speed, p.smoothness, p.auto_extend_exposure)?;
+    let before = cx.ui().drawing().recording;
+    let o = merged(before, p.capture_speed, p.smoothness, p.auto_extend_exposure)?;
     cx.ui_mut().drawing_mut().recording = o;
+    // A preference of this area changed (A line 541; the options panel follows it, M6 C6.2b): once, and not for no
+    // change, as the display options announce theirs.
+    if o != before {
+        cx.emit("anim.display.changed", json!({ "option": "recording", "value": o }));
+    }
     Ok(OptionsResult { options: o })
 }
 

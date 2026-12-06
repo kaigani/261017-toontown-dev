@@ -105,6 +105,11 @@ export class GestureCollector {
     return this.events.length > 0;
   }
 
+  /** The gesture's events so far, as the commit will send them (the Record tool's dots read their times). */
+  get sofar(): readonly WireEvent[] {
+    return this.events;
+  }
+
   private event(type: WireEvent['type'], s: DomSample): WireEvent {
     const dt = this.events.length === 0 ? 0 : Math.max(0, Math.round(s.timeStamp - this.last));
     this.last = s.timeStamp;

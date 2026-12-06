@@ -285,7 +285,8 @@ pub(crate) fn anim_display_get(cx: &mut Cx, _p: NoParams) -> Result<Display, Com
 /// `anim.display.changed` payload.
 #[derive(Debug, Serialize, JsonSchema)]
 pub(crate) struct DisplayChanged {
-    /// The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`).
+    /// The option or preference (an `anim.display.get` or `anim.prefs.get` member, `pegOnlyMode`, `snapLastKey`, or
+    /// `recording`: the motion recording options, `anim.record.options.get`'s answer).
     option: String,
     /// Its value now.
     value: Value,

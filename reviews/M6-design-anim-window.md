@@ -193,6 +193,45 @@ registry commands, so the registry, the generated command files and Spec A do no
 - **The options panel** (`motionRecording`): `anim.record.options.get` and `.set` (the options design note 7 §2 names),
   its position remembered by the workspace.
 
+**As built (step 5):**
+
+- **The tool.** The Animation tools palette's Motion recording button is enabled. So is its Motion button: it still
+  said "arrives with M6 C6.2", and the motion path rows had chosen the tool by command, so they never caught it. Found
+  while building this step.
+- **The press and the release** use the scene views' existing path. The release's commit carries the gesture's events
+  with their `dt`, and the kernel's Record tool turns them into one `anim.record.run` (design note 7 §3).
+  - A recording acts in the Camera view only. The kernel refuses one in the Top and Side views (`orthographicView`,
+    05 §14.4), so the window draws no dots there.
+- **The dots** (`canvas/recordDots.ts`).
+  - A press is a recording when the press answer's tool is `scene:record` and the grab is the box: its inside, a
+    corner or side handle, or the rotation handle (the kernel's `record_kind`).
+  - While dragging, the window asks `record_dots` with the samples so far: the press and the moves, at the summed
+    `dt`, in seconds from the press. The collector gained a read-only `sofar` for this.
+  - One read is in flight at a time, and the newest samples win (`LatestAsk`).
+  - Each answer is drawn as one disc per recorded frame. The newest disc is twice the size and marks the frame the
+    recording has reached.
+  - A drag from inside the box previews as a move; a scale or rotation handle's drag shows only its dots.
+  - The release and the scene replace the dots.
+- **Not built: blocking other input while recording.** 05 line 1056 says the other presses, the tools and the
+  Timeline's scrub answer `ui.busy` while a recording runs. The window holds the pointer capture for the drag, so a
+  second press cannot come from the same mouse. A kernel `ui.busy` for an agent's call during the drag is the existing
+  user-priority rule (D-12): the agent's change waits for the gesture. This is a handoff question.
+- **The panel** (`panels/MotionRecordingPanel.tsx`, model `recordingModel.ts`).
+  - It shows capture speed (0.1-10), smoothness (0-100) and the exposure extension. Each commit is one
+    `anim.record.options.set`.
+  - The kernel now announces a change as `anim.display.changed {option: "recording", value}` (A line 541: "a display
+    option or preference of this area changed"), once per change and not for no change. The panel reads again on it,
+    so an agent's change shows.
+- **Checks:**
+  - Kernel: `c62a_record.rs`, the announcement.
+  - Vitest: `recordDots.test.ts` (4 tests) and `MotionRecordingPanel.test.tsx` (4 tests).
+  - The parity surface `float:motionRecording`. `anim.record.options.get` and `.set` are no longer deferred.
+  - D-39 rows (evidence `recording-rows-os`, `-mcp`):
+    - the two typed fields, OS form;
+    - the checkbox, both forms;
+    - "Camera view › the Record tool (a real click on the palette) records a real drag from inside the box": 27
+      samples gave 20 keys in one "Record Motion" step.
+
 ## 7. Paste special and cut special (05 §15; plan §10; D-44)
 
 Paste Special opens the property dialog (the table of 05 lines 1095-1101, the unavailable rows disabled with the

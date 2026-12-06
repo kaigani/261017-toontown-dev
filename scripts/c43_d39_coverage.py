@@ -448,6 +448,10 @@ COVERAGE: dict[str, dict] = {
     "properties.camera.offsetZ": {"rows": ["Properties › Camera page Offset Z (typed)"]},
     "properties.camera.roll": {"rows": ["Properties › Camera page Roll (typed)"]},
     "properties.camera.fov": {"rows": ["Properties › Camera page FOV (typed)"]},
+    # M6 C6.2b (05 §14.2): the Motion recording panel.
+    "motionRecording.captureSpeed": {"rows": ["Motion recording › Capture speed (typed)"]},
+    "motionRecording.smoothness": {"rows": ["Motion recording › Smoothness (typed)"]},
+    "motionRecording.autoExtend": {"rows": ["Motion recording › Extend exposures"]},
     "properties.camera.fovMode*": {"rows": ["Properties › Camera page FOV mode"]},
     "properties.camera.velocity": {"rows": ["Properties › Camera page Velocity…"]},
     "properties.motionPoint.x": {"rows": ["Properties › Motion point page X (typed)"]},

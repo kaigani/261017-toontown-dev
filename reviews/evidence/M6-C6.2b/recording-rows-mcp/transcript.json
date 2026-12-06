@@ -1,0 +1,120 @@
+[
+  {
+    "check": "D-39 Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step): runs in the OS form only (a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Capture speed (typed): runs in the OS form only (the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Smoothness (typed): runs in the OS form only (the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Motion recording \u203a Extend exposures: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1302; 05 \u00a714.2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-o275kbtc\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-o275kbtc\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  }
+]

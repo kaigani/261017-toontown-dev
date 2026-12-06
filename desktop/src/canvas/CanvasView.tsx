@@ -43,6 +43,7 @@ import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
+import { isRecordPress, recordDotsOf, recordDotsTris, recordSamples, type RecordSample } from './recordDots';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { sceneCursor } from './sceneCursor';
@@ -206,6 +207,9 @@ export function CanvasView({
     let motionAsk: LatestAsk<[number, number], unknown> | null = null;
     // The motion point page's TCB drag (design note 10 §4): the same path preview, asked with the slider's value.
     let pageAsk: LatestAsk<Record<string, unknown>, unknown> | null = null;
+    // The Record tool's dots (design note 10 §6): one per frame the release would key, read with the samples so far.
+    let recordOverlay: ViewTris | null = null;
+    let recordAsk: LatestAsk<RecordSample[], unknown> | null = null;
     // D-53 (C43B-R4-01; preview note PV5): the view the current gesture was made in. Its preview and overlay are drawn
     // only there, with that view's mapping: not under the Camera type after a Drawing-type press, again on return.
     let owner: GestureView | null = null;
@@ -422,6 +426,10 @@ export function CanvasView({
       motionAsk = null;
       if (motionOverlay) viewVersion++;
       motionOverlay = null;
+      recordAsk?.stop();
+      recordAsk = null;
+      if (recordOverlay) viewVersion++;
+      recordOverlay = null;
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -471,6 +479,8 @@ export function CanvasView({
     /** What the press grabbed, as the kernel answered it (`{kind, pegId?, childId?, ...}`): an arm's or a ghost's drag
      *  previews the elements it moves, not the selection (design note 4 §3.2; M6 C6.1b). */
     let pressGrab: Record<string, unknown> | null = null;
+    /** The tool the press acts with, as the kernel answered it (`scene:record` for a recording). */
+    let pressTool: unknown = null;
     /** The elements the preview moves when they are not the selection (an arm's peg's children, a ghost's child). */
     let previewElements: ReadonlySet<string> | null = null;
     /** Drops the press's grab; resolves once the abort has answered (at once with no grab). */
@@ -829,7 +839,7 @@ export function CanvasView({
       // D-53: the gesture's preview and overlay, as drawn in this view now (none under another view type or mapping).
       const here = drawnInView(owner, viewNow());
       const pv = here ? preview : null;
-      const ov = here ? combine(overlay, motionOverlay) : null;
+      const ov = here ? combine(combine(overlay, motionOverlay), recordOverlay) : null;
       // The Camera view's drawing mapping depends on the composition (the current element, the frame, the camera):
       // asked again once per scene revision (C43A-R1-01).
       if (camera && model.version !== mappedVersion) {
@@ -1310,6 +1320,7 @@ export function CanvasView({
           ...(e.metaKey ? ['meta'] : []),
         ];
         pressGrab = null;
+        pressTool = null;
         scenePress = engine
           .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
           .then((a) => {
@@ -1321,6 +1332,7 @@ export function CanvasView({
             }
             const g = a.value['grab'];
             pressGrab = typeof g === 'object' && g !== null ? (g as Record<string, unknown>) : null;
+            pressTool = a.value['tool'];
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
           })
           .catch(() => null);
@@ -1375,6 +1387,11 @@ export function CanvasView({
       // A Motion tool drag moves a motion point, the indicator or the path, never the elements: its preview is the
       // path's (`motionAsk`), not the scene tools' element preview.
       if (isMotionGrab(g)) return null;
+      // A recording (05 §14.3): a move of the box from inside follows the pointer; a scale or rotation handle's drag
+      // shows its dots only.
+      if (isRecordPress(pressTool, g)) {
+        return g?.['kind'] === 'inside' ? [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]] : null;
+      }
       const st = scene.staging ?? null;
       if (g && st && (g['kind'] === 'arm' || g['kind'] === 'ghost')) {
         if (g['kind'] === 'ghost' && typeof g['childId'] === 'string') {
@@ -1460,6 +1477,30 @@ export function CanvasView({
         },
         showMotion,
         clearMotion,
+      );
+    /** The Record tool's dots for the press `pressed`: each answer replaces the drawn dots; a refused or malformed answer
+     *  draws none (the release still records or refuses on its own). */
+    const recorder = (pressed: Promise<number | null>) =>
+      new LatestAsk<RecordSample[], unknown>(
+        async (samples) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.recordDots) return null;
+          return engine.recordDots({ view: viewId, grabId, samples });
+        },
+        (a) => {
+          let next: ViewTris | null;
+          try {
+            next = a === null ? null : recordDotsTris(recordDotsOf(a));
+          } catch {
+            next = null;
+          }
+          if (next || recordOverlay) viewVersion++;
+          recordOverlay = next;
+        },
+        () => {
+          if (recordOverlay) viewVersion++;
+          recordOverlay = null;
+        },
       );
     /** The motion point page's TCB drag (`tt-path-preview`): a scene view previews the path with the slider's value;
      *  `null` (the release, the page closed) drops it. */
@@ -1578,6 +1619,17 @@ export function CanvasView({
         ) {
           motionAsk ??= motionAsker(scenePress);
           motionAsk.ask([s.x, s.y]);
+        }
+        // A recording acts in the Camera view only (the Top and Side views refuse it, 05 §14.4): no dots elsewhere.
+        if (
+          previewKind === 'scene' &&
+          model?.scene?.viewType === 'camera' &&
+          isRecordPress(pressTool, pressGrab) &&
+          engine.recordDots &&
+          scenePress
+        ) {
+          recordAsk ??= recorder(scenePress);
+          recordAsk.ask(recordSamples(collector.sofar));
         }
         const next = previewAt([s.x, s.y]);
         if (next || preview) viewVersion++;

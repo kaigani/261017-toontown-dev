@@ -1,0 +1,233 @@
+[
+  {
+    "name": "Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step)",
+    "spec": "05 \u00a714.3; spec/05_scene_planning.md:1304; design note 10 \u00a76",
+    "ok": true,
+    "notRun": "a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples"
+  },
+  {
+    "name": "Motion recording \u203a Capture speed (typed)",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "ok": true,
+    "notRun": "the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself"
+  },
+  {
+    "name": "Motion recording \u203a Smoothness (typed)",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "ok": true,
+    "notRun": "the field declares its current value, so the MCP form's declared reference sends it unchanged; an agent names the new value in the command itself"
+  },
+  {
+    "name": "Motion recording \u203a Extend exposures",
+    "spec": "spec/05_scene_planning.md:1302; 05 \u00a714.2",
+    "action": [
+      "dom",
+      "motionRecording.autoExtend"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.99
+      ],
+      [
+        "0.stateBefore",
+        0.0
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.08
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.0
+      ],
+      [
+        "0.steps",
+        0.01
+      ],
+      [
+        "1.stateBefore",
+        0.0
+      ],
+      [
+        "1.position",
+        0.01
+      ],
+      [
+        "1.mark",
+        0.0
+      ],
+      [
+        "1.do",
+        0.1
+      ],
+      [
+        "1.observed",
+        0.82
+      ],
+      [
+        "1.stateAfter",
+        0.0
+      ],
+      [
+        "1.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": true
+        },
+        "after": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": false
+        },
+        "declared": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": false
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.27,
+          "renderedSeq": [
+            336
+          ]
+        },
+        "ok": true
+      },
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.record.options.set",
+            "params": {
+              "autoExtendExposure": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": false
+        },
+        "after": {
+          "captureSpeed": 1.0,
+          "smoothness": 50,
+          "autoExtendExposure": true
+        },
+        "declared": {
+          "command": "anim.record.options.set",
+          "params": {
+            "autoExtendExposure": true
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.27,
+          "renderedSeq": [
+            370
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-o275kbtc\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-o275kbtc\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

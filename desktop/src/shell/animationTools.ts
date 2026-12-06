@@ -4,9 +4,9 @@
 export const ANIMATION_TOOLS: readonly { tool: string; label: string; owner?: string }[] = [
   { tool: 'select', label: 'Select' },
   { tool: 'transform', label: 'Transform' },
-  { tool: 'record', label: 'Motion recording', owner: 'M6 C6.2' },
+  { tool: 'record', label: 'Motion recording' },
   { tool: 'rotate', label: 'Rotate' },
   { tool: 'skew', label: 'Skew' },
   { tool: 'scale', label: 'Scale' },
-  { tool: 'motion', label: 'Motion', owner: 'M6 C6.2' },
+  { tool: 'motion', label: 'Motion' },
 ];
