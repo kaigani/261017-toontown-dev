@@ -13,7 +13,7 @@ completed at the merge.
 | C6.1b | window: the Top / Side views, the Animation tools palette and menu, the scene views' context, display options, the Properties transform fields | passed (ruling F-55; head `ad602a6e`, run 47243645273 42 of 42): round 1 seven P2 and one P3, round 2 four P2 (three fixed, one closed as consistent), no P1; two round 1 findings rejected as the brief's misreadings; the builder's own OS-form runs found five product defects across the two handoffs; rulings F-40 to F-55; reviewer file edited under ruling: `c44a-r1-live.py` (F-11). **Not met, owner C6.1c (F-49):** the Top / Side navigation, release to the frame showing the commit, an undo's frame (§3) |
 | C6.1c | kernel and window: F-40's fourth step (the scene answer's trip; the Top / Side overlay in scene units), and the status bar's description for every native menu item (F-55) | **passed (ruling F-84;** head `8688a9ec`, run 47572038498 42 of 42): three rounds, round 1 two P2 static and one P2 and one P3 live, round 2 three P2, round 3 none; no P1 in any round. Delivered beyond F-49's scope, owed since M4: §2. Not met, owner M11 C11.1, with the ranges of `reviews/M6-C6.1c-handoff-r3.md` §4: release to frame on the plan scene; an undo's frame on the plan scene (not reliably met); navigation work on the plan scene (F-76). The sample scene's release to frame: met on the performance cores, at the target on the efficiency cores (handoff r2 §7) |
 | C6.2a | kernel: F-29 (the typed channel edit, the key fast path, the undo of key edits), the Motion and Record tools, the function editor's state and plot, motion recording, the motion-point and channel clipboard, the wedge drag, Select Current Camera | **passed (ruling F-72; head `c6af0ff0`, run 47471687036 42 of 42; round 1 six P2, round 2 clean; F-32's key-edit bound recorded as not met, F-59)** |
-| C6.2b | window: the function editor panel, the motion path UI, the camera page, recording's options and dots, paste and cut special dialogs | not started |
+| C6.2b | window: the function editor panel, the motion path UI, the camera page, recording's options and dots, paste and cut special dialogs | **passed (ruling F-109;** head `864d4217`, run 47691805504 42 of 42): four handoffs. Findings: round 1 static six P2 and the unbuilt parts of 05 §11, live A two P2, live B seven P2; round 2 static two P2, live C four P2, live D none and one gap (several motion points); round 3 two P2; round 4 none. No P1 in any round. Delivered beyond the first handoff's scope: §2. Budgets: the plot read of a 1,000-key channel 26 to 30 ms on the efficiency cores against the 33 ms window bound (F-85), met; the 1,000-key drag preview reported only (F-86). Open for the user: SI-241, SI-243, SI-244, SI-245; the manual scripts under `reviews/manual/M6/C6.2b-*` |
 | C6.3a / C6.3b | bones, skinning, IK, skeleton properties; E4 interactive | not started |
 
 ## 2. What M6 delivered
@@ -37,6 +37,13 @@ the real-input rows of C61C-R1-01, C61C-R1-02 and C61C-R2-02 (`reviews/M6-C6.1c-
 - **The hovered control's description** (01 line 876): no toolbar button or tool ever reported one. The status bar's
   description segment was fed only by the native menu. The hovered control now gives its tool tip, cleared when the
   pointer leaves. A test walks the toolbar and tool inventory.
+
+**What C6.2b delivered beyond its first handoff's scope** (ruling F-109; `reviews/M6-C6.2b-handoff-r2.md` §6,
+`-r3.md` §5, `-r4.md`): the function editor's handle fields, pan, lock in time, readout, and the panel's show, hide and
+side; the pivot path's projection; the mouse wheel and the generic View commands on the plot and on the Timeline (the
+Timeline's View › Zoom In / Out, 04 line 650, was declared but not built before); Edit › Paste Special Again, missing
+everywhere before (no menu item, key or Timeline item); the motion point page's actions row; several motion points
+selected by the extend click (SI-245).
 
 ## 3. The deferred list by owner (D-31)
 
@@ -69,6 +76,10 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 - **Owned by M11 C11.1, the small items (ruling F-84):** after a native menu closes with Escape while the pointer
   rests over a toolbar button, the status bar's description stays empty until the pointer moves; 01 line 876 would
   have it name the button under the pointer (C6.1c round 3, step 5; an observation, not a finding).
+- **Owned by M11 C11.1, the small items (ruling F-109):** in the function editor's plot, an Alt-click that adds a key
+  leaves the previously selected key selected, so a Delete right after it removes the old key, not the new one. 05
+  line 847 does not ask for the new key to be selected (C6.2b round 4, step 9; an observation, not a finding; no change
+  in M6).
 
 - **Owned by M9 (ruling F-94): the skeleton motion templates.** 05 §13.7: "The application SHOULD ship ready-made
   skeleton motion templates (library, section 08) for human and animal rigs in front, side and three-quarter views,
@@ -103,6 +114,7 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-241 | the function editor's remove, duplicate and timing modifiers: Alt+click removes, primary+drag duplicates, Shift+drag moves in time (interim) | which keys? |
 | SI-243 | Add Default Keyframe is 05's Add keyframe (`anim.key.add` at the row's or the clicked frame) | or the channels' default values? |
 | SI-244 | Cut Special in the scene: the window sends `anim.channel.cut`; an agent's `edit.cutSpecial` in the staging context refuses, naming it; the user's origin unchanged, so the behaviour differs by origin (rulings F-88, F-100, interim) | should `edit.cutSpecial` take channels there, or refuse? |
+| SI-245 | several motion points are selected with the Motion tool by a click with the extend modifier (Shift), adding or removing a point of the same path; a point of another path starts a new selection (ruling F-107 item 1, interim) | which gesture selects several motion points (05 lines 457, 702 ask for them and name none)? |
 
 ## 5. Other questions for the user
 
@@ -131,6 +143,9 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | the builder's `frontend_schemas::commands_module_is_current`, then `c21_example_results` (`check`, both systems) | 47346145649, 47359903111 (C6.2a) | **missed regeneration:** a command added without `commands.ts`, then without its recorded example results; regenerated (the six steps are now a checklist) |
 | the reviewer's `c31_r1_selection_budget` (`check (windows-latest)`: the worker busy after a cancelled 100,000-cell selection) | 47409294395 (on `e0804f4c`), 47416204177 (on `3c80f4b7`) | **a product defect of C6.2a, fixed:** the function editor's default node, read before and after every command, copied the selections and parsed each cell reference (76 ms, then 25 ms a call); borrowed lists and a prefix test (`3c80f4b7`, `6abfa6e5`): a read after the selection 4 ms, the worker free 20 to 28 ms after a cancellation. The reviewer file unchanged |
 | the `lint` format gate on both systems: `crates/executor/src/commands/mod.rs` out of rustfmt's module order | 47437643328 (on `6abfa6e5`, cancelled once superseded) | **a format fault:** a script-added module line; formatted (`8fdf36ac`) |
+| the builder's three D-39 rows of the C6.2b fix round that read the page in the MCP form (`scene gui`, both systems) | 47629812473 (on `ccc6ff11`) | **the rows, not the product:** the MCP form has no page; they now read the kernel's facts there (`reviews/M6-C6.2b-handoff-r2.md` §1, §7) |
+| `c21_example_results` (`check (macos-latest)`: `anim.bone.reach.apply`'s recorded result differed in the last bits); `c12_kernel_state` (`check properties`, both systems: the `skin.remove` example without Bob in the skin); the registry's `owners` and `tests/declared.rs` samples (`check (windows-latest)`) | 47659979826 (on `279e194f`) | **C6.3a step 2's commands, stale before C6.2b round 2:** the bone maths moved to `tt_anim::num`'s deterministic functions (ADR-0019) and the result recorded again; the example's preparation added to `c12_kernel_state`; a prefix owner rule for bones and skeletons; remaining stubs as the registry's samples (`reviews/M6-C6.2b-handoff-r3.md` §4) |
+| `check-message-help.py` (`check`, both systems: the new code `canvas.stale` without help) | 47683083752 (on `62494298`) | **a gate not run before the push:** the help line added; the gate stops the job before the workspace tests, so the round's tests first ran on 47691805504 (`reviews/M6-C6.2b-handoff-r4.md` §1) |
 
 ## 7. CI: the long jobs' durations (ruling F-63)
 
