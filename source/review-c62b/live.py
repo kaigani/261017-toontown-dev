@@ -78,6 +78,9 @@ async def test(t,n):
     if n==16:await c('anim.function.key.set',{'nodeId':pg,'channel':'rotation','frame':10,'value':42});await asyncio.sleep(.5);await state('agent edit')
     before=await state('before drag');p=fullplot();out['scaleBefore']=p['rulers'];ticks=p['rulers']['values'];u,v=ticks[:2];out['expectedDragValue']=next(k['value'] for k in p['keys'] if k['frame']==10)-40*(v['value']-u['value'])/(v['y']-u['y']);a=point(10);b=[a[0],a[1]-40];await drag(a,b);await state('after drag')
     a=point(10);await drag(a,[a[0],a[1]-20],cancel=True);await state('escape drag');old.key(0x5a,0x11);await asyncio.sleep(.5);await state('undo')
+    if n==16:
+     a=point(10);move(*a);button(True);move(a[0],a[1]+10)
+     task=asyncio.create_task(c('anim.function.key.remove',{'nodeId':pg,'channel':'rotation','frames':[20]}));await asyncio.sleep(.3);move(a[0],a[1]+30);button(False);out['concurrentResult']=await task;await asyncio.sleep(.5);await state('concurrent release')
    elif n==4:
     p=summary();a=point(10);b=point(20);x=round((a[0]+b[0])/2);r=rect('functionEditor.plot');mid=next(x for x in p['mids'] if x['x']>a[0]-r['x']);y=r['y']+mid['y'];f=15
     out['evalBefore']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[f],'include':['animated']});await state('before add');await drag([x,y],[x,y],0x12);await state('added');a=point(15);await drag(a,a,0x12);await state('removed');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo remove');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo add')
@@ -85,7 +88,7 @@ async def test(t,n):
     a=point(10);z=point(20);dx=(z[0]-a[0])/10
     await drag(a,[a[0]+4*dx,a[1]],0x11);await state('duplicate 14');a=point(14);await drag(a,[a[0]+20*dx,a[1]],0x10);await state('right stop');a=point(19);await drag(a,[a[0]-20*dx,a[1]],0x10);await state('left stop');a=point(11);z=point(10);await drag(a,[z[0],a[1]],0x11);await state('duplicate occupied')
    elif n==6:
-    await choose('functionEditor.curveType','spline');a=point(10);await drag(a,a);await state('spline selected');out['note']='Handle fields absent from live panel; handle-tip coordinates not published by DOM summary.'
+    a=point(10);await drag(a,a);await choose('functionEditor.curveType','spline');await state('spline selected');p=fullplot();k=next(k for k in p['keys'] if k['frame']==10);r=rect('functionEditor.plot');a=[r['x']+k['right'][0],r['y']+k['right'][1]];await drag(a,[a[0]+20,a[1]+20]);await state('handle dragged');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo handle')
     await choose('functionEditor.curveType','interpolation');await state('interpolation')
    elif n==7:
     a=point(10);await drag(a,a)
