@@ -479,6 +479,8 @@ COVERAGE: dict[str, dict] = {
     "properties.motionPoint.tension": {"rows": ["Properties › Motion point page Tension (slider)"]},
     "properties.motionPoint.continuity": {"rows": ["Properties › Motion point page Continuity (slider)"]},
     "properties.motionPoint.bias": {"rows": ["Properties › Motion point page Bias (slider)"]},
+    # The pivot path's projection (ruling F-104 item 1).
+    "functionEditor.pivotProjection*": {"rows": ["Function editor › Pivot projection (the pivot path's Y)"]},
     # 05 §9.4's actions row (the C6.2b fix round).
     **{f"properties.motionPoint.{i}": {"rows": [f"Properties › Motion point page › {label}"]}
        for i, label in {"addKey": "Add keyframe", "addControl": "Add control point", "remove": "Remove",

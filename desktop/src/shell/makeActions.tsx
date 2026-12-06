@@ -31,6 +31,7 @@ import {
   targetPivots,
   type PointPasteOptions,
 } from '../functionEditor/pointPaste';
+import { requestPlotView, steppedZoom } from '../functionEditor/plotView';
 import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
 import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
 import { sceneFamilyChosen } from '../canvas/toolFamily';
@@ -260,6 +261,40 @@ export function makeActions(
     }
   };
 
+  /** A generic view command on the function editor's plot: its zoom through `anim.functionEditor.view.set`, its pan
+   *  the panel's own (F-104 item 2). The plot does not rotate. */
+  const plotView = async (command: string, p: Record<string, unknown>): Promise<Envelope | null> => {
+    if (command === 'view.rotation.set') {
+      messages.status("The function editor's plot does not rotate.", 'warning');
+      return null;
+    }
+    if (command === 'view.pan.set') {
+      if (p['atPointer'] === true) requestPlotView({ centreOnPointer: true });
+      return null;
+    }
+    if (command === 'view.transform.reset') {
+      const parts = Array.isArray(p['parts']) ? (p['parts'] as unknown[]) : ['zoom', 'rotation', 'pan'];
+      if (parts.includes('pan') || parts.includes('zoom')) requestPlotView({ clearPan: true });
+      if (parts.includes('zoom')) return run('anim.functionEditor.view.set', { fit: true });
+      if (!parts.includes('pan')) messages.status("The function editor's plot does not rotate.", 'warning');
+      return null;
+    }
+    // view.zoom.set: table steps on both axes, or an absolute factor; the plot's own pan is dropped (the zoom is about
+    // the plot's fitted view).
+    const got = await services.engine.run('anim.functionEditor.get', {}).done;
+    const view =
+      (got.status === 'ok' ? (got.result as { view?: Record<string, unknown> }).view : undefined) ?? {};
+    const zx = typeof view['zoomX'] === 'number' ? view['zoomX'] : 1;
+    const zy = typeof view['zoomY'] === 'number' ? view['zoomY'] : 1;
+    const steps = typeof p['steps'] === 'number' ? p['steps'] : null;
+    const zoom = typeof p['zoom'] === 'number' ? p['zoom'] : null;
+    requestPlotView({ clearPan: true });
+    return run('anim.functionEditor.view.set', {
+      zoomX: zoom ?? steppedZoom(zx, steps ?? 0),
+      zoomY: zoom ?? steppedZoom(zy, steps ?? 0),
+    });
+  };
+
   const perform = async (command: string, params: Record<string, unknown> = {}): Promise<Envelope | null> => {
     const p: Record<string, unknown> = { ...params };
     if (DISCARDING.has(command) && p['onUnsaved'] === undefined) {
@@ -267,6 +302,17 @@ export function makeActions(
       if (choice === null) return null;
       if (choice === 'discard') p['onUnsaved'] = 'discard';
     }
+    // The generic view commands on the focused function editor's plot (05 line 851; ruling F-104 item 2;
+    // `functionEditor/plotView.ts`): the person's View menu items and their keys, with no view named.
+    if (
+      state()?.focusedPanel === 'functionEditor' &&
+      p['viewId'] === undefined &&
+      (command === 'view.zoom.set' ||
+        command === 'view.transform.reset' ||
+        command === 'view.rotation.set' ||
+        command === 'view.pan.set')
+    )
+      return plotView(command, p);
     switch (command) {
       case 'project.create': {
         if (p['name'] === undefined) {

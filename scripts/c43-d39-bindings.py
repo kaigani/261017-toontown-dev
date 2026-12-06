@@ -3933,6 +3933,44 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                     + ", the real release")
         return flow
 
+    # Ruling F-105 item 3 (case 10): the focus left in the Timeline before the press (on its first toolbar button),
+    # then a real recording press held in the Camera view and the Right and Down arrows pressed: the Timeline's own key
+    # handler moves nothing (no current-cell command), the release records once.
+    def timeline_then_held_flow():
+        async def flow():
+            # The focus in the Timeline (its first toolbar button): a key from it reaches the Timeline's own handler.
+            t.cdp.js("document.querySelector('[data-tt-id=\"timeline.toolbar\"] button')?.focus()")
+            await asyncio.sleep(0.4)
+            x, y = hand["centre"]
+            box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
+                           ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()")
+            h = front()
+            origin = wintypes.POINT(0, 0)
+            u32.ClientToScreen(h, ctypes.byref(origin))
+
+            def at(px, py):
+                return (origin.x + int((box["x"] + px) * box["dpr"]), origin.y + int((box["y"] + py) * box["dpr"]))
+
+            u32.SetCursorPos(*at(x, y))
+            time.sleep(0.15)
+            if not e6._send_button(True):
+                raise RuntimeError("SendInput refused the press")
+            try:
+                for i in range(1, 9):
+                    u32.SetCursorPos(*at(x + 3 * i, y + (i % 3)))
+                    time.sleep(0.03)
+                time.sleep(0.5)
+                key(0x27)  # Right
+                key(0x28)  # Down
+                for i in range(9, 18):
+                    u32.SetCursorPos(*at(x + 3 * i, y + (i % 3)))
+                    time.sleep(0.03)
+            finally:
+                e6._send_button(False)
+            await asyncio.sleep(1.2)
+            return "the focus in the Timeline, a real recording press held, Right and Down, the real release"
+        return flow
+
     async def held_state():
         st = await record_state()
         st["frame"] = (await cmd("app.state.get", {})).get("frame")
@@ -3950,6 +3988,18 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "the held press and the keys are the person's real input; an agent's change waits for the "
                               "gesture (D-12)"})
+    rows.append({"name": "Camera view › arrow keys left with the Timeline during a held recording move nothing",
+                 "spec": "05 line 1056; rulings F-90, F-105 item 3", "action": ("none",),
+                 "custom": timeline_then_held_flow(), "expect": ("anim.record.run", {}),
+                 "sentMatch": lambda sent, before: (only_record(sent, before)
+                                                    and not any(c.get("command") in ("xsheet.currentCell.set",
+                                                                                     "app.frame.move") for c in sent)),
+                 "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": held_state,
+                 "effect": lambda b, a, k: a["keys"] > b["keys"] + 3 and a["rev"] == (b["rev"] or 0) + 1,
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the held press and the keys are the person's real input"})
     rows.append({"name": "Camera view › Escape during a held recording cancels it; nothing is committed",
                  "spec": "05 line 1056, line 399; ruling F-90", "action": ("none",), "custom": held_record_flow(True),
                  "expect": None,
@@ -6321,6 +6371,105 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                      **({"undoOf": command} if undo_ else {"label": None}),
                      "setup": page_at_9(), "state": page_points, "effect": effect, "disabled": None,
                      "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
+    # ----- C6.2b round 2's fix round: F-103, F-104, F-105 item 2 -------------------------------------------------------
+    # F-103 (05 line 823): nothing selected in the staging context, the peg the current element: the header marks it.
+    def editor_nothing_selected():
+        async def go():
+            await editor_shown(9)()
+            await cmd("edit.selection.set", {"context": "staging", "ids": []})
+            await asyncio.sleep(0.8)
+        return go
+
+    async def header_state():
+        return {"header": header_text(), "name": (await cmd("element.get", {"elementId": ctx["p"]})).get("name")}
+
+    rows.append({"name": "Function editor › the header marks the current element when nothing is selected",
+                 "spec": "05 line 823; design note 6 §4; ruling F-103", "action": ("none",), "custom": read_only,
+                 "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "setup": editor_nothing_selected(), "state": header_state,
+                 "effect": lambda b, a, k: (a["header"] or "").endswith(f" — {a['name']} (current element)"),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the header is the window's text; an agent reads anim.functionEditor.get and the selection",
+                 "family": "scene"})
+
+    # F-104 item 1 (05 lines 829, 831): the pivot path's projection: a real choice of Pivot Y opens pivot.y; the plot
+    # is the effective pivot (the static pivot its offset).
+    def pivot_shown():
+        async def go():
+            await fixture("peg")
+            pg = ctx["p"]
+            await cmd("anim.transform.set", {"nodeIds": [pg], "target": "static", "pivot": {"x": 1.5, "y": -0.5}})
+            for f, v in ((1, 0), (9, 2)):
+                await cmd("anim.function.key.add", {"nodeId": pg, "channel": "pivot.x", "frame": f, "value": v})
+                await cmd("anim.function.key.add", {"nodeId": pg, "channel": "pivot.y", "frame": f, "value": v})
+            await cmd("anim.functionEditor.open", {"nodeId": pg, "channel": "pivot.x"})
+            await cmd("window.panel.set", {"panelId": "functionEditor", "visible": True})
+            await asyncio.sleep(1.0)
+        return go
+
+    async def pivot_state():
+        g = await cmd("anim.functionEditor.get", {})
+        v = json.loads(t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')"
+                                "?.getAttribute('data-tt-value') ?? 'null'") or "null") or {}
+        return {"channel": g.get("channel"), "keys": [k.get("frame") for k in v.get("keys") or []]}
+
+    rows.append({"name": "Function editor › Pivot projection (the pivot path's Y)",
+                 "spec": f"{spec_line('anim.functionEditor.open')}; 05 lines 829, 831; ruling F-104 item 1",
+                 "action": ("none",), "custom": choose("functionEditor.pivotProjection", "Pivot Y"),
+                 "expect": (lambda: ("anim.functionEditor.open", {}))(),
+                 "sentMatch": one("anim.functionEditor.open", lambda q: q.get("channel") == "pivot.y"),
+                 "label": None, "setup": pivot_shown(), "state": pivot_state,
+                 "effect": lambda b, a, k: b["channel"] == "pivot.x" and a["channel"] == "pivot.y",
+                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
+    # F-104 item 2 (05 line 851): a real wheel turn over the plot zooms it about the pointer (the window's own view,
+    # no command); View › Zoom In with the function editor focused steps its zoom.
+    async def wheel_flow():
+        box = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"functionEditor.plot\"]');"
+                       " const b = e.getBoundingClientRect(); return {x: b.x + b.width / 2, y: b.y + b.height / 2}; })()")
+        front()
+        u32.SetCursorPos(*screen_of(box["x"], box["y"]))
+        time.sleep(0.2)
+        u32.mouse_event(0x0800, 0, 0, 120, 0)  # MOUSEEVENTF_WHEEL, one notch forward
+        await asyncio.sleep(0.8)
+        return "the real pointer over the plot's middle, one real wheel notch forward"
+
+    rows.append({"name": "Function editor › the mouse wheel zooms the plot about the pointer",
+                 "spec": "05 line 851; 01 line 371; ruling F-104 item 2", "action": ("none",), "custom": wheel_flow,
+                 "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None, "setup": editor_shown(9),
+                 "state": plot_window,
+                 "effect": lambda b, a, k: (a["frames"][1] - a["frames"][0]) < (b["frames"][1] - b["frames"][0]),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the wheel is the person's view of the plot, not a command", "family": "scene"})
+
+    def editor_focused():
+        async def go():
+            await editor_shown(9)()
+            await cmd("window.panel.set", {"panelId": "functionEditor", "visible": True, "focus": True})
+            await asyncio.sleep(0.6)
+        return go
+
+    rows.append({"name": "View › Zoom In with the function editor focused zooms its plot",
+                 "spec": f"{spec_line('anim.functionEditor.view.set')}; 05 line 851; 01 §6.5; ruling F-104 item 2",
+                 "action": ("menu", ["View", "Zoom In"]),
+                 "expect": ("anim.functionEditor.view.set", {}),
+                 "sentMatch": one("anim.functionEditor.view.set",
+                                  lambda q: (q.get("zoomX") or 0) > 1 and (q.get("zoomY") or 0) > 1),
+                 "label": None, "setup": editor_focused(), "state": editor_full,
+                 "effect": lambda b, a, k: a["view"] != b["view"], "disabled": None, "osOnly": True,
+                 "mcpReason": "the menu acts on the panel the person focused; an agent names the editor's command",
+                 "family": "scene"})
+
+    # F-105 item 2 (05 line 852): the Delete button removes the selected control point.
+    rows.append({"name": "Function editor › Delete removes the selected control point",
+                 "spec": f"{spec_line('anim.path.point.remove')}; 05 line 852; ruling F-105 item 2",
+                 "action": ("none",), "custom": clicked_only("functionEditor.deleteKey"),
+                 "expect": (lambda: ("anim.path.point.remove", {}))(),
+                 "sentMatch": one("anim.path.point.remove", lambda q: q.get("pointIds") == [ctx["mp"]]),
+                 "undoOf": "anim.path.point.remove", "setup": projection_shown(), "state": projection_state,
+                 "effect": lambda b, a, k: "control" in b["kinds"] and "control" not in a["kinds"],
+                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
 
     # Ruling F-101 item 2 (05 line 449: "Click a motion point → select it (its properties are shown, §9.4)"): the
     # Properties panel on its Tool options page; a real Motion tool click on the path's middle keyframe in the Top view

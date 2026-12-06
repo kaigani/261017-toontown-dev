@@ -28,7 +28,8 @@ import { useActions } from '../shell/actionsApi';
 import { optionRef, runChosen } from '../shell/listControl';
 import { useMessages } from '../shell/messagesApi';
 import { NumericField } from '../shell/NumericField';
-import { useShell } from '../state/context';
+import { useShell, useStoreValue } from '../state/context';
+import { currentElementId } from '../state/selectors';
 import {
   dragEdit,
   EASINGS,
@@ -57,6 +58,7 @@ import {
   type Plot,
   type PlotHit,
 } from './plot';
+import { PLOT_VIEW_EVENT, scrolledWindow, zoomedWindow, type PlotViewRequest } from './plotView';
 
 interface Grab {
   /** The press's hit; overlapping handles are resolved at the first move (`pickOnMove`, F-101 step 6). */
@@ -78,6 +80,9 @@ interface PlotWindow {
 
 const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
 const SIDES = ['left', 'right', 'top', 'bottom'] as const;
+/** The pivot path's two coordinates (05 lines 829, 831; ruling F-104 item 1). */
+const PIVOT_X = 'pivot.x';
+const PIVOT_Y = 'pivot.y';
 const CHANGED_LINE = 'The key changed under the drag (another change arrived): nothing was committed.';
 
 /** A distance channel's axis (its values are in fields, shown in the coordinate unit), or null. */
@@ -96,7 +101,10 @@ export function FunctionEditorPanel() {
   const units = useDistanceUnits();
   const [state, setState] = useState<EditorState | null>(null);
   const [channels, setChannels] = useState<ListedChannel[]>([]);
-  const [plot, setPlot] = useState<Plot | null>(null);
+  // The plot answer with the state it was asked for (node, channel, projection, engine generation; ruling F-105 item
+  // 1): while the state has moved on, the old answer may stay drawn but nothing grabs or commits against it.
+  const [held, setHeld] = useState<{ key: string; plot: Plot } | null>(null);
+  const plot = held?.plot ?? null;
   const [preview, setPreview] = useState<Plot | null>(null);
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   // The Reshape preset chosen (applied by the Reshape button).
@@ -121,11 +129,20 @@ export function FunctionEditorPanel() {
   // for the node still shown; null until read (the id is shown meanwhile).
   const [nodeName, setNodeName] = useState<{ id: string; name: string } | null>(null);
   const nameSeq = useRef(0);
+  // Ruling F-103 (05 line 823): whether any node is selected in the staging context; the header marks the current
+  // element shown as the fallback (design note 6 §4) when none is. Null until read.
+  const [stagingEmpty, setStagingEmpty] = useState<boolean | null>(null);
+  const stagingSeq = useRef(0);
+  const currentId = useStoreValue(currentElementId);
   // What is shown: nothing when the editor shows nothing.
   const shownPlot = useMemo(() => (state && plot ? atFrame(plot, frameNow) : null), [state, plot, frameNow]);
   const shownChannels = state ? channels : [];
   // The static offset of the plot shown (05 line 836), from its own answer; null: unknown.
-  const offset = shownPlot ? shownPlot.staticOffset : null;
+  const askKey = state
+    ? `${state.nodeId}|${state.channel}|${state.projection}|${String(engine.generation())}`
+    : '';
+  const plotCurrent = held !== null && held.key === askKey;
+  const offset = shownPlot && plotCurrent ? shownPlot.staticOffset : null;
   const axis = distanceAxis(state);
   const dist = axis ? distanceField(units, axis) : null;
   const factor = axis ? UNIT_FACTOR[units.unit] : 1;
@@ -140,6 +157,26 @@ export function FunctionEditorPanel() {
       })
       .catch(() => undefined);
   }, [engine]);
+
+  // The staging selection (F-103): the newest read wins.
+  const readStaging = useCallback(() => {
+    const seq = ++stagingSeq.current;
+    void engine
+      .run('edit.selection.get', { context: 'staging' })
+      .done.then((env) => {
+        if (seq !== stagingSeq.current) return;
+        const ids = (env.result as { ids?: unknown } | undefined)?.ids;
+        setStagingEmpty(env.status === 'ok' && Array.isArray(ids) ? ids.length === 0 : null);
+      })
+      .catch(() => undefined);
+  }, [engine]);
+  useEffect(() => {
+    readStaging();
+    const seq = stagingSeq;
+    return () => {
+      seq.current++;
+    };
+  }, [readStaging]);
 
   // The state at mount and on its notice; the plot again on a document or context change (D-86 item 2: read again once
   // subscribed).
@@ -165,6 +202,7 @@ export function FunctionEditorPanel() {
             (e.payload as { context?: unknown } | null)?.context === 'functionEditor')
         )
           setRevision((r) => r + 1);
+        if (e.name === 'edit.selection.changed') readStaging();
       })
       .then((u) => {
         if (stopped) u();
@@ -178,7 +216,7 @@ export function FunctionEditorPanel() {
       seq.current++;
       unlisten?.();
     };
-  }, [engine, readState]);
+  }, [engine, readState, readStaging]);
 
   // The channel picker's list for the node shown: only the newest list, and only for the node still shown.
   const nodeId = state?.nodeId ?? null;
@@ -245,6 +283,59 @@ export function FunctionEditorPanel() {
     };
   }, []);
 
+  // The wheel on the plot and the generic view commands (ruling F-104 item 2; `plotView.ts`): the plot's own window.
+  const plotRef = useRef(plot);
+  plotRef.current = plot;
+  // The last point over the plot (kept when the pointer leaves for the View menu: Centre on Pointer, 01 §6.5).
+  const hoverRef = useRef(hover);
+  if (hover) hoverRef.current = hover;
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const onWheel = (e: WheelEvent) => {
+      const p = plotRef.current;
+      if (!p || grab.current) return;
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      // With the horizontal-scroll modifier the wheel scrolls the frames; else it zooms about the pointer (01 line 371).
+      const w = e.shiftKey
+        ? scrolledWindow(p.frames, p.values, (e.deltaY || e.deltaX) / Math.max(1, p.width))
+        : zoomedWindow(
+            p.frames,
+            p.values,
+            { frame: frameAt(p, x), value: valueAt(p, y) },
+            Math.exp(e.deltaY * 0.0015),
+          );
+      setWin(w);
+    };
+    c.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      c.removeEventListener('wheel', onWheel);
+    };
+  }, [setWin, state]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e instanceof CustomEvent ? e.detail : null) as PlotViewRequest | null;
+      const p = plotRef.current;
+      if (d?.clearPan) setWin(null);
+      if (d?.centreOnPointer && p && hoverRef.current) {
+        const h = hoverRef.current;
+        const df = h.frame - (p.frames[0] + p.frames[1]) / 2;
+        const dv = h.value - (p.values[0] + p.values[1]) / 2;
+        setWin({
+          frames: [p.frames[0] + df, p.frames[1] + df],
+          values: [p.values[0] + dv, p.values[1] + dv],
+        });
+      }
+    };
+    window.addEventListener(PLOT_VIEW_EVENT, on);
+    return () => {
+      window.removeEventListener(PLOT_VIEW_EVENT, on);
+    };
+  }, [setWin]);
+
   const windowed = useCallback(
     (req: Record<string, unknown>) => (win ? { ...req, frames: win.frames, values: win.values } : req),
     [win],
@@ -256,18 +347,19 @@ export function FunctionEditorPanel() {
     if (!state || size.w < 1 || size.h < 1 || !engine.functionPlot) return;
     const tickets = plotSeq;
     const seq = ++tickets.current;
+    const asked = askKey;
     void engine
       .functionPlot(windowed({ width: size.w, height: size.h }))
       .then((v) => {
-        if (seq === plotSeq.current) setPlot(parsePlot(v));
+        if (seq === plotSeq.current) setHeld({ key: asked, plot: parsePlot(v) });
       })
       .catch(() => {
-        if (seq === plotSeq.current) setPlot(null);
+        if (seq === plotSeq.current) setHeld(null);
       });
     return () => {
       tickets.current++;
     };
-  }, [engine, state, size, revision, windowed]);
+  }, [engine, state, size, revision, windowed, askKey]);
   useEffect(() => {
     const tickets = previewSeq;
     return () => {
@@ -289,6 +381,16 @@ export function FunctionEditorPanel() {
     },
     [messages, setWin],
   );
+
+  // The shown state moved on under a held drag (another node, channel or projection): it ends with the changed-key line
+  // and commits nothing (F-105 item 1).
+  const askedAt = useRef(askKey);
+  useEffect(() => {
+    if (askedAt.current === askKey) return;
+    askedAt.current = askKey;
+    const g = grab.current;
+    if (g && !g.pan) cancelDrag(CHANGED_LINE);
+  }, [askKey, cancelDrag]);
 
   // A newer plot under a held drag: the grabbed key must still be the one pressed (F-99 item 2).
   useEffect(() => {
@@ -374,7 +476,8 @@ export function FunctionEditorPanel() {
   const hitNow = (g: Grab, p: Plot): PlotHit | null => (g.grabbed ? regrab(p, g.grabbed) : g.hit);
 
   const onDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (!plot || e.button !== 0) return;
+    // Only the plot of the shown state takes a press (F-105 item 1: the old node's plot may still be drawn).
+    if (!plot || !plotCurrent || e.button !== 0) return;
     const { x, y } = local(e);
     try {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -450,6 +553,11 @@ export function FunctionEditorPanel() {
       return;
     }
     if (!plot || !state) return;
+    if (!plotCurrent) {
+      outcome({ hit: 'changed' });
+      messages.status(CHANGED_LINE, 'warning');
+      return;
+    }
     const hit = hitNow(g, plot);
     if (!hit) {
       outcome({ hit: 'changed' });
@@ -505,8 +613,10 @@ export function FunctionEditorPanel() {
     }
   };
 
-  const selectedKey = shownPlot?.keys.find((k) => state?.selectedFrames.includes(k.frame)) ?? null;
-  const selectedPoint = shownPlot?.controlPoints.find((c) => c.selected) ?? null;
+  // No field shows (or commits) values of a plot that is not the shown state's (F-105 item 1).
+  const selectedKey =
+    (plotCurrent ? shownPlot?.keys.find((k) => state?.selectedFrames.includes(k.frame)) : undefined) ?? null;
+  const selectedPoint = (plotCurrent ? shownPlot?.controlPoints.find((c) => c.selected) : undefined) ?? null;
   const listed = shownChannels.find((c) => c.channel === state?.channel);
   const spline = listed?.curveType === 'spline';
   const view = (params: Record<string, unknown>) => actions.run('anim.functionEditor.view.set', params);
@@ -675,7 +785,7 @@ export function FunctionEditorPanel() {
           {state
             ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${
                 nodeName?.id === state.nodeId ? nodeName.name : state.nodeId
-              }`
+              }${stagingEmpty === true && currentId === state.nodeId ? ' (current element)' : ''}`
             : 'Nothing selected'}
         </span>
         {state && (
@@ -714,22 +824,54 @@ export function FunctionEditorPanel() {
             data-tt-role="list"
             data-tt-id="functionEditor.channel"
             data-tt-command="anim.functionEditor.open"
-            value={state.channel}
+            value={state.channel === PIVOT_Y ? PIVOT_X : state.channel}
             onChange={runChosen(actions)}
           >
-            {shownChannels.map((c) => (
-              <option
-                key={c.channel}
-                value={c.channel}
-                {...optionRef('functionEditor.channel', c.channel, c.channel, 'anim.functionEditor.open', {
-                  nodeId: state.nodeId,
-                  channel: c.channel,
-                })}
-              >
-                {c.channel}
-              </option>
-            ))}
+            {/* 05 line 829: the pivot path is one entry; its coordinate is the projection selector's (line 831). */}
+            {shownChannels
+              .filter((c) => c.channel !== PIVOT_Y)
+              .map((c) => (
+                <option
+                  key={c.channel}
+                  value={c.channel}
+                  {...optionRef(
+                    'functionEditor.channel',
+                    c.channel,
+                    c.channel === PIVOT_X ? 'pivot path' : c.channel,
+                    'anim.functionEditor.open',
+                    { nodeId: state.nodeId, channel: c.channel },
+                  )}
+                >
+                  {c.channel === PIVOT_X ? 'pivot path' : c.channel}
+                </option>
+              ))}
           </select>
+          {(state.channel === PIVOT_X || state.channel === PIVOT_Y) && (
+            <select
+              aria-label="Pivot projection"
+              data-tt-role="list"
+              data-tt-id="functionEditor.pivotProjection"
+              data-tt-command="anim.functionEditor.open"
+              value={state.channel}
+              onChange={runChosen(actions)}
+            >
+              {[PIVOT_X, PIVOT_Y].map((c) => (
+                <option
+                  key={c}
+                  value={c}
+                  {...optionRef(
+                    'functionEditor.pivotProjection',
+                    c === PIVOT_X ? 'x' : 'y',
+                    c === PIVOT_X ? 'Pivot X' : 'Pivot Y',
+                    'anim.functionEditor.open',
+                    { nodeId: state.nodeId, channel: c },
+                  )}
+                >
+                  {c === PIVOT_X ? 'Pivot X' : 'Pivot Y'}
+                </option>
+              ))}
+            </select>
+          )}
           {state.channel === PATH && (
             <select
               aria-label="Projection"
@@ -854,9 +996,13 @@ export function FunctionEditorPanel() {
             type="button"
             data-tt-role="button"
             data-tt-id="functionEditor.deleteKey"
-            data-tt-command="anim.function.key.remove"
-            disabled={state.selectedFrames.length === 0}
-            onClick={() => void run('anim.function.key.remove', { frames: state.selectedFrames })}
+            data-tt-command="anim.function.key.remove anim.path.point.remove"
+            disabled={state.selectedFrames.length === 0 && !selectedPoint}
+            onClick={() =>
+              void (selectedPoint
+                ? actions.run('anim.path.point.remove', { pointIds: [selectedPoint.id] })
+                : run('anim.function.key.remove', { frames: state.selectedFrames }))
+            }
           >
             Delete key
           </button>

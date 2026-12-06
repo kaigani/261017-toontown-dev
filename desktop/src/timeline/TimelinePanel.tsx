@@ -53,6 +53,7 @@ import { parseSheet } from '../xsheet/model';
 import { dialogCommand, openTimelineDialog } from './dialogOpen';
 import { TransferOptionsDialog } from './dialogs';
 import { useDialogs } from '../shell/dialogsApi';
+import { recordingHeld } from '../canvas/recordingHold';
 
 /** The layer list's width (CSS pixels). */
 const LAYER_LIST_WIDTH = 220;
@@ -671,6 +672,9 @@ export function TimelinePanel() {
   // The arrow keys in the Timeline move the current cell (plan §6.5): Left and Right a frame, Up and Down a shown row
   // (`xsheet.currentCell.set`, the cell a click selects). A text field or a slider keeps its own arrows.
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    // Ruling F-105 item 3: a key left with this panel while a recording's press is held elsewhere moves nothing (the
+    // window's guard prevents the key's default, which this handler does not read).
+    if (recordingHeld() || e.defaultPrevented) return;
     if (!open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = e.target;
     if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement)

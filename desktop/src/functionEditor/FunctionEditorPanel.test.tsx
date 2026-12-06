@@ -586,4 +586,175 @@ describe('the plot gestures (F-99, F-101)', () => {
       });
     });
   });
+
+  it('F-105 item 1: while the plot of the new state is read, the old plot takes no press and no field commits', async () => {
+    const h = await mount({ selectedFrames: [20] });
+    // The state moves to node B; B's plot answer is held back.
+    let resolveB: (v: unknown) => void = () => undefined;
+    plotNow = answer();
+    const pending = new Promise((r) => {
+      resolveB = r;
+    });
+    h.handlers['function_plot'] = () => pending;
+    act(() => {
+      h.event('shell.functionEditor', {
+        nodeId: 'el_b',
+        channel: 'rotation',
+        projection: '',
+        selectedFrames: [20],
+        syncFrame: false,
+        view: VIEW,
+      });
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    // A's key at 20 is still drawn: a drag on it commits nothing.
+    act(() => {
+      press(200, 50);
+      move(200, 70);
+      release(200, 90);
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commits(h)).toEqual([]);
+    // No value field shows A's values for B.
+    expect(document.querySelector('[data-tt-id="functionEditor.value"]')).toBeNull();
+    // B's answer arrives: the fields come back, for B.
+    act(() => {
+      resolveB(answer({ nodeId: 'el_b' }));
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="functionEditor.value"]')).not.toBeNull();
+    });
+  });
+
+  it('F-105 item 1: a held drag whose state moves on ends with the changed-key line and commits nothing', async () => {
+    const h = await mount({ selectedFrames: [20] });
+    act(() => {
+      press(200, 50);
+      move(200, 70);
+    });
+    act(() => {
+      h.event('shell.functionEditor', {
+        nodeId: 'el_b',
+        channel: 'rotation',
+        projection: '',
+        selectedFrames: [20],
+        syncFrame: false,
+        view: VIEW,
+      });
+    });
+    act(() => {
+      release(200, 90);
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(commits(h)).toEqual([]);
+  });
+
+  it('F-105 item 2: the Delete button removes a selected control point', async () => {
+    const h = await mount({ channel: 'position', projection: 'x' });
+    plotNow = answer({
+      channel: 'position',
+      projection: 'x',
+      controlPoints: [{ id: 'ch_p/mp_c', frame: 12, value: 1, at: [120, 80], selected: true }],
+    });
+    act(() => {
+      h.event('doc.changed', {});
+    });
+    const button = await waitFor(() => {
+      const b = document.querySelector('[data-tt-id="functionEditor.deleteKey"]');
+      if (!(b instanceof HTMLButtonElement) || b.disabled) throw new Error('no enabled Delete');
+      return b;
+    });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(sent(h, 'anim.path.point.remove')).toEqual([{ pointIds: ['ch_p/mp_c'] }]);
+    });
+  });
+
+  it('F-104 item 1: the pivot path is one picker entry with a Pivot X / Pivot Y selector', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok(STATE),
+      'anim.functionEditor.get': () =>
+        ok({
+          nodeId: 'el_bob',
+          channel: 'pivot.y',
+          projection: '',
+          selectedFrames: [],
+          syncFrame: false,
+          view: VIEW,
+        }),
+      'anim.function.list': () =>
+        ok({
+          channels: ['position', 'pivot.x', 'pivot.y', 'rotation'].map((c) => ({
+            channel: c,
+            curveType: c === 'position' ? null : 'interpolation',
+            keyCount: 2,
+            allowedCurveTypes: c === 'position' ? [] : ['spline', 'interpolation'],
+          })),
+        }),
+      function_plot: () => answer({ channel: 'pivot.y' }),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App floatPanel="functionEditor" />
+      </HostProvider>,
+    );
+    const channel = await waitFor(() => {
+      const e = document.querySelector('[data-tt-id="functionEditor.channel"]');
+      if (!(e instanceof HTMLSelectElement) || e.options.length < 3) throw new Error('no channel list');
+      return e;
+    });
+    expect([...channel.options].map((o) => o.textContent)).toEqual(['position', 'pivot path', 'rotation']);
+    expect(channel.value).toBe('pivot.x');
+    const pivot = document.querySelector('[data-tt-id="functionEditor.pivotProjection"]');
+    if (!(pivot instanceof HTMLSelectElement)) throw new Error('no pivot projection');
+    expect(pivot.value).toBe('pivot.y');
+    fireEvent.change(pivot, { target: { value: 'pivot.x' } });
+    await waitFor(() => {
+      expect(sent(h, 'anim.functionEditor.open')).toContainEqual({ nodeId: 'el_bob', channel: 'pivot.x' });
+    });
+  });
+
+  it('F-104 item 2: the wheel zooms the plot about the pointer; Shift scrolls its frames', async () => {
+    const h = await mount();
+    const reads = () => h.sent.filter((x) => x.command === 'function_plot').map((x) => x.params);
+    const before = reads().length;
+    act(() => {
+      fireEvent.wheel(canvas(), { deltaY: -200, clientX: 200, clientY: 100 });
+    });
+    await waitFor(() => {
+      expect(reads().length).toBeGreaterThan(before);
+    });
+    const zoomed = reads()[reads().length - 1] as { frames?: number[] };
+    expect(zoomed.frames?.[1] ?? 0).toBeLessThan(40);
+    expect(zoomed.frames?.[0] ?? -1).toBeGreaterThan(0);
+  });
+
+  it('F-103: the header marks the current element shown because nothing is selected', async () => {
+    const h = createScriptedHost({
+      'app.state.get': () => ok({ ...STATE, element: { id: 'el_bob', name: 'Bob', type: 'drawing' } }),
+      'anim.functionEditor.get': () =>
+        ok({
+          nodeId: 'el_bob',
+          channel: 'rotation',
+          projection: '',
+          selectedFrames: [],
+          syncFrame: false,
+          view: VIEW,
+        }),
+      'anim.function.list': () => ok({ channels: [] }),
+      'element.get': () => ok({ id: 'el_bob', name: 'Bob', type: 'drawing' }),
+      'edit.selection.get': () => ok({ context: 'staging', ids: [] }),
+      function_plot: () => answer(),
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App floatPanel="functionEditor" />
+      </HostProvider>,
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="functionEditor.header"]')?.textContent).toBe(
+        'rotation — Bob (current element)',
+      );
+    });
+  });
 });

@@ -42,6 +42,7 @@ import {
   type SheetAnswer,
   type XsheetView,
 } from './model';
+import { recordingHeld } from '../canvas/recordingHold';
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Obj) : {});
@@ -670,6 +671,9 @@ export function ExposureSheetPanel() {
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    // Ruling F-105 item 3: a key left with this panel while a recording's press is held elsewhere moves nothing (the
+    // window's guard prevents the key's default, which this handler does not read).
+    if (recordingHeld() || e.defaultPrevented) return;
     if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
     const tgt = e.target;
     if (

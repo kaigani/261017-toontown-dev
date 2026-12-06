@@ -45,6 +45,7 @@ import type { AppState, Binding, Layout, PrefEntry, Theme, Tip } from './state/t
 import { applyTheme, useAppliedTheme } from './theme/theme';
 import { CadenceProbe } from './canvas/CadenceProbe';
 import { setCanvasLaunch } from './canvas/launch';
+import { recordingHeld } from './canvas/recordingHold';
 import { useHoverDescription } from './shell/hoverDescription';
 
 // M0 spike pages (C0.2 tablet, C0.3 canvas), loaded only when the host was started with --spike. They exist only in
@@ -389,6 +390,10 @@ function Window() {
     let disposed = false;
     void host
       .onMenuCommand((event) => {
+        // Ruling F-105 item 3 (05 line 1056): a native menu accelerator fired while a recording's press is held runs
+        // nothing, as the key bindings do not (the menu cannot be opened with the button held; only an accelerator
+        // can reach here then).
+        if (recordingHeld()) return;
         void actions.perform(event.command, event.params);
       })
       .then((u) => {
