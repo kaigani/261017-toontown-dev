@@ -16,7 +16,7 @@ async def test(t,n):
   await c('draw.rectangle.add',{'from':{'x':-60,'y':-40},'to':{'x':60,'y':40},'layer':'new'})
   cam=await c('anim.camera.create',{'name':'Live camera'});out['cameraCreate']=cam
   for f,v in [(1,0),(10,30),(20,10)]:await c('anim.function.key.add',{'nodeId':pg,'channel':'rotation','frame':f,'value':v})
-  await c('anim.path.set',{'nodeId':pg2,'points':[{'kind':'key','frame':1,'x':-2,'y':0,'z':0},{'kind':'control','frame':5,'x':0,'y':2,'z':1},{'kind':'key','frame':10,'x':2,'y':1,'z':2},{'kind':'key','frame':20,'x':4,'y':0,'z':3}]})
+  await c('anim.path.set',{'nodeId':pg2,'points':[{'kind':'key','frame':1,'x':-2,'y':0,'z':0,'tension':0.2,'continuity':0.3,'bias':0.4},{'kind':'control','frame':5,'x':0,'y':2,'z':1},{'kind':'key','frame':10,'x':2,'y':1,'z':2},{'kind':'key','frame':20,'x':4,'y':0,'z':3}]})
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
   await asyncio.sleep(1);t.cdp=D.Cdp(D.CDP_PORT);out['dpr']=t.cdp.js('devicePixelRatio')
   def js(s):return t.cdp.js(s)
@@ -128,9 +128,21 @@ async def test(t,n):
    await c('edit.selection.set',{'context':'staging','ids':[pg2]});await c('view.zoom.set',{'viewId':'cameraView','zoom':0.25});click('animationTools.motion');await asyncio.sleep(.5)
    def cv():return js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))")
    def pick(f):
-    v=cv();k=next(p for p in v['motionPoints'] if p['frame']==f);r=rect('cameraView.canvas');move(r['x']+k['at'][0],r['y']+k['at'][1]);button(True);button(False);time.sleep(.35)
+    v=cv();k=next(p for p in v['motionPoints'] if (p.get('kind')=='control' if f==5 else p['frame']==f));r=rect('cameraView.canvas');move(r['x']+k['at'][0],r['y']+k['at'][1]);button(True);button(False);time.sleep(.35)
    async def ps(label):out['checks'].append({'label':label,'path':await c('anim.path.get',{'nodeId':pg2}),'history':await c('edit.history.get',{'limit':1}),'selection':await c('edit.selection.get',{'context':'functionEditor'})})
    await ps('before');pick(1);old.key(0x43,0x11);out['clipboard']=await c('edit.clipboard.get',{'includeData':True});pick(10);old.key(0x56,0x11);await asyncio.sleep(.4);await ps('pasted');old.key(0x5a,0x11);await asyncio.sleep(.4);await ps('undo')
+
+  if n in [12,13]:
+   pick(10);D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.5)
+   def dialog():return js("[...document.querySelectorAll('[data-tt-id^=\"pointPaste\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,checked:e.checked,disabled:e.disabled}))")
+   out['dialog']=dialog()
+   for item in dialog():
+    if item.get('checked') and item['id']!='pointPaste.positionX':click(item['id'])
+   out['choices']=dialog();click('pointPaste.submit');await asyncio.sleep(.5);await ps('special X')
+   if n==13:
+    pick(20);D.choose_menu(['Edit','Paste Special Again']);await asyncio.sleep(.4);out['afterAgainDialog']=dialog();await ps('again')
+   else:
+    pick(5);old.key(0x43,0x11);pick(20);await ps('before cancel');D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['controlDialog']=dialog();click('pointPaste.cancel');await asyncio.sleep(.4);await ps('cancel')
 
   if n==3:
    import base64
