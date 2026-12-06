@@ -143,7 +143,7 @@ async def test(t,n):
      for axis in ['x','y','z']:
       await choose('functionEditor.projection',axis);out.setdefault('axes',[]).append({'axis':axis,'plot':fullplot()})
     elif n==25:
-     q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,a);await snap('selected control');await drag(a,[a[0],a[1]-15]);await snap('control value');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0]+30,a[1]],0x10);await snap('control timing');click('functionEditor.lockInTime');await snap('locked')
+     q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,a);await snap('selected control');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0],a[1]-15]);await snap('control value');q=summary()['controls'][0];r=rect('functionEditor.plot');a=[r['x']+q['at'][0],r['y']+q['at'][1]];await drag(a,[a[0]+30,a[1]],0x10);await snap('control timing');click('functionEditor.lockInTime');await snap('locked')
     else:
      await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await asyncio.sleep(.5);await select(10);await snap('centimetres before');await typed('value',12.7);await snap('centimetres typed');await choose('functionEditor.channel','rotation');await select(10);await snap('rotation degrees')
    elif n==27:
