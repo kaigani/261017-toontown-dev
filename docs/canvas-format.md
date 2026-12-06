@@ -646,7 +646,7 @@ section that follows the records.
 |---|---|---|---|---|
 | 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTSK` (`54 54 53 4B`) |
 | 4 | 2 | `u16` | major | 1 |
-| 6 | 2 | `u16` | minor | 0 (a 1.x reader reads any minor as 1.0, §7's rule) |
+| 6 | 2 | `u16` | minor | 1 from TTSK 1.1 (§18.2's rigid-fill flag); a 1.x reader reads any minor, §7's rule |
 | 8 | 2 | `u16` | header length | 152 |
 | 10 | 1 | `u8` | vector quality | 0 low, 1 medium, 2 high, 3 highest (05 §13.6); any other value is refused (S8) |
 | 11 | 1 | `u8` | reserved | |
@@ -674,6 +674,13 @@ rest-space drawing units (y up). TTSK 1.0 holds no bitmap reference (kind 3, ref
 
 - **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2).
   A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
+- **The rigid-fill flag (TTSK 1.1; 03 §7.5).** A gradient record's flags bit 0 (1) set: the fill's swatch has its
+  *deformable* flag off, so "the fill keeps its undeformed mapping and the deformed shape moves over it". The window
+  then applies the gradient's matrix to the deformed point (05 §13.3 step 4's p′, in the skeleton's drawing units,
+  before the plane). Clear (1.0's meaning, §7): the matrix applies to the rest-space point, and the fill warps with the
+  skin (the swatch's flag on). Only gradient records (kind 2) carry it; a solid record's bit 0 is written 0. A texture
+  slot is drawn in its mean colour until pixel transport (SI-137), so the flag changes nothing for it yet. The kernel's
+  renders follow the same flag (design note 11 §4.3). Bits 1-15 stay reserved.
 - **Strokes** are their round-capped, round-joined outline pieces (the pieces the kernel's render deforms), unioned
   in rest space, then triangulated (kind 1, vertex flag 1).
 - **Bitmaps** are cut on the quality's grid and carried as one solid mesh (kind 1): the grid's vertices row by row from
@@ -725,8 +732,8 @@ A reader validates the whole payload and refuses it with the first rule it break
 
 ### 18.5 Golden corpus
 
-`desktop/src/canvas/testdata/skin/`: one valid payload for a vector skin and one for a bitmap skin, each with the JSON
-it decodes to, and one corrupt payload per rule S1-S10 (`corrupt.json`). `cargo test -p tt-render --test c63_skin`
+`desktop/src/canvas/testdata/skin/`: one valid payload for a vector skin (with a gradient record carrying the
+rigid-fill bit, TTSK 1.1) and one for a bitmap skin, each with the JSON it decodes to (`recordFlags` beside the records), and one corrupt payload per rule S1-S10 (`corrupt.json`). `cargo test -p tt-render --test c63_skin`
 encodes the valid ones byte for byte and refuses the corrupt ones; `desktop/src/canvas/skin.test.ts` decodes the same
 files.
 
