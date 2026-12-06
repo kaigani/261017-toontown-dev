@@ -191,6 +191,10 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("scene.noTarget", "There is no current scene and no scene was given."),
     ("render.noCamera", "The scene has no camera to render through; add a camera or name one."),
     ("render.noScene", "The project has no scene to show or render; add a scene."),
+    (
+        "canvas.stale",
+        "The skin's geometry asked for is no longer current (its rest pose, zones, quality or drawing changed); ask the scene again.",
+    ),
     ("command.timeout", "The command did not answer in time and was cancelled unless it had already committed."),
     ("project.mediaMissing", "Some media referenced by the project are missing; placeholders are shown."),
 ];
