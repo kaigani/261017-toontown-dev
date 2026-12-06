@@ -21,6 +21,15 @@ import { distanceField, useDistanceUnits } from './useDistanceUnits';
 
 const COMMAND = 'anim.path.point.set';
 const PREFIX = 'properties.motionPoint';
+
+/** 05 §9.4's actions (§9.5, §9.6). */
+const PAGE_ACTIONS = [
+  { id: 'addKey', label: 'Add keyframe', command: 'anim.path.point.add', kind: 'key' },
+  { id: 'addControl', label: 'Add control point', command: 'anim.path.point.add', kind: 'control' },
+  { id: 'remove', label: 'Remove', command: 'anim.path.point.remove' },
+  { id: 'previous', label: 'Previous', command: 'anim.path.point.select', relation: 'prev' },
+  { id: 'next', label: 'Next', command: 'anim.path.point.select', relation: 'next' },
+] as const;
 /** Events after which the points are read again (none of them comes per played frame). */
 const REREAD = new Set(['anim.changed', 'doc.changed', 'edit.selection.changed', 'project.opened']);
 
@@ -90,13 +99,32 @@ export function MotionPointPage() {
     (members: Record<string, unknown>) => ({ pointIds: facts.ids, ...members }),
     [facts.ids],
   );
+  // 05 §9.4's last row (§9.5, §9.6): add a keyframe or a control point at the current frame on the owner's path, remove
+  // the selected points, step to the previous or next point (which selects it and moves the current frame to a
+  // keyframe's, 05 line 718).
+  const pageActions = useMemo(() => {
+    if (!first) return [];
+    return PAGE_ACTIONS.map((a) => ({
+      ...a,
+      ref: {
+        commandId: a.command,
+        params:
+          a.command === 'anim.path.point.remove'
+            ? { pointIds: facts.ids }
+            : a.command === 'anim.path.point.add'
+              ? { nodeId: first.nodeId, kind: a.kind }
+              : { nodeId: first.nodeId, relation: a.relation },
+      } satisfies CommandRef,
+    }));
+  }, [first, facts.ids]);
   const refs = useMemo<readonly CommandRef[]>(() => {
     if (!first) return [];
     return [
       { commandId: COMMAND, params: set({ lockInTime: first.kind !== 'key' }) },
       { commandId: COMMAND, params: set({ tension: first.tension }) },
+      ...pageActions.map((a) => a.ref),
     ];
-  }, [first, set]);
+  }, [first, set, pageActions]);
   const availability = useAvailability(refs);
 
   // The TCB slider being dragged: its value until the release commits it (the field shows the kernel's value again
@@ -281,6 +309,22 @@ export function MotionPointPage() {
         <legend>Tension, continuity, bias</legend>
         {TCB.map((t) => slider(t.key, t.label))}
       </fieldset>
+      <div className="field-row" role="group" aria-label="Motion points" data-tt-role="group">
+        {pageActions.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            data-tt-role="button"
+            data-tt-id={`${PREFIX}.${a.id}`}
+            data-tt-command={a.ref.commandId}
+            data-tt-params={JSON.stringify(a.ref.params)}
+            disabled={!enabledIn(availability(a.ref))}
+            onClick={() => void actions.run(a.ref.commandId, a.ref.params)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

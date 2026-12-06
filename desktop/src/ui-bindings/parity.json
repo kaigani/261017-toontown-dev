@@ -2293,6 +2293,28 @@
       }
     },
     {
+      "id": "properties.motionPoint.addControl",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.add"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "kind": "control"
+      }
+    },
+    {
+      "id": "properties.motionPoint.addKey",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.add"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "kind": "key"
+      }
+    },
+    {
       "id": "properties.motionPoint.bias",
       "surface": "float:properties:motionPoint",
       "commands": [
@@ -2358,6 +2380,17 @@
       }
     },
     {
+      "id": "properties.motionPoint.next",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "relation": "next"
+      }
+    },
+    {
       "id": "properties.motionPoint.pivotX",
       "surface": "float:properties:motionPoint",
       "commands": [
@@ -2387,6 +2420,29 @@
           "x": 0,
           "y": 0
         }
+      }
+    },
+    {
+      "id": "properties.motionPoint.previous",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.select"
+      ],
+      "params": {
+        "nodeId": "el_peg",
+        "relation": "prev"
+      }
+    },
+    {
+      "id": "properties.motionPoint.remove",
+      "surface": "float:properties:motionPoint",
+      "commands": [
+        "anim.path.point.remove"
+      ],
+      "params": {
+        "pointIds": [
+          "ch_p/mp_k"
+        ]
       }
     },
     {
@@ -29443,9 +29499,22 @@
       ]
     },
     {
+      "command": "anim.path.point.add",
+      "files": [
+        "desktop/src/panels/MotionPointPage.tsx"
+      ]
+    },
+    {
+      "command": "anim.path.point.remove",
+      "files": [
+        "desktop/src/panels/MotionPointPage.tsx"
+      ]
+    },
+    {
       "command": "anim.path.point.select",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
+        "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/panels/propertiesPage.ts",
         "desktop/src/shell/makeActions.tsx"
       ]
@@ -30497,6 +30566,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
         "desktop/src/state/store.ts",
         "desktop/src/timeline/TimelinePanel.tsx"

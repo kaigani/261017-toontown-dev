@@ -479,6 +479,10 @@ COVERAGE: dict[str, dict] = {
     "properties.motionPoint.tension": {"rows": ["Properties › Motion point page Tension (slider)"]},
     "properties.motionPoint.continuity": {"rows": ["Properties › Motion point page Continuity (slider)"]},
     "properties.motionPoint.bias": {"rows": ["Properties › Motion point page Bias (slider)"]},
+    # 05 §9.4's actions row (the C6.2b fix round).
+    **{f"properties.motionPoint.{i}": {"rows": [f"Properties › Motion point page › {label}"]}
+       for i, label in {"addKey": "Add keyframe", "addControl": "Add control point", "remove": "Remove",
+                        "previous": "Previous", "next": "Next"}.items()},
     **{f"properties.element.{i}": {"rows": [f"Properties › Element page {label}"]}
        for i, label in {**TRANSFORM, **ELEMENT_ONLY}.items()},
     **{f"properties.peg.{i}": {"rows": [f"Properties › Peg page {label}"]} for i, label in {**TRANSFORM, **PEG_ONLY}.items()},

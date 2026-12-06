@@ -6242,6 +6242,44 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                             and (a["tension"] or 0) != (b["tension"] or 0)),
                  "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
 
+    # 05 §9.4's last row (§9.5, §9.6), built in the fix round: the page's Add keyframe and Add control point (at the
+    # current frame, 9: free), Remove (the selected middle keyframe), Previous and Next.
+    def page_at_9():
+        async def go():
+            await point_page("key")()
+            await cmd("app.context.set", {"elementId": ctx["p"], "frame": 9})
+            await asyncio.sleep(0.6)
+        return go
+
+    async def page_points():
+        st = await point_state()
+        sel = await cmd("edit.selection.get", {"context": "functionEditor"})
+        pts = (await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or []
+        return {**st, "selectedIds": sorted(sel.get("ids") or []),
+                "frames": [[q.get("kind"), q.get("frame")] for q in pts]}
+
+    for item, label, command, check, effect, undo_ in (
+        ("addKey", "Add keyframe", "anim.path.point.add",
+         lambda q: q.get("nodeId") == ctx["p"] and q.get("kind") == "key",
+         lambda b, a, k: a["count"] == b["count"] + 1 and ["key", 9.0] in a["frames"], True),
+        ("addControl", "Add control point", "anim.path.point.add",
+         lambda q: q.get("nodeId") == ctx["p"] and q.get("kind") == "control",
+         lambda b, a, k: a["count"] == b["count"] + 1 and any(f[0] == "control" for f in a["frames"]), True),
+        ("remove", "Remove", "anim.path.point.remove", lambda q: q.get("pointIds") == [ctx["mp"]],
+         lambda b, a, k: a["count"] == b["count"] - 1, True),
+        ("next", "Next", "anim.path.point.select", lambda q: q.get("relation") == "next",
+         lambda b, a, k: a["selectedIds"] != b["selectedIds"] and len(a["selectedIds"]) == 1, False),
+        ("previous", "Previous", "anim.path.point.select", lambda q: q.get("relation") == "prev",
+         lambda b, a, k: a["selectedIds"] != b["selectedIds"] and len(a["selectedIds"]) == 1, False),
+    ):
+        rows.append({"name": f"Properties › Motion point page › {label}",
+                     "spec": f"{spec_line(command)}; 05 §9.4 (the actions row), §9.5, §9.6",
+                     "action": ("none",), "custom": clicked_only(f"properties.motionPoint.{item}"),
+                     "expect": (command, {}), "sentMatch": one(command, check),
+                     **({"undoOf": command} if undo_ else {"label": None}),
+                     "setup": page_at_9(), "state": page_points, "effect": effect, "disabled": None,
+                     "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
     # Ruling F-101 item 2 (05 line 449: "Click a motion point → select it (its properties are shown, §9.4)"): the
     # Properties panel on its Tool options page; a real Motion tool click on the path's middle keyframe in the Top view
     # selects it and brings the Motion point page forward.

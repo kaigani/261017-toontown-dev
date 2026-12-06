@@ -209,4 +209,35 @@ describe('the Motion point page (05 §9.4)', () => {
       expect(el('properties.motionPoint.frame', HTMLElement).textContent).toBe('9.50');
     });
   });
+
+  it("05 §9.4's actions: add a keyframe or a control point, remove the selected, previous and next", async () => {
+    const h = await page(() => [KEY], {
+      'anim.path.point.add': () => ok({ pointId: 'ch_1/mp_n', frame: 5 }),
+      'anim.path.point.remove': () => ok({ removed: ['ch_1/mp_k'] }),
+      'anim.path.point.select': () => ok({ pointIds: ['ch_1/mp_c'] }),
+    });
+    const click = async (id: string) => {
+      const b = await waitFor(() => el(`properties.motionPoint.${id}`, HTMLButtonElement));
+      await waitFor(() => {
+        expect(b.disabled).toBe(false);
+      });
+      fireEvent.click(b);
+    };
+    await click('addKey');
+    await click('addControl');
+    await click('remove');
+    await click('next');
+    await click('previous');
+    await waitFor(() => {
+      expect(sent(h, 'anim.path.point.add')).toEqual([
+        { nodeId: 'el_bob', kind: 'key' },
+        { nodeId: 'el_bob', kind: 'control' },
+      ]);
+      expect(sent(h, 'anim.path.point.remove')).toEqual([{ pointIds: ['ch_1/mp_k'] }]);
+      expect(sent(h, 'anim.path.point.select')).toEqual([
+        { nodeId: 'el_bob', relation: 'next' },
+        { nodeId: 'el_bob', relation: 'prev' },
+      ]);
+    });
+  });
 });
