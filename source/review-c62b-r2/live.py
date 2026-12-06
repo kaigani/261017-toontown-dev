@@ -102,6 +102,8 @@ async def test(t,n):
    elif n==11:
     a=point(10);z=point(20);dx=(z[0]-a[0])/10;await drag(a,[a[0]+20*dx,a[1]],0x10);await snap('right19');a=point(19);await drag(a,[a[0]-30*dx,a[1]],0x10);await snap('left2')
    elif n in [12,13,14]:
+    if n==13:
+     await choose('functionEditor.curveType','spline');await select(10);await snap('plain zero-handle click');await choose('functionEditor.curveType','interpolation')
     await select(10);await choose('functionEditor.curveType','spline');await snap('spline selected')
     if n==12:
      await typed('rightLength',3);await snap('length typed');p=fullplot();out['handlePlot']=p;k=next(k for k in p['keys'] if k['frame']==10);r=rect('functionEditor.plot');a=[r['x']+k['right'][0],r['y']+k['right'][1]];await drag(a,[a[0]+15,a[1]-15]);await snap('handle dragged');await undo('undo handle');await undo('undo length')
