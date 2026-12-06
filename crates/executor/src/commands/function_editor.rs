@@ -78,6 +78,9 @@ pub(crate) struct EditorState {
     selected_frames: Vec<f64>,
     sync: bool,
     view: EditorView,
+    /// The node and channel the selected frames were last derived for (F-106 items 3, 4: a change of what the editor
+    /// shows derives them again from the selected keys).
+    followed: Option<(Id, String)>,
 }
 
 /// What the editor shows: its node, channel and projection (`""` for a channel that is not the motion path).
@@ -111,7 +114,9 @@ pub(crate) fn shown(st: &EditorState, app: &AppContext, doc: &Document) -> Optio
         Some((n, at)) if at.as_slice() == selection && doc.element(n).is_some() => n.clone(),
         _ => default_node(app, doc)?,
     };
-    let allowed = doc.element(&node)?.element_type().allowed_channels();
+    // The listed channels (05 line 829; F-106 item 1: a camera's FOV only while dynamic): a channel no longer listed
+    // gives way to the first listed, which the header then names.
+    let allowed = super::anim_function::listed_channels(doc.element(&node)?);
     let channel =
         st.channel.as_deref().filter(|c| allowed.contains(c)).or_else(|| allowed.first().copied())?.to_owned();
     let projection =
@@ -201,7 +206,7 @@ fn opened(cx: &Cx, p: &OpenParams) -> Result<(Id, Option<String>), CommandError>
         None => default_node(cx.app(), doc).ok_or_else(nothing_shown)?,
     };
     let e = node(doc, &id)?;
-    if !e.element_type().allowed_channels().contains(&p.channel.as_str()) {
+    if !super::anim_function::listed_channels(e).contains(&p.channel.as_str()) {
         return Err(unsupported(&p.channel, e, "not a channel the function editor lists for this node"));
     }
     let projection = match (p.channel == PATH, p.projection) {
@@ -324,12 +329,42 @@ pub(crate) fn anim_function_editor_sync_frame_set(cx: &mut Cx, p: SyncParams) ->
     // 05 line 835 (F-67 item 2): turned on, the editor's selected frame becomes the scene's current frame; the scene's
     // frame is the one state (plan §11: the editor holds no frame of its own while synchronised).
     let frame = f64::from(cx.app().frame);
+    let turned_on = p.enabled && !cx.session().timeline.function_editor.sync;
     let st = &mut cx.session_mut().timeline.function_editor;
-    if p.enabled && !st.sync {
+    if turned_on {
         st.selected_frames = vec![frame];
     }
     st.sync = p.enabled;
+    // One state (F-106 item 3): the selected key follows the selected frame Sync set.
+    if turned_on {
+        let doc = cx.document()?.clone();
+        let ids = keys_at(&cx.session().timeline.function_editor, cx.app(), &doc, frame);
+        put_editor_selection(cx.app_mut(), ids);
+    }
     Ok(SyncResult { enabled: p.enabled })
+}
+
+/// The keys (and motion keyframes) of the shown channel at a scene frame, as the selection names them (the plot's ids).
+fn keys_at(st: &EditorState, app: &AppContext, doc: &Document, frame: f64) -> Vec<String> {
+    let Some(sh) = shown(st, app, doc) else { return Vec::new() };
+    key_ids(doc, &sh.node, &sh.channel).remove(&frame_key(frame)).into_iter().collect()
+}
+
+/// The `functionEditor` context's selection set to `ids` without changing which context is the reported one (the
+/// reported selection follows when it is this context).
+fn put_editor_selection(app: &mut AppContext, ids: Vec<String>) {
+    let context = super::common::EditContext::FunctionEditor.as_str();
+    // Written only when it changes (Sync during playback: a selection change only where a key is passed).
+    if app.selections.get(context).is_some_and(|now| **now == ids)
+        || (ids.is_empty() && !app.selections.contains_key(context))
+    {
+        return;
+    }
+    let ids: crate::app::Ids = std::sync::Arc::new(ids);
+    if app.selection.context == context {
+        app.selection.ids = ids.clone();
+    }
+    app.selections.insert(context.to_owned(), ids);
 }
 
 /// The scene frames of the keys and keyframes of the shown channel among the `functionEditor` context's selection, in
@@ -372,6 +407,19 @@ pub(crate) fn follow(s: &mut crate::session::Session, frame_before: u32, selecti
         (a, b) => !(empty(a) && empty(b)),
     };
     let sync = s.timeline.function_editor.sync;
+    // What the editor shows: when it changed, the selected frames are derived again from the selected keys (F-106 item
+    // 4: a keyframe selected before its channel was shown).
+    let shown_now = shown(&s.timeline.function_editor, &s.app, &doc).map(|sh| (sh.node, sh.channel));
+    let shown_changed = shown_now != s.timeline.function_editor.followed;
+    s.timeline.function_editor.followed = shown_now;
+    if !selection_changed && shown_changed {
+        let keys: Vec<String> = now.as_ref().map(|v| v.as_ref().clone()).unwrap_or_default();
+        let frames = selected_key_frames(&s.timeline.function_editor, &s.app, &doc, &keys);
+        if !frames.is_empty() {
+            s.timeline.function_editor.selected_frames = frames;
+        }
+        return;
+    }
     if selection_changed {
         let keys: Vec<String> = now.as_ref().map(|v| v.as_ref().clone()).unwrap_or_default();
         let frames = selected_key_frames(&s.timeline.function_editor, &s.app, &doc, &keys);
@@ -388,7 +436,12 @@ pub(crate) fn follow(s: &mut crate::session::Session, frame_before: u32, selecti
         }
         s.timeline.function_editor.selected_frames = frames;
     } else if sync && s.app.frame != frame_before {
-        s.timeline.function_editor.selected_frames = vec![f64::from(s.app.frame)];
+        let frame = f64::from(s.app.frame);
+        s.timeline.function_editor.selected_frames = vec![frame];
+        // One state (F-106 item 3; design note 10 §3): Sync moved the selected frame, so the selected key follows it:
+        // the key at that frame on the shown channel, or none. A later click on the old key is then a selection change.
+        let ids = keys_at(&s.timeline.function_editor, &s.app, &doc, frame);
+        put_editor_selection(&mut s.app, ids);
     }
 }
 

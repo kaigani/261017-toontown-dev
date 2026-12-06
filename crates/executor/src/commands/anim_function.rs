@@ -147,6 +147,13 @@ pub(crate) struct FunctionListResult {
     channels: Vec<ListedChannel>,
 }
 
+/// The channels the function editor lists for a node (05 line 829): its kind's, a camera's FOV only while its FOV mode
+/// is dynamic (ruling F-106 item 1: "FOV (when dynamic)").
+pub(crate) fn listed_channels(e: &tt_model::entities::element::Element) -> Vec<&'static str> {
+    let fov_static = e.camera().as_ref().is_some_and(|c| c.fov_mode == tt_model::entities::element::FovMode::Static);
+    e.element_type().allowed_channels().iter().copied().filter(|c| !(fov_static && *c == "fov")).collect()
+}
+
 #[command(
     id = "anim.function.list",
     kind = query,
@@ -162,9 +169,7 @@ pub(crate) fn anim_function_list(cx: &mut Cx, p: NodeParams) -> Result<FunctionL
     let e = node(&doc, &id)?;
     let stored = e.channels().clone().unwrap_or_default();
     let has_path = stored.contains_key("position");
-    let channels = e
-        .element_type()
-        .allowed_channels()
+    let channels = listed_channels(e)
         .iter()
         .map(|c| {
             let ch = stored.get(*c);

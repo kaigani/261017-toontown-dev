@@ -82,6 +82,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.functionEditor.open` | `anim.notFound` | precheck | no node given and none selected or current (or the node the caller names does not exist) | untestable: a project always has a current element (a new one's camera), so a node is always there by default; the node the caller names is the parameter case |
 | `anim.functionEditor.open` | `arg.invalid` | parameter | a projection the caller gives for a channel that is not the motion path |  |
 | `anim.functionEditor.view.set` | `arg.invalid` | parameter | a zoom the caller gives outside 0.01-1000 |  |
+| `anim.functionEditor.syncFrame.set` | `anim.notFound` | unreachable | the selected key at the current frame is read on the node the editor shows, which the editor resolves from the document (no node: nothing to read) |  |
 | `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |

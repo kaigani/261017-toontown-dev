@@ -99,6 +99,21 @@ registry commands, so the registry, the generated command files and Spec A do no
   place. The lists declare each option's reference (C43B-R2-03). Reshape is a preset chooser and a Reshape button,
   because a commanded list may not have a placeholder option.
 
+**Round 2's fix round (ruling F-106 items 3 and 4): the editor's selected frame and the selected key are one state.**
+- **The rule:** the selected frames are the frames of the selected key objects on the shown channel (05 line 834:
+  "Frame and value of the selected key point").
+- **When Sync moves the current frame** (a ruler click, a frame key, playback), the selected frame is the new
+  frame, and the key selection follows it: the key at that frame on the shown channel, or none. So "the editor's
+  selected frame" off a key means no key is selected. A later click on the old key is then a selection change, and
+  its frame is selected again.
+- **When what the editor shows changes** (another node, channel or projection), the selected frames are derived
+  again from the selected keys. A keyframe selected before its channel was shown has its frame, and its Frame and
+  Value fields, at once.
+- **The cause of both findings:** the frames were derived only when the selection changed, so a frame change under
+  Sync and a change of the shown channel left them apart from the selection.
+- **Where:** `function_editor::follow` and the Sync toggle; tests `c62b_editor_state.rs`. The plot's highlight, the
+  values panel, `anim.functionEditor.get` and the selection read the one state.
+
 ## 4. The motion path UI (05 §9.4 to §9.6; plan §7)
 
 - **The Motion tool** in the three scene views: the press and release go through `scene_gesture` and `gesture_commit`
