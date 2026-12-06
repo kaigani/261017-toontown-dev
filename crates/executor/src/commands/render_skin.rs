@@ -37,6 +37,83 @@ pub(crate) struct SkinPose {
     samples: usize,
     /// Grid divisions of a bitmap's larger side (step 5).
     divisions: usize,
+    /// What the weights depend on (design note 11 §4.2): the skeleton and its bones' rest frames and zones. Two poses
+    /// with the same signature share the weights cache.
+    signature: u64,
+}
+
+/// The weights cache (design note 11 §4.2): weights depend on the rest values and the zones only, so a pose change
+/// reuses them and only the sum Σ w_i · D_i · p runs per frame. Kept per thread (the document thread draws), keyed by
+/// the pose's signature and the point's rest place (its exact bits), for the few most recent signatures, each bounded.
+const CACHED_SIGNATURES: usize = 4;
+/// Points kept per signature; past it the signature's points are dropped and gathered again.
+const CACHED_POINTS: usize = 1 << 20;
+
+type Weights = std::rc::Rc<[f64]>;
+/// One signature's cached weights, by rest place.
+type PointWeights = std::collections::HashMap<[u64; 2], Weights>;
+
+thread_local! {
+    static WEIGHTS: std::cell::RefCell<Vec<(u64, PointWeights)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The rest signature of a skeleton's bones.
+fn signature(skeleton: &Id, bones: &[SkinBone]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    skeleton.as_str().hash(&mut h);
+    for b in bones {
+        for v in [b.rest.root[0], b.rest.root[1], b.rest.direction, b.rest.length] {
+            v.to_bits().hash(&mut h);
+        }
+        match &b.influence {
+            skin::Influence::Infinite => 0u8.hash(&mut h),
+            skin::Influence::Elliptical { length_radius, width_radius } => {
+                1u8.hash(&mut h);
+                length_radius.to_bits().hash(&mut h);
+                width_radius.to_bits().hash(&mut h);
+            }
+            skin::Influence::Region(poly) => {
+                2u8.hash(&mut h);
+                for q in poly {
+                    q[0].to_bits().hash(&mut h);
+                    q[1].to_bits().hash(&mut h);
+                }
+            }
+        }
+    }
+    h.finish()
+}
+
+/// The weights at rest place `f` under pose `pose`, from the cache or computed (and kept).
+fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
+    let key = [f[0].to_bits(), f[1].to_bits()];
+    let hit =
+        WEIGHTS.with(|w| w.borrow().iter().find(|(s, _)| *s == pose.signature).and_then(|(_, m)| m.get(&key).cloned()));
+    if let Some(w) = hit {
+        return w;
+    }
+    let computed: Weights = skin::weights(&pose.bones, f).into();
+    WEIGHTS.with(|w| {
+        let mut all = w.borrow_mut();
+        let at = match all.iter().position(|(s, _)| *s == pose.signature) {
+            Some(i) => i,
+            None => {
+                if all.len() >= CACHED_SIGNATURES {
+                    all.remove(0);
+                }
+                all.push((pose.signature, std::collections::HashMap::new()));
+                all.len() - 1
+            }
+        };
+        let map = &mut all[at].1;
+        if map.len() >= CACHED_POINTS {
+            map.clear();
+        }
+        map.insert(key, computed.clone());
+    });
+    computed
 }
 
 /// Where a deformed element is drawn.
@@ -109,6 +186,7 @@ impl<'a> Skins<'a> {
                 }
                 let d = bones.iter().map(|b| skin::deformation(&b.rest, &b.current)).collect();
                 let p = Arc::new(SkinPose {
+                    signature: signature(&skeleton, &bones),
                     bones,
                     d,
                     samples: skin::bezier_samples(block.vector_quality),
@@ -126,7 +204,7 @@ impl SkinPlacement {
     /// A point of the element's drawing (drawing units) deformed, in the skeleton's drawing units.
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
-        let w = skin::weights(&self.pose.bones, [f[0], f[1]]);
+        let w = cached_weights(&self.pose, [f[0], f[1]]);
         let q = skin::deform([f[0], f[1]], &w, &self.pose.d);
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
     }

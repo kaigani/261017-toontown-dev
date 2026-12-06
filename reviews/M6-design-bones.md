@@ -119,8 +119,11 @@ case joins `raster determinism` (all three systems).
   with the deformation. 05 does not say how a paint follows a deformed shape; this is the interim.
 - **The render list's box** of a deformed element is its bounds' edges deformed (sampled at the quality's rate), so the
   frame verdict and the inspection read the deformed place.
-- **Not yet:** the weights cache and the job (§4.4), hit testing on the deformed skin (with step 4's overlay), and the
-  skinned raster determinism case.
+- **The weights cache** (§4.2) is per thread, keyed by the pose's rest signature (the skeleton, each bone's rest frame
+  and zone, in order) and the point's exact rest place. It keeps the four most recent signatures, each bounded to
+  2^20 points. A pose change reuses the weights; a rest or zone change gathers them again.
+- **Not yet:** the job for long weight computations (§4.4), hit testing on the deformed skin (with step 4's overlay),
+  and the skinned raster determinism case.
 - **Determinism.** All the bone and skin maths use `tt_anim::num`'s functions (ADR-0019). Run 47659979826's macOS
   check found std's `atan2` / `hypot` giving `anim.bone.reach.apply` a different last bit.
 

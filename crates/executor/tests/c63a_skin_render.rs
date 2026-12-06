@@ -256,3 +256,28 @@ fn a_bitmap_skin_is_drawn_as_a_textured_mesh() {
         assert_eq!(r.at(x, y), white, "outside at ({x}, {y})");
     }
 }
+
+/// Design note 11 §4.2: the weights are cached by the rest values and zones, so a pose change reuses them and a zone
+/// change does not. The same skin rendered stretched, then with the bone's zone moved away from it, then stretched
+/// further: each render is what its own rest values and pose give.
+#[test]
+fn the_weights_cache_follows_the_rest_values_and_zones() {
+    let (h, _, _, bone, rgba) = skinned_square();
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    assert_eq!(frame1(&h).at(350, 135), rgba, "stretched");
+    // A zone that does not reach the square: no weight, so not deformed (the cached weights are not reused).
+    ok(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": bone, "type": "elliptical", "lengthRadius": 0.01, "widthRadius": 0.01}),
+    );
+    let img = frame1(&h);
+    assert_eq!(img.at(275, 135), rgba);
+    assert_eq!(img.at(300, 135), PAPER, "the moved zone leaves the square in place");
+    // Back to infinite and stretched further (length 2 → 5: x′ = −1 + 2.5 (x + 1), the right edge at 4 fields).
+    ok(&h, "anim.bone.influence.set", json!({"boneId": bone, "type": "infinite"}));
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 5}]}));
+    let img = frame1(&h);
+    assert_eq!(img.at(390, 135), rgba, "the right edge at x = 4 fields");
+    assert_eq!(img.at(410, 135), PAPER);
+}
