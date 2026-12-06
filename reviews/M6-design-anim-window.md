@@ -377,6 +377,68 @@ queue.
   - `mappingRead.test.ts` now states the new order: the read after a size report runs once the older one answers;
     the newest mapping is still the one shown.
 
+## 9b. The C6.2b fix round, as built (rulings F-85, F-87, F-88/F-100, F-90, F-99, F-101, F-102)
+
+**The kernel.**
+- **F-85 (c): the plain plot read runs outside the staged run.** `function_plot` without a `preview` borrows the
+  session (`with_lent_session`); `plot` takes `&Cx` and reads through `function_get_of` / `function_sample_of`. A read
+  with a preview still dry-runs its command in the staged run. The 33 ms bound is re-measured for handoff r2 (F-85 (b)
+  goes to M11, merge note).
+- **F-99 item 5: the generic edit commands act on a selected motion point under any tool** (`edit_ops::clip_context`):
+  the focused staging context with a selected motion point is the point's. Leaving the Motion tool clears the selected
+  motion points (`anim_tool_set`), so the selection never names a point the person cannot see.
+- **F-88 / F-100: an agent's `edit.cutSpecial` in the staging context is refused** by origin (`command.disabled`,
+  reason `useChannelCut`, naming `anim.channel.cut`); the person's is unchanged, as the native menu's enabled state is
+  the precheck (SI-244 holds the interim).
+- **F-87: the paste's pivot rows by target.** `motion_points` answers `pivotApplies: {rotation, scaling}` from
+  `anim_clipboard::pivot_applies`, the paste's own rule; the dialog disables a pivot row no target takes; the kernel's
+  `skipped: [{property, reason, pointIds}]` is the status line.
+- **The plot answer's members** (F-99 items 2-4, 7): `staticOffset`, each key's `leftOffset` / `rightOffset`, each
+  control point's `selected`, a request window `values: [lo, hi]` with `frames`, and `preview.pointId` (a dry run of
+  `anim.path.point.set`). `record_dots` has a ceiling of 100,000 samples (`arg.invalid`).
+- **F-102 item 1:** choosing the Record tool (palette, key or agent) shows the Motion recording panel
+  (`anim_tool_set`, view state, announced by `workspace.changed`; closing the panel keeps the tool).
+- **F-102 item 2:** the Record tool's furniture lists a rotation handle (`kind: "rotate"`, 24 view pixels above the top
+  side), and the hit test grabs it as `Handle::Rotate`, as the corner zone. Canvas form 1.8 (`docs/canvas-format.md`
+  §17: R12 admits it, R23 one at index 0).
+- **F-102 item 6:** `anim.camera.select` clears the cell selection (the Timeline draws the cells' rows while cells are
+  selected) and makes the camera the current element, as a click on its row name does.
+
+**The window.**
+- **F-90 / F-102 item 4:** `canvas/recordingHold.ts` is set while a recording press is held; `useShortcuts` holds every
+  bound key back. Escape stays the canvas's own and cancels the recording.
+- **F-102 item 3:** while a recording is held, the current frame follows the dots read's newest frame
+  (`timeline.currentFrame.set`, view state, no step; `recordFrameFollow`). The press keeps its own start frame, so the
+  dots and the release are unchanged. Escape, a lost capture or a refused release puts the press frame back
+  (`recordFrameBackTo`); a committed release leaves the kernel's F0 + N. The release stops the dots read, so no late
+  answer moves the frame after it.
+- **F-102 item 7:** the function editor re-read its plot on `app.context.changed`, which the kernel never sends. The
+  current-frame line now takes the frame from each `app.state.changed` notice (newest wins) and is drawn at it
+  (`plot.ts` `atFrame`), during playback and after stop, with no plot read per frame. The plot summary carries the
+  drawn frame (`current`).
+- **The Properties page rule (F-101 item 2, F-102 item 6; `panels/propertiesPage.ts`).** The page otherwise changes
+  only by a click on its tab (no earlier note or ruling sets a rule). A person's motion point selection (a Motion tool
+  click, Previous / Next Motion Point) asks for the Motion point page. Select Current Camera asks for the Element
+  page, where the current camera's fields are. An agent's selection and every other selection ask for nothing.
+- **F-101 item 1:** Escape and a lost capture cancel every plot gesture: value, timing, duplicate, handle, the control
+  point's drag and the pan. Nothing is committed and the preview is cleared.
+- **F-99 items 1-4, 6-8 (the function editor panel):**
+  - the release commits from the drop position;
+  - a grab is by identity (`grabbedOf` / `regrab`); a changed key ends the drag with `CHANGED_LINE`;
+  - a path projection's commits subtract the answer's own static offset;
+  - a control point moves along the projected axis only;
+  - distances are shown in the coordinate unit (`useDistanceUnits`);
+  - the handle angle and length fields;
+  - control point select and its value;
+  - Lock in time;
+  - the pan tool's window, keyed to the channel shown;
+  - the readout;
+  - show/hide of the editing panel and the tool bars, and the panel's side;
+  - read tickets that end at unmount.
+- **F-102 item 5:** Edit › Paste Special Again (`edit.pasteSpecial {useLast: true}`). It was missing everywhere (no
+  item in the menu file, the keymap or the Timeline's menus); `makeActions` passes it through without a dialog. It is
+  unbound by default (no spec line names a key).
+
 ## 10. Questions
 
 None that stop work. If the scene answer lacks the selected non-current camera's frame (§5), the canvas format change is

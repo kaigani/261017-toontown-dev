@@ -50,6 +50,7 @@ import {
   frameAt,
   hitTest,
   parsePlot,
+  pickOnMove,
   plotSummary,
   valueAt,
   type Plot,
@@ -57,9 +58,10 @@ import {
 } from './plot';
 
 interface Grab {
-  readonly hit: PlotHit;
+  /** The press's hit; overlapping handles are resolved at the first move (`pickOnMove`, F-101 step 6). */
+  hit: PlotHit;
   /** What the press grabbed, by identity (F-99 item 2); null for the curve and nothing. */
-  readonly grabbed: Grabbed | null;
+  grabbed: Grabbed | null;
   readonly x0: number;
   readonly y0: number;
   readonly mods: { alt: boolean; primary: boolean; shift: boolean };
@@ -354,6 +356,10 @@ export function FunctionEditorPanel() {
       return;
     }
     if (!g.moved && Math.hypot(x - g.x0, y - g.y0) < 3) return;
+    if (!g.moved && g.hit.kind === 'handle' && g.hit.pick) {
+      g.hit = pickOnMove(g.hit, x - g.x0, y - g.y0);
+      g.grabbed = grabbedOf(plot, g.hit);
+    }
     g.moved = true;
     if (g.pan) {
       // The pan tool: the window follows the pointer (frames across, values up).

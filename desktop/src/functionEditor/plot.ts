@@ -146,7 +146,14 @@ export function parsePlot(v: unknown): Plot {
 /** What a press at a plot pixel grabs: a key (its body or a handle), a control point, the curve, or nothing. */
 export type PlotHit =
   | { readonly kind: 'key'; readonly index: number }
-  | { readonly kind: 'handle'; readonly index: number; readonly side: 'left' | 'right' }
+  | {
+      readonly kind: 'handle';
+      readonly index: number;
+      readonly side: 'left' | 'right';
+      /** Both handles of the key are under the press (zero-length handles; F-101 step 6): the first move picks one
+       *  (`pickOnMove`); with `keyAndHandles` the key is under them too and a mostly vertical move picks it. */
+      readonly pick?: 'handles' | 'keyAndHandles';
+    }
   | { readonly kind: 'controlPoint'; readonly index: number }
   | { readonly kind: 'curve'; readonly frame: number }
   | { readonly kind: 'none' };
@@ -181,6 +188,8 @@ export function valueAt(plot: Plot, y: number): number {
 export function hitTest(plot: Plot, x: number, y: number): PlotHit {
   for (let i = plot.keys.length - 1; i >= 0; i--) {
     const k = plot.keys[i];
+    if (k?.left && k.right && near(k.left, x, y) && near(k.right, x, y))
+      return { kind: 'handle', index: i, side: 'left', pick: near(k.at, x, y) ? 'keyAndHandles' : 'handles' };
     if (k?.left && near(k.left, x, y)) return { kind: 'handle', index: i, side: 'left' };
     if (k?.right && near(k.right, x, y)) return { kind: 'handle', index: i, side: 'right' };
   }
@@ -197,6 +206,15 @@ export function hitTest(plot: Plot, x: number, y: number): PlotHit {
   if (cy !== undefined && cy !== null && Math.abs(cy - y) <= GRAB_PX)
     return { kind: 'curve', frame: frameAt(plot, x) };
   return { kind: 'none' };
+}
+
+/** Overlapping handles resolved by the drag's first move (F-101 step 6: zero-length handles sit on each other and on
+ *  their key): leftwards the left handle, rightwards the right one; with the key under them, a mostly vertical move
+ *  drags the key's value. Any other hit is returned as it is. */
+export function pickOnMove(hit: PlotHit, dx: number, dy: number): PlotHit {
+  if (hit.kind !== 'handle' || !hit.pick) return hit;
+  if (hit.pick === 'keyAndHandles' && Math.abs(dy) > Math.abs(dx)) return { kind: 'key', index: hit.index };
+  return { kind: 'handle', index: hit.index, side: dx < 0 ? 'left' : 'right' };
 }
 
 /** The frames a key may move to by timing: strictly between its neighbours, stopping one frame short (05 §11.3). */

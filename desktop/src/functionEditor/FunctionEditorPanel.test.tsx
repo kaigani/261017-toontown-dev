@@ -358,4 +358,44 @@ describe('the plot gestures (F-99, F-101)', () => {
       expect(summary().current).toBe(12);
     });
   });
+
+  it('F-101 step 6: zero-length handles on a key: the first move picks the left or right handle, or the key', async () => {
+    const zero = KEYS.map((k) => (k.frame === 20 ? { ...k, left: [200, 50], right: [200, 50] } : k));
+    const run = async (to: [number, number]) => {
+      const h = await mount({ selectedFrames: [20] });
+      plotNow = answer({ keys: zero });
+      act(() => {
+        h.event('doc.changed', {});
+      });
+      await waitFor(() => {
+        const v = JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as {
+          keys?: { frame: number; left?: unknown }[];
+        };
+        if (!v.keys?.some((k) => k.frame === 20 && k.left)) throw new Error('no zero-length handles yet');
+      });
+      act(() => {
+        press(200, 50);
+        move((200 + to[0]) / 2, (50 + to[1]) / 2);
+        move(to[0], to[1]);
+        release(to[0], to[1]);
+      });
+      await waitFor(() => {
+        expect(sent(h, 'anim.function.key.set').length).toBe(1);
+      });
+      const p: Record<string, unknown> = sent(h, 'anim.function.key.set')[0] ?? {};
+      cleanup();
+      return p;
+    };
+    const right = await run([230, 52]);
+    expect(right['right']).toBeDefined();
+    expect(right['left']).toBeUndefined();
+    const left = await run([170, 52]);
+    expect(left['left']).toBeDefined();
+    expect(left['right']).toBeUndefined();
+    // Mostly vertical: the key under the handles drags its value.
+    const value = await run([201, 20]);
+    expect(value['left']).toBeUndefined();
+    expect(value['right']).toBeUndefined();
+    expect(typeof value['value']).toBe('number');
+  });
 });
