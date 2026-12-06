@@ -95,8 +95,34 @@ fn cases() -> Vec<Case> {
             json!({ "nodeIds": [front], "frame": 24, "position": { "x": 2.5 }, "rotation": 120 }),
         );
     }
+    // M6 C6.3a (design note 11 §4.3, 12 §6): a skin deformed by a two-bone chain bent 120 degrees at its joint, the upper
+    // bone stretched: the fill and the pencil outline sampled, deformed and drawn (05 §13.3).
+    fn skinned(h: &ExecutorHandle) {
+        clear(h);
+        let c = solids(h, 1);
+        let sq = square(h, "Skin", 100.0, &c[0].0);
+        let sk = ok(h, "anim.skeleton.create", json!({ "name": "Body", "skinIds": [sq] }))["skeletonId"].clone();
+        let upper = ok(
+            h,
+            "anim.bone.create",
+            json!({ "skeletonId": sk, "root": { "x": -1, "y": 0 }, "tip": { "x": 0, "y": 0 } }),
+        )["boneId"]
+            .clone();
+        let lower = ok(
+            h,
+            "anim.bone.create",
+            json!({ "skeletonId": sk, "parentBoneId": upper, "tip": { "x": 1, "y": 0 } }),
+        )["boneId"]
+            .clone();
+        ok(
+            h,
+            "anim.bone.pose.set",
+            json!({ "frame": 1, "bones": [{ "boneId": upper, "length": 1.5 }, { "boneId": lower, "rotation": 120 }] }),
+        );
+    }
     vec![
         ("staging", staging, "render.frame.run", json!({ "frame": 1, "scale": 0.25 })),
+        ("skinned-bent-joint", skinned, "render.frame.run", json!({ "frame": 1, "scale": 0.25 })),
         (
             "staging-transparent",
             staging,
