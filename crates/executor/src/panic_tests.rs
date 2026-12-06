@@ -159,6 +159,9 @@ fn every_session_field_is_classified_against_the_rollback() {
         project: _,
         // Shared with job threads: jobs the failed call started are cancelled (`JobTable::cancel_since`).
         jobs: _,
+        // Shared with the executor handle, which alone starts skin payload jobs (`canvas_skin`, never inside a call):
+        // a call only reads it (its staging's `anim.busyDeforming` check), so a failed call leaves it as it was.
+        skin_jobs: _,
         // Settings and the persistence environment: a call changes them only through deferred effects, which a failed
         // call never applies.
         env: _,

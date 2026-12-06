@@ -714,6 +714,14 @@ impl Cx {
         touched: impl IntoIterator<Item = String>,
         structural: bool,
     ) -> Result<(), CommandError> {
+        // F-93 (05 §13.3; design note 12 §5): a skin's drawing cannot change while its deformation is being computed.
+        for (key, _) in changes {
+            if let EntryKey::Drawing(d) = key
+                && let Some(job) = self.session().skin_jobs.busy_drawing(d.as_str())
+            {
+                return Err(crate::skin_jobs::busy(&job, "this skin drawing"));
+            }
+        }
         let doc = self.staging_doc()?;
         // The redo of a new step is the verified patch its first undo returns (`replay`).
         let (next, commits) = doc.with_patched_entries_undo_only(changes).map_err(model_error)?;

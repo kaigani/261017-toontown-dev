@@ -59,6 +59,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 
 | command | code | class | reason |
 |---|---|---|---|
+| `*` | `anim.busyDeforming` | execution | a change staged to a skin drawing (or the skeleton's skin) while that skin's weights are computed by a job (05 §13.3; F-93): known only when the change is staged, and only while the job runs |
 | `*` | `command.timeout` | execution | the caller's watchdog budget passed while the work ran |
 | `*` | `confirmation.declined` | parameter | only agent callers are asked to confirm (11 §6.3); the GUI calls as the user |
 | `*` | `confirmation.expired` | parameter | only agent callers are asked to confirm (11 §6.3); the GUI calls as the user |

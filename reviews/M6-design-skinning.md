@@ -108,6 +108,20 @@ point, so a gradient follows the skin as in the kernel's render, design note 11 
 - **Exports and renders** never wait on a job: they compute what they need inside their own work account, and refuse
   with `limit.exceeded` past it (built in step 3). They never draw an undeformed skin silently.
 
+**As built (kernel, `skin_jobs.rs`).**
+- **The estimate.** `canvas_skin` builds a payload's records on the calling thread (the walk and the tessellation are
+  cheap), then counts vertices × bones. Up to 60,000 the weights are computed inline. Past it they are computed in a
+  `JobTable` job: cancellable, its progress "Deforming the skin" reported per 4,096 vertices. `canvas_skin` answers
+  `canvas.pending {jobId}` until the job ends, then the payload (the last 16 kept by stamp).
+- **The refusal.** While the job runs, the context's staging refuses any change to the skin's drawing with
+  `anim.busyDeforming {jobId}`, so every drawing command is covered; `anim.skeleton.skin.add` / `.remove` refuse for
+  the skeleton. Posing is not refused. The availability inventory classifies the code for every command (`*`,
+  execution).
+- **After a cancel** the skin is free at once; the next ask for the key starts a job again. The scene answer's
+  `cancelled` state comes with form 1.9's code, which lands with C6.3b's window reading it: until the window reads
+  form 1.9, a skin entry without a `matrix` would be refused by its R4.
+- Tests: `c63a_skin_jobs.rs` (a job, the refusals during it, posing, the payload after; a cancel).
+
 ## 6. One state, one answer (F-92 item 3)
 
 These agree on the deformed place of every point, within the renderer's tolerance:

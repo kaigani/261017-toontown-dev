@@ -306,6 +306,8 @@ pub(crate) struct Session {
     pub app: AppContext,
     pub ui: UiState,
     pub jobs: Arc<JobTable>,
+    /// Long skin weight computations (F-93): shared with the handle, which starts them.
+    pub skin_jobs: Arc<crate::skin_jobs::SkinJobs>,
     pub events: Vec<Event>,
     /// The kernel clipboard (01 §12.4 `Clipboard`), `null` when empty. Shared and replaced whole, never edited in
     /// place, so prechecks can read facts about it once per clipboard (`memo`, ruling O-24).

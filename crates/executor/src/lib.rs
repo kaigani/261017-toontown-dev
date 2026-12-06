@@ -63,6 +63,7 @@ mod scene_overlay;
 mod scene_pick;
 mod session;
 pub mod shell;
+mod skin_jobs;
 mod store;
 pub mod text_edit;
 pub mod thumbnails;
@@ -289,6 +290,8 @@ pub struct ExecutorHandle {
     recovery: Arc<host::RecoveryFence>,
     /// The window's thumbnails, off the document thread (M5 ruling E-56).
     thumbs: Arc<thumbnails::Service>,
+    /// Long skin weight computations (F-93), shared with the session's staging.
+    skin_jobs: Arc<skin_jobs::SkinJobs>,
     _guard: Arc<ShutdownGuard>,
 }
 
@@ -378,6 +381,7 @@ impl ExecutorHandle {
         let recovery = Arc::new(host::RecoveryFence { engine: env.engine.clone(), fence: env.fence.clone() });
         env.poster = Some(Poster(tx.clone()));
         let mut session = session::Session { jobs: jobs.clone(), env, ..session::Session::default() };
+        let skin_jobs = session.skin_jobs.clone();
         // The playback clock (09 §2.3; M5 C5.1a): its control channel lives in the session, its thread starts below.
         let (clock_tx, clock_rx) = mpsc::channel::<commands::playback::ClockControl>();
         session.timeline.playback.clock = Some(clock_tx);
@@ -448,7 +452,7 @@ impl ExecutorHandle {
             })
             .map_err(|e| CommandError::internal(format!("cannot start the playback clock: {e}")))?;
         let guard = Arc::new(ShutdownGuard(tx.clone(), Mutex::new(Some(done_rx))));
-        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, _guard: guard })
+        Ok(Self { tx, registry, jobs, subscribers, shell, config, cancel, recovery, thumbs, skin_jobs, _guard: guard })
     }
 
     /// Handler panics contained so far (ruling E-29; reported on stderr and by the host-only `shell.handlerPanicked`
@@ -1075,7 +1079,70 @@ impl ExecutorHandle {
                 serde_json::json!({ "elementId": element_id, "stamp": current }),
             ));
         }
-        canvas::skin_payload(&src, generation)
+        let pending = |job: Option<String>| {
+            CommandError::with_details(
+                "canvas.pending",
+                format!("the skin of `{element_id}` is being deformed; its payload follows when the job ends"),
+                serde_json::json!({ "elementId": element_id, "stamp": current, "jobId": job }),
+            )
+        };
+        match self.skin_jobs.find(&src.stamp) {
+            skin_jobs::Found::Ready(b) => return Ok(b.as_ref().clone()),
+            skin_jobs::Found::Pending(job) => return Err(pending(job)),
+            skin_jobs::Found::Absent => {}
+        }
+        // The walk and the tessellation here; the weights inline within about a frame's work, else as a cancellable
+        // job (F-93; design note 12 §5), during which the skin's content is refused (`anim.busyDeforming`).
+        let parts = canvas::skin_parts(&src)?;
+        if parts.work() <= skin_jobs::INLINE_WORK {
+            let weights = src.placement.weights_of(&parts.positions());
+            return canvas::skin_encode(&src, parts, weights, generation);
+        }
+        let skeleton = src.placement.skeleton.as_str().to_owned();
+        if !self.skin_jobs.start(src.stamp, &skeleton, src.canvas.drawing.as_str()) {
+            return Err(pending(None));
+        }
+        let registry = self.skin_jobs.clone();
+        let stamp_bytes = src.stamp;
+        let job = self.jobs.submit("canvas_skin", "host", move |progress| {
+            let positions = parts.positions();
+            let chunk = 4096;
+            let mut weights = Vec::with_capacity(positions.len() * src.placement.bone_count());
+            for (i, part) in positions.chunks(chunk).enumerate() {
+                if progress.cancelled() {
+                    registry.finish(&stamp_bytes, None);
+                    return Err(CommandError::with_details(
+                        "job.cancelled",
+                        "the skin's deformation was cancelled; it is drawn undeformed until its key changes",
+                        serde_json::json!({ "stamp": canvas::stamp_hex(&stamp_bytes) }),
+                    ));
+                }
+                weights.extend(src.placement.weights_of(part));
+                #[expect(clippy::cast_precision_loss, reason = "a point count is far below 2^52")]
+                let done = ((i + 1) * chunk).min(positions.len()) as f64 / positions.len().max(1) as f64;
+                progress.report(done, "Deforming the skin");
+            }
+            match canvas::skin_encode(&src, parts, weights, generation) {
+                Ok(bytes) => {
+                    registry.finish(&stamp_bytes, Some(bytes));
+                    Ok(serde_json::json!({ "stamp": canvas::stamp_hex(&stamp_bytes) }))
+                }
+                Err(e) => {
+                    registry.finish(&stamp_bytes, None);
+                    Err(e)
+                }
+            }
+        });
+        match job {
+            Ok(id) => {
+                self.skin_jobs.set_job(&stamp_bytes, &id);
+                Err(pending(Some(id)))
+            }
+            Err(e) => {
+                self.skin_jobs.finish(&stamp_bytes, None);
+                Err(e)
+            }
+        }
     }
 
     /// Subscribes to events (11 §9). Events are delivered after each call that produced them.

@@ -245,25 +245,56 @@ fn slotted(items: Vec<Item>, tags: Vec<Tag>) -> (Vec<(Item, u16)>, Vec<Slot>) {
     (out, slots)
 }
 
-/// The TTSK payload of a skin source (`docs/canvas-format.md` §18; design note M6-design-skinning §1-§2): the drawing's
-/// walk, its items in the skeleton's rest space sampled by the quality, tessellated, and each vertex's weights.
+/// A skin payload before its weights: the records, the colour table and the drawing's revision.
+pub(crate) struct SkinParts {
+    records: Vec<tt_render::canvas::Record>,
+    slots: Vec<Slot>,
+    rev: u64,
+    bones: usize,
+}
+
+impl SkinParts {
+    /// The vertices in weight order.
+    pub(crate) fn positions(&self) -> Vec<[f32; 2]> {
+        tt_render::skin::positions(&self.records)
+    }
+
+    /// The weights' work: vertices × bones (design note 12 §5's estimate).
+    pub(crate) fn work(&self) -> usize {
+        self.positions().len().saturating_mul(self.bones.max(1))
+    }
+}
+
+/// The records of a skin source: the drawing's walk in the skeleton's rest space, tessellated.
 ///
 /// # Errors
-/// `ref.notFound` for a drawing not in the snapshot; the walk's refusals; `internal` when the payload does not encode.
-pub(crate) fn skin_payload(src: &SkinSource, generation: u64) -> Result<Vec<u8>, CommandError> {
+/// `ref.notFound` for a drawing not in the snapshot; the walk's refusals.
+pub(crate) fn skin_parts(src: &SkinSource) -> Result<SkinParts, CommandError> {
     let c = &src.canvas;
     let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
     let never = || false;
     let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
     let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
     let (items, slots) = slotted(items, tags);
-    let records = src.placement.records(items);
-    let positions = tt_render::skin::positions(&records);
-    let weights = src.placement.weights_of(&positions);
+    Ok(SkinParts { records: src.placement.records(items), slots, rev: *d.rev(), bones: src.placement.bone_count() })
+}
+
+/// The payload of a skin source's parts with their weights, encoded.
+///
+/// # Errors
+/// `internal` when the payload does not encode.
+pub(crate) fn skin_encode(
+    src: &SkinSource,
+    parts: SkinParts,
+    weights: Vec<f32>,
+    generation: u64,
+) -> Result<Vec<u8>, CommandError> {
+    let c = &src.canvas;
+    let SkinParts { records, slots, rev, .. } = parts;
     let ulid = |id: &Id| id.as_str().split_once('_').map_or(id.as_str(), |(_, u)| u).to_owned();
     let payload = tt_render::skin::SkinPayload {
         generation,
-        rev: *d.rev(),
+        rev,
         drawing_id: ulid(&c.drawing),
         element_id: ulid(&src.element),
         skeleton_id: ulid(&src.placement.skeleton),

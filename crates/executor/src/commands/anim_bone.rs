@@ -1228,6 +1228,10 @@ pub(crate) struct SkinResult {
 
 fn plan_skin(cx: &Cx, p: &SkinParams, adding: bool) -> Result<(Id, Id, Vec<Id>), CommandError> {
     let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    // F-93 (05 §13.3): the skin cannot change while its deformation is being computed.
+    if let Some(job) = cx.session().skin_jobs.busy_skeleton(skeleton.as_str()) {
+        return Err(crate::skin_jobs::busy(&job, "this skeleton's skin"));
+    }
     let doc = cx.document()?;
     let (_, skin) = groups(doc, &skeleton)?;
     let ids = skin_elements(cx, &p.element_ids, "/elementIds")?;

@@ -192,6 +192,14 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ("render.noCamera", "The scene has no camera to render through; add a camera or name one."),
     ("render.noScene", "The project has no scene to show or render; add a scene."),
     (
+        "canvas.pending",
+        "The skin's deformation is being computed; it is drawn undeformed until the job ends (progress in the status bar).",
+    ),
+    (
+        "anim.busyDeforming",
+        "The skin's deformation is being computed; its drawings and the skeleton's skin cannot change until the job ends or is cancelled.",
+    ),
+    (
         "canvas.stale",
         "The skin's geometry asked for is no longer current (its rest pose, zones, quality or drawing changed); ask the scene again.",
     ),
