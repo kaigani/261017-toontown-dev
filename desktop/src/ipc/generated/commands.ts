@@ -289,17 +289,21 @@ export const COMMAND_INDEX = {
   },
   "anim.bone.reach.apply": {
     kind: "action",
-    label: "Natural movement: IK reach to a target, or FK rotation with follow-through",
+    label: "Inverse/forward natural movement",
     summary: "Natural movement: IK reach to a target, or FK rotation with follow-through",
     params: "anim.bone.reach.apply.params",
     result: "anim.bone.reach.apply.result",
     examples: [
       {
-        boneId: "scene:#1",
+        boneId: "scene:\"Intro\"/element:\"Arm\"",
+        frame: 1,
         mode: "ik",
+        target: {
+          x: 1,
+          y: 2,
+        },
       },
     ],
-    milestone: "M6 C6.3",
   },
   "anim.bone.rest.set": {
     kind: "action",
@@ -12659,79 +12663,98 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "keyed",
     ],
   },
-  "anim.bone.reach.apply.params": {
-    title: "anim.bone.reach.apply parameters",
+  "anim.bone.reach.apply.ReachMode": {
+    description: "Inverse (`ik`) or forward (`fk`) natural movement (05 lines 974-975).",
+    oneOf: [
+      {
+        description: "Cyclic coordinate descent toward `target`.",
+        type: "string",
+        const: "ik",
+      },
+      {
+        description: "`rotationDelta` with follow-through.",
+        type: "string",
+        const: "fk",
+      },
+    ],
+  },
+  "anim.bone.reach.apply.Point": {
+    description: "A 2-D point.",
     type: "object",
     properties: {
-      boneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+      x: {
+        description: "X.",
+        type: "number",
       },
-      frame: {
-        type: "integer",
-      },
-      mode: {
-        type: "string",
-        enum: [
-          "ik",
-          "fk",
-        ],
-      },
-      target: {
-        type: "object",
-        properties: {
-          x: {
-            type: "number",
-          },
-          y: {
-            type: "number",
-          },
-        },
-        required: [
-          "x",
-          "y",
-        ],
-        additionalProperties: false,
-      },
-      rotationDelta: {
+      y: {
+        description: "Y.",
         type: "number",
       },
     },
+    additionalProperties: false,
+    required: [
+      "x",
+      "y",
+    ],
+  },
+  "anim.bone.reach.apply.params": {
+    title: "ReachParams",
+    description: "`anim.bone.reach.apply` parameters.",
+    type: "object",
+    properties: {
+      boneId: {
+        description: "The dragged bone.",
+        type: "string",
+      },
+      frame: {
+        description: "The scene frame of the keys (default: the current frame).",
+        type: [
+          "integer",
+          "null",
+        ],
+        default: null,
+        minimum: 1,
+        maximum: 100000,
+      },
+      mode: {
+        description: "Inverse or forward.",
+        $ref: "#/$defs/anim.bone.reach.apply.ReachMode",
+      },
+      target: {
+        description: "`ik`: where the dragged bone's tip goes (skeleton space).",
+        anyOf: [
+          {
+            $ref: "#/$defs/anim.bone.reach.apply.Point",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
+      },
+      rotationDelta: {
+        description: "`fk`: the dragged bone's rotation change (degrees).",
+        type: [
+          "number",
+          "null",
+        ],
+        default: null,
+      },
+    },
+    additionalProperties: false,
     required: [
       "boneId",
       "mode",
     ],
-    additionalProperties: false,
-    "x-spec": "`boneId: id; frame?: int; mode: enum \"ik\"|\"fk\"; target?: point; rotationDelta?: number`",
   },
   "anim.bone.reach.apply.result": {
-    title: "anim.bone.reach.apply result",
+    title: "ReachResult",
+    description: "`{keyed: [{boneId, rotation}], reached, error}`.",
     type: "object",
     properties: {
       keyed: {
         type: "array",
-        items: {
-          type: "object",
-          properties: {
-            boneId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            rotation: {
-              type: "number",
-            },
-          },
-          required: [
-            "boneId",
-            "rotation",
-          ],
-          additionalProperties: false,
-        },
-        maxItems: 100000,
+        items: true,
       },
       reached: {
         type: "boolean",
@@ -12745,8 +12768,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "reached",
       "error",
     ],
-    "x-spec": "`{keyed: [{boneId, rotation}], reached: bool, error: number}`",
-    additionalProperties: false,
   },
   "anim.bone.rest.set.params": {
     title: "RestSetParams",
@@ -88237,24 +88258,34 @@ export interface anim_bone_pose_set_result {
   keyed: unknown[];
 }
 
-export interface anim_bone_reach_apply_params {
-  /** object ID or path reference (10 §3) */
-  boneId: string;
-  frame?: number | bigint;
-  mode: 'ik' | 'fk';
-  target?: {
-    x: number;
-    y: number;
-  };
-  rotationDelta?: number;
+/** Inverse (`ik`) or forward (`fk`) natural movement (05 lines 974-975). */
+export type anim_bone_reach_apply_ReachMode = 'ik' | 'fk';
+
+/** A 2-D point. */
+export interface anim_bone_reach_apply_Point {
+  /** X. */
+  x: number;
+  /** Y. */
+  y: number;
 }
 
+/** `anim.bone.reach.apply` parameters. */
+export interface anim_bone_reach_apply_params {
+  /** The dragged bone. */
+  boneId: string;
+  /** The scene frame of the keys (default: the current frame). */
+  frame?: number | null;
+  /** Inverse or forward. */
+  mode: anim_bone_reach_apply_ReachMode;
+  /** `ik`: where the dragged bone's tip goes (skeleton space). */
+  target?: anim_bone_reach_apply_Point | null;
+  /** `fk`: the dragged bone's rotation change (degrees). */
+  rotationDelta?: number | null;
+}
+
+/** `{keyed: [{boneId, rotation}], reached, error}`. */
 export interface anim_bone_reach_apply_result {
-  keyed: ({
-    /** object ID or path reference (10 §3) */
-    boneId: string;
-    rotation: number;
-  })[];
+  keyed: unknown[];
   reached: boolean;
   error: number;
 }

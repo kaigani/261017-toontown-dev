@@ -196,6 +196,12 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.bone.reach.apply` | `anim.channelUnsupported` | unreachable | a bone has a rotation channel, the only one a reach keys |  |
+| `anim.bone.reach.apply` | `anim.frameInvalid` | parameter | the frame the caller gives (or the current frame) outside 1-100000 or a bone's range |  |
+| `anim.bone.reach.apply` | `anim.frameNotInteger` | unreachable | the frame is an integer by its type, or the current frame |  |
+| `anim.bone.reach.apply` | `anim.notFound` | parameter | the bone the caller names does not exist or is not a bone |  |
+| `anim.bone.reach.apply` | `anim.valueOutOfRange` | parameter | the frame the caller gives is out of range |  |
+| `anim.bone.reach.apply` | `arg.invalid` | parameter | `ik` without a target, `fk` without a rotation change, or a value that is not finite |  |
 | `anim.bone.parent.set` | `anim.hierarchyCycle` | parameter | the parent bone the caller names is the bone itself or a bone of its chain |  |
 | `anim.bone.parent.set` | `anim.notFound` | parameter | the bone or the parent bone the caller names does not exist or is not a bone |  |
 | `anim.bone.parent.set` | `arg.invalid` | parameter | the parent bone is in another skeleton |  |

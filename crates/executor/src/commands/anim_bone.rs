@@ -1384,3 +1384,202 @@ pub(crate) fn anim_bone_delete(cx: &mut Cx, p: BoneDeleteParams) -> Result<BoneD
     )?;
     Ok(BoneDeleteResult { removed: ids })
 }
+
+// ----- anim.bone.reach.apply -----------------------------------------------------------------------------------------
+
+/// Inverse (`ik`) or forward (`fk`) natural movement (05 lines 974-975).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum ReachMode {
+    /// Cyclic coordinate descent toward `target`.
+    Ik,
+    /// `rotationDelta` with follow-through.
+    Fk,
+}
+
+/// `anim.bone.reach.apply` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ReachParams {
+    /// The dragged bone.
+    bone_id: String,
+    /// The scene frame of the keys (default: the current frame).
+    #[serde(default)]
+    #[schemars(range(min = 1, max = 100_000))]
+    frame: Option<i64>,
+    /// Inverse or forward.
+    mode: ReachMode,
+    /// `ik`: where the dragged bone's tip goes (skeleton space).
+    #[serde(default)]
+    target: Option<Point>,
+    /// `fk`: the dragged bone's rotation change (degrees).
+    #[serde(default)]
+    rotation_delta: Option<f64>,
+}
+
+/// `{keyed: [{boneId, rotation}], reached, error}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ReachResult {
+    keyed: Vec<Value>,
+    reached: bool,
+    error: f64,
+}
+
+/// 05 line 974's CCD bounds.
+const IK_ITERATIONS: usize = 20;
+const IK_TOLERANCE: f64 = 0.001;
+
+/// The chain from its root bone down to `bone` (root first).
+fn chain_to(doc: &Document, bone: &Id) -> Vec<Id> {
+    let mut chain = vec![bone.clone()];
+    while let Some(p) = parent_bone(doc, chain.last().unwrap_or(bone)) {
+        chain.push(p);
+    }
+    chain.reverse();
+    chain
+}
+
+/// The tip of the last bone of a chain in skeleton space, from the root's position and each bone's local rotation and
+/// length (05 §13.2).
+fn chain_tip(root: [f64; 2], rotations: &[f64], lengths: &[f64]) -> ([f64; 2], Vec<[f64; 2]>) {
+    let mut at = root;
+    let mut dir = 0.0;
+    let mut roots = Vec::with_capacity(rotations.len());
+    for (r, l) in rotations.iter().zip(lengths) {
+        roots.push(at);
+        dir += r;
+        let (s, c) = dir.to_radians().sin_cos();
+        at = [at[0] + l * c, at[1] + l * s];
+    }
+    (at, roots)
+}
+
+/// A reach's plan: the frame, each changed bone's new local rotation, whether the target was met, the final distance.
+type ReachPlan = (f64, Vec<(Id, f64)>, bool, f64);
+
+/// The new local rotations a reach gives, per bone, and whether the target was met and the final distance.
+fn plan_reach(cx: &Cx, p: &ReachParams) -> Result<ReachPlan, CommandError> {
+    let bone = bone_id(cx, &p.bone_id)?;
+    let frame = scene_frame(cx, p.frame.map(|f| f as f64))?;
+    let doc = cx.document()?;
+    let mut ev = evaluator(doc, "reaching");
+    let values = |ev: &mut tt_anim::eval::Evaluator<'_, CommandError>, b: &Id| -> Result<[f64; 4], CommandError> {
+        ev.node(b).map_err(eval_error)?.bone_values(frame).ok_or_else(|| not_found("bone", b.as_str()))
+    };
+    let mut budget = Budget::new("reaching");
+    let (changed, reached, error) = match p.mode {
+        ReachMode::Ik => {
+            let t = p.target.ok_or_else(|| bad("/target", "`ik` moves the tip to a target: give `target`"))?;
+            check_finite(t.x, "/target/x")?;
+            check_finite(t.y, "/target/y")?;
+            let chain = chain_to(doc, &bone);
+            let mut rot = Vec::new();
+            let mut len = Vec::new();
+            for b in &chain {
+                let v = values(&mut ev, b)?;
+                rot.push(v[2]);
+                len.push(v[3]);
+            }
+            let first = values(&mut ev, chain.first().unwrap_or(&bone))?;
+            let root = [first[0], first[1]];
+            let start = rot.clone();
+            let dist = |rot: &[f64]| {
+                let (tip, _) = chain_tip(root, rot, &len);
+                (tip[0] - t.x).hypot(tip[1] - t.y)
+            };
+            // From the dragged bone toward the root, at most 20 passes, stopping within 0.001 field (05 line 974).
+            'passes: for _ in 0..IK_ITERATIONS {
+                for j in (0..chain.len()).rev() {
+                    budget.spend(chain.len())?;
+                    if dist(&rot) <= IK_TOLERANCE {
+                        break 'passes;
+                    }
+                    let (tip, roots) = chain_tip(root, &rot, &len);
+                    let pv = roots[j];
+                    let to_tip = (tip[1] - pv[1]).atan2(tip[0] - pv[0]);
+                    let to_target = (t.y - pv[1]).atan2(t.x - pv[0]);
+                    rot[j] = wrap(rot[j] + (to_target - to_tip).to_degrees());
+                }
+            }
+            let error = dist(&rot);
+            let changed: Vec<(Id, f64)> = chain
+                .iter()
+                .zip(rot.iter().zip(&start))
+                .filter(|(_, (r, s))| (*r - *s).abs() > 1e-9)
+                .map(|(b, (r, _))| (b.clone(), tidy(*r)))
+                .collect();
+            (changed, error <= IK_TOLERANCE, tidy(error))
+        }
+        ReachMode::Fk => {
+            let d = p.rotation_delta.ok_or_else(|| {
+                bad("/rotationDelta", "`fk` turns the bone by a rotation change: give `rotationDelta`")
+            })?;
+            check_finite(d, "/rotationDelta")?;
+            // The dragged bone turns by Δ; each descendant at depth k adds −Δ · 0.5^k (05 line 975).
+            let mut changed = vec![(bone.clone(), tidy(values(&mut ev, &bone)?[2] + d))];
+            let scene =
+                doc.scene_of(&bone).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+            let mut level: Vec<Id> = h::level_ids(scene.tree(), Some(&bone));
+            let mut k = 1;
+            while !level.is_empty() {
+                let mut next = Vec::new();
+                for c in &level {
+                    budget.spend(1)?;
+                    if doc.element(c).is_some_and(|e| *e.element_type() == ElementType::Bone) {
+                        let r = values(&mut ev, c)?[2] - d * 0.5_f64.powi(k);
+                        changed.push((c.clone(), tidy(r)));
+                        next.extend(h::level_ids(scene.tree(), Some(c)));
+                    }
+                }
+                level = next;
+                k += 1;
+            }
+            (changed, true, 0.0)
+        }
+    };
+    for (b, _) in &changed {
+        key_frame(&data_of(doc, b, &mut budget)?, frame)?;
+    }
+    Ok((frame, changed, reached, error))
+}
+
+/// `anim.bone.reach.apply`'s precheck: the handler's own plan.
+pub(crate) fn precheck_reach(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Ok(p) = serde_json::from_value::<ReachParams>(v.clone()) else { return Ok(()) };
+    plan_reach(cx, &p).map(|_| ())
+}
+
+#[command(
+    id = "anim.bone.reach.apply",
+    precheck = precheck_reach,
+    kind = action,
+    label = "Inverse/forward natural movement",
+    scopes = [edit],
+    undo = "Move Bones",
+    needs_project,
+    example(title = "The Arm's tip toward (1, 2) at frame 1", params = r#"{"boneId": "scene:\"Intro\"/element:\"Arm\"", "frame": 1, "mode": "ik", "target": {"x": 1, "y": 2}}"#),
+    gui = "the Bone manipulator's drags with natural movement (05 §13.4; window M6 C6.3b)",
+)]
+pub(crate) fn anim_bone_reach_apply(cx: &mut Cx, p: ReachParams) -> Result<ReachResult, CommandError> {
+    let (frame, changed, reached, error) = plan_reach(cx, &p)?;
+    let doc = cx.document()?.clone();
+    let mut changes = Changes::default();
+    let mut edits = Vec::new();
+    let mut keyed = Vec::new();
+    for (b, r) in &changed {
+        let data = data_of(&doc, b, &mut Budget::new("reaching"))?;
+        let local = key_frame(&data, frame)?;
+        let e = element(&doc, b)?.clone();
+        let mut edit = ChannelEdit::read(&doc, b)?;
+        put_key(cx, &mut edit, &e, "rotation", local, *r)?;
+        edit.stage(&mut changes)?;
+        keyed.push(json!({ "boneId": b.as_str(), "rotation": r }));
+        edits.push((data, edit));
+    }
+    changes.stage(cx)?;
+    for (data, edit) in &edits {
+        emit_changed(cx, data, edit);
+    }
+    Ok(ReachResult { keyed, reached, error })
+}

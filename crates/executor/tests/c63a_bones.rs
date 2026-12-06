@@ -444,3 +444,117 @@ fn deleted_bones_hand_their_chains_up_or_take_them_along() {
     assert_eq!(ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}))["bones"], json!([]));
     assert_eq!(err(&h, "anim.bone.delete", json!({"boneIds": [RIG]})).code, "anim.notFound");
 }
+
+/// 05 line 974: "cyclic-coordinate-descent IK over the bones from the dragged bone up to its chain root, at most 20
+/// iterations, processing bones from the dragged bone toward the root, stopping when the tip is within 0.001 field of
+/// the target; lengths unchanged". Computed here from that sentence: the tip from the root position, each bone's local
+/// rotation (added up along the chain) and its length (05 §13.2).
+fn ccd(root: (f64, f64), mut rot: Vec<f64>, len: &[f64], target: (f64, f64)) -> (Vec<f64>, f64) {
+    let fk = |rot: &[f64]| {
+        let (mut x, mut y, mut d) = (root.0, root.1, 0.0_f64);
+        let mut roots = Vec::new();
+        for (r, l) in rot.iter().zip(len) {
+            roots.push((x, y));
+            d += r;
+            x += l * d.to_radians().cos();
+            y += l * d.to_radians().sin();
+        }
+        ((x, y), roots)
+    };
+    let dist = |rot: &[f64]| {
+        let ((x, y), _) = fk(rot);
+        (x - target.0).hypot(y - target.1)
+    };
+    'outer: for _ in 0..20 {
+        for j in (0..rot.len()).rev() {
+            if dist(&rot) <= 0.001 {
+                break 'outer;
+            }
+            let ((tx, ty), roots) = fk(&rot);
+            let (px, py) = roots[j];
+            rot[j] += ((target.1 - py).atan2(target.0 - px) - (ty - py).atan2(tx - px)).to_degrees();
+        }
+    }
+    let e = dist(&rot);
+    (rot, e)
+}
+
+fn wrapped(a: f64, b: f64) -> f64 {
+    let d = (a - b).rem_euclid(360.0);
+    d.min(360.0 - d)
+}
+
+#[test]
+fn inverse_natural_movement_is_the_ccd_of_05() {
+    let h = fixture();
+    // The Arm: root (0, 1), rotation 0 at frame 1, length 1.5; the Hand chained, rotation 0 by its key below, 1.
+    let hand = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 2.5, "y": 1}, "name": "Hand"}),
+    )["boneId"]
+        .clone();
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": hand, "rotation": 0, "length": 1}]}));
+    let target = (1.2, 2.3);
+    let (want, want_err) = ccd((0.0, 1.0), vec![0.0, 0.0], &[1.5, 1.0], target);
+    let before = steps(&h);
+    let r = dry_equals_run(
+        &h,
+        "anim.bone.reach.apply",
+        json!({"boneId": hand, "frame": 1, "mode": "ik", "target": {"x": target.0, "y": target.1}}),
+    )
+    .unwrap();
+    assert_eq!(steps(&h), before + 1, "one step");
+    assert_eq!(r["reached"], want_err <= 0.001, "{r}");
+    close(r["error"].as_f64().unwrap(), want_err, "the final distance");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    assert!(wrapped(bone(&sk, "Arm")["current"]["rotation"].as_f64().unwrap(), want[0]) < 1e-6, "the Arm: {sk}");
+    assert!(wrapped(bone(&sk, "Hand")["current"]["rotation"].as_f64().unwrap(), want[1]) < 1e-6, "the Hand: {sk}");
+    close(bone(&sk, "Hand")["current"]["length"].as_f64().unwrap(), 1.0, "lengths unchanged");
+    // Out of reach: the chain points at it, not reached, the distance reported.
+    let r =
+        ok(&h, "anim.bone.reach.apply", json!({"boneId": hand, "frame": 1, "mode": "ik", "target": {"x": 10, "y": 1}}));
+    assert_eq!(r["reached"], false, "{r}");
+    close(r["error"].as_f64().unwrap(), 10.0 - 2.5, "the distance left");
+    // `ik` needs its target.
+    let e = dry_equals_run(&h, "anim.bone.reach.apply", json!({"boneId": hand, "frame": 1, "mode": "ik"})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/target")));
+}
+
+/// 05 line 975: "a rotation change Δ of the dragged bone adds −Δ · 0.5ᵏ to the local rotation of each descendant at
+/// depth k (k = 1 for direct children), so the chain lags behind; keys `rotation` of all changed bones".
+#[test]
+fn forward_natural_movement_lags_the_chain_by_halves() {
+    let h = fixture();
+    let hand = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 2.5, "y": 1}, "name": "Hand"}),
+    )["boneId"]
+        .clone();
+    let finger = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": hand, "tip": {"x": 3.5, "y": 1}, "name": "Finger"}),
+    )["boneId"]
+        .clone();
+    ok(
+        &h,
+        "anim.bone.pose.set",
+        json!({"frame": 1, "bones": [{"boneId": hand, "rotation": 10}, {"boneId": finger, "rotation": 5}]}),
+    );
+    let d = 20.0;
+    let r = dry_equals_run(
+        &h,
+        "anim.bone.reach.apply",
+        json!({"boneId": ARM, "frame": 1, "mode": "fk", "rotationDelta": d}),
+    )
+    .unwrap();
+    assert_eq!(r["keyed"].as_array().unwrap().len(), 3, "{r}");
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+    close(bone(&sk, "Arm")["current"]["rotation"].as_f64().unwrap(), 0.0 + d, "the dragged bone turns by Δ");
+    close(bone(&sk, "Hand")["current"]["rotation"].as_f64().unwrap(), 10.0 - d * 0.5, "depth 1: −Δ/2");
+    close(bone(&sk, "Finger")["current"]["rotation"].as_f64().unwrap(), 5.0 - d * 0.25, "depth 2: −Δ/4");
+    let e = dry_equals_run(&h, "anim.bone.reach.apply", json!({"boneId": ARM, "frame": 1, "mode": "fk"})).unwrap_err();
+    assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/rotationDelta")));
+}

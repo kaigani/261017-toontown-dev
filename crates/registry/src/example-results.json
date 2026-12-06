@@ -244,6 +244,22 @@
       "varies": []
     }
   ],
+  "anim.bone.reach.apply": [
+    {
+      "title": "The Arm's tip toward (1, 2) at frame 1",
+      "result": {
+        "keyed": [
+          {
+            "boneId": "el_01K742SG1DA6M66PRBFSTF1J1Y",
+            "rotation": 45.0
+          }
+        ],
+        "reached": false,
+        "error": 0.08578643762690513
+      },
+      "varies": []
+    }
+  ],
   "anim.bone.rest.set": [
     {
       "title": "Lengthen the Arm at rest",

@@ -26,6 +26,11 @@
       "section": "05 §13.4, §13.5 (the Bone manipulator)",
       "location": "the Bone manipulator and the bone page"
     },
+    "anim.bone.reach.apply": {
+      "owner": "M6 C6.3",
+      "section": "05 §13.4 (natural movement, lines 974-975)",
+      "location": "the Bone manipulator's drags with natural movement"
+    },
     "anim.bone.rest.set": {
       "owner": "M6 C6.3",
       "section": "05 §13.4, §13.5 (Bone setup)",

@@ -112,8 +112,8 @@ fn stubs_and_declarations_name_their_owners() {
     // example until M2 C2.4 implemented it, `element.create` until M3 C3.1, `timeline.rows.list` until M5 C5.1a,
     // `xsheet.display.set` until M5 C5.2a, `anim.flip.apply` until M6 C6.1a, `anim.bone.create` until M6 C6.3a).
     assert_eq!(
-        registry().get("anim.bone.reach.apply").map(|e| e.status()),
-        Some(Status::NotImplemented { owner: tt_registry::owner_of("anim.bone.reach.apply") })
+        registry().get("anim.skeleton.deform.get").map(|e| e.status()),
+        Some(Status::NotImplemented { owner: tt_registry::owner_of("anim.skeleton.deform.get") })
     );
 }
 
