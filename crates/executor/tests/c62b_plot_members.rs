@@ -39,19 +39,31 @@ fn a_path_projections_static_offset_is_in_its_answer() {
     assert_eq!(r["staticOffset"], json!(0.0), "a 1-D channel carries no offset");
 }
 
+/// The selected key's handle offsets are in the answer (the values panel's angle and length); the other keys carry
+/// none (the fix round's measurement: a 1,000-key channel's offsets were about a fifth of the answer).
 #[test]
 fn a_spline_keys_handle_offsets_are_in_its_answer() {
     let h = fixture();
     ok(&h, "anim.function.curveType.set", json!({"nodeId": BOB, "channel": "rotation", "curveType": "spline"}));
-    let p = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "width": 300, "height": 120}));
     let own = ok(&h, "anim.function.get", json!({"nodeId": BOB, "channel": "rotation"}))["keys"].clone();
+    let first = own[0]["frame"].as_f64().unwrap();
+    ok(&h, "anim.functionEditor.open", json!({"nodeId": BOB, "channel": "rotation"}));
+    ok(&h, "app.context.set", json!({"elementId": BOB, "frame": first as u32}));
+    ok(&h, "anim.functionEditor.syncFrame.set", json!({"enabled": true}));
+    ok(&h, "anim.functionEditor.syncFrame.set", json!({"enabled": false}));
+    assert_eq!(ok(&h, "anim.functionEditor.get", json!({}))["selectedFrames"], json!([first]));
+    let p = plot(&h, json!({"nodeId": BOB, "channel": "rotation", "width": 300, "height": 120}));
     let keys = p["keys"].as_array().unwrap();
-    assert!(!keys.is_empty());
+    assert!(keys.len() > 1, "{keys:?}");
     for k in keys {
         let f = k["frame"].as_f64().unwrap();
         let o = own.as_array().unwrap().iter().find(|q| q["frame"].as_f64() == Some(f)).unwrap();
         for side in ["left", "right"] {
-            assert_eq!(k[format!("{side}Offset")], o[side], "frame {f} {side}");
+            if (f - first).abs() < 1e-6 {
+                assert_eq!(k[format!("{side}Offset")], o[side], "the selected key at {f}, {side}");
+            } else {
+                assert!(k.get(format!("{side}Offset")).is_none(), "an unselected key at {f} carries no offset");
+            }
         }
     }
 }

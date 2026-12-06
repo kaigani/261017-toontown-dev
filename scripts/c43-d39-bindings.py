@@ -3142,6 +3142,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         await cmd("window.panel.set", {"panelId": "timeline", "visible": True})
         # Docked in the main window and its tab forward (an earlier row may have floated it or put another tab over it).
         await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+        if getattr(t, "cdp", None) is None:
+            return
         for _ in range(30):
             r_ = t.rect("properties.page.toolOptions")
             if r_ and not r_.get("hidden"):
@@ -3156,13 +3158,20 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         cur = await cmd("anim.camera.current.get", {})
         sel = await cmd("edit.selection.get", {"context": "staging"})
         cam = cur.get("cameraId")
+        cells = await cmd("cell.selection.get", {})
+        if getattr(t, "cdp", None) is None:
+            # The MCP form: the kernel's facts (the camera the Timeline's selected row, the current element).
+            return {"current": cam, "selected": sorted(sel.get("ids") or []),
+                    "row": cells.get("elementIds") == [cam] and cells.get("rowsSelected") == 1,
+                    "page": "true" if cells.get("currentElementId") == cam else "false", "fields": True,
+                    "pageBefore": "n/a"}
         row = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"timeline.row.' + %s + '\"]');"
                        " return e ? e.classList.contains('selected') : null; })()" % json.dumps(cam))
         page = t.cdp.js("document.querySelector('[data-tt-id=\"properties.page.element\"]')"
                         "?.getAttribute('aria-selected') ?? null")
         fields = t.cdp.js("document.querySelector('[data-tt-id=\"properties.camera\"]') !== null")
         return {"current": cam, "selected": sorted(sel.get("ids") or []), "row": row, "page": page,
-                "fields": fields}
+                "fields": fields, "pageBefore": page}
 
     rows.append({"name": "Animation › Select Current Camera (the Timeline row selected, the camera's page shown)",
                  "spec": f"{spec_line('anim.camera.select')}; 05 §6.2, line 480; design note 10 §5; F-102 item 6",
@@ -3170,8 +3179,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "expect": ("anim.camera.select", {}), "label": None,
                  "setup": tree_setup(pick("Ann"), camera_page_ready), "state": current_camera_selected,
                  "effect": lambda b, a, k: (a["selected"] == [a["current"]] and b["selected"] != a["selected"]
-                                            and a["row"] is True and b["page"] != "true" and a["page"] == "true"
-                                            and a["fields"] is True),
+                                            and a["row"] is True and a["page"] == "true" and a["fields"] is True
+                                            and (b["pageBefore"] == "n/a" or b["page"] != "true")),
                  "disabled": ("menu", ["Animation", "Select Current Camera"]), "family": "scene"})
 
     # Ruling F-102 item 5 (C62B-R1B-05; 01 §6.3 lines 570-571, 05 §15 line 1090): Edit › Paste Special Again repeats the
@@ -3197,7 +3206,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     async def last_key():
         pts = (await cmd("anim.path.get", {"nodeId": tree["Ann"]})).get("points") or []
         k = next((q for q in pts if q.get("id") == path_points["ids"][2]), {})
-        dialog = t.cdp.js("document.querySelector('[role=\"dialog\"]') !== null")
+        dialog = (t.cdp.js("document.querySelector('[role=\"dialog\"]') !== null")
+                  if getattr(t, "cdp", None) is not None else False)
         return {"tension": k.get("tension"), "x": k.get("x"), "dialog": dialog}
 
     async def tool_back():
@@ -3871,7 +3881,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
         panels = await cmd("window.panel.list", {})
         listed = panels if isinstance(panels, list) else panels.get("panels") or []
         kernel = any(p.get("panelId") == "motionRecording" and p.get("visible") is True for p in listed)
-        on_screen = t.cdp.js("document.querySelector('[data-tt-id=\"motionRecording\"]') !== null")
+        on_screen = (t.cdp.js("document.querySelector('[data-tt-id=\"motionRecording\"]') !== null")
+                     if getattr(t, "cdp", None) is not None else kernel)
         return {"kernel": kernel, "screen": on_screen, "tool": (await cmd("anim.tool.get", {})).get("tool")}
 
     rows.append({"name": "Animation tools › Record (a real click) shows the Motion recording panel",

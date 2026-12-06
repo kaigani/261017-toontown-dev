@@ -730,6 +730,11 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
     let px = |f: f64, v: f64| json!([tidy_px(x_of(f)), tidy_px(y_of(v))]);
     let curve: Vec<Value> = values.iter().map(|v| v.map_or(Value::Null, |v| json!(tidy_px(y_of(v))))).collect();
     let ids = key_ids(cx.document()?, &node, if channel == PATH { PATH } else { function.as_str() });
+    // The handle offsets the values panel shows: the editor's selected keys' only, when this plot is the editor's node
+    // (a 1,000-key spline channel's offsets were about a fifth of the answer; the F-85 bound, measured in the fix round).
+    let editor = &cx.session().timeline.function_editor;
+    let shown_node = shown(editor, cx.app(), cx.document()?).map(|sh| sh.node);
+    let selected: &[f64] = if shown_node.as_ref() == Some(&node) { &editor.selected_frames } else { &[] };
     let key_points: Vec<Value> = keys
         .iter()
         .filter_map(|k| {
@@ -746,10 +751,12 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
                     o["right"] = px(hf, hv);
                 }
                 // Ruling F-99 item 7 (05 lines 769-770, 834): the handles' own offsets `{dt, dv}` (frames, the channel's
-                // value units), from which the values panel shows a handle's angle and length in display units.
-                for side in ["left", "right"] {
-                    if k[side].is_object() {
-                        o[format!("{side}Offset")] = k[side].clone();
+                // value units), from which the values panel shows the selected key's handle angle and length.
+                if selected.iter().any(|s| (s - f).abs() < 1e-6) {
+                    for side in ["left", "right"] {
+                        if k[side].is_object() {
+                            o[format!("{side}Offset")] = k[side].clone();
+                        }
                     }
                 }
             }

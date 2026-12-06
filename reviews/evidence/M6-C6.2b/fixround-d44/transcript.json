@@ -1,0 +1,218 @@
+[
+  {
+    "check": "D-44 Paste Special \u203a OK: the choice sends exactly its commands and has its effect (04 \u00a711.14; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "timeline.transferOptions.set",
+          "must": {
+            "operation": "paste"
+          },
+          "absent": []
+        },
+        {
+          "command": "edit.pasteSpecial",
+          "must": {},
+          "absent": [
+            "options"
+          ]
+        }
+      ],
+      "sent": [
+        {
+          "command": "timeline.transferOptions.set",
+          "params": {
+            "operation": "paste",
+            "options": {
+              "overwriteDrawings": false,
+              "updateColours": false,
+              "exposure": true,
+              "autoExtend": false,
+              "keyframeSubstitution": false,
+              "boundaryKeys": true,
+              "pegKeys": {
+                "motion": true,
+                "rotation": true,
+                "scale": true,
+                "pivot": true,
+                "velocity": true,
+                "skew": true
+              }
+            }
+          }
+        },
+        {
+          "command": "edit.pasteSpecial",
+          "params": {}
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Paste Special \u203a Cancel: the choice sends exactly its commands and has its effect (04 \u00a711.14; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Special \u203a OK: the choice sends exactly its commands and has its effect (04 \u00a711.14; spec/01_application_shell.md:1099)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "timeline.transferOptions.set",
+          "must": {
+            "operation": "cut"
+          },
+          "absent": []
+        },
+        {
+          "command": "edit.cutSpecial",
+          "must": {},
+          "absent": [
+            "options"
+          ]
+        }
+      ],
+      "sent": [
+        {
+          "command": "timeline.transferOptions.set",
+          "params": {
+            "operation": "cut",
+            "options": {
+              "overwriteDrawings": false,
+              "updateColours": false,
+              "exposure": true,
+              "autoExtend": false,
+              "keyframeSubstitution": false,
+              "boundaryKeys": true,
+              "pegKeys": {
+                "motion": true,
+                "rotation": true,
+                "scale": true,
+                "pivot": true,
+                "velocity": true,
+                "skew": true
+              }
+            }
+          }
+        },
+        {
+          "command": "edit.cutSpecial",
+          "params": {}
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Special \u203a Cancel: the choice sends exactly its commands and has its effect (04 \u00a711.14; spec/01_application_shell.md:1099)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Paste Motion Point Properties \u203a OK: the choice sends exactly its commands and has its effect (05 \u00a715; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "edit.pasteSpecial",
+          "must": {
+            "options": "<predicate>"
+          },
+          "absent": []
+        }
+      ],
+      "sent": [
+        {
+          "command": "edit.pasteSpecial",
+          "params": {
+            "options": {
+              "x": true,
+              "y": true,
+              "z": true,
+              "tension": false,
+              "continuity": true,
+              "bias": true,
+              "angle": true,
+              "rotationPivot": true,
+              "scaleX": true,
+              "scaleY": true,
+              "scalePivot": false
+            }
+          }
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Paste Motion Point Properties \u203a Cancel: the choice sends exactly its commands and has its effect (05 \u00a715; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Channel Keys \u203a OK: the choice sends exactly its commands and has its effect (05 \u00a715; spec/05_scene_planning.md:1308)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "anim.channel.cut",
+          "must": {
+            "nodeIds": [
+              "el_01K7JJN800TEBTYN2FJQHTNHZ8"
+            ],
+            "channels": [
+              "position"
+            ]
+          },
+          "absent": []
+        }
+      ],
+      "sent": [
+        {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800TEBTYN2FJQHTNHZ8"
+            ],
+            "channels": [
+              "position"
+            ]
+          }
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Channel Keys \u203a Cancel: the choice sends exactly its commands and has its effect (05 \u00a715; spec/05_scene_planning.md:1308)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  }
+]

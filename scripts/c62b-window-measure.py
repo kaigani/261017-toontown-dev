@@ -18,7 +18,7 @@ Each population has N runs (default 60):
 - `release`: `gesture_commit` of that recording (2,400 events at 240 Hz) to its answer: the release's commit, which
   records the motion (one `anim.record.run`). Each is undone afterwards (not timed).
 
-Bounds (the handoff proposes them; D-33 form): plot at most 20 ms p95; plotPreview10, previewMove and dots at most
+Bounds (the handoff proposes them; D-33 form): plot at most 33 ms p95 (ruling F-85: the window plot bound); plotPreview10, previewMove and dots at most
 16 ms p95 (one display frame); release at most 250 ms p95. plotPreview (1,000 keys) is reported without a bound. `--bounds ci` takes ten times each (D-5: CI runners have
 no GPU and are shared). The receipt is `measurements.json` (kind `toontown.c62b.window-measure`) with every population
 and the core type it ran on (`cores`, from `TT_CORES`; `scripts/pinned-receipt.ps1` runs it pinned both ways, F-39).
@@ -51,7 +51,7 @@ def _load(name: str, file: str):
 d39 = _load("c62bd39", "c43-d39-bindings.py")
 e2e = d39.e2e
 
-BOUNDS = {"workstation": {"plot": 20.0, "plotPreview10": 16.0, "previewMove": 16.0, "dots": 16.0, "release": 250.0}}
+BOUNDS = {"workstation": {"plot": 33.0, "plotPreview10": 16.0, "previewMove": 16.0, "dots": 16.0, "release": 250.0}}
 BOUNDS["ci"] = {k: v * 10 for k, v in BOUNDS["workstation"].items()}
 SAMPLES = 2400  # 10 s at 240 Hz
 STEP_MS = 4  # 240 Hz, whole milliseconds as the window's collector sends `dt`

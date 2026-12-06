@@ -262,9 +262,18 @@ class Flows(d39.Table):
             self.clear()
             how = await r["flow"](ctx)
             await asyncio.sleep(r.get("wait", 1.5))
+            want = r["expect"](ctx)
+            # A wait for a state (D-45), bounded: the expected commands, when they come in a chain the window awaits
+            # (the transfer options stored, a settings write, then the paste; found in the fix round's run, where the
+            # paste came after the fixed wait once in two runs).
+            for _ in range(34):
+                calls = self.recorded()
+                sent = [c for c in calls if not c.get("dryRun") and c.get("command") in FLOW_COMMANDS]
+                if matches(sent, want):
+                    break
+                await asyncio.sleep(0.25)
             calls = self.recorded()
             sent = [c for c in calls if not c.get("dryRun") and c.get("command") in FLOW_COMMANDS]
-            want = r["expect"](ctx)
             after = await r["state"](ctx)
             effect = bool(r["effect"](before, after, ctx))
             exact = matches(sent, want)
