@@ -1342,6 +1342,36 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:functionEditor:path', document.body));
   cleanup();
 
+  // Round 2's fix round (F-104 item 1): the pivot path shown, with its Pivot X / Pivot Y selector.
+  const pivot = host(true);
+  pivot.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'pivot.x',
+      projection: '',
+      selectedFrames: [],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  pivot.handlers['anim.function.list'] = () =>
+    ok({
+      channels: ['pivot.x', 'pivot.y'].map((channel) => ({
+        channel,
+        curveType: 'interpolation',
+        keyCount: 2,
+        allowedCurveTypes: ['spline', 'interpolation'],
+      })),
+    });
+  pivot.handlers['function_plot'] = () => ({ ...plotAnswer, channel: 'pivot.x' });
+  mark(pivot);
+  mount(pivot, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.pivotProjection"]'))
+      throw new Error('no pivot projection yet');
+  });
+  out.push(await settled('float:functionEditor:pivot', document.body));
+  cleanup();
+
   const camera = host(true);
   camera.handlers['cell.selection.get'] = () =>
     ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_cam', currentFrame: 5 });

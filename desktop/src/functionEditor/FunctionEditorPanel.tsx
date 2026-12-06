@@ -286,10 +286,14 @@ export function FunctionEditorPanel() {
 
   // The wheel on the plot and the generic view commands (ruling F-104 item 2; `plotView.ts`): the plot's own window.
   const plotRef = useRef(plot);
-  plotRef.current = plot;
+  useEffect(() => {
+    plotRef.current = plot;
+  }, [plot]);
   // The last point over the plot (kept when the pointer leaves for the View menu: Centre on Pointer, 01 §6.5).
   const hoverRef = useRef(hover);
-  if (hover) hoverRef.current = hover;
+  useEffect(() => {
+    if (hover) hoverRef.current = hover;
+  }, [hover]);
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;

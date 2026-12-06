@@ -6632,6 +6632,77 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "mcpReason": "the page shown is the window's answer to the person's own click; an agent's selection "
                               "changes no page (F-101 item 2)"})
 
+    # Ruling F-107 item 1 (SI-245; 05 lines 702, 457): two motion points selected by real clicks in the Top view (a click
+    # on the keyframe at 6, a Shift-click on the one at 12), then the Tension slider: both change, one step; and Delete:
+    # both removed.
+    def top_click(frame, shift):
+        mine = next((q for q in top_view_summary().get("motionPoints") or []
+                     if q.get("nodeId") == ctx["p"] and q.get("frame") == frame), None)
+        if not mine:
+            raise RuntimeError(f"the Top view shows no keyframe at {frame}")
+        x, y = mine["at"]
+        box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"topView.canvas\"]')"
+                       ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()")
+        client = [((box["x"] + x) * box["dpr"], (box["y"] + y) * box["dpr"])] * 2
+        if shift:
+            u32.keybd_event(0x10, 0, 0, 0)
+        times: dict = {}
+        try:
+            e6.os_drag(e2e.APP_PID["pid"], client, 0.05, 0.05, times)
+        finally:
+            if shift:
+                u32.keybd_event(0x10, 0, 2, 0)
+        if "error" in times:
+            raise RuntimeError(times["error"])
+
+    async def two_points_by_clicks(page=True):
+        top_click(6, False)
+        await asyncio.sleep(0.6)
+        top_click(12, True)
+        await asyncio.sleep(0.8)
+        if page:
+            t.click("properties.page.motionPoint")
+            await asyncio.sleep(0.6)
+
+    async def two_points_state():
+        pts = (await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or []
+        sel = await cmd("edit.selection.get", {"context": "functionEditor"})
+        return {"tension": {q.get("frame"): q.get("tension") for q in pts if q.get("kind") == "key"},
+                "count": len(pts), "selected": len(sel.get("ids") or [])}
+
+    async def clicks_then_tension():
+        await two_points_by_clicks()
+        how = await slider_at("properties.motionPoint.tension", 0.8)()
+        await asyncio.sleep(0.8)
+        return f"a real click on the keyframe at 6, a real Shift-click on the one at 12, {how}"
+
+    async def clicks_then_delete():
+        # The focus stays with the Top view (its clicks), where Delete acts on the selected points.
+        await two_points_by_clicks(page=False)
+        front()
+        key(0x2E)  # Delete
+        await asyncio.sleep(0.8)
+        return "a real click on the keyframe at 6, a real Shift-click on the one at 12, the real Delete key"
+
+    rows.append({"name": "Top view › two motion points selected by clicks (the extend modifier): Tension changes both",
+                 "spec": f"{spec_line('anim.path.point.set')}; 05 line 702, line 397; SI-245; ruling F-107 item 1",
+                 "action": ("none",), "custom": clicks_then_tension, "expect": None,
+                 "sentMatch": one("anim.path.point.set", lambda q: len(q.get("pointIds") or []) == 2
+                                  and isinstance(q.get("tension"), (int, float))),
+                 "undoOf": "anim.path.point.set", "setup": motion_click_setup(), "state": two_points_state,
+                 "effect": lambda b, a, k: (a["selected"] == 2 and (a["tension"].get(6.0) or 0) > 0
+                                            and (a["tension"].get(12.0) or 0) > 0),
+                 "after": motion_click_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the clicks are the person's; an agent names the points in anim.path.point.select"})
+    rows.append({"name": "Top view › two motion points selected by clicks: Delete removes both",
+                 "spec": f"{spec_line('edit.delete')}; 05 line 457; SI-245; ruling F-107 item 1",
+                 "action": ("none",), "custom": clicks_then_delete, "expect": None,
+                 "sentMatch": lambda sent, before: [c.get("command") for c in sent] == ["edit.delete"],
+                 "undoOf": "edit.delete", "setup": motion_click_setup(), "state": two_points_state,
+                 "effect": lambda b, a, k: a["count"] == b["count"] - 2,
+                 "after": motion_click_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the clicks and the key are the person's; an agent names the points"})
+
     # M6 C6.2b (05 §14.2; design note 10 §6): the Motion recording panel, shown with the options at their defaults (they
     # are kept per user, so each row starts from 05's defaults). The typed fields run in the OS form; the checkbox in
     # both.

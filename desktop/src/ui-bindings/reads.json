@@ -990,9 +990,43 @@
         "workspace.get": ["desktop/src/state/store.ts"],
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
       }
+    },
+    "float:functionEditor:pivot": {
+      "description": "the function editor showing the pivot path (05 lines 829, 831; ruling F-104 item 1): the Pivot X / Pivot Y selector",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.function.list": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "anim.functionEditor.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "edit.selection.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "element.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
     }
   },
   "plumbing": {
+    "anim.functionEditor.get": {
+      "files": ["desktop/src/shell/makeActions.tsx"],
+      "reason": "View › Zoom In and Zoom Out with the function editor focused read the editor's zoom to step it along 01's zoom table (05 line 851; ruling F-104 item 2); a menu action, not a collected surface"
+    },
     "anim.node.get": {
       "files": ["desktop/src/shell/makeActions.tsx"],
       "reason": "Animation › Stretch… reads the node's loop when it opens, for the dialog's default (a looped node's cycle length, 05 §8.4; M6 C6.1b); the dialog is not a collected surface"
