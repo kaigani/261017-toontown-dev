@@ -5519,7 +5519,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
     def slider_at(ident, fraction):
         async def flow():
             r = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
-                         " if (!e) return null; const b = e.getBoundingClientRect();"
+                         " if (!e) return null; e.scrollIntoView({block: 'center', inline: 'center'});"
+                         " const b = e.getBoundingClientRect();"
                          " return {x: b.x + b.width * %f, y: b.y + b.height / 2}; })()" % (json.dumps(ident), fraction))
             if not r:
                 raise RuntimeError(f"no {ident}")
@@ -5802,11 +5803,22 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         x, y = c["at"]
         return [(x, y), (x, y - 8), (x, y - 16), (x, y - 24)]
 
+    def plot_rect():
+        return t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"functionEditor.plot\"]');"
+                        " if (!e) return null; const b = e.getBoundingClientRect();"
+                        " return [b.x, b.y, b.width, b.height, window.devicePixelRatio || 1]; })()")
+
     async def control_drag():
+        r0 = plot_rect()
         how = await plot_gesture(on_control)()
+        r1 = plot_rect()
+        how = f"{how} (the plot's box before {r0}, after {r1})"
         await asyncio.sleep(0.4)
         line = t.cdp.js("document.querySelector('[data-tt-id=\"status.line\"]')?.textContent ?? ''")
-        return f"{how} (status line after: {line!r})"
+        outcome = t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')?.getAttribute('data-tt-gesture') ?? null")
+        v = json.loads(t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')"
+                                "?.getAttribute('data-tt-value') ?? 'null'") or "null") or {}
+        return f"{how} (the release: {outcome}; the published controls: {v.get('controls')}; status line after: {line!r})"
 
     rows.append({"name": "Function editor › plot: a control point's drag moves only its value",
                  "spec": f"{spec_line('anim.path.point.set')}; 05 lines 858-859; ruling F-99 item 3",
@@ -6005,10 +6017,16 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         t.click("functionEditor.tool.pan")
         await asyncio.sleep(0.4)
         on = pressed("functionEditor.tool.pan")
-        how = await plot_gesture(lambda v: [(200, 120), (170, 110), (140, 100), (110, 90)])()
+        r0 = plot_rect()
+        # From the plot's middle, wherever its size puts it (a short plot left a fixed point on its edge).
+        w_, h_ = (r0[2], r0[3]) if r0 else (400, 200)
+        cx_, cy_ = w_ / 2, h_ / 2
+        how = await plot_gesture(lambda v: [(cx_, cy_), (cx_ - 30, cy_ - 8), (cx_ - 60, cy_ - 16), (cx_ - 90, cy_ - 24)])()
+        how = f"{how} (the plot's box before {r0})"
         await asyncio.sleep(0.6)
+        outcome = t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')?.getAttribute('data-tt-gesture') ?? null")
         t.click("functionEditor.tool.select")
-        return f"a real click on Pan (pressed: {on}), {how}"
+        return f"a real click on Pan (pressed: {on}), {how} (the release: {outcome})"
 
     rows.append({"name": "Function editor › the pan tool moves the plot's window",
                  "spec": "05 line 832 (Tools: pan); ruling F-99 item 7", "action": ("none",), "custom": pan_flow,
@@ -6238,13 +6256,16 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         async def go():
             await fixture("peg")
             pg = ctx["p"]
+            # Near the view's middle: the docked Top view can be small (330 by 102 pixels in a 1280 by 800 window), and
+            # a keyframe at z 0.5 fell below its canvas (and at z 2 below the screen).
             await cmd("anim.path.set", {"nodeId": pg, "points": [
-                {"kind": "key", "frame": 1, "x": -3, "y": 0, "z": -2},
-                {"kind": "key", "frame": 6, "x": 0, "y": 0, "z": 2},
-                {"kind": "key", "frame": 12, "x": 3, "y": 0, "z": -2}]})
+                {"kind": "key", "frame": 1, "x": -0.6, "y": 0, "z": -0.1},
+                {"kind": "key", "frame": 6, "x": 0, "y": 0, "z": 0.1},
+                {"kind": "key", "frame": 12, "x": 0.6, "y": 0, "z": -0.1}]})
             await cmd("app.mode.set", {"mode": "staging"})
             await cmd("window.panel.set", {"panelId": "topView", "visible": True})
             await cmd("view.active.set", {"viewId": "topView"})
+            await cmd("view.transform.reset", {"viewId": "topView"})
             await cmd("app.context.set", {"elementId": pg, "frame": 1})
             await cmd("edit.selection.set", {"context": "staging", "ids": [pg]})
             await cmd("edit.selection.set", {"context": "functionEditor", "ids": []})
@@ -6262,6 +6283,11 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                          if q.get("nodeId") == ctx["p"] and q.get("frame") == 6), None)
             if mine:
                 x, y = mine["at"]
+                ctx["topDiag"] = t.cdp.js(
+                    "(() => { const c = document.querySelector('[data-tt-id=\\\"topView.canvas\\\"]'); if (!c) return null;"
+                    " const b = c.getBoundingClientRect(); const e = document.elementFromPoint(b.x + %f, b.y + %f);"
+                    " return {box: [b.x, b.y, b.width, b.height], at: [%f, %f], under: e ? (e.getAttribute('data-tt-id')"
+                    " || e.tagName) : null, inner: [window.innerWidth, window.innerHeight]}; })()" % (x, y, x, y))
                 return [(x, y), (x, y)]
             await asyncio.sleep(0.25)
         raise RuntimeError(f"the Top view shows no keyframe at 6: {top_view_summary().get('motionPoints')}")
@@ -6270,7 +6296,7 @@ async def xsheet_rows(t: Table, bob: str) -> list:
         sel = await cmd("edit.selection.get", {"context": "functionEditor"})
         shown = t.cdp.js("document.querySelector('[data-tt-id=\"properties.page.motionPoint\"]')"
                          "?.getAttribute('aria-selected') ?? null")
-        return {"selected": len(sel.get("ids") or []), "page": shown}
+        return {"selected": len(sel.get("ids") or []), "page": shown, "diag": ctx.get("topDiag")}
 
     async def motion_click_after():
         with contextlib.suppress(Exception):

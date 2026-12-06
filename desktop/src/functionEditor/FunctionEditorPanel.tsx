@@ -276,9 +276,12 @@ export function FunctionEditorPanel() {
   }, []);
 
   const cancelDrag = useCallback(
-    (line?: string) => {
+    (line?: string, why = 'changed') => {
       const g = grab.current;
       grab.current = null;
+      // Why the held drag ended without a release, for the e2e and the rows (the release's outcome otherwise).
+      if (g)
+        canvasRef.current?.setAttribute('data-tt-gesture', JSON.stringify({ cancelled: why, pan: !!g.pan }));
       previewSeq.current++;
       setPreview(null);
       if (g?.pan) setWin(g.pan);
@@ -299,12 +302,12 @@ export function FunctionEditorPanel() {
       if (e.key !== 'Escape' || !grab.current) return;
       e.preventDefault();
       e.stopPropagation();
-      cancelDrag();
+      cancelDrag(undefined, 'escape');
     };
     // The window losing focus during a held drag cancels it too: Windows takes Ctrl+Escape (the duplicate modifier
     // held, then Escape) for its Start menu, and the page never sees the Escape (found with real input).
     const onBlur = () => {
-      if (grab.current) cancelDrag();
+      if (grab.current) cancelDrag(undefined, 'blur');
     };
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('blur', onBlur);
@@ -431,13 +434,33 @@ export function FunctionEditorPanel() {
     } catch {
       // A synthetic event has no capturable pointer.
     }
-    if (!g || !plot || !state || g.pan) return;
+    // The release's outcome on the canvas, for the e2e and the rows (as the Camera view's summary carries its last
+    // gesture): what the press grabbed and the action the release took.
+    const outcome = (what: Record<string, unknown>) => {
+      target.setAttribute('data-tt-gesture', JSON.stringify(what));
+    };
+    if (!g) return;
+    if (g.pan) {
+      outcome({ pan: true, moved: g.moved });
+      return;
+    }
+    if (!plot || !state) return;
     const hit = hitNow(g, plot);
     if (!hit) {
+      outcome({ hit: 'changed' });
       messages.status(CHANGED_LINE, 'warning');
       return;
     }
     const action = plotAction(hit, g.mods, g.moved);
+    outcome({
+      hit: hit.kind,
+      action,
+      moved: g.moved,
+      offset: offset !== null,
+      at: [Math.round(g.x0), Math.round(g.y0)],
+      plot: [plot.width, plot.height],
+      tool,
+    });
     // The commit is computed from the release position, under the move's constraints (F-99 item 1).
     const { x, y } = local(e);
     const edit = g.moved ? dragEdit(plot, hit, action, x, y) : null;
@@ -972,16 +995,23 @@ export function FunctionEditorPanel() {
               setHover(null);
             }}
             onPointerCancel={() => {
-              cancelDrag();
+              cancelDrag(undefined, 'pointercancel');
             }}
             onLostPointerCapture={() => {
               // A lost capture cancels the gesture (F-101 item 1); after a release the grab is already gone.
-              if (grab.current) cancelDrag();
+              if (grab.current) cancelDrag(undefined, 'lostCapture');
             }}
           />
         </div>
       </div>
-      <div className="function-editor-readout" data-tt-role="text" data-tt-id="functionEditor.readout">
+      {/* The readout keeps its line when empty: its text appearing on hover resized the plot under the pointer, and
+          the points moved away from a press (found with real input: a control point moved 8.5 pixels). */}
+      <div
+        className="function-editor-readout"
+        data-tt-role="text"
+        data-tt-id="functionEditor.readout"
+        style={{ minHeight: '1.4em', whiteSpace: 'nowrap', overflow: 'hidden' }}
+      >
         {readout ? `Frame ${tidy(readout.frame)} · Value ${shownValue(readout.value)}` : ''}
       </div>
     </div>
