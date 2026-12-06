@@ -76,7 +76,7 @@ async def test(t,n):
    # Polyline coordinates are read from the rendered path summary.
    a=[r['x']+290,r['y']+213];out['click']=a;await drag(a,a);await state('inserted');await undo()
   elif n==5:
-   out['bindings']=await c('keymap.list',{});out['gestures']=json.loads((ROOT/'desktop/src/ui-bindings/window-gestures.json').read_text());await c('timeline.currentFrame.set',{'frame':15});r=rect('cameraView.canvas');a=[r['x']+r['width']*.7,r['y']+r['height']*.7];await drag(a,a,0x12);await state('alt added');out['nativeMenuActive']=bool(D.u32.GetGUIThreadInfo) if False else False
+   out['bindings']=await c('keymap.list',{});out['gestures']=json.loads((ROOT/'desktop/src/ui-bindings/window-gestures.json').read_text());await c('timeline.currentFrame.set',{'frame':15});r=rect('cameraView.canvas');a=[r['x']+r['width']*.7,r['y']+r['height']*.7];await drag(a,a,0x12);await state('alt added');info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;out['menuReadOk']=bool(D.u32.GetGUIThreadInfo(0,ctypes.byref(info)));out['nativeMenuActive']=bool(ctypes.c_uint.from_buffer(info,4).value & 4)
   elif n in [6,7]:
    await select(control=True) if n==6 else await select(10)
    if n==7:click('animationTools.select')

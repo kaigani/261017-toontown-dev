@@ -4,12 +4,12 @@
     {
       "label": "initial",
       "path": {
-        "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+        "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
         "lockDepth": false,
         "length": 9.543951131842782,
         "points": [
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN800AK7AMSD3FNDXS1N9",
             "kind": "key",
             "frame": 1.0,
             "x": -2.0,
@@ -23,7 +23,7 @@
             "arcLength": 0.0
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN801S9GG56B21DMHJ81G",
             "kind": "key",
             "frame": 10.0,
             "x": 2.0,
@@ -37,7 +37,7 @@
             "arcLength": 4.5945065708979635
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN802HY3V5Q9X4RDK80G4",
             "kind": "control",
             "frame": 13.902,
             "x": 3.0,
@@ -49,7 +49,7 @@
             "arcLength": 6.525731617502102
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN803TPA2W5YWS8WHAX91",
             "kind": "key",
             "frame": 20.0,
             "x": 4.0,
@@ -64,10 +64,15 @@
           }
         ]
       },
+      "pointSelection": {
+        "context": "functionEditor",
+        "ids": [],
+        "kinds": []
+      },
       "selection": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800G7MP1FSEBH3DP1EF"
+          "el_01K7JJN8006JP3MAFQXMT0BT3N"
         ],
         "kinds": [
           "element"
@@ -75,7 +80,7 @@
       },
       "app": {
         "project": {
-          "id": "pr_01M95Q8BPEWF07RWPH23JQH6A8",
+          "id": "pr_01M95QRM97XSH3XPTABEHV7VMP",
           "name": "R2D",
           "path": null,
           "dirty": true,
@@ -83,13 +88,13 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M95Q8BPFKKBPPH9963HT1FFX",
+          "id": "sc_01M95QRM97XSH3XPTABEHV7VRT",
           "name": "Scene-1",
           "frameCount": 48
         },
         "frame": 1,
         "element": {
-          "id": "el_01K7JJN8008XBCM201N3DXD7N3",
+          "id": "el_01K7JJN8001FFBRZXJ6H6RNJHN",
           "name": "Live camera",
           "type": "camera"
         },
@@ -105,7 +110,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800G7MP1FSEBH3DP1EF"
+            "el_01K7JJN8006JP3MAFQXMT0BT3N"
           ],
           "kinds": [
             "element"
@@ -122,14 +127,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-105284",
+            "sessionId": "s1-6564c9",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-105284",
+          "sessionId": "s1-6564c9",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -162,9 +167,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.207Z",
+            "time": "2026-12-06T13:12:48.285Z",
             "objectCount": 4
           },
           {
@@ -172,9 +177,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.210Z",
+            "time": "2026-12-06T13:12:48.308Z",
             "objectCount": 3
           },
           {
@@ -182,9 +187,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.213Z",
+            "time": "2026-12-06T13:12:48.312Z",
             "objectCount": 2
           }
         ],
@@ -238,7 +243,7 @@
         "generation": 0,
         "drawings": [
           {
-            "id": "dr_01K7JJN800QK2K64RYXJHMNRX2",
+            "id": "dr_01K7JJN800E81DT4W0DG9E4X3S",
             "rev": 8,
             "bucket": -1
           }
@@ -262,8 +267,8 @@
         },
         "motionPoints": [
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN800AK7AMSD3FNDXS1N9",
             "kind": "key",
             "frame": 1,
             "at": [
@@ -272,8 +277,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN801S9GG56B21DMHJ81G",
             "kind": "key",
             "frame": 10,
             "at": [
@@ -282,8 +287,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN802HY3V5Q9X4RDK80G4",
             "kind": "control",
             "frame": 13.902,
             "at": [
@@ -292,8 +297,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN803TPA2W5YWS8WHAX91",
             "kind": "key",
             "frame": 20,
             "at": [
@@ -307,17 +312,17 @@
         "residentBytes": 16256260,
         "lastError": null
       },
-      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nMotion\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nMotion\nScene-1 \u00b7 frame 1\n1 selected\nAgent acting: mcp (Get selection)"
     },
     {
       "label": "alt added",
       "path": {
-        "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
+        "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
         "lockDepth": false,
         "length": 14.022025894702201,
         "points": [
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN800AK7AMSD3FNDXS1N9",
             "kind": "key",
             "frame": 1.0,
             "x": -2.0,
@@ -331,7 +336,7 @@
             "arcLength": 0.0
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN801S9GG56B21DMHJ81G",
             "kind": "key",
             "frame": 10.0,
             "x": 2.0,
@@ -345,7 +350,7 @@
             "arcLength": 4.5945065708979635
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN802HY3V5Q9X4RDK80G4",
             "kind": "control",
             "frame": 11.65,
             "x": 3.0,
@@ -357,7 +362,7 @@
             "arcLength": 6.66935024294777
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800XV9DHK5YSJ86QC7F",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN8005SN138R5BQC1ZAXE",
             "kind": "key",
             "frame": 15.0,
             "x": 2.6593129142588383,
@@ -371,7 +376,7 @@
             "arcLength": 10.88331515436117
           },
           {
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN803TPA2W5YWS8WHAX91",
             "kind": "key",
             "frame": 20.0,
             "x": 4.0,
@@ -386,10 +391,15 @@
           }
         ]
       },
+      "pointSelection": {
+        "context": "functionEditor",
+        "ids": [],
+        "kinds": []
+      },
       "selection": {
         "context": "staging",
         "ids": [
-          "el_01K7JJN800G7MP1FSEBH3DP1EF"
+          "el_01K7JJN8006JP3MAFQXMT0BT3N"
         ],
         "kinds": [
           "element"
@@ -397,7 +407,7 @@
       },
       "app": {
         "project": {
-          "id": "pr_01M95Q8BPEWF07RWPH23JQH6A8",
+          "id": "pr_01M95QRM97XSH3XPTABEHV7VMP",
           "name": "R2D",
           "path": null,
           "dirty": true,
@@ -405,13 +415,13 @@
           "readOnly": false
         },
         "scene": {
-          "id": "sc_01M95Q8BPFKKBPPH9963HT1FFX",
+          "id": "sc_01M95QRM97XSH3XPTABEHV7VRT",
           "name": "Scene-1",
           "frameCount": 48
         },
         "frame": 15,
         "element": {
-          "id": "el_01K7JJN8008XBCM201N3DXD7N3",
+          "id": "el_01K7JJN8001FFBRZXJ6H6RNJHN",
           "name": "Live camera",
           "type": "camera"
         },
@@ -427,7 +437,7 @@
         "selection": {
           "context": "staging",
           "ids": [
-            "el_01K7JJN800G7MP1FSEBH3DP1EF"
+            "el_01K7JJN8006JP3MAFQXMT0BT3N"
           ],
           "kinds": [
             "element"
@@ -444,14 +454,14 @@
         "modal": null,
         "agentSessions": [
           {
-            "sessionId": "s1-105284",
+            "sessionId": "s1-6564c9",
             "name": "mcp",
             "acting": false
           }
         ],
         "fullScreen": false,
         "agent": {
-          "sessionId": "s1-105284",
+          "sessionId": "s1-6564c9",
           "client": "mcp",
           "policy": "autonomous",
           "scopes": [
@@ -484,9 +494,9 @@
             "stepId": "u-1",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.207Z",
+            "time": "2026-12-06T13:12:48.285Z",
             "objectCount": 4
           },
           {
@@ -494,9 +504,9 @@
             "stepId": "u-2",
             "label": "Create Drawing",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.210Z",
+            "time": "2026-12-06T13:12:48.308Z",
             "objectCount": 3
           },
           {
@@ -504,9 +514,9 @@
             "stepId": "u-3",
             "label": "New Elements",
             "source": "agent",
-            "agentSessionId": "s1-105284",
+            "agentSessionId": "s1-6564c9",
             "agentName": "mcp",
-            "time": "2026-12-06T13:03:55.213Z",
+            "time": "2026-12-06T13:12:48.312Z",
             "objectCount": 2
           }
         ],
@@ -580,8 +590,8 @@
         },
         "motionPoints": [
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800MFE9ZYK8JFWK1E0A",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN800AK7AMSD3FNDXS1N9",
             "kind": "key",
             "frame": 1,
             "at": [
@@ -590,8 +600,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN80174DRCCNDQ8EQKKKT",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN801S9GG56B21DMHJ81G",
             "kind": "key",
             "frame": 10,
             "at": [
@@ -600,8 +610,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN802TQW7GSBDTQAEF82Y",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN802HY3V5Q9X4RDK80G4",
             "kind": "control",
             "frame": 11.65,
             "at": [
@@ -610,8 +620,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN800XV9DHK5YSJ86QC7F",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN8005SN138R5BQC1ZAXE",
             "kind": "key",
             "frame": 15,
             "at": [
@@ -620,8 +630,8 @@
             ]
           },
           {
-            "nodeId": "el_01K7JJN800G7MP1FSEBH3DP1EF",
-            "id": "ch_01K7JJN804PPM2JSPGX2P2B1FJ/mp_01K7JJN803V70R3B9PN8JAVQ24",
+            "nodeId": "el_01K7JJN8006JP3MAFQXMT0BT3N",
+            "id": "ch_01K7JJN804FG3EMGM2G7BVMYEY/mp_01K7JJN803TPA2W5YWS8WHAX91",
             "kind": "key",
             "frame": 20,
             "at": [
@@ -736,207 +746,207 @@
               "modifiers": [
                 "alt"
               ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 406,
+              "y": 327,
+              "modifiers": [
+                "alt"
+              ],
               "dt": 16,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 16,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
-              "pressure": 1
-            },
-            {
-              "type": "move",
-              "x": 406,
-              "y": 327,
-              "modifiers": [
-                "alt"
-              ],
-              "dt": 17,
               "pressure": 1
             },
             {
@@ -1026,7 +1036,7 @@
               "modifiers": [
                 "alt"
               ],
-              "dt": 4,
+              "dt": 5,
               "pressure": 1
             }
           ],
@@ -1038,7 +1048,7 @@
               "commandId": "anim.transform.set",
               "params": {
                 "nodeIds": [
-                  "el_01K7JJN800G7MP1FSEBH3DP1EF"
+                  "el_01K7JJN8006JP3MAFQXMT0BT3N"
                 ],
                 "target": "key",
                 "frame": 15,
@@ -1052,13 +1062,16 @@
           ]
         }
       },
-      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 15\n1 selected\nAgent acting: mcp (Get application state)"
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 15\n1 selected\nAgent: mcp"
     }
   ],
   "cameraCreate": {
-    "cameraId": "el_01K7JJN8008XBCM201N3DXD7N3"
+    "cameraId": "el_01K7JJN8001FFBRZXJ6H6RNJHN"
   },
   "dpr": 1,
+  "clicks": [
+    "animationTools.motion"
+  ],
   "bindings": [
     {
       "commandId": "anim.depth.move",
@@ -1637,5 +1650,6 @@
       }
     ]
   },
+  "menuReadOk": true,
   "nativeMenuActive": false
 }
