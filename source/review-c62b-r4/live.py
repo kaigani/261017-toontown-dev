@@ -91,7 +91,7 @@ async def test(t,n):
   elif n==5:
    await choose('functionEditor.channel','position');await choose('functionEditor.projection','x')
    await c('window.panel.set',{'panelId':'properties','visible':True});await c('view.zoom.set',{'viewId':'cameraView','zoom':.25});await asyncio.sleep(.5)
-   click('animationTools.motion');q=json.loads(js('document.querySelector("[data-tt-id=\"cameraView.canvas\"]").getAttribute("data-tt-value")'))
+   click('animationTools.motion');q=json.loads(js('''document.querySelector('[data-tt-id="cameraView.canvas"]').getAttribute("data-tt-value")'''))
    k=next(k for k in q['motionPoints'] if k['frame']==10 and k['kind']=='key');r=rect('cameraView.canvas');a=[r['x']+k['at'][0],r['y']+k['at'][1]];await drag(a,a)
    click('properties.motionPoint.frame');old.key(0x41,0x11);old.key(0x31);old.key(0x33);old.key(0x0d);await asyncio.sleep(.6);await snap('motion13')
   elif n in [6,7,8]:
