@@ -1,0 +1,4563 @@
+{
+  "step": 20,
+  "checks": [
+    {
+      "label": "initial",
+      "path": {
+        "nodeId": "el_01K7JJN800SYMPP7JJAWENVCAD",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN800NDE5YS0TA1YSBQBV",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN801BG43P5MPQ1VDHH1N",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN802Y200RR34V1E8P2CX",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN803HZSPCH15CVJF83NJ",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800SYMPP7JJAWENVCAD"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800SYMPP7JJAWENVCAD"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fbbc",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fbbc",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.497Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.522Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.552Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "select"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": null,
+        "overlay": false,
+        "drawn": 0,
+        "residentDrawings": 0,
+        "residentBytes": 10834400,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "record chosen",
+      "path": {
+        "nodeId": "el_01K7JJN800SYMPP7JJAWENVCAD",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN800NDE5YS0TA1YSBQBV",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN801BG43P5MPQ1VDHH1N",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN802Y200RR34V1E8P2CX",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN803HZSPCH15CVJF83NJ",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8001RTBM7G4K244RY0Q"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8001RTBM7G4K244RY0Q"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fbbc",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fbbc",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.497Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.522Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.552Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "record"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN8001ZXAFZ4K4VHWW564",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 9,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 1,
+          "boxes": 1,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "furniture": {
+          "tool": "scene:record",
+          "box": [
+            264.4,
+            215.9,
+            315.6,
+            251.1
+          ],
+          "rotate": [
+            290,
+            191.9
+          ]
+        },
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 21673460,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) \nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nMotion recording\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "undo",
+      "path": {
+        "nodeId": "el_01K7JJN800SYMPP7JJAWENVCAD",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN800NDE5YS0TA1YSBQBV",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN801BG43P5MPQ1VDHH1N",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN802Y200RR34V1E8P2CX",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804NZ3CJ6CAPSVY65C0/mp_01K7JJN803HZSPCH15CVJF83NJ",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8001RTBM7G4K244RY0Q"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 60,
+        "element": {
+          "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8001RTBM7G4K244RY0Q"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fbbc",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fbbc",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.497Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.522Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.552Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "tool": {
+        "tool": "record"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [],
+        "failures": [],
+        "gesture": {
+          "status": "ok"
+        },
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 1,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "drawn": 0,
+        "residentDrawings": 0,
+        "residentBytes": 21668800,
+        "lastError": null,
+        "lastGesture": {
+          "origin": "user",
+          "tool": "record",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 208,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 324,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 209,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 325,
+              "y": 210,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 211,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 326,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 212,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 212,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 327,
+              "y": 214,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 214,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 214,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 215,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 216,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 328,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 217,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 329,
+              "y": 218,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 219,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 220,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 330,
+              "y": 221,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 222,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 223,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 224,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 225,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 225,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 331,
+              "y": 225,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 331,
+              "y": 225,
+              "modifiers": [],
+              "dt": 13,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 147,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.record.run",
+              "params": {
+                "nodeId": "el_01K7JJN8001RTBM7G4K244RY0Q",
+                "kind": "rotate",
+                "handle": "corner",
+                "startFrame": 1,
+                "samples": [
+                  {
+                    "t": 0,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.016,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.033,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.05,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.067,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.084,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.101,
+                    "x": 0.8500000000000001,
+                    "y": 0.6375000000000002
+                  },
+                  {
+                    "t": 0.118,
+                    "x": 0.8500000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.135,
+                    "x": 0.8500000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.152,
+                    "x": 0.8500000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.169,
+                    "x": 0.8500000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.186,
+                    "x": 0.8500000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.203,
+                    "x": 0.8750000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.22,
+                    "x": 0.8750000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.237,
+                    "x": 0.8750000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.254,
+                    "x": 0.8750000000000001,
+                    "y": 0.6125000000000002
+                  },
+                  {
+                    "t": 0.271,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.288,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.305,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.322,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.339,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.356,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.373,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.39,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.407,
+                    "x": 0.8750000000000001,
+                    "y": 0.5875
+                  },
+                  {
+                    "t": 0.424,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.441,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.458,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.475,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.492,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.509,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.526,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.543,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.56,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.577,
+                    "x": 0.9000000000000001,
+                    "y": 0.5625
+                  },
+                  {
+                    "t": 0.594,
+                    "x": 0.9000000000000001,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.611,
+                    "x": 0.9000000000000001,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.628,
+                    "x": 0.9000000000000001,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.645,
+                    "x": 0.9000000000000001,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.661,
+                    "x": 0.9250000000000002,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.678,
+                    "x": 0.9250000000000002,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.695,
+                    "x": 0.9250000000000002,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.712,
+                    "x": 0.9250000000000002,
+                    "y": 0.5375000000000001
+                  },
+                  {
+                    "t": 0.729,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.746,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.763,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.78,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.797,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.814,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.831,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.848,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.865,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.882,
+                    "x": 0.9250000000000002,
+                    "y": 0.5125000000000001
+                  },
+                  {
+                    "t": 0.899,
+                    "x": 0.9250000000000002,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.916,
+                    "x": 0.9250000000000002,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.933,
+                    "x": 0.9250000000000002,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.949,
+                    "x": 0.9250000000000002,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.966,
+                    "x": 0.9500000000000001,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.982,
+                    "x": 0.9500000000000001,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 0.999,
+                    "x": 0.9500000000000001,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 1.016,
+                    "x": 0.9500000000000001,
+                    "y": 0.48750000000000004
+                  },
+                  {
+                    "t": 1.033,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.05,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.067,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.084,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.101,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.118,
+                    "x": 0.9500000000000001,
+                    "y": 0.4625000000000001
+                  },
+                  {
+                    "t": 1.135,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.152,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.169,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.186,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.203,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.22,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.237,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.254,
+                    "x": 0.9500000000000001,
+                    "y": 0.43750000000000006
+                  },
+                  {
+                    "t": 1.271,
+                    "x": 0.9500000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.288,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.305,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.322,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.339,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.356,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.373,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.39,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.407,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.424,
+                    "x": 0.9750000000000001,
+                    "y": 0.41250000000000003
+                  },
+                  {
+                    "t": 1.441,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.457,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.474,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.491,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.508,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.525,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.542,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.559,
+                    "x": 0.9750000000000001,
+                    "y": 0.38750000000000007
+                  },
+                  {
+                    "t": 1.576,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.593,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.61,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.627,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.644,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.661,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.678,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.695,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.712,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.729,
+                    "x": 1,
+                    "y": 0.36250000000000004
+                  },
+                  {
+                    "t": 1.746,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.763,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.78,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.797,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.814,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.831,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.848,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.865,
+                    "x": 1,
+                    "y": 0.3375000000000001
+                  },
+                  {
+                    "t": 1.882,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.899,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.916,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.933,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.95,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.967,
+                    "x": 1,
+                    "y": 0.31250000000000006
+                  },
+                  {
+                    "t": 1.984,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.001,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.018,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.035,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.052,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.069,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.086,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.103,
+                    "x": 1.0250000000000001,
+                    "y": 0.28750000000000003
+                  },
+                  {
+                    "t": 2.12,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.136,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.153,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.17,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.187,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.204,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.221,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.238,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.255,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.272,
+                    "x": 1.0250000000000001,
+                    "y": 0.2625
+                  },
+                  {
+                    "t": 2.289,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.306,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.323,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.34,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.357,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.374,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.391,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.408,
+                    "x": 1.0250000000000001,
+                    "y": 0.23750000000000002
+                  },
+                  {
+                    "t": 2.425,
+                    "x": 1.0250000000000001,
+                    "y": 0.21250000000000002
+                  },
+                  {
+                    "t": 2.442,
+                    "x": 1.0250000000000001,
+                    "y": 0.21250000000000002
+                  },
+                  {
+                    "t": 2.459,
+                    "x": 1.0250000000000001,
+                    "y": 0.21250000000000002
+                  },
+                  {
+                    "t": 2.472,
+                    "x": 1.0250000000000001,
+                    "y": 0.21250000000000002
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) \nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nScene-1 \u00b7 frame 60\n1 selected\nAgent: mcp"
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800XP8HBKK1YPM98JHN"
+  },
+  "dpr": 1,
+  "presses": [
+    {
+      "label": "outside corner",
+      "kind": "zone",
+      "box": [
+        264.4,
+        215.9,
+        315.6,
+        251.1
+      ],
+      "at": [
+        323.6,
+        207.9
+      ]
+    }
+  ],
+  "midFrames": [
+    {
+      "project": {
+        "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+        "name": "Scene-1",
+        "frameCount": 48
+      },
+      "frame": 22,
+      "element": {
+        "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8001RTBM7G4K244RY0Q"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-54fbbc",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-54fbbc",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    },
+    {
+      "project": {
+        "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+        "name": "Scene-1",
+        "frameCount": 48
+      },
+      "frame": 44,
+      "element": {
+        "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8001RTBM7G4K244RY0Q"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-54fbbc",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-54fbbc",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    }
+  ],
+  "durations": [
+    {
+      "label": "outside corner",
+      "seconds": 2.4286728000734
+    }
+  ],
+  "recorded": [
+    {
+      "label": "outside corner",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 2.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 3.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 4.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 5.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 6.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 7.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 8.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 9.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 11.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 12.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 13.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 14.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 15.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 16.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 17.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 18.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 19.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 21.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 22.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 23.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 24.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 25.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 26.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 27.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 28.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 29.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 30.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 31.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 32.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 33.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 34.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 35.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 36.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 37.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 38.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 39.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 40.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 41.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 42.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 43.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 44.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 45.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 46.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 47.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 48.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 49.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 50.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 51.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 52.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 53.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 54.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 55.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 56.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 57.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 58.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 59.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 60.0,
+            "channels": [
+              "rotation"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "functions": [
+        {
+          "nodeId": "el_01K7JJN8001RTBM7G4K244RY0Q",
+          "channel": "rotation",
+          "curveType": "interpolation",
+          "keys": [
+            {
+              "frame": 1.0,
+              "value": 0.0,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 2.0,
+              "value": -0.8490563929242081,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 3.0,
+              "value": -1.1168440739004795,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 4.0,
+              "value": -1.3251233813264682,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 5.0,
+              "value": -1.4917468272672594,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 6.0,
+              "value": -1.7251975816156053,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 7.0,
+              "value": -2.167426166866563,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 8.0,
+              "value": -2.609654752117521,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 9.0,
+              "value": -3.0518833373684795,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 10.0,
+              "value": -3.433615669462327,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 11.0,
+              "value": -3.8817511518028778,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 12.0,
+              "value": -4.321020184573022,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 13.0,
+              "value": -4.760289217343165,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 14.0,
+              "value": -5.204808970426628,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 15.0,
+              "value": -5.649328723510092,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 16.0,
+              "value": -6.093848476593556,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 17.0,
+              "value": -6.441245749280231,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 18.0,
+              "value": -6.824422179155812,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 19.0,
+              "value": -7.239110967497399,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 20.0,
+              "value": -7.679147163020267,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 21.0,
+              "value": -8.189897417865875,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 22.0,
+              "value": -8.63424452246478,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 23.0,
+              "value": -9.062001195084468,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 24.0,
+              "value": -9.555887236120554,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 25.0,
+              "value": -9.943297066529773,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 26.0,
+              "value": -10.330706896938993,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 27.0,
+              "value": -10.881317995448244,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 28.0,
+              "value": -11.431929093957494,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 29.0,
+              "value": -11.873596552308612,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 30.0,
+              "value": -12.283751652193727,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 31.0,
+              "value": -12.782873101130798,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 32.0,
+              "value": -13.17233856863412,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 33.0,
+              "value": -13.561804036137437,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 34.0,
+              "value": -14.064454652599817,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 35.0,
+              "value": -14.5009759006458,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 36.0,
+              "value": -14.937497148691783,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 37.0,
+              "value": -15.374018396737767,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 38.0,
+              "value": -15.763342186150346,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 39.0,
+              "value": -16.152665975562925,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 40.0,
+              "value": -16.541989764975504,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 41.0,
+              "value": -17.00038306020878,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 42.0,
+              "value": -17.393167104096307,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 43.0,
+              "value": -17.785951147983834,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 44.0,
+              "value": -18.33199557500853,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 45.0,
+              "value": -18.719033778320515,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 46.0,
+              "value": -19.106071981632503,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 47.0,
+              "value": -19.61161727331315,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 48.0,
+              "value": -20.117162564993798,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 49.0,
+              "value": -20.506704047207815,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 50.0,
+              "value": -20.896245529421837,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 51.0,
+              "value": -21.405691137703908,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 52.0,
+              "value": -21.846067240165286,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 53.0,
+              "value": -22.237738837739172,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 54.0,
+              "value": -22.691042393097984,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 55.0,
+              "value": -23.05065040315844,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 56.0,
+              "value": -23.235541721065125,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 57.0,
+              "value": -23.46151999850664,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 58.0,
+              "value": -23.581045598801616,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 59.0,
+              "value": -23.734721370609446,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            },
+            {
+              "frame": 60.0,
+              "value": -25.157425334756518,
+              "constantSegment": false,
+              "handleMode": "smooth",
+              "left": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "right": {
+                "dt": 0.0,
+                "dv": 0.0
+              },
+              "preset": "linear"
+            }
+          ],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN8001RTBM7G4K244RY0Q",
+          "channel": "scale.x",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN8001RTBM7G4K244RY0Q",
+          "channel": "scale.y",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        }
+      ],
+      "state": {
+        "project": {
+          "id": "pr_01M95QBJGSJQN6M7T03EGBCS67",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBJGSJQN6M7T03EGBCSAB",
+          "name": "Scene-1",
+          "frameCount": 60
+        },
+        "frame": 60,
+        "element": {
+          "id": "el_01K7JJN800XP8HBKK1YPM98JHN",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8001RTBM7G4K244RY0Q"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-54fbbc",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-54fbbc",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.497Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.522Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.552Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.585Z",
+            "objectCount": 1
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.609Z",
+            "objectCount": 2
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Change Timing",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.642Z",
+            "objectCount": 2
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.693Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Add Camera",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.718Z",
+            "objectCount": 2
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.743Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.771Z",
+            "objectCount": 2
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Set Motion Path",
+            "source": "agent",
+            "agentSessionId": "s1-54fbbc",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:40.795Z",
+            "objectCount": 6
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Record Motion",
+            "source": "user",
+            "time": "2026-12-06T13:05:46.386Z",
+            "objectCount": 62
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      }
+    }
+  ],
+  "error": "'furniture'",
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-r2d\\live.py\", line 144, in test\n    await rec('outside corner','zone');await undo();await c('timeline.currentFrame.set',{'frame':1});await rec('corner handle','corner');await undo()\n                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\kaiga\\work\\review\\m6-c62b-r1\\source\\review-c62b-r2d\\live.py\", line 126, in rec\n    cv=canvas();box=cv['furniture']['box'];r=rect('cameraView.canvas');cx=(box[0]+box[2])/2;cy=(box[1]+box[3])/2\n                    ~~^^^^^^^^^^^^^\nKeyError: 'furniture'\n"
+}
