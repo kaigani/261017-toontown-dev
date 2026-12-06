@@ -1,0 +1,86 @@
+import asyncio,ctypes,json,sys,time,traceback
+from pathlib import Path
+import bootstrap as B
+D=B.D;old=B.old;ROOT=B.ROOT
+async def test(t,n):
+ c=t.cmd;out={'step':n,'checks':[]}
+ try:
+  await c('project.create',{'name':'Live B','onUnsaved':'discard'})
+  el=(await c('element.create',{'type':'drawing','name':'Live drawing'}))['elementIds'][0]
+  await c('element.drawing.create',{'elementId':el,'name':'1','exposeFrom':1,'exposeTo':5})
+  pg=(await c('element.create',{'type':'peg','name':'Live peg'}))['elementIds'][0]
+  await c('element.parent.set',{'elementIds':[el],'parentId':pg})
+  pg2=(await c('element.create',{'type':'peg','name':'Path peg'}))['elementIds'][0]
+  await c('element.timing.set',{'elementIds':[pg,pg2],'start':1,'duration':48})
+  await c('app.context.set',{'elementId':el,'frame':1})
+  await c('draw.rectangle.add',{'from':{'x':-60,'y':-40},'to':{'x':60,'y':40},'layer':'new'})
+  cam=await c('anim.camera.create',{'name':'Live camera'});out['cameraCreate']=cam
+  for f,v in [(1,0),(10,30),(20,10)]:await c('anim.function.key.add',{'nodeId':pg,'channel':'rotation','frame':f,'value':v})
+  await c('anim.path.set',{'nodeId':pg2,'points':[{'kind':'key','frame':1,'x':-2,'y':0,'z':0},{'kind':'control','frame':5,'x':0,'y':2,'z':1},{'kind':'key','frame':10,'x':2,'y':1,'z':2},{'kind':'key','frame':20,'x':4,'y':0,'z':3}]})
+  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':220}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
+  await asyncio.sleep(1);t.cdp=D.Cdp(D.CDP_PORT);out['dpr']=t.cdp.js('devicePixelRatio')
+  def js(s):return t.cdp.js(s)
+  def rect(i):return js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').getBoundingClientRect().toJSON()')
+  def move(x,y):
+   h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p));x=round(o.x+x*out['dpr']);y=round(o.y+y*out['dpr'])
+   for k in range(1,7):D.front();D.u32.SetCursorPos(round(p.x+(x-p.x)*k/6),round(p.y+(y-p.y)*k/6));time.sleep(.012)
+  def button(d):D.front();D.e6._send_button(d)
+  def hold(v,d):
+   D.front();i=D.INPUT(type=1);i.ki=D.KEYBDINPUT(0,D.u32.MapVirtualKeyW(v,0),8 if d else 10,0,None);D.u32.SendInput(1,ctypes.byref(i),ctypes.sizeof(i))
+  def click(i):
+   js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').scrollIntoView({block:"nearest"})');time.sleep(.15)
+   r=rect(i);move(r['x']+r['width']/2,r['y']+r['height']/2);button(True);button(False);time.sleep(.3)
+  async def drag(a,b,mod=None,cancel=False):
+   move(*a)
+   if mod:hold(mod,True)
+   button(True)
+   for k in range(1,9):move(a[0]+(b[0]-a[0])*k/8,a[1]+(b[1]-a[1])*k/8)
+   if cancel:old.key(0x1b)
+   button(False)
+   if mod:hold(mod,False)
+   if mod==0x12:old.key(0x1b);old.key(0x1b)
+   await asyncio.sleep(.6)
+  def controls():return js("[...document.querySelectorAll('[data-tt-id^=\"functionEditor\"]')].map(e=>({id:e.dataset.ttId,text:e.tagName==='CANVAS'?'':e.textContent,value:e.value,disabled:e.disabled})).filter(e=>e.id!=='functionEditor')")
+  def summary():return json.loads(js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')?.getAttribute('data-tt-value')||'null'"))
+  def fullplot():
+   r=rect('functionEditor.plot');req=json.dumps({'generation':0,'width':round(r['width']),'height':round(r['height'])})
+   return js("window.__TAURI_INTERNALS__.invoke('function_plot',{json:"+json.dumps(req)+"}).then(x=>JSON.parse(typeof x==='string'?x:new TextDecoder().decode(x)))")
+  def point(f):
+   k=next(k for k in summary()['keys'] if k['frame']==f);r=rect('functionEditor.plot');return [r['x']+k['at'][0],r['y']+k['at'][1]]
+  async def state(label):
+   q={'label':label,'editor':await c('anim.functionEditor.get',{}),'function':None if label=='deleted' else await c('anim.function.get',{'nodeId':pg,'channel':'rotation'}),'history':await c('edit.history.get',{'limit':4}),'plot':summary(),'controls':controls()};out['checks'].append(q);return q
+  async def openrot():
+   await c('edit.selection.set',{'context':'staging','ids':[pg]});await c('anim.functionEditor.open',{'nodeId':pg,'channel':'rotation'});await c('window.panel.set',{'panelId':'functionEditor','visible':True,'focus':True});await asyncio.sleep(.8)
+  async def choose(i,value):
+   opts=js('Array.from(document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').options).map(e=>({value:e.value,disabled:e.disabled,text:e.textContent}))');out.setdefault('options',[]).append({'id':i,'options':opts})
+   idx=next(j for j,x in enumerate(opts) if x['value']==value);click(i);old.key(0x24)
+   for x in opts[:idx]:
+    if not x['disabled']:old.key(0x28)
+   old.key(0x0d);await asyncio.sleep(.5)
+  await c('window.panel.set',{'panelId':'functionEditor','visible':False})
+  await c('edit.selection.set',{'context':'staging','ids':[el]})
+  await c('view.active.set',{'viewId':'cameraView'})
+  await asyncio.sleep(.5)
+  def panel():return js("[...document.querySelectorAll('[data-tt-id^=\"motionRecording\"]')].map(e=>({id:e.dataset.ttId,text:e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,rect:e.getBoundingClientRect().toJSON()}))")
+  def screen_click(x,y):
+   h=D.front();o=D.wintypes.POINT(0,0);D.u32.ClientToScreen(h,ctypes.byref(o));move((x-o.x)/out['dpr'],(y-o.y)/out['dpr']);button(True);button(False);time.sleep(.25)
+  D.click_screen=screen_click
+  if n==1:
+   click('animationTools.record');await asyncio.sleep(.7);out['afterChoose']=panel();out['tool']=await c('anim.tool.get',{})
+   out['panelControls']=js("[...document.querySelectorAll('[data-tt-id]')].filter(e=>/motionRecording|close/i.test(e.dataset.ttId)).map(e=>({id:e.dataset.ttId,text:e.textContent}))")
+   D.choose_menu(['Window','Panels','Motion Recording']);await asyncio.sleep(.7);out['afterWindowMenu']=panel();out['visibleText']=js('document.body.innerText.slice(-1500)');D.choose_menu(['Window','Panels','Motion Recording']);await asyncio.sleep(.4);out['afterClose']=panel();D.choose_menu(['Window','Panels','Motion Recording']);await asyncio.sleep(.5);out['reopened']=panel()
+  elif n==2:
+   click('animationTools.record');await c('window.panel.set',{'panelId':'motionRecording','visible':True});await asyncio.sleep(.6);out['defaults']=panel();out['agentDefaults']=await c('anim.record.options.get',{})
+   for v in ['2','0','11']:
+    click('motionRecording.captureSpeed');old.key(0x41,0x11);old.text(v);old.key(0x0d);await asyncio.sleep(.4);out['checks'].append({'typed':v,'agent':await c('anim.record.options.get',{}),'panel':panel(),'visibleText':js('document.body.innerText.slice(-1200)')})
+   await c('anim.record.options.set',{'smoothness':10});await asyncio.sleep(.5);out['agent10']=panel()
+  else:
+   click('animationTools.record');await asyncio.sleep(.5);out['canvas']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))")
+
+ except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
+ finally:
+  try:button(False)
+  except Exception:pass
+  folder=ROOT/'reviews/evidence/M6-C6.2b-r1b';folder.mkdir(parents=True,exist_ok=True);(folder/f'step{n}.json').write_text(json.dumps(out,indent=2,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n');print('Saved step',n,'error',out.get('error'),flush=True)
+old.test=test
+if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
