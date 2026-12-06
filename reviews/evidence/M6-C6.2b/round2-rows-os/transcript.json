@@ -22,7 +22,7 @@
           {
             "command": "anim.camera.set",
             "params": {
-              "cameraId": "el_01M95T7EF4WXQSKPADPYR2B0X0",
+              "cameraId": "el_01M960N2QFJ3BSN7SZ7AYVTTAM",
               "fov": 40.63945555988778,
               "frame": 1
             }
@@ -326,7 +326,7 @@
             "command": "anim.transform.set",
             "params": {
               "nodeIds": [
-                "el_01K7JJN8009HXT0BRG4BA3Q9A8"
+                "el_01K7JJN800YPVSK6CG096MNGTH"
               ],
               "target": "static",
               "position": {
@@ -363,12 +363,6 @@
           "params": {}
         },
         "sent": [
-          {
-            "command": "timeline.currentFrame.set",
-            "params": {
-              "frame": 1
-            }
-          },
           {
             "command": "timeline.currentFrame.set",
             "params": {
@@ -538,6 +532,12 @@
             "command": "timeline.currentFrame.set",
             "params": {
               "frame": 30
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 31
             }
           }
         ],
@@ -725,7 +725,7 @@
           {
             "command": "anim.functionEditor.open",
             "params": {
-              "nodeId": "el_01K7JJN800WWVTS0ZEZAP4V78V",
+              "nodeId": "el_01K7JJN800TECA5RTJGC3C4ZRS",
               "channel": "scale.x"
             }
           }
@@ -749,7 +749,7 @@
           {
             "command": "anim.function.curveType.set",
             "params": {
-              "nodeId": "el_01K7JJN8002J3S7Y7GGBMRCY37",
+              "nodeId": "el_01K7JJN800J2V562N2Q8HXQBPG",
               "channel": "rotation",
               "curveType": "spline"
             }
@@ -830,7 +830,7 @@
           {
             "command": "anim.function.key.add",
             "params": {
-              "nodeId": "el_01K7JJN800X1D3NZ168C7PCBKM",
+              "nodeId": "el_01K7JJN800XAR52Y7FY0HGZTT9",
               "channel": "rotation",
               "frame": 5
             }
@@ -865,7 +865,7 @@
           {
             "command": "anim.function.key.remove",
             "params": {
-              "nodeId": "el_01K7JJN800WKR8VN4BCJ3WJFD0",
+              "nodeId": "el_01K7JJN800TNV62EWGRVA1D50W",
               "channel": "rotation",
               "frames": [
                 9
@@ -925,7 +925,7 @@
           {
             "command": "anim.function.preset.apply",
             "params": {
-              "nodeId": "el_01K7JJN8007EC0YNRKYTHAYNS0",
+              "nodeId": "el_01K7JJN800XFA6DRZWYVP6XXQ2",
               "channel": "rotation",
               "preset": "constant",
               "frame": 1
@@ -961,7 +961,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800K48TMYTWV5Z8QBEM",
+              "nodeId": "el_01K7JJN800WFW16BPFHSM0ECH7",
               "channel": "rotation",
               "frame": 9,
               "newFrame": 7
@@ -997,7 +997,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800SX9GQPRN43GVKXY6",
+              "nodeId": "el_01K7JJN800Z7THBX4J2ZETH67W",
               "channel": "rotation",
               "frame": 9,
               "value": 45
@@ -1033,7 +1033,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800Z6NQANMQF861RFJ9",
+              "nodeId": "el_01K7JJN800EKPYDYM35R1GG2R4",
               "channel": "rotation",
               "frame": 9,
               "constantSegment": true
@@ -1161,7 +1161,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800FJNHKARXBYPWAVRN",
+              "nodeId": "el_01K7JJN800MTFGSGJQBCSBTE6R",
               "channel": "rotation",
               "frame": 9,
               "value": 33.40816326530612
@@ -1197,7 +1197,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN8007ZT0H3W5H91M0N50",
+              "nodeId": "el_01K7JJN800C4EDV8PET8DR1PS5",
               "channel": "rotation",
               "frame": 9,
               "newFrame": 6
@@ -1233,7 +1233,7 @@
           {
             "command": "anim.function.key.duplicate",
             "params": {
-              "nodeId": "el_01K7JJN800B22A5R7GK56TBYB6",
+              "nodeId": "el_01K7JJN800NXFWW4BGVTRM3YX1",
               "channel": "rotation",
               "frame": 9,
               "toFrame": 6
@@ -1269,7 +1269,7 @@
           {
             "command": "anim.function.key.add",
             "params": {
-              "nodeId": "el_01K7JJN8001F0NB6VEQGZFS9CJ",
+              "nodeId": "el_01K7JJN800Y3S8C9QYPFCM375G",
               "channel": "rotation",
               "frame": 5
             }
@@ -1304,7 +1304,7 @@
           {
             "command": "anim.function.key.remove",
             "params": {
-              "nodeId": "el_01K7JJN800FPGSJ486D6PD3PN7",
+              "nodeId": "el_01K7JJN800Z8VT03S08ZSYKQ52",
               "channel": "rotation",
               "frames": [
                 9
@@ -1341,7 +1341,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN80071KZ1WC8E9NQHCDA",
+              "nodeId": "el_01K7JJN8006AT6F7DSHXM49WZB",
               "channel": "rotation",
               "frame": 9,
               "left": {
@@ -1380,7 +1380,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800CPTQ1RSFH4407HGH",
+              "nodeId": "el_01K7JJN800R8KW32F4SEX8JTCB",
               "channel": "rotation",
               "frame": 9,
               "left": {
@@ -1419,7 +1419,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800PMGSCFC1AER3C9FG",
+              "nodeId": "el_01K7JJN800H2B7NM17WQNFG6MM",
               "channel": "rotation",
               "frame": 9,
               "right": {
@@ -1458,7 +1458,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800AZJ9C7NB4Q8PJV8K",
+              "nodeId": "el_01K7JJN800KD389APM1GQT47BZ",
               "channel": "rotation",
               "frame": 9,
               "right": {
@@ -1609,7 +1609,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803B706RTF3VE35719A/mp_01K7JJN801X0XC2XDPE1CXTZ9M"
+                "ch_01K7JJN803PMJJW3FJ30N8ENKV/mp_01K7JJN801QYR6K4CTJ9G3588S"
               ],
               "x": 0.75
             }
@@ -1645,7 +1645,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8038K2XW1RZVDE1RYXM/mp_01K7JJN8016KX3W6VQXTSG1CM8"
+                "ch_01K7JJN803VS28BSZD1SVN00HJ/mp_01K7JJN801N0D33F3JDZMDS8TD"
               ],
               "lockInTime": true
             }
@@ -1680,7 +1680,7 @@
           {
             "command": "anim.functionEditor.open",
             "params": {
-              "nodeId": "el_01K7JJN8008HXHKYFHAA8P7X3V",
+              "nodeId": "el_01K7JJN800F13S6PK6ZZW28VD7",
               "channel": "position",
               "projection": "y"
             }
@@ -1706,7 +1706,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8031BJ5C4NQCQ04MVQ4/mp_01K7JJN801Q8R91WTCS1MYPDFF"
+                "ch_01K7JJN803GT0R37H56ZR9BTWQ/mp_01K7JJN801XCYJ9XRGVMZ69W6D"
               ],
               "x": 0.5897959183673469
             }
@@ -1751,7 +1751,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800911AGP6BT33CPB4V",
+              "nodeId": "el_01K7JJN800HDEQ1AQZ1PC5BYJ2",
               "channel": "rotation",
               "frame": 9,
               "newFrame": 20
@@ -1760,7 +1760,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN800911AGP6BT33CPB4V",
+              "nodeId": "el_01K7JJN800HDEQ1AQZ1PC5BYJ2",
               "channel": "rotation",
               "frame": 9,
               "constantSegment": true
@@ -1811,7 +1811,7 @@
             "params": {
               "context": "functionEditor",
               "ids": [
-                "ch_01K7JJN801TDSE73VB67F6PSWV/ky_01K7JJN800MDPXN179B7R7XF1F"
+                "ch_01K7JJN801AE2Y4TG63GDAPCJN/ky_01K7JJN80027ZGWZ0ESSY1CFAN"
               ]
             }
           }
@@ -1837,7 +1837,7 @@
             "params": {
               "context": "functionEditor",
               "ids": [
-                "ch_01K7JJN8018B671EB3EJXVAP0P/ky_01K7JJN8003ZVYA7XVMHH9JD7D"
+                "ch_01K7JJN801TF9RNCWR558VDQ4W/ky_01K7JJN800JRYHTMS514N2093X"
               ]
             }
           }
@@ -1858,7 +1858,7 @@
           {
             "command": "anim.function.key.set",
             "params": {
-              "nodeId": "el_01K7JJN8006FG26NPDN3G01GX5",
+              "nodeId": "el_01K7JJN800VTQKTHPPJKAH09S0",
               "channel": "position.x",
               "frame": 12,
               "value": 1.091156462585034
@@ -1982,7 +1982,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8035Z9REGYYP4F0WWBP/mp_01K7JJN8019FT4K22ABY0PR2AR"
+                "ch_01K7JJN80307RWEEGS2S8GK037/mp_01K7JJN801BX0HA173XX0VWKMM"
               ],
               "x": 0.75
             }
@@ -2018,7 +2018,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8034P96D13Y673G4PWT/mp_01K7JJN801DQ4J8ZGD1K7WHQDM"
+                "ch_01K7JJN8035WT8P76EKXH27YQQ/mp_01K7JJN8011SZR1FJ0Y4GKY3GQ"
               ],
               "y": 0.2
             }
@@ -2054,7 +2054,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803NGWJ8Q0DJ8Q5F9QR/mp_01K7JJN801G2KRVZ1VJ6R8YQ65"
+                "ch_01K7JJN803KPESXXPBDS5VVNZN/mp_01K7JJN801CB1P2VWDBJF2KKED"
               ],
               "z": 1
             }
@@ -2090,7 +2090,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8034CEDRY9TDB0W9XQE/mp_01K7JJN801C13YAD7BZ5PPZX8K"
+                "ch_01K7JJN803DH0MAN1K5WC0R0VW/mp_01K7JJN80155AR4J8Y3V6X98RS"
               ],
               "frame": 7
             }
@@ -2126,7 +2126,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803RB151D69EWARDTW7/mp_01K7JJN8012S8J5N1QXF9XZXVQ"
+                "ch_01K7JJN803Y2SYW9ANPPSW05EG/mp_01K7JJN8019XCDNZ4XXB9ET3QP"
               ],
               "lockInTime": false
             }
@@ -2162,7 +2162,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803GBAE18GVG7KT8K50/mp_01K7JJN80113RYFPHWDK2QECWY"
+                "ch_01K7JJN803SX86FHTRC3H6F6PE/mp_01K7JJN801ZDTPCRMBQCR78BRR"
               ],
               "constantSegment": true
             }
@@ -2198,7 +2198,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803NQKJAVG9ZZ9Q5E8E/mp_01K7JJN801Y6G9FY0T7EB7AMR8"
+                "ch_01K7JJN803XCQ9ZP508PB0J68F/mp_01K7JJN801490VTQ0G0S962JFH"
               ],
               "rotation": 30
             }
@@ -2234,7 +2234,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN80339YEGXCE8SM5XWC0/mp_01K7JJN8015B34ZSPW62EP64DN"
+                "ch_01K7JJN803FRDWV6CEJ2QANAM3/mp_01K7JJN80155FXF5FH5HA90AE8"
               ],
               "scale": {
                 "x": 2,
@@ -2273,7 +2273,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803Y2NF6JX42BHA74R2/mp_01K7JJN80157NH1BJ907413FRH"
+                "ch_01K7JJN803GHD8CK8VD1CTDF4S/mp_01K7JJN801FCQ28958B1HE666Z"
               ],
               "scale": {
                 "x": 1,
@@ -2312,7 +2312,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803A1VKRNYSY08VPCBS/mp_01K7JJN801QM236CRYGY446PHS"
+                "ch_01K7JJN803G68AWBN7B372AX4G/mp_01K7JJN801BDN3STMG7F82FG8X"
               ],
               "pivot": {
                 "x": 0.5,
@@ -2351,7 +2351,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8035B176JQECR1A5E0C/mp_01K7JJN801585PJXRCP2J5GGZY"
+                "ch_01K7JJN80358ZATMBT27NAVKE0/mp_01K7JJN801XZJAMFW5DP447CZ3"
               ],
               "pivot": {
                 "x": 0,
@@ -2390,7 +2390,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803G4RYXAYZDSE1FX8D/mp_01K7JJN8014VYW26KXXN3ZACMK"
+                "ch_01K7JJN803QQ02N8R8FZFBJEG3/mp_01K7JJN8010C7HBP9QH367SAB8"
               ],
               "tension": 0.63
             }
@@ -2426,7 +2426,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803ZG9PX0QK4Z4Y6DNM/mp_01K7JJN801YQ9VBY4GPNXG798V"
+                "ch_01K7JJN803RCWQC1WNGHAZBMV3/mp_01K7JJN8012E3V7A6NEMYB8YEC"
               ],
               "continuity": 0.63
             }
@@ -2462,7 +2462,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803TMYD501VQP12A0HH/mp_01K7JJN8019KDP1B5W64HDV96P"
+                "ch_01K7JJN803AH3AWRVF8NHDD27T/mp_01K7JJN8017RXZ9RVT672Q2R42"
               ],
               "bias": 0.63
             }
@@ -2495,7 +2495,7 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803B2HEZHZAGVZAQ981/mp_01K7JJN8017R2NJATMP5BVPZS9"
+                "ch_01K7JJN80331ZGV09ZQVA5R9GB/mp_01K7JJN801VXRQ766W1PB0CQAY"
               ],
               "tension": 0.76
             }
@@ -2530,7 +2530,7 @@
           {
             "command": "anim.path.point.add",
             "params": {
-              "nodeId": "el_01K7JJN800Y52X08D9XS5BSCTS",
+              "nodeId": "el_01K7JJN8007JTBRSGHTZ5VW2RZ",
               "kind": "key"
             }
           }
@@ -2564,7 +2564,7 @@
           {
             "command": "anim.path.point.add",
             "params": {
-              "nodeId": "el_01K7JJN800TPZXK3CZ2S44YHZY",
+              "nodeId": "el_01K7JJN800DAY47ATQBZS62H94",
               "kind": "control"
             }
           }
@@ -2599,7 +2599,7 @@
             "command": "anim.path.point.remove",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803VDAHFP3XEZS8X5A6/mp_01K7JJN801SETAK1NDH3FN8FQ8"
+                "ch_01K7JJN8035SEMM1CRTNGEPCBN/mp_01K7JJN801Q55XWGQQJQTE6CAE"
               ]
             }
           }
@@ -2633,7 +2633,7 @@
           {
             "command": "anim.path.point.select",
             "params": {
-              "nodeId": "el_01K7JJN800W34W4AT7B7N9EKDZ",
+              "nodeId": "el_01K7JJN800B8QFKAM1CQG4DS43",
               "relation": "next"
             }
           }
@@ -2657,7 +2657,7 @@
           {
             "command": "anim.path.point.select",
             "params": {
-              "nodeId": "el_01K7JJN800ACX9DD3ETTGN4PWD",
+              "nodeId": "el_01K7JJN8000BB6FGJENBHEWCMY",
               "relation": "prev"
             }
           }
@@ -2694,7 +2694,7 @@
           {
             "command": "anim.functionEditor.open",
             "params": {
-              "nodeId": "el_01K7JJN800J6BE8K8K2GG1QR7B",
+              "nodeId": "el_01K7JJN8007XVCTVWJN7YBQSHC",
               "channel": "pivot.y"
             }
           }
@@ -2760,7 +2760,7 @@
             "params": {
               "context": "functionEditor",
               "ids": [
-                "ch_01K7JJN801PBTKPKVV2Q6N9C5F/ky_01K7JJN800S2Q649KC8F6GYS18"
+                "ch_01K7JJN801GZ7BRQ8RSQ4WETS7/ky_01K7JJN800WK4HWN8N74JZX930"
               ]
             }
           },
@@ -2781,7 +2781,7 @@
             "params": {
               "context": "functionEditor",
               "ids": [
-                "ch_01K7JJN801PBTKPKVV2Q6N9C5F/ky_01K7JJN800S2Q649KC8F6GYS18"
+                "ch_01K7JJN801GZ7BRQ8RSQ4WETS7/ky_01K7JJN800WK4HWN8N74JZX930"
               ]
             }
           }
@@ -2807,7 +2807,7 @@
             "params": {
               "context": "functionEditor",
               "ids": [
-                "ch_01K7JJN803CRAN896S005BY6B6/mp_01K7JJN802EYSXDY4HKARRFYEP"
+                "ch_01K7JJN80347X6H7KRFH1G5ZYA/mp_01K7JJN802QHYFYW326QHRFE2K"
               ]
             }
           }
@@ -2855,7 +2855,7 @@
             "command": "anim.path.point.remove",
             "params": {
               "pointIds": [
-                "ch_01K7JJN803EAX85BRNT63FHY0X/mp_01K7JJN80100PXKXZ0EW0KJTB5"
+                "ch_01K7JJN803EHCV3DT0ZAV5SHPR/mp_01K7JJN801GV9V4N7ZS4BD1C2T"
               ]
             }
           }
@@ -2890,7 +2890,7 @@
             "command": "anim.path.point.select",
             "params": {
               "pointIds": [
-                "ch_01K7JJN80309785TSNT96M6A26/mp_01K7JJN801NG62Z32TYHYP3CE9"
+                "ch_01K7JJN80393G9YWWJH64GMD9G/mp_01K7JJN8010KT28J0M7S9GYXF2"
               ]
             }
           }
@@ -2912,8 +2912,8 @@
             "command": "anim.path.point.set",
             "params": {
               "pointIds": [
-                "ch_01K7JJN8032EMRGTMM9DFNPGVM/mp_01K7JJN801P5E6V6ZAD06EQF52",
-                "ch_01K7JJN8032EMRGTMM9DFNPGVM/mp_01K7JJN8020NT10ZDN2W85Q93B"
+                "ch_01K7JJN803WSY05ZJE02J63H6P/mp_01K7JJN801PZYDE3E455AD9ZDW",
+                "ch_01K7JJN803WSY05ZJE02J63H6P/mp_01K7JJN802BHSTZBKRP1KJS20P"
               ],
               "tension": 0.76
             }
@@ -3074,8 +3074,8 @@
       "name": "File \u203a Open Recent \u203a an entry's full path",
       "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
       "form": "os",
-      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-ot17p_5h\\D39-recent.animpkg",
-      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-ot17p_5h\\D39-recent.animpkg",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-mpzoqktk\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-mpzoqktk\\D39-recent.animpkg",
       "before": "Edit function key: a key already exists at frame 20",
       "afterClose": "Edit function key: a key already exists at frame 20",
       "sent": [],

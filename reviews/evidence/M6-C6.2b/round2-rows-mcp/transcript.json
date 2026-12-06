@@ -738,11 +738,11 @@
       "name": "File \u203a Open Recent \u203a an entry's full path",
       "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
       "form": "mcp",
-      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-lhst29js\\D39-recent.animpkg",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-_adhw5tx\\D39-recent.animpkg",
       "node": {
         "id": "dyn:recent:0",
         "label": "D39",
-        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-lhst29js\\D39-recent.animpkg"
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-_adhw5tx\\D39-recent.animpkg"
       },
       "ok": true
     }
