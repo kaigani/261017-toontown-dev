@@ -333,6 +333,8 @@ export function plotSummary(p: Plot): string {
   }
   return JSON.stringify({
     channel: p.channel,
+    frames: p.frames,
+    values: p.values,
     keys: p.keys.map((k) => ({ frame: k.frame, at: k.at, left: k.left, right: k.right })),
     controls: p.controlPoints.map((c) => ({ id: c.id, frame: c.frame, at: c.at, selected: c.selected })),
     mids,
