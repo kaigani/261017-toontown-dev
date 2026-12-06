@@ -102,7 +102,7 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 | SI-239 | `anim.point.paste` answers `applied: [property]`, `skipped: [{property, reason, pointIds}]` (ruling F-66) | confirm the element types of the row's two arrays? |
 | SI-241 | the function editor's remove, duplicate and timing modifiers: Alt+click removes, primary+drag duplicates, Shift+drag moves in time (interim) | which keys? |
 | SI-243 | Add Default Keyframe is 05's Add keyframe (`anim.key.add` at the row's or the clicked frame) | or the channels' default values? |
-| SI-244 | Cut Special in the scene: the window sends `anim.channel.cut`; an agent's `edit.cutSpecial` in the staging context refuses, naming it (ruling F-88, interim) | should `edit.cutSpecial` take channels there, or refuse? |
+| SI-244 | Cut Special in the scene: the window sends `anim.channel.cut`; an agent's `edit.cutSpecial` in the staging context refuses, naming it; the user's origin unchanged, so the behaviour differs by origin (rulings F-88, F-100, interim) | should `edit.cutSpecial` take channels there, or refuse? |
 
 ## 5. Other questions for the user
 
