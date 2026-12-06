@@ -398,4 +398,18 @@ describe('the plot gestures (F-99, F-101)', () => {
     expect(value['right']).toBeUndefined();
     expect(typeof value['value']).toBe('number');
   });
+
+  it('F-101 step 1: the header names the node shown (05 line 823), not its id; an unread name shows the id', async () => {
+    await mount({}, { 'element.get': () => ok({ id: 'el_bob', name: 'Bob', type: 'drawing' }) });
+    await waitFor(() => {
+      expect(document.querySelector('[data-tt-id="functionEditor.header"]')?.textContent).toBe(
+        'rotation — Bob',
+      );
+    });
+    cleanup();
+    await mount();
+    expect(document.querySelector('[data-tt-id="functionEditor.header"]')?.textContent).toBe(
+      'rotation — el_bob',
+    );
+  });
 });

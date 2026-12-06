@@ -116,6 +116,10 @@ export function FunctionEditorPanel() {
   const previewSeq = useRef(0);
   const stateSeq = useRef(0);
   const listSeq = useRef(0);
+  // The shown node's name for the header (05 line 823: the header identifies the node; F-101 step 1): the newest read
+  // for the node still shown; null until read (the id is shown meanwhile).
+  const [nodeName, setNodeName] = useState<{ id: string; name: string } | null>(null);
+  const nameSeq = useRef(0);
   // What is shown: nothing when the editor shows nothing.
   const shownPlot = useMemo(() => (state && plot ? atFrame(plot, frameNow) : null), [state, plot, frameNow]);
   const shownChannels = state ? channels : [];
@@ -179,6 +183,24 @@ export function FunctionEditorPanel() {
         if (seq !== listSeq.current) return;
         const list = (env.result as { channels?: ListedChannel[] } | undefined)?.channels;
         setChannels(env.status === 'ok' && Array.isArray(list) ? list : []);
+      })
+      .catch(() => undefined);
+    return () => {
+      tickets.current++;
+    };
+  }, [engine, nodeId, revision]);
+
+  // The node's name: once per node, and again on a document change (a rename).
+  useEffect(() => {
+    if (!nodeId) return;
+    const tickets = nameSeq;
+    const seq = ++tickets.current;
+    void engine
+      .run('element.get', { elementId: nodeId })
+      .done.then((env) => {
+        if (seq !== nameSeq.current) return;
+        const name = (env.result as { name?: unknown } | undefined)?.name;
+        setNodeName(env.status === 'ok' && typeof name === 'string' ? { id: nodeId, name } : null);
       })
       .catch(() => undefined);
     return () => {
@@ -599,7 +621,9 @@ export function FunctionEditorPanel() {
       <header className="function-editor-header">
         <span data-tt-role="text" data-tt-id="functionEditor.header">
           {state
-            ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${state.nodeId}`
+            ? `${state.channel}${state.channel === PATH ? ` (${state.projection || 'x'})` : ''} — ${
+                nodeName?.id === state.nodeId ? nodeName.name : state.nodeId
+              }`
             : 'Nothing selected'}
         </span>
         {state && (

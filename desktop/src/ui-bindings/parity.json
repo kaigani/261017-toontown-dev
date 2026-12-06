@@ -26541,6 +26541,10 @@
     },
     {
       "command": "element.get",
+      "file": "desktop/src/functionEditor/FunctionEditorPanel.tsx"
+    },
+    {
+      "command": "element.get",
       "file": "desktop/src/panels/CellsPage.tsx"
     },
     {
@@ -27311,6 +27315,10 @@
     },
     {
       "surface": "float:functionEditor",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:functionEditor",
       "query": "keymap.list"
     },
     {
@@ -27380,6 +27388,10 @@
     {
       "surface": "float:functionEditor:path",
       "query": "edit.history.get"
+    },
+    {
+      "surface": "float:functionEditor:path",
+      "query": "element.get"
     },
     {
       "surface": "float:functionEditor:path",
@@ -30618,6 +30630,7 @@
     {
       "command": "element.get",
       "files": [
+        "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/shell/makeActions.tsx",
