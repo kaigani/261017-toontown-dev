@@ -471,7 +471,7 @@ pub(crate) fn precheck_point_copy(cx: &Cx, v: &Value) -> Result<(), CommandError
     scopes = [ui],
     needs_project,
     example(title = "Copy Bob's keyframe at frame 24", params = r#"{"pointId": "scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"24\""}"#),
-    gui = "Edit › Copy with a motion point selected (05 §15; 01 line 554; window M6 C6.2b)",
+    agent_only = "the window copies a selected motion point through Edit › Copy (edit.copy acts on the point, 05 §15; M6 C6.2b); an agent names the point",
 )]
 pub(crate) fn anim_point_copy(cx: &mut Cx, p: PointCopyParams) -> Result<PointCopyResult, CommandError> {
     let key = point_key(cx, &p.point_id)?;
@@ -563,7 +563,7 @@ pub(crate) fn precheck_point_paste(cx: &Cx, v: &Value) -> Result<(), CommandErro
     undo = "Paste Motion Point",
     needs_project,
     example(title = "Paste a copied point's X and tension onto Bob's first keyframe", params = r#"{"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""], "properties": ["x", "tension"]}"#),
-    gui = "Edit › Paste, Paste Special, Paste Special Again with a motion point selected (05 §15; window M6 C6.2b)",
+    agent_only = "the window pastes onto a selected motion point through Edit › Paste and Paste Special (edit.paste, edit.pasteSpecial with the motion point options, 05 §15; M6 C6.2b); an agent names the target points",
 )]
 pub(crate) fn anim_point_paste(cx: &mut Cx, p: PointPasteParams) -> Result<PointPasteResult, CommandError> {
     let (clip, targets, chosen) = plan_point_paste(cx, &p)?;

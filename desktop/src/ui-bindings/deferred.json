@@ -11,35 +11,15 @@
       "section": "05 §14.2",
       "location": "the motion recording options panel (window M6 C6.2b)"
     },
-    "anim.point.copy": {
-      "owner": "M6 C6.2",
-      "section": "05 §15 (cut / copy / paste point); 01 §6.3",
-      "location": "Edit › Copy with a motion point selected (window M6 C6.2b)"
-    },
-    "anim.point.paste": {
-      "owner": "M6 C6.2",
-      "section": "05 §15 (paste special, paste special again); 01 §6.3",
-      "location": "Edit › Paste, Paste Special, Paste Special Again with a motion point selected (window M6 C6.2b)"
-    },
     "anim.channel.copy": {
       "owner": "M6 C6.2",
       "section": "05 §19 item 21; 04 §11",
       "location": "the Timeline's copy of channel keys (window M6 C6.2b)"
     },
-    "anim.channel.cut": {
-      "owner": "M6 C6.2",
-      "section": "05 §15 (cut special)",
-      "location": "Edit › Cut Special on pegs or elements: the channel dialog (window M6 C6.2b)"
-    },
     "anim.channel.paste": {
       "owner": "M6 C6.2",
       "section": "05 §19 item 21; 04 §11",
       "location": "the Timeline's paste of channel keys (window M6 C6.2b)"
-    },
-    "anim.path.point.remove": {
-      "owner": "M6 C6.2",
-      "section": "05 §9.4 (line 704), §9.6 (lines 720-725)",
-      "location": "the motion path's remove point and Delete (C43B-R1S-01)"
     },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",

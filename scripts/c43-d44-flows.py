@@ -77,6 +77,8 @@ FLOW_COMMANDS = {
     "element.drawing.rename", "cell.note.set",
     # M6 C6.1b: the Animation menu's Stretch dialog (found in the first OS run: its send was not recorded).
     "anim.stretch.apply",
+    # M6 C6.2b: Cut Special on pegs or elements (the channel dialog, 05 §15).
+    "anim.channel.cut",
 }
 
 
@@ -1772,6 +1774,86 @@ def timeline_rows(t: Flows) -> list:
         menu(["Edit", "Cut Special"]), "timelineTransfer", toggled("timelineTransfer.boundaryKeys"),
         lambda ctx: [("timeline.transferOptions.set", {"operation": "cut"}, []), ("edit.cutSpecial", {}, ["options"])],
         options_of("cut"), toggle_effect("boundaryKeys"), setup=cells_selected, cleanup=undo_cut_and_restore)
+
+    # ----- Paste Special with a motion point copied (05 §15; M6 C6.2b step 6, design note 10 §7) ----------------------
+    async def peg_points(ctx):
+        pts = (await cmd("anim.path.get", {"nodeId": ctx["peg"]})).get("points") or []
+        return {p.get("frame"): p for p in pts if p.get("kind") == "key"}
+
+    async def point_copied(ctx):
+        """FlowPeg keyed at 1, 12 and 24 along X, its key at 1 sharpened (tension 0.5) and copied with the Motion tool in
+        the Top view; the key at 24 selected (the paste's target)."""
+        await base(ctx)
+        with contextlib.suppress(Exception):
+            await cmd("anim.key.remove", {"nodeIds": [ctx["peg"]], "all": True})
+        await cmd("element.timing.set", {"elementIds": [ctx["peg"]], "start": 1, "duration": 24, "loops": 1})
+        for frame, x in ((1, 0), (12, 50), (24, 100)):
+            await cmd("anim.transform.set", {"nodeIds": [ctx["peg"]], "frame": frame, "position": {"x": x, "y": 0, "z": 0}})
+        await cmd("app.context.set", {"elementId": ctx["peg"], "frame": 1})
+        await cmd("window.panel.set", {"panelId": "topView", "visible": True, "focus": True})
+        await cmd("anim.tool.set", {"tool": "motion"})
+        await cmd("edit.selection.set", {"context": "staging", "ids": [ctx["peg"]]})
+        keys = await peg_points(ctx)
+        if 1 not in keys or 24 not in keys:
+            raise RuntimeError(f"FlowPeg's path has no keys at 1 and 24: {sorted(keys)}")
+        await cmd("anim.path.point.set", {"pointIds": [keys[1]["id"]], "tension": 0.5})
+        await cmd("anim.path.point.select", {"pointIds": [keys[1]["id"]], "moveCurrentFrame": False})
+        clip = (await cmd("edit.copy", {})).get("clipboard") or {}
+        if clip.get("kind") != "motionPoint":
+            raise RuntimeError(f"the copy did not take the motion point: {clip}")
+        await cmd("anim.path.point.select", {"pointIds": [keys[24]["id"]], "moveCurrentFrame": False})
+        await cmd("window.panel.set", {"panelId": "topView", "visible": True, "focus": True})
+        await asyncio.sleep(0.6)
+
+    async def key_24(ctx):
+        k = (await peg_points(ctx)).get(24) or {}
+        return {"x": k.get("x"), "tension": k.get("tension")}
+
+    async def point_paste_cleanup():
+        with contextlib.suppress(Exception):
+            await cmd("anim.tool.set", {"tool": "select"})
+        await peg_unkeyed()
+
+    # The tension box toggled off: OK pastes the copied key's position (x 0) and not its tension; Cancel changes nothing.
+    row("Paste Motion Point Properties", f"05 §15; {spec_line('edit.pasteSpecial')}", ["Edit", "Paste Special"],
+        menu(["Edit", "Paste Special"]), "pointPaste", toggled("pointPaste.tension"),
+        lambda ctx: [("edit.pasteSpecial", {"options": lambda o: isinstance(o, dict) and o.get("tension") is False
+                                            and o.get("x") is True}, [])],
+        key_24, lambda b, a, ctx, ok: (a == {"x": 0, "tension": b["tension"]} and b["x"] == 100) if ok else a == b,
+        setup=point_copied, cleanup=point_paste_cleanup)
+
+    # ----- Cut Special on pegs or elements (05 §15; M6 C6.2b step 6, design note 10 §7) -------------------------------
+    async def peg_two_channels(ctx):
+        """FlowPeg keyed in position (1, 24) and rotation (1, 12), selected in the Top view with the scene tools."""
+        await base(ctx)
+        with contextlib.suppress(Exception):
+            await cmd("anim.key.remove", {"nodeIds": [ctx["peg"]], "all": True})
+        await cmd("element.timing.set", {"elementIds": [ctx["peg"]], "start": 1, "duration": 24, "loops": 1})
+        for frame, x in ((1, 0), (24, 100)):
+            await cmd("anim.transform.set", {"nodeIds": [ctx["peg"]], "frame": frame, "position": {"x": x, "y": 0, "z": 0}})
+        for frame, angle in ((1, 0), (12, 90)):
+            await cmd("anim.transform.set", {"nodeIds": [ctx["peg"]], "frame": frame, "rotation": angle})
+        await cmd("app.context.set", {"elementId": ctx["peg"], "frame": 1})
+        await cmd("anim.tool.set", {"tool": "select"})
+        await cmd("edit.selection.set", {"context": "staging", "ids": [ctx["peg"]]})
+        await cmd("window.panel.set", {"panelId": "topView", "visible": True, "focus": True})
+        await asyncio.sleep(0.6)
+
+    async def keyed_channels(ctx):
+        keys = (await cmd("anim.key.list", {"nodeId": ctx["peg"]})).get("keys") or []
+        return sorted({c for k in keys for c in (k.get("channels") or [])})
+
+    async def undo_channel_cut():
+        with contextlib.suppress(Exception):
+            await cmd("edit.undo", {})
+        await peg_unkeyed()
+
+    # The rotation box toggled off: OK cuts the position keys and keeps the rotation keys; Cancel changes nothing.
+    row("Cut Channel Keys", f"05 §15; {spec_line('anim.channel.cut')}", ["Edit", "Cut Special"],
+        menu(["Edit", "Cut Special"]), "channelCut", toggled("channelCut.rotation"),
+        lambda ctx: [("anim.channel.cut", {"nodeIds": [ctx["peg"]], "channels": ["position"]}, [])],
+        keyed_channels, lambda b, a, ctx, ok: (b == ["position", "rotation"]) and (a == (["rotation"] if ok else b)),
+        setup=peg_two_channels, cleanup=undo_channel_cut)
 
     async def click_drag_options(_ctx):
         t.click("timeline.dragOptions")

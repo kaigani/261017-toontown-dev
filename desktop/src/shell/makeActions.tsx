@@ -24,6 +24,11 @@ import {
   TransferOptionsDialog,
 } from '../timeline/dialogs';
 import { parseTransferOptions, type TransferOptions } from '../timeline/model';
+import { PointPasteDialog } from '../functionEditor/PointPasteDialog';
+import { copiedKeyframe, type PointPasteOptions } from '../functionEditor/pointPaste';
+import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
+import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
+import { sceneFamilyChosen } from '../canvas/toolFamily';
 import type { CompletedRef } from '../timeline/dialogOpen';
 
 /** The engine's own failures, which a typed value's submission leaves to the failure path (E-82 items 5 and 8). */
@@ -502,6 +507,47 @@ export function makeActions(
       // and an explicit set skip the dialog.
       case 'edit.pasteSpecial':
       case 'edit.cutSpecial': {
+        // A motion point on the clipboard (05 §15; M6 C6.2b): Paste Special chooses the point's properties to paste
+        // onto the selected point(s); the kernel applies it to the selected motion point.
+        if (command === 'edit.pasteSpecial' && p['options'] === undefined && p['useLast'] !== true) {
+          const clip = await services.engine.run('edit.clipboard.get', { includeData: true }).done;
+          const content = clip.status === 'ok' ? (clip.result as { kind?: unknown } | null) : null;
+          if (content?.kind === 'motionPoint') {
+            const keyframe = copiedKeyframe(content);
+            const options = await dialogs.open<PointPasteOptions>(
+              'Paste Motion Point Properties',
+              (close) => <PointPasteDialog keyframe={keyframe} onDone={close} />,
+            );
+            if (!options) return null;
+            return run(command, { ...p, options });
+          }
+        }
+        // Cut Special on pegs or elements (05 §15; M6 C6.2b): in the staging context it chooses the channels to cut
+        // from the selected nodes (`anim.channel.cut`); the channels offered are those keyed on them.
+        if (command === 'edit.cutSpecial' && p['options'] === undefined && p['context'] === undefined) {
+          const sel = await services.engine.run('edit.selection.get', {}).done;
+          const got = sel.status === 'ok' ? (sel.result as { context?: unknown; ids?: unknown }) : null;
+          const ids = Array.isArray(got?.ids)
+            ? got.ids.filter((x): x is string => typeof x === 'string')
+            : [];
+          if (
+            stagingCut(got?.context, state()?.focusedPanel ?? null, sceneFamilyChosen()) &&
+            ids.length > 0
+          ) {
+            const lists = await Promise.all(
+              ids.map((nodeId) => services.engine.run('anim.key.list', { nodeId }).done),
+            );
+            const nodeIds = ids.filter((_, i) => lists[i]?.status === 'ok');
+            if (nodeIds.length > 0) {
+              const channels = keyedChannels(lists.map((l) => (l.status === 'ok' ? l.result : null)));
+              const chosen = await dialogs.open<string[]>('Cut Channel Keys', (close) => (
+                <ChannelCutDialog channels={channels} onDone={close} />
+              ));
+              if (!chosen) return null;
+              return run('anim.channel.cut', { nodeIds, channels: chosen });
+            }
+          }
+        }
         const ctx = typeof p['context'] === 'string' ? p['context'] : state()?.focusedPanel;
         if (p['options'] === undefined && p['useLast'] !== true && (ctx === 'timeline' || ctx === 'xsheet')) {
           const operation = command === 'edit.pasteSpecial' ? 'paste' : 'cut';

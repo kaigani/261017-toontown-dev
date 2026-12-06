@@ -212,6 +212,8 @@ TL_SUBMITS = {
                                   "Set Playback Start Frame (Timeline ruler) › OK"],
     "timelineRangeEnd.submit": ["Change Playback End Frame › OK", "Set Playback End Frame (Timeline ruler) › OK"],
     "timelineTransfer.submit": ["Paste Special › OK", "Cut Special › OK", "Drag and Drop Options › OK"],
+    "pointPaste.submit": ["Paste Motion Point Properties › OK"],
+    "channelCut.submit": ["Cut Channel Keys › OK"],
 }
 
 #: Every commanded control: {"rows": [D-39 row names]}, {"d44": [D-44 row names]} or {"reason": why it has no row}.

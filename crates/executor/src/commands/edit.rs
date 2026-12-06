@@ -895,7 +895,7 @@ pub(crate) struct ClipboardGetParams {
     scopes = [read],
     needs_project,
     example(title = "Kind and item count", params = r#"{"includeData": false}"#),
-    agent_only = "the GUI reads the clipboard implicitly when pasting",
+    gui = "read by Edit › Paste Special to choose its dialog: a copied motion point's properties (05 §15; window M6 C6.2b)",
 )]
 pub(crate) fn edit_clipboard_get(cx: &mut Cx, p: ClipboardGetParams) -> Result<Option<Clipboard>, CommandError> {
     let clip: Option<Clipboard> = match &cx.session().clipboard {

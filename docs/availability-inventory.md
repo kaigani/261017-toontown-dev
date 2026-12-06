@@ -85,8 +85,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.key.list` | `anim.notFound` | parameter | the node the caller names does not exist |  |
 | `anim.camera.set` | `anim.notFound` | parameter | the camera the caller names does not exist |  |
 | `anim.camera.set` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
-| `anim.path.point.remove` | `anim.frameInvalid` | parameter | a frame value is outside 1-100000 |  |
-| `anim.path.point.remove` | `anim.notFound` | parameter | the motion point the caller names does not exist |  |
 | `anim.path.point.select` | `anim.notFound` | precheck | no motion point in the given direction from the selected point or the current frame (or a point or path the caller names does not exist) | refuse: frame-60 {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} · pass: element {"nodeId": "scene:\"Intro\"/element:\"Bob\"", "relation": "next"} |
 | `anim.path.point.select` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.select` | `arg.invalid` | parameter | neither points nor a node and a relation, points of two nodes, or a node alone |  |
@@ -213,13 +211,6 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.record.run` | `cell.notApplicable` | unreachable | a drawing whose last exposed cell is blank is skipped (the refusal is caught: nothing to hold) |  |
 | `anim.record.run` | `element.notFound` | unreachable | the duration extension names the recorded node, which exists |  |
 | `anim.record.run` | `element.notLoopable` | unreachable | the duration extension sets no loop |  |
-| `anim.point.paste` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
-| `anim.point.paste` | `anim.pasteIncompatible` | precheck | the clipboard holds something other than a motion point (or a target the caller names is not a motion point) | refuse: clipboard-cells {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} · pass: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} |
-| `anim.point.paste` | `arg.invalid` | parameter | both properties and again, or no target |  |
-| `anim.point.paste` | `edit.clipboardEmpty` | precheck | the clipboard is empty | refuse: clipboard-empty {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} · pass: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""]} |
-| `anim.point.paste` | `edit.noPreviousPasteSpecial` | precheck | paste special again before any paste special in the session | refuse: clipboard-point {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""], "again": true} · pass: clipboard-point+point-pasted-special {"targetPointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"1\""], "again": true} |
-| `anim.point.copy` | `anim.notFound` | parameter | the motion point the caller names does not exist |  |
-| `anim.point.copy` | `edit.clipboardInvalid` | unreachable | the point is the document's own and its values are kept inside their domains (`point_item`) |  |
 | `anim.channel.paste` | `anim.frameInvalid` | precheck | the frame, or the end of the pasted keys from it, is outside the target's range | refuse: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 40} · pass: clipboard-keys {"nodeIds": ["scene:\"Intro\"/element:\"Bob\""], "frame": 20} |
 | `anim.channel.paste` | `anim.frameNotInteger` | unreachable | the frame parameter is an integer (its type) |  |
 | `anim.channel.paste` | `anim.notFound` | parameter | a node the caller names does not exist |  |

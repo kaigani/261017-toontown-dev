@@ -720,9 +720,23 @@
       "reads": {}
     },
     "dialog:Paste Special": {
-      "description": "the Paste Special options dialog (04 §11.14; M5 C5.1b)",
+      "description": "the Paste Special options dialog (04 §11.14; M5 C5.1b); Paste Special first reads the clipboard (a motion point opens its own dialog, M6 C6.2b)",
       "reads": {
+        "edit.clipboard.get": ["desktop/src/shell/makeActions.tsx"],
         "timeline.transferOptions.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Paste Motion Point Properties": {
+      "description": "Paste Special with a motion point copied: the properties to paste (05 §15; M6 C6.2b)",
+      "reads": {
+        "edit.clipboard.get": ["desktop/src/shell/makeActions.tsx"]
+      }
+    },
+    "dialog:Cut Channel Keys": {
+      "description": "Cut Special on pegs or elements: the channels keyed on the selected nodes (05 §15; M6 C6.2b)",
+      "reads": {
+        "anim.key.list": ["desktop/src/shell/makeActions.tsx"],
+        "edit.selection.get": ["desktop/src/shell/makeActions.tsx"]
       }
     },
     "dialog:Cut Special": {

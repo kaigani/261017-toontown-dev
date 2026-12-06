@@ -26,6 +26,8 @@
     "dialog:Paste Special",
     "dialog:Cut Special",
     "dialog:Drag and Drop Options",
+    "dialog:Paste Motion Point Properties",
+    "dialog:Cut Channel Keys",
     "confirmSheet",
     "loadReport",
     "dialog:About Toontown",
@@ -221,6 +223,13 @@
       ]
     },
     {
+      "id": "channelCut.submit",
+      "surface": "dialog:Cut Channel Keys",
+      "commands": [
+        "anim.channel.cut"
+      ]
+    },
+    {
       "id": "timelineTransfer.submit",
       "surface": "dialog:Cut Special",
       "commands": [
@@ -301,6 +310,13 @@
       "surface": "dialog:Opening project",
       "commands": [
         "job.cancel"
+      ]
+    },
+    {
+      "id": "pointPaste.submit",
+      "surface": "dialog:Paste Motion Point Properties",
+      "commands": [
+        "edit.pasteSpecial"
       ]
     },
     {
@@ -9321,6 +9337,21 @@
       "reason": "typing"
     },
     {
+      "id": "channelCut.cancel",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "dismiss"
+    },
+    {
+      "id": "channelCut.position",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "typing"
+    },
+    {
+      "id": "channelCut.rotation",
+      "surface": "dialog:Cut Channel Keys",
+      "reason": "typing"
+    },
+    {
       "id": "timelineTransfer.autoExtend",
       "surface": "dialog:Cut Special",
       "reason": "typing"
@@ -9559,6 +9590,66 @@
       "id": "openBackup.cancel",
       "surface": "dialog:Open Backup",
       "reason": "dismiss"
+    },
+    {
+      "id": "pointPaste.angle",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.bias",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.cancel",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "dismiss"
+    },
+    {
+      "id": "pointPaste.continuity",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.rotationPivot",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scalePivot",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scaleX",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.scaleY",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.tension",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.x",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.y",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
+    },
+    {
+      "id": "pointPaste.z",
+      "surface": "dialog:Paste Motion Point Properties",
+      "reason": "typing"
     },
     {
       "id": "timelineTransfer.autoExtend",
@@ -25726,6 +25817,10 @@
       "file": "desktop/src/shell/Toolbars.tsx"
     },
     {
+      "command": "anim.channel.cut",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
       "command": "anim.evaluate",
       "file": "desktop/src/panels/TransformFields.tsx"
     },
@@ -25776,6 +25871,10 @@
     {
       "command": "anim.key.list",
       "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.key.list",
+      "file": "desktop/src/shell/makeActions.tsx"
     },
     {
       "command": "anim.loop.set",
@@ -25942,6 +26041,10 @@
       "file": "desktop/src/shell/toolbarGroups.tsx"
     },
     {
+      "command": "edit.clipboard.get",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
       "command": "edit.history.get",
       "file": "desktop/src/state/store.ts"
     },
@@ -25956,6 +26059,10 @@
     {
       "command": "edit.selection.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "edit.selection.get",
+      "file": "desktop/src/shell/makeActions.tsx"
     },
     {
       "command": "edit.selection.set",
@@ -26532,6 +26639,14 @@
       "query": "window.toolbar.list"
     },
     {
+      "surface": "dialog:Cut Channel Keys",
+      "query": "anim.key.list"
+    },
+    {
+      "surface": "dialog:Cut Channel Keys",
+      "query": "edit.selection.get"
+    },
+    {
       "surface": "dialog:Cut Special",
       "query": "timeline.transferOptions.get"
     },
@@ -26554,6 +26669,14 @@
     {
       "surface": "dialog:Opening project",
       "query": "job.wait"
+    },
+    {
+      "surface": "dialog:Paste Motion Point Properties",
+      "query": "edit.clipboard.get"
+    },
+    {
+      "surface": "dialog:Paste Special",
+      "query": "edit.clipboard.get"
     },
     {
       "surface": "dialog:Paste Special",
@@ -28476,6 +28599,13 @@
       ]
     },
     {
+      "command": "anim.channel.cut",
+      "files": [
+        "desktop/src/functionEditor/ChannelCutDialog.tsx",
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "anim.display.allPegs.set",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
@@ -28635,7 +28765,8 @@
     {
       "command": "anim.key.list",
       "files": [
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {
@@ -29098,6 +29229,12 @@
       "command": "cellInsert.position",
       "files": [
         "desktop/src/xsheet/cellDialogViews.tsx"
+      ]
+    },
+    {
+      "command": "channelCut.none",
+      "files": [
+        "desktop/src/functionEditor/ChannelCutDialog.tsx"
       ]
     },
     {
@@ -29610,6 +29747,12 @@
       ]
     },
     {
+      "command": "edit.clipboard.get",
+      "files": [
+        "desktop/src/shell/makeActions.tsx"
+      ]
+    },
+    {
       "command": "edit.copy",
       "files": [
         "desktop/src/canvas/viewMenus.ts",
@@ -29681,6 +29824,7 @@
     {
       "command": "edit.pasteSpecial",
       "files": [
+        "desktop/src/functionEditor/PointPasteDialog.tsx",
         "desktop/src/shell/makeActions.tsx"
       ]
     },
@@ -29711,7 +29855,8 @@
     {
       "command": "edit.selection.get",
       "files": [
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/shell/makeActions.tsx"
       ]
     },
     {

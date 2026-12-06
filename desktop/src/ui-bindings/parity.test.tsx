@@ -532,6 +532,51 @@ async function surfaces(): Promise<Surface[]> {
     });
   }
 
+  // M6 C6.2b (05 §15; design note 10 §7): Paste Special with a copied keyframe on the clipboard.
+  const clipBefore = h.handlers['edit.clipboard.get'];
+  h.handlers['edit.clipboard.get'] = () =>
+    ok({ kind: 'motionPoint', itemCount: 1, items: [{ channel: 'position', point: {}, values: {} }] });
+  mark(h);
+  act(() => {
+    h.menu('edit.pasteSpecial', {});
+  });
+  const pointDialog = await screen.findByRole('dialog', { name: 'Paste Motion Point Properties' });
+  out.push(await settled('dialog:Paste Motion Point Properties', pointDialog));
+  act(() => {
+    pointDialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  if (clipBefore) h.handlers['edit.clipboard.get'] = clipBefore;
+  else delete h.handlers['edit.clipboard.get'];
+
+  // M6 C6.2b (05 §15): Cut Special on a selected peg in the staging context, the channels keyed on it.
+  const selectionBefore = h.handlers['edit.selection.get'];
+  const keysBefore = h.handlers['anim.key.list'];
+  h.handlers['edit.selection.get'] = () => ok({ context: 'staging', ids: ['el_peg'], kinds: ['element'] });
+  h.handlers['anim.key.list'] = () => ok({ keys: [{ frame: 1, channels: ['position', 'rotation'] }] });
+  // The scene tools chosen (the Camera view's clipboard commands act on the drawing with the drawing tools, SI-148).
+  act(() => {
+    h.event('anim.tool.changed', { tool: 'select' });
+  });
+  mark(h);
+  act(() => {
+    h.menu('edit.cutSpecial', {});
+  });
+  const channelDialog = await screen.findByRole('dialog', { name: 'Cut Channel Keys' });
+  out.push(await settled('dialog:Cut Channel Keys', channelDialog));
+  act(() => {
+    channelDialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  if (selectionBefore) h.handlers['edit.selection.get'] = selectionBefore;
+  else delete h.handlers['edit.selection.get'];
+  if (keysBefore) h.handlers['anim.key.list'] = keysBefore;
+  else delete h.handlers['anim.key.list'];
+
   // The confirmation sheet (M4 C4.4a, D-58): an agent's request asked in the app, two queued.
   const statusBefore = h.handlers['agent.server.status'];
   const pendingRequest = (n: number) => ({

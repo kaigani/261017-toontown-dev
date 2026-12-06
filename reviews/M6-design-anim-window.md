@@ -200,6 +200,59 @@ reason); OK sends `anim.point.paste {properties}` while the dialog stays open (E
 `again: true`. Cut Special opens the channel dialog and sends `anim.channel.cut`. Both dialogs get D-44 flows (OK,
 Cancel, Escape, Tab past the last control, a refusal then a corrected value).
 
+**As built (Paste Special on a motion point, step 6):**
+
+- **The kernel: the generic commands act on the point** (05 §15: "with a motion point selected, the generic clipboard
+  commands act on the point").
+  - `clip_context` (`edit_ops.rs`) decides the context. It switches to the point's (`functionEditor`) only when all
+    of these hold: no context is named, the focused context is Staging, the Motion tool is chosen and a motion point
+    is selected.
+  - `edit.cut`, `edit.copy`, `edit.delete`, `edit.paste`, `edit.pasteSpecial` and their prechecks use it.
+  - Cut Special keeps the focused context (`precheck_cut_special`), because it chooses the selected nodes' channels.
+  - The point commands `anim.point.copy`, `anim.point.paste` and `anim.path.point.remove` are agent-only now, since
+    the window reaches them through Edit. Their availability rows went with them.
+  - Kernel test: `c62a_motion_tool.rs` `the_generic_clipboard_commands_act_on_a_selected_motion_point`.
+- **The window: Paste Special with a motion point copied.**
+  - It reads the clipboard (`edit.clipboard.get {includeData}`). With a motion point on it, Paste Special opens
+    "Paste Motion Point Properties" (`functionEditor/PointPasteDialog.tsx`, model `pointPaste.ts`), which shows 05's
+    table grouped as Motion, Rotation and Scale.
+  - If the copied point is a control point (no values), the rotation and scale rows are disabled and give the reason.
+  - OK closes the dialog and sends `edit.pasteSpecial {options}` (`MotionPointPasteOptions`, 01 §12.4). Cancel sends
+    nothing. Another clipboard kind keeps the earlier path (the transfer dialog in a cell context).
+- **Two departures from the design above** (built on the proposal, F-69):
+  - OK closes the dialog before the command runs, the way the transfer dialogs' Paste Special does. The dialog does not
+    stay open while the command runs. A refusal is reported the way any command's is.
+  - Paste Special Again is the existing `useLast`. The kernel remembers the point options separately
+    (`pasteSpecialMotionPoint`), so no new parameter was added.
+- **Checks:**
+  - Vitest: `PointPasteDialog.test.tsx` (4 tests).
+  - The parity surface `dialog:Paste Motion Point Properties`.
+  - D-44 flows "Paste Motion Point Properties › OK" and "› Cancel" (`c43-d44-flows.py`). With the tension box off,
+    OK pastes the copied key's position and not its tension; Cancel changes nothing.
+  - The D-39 coverage names `pointPaste.submit` by the OK flow.
+
+**As built (Cut Special on pegs or elements, step 6):**
+
+- **When it applies.** Edit › Cut Special with no context named first reads the selection (`edit.selection.get {}`).
+  It applies when the read's context is staging and the selection is not empty. The one exception is the Camera view
+  with the drawing tools chosen: there the clipboard commands act on the drawing (SI-148, D-87; the kernel's
+  `resolve_edit_context`). The window repeats that one rule in `stagingCut` (`functionEditor/channelCut.ts`).
+- **The channels offered** are the ones keyed on the selected nodes: one `anim.key.list` per node, merged in the
+  kernel's channel order. A selected id that is not a node answers a refusal and is left out.
+- **The dialog** "Cut Channel Keys" (`functionEditor/ChannelCutDialog.tsx`) has one box per channel, all chosen at
+  first. OK needs at least one box chosen, and sends `anim.channel.cut {nodeIds, channels}`: one step, "Cut Special".
+  Cancel sends nothing.
+  - With no keys on the selected nodes, the dialog says so and OK is unavailable.
+  - In a cell context the transfer dialog is unchanged. In every other context `edit.cutSpecial` is sent unchanged.
+- **Not changed in the kernel.** `edit.cutSpecial` in the staging context still cuts the selected nodes, as `edit.cut`
+  does. The channel cut is its own command, `anim.channel.cut`. This is a question in the handoff.
+- **Checks:**
+  - Vitest: `ChannelCutDialog.test.tsx` (4 tests).
+  - The parity surface `dialog:Cut Channel Keys`.
+  - D-44 flows "Cut Channel Keys › OK" and "› Cancel". With the rotation box off, OK cuts the position keys and keeps
+    the rotation keys; Cancel changes nothing.
+  - `anim.channel.cut` is no longer deferred.
+
 ## 8. Tests and rows
 
 - **Vitest (built during the hold, run after it):** the plot's parse and draw (operation counts), its gestures (a drag

@@ -1196,7 +1196,7 @@ pub(crate) fn remove_point(
     undo = "Remove Motion Point",
     needs_project,
     example(title = "Remove Bob's last keyframe", params = r#"{"pointIds": ["scene:\"Intro\"/element:\"Bob\"/channel:\"position\"/key:\"24\""]}"#),
-    gui = "Motion path: remove point, Delete (05 §9.4 line 704, §9.6 lines 720-725) (M6 C6.2)",
+    agent_only = "the window removes a selected motion point through Edit › Delete (edit.delete acts on the point, 05 §15; M6 C6.2b); an agent names the points",
 )]
 pub(crate) fn anim_path_point_remove(cx: &mut Cx, p: PointRemoveParams) -> Result<PointRemoveResult, CommandError> {
     let doc = cx.document()?.clone();

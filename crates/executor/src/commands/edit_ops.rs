@@ -1707,7 +1707,7 @@ pub(crate) struct ClipResult {
     example(title = "Cut the peg Bob-P with what is attached to it", params = r#"{"context": "staging", "objectIds": ["scene:\"Intro\"/element:\"Bob-P\""]}"#),
 )]
 pub(crate) fn edit_cut(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     let clip = copy_content(cx, context, &picked, None)?;
@@ -1726,7 +1726,7 @@ pub(crate) fn edit_cut(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, Comm
     example(title = "Copy two cells of a column", params = r#"{"context": "xsheet", "objectIds": ["scene:#1/element:\"Bob\"/cell:#1", "scene:#1/element:\"Bob\"/cell:#2"]}"#),
 )]
 pub(crate) fn edit_copy(cx: &mut Cx, p: ObjectsParams) -> Result<ClipResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     let clip = copy_content(cx, context, &picked, None)?;
@@ -1753,7 +1753,7 @@ pub(crate) struct DeleteResult {
     example(title = "Clear the first cell of a column", params = r#"{"context": "xsheet", "objectIds": ["scene:#1/element:\"Bob\"/cell:#1"]}"#),
 )]
 pub(crate) fn edit_delete(cx: &mut Cx, p: ObjectsParams) -> Result<DeleteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let picked = pick(cx, context, p.object_ids)?;
     report_picked(cx, context, &picked);
     // Plain Delete clears cells in both views (01 §6.2, as built since M3; ruling E-17).
@@ -1794,7 +1794,7 @@ pub(crate) struct PasteParams {
     example(title = "Paste copied cells at frame 30 of a column", params = r#"{"context": "xsheet", "destination": {"elementId": "scene:#1/element:\"Bob\"", "frame": 30}}"#),
 )]
 pub(crate) fn edit_paste(cx: &mut Cx, p: PasteParams) -> Result<PasteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let clip = clipboard(cx)?;
     let dest = p.destination.unwrap_or_default();
     paste(cx, context, &clip, &dest, Special::None)
@@ -1825,7 +1825,7 @@ pub(crate) struct CutSpecialParams {
 
 #[command(
     id = "edit.cutSpecial",
-    precheck = precheck_cut,
+    precheck = precheck_cut_special,
     kind = action,
     label = "Cut Special",
     scopes = [edit],
@@ -1898,7 +1898,7 @@ pub(crate) struct PasteSpecialParams {
     gui = "Edit menu (M4)",
 )]
 pub(crate) fn edit_paste_special(cx: &mut Cx, p: PasteSpecialParams) -> Result<PasteResult, CommandError> {
-    let context = resolve_edit_context(cx, p.context);
+    let context = clip_context(cx, p.context);
     let clip = clipboard(cx)?;
     let dest = p.destination.unwrap_or_default();
     let motion = clip.kind == ClipboardKind::MotionPoint;
@@ -2269,9 +2269,9 @@ enum Use {
 /// work: [`pick`] (the selection of the context, or `objectIds`; the kinds a context edits; cells with exposure), then
 /// for a cut or a delete [`deletion_refusal`] (locked drawings and elements, the last camera). On the selection the
 /// result is computed once per selection list and document revision (`memo`); an empty selection is one lookup.
-fn precheck_use(cx: &Cx, v: &Value, how: Use) -> Result<(), CommandError> {
+fn precheck_use(cx: &Cx, v: &Value, how: Use, points: bool) -> Result<(), CommandError> {
     let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
-    let context = resolve_edit_context(cx, context);
+    let context = if points { clip_context(cx, context) } else { resolve_edit_context(cx, context) };
     let check = |ids: Option<Vec<String>>| -> Result<(), CommandError> {
         let picked = pick(cx, context, ids)?;
         match how {
@@ -2303,15 +2303,21 @@ fn precheck_use(cx: &Cx, v: &Value, how: Use) -> Result<(), CommandError> {
 }
 
 pub(crate) fn precheck_copy(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Copy)
+    precheck_use(cx, v, Use::Copy, true)
 }
 
 pub(crate) fn precheck_cut(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Cut)
+    precheck_use(cx, v, Use::Cut, true)
+}
+
+/// `edit.cutSpecial`: as `edit.cut`, on the selected nodes (Cut Special chooses their channels, 05 §15), never on a
+/// selected motion point.
+pub(crate) fn precheck_cut_special(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    precheck_use(cx, v, Use::Cut, false)
 }
 
 pub(crate) fn precheck_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
-    precheck_use(cx, v, Use::Delete)
+    precheck_use(cx, v, Use::Delete, true)
 }
 
 /// The clipboard's kind, read without decoding its items.
@@ -2412,7 +2418,27 @@ fn paste_refusal(cx: &Cx, context: EditContext, v: &Value) -> Result<(), Command
 
 fn paste_context(cx: &Cx, v: &Value) -> EditContext {
     let context = v.get("context").cloned().map_or(Ok(EditContext::Auto), serde_json::from_value).unwrap_or_default();
-    resolve_edit_context(cx, context)
+    clip_context(cx, context)
+}
+
+/// The context the clipboard commands and Delete act in (05 §15: "with a motion point selected, the generic clipboard
+/// commands act on the point"; M6 C6.2b, design note 10 §4): with no context named, the staging context with the Motion
+/// tool chosen and a motion point selected is the point's (`functionEditor`); otherwise the focused context. Select All
+/// and Cut Special keep the focused one (Cut Special chooses the selected nodes' channels).
+pub(crate) fn clip_context(cx: &Cx, c: EditContext) -> EditContext {
+    let resolved = resolve_edit_context(cx, c);
+    let point_selected = || {
+        selection_in(cx, EditContext::FunctionEditor).iter().any(|r| cx.resolve_as(r, ObjectType::MotionPoint).is_ok())
+    };
+    if c == EditContext::Auto
+        && resolved == EditContext::Staging
+        && cx.ui().shell().scene_tool == "motion"
+        && point_selected()
+    {
+        EditContext::FunctionEditor
+    } else {
+        resolved
+    }
 }
 
 /// `edit.paste`: [`paste_refusal`].

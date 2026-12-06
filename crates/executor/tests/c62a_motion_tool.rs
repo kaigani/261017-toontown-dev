@@ -438,3 +438,26 @@ fn the_scene_answer_names_the_selected_motion_points() {
     ok(&h, "edit.selection.set", json!({"context": "functionEditor", "ids": []}));
     assert_eq!(selection(&h), json!([]));
 }
+
+/// C6.2b, design note 10 §4 (05 §15: "with a motion point selected, the generic clipboard commands act on the point"):
+/// with the Motion tool chosen and a motion point selected, Edit › Copy and Delete in a scene view (no context named)
+/// act on the point; with another scene tool they act on the selected elements, as before; a context named is kept.
+#[test]
+fn the_generic_clipboard_commands_act_on_a_selected_motion_point() {
+    let h = ready(6);
+    ok(&h, "window.panel.set", json!({"panelId": "topView", "visible": true, "focus": true}));
+    let (control, _) = drawn_point(&h, "topView", "control", None);
+    ok(&h, "anim.path.point.select", json!({"pointIds": [control.clone()], "moveCurrentFrame": false}));
+    let copied = ok(&h, "edit.copy", json!({}));
+    assert_eq!(copied["clipboard"]["kind"], "motionPoint", "{copied}");
+    // A context named is kept: the staging context copies the selected element.
+    let named = ok(&h, "edit.copy", json!({"context": "staging"}));
+    assert_eq!(named["clipboard"]["kind"], "elements", "{named}");
+    let before = points(&h).len();
+    ok(&h, "edit.delete", json!({}));
+    assert_eq!(points(&h).len(), before - 1, "Delete removed the selected point");
+    // Another scene tool: the elements again.
+    ok(&h, "anim.tool.set", json!({"tool": "select"}));
+    let elements = ok(&h, "edit.copy", json!({}));
+    assert_eq!(elements["clipboard"]["kind"], "elements", "{elements}");
+}

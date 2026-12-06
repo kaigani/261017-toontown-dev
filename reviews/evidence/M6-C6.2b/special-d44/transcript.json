@@ -1,0 +1,94 @@
+[
+  {
+    "check": "D-44 Paste Motion Point Properties \u203a OK: the choice sends exactly its commands and has its effect (05 \u00a715; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "edit.pasteSpecial",
+          "must": {
+            "options": "<predicate>"
+          },
+          "absent": []
+        }
+      ],
+      "sent": [
+        {
+          "command": "edit.pasteSpecial",
+          "params": {
+            "options": {
+              "x": true,
+              "y": true,
+              "z": true,
+              "tension": false,
+              "continuity": true,
+              "bias": true,
+              "angle": true,
+              "rotationPivot": true,
+              "scaleX": true,
+              "scaleY": true,
+              "scalePivot": true
+            }
+          }
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Paste Motion Point Properties \u203a Cancel: the choice sends exactly its commands and has its effect (05 \u00a715; spec/01_application_shell.md:1100)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Channel Keys \u203a OK: the choice sends exactly its commands and has its effect (05 \u00a715; spec/05_scene_planning.md:1308)",
+    "ok": true,
+    "detail": {
+      "expected": [
+        {
+          "command": "anim.channel.cut",
+          "must": {
+            "nodeIds": [
+              "el_01K7JJN800P9VKF1GA1AY1SERD"
+            ],
+            "channels": [
+              "position"
+            ]
+          },
+          "absent": []
+        }
+      ],
+      "sent": [
+        {
+          "command": "anim.channel.cut",
+          "params": {
+            "nodeIds": [
+              "el_01K7JJN800P9VKF1GA1AY1SERD"
+            ],
+            "channels": [
+              "position"
+            ]
+          }
+        }
+      ],
+      "exact": true,
+      "effect": true
+    }
+  },
+  {
+    "check": "D-44 Cut Channel Keys \u203a Cancel: the choice sends exactly its commands and has its effect (05 \u00a715; spec/05_scene_planning.md:1308)",
+    "ok": true,
+    "detail": {
+      "expected": [],
+      "sent": [],
+      "exact": true,
+      "effect": true
+    }
+  }
+]
