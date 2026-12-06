@@ -412,4 +412,38 @@ describe('the plot gestures (F-99, F-101)', () => {
       'rotation — el_bob',
     );
   });
+
+  it('F-101 step 2: the motion path shows the curve type selector with no type enabled (it has none)', async () => {
+    plotNow = answer({ channel: 'position', projection: 'x' });
+    const h = createScriptedHost({
+      'app.state.get': () => ok(STATE),
+      'anim.functionEditor.get': () =>
+        ok({
+          nodeId: 'el_bob',
+          channel: 'position',
+          projection: 'x',
+          selectedFrames: [],
+          syncFrame: false,
+          view: VIEW,
+        }),
+      'anim.function.list': () =>
+        ok({ channels: [{ channel: 'position', curveType: null, keyCount: 3, allowedCurveTypes: [] }] }),
+      function_plot: () => plotNow,
+    });
+    render(
+      <HostProvider api={createHostApi(h)}>
+        <App floatPanel="functionEditor" />
+      </HostProvider>,
+    );
+    const select = await waitFor(() => {
+      const e = document.querySelector('[data-tt-id="functionEditor.curveType"]');
+      if (!(e instanceof HTMLSelectElement)) throw new Error('no curve type selector');
+      return e;
+    });
+    // Disabled, a placeholder that sends nothing: no type can be chosen for the path.
+    expect(select.disabled).toBe(true);
+    expect(select.value).toBe('');
+    expect(select.getAttribute('data-tt-gui-only')).toBe('placeholder');
+    expect([...select.options].map((o) => o.value)).toEqual(['']);
+  });
 });

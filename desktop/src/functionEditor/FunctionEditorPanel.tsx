@@ -702,6 +702,22 @@ export function FunctionEditorPanel() {
               ))}
             </select>
           )}
+          {/* The curve type selector (05 line 830: only the types allowed for the channel are enabled). The motion path
+              has no curve type (`anim.function.list`: null, no type allowed; its points' TCB shape it, 05 §9): the
+              selector is shown disabled, a placeholder that sends nothing (F-101 step 2). */}
+          {listed && !listed.curveType && (
+            <select
+              aria-label="Curve type"
+              data-tt-role="list"
+              data-tt-id="functionEditor.curveType"
+              data-tt-gui-only="placeholder"
+              value=""
+              disabled
+              title="The motion path has no curve type: its points' tension, continuity and bias shape it"
+            >
+              <option value="">none</option>
+            </select>
+          )}
           {listed?.curveType && (
             <select
               aria-label="Curve type"

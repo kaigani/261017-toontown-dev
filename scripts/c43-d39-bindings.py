@@ -5803,6 +5803,131 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                               "with anim.path.point.set itself",
                  "family": "scene"})
 
+    # ----- Ruling F-101 item 3: the seven observations of live A, each reproduced with real input on the fixed build ----
+    def header_text():
+        return t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.header\"]')?.textContent ?? null")
+
+    # Step 1 (05 line 823): the peg selected and shown, then deleted by an agent (the setup's last step). What the editor
+    # shows then, and that its header names it (not an id).
+    def peg_deleted_by_agent():
+        async def go():
+            await editor_shown(9)()
+            await cmd("edit.selection.set", {"context": "staging", "ids": [ctx["p"]]})
+            await asyncio.sleep(0.4)
+            ctx["deletedName"] = (await cmd("element.get", {"elementId": ctx["p"]})).get("name")
+            await cmd("element.delete", {"elementIds": [ctx["p"]]})
+            await asyncio.sleep(1.0)
+        return go
+
+    async def after_delete_state():
+        g = (await run("anim.functionEditor.get", {})).get("result") or {}
+        node = g.get("nodeId")
+        name = (await cmd("element.get", {"elementId": node})).get("name") if node else None
+        sel = await cmd("edit.selection.get", {"context": "staging"})
+        cur = (await cmd("app.state.get", {})).get("currentElement") or {}
+        return {"header": header_text(), "node": node, "name": name, "deleted": ctx.get("deletedName"),
+                "staging": sorted(sel.get("ids") or []), "current": cur.get("id") if isinstance(cur, dict) else cur}
+
+    async def read_only(_ctx=None):
+        await asyncio.sleep(0.2)
+        return "nothing pressed: the state the setup left is read"
+
+    rows.append({"name": "Function editor › after an agent deletes the selected peg, the header names the node shown",
+                 "spec": "05 lines 822-823; design note 6 §4 (the current element when nothing is selected); F-101 step 1",
+                 "action": ("none",), "custom": read_only, "expect": None,
+                 "sentMatch": lambda sent, before: sent == [], "label": None, "setup": peg_deleted_by_agent(),
+                 "state": after_delete_state,
+                 "effect": lambda b, a, k: (a["staging"] == [] and a["name"] is not None
+                                            and a["header"] is not None and a["header"].endswith(" — " + a["name"])
+                                            and a["name"] != a["deleted"]),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the header is the window's text; an agent reads anim.functionEditor.get", "family": "scene"})
+
+    # Step 2 (05 line 830): the motion path's curve type selector is shown with every type disabled (the path has no
+    # curve type: anim.function.list answers null and no allowed type).
+    async def path_selector_state():
+        sel = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"functionEditor.curveType\"]');"
+                       " return e ? {disabled: e.disabled, value: e.value, options: [...e.options].map(o =>"
+                       " [o.value, o.disabled])} : null; })()")
+        listed = (await run("anim.function.list", {"nodeId": ctx["p"]})).get("result") or {}
+        pos = next((c for c in listed.get("channels") or [] if c.get("channel") == "position"), {}) or {}
+        return {"selector": sel, "curveType": pos.get("curveType"), "allowed": pos.get("allowedCurveTypes")}
+
+    rows.append({"name": "Function editor › the motion path's curve type selector (shown, no type enabled)",
+                 "spec": f"05 line 830; {spec_line('anim.function.list')}; F-101 step 2",
+                 "action": ("none",), "custom": read_only, "expect": None,
+                 "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "setup": projection_shown(select_control=False), "state": path_selector_state,
+                 "effect": lambda b, a, k: (a["selector"] is not None and a["selector"]["disabled"] is True
+                                            and a["curveType"] is None and a["allowed"] == []
+                                            and [o[0] for o in a["selector"]["options"]] == [""]),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the selector is the window's control; an agent reads anim.function.list", "family": "scene"})
+
+    # Step 8: with Sync off, a real click on the key at frame 1 selects it (the editor's selected frames).
+    def on_key_1(v):
+        x, y = key_at(v, 1)
+        return [(x, y), (x, y)]
+
+    rows.append({"name": "Function editor › plot: with Sync off, a click on a key selects it",
+                 "spec": f"{spec_line('edit.selection.set')}; 05 §11.3 (Select tool: click a key); F-101 step 8",
+                 "action": ("none",), "custom": plot_gesture(on_key_1, (), "a real click"),
+                 "expect": (lambda: ("edit.selection.set", {}))(),
+                 "sentMatch": one("edit.selection.set", lambda q: q.get("context") == "functionEditor"
+                                  and len(q.get("ids") or []) == 1),
+                 "label": None, "setup": editor_shown(9), "state": editor_full,
+                 "effect": lambda b, a, k: b["sync"] is False and b["selected"] == [9] and a["selected"] == [1],
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "a click on the plot is the person's real input at the plot's pixels; an agent selects with "
+                              "edit.selection.set",
+                 "family": "scene"})
+
+    # Step 10 (05 line 858): a real vertical drag of the keyframe at 12 in the X projection moves its X.
+    def key12_up(v):
+        x, y = key_at(v, 12)
+        return [(x, y), (x, y - 8), (x, y - 16), (x, y - 24)]
+
+    async def key12_state():
+        pts = (await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or []
+        k = next((q for q in pts if q.get("kind") == "key" and q.get("frame") == 12), None) or {}
+        return {"x": k.get("x"), "y": k.get("y"), "kinds": [q.get("kind") for q in pts]}
+
+    rows.append({"name": "Function editor › plot: a keyframe's vertical drag in a path projection moves its coordinate",
+                 "spec": "05 lines 857-858; F-101 step 10", "action": ("none",), "custom": plot_gesture(key12_up),
+                 "expect": None,
+                 "sentMatch": lambda sent, before: (len(sent) == 1 and sent[0].get("command") in
+                                                    ("anim.function.key.set", "anim.path.point.set")),
+                 "undoOf": "anim.function.key.set", "setup": projection_shown(select_control=False),
+                 "state": key12_state,
+                 "effect": lambda b, a, k: a["x"] != b["x"] and a["y"] == b["y"] and a["kinds"] == b["kinds"],
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "a drag on the plot is the person's real input; an agent sets the key with its command",
+                 "family": "scene"})
+
+    # Step 13 (05 lines 696, 702): on the Motion point page, Lock in time unticked (the key becomes a control point),
+    # then a real drag of the Tension slider: the point's tension changes.
+    def unticked_page():
+        async def go():
+            await point_page("key")()
+            # The reviewer's first step, by real input: a click on Lock in time (the key becomes a control point).
+            t.click("properties.motionPoint.lockInTime")
+            await asyncio.sleep(1.0)
+        return go
+
+    async def untick_then_tension():
+        how = await slider_at("properties.motionPoint.tension", 0.8)()
+        await asyncio.sleep(0.8)
+        return f"(Lock in time unticked by a real click in the setup) {how}"
+
+    rows.append({"name": "Properties › Motion point page: Lock in time unticked, then the Tension slider changes the path",
+                 "spec": f"{spec_line('anim.path.point.set')}; 05 lines 696, 702; F-101 step 13",
+                 "action": ("none",), "custom": untick_then_tension, "expect": None,
+                 "sentMatch": one("anim.path.point.set", lambda q: isinstance(q.get("tension"), (int, float))),
+                 "undoOf": "anim.path.point.set", "setup": unticked_page(), "state": point_state,
+                 "effect": lambda b, a, k: (b["kind"] == "control" and a["kind"] == "control"
+                                            and (a["tension"] or 0) != (b["tension"] or 0)),
+                 "disabled": None, "osOnly": True, "mcpReason": c62b_reason, "family": "scene"})
+
     # F-101 item 1 (01 line 495: "Cancelling an interaction (for example Escape during a drag) records nothing"): a real
     # press held on the plot, a real move, a real Escape with the button down, the real release: nothing is sent.
     def plot_escape(points_of, mods=()):

@@ -10340,6 +10340,11 @@
       "reason": "navigate"
     },
     {
+      "id": "functionEditor.curveType",
+      "surface": "float:functionEditor:path",
+      "reason": "placeholder"
+    },
+    {
       "id": "functionEditor.reshapePreset",
       "surface": "float:functionEditor:path",
       "reason": "typing"
