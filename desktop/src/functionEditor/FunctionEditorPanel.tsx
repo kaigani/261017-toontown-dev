@@ -13,7 +13,7 @@
 // - the handle angle and length fields, a control point's selection and value, Lock in time, the pan tool, the readout,
 //   and the editing panel's and tool bars' show / hide and side (item 7);
 // - Escape and a lost capture cancel every plot gesture: nothing committed, the preview cleared (item 8; F-101 item 1).
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { distanceField, useDistanceUnits } from '../panels/useDistanceUnits';
 import { AXES, tidy, UNIT_FACTOR, type Axis } from '../panels/transformModel';
@@ -37,7 +37,7 @@ import {
   type Grabbed,
   type ListedChannel,
 } from './editor';
-import { drawPlot, frameAt, hitTest, parsePlot, plotSummary, valueAt, type Plot, type PlotHit } from './plot';
+import { atFrame, drawPlot, frameAt, hitTest, parsePlot, plotSummary, valueAt, type Plot, type PlotHit } from './plot';
 
 interface Grab {
   readonly hit: PlotHit;
@@ -87,6 +87,9 @@ export function FunctionEditorPanel() {
   const [panned, setPanned] = useState<{ key: string; window: PlotWindow } | null>(null);
   // The readout (05 line 838): the frame and value under the pointer.
   const [hover, setHover] = useState<{ frame: number; value: number } | null>(null);
+  // The current frame as the newest state notice tells it (F-102 item 7: the line follows playback and is right after
+  // stop; the kernel sends no other notice of a frame change, and a plot read per playback frame is not needed for it).
+  const [frameNow, setFrameNow] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const grab = useRef<Grab | null>(null);
@@ -95,7 +98,7 @@ export function FunctionEditorPanel() {
   const stateSeq = useRef(0);
   const listSeq = useRef(0);
   // What is shown: nothing when the editor shows nothing.
-  const shownPlot = state ? plot : null;
+  const shownPlot = useMemo(() => (state && plot ? atFrame(plot, frameNow) : null), [state, plot, frameNow]);
   const shownChannels = state ? channels : [];
   // The static offset of the plot shown (05 line 836), from its own answer; null: unknown.
   const offset = shownPlot ? shownPlot.staticOffset : null;
@@ -126,6 +129,9 @@ export function FunctionEditorPanel() {
         if (e.name === 'shell.functionEditor') {
           stateSeq.current++;
           setState(editorStateOf(e.payload));
+        } else if (e.name === 'app.state.changed') {
+          const f = (e.payload as { state?: { frame?: unknown } } | null)?.state?.frame;
+          if (typeof f === 'number') setFrameNow(f);
         } else if (e.name === 'doc.changed' || e.name === 'app.context.changed') setRevision((r) => r + 1);
       })
       .then((u) => {
@@ -723,7 +729,7 @@ export function FunctionEditorPanel() {
             data-tt-command="anim.function.key.add"
             onClick={() =>
               void run('anim.function.key.add', {
-                frame: state.selectedFrames[0] ?? plot?.currentFrame.frame ?? 1,
+                frame: state.selectedFrames[0] ?? shownPlot?.currentFrame.frame ?? 1,
               })
             }
           >
@@ -871,7 +877,7 @@ export function FunctionEditorPanel() {
             }}
             data-tt-role="canvas"
             data-tt-id="functionEditor.plot"
-            {...(plot ? { 'data-tt-value': plotSummary(plot) } : {})}
+            {...(shownPlot ? { 'data-tt-value': plotSummary(shownPlot) } : {})}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}

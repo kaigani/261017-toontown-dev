@@ -326,4 +326,37 @@ describe('the plot gestures (F-99, F-101)', () => {
       });
     });
   });
+
+  it('F-102 item 7: the current-frame line follows playback (newest notice wins) and is right after stop', async () => {
+    const h = await mount();
+    const summary = () =>
+      JSON.parse(canvas().getAttribute('data-tt-value') ?? '{}') as { current?: number };
+    expect(summary().current).toBe(5);
+    const reads = () => h.sent.filter((s) => s.command === 'function_plot').length;
+    const before = reads();
+    expect(before).toBeGreaterThan(0);
+    for (const frame of [6, 7, 8, 9]) {
+      act(() => {
+        h.event('app.state.changed', {
+          changed: ['frame', 'playback'],
+          state: { ...STATE, frame, playback: { playing: true } },
+        });
+      });
+    }
+    await waitFor(() => {
+      expect(summary().current).toBe(9);
+    });
+    // The line follows the notices without a plot read per frame.
+    expect(reads()).toBe(before);
+    // The stop's notice: the line is at the frame playback stopped on.
+    act(() => {
+      h.event('app.state.changed', {
+        changed: ['playback'],
+        state: { ...STATE, frame: 12, playback: { playing: false } },
+      });
+    });
+    await waitFor(() => {
+      expect(summary().current).toBe(12);
+    });
+  });
 });

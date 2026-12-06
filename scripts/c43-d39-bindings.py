@@ -5780,6 +5780,49 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                               "the plot read's frames and values",
                  "family": "scene"})
 
+    # Ruling F-102 item 7 (C62B-R1B-07; design note 10 §3, 05 line 837): the function editor shown, Loop on; a real
+    # click on Play, the plot's current-frame line read five times while playing, a real click on Stop. The line moved
+    # with playback (at least three frames seen) and after stop it is at the kernel's current frame.
+    seen_lines: dict = {}
+
+    def plot_current():
+        v = json.loads(t.cdp.js("document.querySelector('[data-tt-id=\"functionEditor.plot\"]')"
+                                "?.getAttribute('data-tt-value') ?? 'null'") or "null") or {}
+        return v.get("current")
+
+    async def editor_playing():
+        await editor_shown(9)()
+        await cmd("playback.loop.set", {"enabled": True})
+        await asyncio.sleep(0.4)
+
+    async def play_flow():
+        seen_lines["during"] = []
+        t.click("mainToolbar.playStop")
+        for _ in range(5):
+            await asyncio.sleep(0.3)
+            seen_lines["during"].append(plot_current())
+        t.click("mainToolbar.playStop")
+        await asyncio.sleep(1.0)
+        return f"a real click on Play, the line read while playing ({seen_lines['during']}), a real click on Stop"
+
+    async def line_state():
+        st = await cmd("app.state.get", {})
+        return {"line": plot_current(), "frame": st.get("frame"), "during": list(seen_lines.get("during") or [])}
+
+    rows.append({"name": "Function editor › the current-frame line follows playback and is right after stop",
+                 "spec": "design note 10 §3; 05 line 837; ruling F-102 item 7", "action": ("none",), "custom": play_flow,
+                 "expect": None,
+                 "sentMatch": lambda sent, before: [c.get("command") for c in sent
+                                                    if str(c.get("command", "")).startswith("playback.")]
+                 == ["playback.start", "playback.stop"],
+                 "label": None, "setup": editor_playing, "state": line_state,
+                 "effect": lambda b, a, k: (len({f for f in a["during"] if f is not None}) >= 3
+                                            and a["line"] == a["frame"]),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the line is the window's drawing during the person's playback; an agent reads the frame "
+                              "with app.state.get",
+                 "family": "scene"})
+
     # The camera page (05 §12.3): a camera of the peg fixture, its Element page chosen by a real click on the tab.
     def camera_page():
         async def go():

@@ -162,6 +162,15 @@ export function frameAt(plot: Plot, x: number): number {
   return plot.width > 0 ? from + ((to - from) * x) / plot.width : from;
 }
 
+/** The plot with its current-frame line at `frame` (the newest frame the window was told of; F-102 item 7: the line
+ *  follows playback without a plot read per frame). The same plot when the frame is unknown or already the answer's. */
+export function atFrame(plot: Plot, frame: number | null): Plot {
+  if (frame === null || frame === plot.currentFrame.frame) return plot;
+  const [from, to] = plot.frames;
+  const x = to > from ? ((frame - from) * plot.width) / (to - from) : 0;
+  return { ...plot, currentFrame: { frame, x } };
+}
+
 /** The value at a plot row (the answer's value range, y down). */
 export function valueAt(plot: Plot, y: number): number {
   const [lo, hi] = plot.values;
@@ -333,6 +342,7 @@ export function plotSummary(p: Plot): string {
   }
   return JSON.stringify({
     channel: p.channel,
+    current: p.currentFrame.frame,
     frames: p.frames,
     values: p.values,
     keys: p.keys.map((k) => ({ frame: k.frame, at: k.at, left: k.left, right: k.right })),
