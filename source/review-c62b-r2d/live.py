@@ -163,7 +163,7 @@ async def test(t,n):
    def dialog():return js("[...document.querySelectorAll('[data-tt-id^=\"pointPaste\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,checked:e.checked,disabled:e.disabled}))")
    if n==24:
     D.choose_menu(['Edit']);out['freshAgainEnabled']=D.native_enabled(['Edit','Paste Special Again']);old.key(0x1b)
-   await select(1);old.key(0x43,0x11);await select(10);out['target']=await c('anim.node.options.get',{'nodeId':pg2});D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['dialog']=dialog()
+   await select(1);old.key(0x43,0x11);await select(10);out['target']=await c('anim.node.get',{'nodeId':pg2});D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['dialog']=dialog()
    for it in dialog():
     if it.get('checked') and it['id']!='pointPaste.x':click(it['id'])
    click('pointPaste.submit');await asyncio.sleep(.5);await state('paste X')
