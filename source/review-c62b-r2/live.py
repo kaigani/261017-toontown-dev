@@ -81,7 +81,7 @@ async def test(t,n):
    elif n==3:
     await choose('functionEditor.channel','position');await choose('functionEditor.channel','rotation');out['fullplot']=fullplot();await snap('picked rotation')
    elif n==4:
-    cid=cam.get('cameraId') or cam.get('elementIds',[None])[0];await c('edit.selection.set',{'context':'staging','ids':[cid]});await asyncio.sleep(.7);await choose('functionEditor.channel','rotation');await snap('static camera');await c('anim.camera.set',{'cameraId':cid,'fovMode':'dynamic'});await asyncio.sleep(.6);await choose('functionEditor.channel','fov');await snap('dynamic camera')
+    cid=cam.get('cameraId') or cam.get('elementIds',[None])[0];await c('anim.camera.set',{'cameraId':cid,'fovMode':'static'});await c('edit.selection.set',{'context':'staging','ids':[cid]});await asyncio.sleep(.7);await choose('functionEditor.channel','rotation');out['staticCamera']=await c('anim.camera.get',{'cameraId':cid});out['staticChannels']=await c('anim.function.list',{'nodeId':cid});await snap('static camera');await c('anim.camera.set',{'cameraId':cid,'fovMode':'dynamic'});await asyncio.sleep(.6);await choose('functionEditor.channel','fov');await snap('dynamic camera')
    elif n==5:
     await choose('functionEditor.curveType','spline');await snap('type changed');await undo('undo type')
    elif n in [6,20]:
