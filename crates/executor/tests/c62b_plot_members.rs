@@ -149,3 +149,23 @@ fn a_control_points_preview_is_its_committed_move() {
         .unwrap_err();
     assert_eq!(e.code, "arg.invalid");
 }
+
+/// Ruling F-104 item 1 (05 lines 829, 831: the pivot path's projection, "pivot X or Y"): a pivot projection plots the
+/// effective pivot, the static pivot plus the animated one (05 §2.3), as a motion path projection plots the effective
+/// position: its `staticOffset` is the static pivot's coordinate and the keys carry it.
+#[test]
+fn a_pivot_projection_plots_the_static_pivot_plus_the_animated_one() {
+    let h = fixture();
+    let peg = ok(&h, "element.create", json!({"type": "peg", "name": "PivotPeg"}))["elementIds"][0].clone();
+    ok(&h, "anim.transform.set", json!({"nodeIds": [peg], "target": "static", "pivot": {"x": 1.5, "y": -0.5}}));
+    for (f, v) in [(1, 0.0), (10, 2.0)] {
+        ok(&h, "anim.function.key.add", json!({"nodeId": peg, "channel": "pivot.x", "frame": f, "value": v}));
+        ok(&h, "anim.function.key.add", json!({"nodeId": peg, "channel": "pivot.y", "frame": f, "value": v}));
+    }
+    for (channel, off) in [("pivot.x", 1.5), ("pivot.y", -0.5)] {
+        let p = plot(&h, json!({"nodeId": peg, "channel": channel, "width": 300, "height": 120}));
+        assert_eq!(p["staticOffset"].as_f64(), Some(off), "{channel}: {p}");
+        let values: Vec<f64> = p["keys"].as_array().unwrap().iter().map(|k| k["value"].as_f64().unwrap()).collect();
+        assert_eq!(values, vec![off, 2.0 + off], "{channel}: the keys carry the offset");
+    }
+}

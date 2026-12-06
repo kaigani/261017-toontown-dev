@@ -827,16 +827,39 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
 /// The static offset's coordinate a path projection's plot adds to the animated value (05 line 836); 0 for another
 /// channel or a node without static values.
 fn projection_offset(cx: &Cx, node: &Id, channel: &str, projection: &str) -> Result<f64, CommandError> {
-    if channel != PATH {
+    // The pivot path's projections (ruling F-104 item 1; 05 lines 829, 831): the animated pivot adds to the static
+    // pivot (05 §2.3), so its plot is the effective pivot too: the element's rotation pivot when it rotates about it,
+    // else its scale pivot; a peg's or skeleton's pivot; a camera has none.
+    let pivot_axis = match channel {
+        "pivot.x" => Some(0),
+        "pivot.y" => Some(1),
+        _ => None,
+    };
+    if channel != PATH && pivot_axis.is_none() {
         return Ok(0.0);
+    }
+    let data = super::anim_common::data_of(cx.document()?, node, &mut super::timing::Budget::new("the function plot"))?;
+    let Some(s) = data.statics else { return Ok(0.0) };
+    if let Some(axis) = pivot_axis {
+        let pivot = match s.pivots {
+            tt_model::entities::element::PivotSet::Camera => [0.0, 0.0],
+            tt_model::entities::element::PivotSet::Element => {
+                if s.rotate_about_pivot {
+                    s.rotation_pivot
+                } else {
+                    s.scale_pivot
+                }
+            }
+            _ => s.pivot,
+        };
+        return Ok(pivot[axis]);
     }
     let axis = match projection {
         "x" => 0,
         "y" => 1,
         _ => 2,
     };
-    let data = super::anim_common::data_of(cx.document()?, node, &mut super::timing::Budget::new("the function plot"))?;
-    Ok(data.statics.map_or(0.0, |s| s.position[axis]))
+    Ok(s.position[axis])
 }
 
 /// A plot coordinate to 1/1000 pixel (stable answers).
