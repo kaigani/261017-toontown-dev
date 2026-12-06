@@ -5,6 +5,7 @@
 //! parameters. Every other spec A entry has a generated declaration (`tt_registry::declared`, ADR-0013 §1).
 
 pub(crate) mod agent;
+pub(crate) mod anim_bone;
 pub(crate) mod anim_camera;
 pub(crate) mod anim_clipboard;
 pub(crate) mod anim_common;
@@ -521,6 +522,12 @@ pub(crate) static ALL: &[&Command] = &[
     &anim_record::ANIM_RECORD_RUN,
     &anim_record::ANIM_RECORD_COMPLETED,
     &anim_camera::ANIM_CAMERA_SELECT,
+    // M6 C6.3a (design note 11 §3): bones and skeletons.
+    &anim_bone::ANIM_SKELETON_CREATE,
+    &anim_bone::ANIM_SKELETON_GET,
+    &anim_bone::ANIM_BONE_CREATE,
+    &anim_bone::ANIM_BONE_REST_SET,
+    &anim_bone::ANIM_BONE_POSE_SET,
     &anim_clipboard::ANIM_POINT_COPY,
     &anim_clipboard::ANIM_POINT_PASTE,
     &anim_clipboard::ANIM_CHANNEL_COPY,
