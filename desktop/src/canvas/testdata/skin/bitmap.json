@@ -1,0 +1,82 @@
+{
+  "generation": "3",
+  "rev": "7",
+  "drawingId": "01K7SK1NDRAW1NG00000000000",
+  "elementId": "01K7SK1NE1EMENT00000000000",
+  "skeletonId": "01K7SKE1ET0N00000000000000",
+  "quality": 0,
+  "stamp": "0102030405060708",
+  "boneCount": 2,
+  "bounds": [
+    -40.0,
+    -20.0,
+    40.0,
+    20.0
+  ],
+  "slots": [
+    {
+      "id": "banks/bk_1/dr_1/node.png",
+      "kind": "texture",
+      "rgba": [
+        90,
+        120,
+        200,
+        255
+      ]
+    }
+  ],
+  "records": [
+    {
+      "kind": "bitmap",
+      "width": 8,
+      "height": 4,
+      "quad": [
+        -40.0,
+        20.0,
+        0.0,
+        20.0,
+        0.0,
+        -20.0,
+        -40.0,
+        -20.0
+      ],
+      "imageId": "banks/bk_1/dr_1/node.png",
+      "slot": 0
+    },
+    {
+      "kind": "bitmap",
+      "width": 8,
+      "height": 4,
+      "quad": [
+        0.0,
+        20.0,
+        40.0,
+        20.0,
+        40.0,
+        -20.0,
+        0.0,
+        -20.0
+      ],
+      "imageId": "banks/bk_1/dr_1/node.png",
+      "slot": 0
+    }
+  ],
+  "weights": [
+    1.0,
+    0.0,
+    0.25,
+    0.75,
+    0.25,
+    0.75,
+    0.25,
+    0.75,
+    0.25,
+    0.75,
+    0.25,
+    0.75,
+    0.25,
+    0.75,
+    0.0,
+    0.0
+  ]
+}

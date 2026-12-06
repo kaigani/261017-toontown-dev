@@ -1,0 +1,66 @@
+[
+  {
+    "file": "vector.ttsk",
+    "rule": null
+  },
+  {
+    "file": "bitmap.ttsk",
+    "rule": null
+  },
+  {
+    "file": "corrupt/S1-magic.ttsk",
+    "rule": "S1"
+  },
+  {
+    "file": "corrupt/S2-major.ttsk",
+    "rule": "S2"
+  },
+  {
+    "file": "corrupt/S3-header-length.ttsk",
+    "rule": "S3"
+  },
+  {
+    "file": "corrupt/S3-short-header.ttsk",
+    "rule": "S3"
+  },
+  {
+    "file": "corrupt/S4-no-bones.ttsk",
+    "rule": "S4"
+  },
+  {
+    "file": "corrupt/S4-vertex-count.ttsk",
+    "rule": "S4"
+  },
+  {
+    "file": "corrupt/S5-truncated-weights.ttsk",
+    "rule": "S5"
+  },
+  {
+    "file": "corrupt/S5-trailing-bytes.ttsk",
+    "rule": "S5"
+  },
+  {
+    "file": "corrupt/S6-not-normalised.ttsk",
+    "rule": "S6"
+  },
+  {
+    "file": "corrupt/S8-quality.ttsk",
+    "rule": "S8"
+  },
+  {
+    "file": "corrupt/S9-weight-above-one.ttsk",
+    "rule": "S9"
+  },
+  {
+    "file": "corrupt/S9-non-finite-weight.ttsk",
+    "rule": "S9"
+  },
+  {
+    "file": "corrupt/S10-element-id.ttsk",
+    "rule": "S10"
+  },
+  {
+    "file": "corrupt/S10-skeleton-id.ttsk",
+    "rule": "S10"
+  }
+]

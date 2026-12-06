@@ -641,14 +641,21 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
     for v in d.bounds {
         out.extend_from_slice(&v.to_le_bytes());
     }
-    for s in &d.slots {
+    write_body(&mut out, &d.slots, &d.records)?;
+    Ok(out)
+}
+
+/// The colour table and the records (§3, §4), shared by TTRD and TTSK (§18).
+pub(crate) fn write_body(out: &mut Vec<u8>, slots: &[Slot], records: &[Record]) -> Result<(), EncodeError> {
+    let fit = |n: usize, what: &str| u32::try_from(n).map_err(|_| EncodeError(format!("{what}: {n}")));
+    for s in slots {
         let len = u16::try_from(s.id.len()).map_err(|_| EncodeError("colour id length".into()))?;
         out.extend_from_slice(&len.to_le_bytes());
         out.push(s.kind.code());
         out.push(0);
         out.extend_from_slice(&s.rgba);
         out.extend_from_slice(s.id.as_bytes());
-        pad4(&mut out);
+        pad4(out);
     }
     let mesh = |out: &mut Vec<u8>, vertices: &[Vertex], indices: &[u32]| -> Result<(), EncodeError> {
         out.extend_from_slice(&fit(vertices.len(), "vertices")?.to_le_bytes());
@@ -664,7 +671,7 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
         }
         Ok(())
     };
-    for r in &d.records {
+    for r in records {
         let start = out.len();
         let (kind, len) = match r {
             Record::Solid { .. } => (KIND_SOLID, record_len(r)),
@@ -675,7 +682,7 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
         out.extend_from_slice(&0u16.to_le_bytes());
         out.extend_from_slice(&fit(len, "record length")?.to_le_bytes());
         match r {
-            Record::Solid { vertices, indices } => mesh(&mut out, vertices, indices)?,
+            Record::Solid { vertices, indices } => mesh(out, vertices, indices)?,
             Record::Gradient { radial, drawing_to_unit, stops, vertices, indices } => {
                 out.push(u8::from(*radial));
                 out.push(u8::try_from(stops.len()).map_err(|_| EncodeError("gradient stops".into()))?);
@@ -687,7 +694,7 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
                     out.extend_from_slice(&pos.to_le_bytes());
                     out.extend_from_slice(rgba);
                 }
-                mesh(&mut out, vertices, indices)?;
+                mesh(out, vertices, indices)?;
             }
             Record::Bitmap { width, height, quad, image_id, slot } => {
                 out.extend_from_slice(&width.to_le_bytes());
@@ -699,25 +706,25 @@ pub fn encode(d: &CanvasDrawing) -> Result<Vec<u8>, EncodeError> {
                 out.extend_from_slice(&len.to_le_bytes());
                 out.extend_from_slice(&slot.to_le_bytes());
                 out.extend_from_slice(image_id.as_bytes());
-                pad4(&mut out);
+                pad4(out);
                 out.extend_from_slice(&0u32.to_le_bytes());
             }
         }
         debug_assert_eq!(out.len() - start, len);
     }
-    Ok(out)
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Decoding (the same rules as the TypeScript decoder; used by the tests and the golden corpus)
 // ---------------------------------------------------------------------------------------------------------------
 
-struct Reader<'a> {
-    b: &'a [u8],
-    at: usize,
-    end: usize,
+pub(crate) struct Reader<'a> {
+    pub(crate) b: &'a [u8],
+    pub(crate) at: usize,
+    pub(crate) end: usize,
     /// The rule an overrun breaks: V5 for the payload, V4 inside a record (its length against its counts).
-    overrun: &'static str,
+    pub(crate) overrun: &'static str,
 }
 
 impl<'a> Reader<'a> {
@@ -759,52 +766,13 @@ impl<'a> Reader<'a> {
     }
 }
 
-fn is_ulid(id: &[u8]) -> bool {
-    id.len() == 26
-        && id
-            .iter()
-            .all(|c| matches!(c, b'0'..=b'9' | b'A'..=b'H' | b'J' | b'K' | b'M' | b'N' | b'P'..=b'T' | b'V'..=b'Z'))
-}
-
-/// Decodes and validates one payload (design note 1 §8, V1 to V10), refusing before building any geometry the caller
-/// could draw.
-///
-/// # Errors
-/// [`FormatError`] naming the first rule the payload breaks.
-pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
-    if b.len() < 4 || b[..4] != MAGIC {
-        return Err(bad("V1", "not a TTRD payload (magic)"));
-    }
-    if b.len() < 8 {
-        return Err(bad("V3", format!("a payload of {} bytes is shorter than the header", b.len())));
-    }
-    let major = u16::from_le_bytes([b[4], b[5]]);
-    if major != MAJOR {
-        return Err(bad("V2", format!("major version {major}; this decoder reads {MAJOR}")));
-    }
-    if b.len() < HEADER_LEN {
-        return Err(bad("V3", format!("a payload of {} bytes is shorter than the {HEADER_LEN}-byte header", b.len())));
-    }
-    let header_len = u16::from_le_bytes([b[8], b[9]]);
-    if usize::from(header_len) != HEADER_LEN {
-        return Err(bad("V3", format!("header length {header_len}; 1.x headers are {HEADER_LEN} bytes")));
-    }
-    let mut r = Reader { b, at: 10, end: b.len(), overrun: "V5" };
-    let bucket = r.i16("bucket")?;
-    let slot_count = r.u32("slot count")?;
-    let generation = r.u64("generation")?;
-    let rev = r.u64("revision")?;
-    let id = r.take(26, "drawing id")?;
-    if !is_ulid(id) {
-        return Err(bad("V10", "the drawing id is not 26 Crockford base-32 characters"));
-    }
-    let drawing_id = String::from_utf8_lossy(id).into_owned();
-    let flags = r.u16("flags")?;
-    let record_count = r.u32("record count")?;
-    let mut bounds = [0f32; 4];
-    for v in &mut bounds {
-        *v = r.f32("bounds")?;
-    }
+/// Reads the colour table and the records (§3, §4) under V4-V9, shared by TTRD and TTSK (§18).
+pub(crate) fn read_body(
+    r: &mut Reader<'_>,
+    slot_count: u32,
+    record_count: u32,
+) -> Result<(Vec<Slot>, Vec<Record>), FormatError> {
+    let b = r.b;
     let mut slots = Vec::new();
     for _ in 0..slot_count {
         let len = usize::from(r.u16("colour id length")?);
@@ -904,6 +872,56 @@ pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
         r.at = start + len;
         records.push(rec);
     }
+    Ok((slots, records))
+}
+
+pub(crate) fn is_ulid(id: &[u8]) -> bool {
+    id.len() == 26
+        && id
+            .iter()
+            .all(|c| matches!(c, b'0'..=b'9' | b'A'..=b'H' | b'J' | b'K' | b'M' | b'N' | b'P'..=b'T' | b'V'..=b'Z'))
+}
+
+/// Decodes and validates one payload (design note 1 §8, V1 to V10), refusing before building any geometry the caller
+/// could draw.
+///
+/// # Errors
+/// [`FormatError`] naming the first rule the payload breaks.
+pub fn decode(b: &[u8]) -> Result<CanvasDrawing, FormatError> {
+    if b.len() < 4 || b[..4] != MAGIC {
+        return Err(bad("V1", "not a TTRD payload (magic)"));
+    }
+    if b.len() < 8 {
+        return Err(bad("V3", format!("a payload of {} bytes is shorter than the header", b.len())));
+    }
+    let major = u16::from_le_bytes([b[4], b[5]]);
+    if major != MAJOR {
+        return Err(bad("V2", format!("major version {major}; this decoder reads {MAJOR}")));
+    }
+    if b.len() < HEADER_LEN {
+        return Err(bad("V3", format!("a payload of {} bytes is shorter than the {HEADER_LEN}-byte header", b.len())));
+    }
+    let header_len = u16::from_le_bytes([b[8], b[9]]);
+    if usize::from(header_len) != HEADER_LEN {
+        return Err(bad("V3", format!("header length {header_len}; 1.x headers are {HEADER_LEN} bytes")));
+    }
+    let mut r = Reader { b, at: 10, end: b.len(), overrun: "V5" };
+    let bucket = r.i16("bucket")?;
+    let slot_count = r.u32("slot count")?;
+    let generation = r.u64("generation")?;
+    let rev = r.u64("revision")?;
+    let id = r.take(26, "drawing id")?;
+    if !is_ulid(id) {
+        return Err(bad("V10", "the drawing id is not 26 Crockford base-32 characters"));
+    }
+    let drawing_id = String::from_utf8_lossy(id).into_owned();
+    let flags = r.u16("flags")?;
+    let record_count = r.u32("record count")?;
+    let mut bounds = [0f32; 4];
+    for v in &mut bounds {
+        *v = r.f32("bounds")?;
+    }
+    let (slots, records) = read_body(&mut r, slot_count, record_count)?;
     if r.at != b.len() {
         return Err(bad("V5", format!("{} bytes after the last record", b.len() - r.at)));
     }

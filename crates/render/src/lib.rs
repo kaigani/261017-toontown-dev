@@ -17,6 +17,7 @@
 //!   it to straight alpha with `round(c × 255 / a)`.
 
 pub mod canvas;
+pub mod skin;
 
 use std::sync::Arc;
 
