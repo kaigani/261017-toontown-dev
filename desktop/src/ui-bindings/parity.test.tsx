@@ -1191,6 +1191,149 @@ async function surfaces(): Promise<Surface[]> {
     out.push(await settled(surface, document.body));
     cleanup();
   }
+
+  // M6 C6.2b (design note 10 §3-§5): the function editor panel on a rotation channel with its second key selected (the
+  // plot, the values panel, the tools); the camera page; the motion point page with a keyframe selected.
+  const plotAnswer = {
+    nodeId: 'el_bob',
+    channel: 'rotation',
+    projection: '',
+    frames: [0, 40],
+    values: [-10, 10],
+    width: 400,
+    height: 200,
+    curve: Array.from({ length: 401 }, (_, x) => 100 - x / 8),
+    keys: [
+      { id: 'ch_r/k1', frame: 4, value: 0, at: [40, 100], constant: false },
+      { id: 'ch_r/k2', frame: 20, value: 5, at: [200, 50], constant: false },
+    ],
+    controlPoints: [],
+    currentFrame: { frame: 12, x: 120 },
+    rulers: { frames: [{ frame: 0, x: 0, label: '0' }], values: [{ value: 0, y: 100, label: '0°' }] },
+  };
+  const editor = host(true);
+  editor.handlers['anim.functionEditor.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'rotation',
+      projection: '',
+      selectedFrames: [20],
+      syncFrame: false,
+      view: { grid: true, zoomX: 1, zoomY: 1, showPanel: true, showToolbars: true, panelSide: 'left' },
+    });
+  editor.handlers['anim.function.list'] = () =>
+    ok({
+      channels: [
+        { channel: 'position', curveType: null, keyCount: 2, allowedCurveTypes: [] },
+        {
+          channel: 'rotation',
+          curveType: 'spline',
+          keyCount: 2,
+          allowedCurveTypes: ['spline', 'interpolation', 'velocityBased'],
+        },
+      ],
+    });
+  editor.handlers['anim.function.get'] = () =>
+    ok({
+      nodeId: 'el_bob',
+      channel: 'rotation',
+      curveType: 'spline',
+      keys: [
+        {
+          frame: 4,
+          value: 0,
+          constantSegment: false,
+          handleMode: 'smooth',
+          left: { dt: -4, dv: 0 },
+          right: { dt: 4, dv: 0 },
+        },
+        {
+          frame: 20,
+          value: 5,
+          constantSegment: false,
+          handleMode: 'smooth',
+          left: { dt: -4, dv: 0 },
+          right: { dt: 4, dv: 0 },
+        },
+      ],
+    });
+  editor.handlers['function_plot'] = () => plotAnswer;
+  mark(editor);
+  mount(editor, 'functionEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="functionEditor.value"]'))
+      throw new Error('no values panel yet');
+  });
+  out.push(await settled('float:functionEditor', document.body));
+  cleanup();
+
+  const camera = host(true);
+  camera.handlers['cell.selection.get'] = () =>
+    ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: 'el_cam', currentFrame: 5 });
+  camera.handlers['element.get'] = () =>
+    ok({
+      id: 'el_cam',
+      name: 'Camera',
+      elementType: 'camera',
+      start: 1,
+      duration: 48,
+      loops: 1,
+      role: 'normal',
+    });
+  camera.handlers['anim.camera.get'] = () =>
+    ok({
+      id: 'el_cam',
+      position: { x: 0, y: 0, z: 16 },
+      roll: 0,
+      fovMode: 'static',
+      fov: 41.1121,
+      resolution: { w: 1920, h: 1080 },
+    });
+  mount(camera, 'properties');
+  await screen.findByText('Draw on Top Layer');
+  mark(camera);
+  act(() => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+  });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="properties.camera.roll"]'))
+      throw new Error('no camera page yet');
+  });
+  out.push(await settled('float:properties:camera', document.body));
+  cleanup();
+
+  const point = host(true);
+  point.handlers['motion_points'] = () => ({
+    points: [
+      {
+        id: 'ch_p/mp_k',
+        nodeId: 'el_peg',
+        nodeName: 'Bob-P',
+        kind: 'key',
+        frame: 6,
+        x: 1,
+        y: 0,
+        z: 0,
+        tension: 0,
+        continuity: 0,
+        bias: 0,
+        constantSegment: false,
+        atFrame: { rotation: 0, scale: { x: 1, y: 1 }, pivot: { x: 0, y: 0 } },
+      },
+    ],
+  });
+  mount(point, 'properties');
+  await screen.findByText('Draw on Top Layer');
+  mark(point);
+  act(() => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Motion point' }));
+  });
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="properties.motionPoint.tension"]'))
+      throw new Error('no point page');
+  });
+  out.push(await settled('float:properties:motionPoint', document.body));
+  cleanup();
   return out;
 }
 

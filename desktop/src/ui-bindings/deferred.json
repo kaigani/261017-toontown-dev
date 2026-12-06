@@ -1,56 +1,6 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
-    "anim.function.curveType.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: curve type selector"
-    },
-    "anim.function.key.add": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: add key"
-    },
-    "anim.function.key.duplicate": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: drag a key with the duplicate modifier"
-    },
-    "anim.function.key.remove": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: delete key"
-    },
-    "anim.function.key.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: values panel, handles, lock in time"
-    },
-    "anim.function.list": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: channel picker"
-    },
-    "anim.function.preset.apply": {
-      "owner": "M6 C6.2",
-      "section": "05 §19.3 (Command table)",
-      "location": "Function editor: Reshape"
-    },
-    "anim.functionEditor.get": {
-      "owner": "M6 C6.2",
-      "section": "05 §11 (the panel reads its state)",
-      "location": "the function editor panel (window M6 C6.2b)"
-    },
-    "anim.functionEditor.syncFrame.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §11.2 (Sync current frame)",
-      "location": "the function editor's Sync check box (window M6 C6.2b)"
-    },
-    "anim.functionEditor.view.set": {
-      "owner": "M6 C6.2",
-      "section": "05 §11.2 (tools, panel and tool bars, panel side)",
-      "location": "the function editor's tools (window M6 C6.2b)"
-    },
     "anim.record.options.get": {
       "owner": "M6 C6.2",
       "section": "05 §14.1-§14.2 (the options panel)",

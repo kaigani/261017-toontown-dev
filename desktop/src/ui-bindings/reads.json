@@ -874,24 +874,57 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "xsheet.exposures.get": ["desktop/src/panels/CellsPage.tsx"]
       }
+    },
+    "float:functionEditor": {
+      "description": "the function editor panel (05 §11; M6 C6.2b, design note 10 §3): the editor's state, the node's channels, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "anim.function.list": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "anim.functionEditor.get": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
+        "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recent.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.panel.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:properties:camera": {
+      "description": "the Properties panel's camera page (05 §12.3; M6 C6.2b, design note 10 §5): the current element and the camera at the current frame",
+      "reads": {
+        "anim.camera.get": ["desktop/src/panels/CameraFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ]
+      }
     }
   },
   "plumbing": {
     "anim.function.get": {
       "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
       "reason": "the function editor panel reads a path projection's own key values to subtract the static offset from a dragged effective value (05 line 836; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
-    },
-    "anim.function.list": {
-      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
-      "reason": "the function editor panel's channel picker lists the node's channels (05 §11.2; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
-    },
-    "anim.camera.get": {
-      "files": ["desktop/src/panels/CameraFields.tsx"],
-      "reason": "the Properties camera page reads the camera's resolution, offset, roll, FOV mode and FOV at the current frame (05 §12.3; M6 C6.2b, design note 10 §5); the camera page is not in the parity fixture's collected surfaces"
-    },
-    "anim.functionEditor.get": {
-      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"],
-      "reason": "the function editor panel reads the editor's state when it mounts and after subscribing (05 §11.1; M6 C6.2b, design note 10 §3); the panel is not a collected surface yet"
     },
     "anim.node.get": {
       "files": ["desktop/src/shell/makeActions.tsx"],

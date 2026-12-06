@@ -49,6 +49,27 @@
       "gesture": "drag an item of the Exposure Sheet's element list to another place (04 §12.6): a window-only drag, one command with the complete order at release",
       "commands": ["element.order.set"],
       "files": ["desktop/src/xsheet/ElementListPanel.tsx"]
+    },
+    {
+      "id": "functionEditor:plotClick",
+      "surface": "functionEditor",
+      "gesture": "a click on the plot with the alternate modifier: on the curve adds a key, on a key removes it (05 §11.3; SI-237, SI-241)",
+      "commands": ["anim.function.key.add", "anim.function.key.remove"],
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"]
+    },
+    {
+      "id": "functionEditor:keyDrag",
+      "surface": "functionEditor",
+      "gesture": "drag a key or a handle on the plot: its value, its time with Shift (stopping one frame short of its neighbours), its handle (05 §11.3; SI-241)",
+      "commands": ["anim.function.key.set"],
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"]
+    },
+    {
+      "id": "functionEditor:duplicateDrag",
+      "surface": "functionEditor",
+      "gesture": "a horizontal drag of a key with the primary modifier duplicates it at the frame where it is released (05 §11.3; SI-241)",
+      "commands": ["anim.function.key.duplicate"],
+      "files": ["desktop/src/functionEditor/FunctionEditorPanel.tsx"]
     }
   ]
 }

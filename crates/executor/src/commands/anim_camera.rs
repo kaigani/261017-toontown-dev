@@ -313,7 +313,7 @@ pub(crate) struct CameraGetResult {
     scopes = [read],
     needs_project,
     example(title = "The current camera at frame 1", params = r#"{"frame": 1}"#),
-    agent_only = "agents read the evaluated camera (05 §19.1.5); the Properties panel shows it (M6 C6.2)",
+    gui = "read by the Properties panel's camera page (05 §12.3; M6 C6.2b, design note 10 §5)",
 )]
 pub(crate) fn anim_camera_get(cx: &mut Cx, p: GetParams) -> Result<CameraGetResult, CommandError> {
     let doc = cx.document()?.clone();

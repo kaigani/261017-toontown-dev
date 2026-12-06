@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { useActions } from '../shell/actionsApi';
+import { optionRef, runChosen } from '../shell/listControl';
 import { NumericField } from '../shell/NumericField';
 import { useShell } from '../state/context';
 import {
@@ -38,6 +39,8 @@ export function FunctionEditorPanel() {
   const [plot, setPlot] = useState<Plot | null>(null);
   const [preview, setPreview] = useState<Plot | null>(null);
   const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  // The Reshape preset chosen (applied by the Reshape button).
+  const [preset, setPreset] = useState<string>(EASINGS[0]);
   const [revision, setRevision] = useState(0);
   /** The static offset of a path projection (effective = animated + offset; 05 line 836): from the kernel's two reads. */
   const [offset, setOffset] = useState(0);
@@ -99,13 +102,18 @@ export function FunctionEditorPanel() {
   // The plot's size follows the panel's.
   useEffect(() => {
     const box = boxRef.current;
-    if (!box || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
+    if (!box) return;
+    const measure = () => {
       setSize({ w: Math.max(1, Math.floor(box.clientWidth)), h: Math.max(1, Math.floor(box.clientHeight)) });
-    });
-    ro.observe(box);
+    };
+    // Measured once on the next tick as well as at each resize: the plot is asked for without waiting on the
+    // observer's first call (a test environment's stub never makes one).
+    const first = setTimeout(measure, 0);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    ro?.observe(box);
     return () => {
-      ro.disconnect();
+      clearTimeout(first);
+      ro?.disconnect();
     };
   }, []);
 
@@ -152,6 +160,14 @@ export function FunctionEditorPanel() {
   }, [shownPlot, preview, state]);
 
   const fn = state ? functionOf(state) : '';
+  const reshapeParams: Record<string, unknown> = state
+    ? {
+        nodeId: state.nodeId,
+        channel: fn,
+        preset,
+        ...(state.selectedFrames[0] !== undefined ? { frame: state.selectedFrames[0] } : {}),
+      }
+    : {};
   const run = (command: string, params: Record<string, unknown>) =>
     actions.run(command, state ? { nodeId: state.nodeId, channel: fn, ...params } : params);
 
@@ -258,12 +274,17 @@ export function FunctionEditorPanel() {
             data-tt-id="functionEditor.channel"
             data-tt-command="anim.functionEditor.open"
             value={state.channel}
-            onChange={(e) => {
-              void actions.run('anim.functionEditor.open', { nodeId: state.nodeId, channel: e.target.value });
-            }}
+            onChange={runChosen(actions)}
           >
             {shownChannels.map((c) => (
-              <option key={c.channel} value={c.channel}>
+              <option
+                key={c.channel}
+                value={c.channel}
+                {...optionRef('functionEditor.channel', c.channel, c.channel, 'anim.functionEditor.open', {
+                  nodeId: state.nodeId,
+                  channel: c.channel,
+                })}
+              >
                 {c.channel}
               </option>
             ))}
@@ -275,16 +296,18 @@ export function FunctionEditorPanel() {
               data-tt-id="functionEditor.projection"
               data-tt-command="anim.functionEditor.open"
               value={state.projection || 'x'}
-              onChange={(e) => {
-                void actions.run('anim.functionEditor.open', {
-                  nodeId: state.nodeId,
-                  channel: PATH,
-                  projection: e.target.value,
-                });
-              }}
+              onChange={runChosen(actions)}
             >
               {['x', 'y', 'z'].map((q) => (
-                <option key={q} value={q}>
+                <option
+                  key={q}
+                  value={q}
+                  {...optionRef('functionEditor.projection', q, q.toUpperCase(), 'anim.functionEditor.open', {
+                    nodeId: state.nodeId,
+                    channel: PATH,
+                    projection: q,
+                  })}
+                >
                   {q.toUpperCase()}
                 </option>
               ))}
@@ -297,12 +320,19 @@ export function FunctionEditorPanel() {
               data-tt-id="functionEditor.curveType"
               data-tt-command="anim.function.curveType.set"
               value={listed.curveType}
-              onChange={(e) => {
-                void run('anim.function.curveType.set', { curveType: e.target.value });
-              }}
+              onChange={runChosen(actions)}
             >
               {['spline', 'interpolation', 'velocityBased'].map((t) => (
-                <option key={t} value={t} disabled={!listed.allowedCurveTypes.includes(t)}>
+                <option
+                  key={t}
+                  value={t}
+                  disabled={!listed.allowedCurveTypes.includes(t)}
+                  {...optionRef('functionEditor.curveType', t, t, 'anim.function.curveType.set', {
+                    nodeId: state.nodeId,
+                    channel: fn,
+                    curveType: t,
+                  })}
+                >
                   {t}
                 </option>
               ))}
@@ -381,28 +411,36 @@ export function FunctionEditorPanel() {
             />
             Sync current frame
           </label>
+          {/* Reshape (05 §11.4): the preset is chosen, then applied with the button (every option of a commanded list
+              declares its reference, C43B-R2-03; the chooser sends nothing, the button sends the preset chosen). */}
           <select
-            aria-label="Reshape"
+            aria-label="Reshape preset"
             data-tt-role="list"
-            data-tt-id="functionEditor.reshape"
-            data-tt-command="anim.function.preset.apply"
-            value=""
+            data-tt-id="functionEditor.reshapePreset"
+            data-tt-gui-only="typing"
+            value={preset}
             onChange={(e) => {
-              const preset = e.target.value;
-              if (preset)
-                void run('anim.function.preset.apply', {
-                  preset,
-                  ...(state.selectedFrames[0] !== undefined ? { frame: state.selectedFrames[0] } : {}),
-                });
+              setPreset(e.target.value);
             }}
           >
-            <option value="">Reshape…</option>
             {EASINGS.map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            data-tt-role="button"
+            data-tt-id="functionEditor.reshape"
+            data-tt-command="anim.function.preset.apply"
+            data-tt-params={JSON.stringify(reshapeParams)}
+            onClick={() => {
+              void actions.run('anim.function.preset.apply', reshapeParams);
+            }}
+          >
+            Reshape
+          </button>
         </div>
       )}
       <div className="function-editor-body" data-side={state?.view.panelSide ?? 'right'}>
