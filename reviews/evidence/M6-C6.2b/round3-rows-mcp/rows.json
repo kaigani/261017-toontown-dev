@@ -12,7 +12,7 @@
       "gesture",
       "topView",
       "grabber",
-      "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x000001364F92DDA0>",
+      "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x0000023FA75A9DA0>",
       []
     ],
     "phases": [
@@ -34,11 +34,11 @@
       ],
       [
         "0.mark",
-        0.01
+        0.0
       ],
       [
         "0.do",
-        0.25
+        0.26
       ],
       [
         "0.observed",
@@ -174,7 +174,7 @@
       "gesture",
       "topView",
       "zoom",
-      "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x000001364F92E480>",
+      "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x0000023FA75AA480>",
       []
     ],
     "phases": [
@@ -184,7 +184,7 @@
       ],
       [
         "setup",
-        0.64
+        0.74
       ],
       [
         "0.stateBefore",
@@ -200,11 +200,11 @@
       ],
       [
         "0.do",
-        0.27
+        0.23
       ],
       [
         "0.observed",
-        0.8
+        0.81
       ],
       [
         "0.stateAfter",
@@ -320,7 +320,7 @@
       "gesture",
       "topView",
       "zoom",
-      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x000001364F938D60>",
+      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x0000023FA75D0D60>",
       []
     ],
     "phases": [
@@ -330,7 +330,7 @@
       ],
       [
         "setup",
-        1.28
+        1.24
       ],
       [
         "0.stateBefore",
@@ -346,11 +346,11 @@
       ],
       [
         "0.do",
-        0.23
+        0.24
       ],
       [
         "0.observed",
-        0.81
+        0.8
       ],
       [
         "0.stateAfter",
@@ -498,7 +498,7 @@
       "gesture",
       "topView",
       "zoom",
-      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x000001364F939120>",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000023FA75D1120>",
       []
     ],
     "phases": [
@@ -508,7 +508,7 @@
       ],
       [
         "setup",
-        1.15
+        1.24
       ],
       [
         "0.stateBefore",
@@ -524,11 +524,11 @@
       ],
       [
         "0.do",
-        0.24
+        0.23
       ],
       [
         "0.observed",
-        0.81
+        0.8
       ],
       [
         "0.stateAfter",
@@ -638,7 +638,7 @@
       "gesture",
       "topView",
       "zoom",
-      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x000001364F9394E0>",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000023FA75D14E0>",
       [],
       "double"
     ],
@@ -649,7 +649,7 @@
       ],
       [
         "setup",
-        1.31
+        1.24
       ],
       [
         "0.stateBefore",
@@ -665,7 +665,7 @@
       ],
       [
         "0.do",
-        0.24
+        0.23
       ],
       [
         "0.observed",
@@ -841,7 +841,7 @@
       "gesture",
       "topView",
       "zoom",
-      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x000001364F9398A0>",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000023FA75D18A0>",
       [
         "alt"
       ]
@@ -853,7 +853,7 @@
       ],
       [
         "setup",
-        1.33
+        1.16
       ],
       [
         "0.stateBefore",
@@ -869,7 +869,7 @@
       ],
       [
         "0.do",
-        0.22
+        0.23
       ],
       [
         "0.observed",
@@ -1174,7 +1174,7 @@
       ],
       [
         "setup",
-        1.29
+        1.28
       ],
       [
         "0.stateBefore",
@@ -1194,7 +1194,7 @@
       ],
       [
         "0.observed",
-        0.81
+        0.82
       ],
       [
         "0.stateAfter",
@@ -1218,7 +1218,7 @@
       ],
       [
         "1.do",
-        0.07
+        0.1
       ],
       [
         "1.observed",
@@ -1277,7 +1277,7 @@
         },
         "shown": true,
         "shownAfter": {
-          "seconds": 0.26,
+          "seconds": 0.27,
           "renderedSeq": [
             1218
           ]
@@ -1327,7 +1327,7 @@
         },
         "shown": true,
         "shownAfter": {
-          "seconds": 0.26,
+          "seconds": 0.27,
           "renderedSeq": [
             1252
           ]
@@ -1352,11 +1352,11 @@
       ],
       [
         "setup",
-        1.36
+        1.33
       ],
       [
         "0.stateBefore",
-        0.0
+        0.01
       ],
       [
         "0.position",
@@ -1396,11 +1396,11 @@
       ],
       [
         "1.do",
-        0.08
+        0.07
       ],
       [
         "1.observed",
-        0.82
+        0.81
       ],
       [
         "1.stateAfter",
@@ -1455,7 +1455,7 @@
         },
         "shown": true,
         "shownAfter": {
-          "seconds": 0.27,
+          "seconds": 0.28,
           "renderedSeq": [
             1434
           ]
@@ -1505,7 +1505,7 @@
         },
         "shown": true,
         "shownAfter": {
-          "seconds": 0.27,
+          "seconds": 0.26,
           "renderedSeq": [
             1468
           ]
@@ -1876,11 +1876,11 @@
     "name": "File \u203a Open Recent \u203a an entry's full path",
     "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
     "form": "mcp",
-    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-rdvje07d\\D39-recent.animpkg",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-7izuho03\\D39-recent.animpkg",
     "node": {
       "id": "dyn:recent:0",
       "label": "D39",
-      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-rdvje07d\\D39-recent.animpkg"
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-7izuho03\\D39-recent.animpkg"
     },
     "ok": true
   },
