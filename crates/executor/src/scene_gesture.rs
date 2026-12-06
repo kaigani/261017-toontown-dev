@@ -985,7 +985,7 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
         return Ok(vec![("timeline.currentFrame.set".to_owned(), json!({ "frame": frame }))]);
     }
     if tool == SCENE_MOTION
-        && let Some(c) = motion_commands(cx, &pr, is_click, st.mods.alternate, pn.v, frame, ortho)?
+        && let Some(c) = motion_commands(cx, &pr, is_click, st.mods, pn.v, frame, ortho)?
     {
         return Ok(c);
     }
@@ -1168,7 +1168,7 @@ fn record_commands(cx: &Cx, pr: &Press, samples: &[crate::gesture::Sample]) -> R
 pub(crate) fn motion_point_drag(cx: &Cx, pr: &Press, to: Point) -> Result<Option<(Id, Command)>, CommandError> {
     let Grab::MotionPoint { node, .. } = &pr.grab else { return Ok(None) };
     let ortho = matches!(pr.mapping, SceneMapping::Ortho(_));
-    let built = motion_commands(cx, pr, false, false, to, pr.mapping.frame(), ortho)?;
+    let built = motion_commands(cx, pr, false, Mods::default(), to, pr.mapping.frame(), ortho)?;
     Ok(built.and_then(|v| v.into_iter().next()).map(|c| (node.clone(), c)))
 }
 
@@ -1190,14 +1190,45 @@ fn motion_commands(
     cx: &Cx,
     pr: &Press,
     is_click: bool,
-    add_key: bool,
+    mods: Mods,
     to: Point,
     frame: u32,
     ortho: bool,
 ) -> Result<Option<Vec<(String, Value)>>, CommandError> {
+    // The add-key modifier is the alternate one; the extend modifier the constrain one (05 line 397).
+    let (add_key, extend) = (mods.alternate, mods.constrain);
     let p0 = pr.at;
     let doc = cx.document()?;
     match &pr.grab {
+        // Ruling F-107 item 1 (SI-245; by analogy with 05 line 397): with the extend modifier a click adds the point to
+        // the selected points of its path, or removes it; a point of another path starts a new selection there (one
+        // path's points at a time, as `anim.path.point.select` takes them). Without it, the point alone.
+        Grab::MotionPoint { node, point } if is_click && !add_key && extend => {
+            let channel = point.split('/').next().unwrap_or_default();
+            let same_path = |id: &String| id.split('/').next() == Some(channel);
+            let mut ids: Vec<String> = cx
+                .app()
+                .selection_of(crate::commands::common::EditContext::FunctionEditor.as_str())
+                .into_iter()
+                .filter(|id| same_path(id) && cx.resolve_as(id, tt_model::ObjectType::MotionPoint).is_ok())
+                .collect();
+            match ids.iter().position(|id| id == point) {
+                Some(i) => {
+                    ids.remove(i);
+                }
+                None => ids.push(point.clone()),
+            }
+            if ids.is_empty() {
+                return Ok(Some(vec![(
+                    "edit.selection.set".to_owned(),
+                    json!({ "context": "functionEditor", "ids": [] }),
+                )]));
+            }
+            return Ok(Some(vec![(
+                "anim.path.point.select".to_owned(),
+                json!({ "pointIds": ids, "nodeId": node.as_str(), "moveCurrentFrame": false }),
+            )]));
+        }
         Grab::MotionPoint { point, .. } if is_click && !add_key => {
             return Ok(Some(vec![("anim.path.point.select".to_owned(), json!({ "pointIds": [point] }))]));
         }

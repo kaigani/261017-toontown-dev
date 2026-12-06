@@ -509,3 +509,40 @@ fn the_motion_point_read_says_which_pivots_a_node_takes() {
         assert_eq!(q["pivotApplies"], want, "a peg whose pivot applies to {mode}");
     }
 }
+
+/// Ruling F-107 item 1 (SI-245; by analogy with 05 line 397: "Clicking with the extend modifier adds/removes nodes"): a
+/// click on a motion point with the extend modifier adds it to the selected points of its path, a second one removes
+/// it; 05 line 702's "several points selected" then applies one change to all of them, and Delete removes them all.
+#[test]
+fn an_extend_click_adds_and_removes_a_point_of_the_selection() {
+    let h = ready(5);
+    let (key, at_key) = drawn_point(&h, "topView", "key", Some(24.0));
+    gesture(&h, "topView", &[at_key, at_key], &[]);
+    // Read after the first click: it moved the current frame to 24, which the drawn path follows.
+    let (key, at_key) = (key, drawn_point(&h, "topView", "key", Some(24.0)).1);
+    let (control, at_control) = drawn_point(&h, "topView", "control", None);
+    let cmd = gesture(&h, "topView", &[at_control, at_control], &["shift"]);
+    assert_eq!(cmd["commandId"], "anim.path.point.select", "{cmd}");
+    let sel = |h: &ExecutorHandle| {
+        let mut ids: Vec<String> = ok(h, "edit.selection.get", json!({"context": "functionEditor"}))["ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_owned())
+            .collect();
+        ids.sort();
+        ids
+    };
+    let mut both = vec![key.clone(), control.clone()];
+    both.sort();
+    assert_eq!(sel(&h), both, "added");
+    // One change for both (05 line 702), one step.
+    let before = ok(&h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len();
+    ok(&h, "anim.path.point.set", json!({"pointIds": both, "tension": 0.5}));
+    assert_eq!(ok(&h, "edit.history.get", json!({}))["entries"].as_array().unwrap().len(), before + 1);
+    // A second extend click removes it; the last one removed leaves none.
+    gesture(&h, "topView", &[at_control, at_control], &["shift"]);
+    assert_eq!(sel(&h), vec![key.clone()], "removed");
+    gesture(&h, "topView", &[at_key, at_key], &["shift"]);
+    assert_eq!(sel(&h), Vec::<String>::new(), "none left");
+}

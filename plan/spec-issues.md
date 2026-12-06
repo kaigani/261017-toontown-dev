@@ -3108,6 +3108,22 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   `anim.channel.cut`). No parameter or result of the command changes (D-57). The by-origin branch is removed when this
   issue is answered.
 
+## SI-245 — Several selected motion points: 05 asks for them and names no way to select them (M6 C6.2b round 2; interim)
+
+- **Sections:** 05 line 702 (motion point properties: "With several points selected the change applies to all of
+  them"); line 457 ("Delete removes the selected motion point(s)"); §5.6's gestures (a click selects one point); line
+  397 (the Select tool: "Clicking with the extend modifier adds/removes nodes"); A's `anim.path.point.select`
+  (`pointIds`: one node's points).
+- **Problem:** several selected points are asked for, but no gesture selects more than one. A person could not reach
+  the "several points" case at all (C6.2b round 2 live D, step 12).
+- **Interim (ruling F-107 item 1, by analogy with line 397):**
+  - With the Motion tool, a click on a motion point with the extend modifier (Shift) adds it to the selected points of
+    its path, or removes it if it is selected. Removing the last one leaves none selected.
+  - A point of another path starts a new selection there: one path's points at a time, as `anim.path.point.select`
+    takes one node's points. No parameter or result of a command changes (D-57).
+  - An extend click moves no frame.
+- **Question:** is the extend click the gesture for several motion points, and may the points be on several paths?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
