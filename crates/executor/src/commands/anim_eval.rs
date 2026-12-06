@@ -353,10 +353,16 @@ fn node_eval(
     });
     let want_bounds = wants(parts, IncludePart::Bounds);
     let want_screen = wants(parts, IncludePart::Screen);
-    let corners = if want_bounds || want_screen {
-        content_box(doc, e, frame, memo)?.map(|r| world_corners(&world, &r))
-    } else {
+    // A bone's box is its root-to-tip segment in world space (M6 C6.3a, design note 11 §2): root (0, 0) and tip (L, 0)
+    // through its world matrix, L its length at the frame.
+    let bone_length = ev.node(id).map_err(eval_error)?.bone_values(frame).map(|v| v[3]);
+    let corners = if !(want_bounds || want_screen) {
         None
+    } else if let Some(len) = bone_length {
+        let (r, t) = (world.apply([0.0, 0.0, 0.0]), world.apply([len, 0.0, 0.0]));
+        Some([r, t, t, r])
+    } else {
+        content_box(doc, e, frame, memo)?.map(|r| world_corners(&world, &r))
     };
     if corners.as_ref().is_some_and(|c| !c.iter().all(|p| finite(p))) {
         return Err(eval_error(EvalError::NonFinite(id.clone())));

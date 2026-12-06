@@ -109,11 +109,49 @@ impl<'d, E> Evaluator<'d, E> {
         self.node(id)?;
         (self.spend)(NODE_FRAME_COST)?;
         let data = self.nodes.get(id).ok_or_else(|| EvalError::NotFound(id.clone()))?;
-        let out = data.evaluate(frame, &mut *self.spend)?;
+        let mut out = data.evaluate(frame, &mut *self.spend)?;
+        if let Some(v) = data.bone_values(frame) {
+            self.bone_local(id, frame, v, &mut out)?;
+        }
         if !out.matrix.is_finite() {
             return Err(EvalError::NonFinite(id.clone()));
         }
         Ok(out)
+    }
+
+    /// A bone's local matrix in its parent's space (05 §13.2; M6 C6.3a). A root bone (its parent is the bone group,
+    /// which passes the skeleton's transform through): B = T(x, y, 0) · R(θ). A chained bone (its parent is a bone):
+    /// B_parent · T(L_parent, 0, 0) · R(θ), so its local matrix is T(L_parent, 0, 0) · R(θ), with the parent's length at
+    /// the same scene frame; its position channels are not used.
+    fn bone_local(&mut self, id: &Id, frame: f64, v: [f64; 4], out: &mut LocalEval) -> Result<(), EvalError<E>> {
+        let parent_length = match self.parent(id)? {
+            Some(p) => {
+                self.node(&p)?;
+                self.nodes.get(&p).and_then(|d| d.bone_values(frame)).map(|pv| pv[3])
+            }
+            None => None,
+        };
+        let (at, matrix) = match parent_length {
+            Some(l) => ([l, 0.0, 0.0], Mat4::translate(l, 0.0, 0.0).mul(&Mat4::rotate(v[2]))),
+            None => ([v[0], v[1], 0.0], Mat4::translate(v[0], v[1], 0.0).mul(&Mat4::rotate(v[2]))),
+        };
+        out.position = at;
+        out.rotation = v[2];
+        out.scale = [1.0, 1.0];
+        out.skew = 0.0;
+        out.matrix = matrix;
+        Ok(())
+    }
+
+    /// Whether a node is a chained bone (its parent is a bone, 05 §13.2): its position channels are not used.
+    pub fn is_chained_bone(&mut self, id: &Id) -> Result<bool, EvalError<E>> {
+        if self.node(id)?.bone.is_none() {
+            return Ok(false);
+        }
+        match self.parent(id)? {
+            Some(p) => Ok(self.node(&p)?.bone.is_some()),
+            None => Ok(false),
+        }
     }
 
     /// W(node, F) = W(parent, F) · M_local(node, f_node(F)) (05 §2.4), iteratively from the topmost uncached ancestor.

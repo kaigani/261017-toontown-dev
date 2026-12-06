@@ -690,19 +690,16 @@ pub(crate) fn check_channel(e: &Element, channel: &str) -> Result<(), CommandErr
     Ok(())
 }
 
-/// The world position of `id` as evaluated is unavailable for bones in C3.2 (M6 C6.3).
+/// A sound element has no transform to evaluate (05 §18 `anim.notTransformable`). Bones evaluate since M6 C6.3a (05
+/// §13.2; design note 11 §2).
 pub(crate) fn evaluable(doc: &Document, id: &Id) -> Result<(), CommandError> {
     let e = node(doc, id)?;
-    if matches!(e.element_type(), ElementType::Sound | ElementType::Bone) {
-        let mut error = err(
+    if *e.element_type() == ElementType::Sound {
+        return Err(err(
             "anim.notTransformable",
             format!("{} element `{}` is not evaluated", e.element_type().as_str(), e.name()),
             json!({ "elementId": id.as_str(), "elementType": e.element_type().as_str() }),
-        );
-        if *e.element_type() == ElementType::Bone {
-            error = error.hint("bone kinematics are M6 C6.3");
-        }
-        return Err(error);
+        ));
     }
     Ok(())
 }
