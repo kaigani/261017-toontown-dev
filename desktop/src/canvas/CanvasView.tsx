@@ -1100,6 +1100,20 @@ export function CanvasView({
         ...(scene?.staging?.furniture
           ? { furniture: { tool: scene.staging.furniture.tool, box: scene.staging.furniture.box } }
           : {}),
+        // The drawn motion points in view pixels (M6 C6.2b): where the measurements press a point (design note 10 §8).
+        ...(scene?.staging?.paths.length
+          ? {
+              motionPoints: scene.staging.paths.flatMap((path) =>
+                path.motionPoints.map((q) => ({
+                  nodeId: path.nodeId,
+                  id: q.id,
+                  kind: q.kind,
+                  frame: q.frame,
+                  at: apply(overlayToView(scene), q.at[0], q.at[1]),
+                })),
+              ),
+            }
+          : {}),
         // A Top or Side view's cameras and their field-of-view handles in view pixels (M6 C6.1b round 1): where the
         // OS-form row presses a wedge handle (ruling F-46 item 2).
         ...(scene?.cameras?.length

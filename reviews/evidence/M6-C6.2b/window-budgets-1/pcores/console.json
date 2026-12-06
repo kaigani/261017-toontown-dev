@@ -1,0 +1,30 @@
+{
+ "cores": "pcores",
+ "checks": {
+  "plot": {
+   "p95Ms": 14.9,
+   "boundMs": 20.0,
+   "met": true
+  },
+  "plotPreview10": {
+   "p95Ms": 2.6,
+   "boundMs": 16.0,
+   "met": true
+  },
+  "previewMove": {
+   "p95Ms": 2.5,
+   "boundMs": 16.0,
+   "met": true
+  },
+  "dots": {
+   "p95Ms": 4.2,
+   "boundMs": 16.0,
+   "met": true
+  },
+  "release": {
+   "p95Ms": 57,
+   "boundMs": 250.0,
+   "met": true
+  }
+ }
+}
