@@ -6515,6 +6515,158 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "mcpReason": "the menu acts on the panel the person focused; an agent names the editor's command",
                  "family": "scene"})
 
+    # Ruling F-108 item 1 (C62B-R3-01; design note 10 §3): a selected key moved in time stays the editor's selected key,
+    # its Frame and Value fields still shown for it. The review's two routes: a typed Frame on a projection's keyframe
+    # (12 → 10), and a Shift timing drag of a rotation key.
+    def fields_now():
+        return t.cdp.js("(() => { const f = document.querySelector('[data-tt-id=\"functionEditor.frame\"]');"
+                        " const v = document.querySelector('[data-tt-id=\"functionEditor.value\"]');"
+                        " return {frame: f ? f.value : null, value: v ? v.value : null}; })()")
+
+    async def moved_state():
+        g = await cmd("anim.functionEditor.get", {})
+        sel = await cmd("edit.selection.get", {"context": "functionEditor"})
+        return {"selected": g.get("selectedFrames"), "ids": len(sel.get("ids") or []), **(fields_now() or {})}
+
+    def keyframe12_selected():
+        async def go():
+            await projection_shown(select_control=False)()
+            pts = (await cmd("anim.path.get", {"nodeId": ctx["p"]})).get("points") or []
+            k12 = next((q.get("id") for q in pts if q.get("kind") == "key" and q.get("frame") == 12), None)
+            await cmd("anim.path.point.select", {"pointIds": [k12], "moveCurrentFrame": False})
+            await asyncio.sleep(0.8)
+        return go
+
+    rows.append({"name": "Function editor › a projection keyframe's typed Frame: the moved key keeps its fields",
+                 "spec": f"{spec_line('anim.function.key.set')}; 05 lines 834, 858; ruling F-108 item 1",
+                 "action": ("none",), "custom": seen("functionEditor.frame", typed_value("functionEditor.frame", "10")),
+                 "expect": (lambda: ("anim.function.key.set", {}))(),
+                 "sentMatch": one("anim.function.key.set", lambda q: q.get("frame") == 12 and q.get("newFrame") == 10),
+                 "undoOf": "anim.function.key.set", "setup": keyframe12_selected(), "state": moved_state,
+                 "effect": lambda b, a, k: (b["selected"] == [12] and a["selected"] == [10] and a["ids"] == 1
+                                            and a["frame"] == "10" and a["value"] is not None),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the typed Frame is the person's real input; the kernel's rule has its own test "
+                              "(c62b_key_moves)",
+                 "family": "scene"})
+
+    rows.append({"name": "Function editor › a Shift timing drag: the moved key keeps its fields",
+                 "spec": f"{spec_line('anim.function.key.set')}; 05 lines 834, 849; ruling F-108 item 1",
+                 "action": ("none",), "custom": plot_gesture(horizontal, ("shift",)),
+                 "expect": (lambda: ("anim.function.key.set", {}))(),
+                 "sentMatch": one("anim.function.key.set", lambda q: q.get("frame") == 9
+                                  and isinstance(q.get("newFrame"), int) and 1 < q["newFrame"] < 9),
+                 "undoOf": "anim.function.key.set", "setup": editor_shown(9), "state": moved_state,
+                 "effect": lambda b, a, k: (b["selected"] == [9] and len(a["selected"] or []) == 1
+                                            and 1 < a["selected"][0] < 9 and a["ids"] == 1
+                                            and a["frame"] == str(int(a["selected"][0])) and a["value"] is not None),
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "the timing drag is the person's real input at the plot's pixels; the kernel's rule has "
+                              "its own test (c62b_key_moves)",
+                 "family": "scene"})
+
+    # Ruling F-108 item 2 (C62B-R3-02; 01 lines 584-585): the View commands go to the surface the person last acted in,
+    # whatever the page's focused element is. Each pair in both orders, by real presses, then View › Zoom In (and once
+    # the Zoom In key, Ctrl+=): only the last-pressed surface zooms.
+    def press_surface(ident, fx=0.08, fy=0.12):
+        box = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']');"
+                       " if (!e) return null; e.scrollIntoView({block: 'nearest'}); const b = e.getBoundingClientRect();"
+                       " return {x: b.x, y: b.y, w: b.width, h: b.height, dpr: window.devicePixelRatio || 1}; })()"
+                       % json.dumps(ident))
+        if not box:
+            raise RuntimeError(f"no {ident} on the page")
+        pt = ((box["x"] + box["w"] * fx) * box["dpr"], (box["y"] + box["h"] * fy) * box["dpr"])
+        times: dict = {}
+        e6.os_drag(e2e.APP_PID["pid"], [pt, pt], 0.05, 0.05, times)
+        if "error" in times:
+            raise RuntimeError(times["error"])
+
+    surface_ids = {"editor": "functionEditor.plot", "camera": "cameraView.canvas", "top": "topView.canvas",
+                   "timeline": "timeline.zoomLabel"}
+    surface_panels = {"editor": "functionEditor", "camera": "cameraView", "top": "topView", "timeline": "timeline"}
+    shown_before: dict = {}
+
+    async def panels_visible():
+        listed = await cmd("window.panel.list", {})
+        items = listed if isinstance(listed, list) else (listed.get("panels") or [])
+        return {q.get("panelId"): q.get("visible") for q in items}
+
+    def surfaces_shown():
+        async def go():
+            shown_before.clear()
+            shown_before.update(await panels_visible())
+            await editor_shown(9)()
+            # The review's step 10: the kernel's focus left on the function editor (the condition F-104's routing read).
+            await cmd("window.panel.set", {"panelId": "functionEditor", "visible": True, "focus": True})
+            for view in ("cameraView", "topView"):
+                await cmd("view.transform.reset", {"viewId": view})
+            await cmd("timeline.view.set", {"zoomLevel": 3})
+            await asyncio.sleep(1.0)
+        return go
+
+    async def zooms():
+        ed = (await cmd("anim.functionEditor.get", {})).get("view") or {}
+        cam = await cmd("view.transform.get", {"viewId": "cameraView"})
+        top = await cmd("view.transform.get", {"viewId": "topView"})
+        tl = await cmd("timeline.view.set", {})
+        return {"editor": ed.get("zoomX"), "camera": cam.get("zoom"), "top": top.get("zoom"),
+                "timeline": tl.get("zoomLevel")}
+
+    async def show_surface(which):
+        # Shown as a person would by its tab (a press outside every surface, so it sets nothing): a dock group shows one
+        # tab at a time, and the editor, the views and the Timeline may share one.
+        await cmd("window.panel.set", {"panelId": surface_panels[which], "visible": True})
+        await asyncio.sleep(0.8)
+
+    async def surfaces_restored():
+        now = await panels_visible()
+        for panel, was in shown_before.items():
+            if panel in surface_panels.values() and now.get(panel) != was:
+                await cmd("window.panel.set", {"panelId": panel, "visible": bool(was)})
+        await asyncio.sleep(0.5)
+
+    def pair_flow(first, second, by_key=False):
+        async def flow():
+            await show_surface(first)
+            press_surface(surface_ids[first])
+            await asyncio.sleep(0.4)
+            await show_surface(second)
+            press_surface(surface_ids[second])
+            await asyncio.sleep(0.5)
+            if by_key:
+                front()
+                key(0xBB, 0x11)  # Ctrl+= (View › Zoom In's key)
+                how = "the Zoom In key (Ctrl+=)"
+            else:
+                key(0x1B)
+                choose_menu(["View", "Zoom In"])
+                how = "View › Zoom In"
+            await asyncio.sleep(0.8)
+            return f"a real press on the {first}, then on the {second}, then {how}"
+        return flow
+
+    def only_zoomed(which):
+        def check(b, a, k):
+            grew = {s_: (a[s_] or 0) > (b[s_] or 0) for s_ in ("editor", "camera", "top", "timeline")}
+            return grew[which] and not any(v for s_, v in grew.items() if s_ != which)
+        return check
+
+    for first, second, by_key in (("editor", "camera", False), ("camera", "editor", False),
+                                  ("editor", "timeline", False), ("top", "editor", False),
+                                  ("editor", "camera", True)):
+        how = "the Zoom In key" if by_key else "View › Zoom In"
+        rows.append({"name": f"View › after the {first} then the {second} is pressed, {how} zooms the {second}",
+                     "spec": "01 lines 584-585, 04 line 650, 05 line 851; ruling F-108 item 2",
+                     "action": ("none",), "custom": pair_flow(first, second, by_key), "expect": None,
+                     "sentMatch": lambda sent, before: any(c.get("command") in ("view.zoom.set", "timeline.view.set",
+                                                                                 "anim.functionEditor.view.set")
+                                                           for c in sent),
+                     "label": None, "setup": surfaces_shown(), "state": zooms, "effect": only_zoomed(second),
+                     "after": surfaces_restored, "disabled": None, "osOnly": True,
+                     "mcpReason": "which surface the person pressed last is real input; an agent names the view "
+                                  "(view.zoom.set {viewId}, timeline.view.set, anim.functionEditor.view.set)",
+                     "family": "scene"})
+
     # F-106 item 3 (05 line 834; the reviewer's sequence, its frame change by the next-frame key): Sync on, a click on the
     # key at 9, the next frame (10), Sync off, a click on the key at 9 again: the selection, the editor's selected frame
     # and the values panel's Frame agree on 9.

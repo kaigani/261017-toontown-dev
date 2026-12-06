@@ -75,7 +75,10 @@ pub(crate) struct EditorState {
     opened: Option<(Id, Vec<String>)>,
     channel: Option<String>,
     projection: Option<String>,
-    selected_frames: Vec<f64>,
+    /// The frame Sync chose where no key is (05 line 835: "keeps the editor's selected frame and the scene's current
+    /// frame synchronised"), kept while no key is selected. It is the only frame stored: with keys selected, the selected
+    /// frames are derived from them on every read (ruling F-108 item 1, [`selected_frames`]).
+    free_frame: Option<f64>,
     sync: bool,
     view: EditorView,
     /// The node and channel the selected frames were last derived for (F-106 items 3, 4: a change of what the editor
@@ -124,13 +127,24 @@ pub(crate) fn shown(st: &EditorState, app: &AppContext, doc: &Document) -> Optio
     Some(Shown { node, channel, projection })
 }
 
+/// The editor's selected frames (design note 10 §3; ruling F-108 item 1): the frames of the selected keys and keyframes
+/// on the shown channel, derived from the selection on every read, so no command that moves a key in time (a typed
+/// Frame, the timing drag, the motion point page, the Timeline, undo, redo, an agent) can leave them behind: a key keeps
+/// its object id when it moves. With no key of the shown channel selected, the frame Sync chose there, if any.
+pub(crate) fn selected_frames(st: &EditorState, app: &AppContext, doc: &Document) -> Vec<f64> {
+    let context = super::common::EditContext::FunctionEditor.as_str();
+    let keys = app.selections.get(context).map(|v| v.as_slice()).unwrap_or_default();
+    let frames = if keys.is_empty() { Vec::new() } else { selected_key_frames(st, app, doc, keys) };
+    if frames.is_empty() { st.free_frame.into_iter().collect() } else { frames }
+}
+
 /// The `.get` answer of a state (ruling F-61: `syncFrame` the Sync flag, `view` the view object).
-fn answer(st: &EditorState, s: &Shown) -> EditorGet {
+fn answer(st: &EditorState, s: &Shown, app: &AppContext, doc: &Document) -> EditorGet {
     EditorGet {
         node_id: s.node.as_str().to_owned(),
         channel: s.channel.clone(),
         projection: s.projection.clone(),
-        selected_frames: st.selected_frames.clone(),
+        selected_frames: selected_frames(st, app, doc),
         sync_frame: st.sync,
         view: st.view,
     }
@@ -140,7 +154,8 @@ fn answer(st: &EditorState, s: &Shown) -> EditorGet {
 pub(crate) fn notice(s: &crate::session::Session) -> Value {
     let Some(p) = &s.project else { return Value::Null };
     let st = &s.timeline.function_editor;
-    shown(st, &s.app, &p.doc).map_or(Value::Null, |sh| serde_json::to_value(answer(st, &sh)).unwrap_or(Value::Null))
+    shown(st, &s.app, &p.doc)
+        .map_or(Value::Null, |sh| serde_json::to_value(answer(st, &sh, &s.app, &p.doc)).unwrap_or(Value::Null))
 }
 
 fn nothing_shown() -> CommandError {
@@ -249,7 +264,7 @@ pub(crate) fn anim_function_editor_open(cx: &mut Cx, p: OpenParams) -> Result<Op
     if projection.is_some() {
         st.projection = projection;
     }
-    st.selected_frames.clear();
+    st.free_frame = None;
     cx.ui_mut().set_panel(PANEL, Some(true), None, false, None)?;
     Ok(OpenResult { editor_id: PANEL.to_owned() })
 }
@@ -297,7 +312,7 @@ pub(crate) fn precheck_get(cx: &Cx, _: &Value) -> Result<(), CommandError> {
 pub(crate) fn anim_function_editor_get(cx: &mut Cx, _: GetParams) -> Result<EditorGet, CommandError> {
     let st = &cx.session().timeline.function_editor;
     let sh = shown(st, cx.app(), cx.document()?).ok_or_else(nothing_shown)?;
-    Ok(answer(st, &sh))
+    Ok(answer(st, &sh, cx.app(), cx.document()?))
 }
 
 // ----- anim.functionEditor.syncFrame.set ------------------------------------------------------------------------------
@@ -330,15 +345,12 @@ pub(crate) fn anim_function_editor_sync_frame_set(cx: &mut Cx, p: SyncParams) ->
     // frame is the one state (plan §11: the editor holds no frame of its own while synchronised).
     let frame = f64::from(cx.app().frame);
     let turned_on = p.enabled && !cx.session().timeline.function_editor.sync;
-    let st = &mut cx.session_mut().timeline.function_editor;
-    if turned_on {
-        st.selected_frames = vec![frame];
-    }
-    st.sync = p.enabled;
-    // One state (F-106 item 3): the selected key follows the selected frame Sync set.
+    cx.session_mut().timeline.function_editor.sync = p.enabled;
+    // One state (F-106 item 3): the selected key follows the selected frame Sync set; where no key is, the frame is kept.
     if turned_on {
         let doc = cx.document()?.clone();
         let ids = keys_at(&cx.session().timeline.function_editor, cx.app(), &doc, frame);
+        cx.session_mut().timeline.function_editor.free_frame = ids.is_empty().then_some(frame);
         put_editor_selection(cx.app_mut(), ids);
     }
     Ok(SyncResult { enabled: p.enabled })
@@ -407,22 +419,19 @@ pub(crate) fn follow(s: &mut crate::session::Session, frame_before: u32, selecti
         (a, b) => !(empty(a) && empty(b)),
     };
     let sync = s.timeline.function_editor.sync;
-    // What the editor shows: when it changed, the selected frames are derived again from the selected keys (F-106 item
-    // 4: a keyframe selected before its channel was shown).
+    // What the editor shows: a change of it drops the frame Sync chose on the old channel (the selected frames of the
+    // new one are derived from the selected keys on every read, F-106 item 4).
     let shown_now = shown(&s.timeline.function_editor, &s.app, &doc).map(|sh| (sh.node, sh.channel));
     let shown_changed = shown_now != s.timeline.function_editor.followed;
     s.timeline.function_editor.followed = shown_now;
-    if !selection_changed && shown_changed {
-        let keys: Vec<String> = now.as_ref().map(|v| v.as_ref().clone()).unwrap_or_default();
-        let frames = selected_key_frames(&s.timeline.function_editor, &s.app, &doc, &keys);
-        if !frames.is_empty() {
-            s.timeline.function_editor.selected_frames = frames;
-        }
-        return;
+    if shown_changed {
+        s.timeline.function_editor.free_frame = None;
     }
     if selection_changed {
         let keys: Vec<String> = now.as_ref().map(|v| v.as_ref().clone()).unwrap_or_default();
         let frames = selected_key_frames(&s.timeline.function_editor, &s.app, &doc, &keys);
+        // A selection change ends the frame Sync chose where no key was.
+        s.timeline.function_editor.free_frame = None;
         if sync
             && let Some(first) = frames.first().copied()
             && first >= 1.0
@@ -434,13 +443,13 @@ pub(crate) fn follow(s: &mut crate::session::Session, frame_before: u32, selecti
             next.repair(&doc);
             s.app = next;
         }
-        s.timeline.function_editor.selected_frames = frames;
     } else if sync && s.app.frame != frame_before {
         let frame = f64::from(s.app.frame);
-        s.timeline.function_editor.selected_frames = vec![frame];
         // One state (F-106 item 3; design note 10 §3): Sync moved the selected frame, so the selected key follows it:
-        // the key at that frame on the shown channel, or none. A later click on the old key is then a selection change.
+        // the key at that frame on the shown channel, or none (the frame then kept as the free frame). A later click on
+        // the old key is then a selection change.
         let ids = keys_at(&s.timeline.function_editor, &s.app, &doc, frame);
+        s.timeline.function_editor.free_frame = ids.is_empty().then_some(frame);
         put_editor_selection(&mut s.app, ids);
     }
 }
@@ -787,7 +796,9 @@ pub(crate) fn plot(cx: &Cx, r: &PlotRequest) -> Result<Value, CommandError> {
     // (a 1,000-key spline channel's offsets were about a fifth of the answer; the F-85 bound, measured in the fix round).
     let editor = &cx.session().timeline.function_editor;
     let shown_node = shown(editor, cx.app(), cx.document()?).map(|sh| sh.node);
-    let selected: &[f64] = if shown_node.as_ref() == Some(&node) { &editor.selected_frames } else { &[] };
+    let selected_now =
+        if shown_node.as_ref() == Some(&node) { selected_frames(editor, cx.app(), cx.document()?) } else { Vec::new() };
+    let selected: &[f64] = &selected_now;
     let key_points: Vec<Value> = keys
         .iter()
         .filter_map(|k| {

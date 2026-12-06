@@ -113,6 +113,17 @@ registry commands, so the registry, the generated command files and Spec A do no
   Sync and a change of the shown channel left them apart from the selection.
 - **Where:** `function_editor::follow` and the Sync toggle; tests `c62b_editor_state.rs`. The plot's highlight, the
   values panel, `anim.functionEditor.get` and the selection read the one state.
+- **Fix round 3 (ruling F-108 item 1, C62B-R3-01): derived, not stored.** A third defect of the same kind appeared: a
+  key moved in time (a typed Frame, the timing drag) left the stored frames at the old frame, and the fields vanished.
+  So the selected frames are no longer stored. `function_editor::selected_frames` derives them from the selection on
+  every read: the `.get` answer, the `shell.functionEditor` notice and the plot's handle offsets. A key keeps its
+  object id when it moves, so every route that moves a key in time leaves the selection naming the moved key, and the
+  frames follow without the command knowing about the editor. The routes are a typed Frame, the timing drag, the
+  motion point page's Frame, the Timeline's or an agent's `anim.key.move`, and undo and redo of each.
+  - The one frame still stored is the one Sync chose where no key is (`free_frame`). It is kept while no key of the
+    shown channel is selected, and dropped on a selection change or a change of what the editor shows.
+  - Tests: `c62b_key_moves.rs`. It has a table of the routes with undo and redo, and seeded sequences of moves, undo,
+    redo, Sync, frame and channel changes and key clicks, with the one-state check after every step.
 
 ## 4. The motion path UI (05 §9.4 to §9.6; plan §7)
 

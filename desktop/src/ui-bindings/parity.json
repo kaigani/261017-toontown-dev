@@ -27148,6 +27148,10 @@
     },
     {
       "command": "timeline.view.set",
+      "file": "desktop/src/shell/makeActions.tsx"
+    },
+    {
+      "command": "timeline.view.set",
       "file": "desktop/src/timeline/TimelinePanel.tsx"
     },
     {
@@ -33545,6 +33549,7 @@
     {
       "command": "timeline.view.set",
       "files": [
+        "desktop/src/shell/makeActions.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
     },

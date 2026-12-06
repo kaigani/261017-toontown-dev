@@ -32,6 +32,8 @@ import {
   type PointPasteOptions,
 } from '../functionEditor/pointPaste';
 import { requestPlotView, steppedZoom } from '../functionEditor/plotView';
+import { actedSurface } from './actedSurface';
+import { maxZoom } from '../timeline/geometry';
 import { ChannelCutDialog } from '../functionEditor/ChannelCutDialog';
 import { keyedChannels, stagingCut } from '../functionEditor/channelCut';
 import { sceneFamilyChosen } from '../canvas/toolFamily';
@@ -263,6 +265,16 @@ export function makeActions(
 
   /** A generic view command on the function editor's plot: its zoom through `anim.functionEditor.view.set`, its pan
    *  the panel's own (F-104 item 2). The plot does not rotate. */
+  /** View › Zoom In / Zoom Out on the Timeline (04 line 650): its zoom ladder stepped, within its ends. */
+  const timelineZoom = async (steps: number): Promise<Envelope | null> => {
+    const got = await services.engine.run('timeline.view.set', {}).done;
+    if (got.status !== 'ok') return got;
+    const now = (got.result as { zoomLevel?: unknown }).zoomLevel;
+    const level = typeof now === 'number' ? now : 0;
+    const next = Math.min(maxZoom(), Math.max(0, level + Math.round(steps)));
+    return next === level ? got : run('timeline.view.set', { zoomLevel: next });
+  };
+
   const plotView = async (command: string, p: Record<string, unknown>): Promise<Envelope | null> => {
     if (command === 'view.rotation.set') {
       messages.status("The function editor's plot does not rotate.", 'warning');
@@ -302,17 +314,24 @@ export function makeActions(
       if (choice === null) return null;
       if (choice === 'discard') p['onUnsaved'] = 'discard';
     }
-    // The generic view commands on the focused function editor's plot (05 line 851; ruling F-104 item 2;
-    // `functionEditor/plotView.ts`): the person's View menu items and their keys, with no view named.
-    if (
-      state()?.focusedPanel === 'functionEditor' &&
+    // The generic view commands with no view named go to the surface the person last acted in (01 lines 584-585; ruling
+    // F-108 item 2, `actedSurface.ts`): the function editor's plot (05 line 851; F-104 item 2, `functionEditor/
+    // plotView.ts`); the Timeline for zoom in and out (04 line 650); otherwise the active view window, as the kernel
+    // routes them. The menu's items and their keys both arrive here.
+    const generic =
       p['viewId'] === undefined &&
       (command === 'view.zoom.set' ||
         command === 'view.transform.reset' ||
         command === 'view.rotation.set' ||
-        command === 'view.pan.set')
+        command === 'view.pan.set');
+    if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
+    if (
+      generic &&
+      actedSurface() === 'timeline' &&
+      command === 'view.zoom.set' &&
+      typeof p['steps'] === 'number'
     )
-      return plotView(command, p);
+      return timelineZoom(p['steps']);
     switch (command) {
       case 'project.create': {
         if (p['name'] === undefined) {

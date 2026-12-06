@@ -38,7 +38,7 @@ import type { UiNode } from './shell/uiTree';
 import { StartScreen } from './start/StartScreen';
 import { useShell, useSlice, useStoreValue, type ShellServices } from './state/context';
 import { useRenderProbe } from './state/renderProbe';
-import { fullScreenOn, sceneName, startScreenShown, windowTitle } from './state/selectors';
+import { focusedPanel, fullScreenOn, sceneName, startScreenShown, windowTitle } from './state/selectors';
 import { ShellProvider } from './state/react';
 import { createStore } from './state/store';
 import type { AppState, Binding, Layout, PrefEntry, Theme, Tip } from './state/types';
@@ -46,6 +46,7 @@ import { applyTheme, useAppliedTheme } from './theme/theme';
 import { CadenceProbe } from './canvas/CadenceProbe';
 import { setCanvasLaunch } from './canvas/launch';
 import { recordingHeld } from './canvas/recordingHold';
+import { useActedSurface } from './shell/actedSurface';
 import { useHoverDescription } from './shell/hoverDescription';
 
 // M0 spike pages (C0.2 tablet, C0.3 canvas), loaded only when the host was started with --spike. They exist only in
@@ -157,6 +158,7 @@ function FloatWindow({ panelId }: { panelId: string }) {
   useEngineStatusMirror(host);
   useShortcuts(services, actions, keymap, isMac());
   useTextFocusReport(services);
+  useActedSurface(useStoreValue(focusedPanel));
   usePageReady(services);
   useNoBrowserMenus();
   const node = useCallback(
@@ -414,6 +416,7 @@ function Window() {
 
   useShortcuts(services, actions, keymap, mac);
   useTextFocusReport(services);
+  useActedSurface(useStoreValue(focusedPanel));
   usePageReady(services);
   useNoBrowserMenus();
   const mainNode = useCallback((): UiNode => {
