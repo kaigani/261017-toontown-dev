@@ -174,7 +174,7 @@ release command (F-62's rule), as the Motion tool.
 
 ## 7. The scene answer's bone overlay (a canvas-format section first, F-56)
 
-A new form of the scene answer (`docs/canvas-format.md`, written before the code) carries, for each shown skeleton: its
+A new form of the scene answer (`docs/canvas-format.md` §19.6, form 1.9, written before the code) carries, for each shown skeleton: its
 bones (root and tip in the view's overlay space, selected, chained), their handles for the active bone tool, the
 skeleton root marker, and the influence zones when shown (05 §13.6 show influence; the envelope display option, 05
 line 377). The deformed skin itself is design note 12's (F-92).

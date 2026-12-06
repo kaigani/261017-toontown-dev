@@ -786,7 +786,32 @@ as a binary answer like `canvas_load`'s. It refuses with:
 
 The scene answer never names a stamp as `ready` before its payload exists.
 
+### 19.6 The bone overlay (design note M6-design-bones §6-§7)
+
+05 §13.4: "All bone tools act in the Camera view". The kernel picks a bone tool's press from this overlay's
+geometry, so a press lands on what the window draws (the furniture rule).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `staging.bones` | array | Camera view; absent in the Top and Side views. One item per skeleton whose bones are shown (05 §13.6 *show bones*), in camera output pixels (overlay space, §12.2): `{skeletonId, rootMarker: point \| null, bones: [{boneId, parentBoneId: string \| null, root: point, tip: point, selected: bool}], zones: [{boneId, points: [point]}]}`. `rootMarker` is the skeleton's origin, when *show root* is on. `zones` lists each elliptical bone's zone, when *show influence* or the envelope display option (05 line 377) is on: the ellipse sampled at 32 points, or the custom region's vertices. `bones` lists the bones depth first, as `anim.skeleton.get` does. |
+| `staging.furniture.handles[].kind` | string | With a bone tool active and a bone selected, also: `boneRoot` (the square root handle, a root bone's only), `boneTip` (the round tip handle). With the Bone influence tool: `zoneLength` and `zoneWidth` (an elliptical zone's radii, on its axes), or `regionVertex` (each vertex of a custom region, `index` its place). In view pixels, like every handle. The furniture's `box` is the selected bone's segment box. |
+
+**Validation.**
+- **R27** `staging.bones`, when present: an array of items, each with a non-empty `skeletonId`, a `rootMarker` that is
+  a point or null, `bones` items with a non-empty `boneId`, a `parentBoneId` that is a string or null, two points and a
+  boolean `selected`, and `zones` items with a `boneId` and at least three points.
+- **R12** reads, for an answer of form 1.9 or later: a handle's `kind` is one of `corner`, `side`, `skew`, `rotate`,
+  `boneRoot`, `boneTip`, `zoneLength`, `zoneWidth`, `regionVertex`.
+
+**Meaning for the window** (C6.3b): it draws each bone as a tapered segment from root to tip in the skeleton's bone
+colour (05 §13.6), the selected one accented, the root marker as a cross, the zones as outlines. A press goes to the
+kernel, which picks in this order:
+1. a handle of the active bone tool;
+2. a bone's tip, then its body (within 4 view pixels of the segment);
+3. empty space.
+
 ### 19.5 Golden corpus
 
 One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`camera-1.9-skin.json`). One with a
-pending entry (`camera-1.9-skin-pending.json`). One corrupt answer per rule R24-R26.
+pending entry (`camera-1.9-skin-pending.json`). One with the bone overlay and a bone tool's furniture
+(`camera-1.9-bones.json`). One corrupt answer per rule R24-R27.
