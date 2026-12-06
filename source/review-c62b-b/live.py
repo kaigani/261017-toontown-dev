@@ -84,8 +84,13 @@ async def test(t,n):
    await recstate('before')
    box=out['canvas']['furniture']['box'];r=rect('cameraView.canvas');a=[r['x']+(box[0]+box[2])/2,r['y']+(box[1]+box[3])/2]
    move(*a);button(True);start=time.monotonic()
-   for k in range(1,25):
+   for k in range(1,19):
     move(a[0]+k*2,a[1]+k*.4)
+   if n==5:
+    import base64
+    (t.work/'held.png').write_bytes(base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png'})['result']['data']));out['heldCaptureRuntime']=str(t.work/'held.png')
+    out['heldCanvas']=js("JSON.parse(document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value'))");out['heldCanvas'].pop('metrics',None)
+    out['heldApp']=await c('app.state.get',{})
    out['dragSeconds']=time.monotonic()-start
    button(False);await asyncio.sleep(.7);await recstate('released')
    if n==6:
