@@ -1,0 +1,1737 @@
+{
+  "step": 4,
+  "checks": [
+    {
+      "label": "initial",
+      "path": {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8004VKSGAHMFTAR09RQ"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95Q3MS31R61411J87YWHCP4",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95Q3MS4XKG96CBS9BQS5PZ9",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800CBZYGQ8BBTYW9K4K",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8004VKSGAHMFTAR09RQ"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-cecd27",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-cecd27",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.678Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.710Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.745Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "motion"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN800VM4VGYE8BQ476SDX",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 0,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "motionPoints": [
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1,
+            "at": [
+              210,
+              233.5
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10,
+            "at": [
+              381.42857142857144,
+              187.7857142857143
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.902,
+            "at": [
+              418.0017907242043,
+              148.16737225027816
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20,
+            "at": [
+              486.9230769230769,
+              233.5
+            ]
+          }
+        ],
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 16256260,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nMotion\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "inserted",
+      "path": {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "lockDepth": false,
+        "length": 9.476396127720708,
+        "points": [
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800Y8PNGDZ7VRSW81XV",
+            "kind": "control",
+            "frame": 5.545,
+            "x": 0.004956603725575326,
+            "y": 0.45723704166720025,
+            "z": 1.0904825203911745,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 2.3279199798678283
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.609813937145601
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.798,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.4581766133800285
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.476396127720708
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8004VKSGAHMFTAR09RQ"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95Q3MS31R61411J87YWHCP4",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95Q3MS4XKG96CBS9BQS5PZ9",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800CBZYGQ8BBTYW9K4K",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8004VKSGAHMFTAR09RQ"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-cecd27",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-cecd27",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.678Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.710Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.745Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "tool": {
+        "tool": "motion"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN800VM4VGYE8BQ476SDX",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": {
+          "status": "ok"
+        },
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 0,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "motionPoints": [
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1,
+            "at": [
+              210,
+              233.5
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800Y8PNGDZ7VRSW81XV",
+            "kind": "control",
+            "frame": 5.545,
+            "at": [
+              290.21410986763186,
+              213.8724684136334
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10,
+            "at": [
+              381.42857142857144,
+              187.7857142857143
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.798,
+            "at": [
+              417.9986111875809,
+              148.1661196407078
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20,
+            "at": [
+              486.9230769230769,
+              233.5
+            ]
+          }
+        ],
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 16256260,
+        "lastError": null,
+        "lastGesture": {
+          "origin": "user",
+          "tool": "motion",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 6,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 38,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.path.point.add",
+              "params": {
+                "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+                "kind": "control",
+                "at": {
+                  "segment": 0,
+                  "s": 0.470946
+                }
+              }
+            }
+          ]
+        }
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "undo",
+      "path": {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8004VKSGAHMFTAR09RQ"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95Q3MS31R61411J87YWHCP4",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95Q3MS4XKG96CBS9BQS5PZ9",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800CBZYGQ8BBTYW9K4K",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8004VKSGAHMFTAR09RQ"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-cecd27",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-cecd27",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.678Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.710Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-cecd27",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:01:20.745Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 12
+      },
+      "tool": {
+        "tool": "motion"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN800VM4VGYE8BQ476SDX",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": {
+          "status": "ok"
+        },
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 0,
+          "boxes": 0,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "motionPoints": [
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+            "kind": "key",
+            "frame": 1,
+            "at": [
+              210,
+              233.5
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800Y8PNGDZ7VRSW81XV",
+            "kind": "control",
+            "frame": 5.545,
+            "at": [
+              290.21410986763186,
+              213.8724684136334
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+            "kind": "key",
+            "frame": 10,
+            "at": [
+              381.42857142857144,
+              187.7857142857143
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+            "kind": "control",
+            "frame": 13.798,
+            "at": [
+              417.9986111875809,
+              148.1661196407078
+            ]
+          },
+          {
+            "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+            "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+            "kind": "key",
+            "frame": 20,
+            "at": [
+              486.9230769230769,
+              233.5
+            ]
+          }
+        ],
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 16256260,
+        "lastError": null,
+        "lastGesture": {
+          "origin": "user",
+          "tool": "motion",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 0,
+              "pressure": 1,
+              "button": "left"
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 16,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "move",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 17,
+              "pressure": 1
+            },
+            {
+              "type": "up",
+              "x": 290,
+              "y": 213,
+              "modifiers": [],
+              "dt": 6,
+              "pressure": 1
+            }
+          ],
+          "eventCount": 38,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.path.point.add",
+              "params": {
+                "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+                "kind": "control",
+                "at": {
+                  "segment": 0,
+                  "s": 0.470946
+                }
+              }
+            }
+          ]
+        }
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800CBZYGQ8BBTYW9K4K"
+  },
+  "dpr": 1,
+  "curveBefore": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+      {
+        "id": "dr_01K7JJN800VM4VGYE8BQ476SDX",
+        "rev": 8,
+        "bucket": -1
+      }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+      "objects": 0,
+      "handles": 0,
+      "points": 0,
+      "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+      "frame": true,
+      "pivots": 0,
+      "boxes": 0,
+      "otherCameras": 0,
+      "handles": 0
+    },
+    "motionPoints": [
+      {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN800TCPYMFDAWJ8GF5XY",
+        "kind": "key",
+        "frame": 1,
+        "at": [
+          210,
+          233.5
+        ]
+      },
+      {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN801SHRXQHF56DFBXXGK",
+        "kind": "key",
+        "frame": 10,
+        "at": [
+          381.42857142857144,
+          187.7857142857143
+        ]
+      },
+      {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN802Y4V7DB9F77N800DA",
+        "kind": "control",
+        "frame": 13.902,
+        "at": [
+          418.0017907242043,
+          148.16737225027816
+        ]
+      },
+      {
+        "nodeId": "el_01K7JJN8004VKSGAHMFTAR09RQ",
+        "id": "ch_01K7JJN804Y76W58S7GZXWC72Y/mp_01K7JJN803JMVXX7252CKVN68V",
+        "kind": "key",
+        "frame": 20,
+        "at": [
+          486.9230769230769,
+          233.5
+        ]
+      }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 16256260,
+    "lastError": null
+  },
+  "canvasKeys": [
+    "backend",
+    "generation",
+    "drawings",
+    "failures",
+    "gesture",
+    "selection",
+    "viewType",
+    "overlay",
+    "camera",
+    "motionPoints",
+    "drawn",
+    "residentDrawings",
+    "residentBytes",
+    "lastError"
+  ],
+  "click": [
+    410,
+    297
+  ]
+}
