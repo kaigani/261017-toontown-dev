@@ -80,7 +80,7 @@ async def test(t,n):
     a=point(10);await drag(a,[a[0],a[1]-20],cancel=True);await state('escape drag');old.key(0x5a,0x11);await asyncio.sleep(.5);await state('undo')
    elif n==4:
     p=summary();a=point(10);b=point(20);x=round((a[0]+b[0])/2);r=rect('functionEditor.plot');mid=next(x for x in p['mids'] if x['x']>a[0]-r['x']);y=r['y']+mid['y'];f=15
-    out['evalBefore']=await c('anim.eval',{'nodeId':pg,'frame':f});await state('before add');await drag([x,y],[x,y],0x12);await state('added');a=point(15);await drag(a,a,0x12);await state('removed');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo remove');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo add')
+    out['evalBefore']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[f],'include':['animated']});await state('before add');await drag([x,y],[x,y],0x12);await state('added');a=point(15);await drag(a,a,0x12);await state('removed');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo remove');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo add')
    elif n==5:
     a=point(10);z=point(20);dx=(z[0]-a[0])/10
     await drag(a,[a[0]+4*dx,a[1]],0x11);await state('duplicate 14');a=point(14);await drag(a,[a[0]+20*dx,a[1]],0x10);await state('right stop');a=point(19);await drag(a,[a[0]-20*dx,a[1]],0x10);await state('left stop');a=point(11);z=point(10);await drag(a,[z[0],a[1]],0x11);await state('duplicate occupied')
@@ -94,7 +94,7 @@ async def test(t,n):
      if finish=='blur':click('functionEditor.header')
      else:old.key(0x1b if finish=='escape' else 0x0d)
      await asyncio.sleep(.4);await state(val+' '+finish)
-    click('functionEditor.frame');old.key(0x41,0x11);old.text('20');old.key(0x0d);await asyncio.sleep(.4);await state('occupied frame');click('functionEditor.constant');await asyncio.sleep(.4);await state('constant');out['midEval']=await c('anim.eval',{'nodeId':pg,'frame':15})
+    click('functionEditor.frame');old.key(0x41,0x11);old.text('20');old.key(0x0d);await asyncio.sleep(.4);await state('occupied frame');click('functionEditor.constant');await asyncio.sleep(.4);await state('constant');out['midEval']=await c('anim.evaluate',{'nodeIds':[pg],'frames':[15],'include':['animated']})
    elif n==8:
     click('functionEditor.syncFrame');a=point(20);await drag(a,a);await state('sync click20');out['context']=await c('app.state.get',{})
    elif n==10:
