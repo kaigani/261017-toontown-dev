@@ -115,6 +115,7 @@ async def test(t,n):
    await asyncio.sleep(.5);await state('camera')
    out['camera']=await c('anim.camera.get',{'cameraId':cid})
    if n==16:
+    await c('anim.camera.current.set',{'cameraId':cid});await asyncio.sleep(.5)
     for i,v in [('offsetZ',20),('roll',15),('fov',60),('fov',0),('fov',180)]:
      if i=='fov' and v==60:await shot('before-fov')
      await typed('properties.camera.'+i,v);await state(i+str(v));out.setdefault('cameraStates',[]).append(await c('anim.camera.get',{'cameraId':cid}))
