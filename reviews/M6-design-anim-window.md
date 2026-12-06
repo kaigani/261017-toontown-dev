@@ -439,6 +439,24 @@ queue.
   item in the menu file, the keymap or the Timeline's menus); `makeActions` passes it through without a dialog. It is
   unbound by default (no spec line names a key).
 
+**Found by the fix round's own real-input rows** (each with a Vitest and its row):
+- **The readout keeps its line when empty.** Its text appearing on hover resized the plot under the pointer, so the
+  points moved away from a press.
+- **A typed angle on a zero-length handle gives it a length**: a third of the frame gap to the neighbouring key, 1
+  frame at an end (`defaultHandleLength`).
+- **Overlapping handles:** zero-length handles sit on each other and on their key, so the drag's first move picks:
+  leftwards the left handle, rightwards the right one, mostly vertical the key (`pickOnMove`; F-101 step 6).
+- **The plot is read again on a function editor selection change.** A control point's `selected` and Lock in time
+  follow it.
+- **A focus loss cancels a plot drag.** Windows takes Ctrl+Escape for its Start menu.
+- **The fields' typed values go through `submitTyped`** (E-53): a refusal goes to the field and the status line.
+  `run`'s message box had held a refused value on screen and taken the next click (F-101 step 7).
+- **The plot answer carries the handle offsets of the editor's selected keys only.** The F-85 bound is met with it
+  (§8 of handoff r2).
+- **The Motion point page has 05 §9.4's actions row**: Add keyframe, Add control point, Remove, Previous, Next.
+  `anim.path.point.remove` is now declared `gui`.
+- **The plot's release and cancel outcomes are on the canvas** (`data-tt-gesture`) for the rows.
+
 ## 10. Questions
 
 None that stop work. If the scene answer lacks the selected non-current camera's frame (§5), the canvas format change is
