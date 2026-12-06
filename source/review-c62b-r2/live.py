@@ -126,6 +126,10 @@ async def test(t,n):
     await c('anim.functionEditor.view.set',{'zoomX':0.5,'zoomY':0.5});await asyncio.sleep(.5)
     for ident in ['zoomX.in','zoomX.out','zoomY.in','zoomY.out','fit','grid','grid']:
      click('functionEditor.'+ident);out.setdefault('rulerPlots',[]).append({'action':ident,'plot':fullplot()});await snap(ident)
+     if ident=='grid':
+      import base64
+      r=rect('functionEditor.plot');shot=t.cdp.call('Page.captureScreenshot',{'format':'png','clip':{'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}})['result']['data'];dest=ROOT/'source/review-c62b-r2/runtime'/('grid-on.png' if summary().get('grid',False) else 'grid-'+str(len(out['rulerPlots']))+'.png');dest.write_bytes(base64.b64decode(shot));out.setdefault('localCaptures',[]).append({'name':dest.name,'bytes':dest.stat().st_size})
+
    elif n==21:
     await c('timeline.currentFrame.set',{'frame':5});await c('anim.functionEditor.syncFrame.set',{'enabled':True});await asyncio.sleep(.4);await snap('frame5');click('functionEditor.addKey');await snap('added5');await select(5);click('functionEditor.deleteKey');await snap('deleted5')
    elif n==22:
@@ -153,10 +157,11 @@ async def test(t,n):
      else:await c('anim.function.key.remove',{'nodeId':pg,'channel':'rotation','frames':[10]})
      await asyncio.sleep(.5);button(False);await asyncio.sleep(.5);await snap('concurrent '+action)
    elif n==28:
+    out['projectInfo']=await c('project.info.get',{});await c('anim.functionEditor.view.set',{'zoomX':0.25});await asyncio.sleep(.5)
     await c('playback.loop.set',{'enabled':True});click('mainToolbar.playStop');out['during']=[]
     for _ in range(5):
      await asyncio.sleep(1);out['during'].append(summary())
-    click('mainToolbar.playStop');await asyncio.sleep(.5);await snap('stopped')
+    click('mainToolbar.playStop');await asyncio.sleep(.5);await snap('stopped');out['stoppedRulers']=fullplot()
  except Exception as e:out['error']=str(e);out['trace']=traceback.format_exc()
  finally:
   try:button(False)

@@ -72,48 +72,6 @@
         "pins": []
       },
       "history": {
-        "entries": [
-          {
-            "index": 1,
-            "stepId": "u-1",
-            "label": "New Elements",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.413Z",
-            "objectCount": 4
-          },
-          {
-            "index": 2,
-            "stepId": "u-2",
-            "label": "Create Drawing",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.416Z",
-            "objectCount": 3
-          },
-          {
-            "index": 3,
-            "stepId": "u-3",
-            "label": "New Elements",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.419Z",
-            "objectCount": 2
-          },
-          {
-            "index": 4,
-            "stepId": "u-4",
-            "label": "Attach",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.422Z",
-            "objectCount": 1
-          }
-        ],
         "position": 9,
         "cleanPosition": 0,
         "total": 9
@@ -228,54 +186,6 @@
           "disabled": false
         },
         {
-          "id": "functionEditor.channel.position",
-          "text": "position",
-          "value": "position",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.velocity",
-          "text": "velocity",
-          "value": "velocity",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.pivot.x",
-          "text": "pivot.x",
-          "value": "pivot.x",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.pivot.y",
-          "text": "pivot.y",
-          "value": "pivot.y",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.rotation",
-          "text": "rotation",
-          "value": "rotation",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.scale.x",
-          "text": "scale.x",
-          "value": "scale.x",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.scale.y",
-          "text": "scale.y",
-          "value": "scale.y",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.skew",
-          "text": "skew",
-          "value": "skew",
-          "disabled": false
-        },
-        {
           "id": "functionEditor.projection",
           "text": "XYZ",
           "value": "x",
@@ -366,12 +276,6 @@
           "disabled": false
         },
         {
-          "id": "functionEditor.reshapePreset",
-          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
-          "value": "constant",
-          "disabled": false
-        },
-        {
           "id": "functionEditor.reshape",
           "text": "Reshape",
           "value": "",
@@ -387,30 +291,6 @@
           "id": "functionEditor.panelSide",
           "text": "leftrighttopbottom",
           "value": "left",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.left",
-          "text": "left",
-          "value": "left",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.right",
-          "text": "right",
-          "value": "right",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.top",
-          "text": "top",
-          "value": "top",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.bottom",
-          "text": "bottom",
-          "value": "bottom",
           "disabled": false
         },
         {
@@ -639,48 +519,6 @@
         "pins": []
       },
       "history": {
-        "entries": [
-          {
-            "index": 1,
-            "stepId": "u-1",
-            "label": "New Elements",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.413Z",
-            "objectCount": 4
-          },
-          {
-            "index": 2,
-            "stepId": "u-2",
-            "label": "Create Drawing",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.416Z",
-            "objectCount": 3
-          },
-          {
-            "index": 3,
-            "stepId": "u-3",
-            "label": "New Elements",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.419Z",
-            "objectCount": 2
-          },
-          {
-            "index": 4,
-            "stepId": "u-4",
-            "label": "Attach",
-            "source": "agent",
-            "agentSessionId": "s1-c5a92f",
-            "agentName": "mcp",
-            "time": "2026-12-06T12:35:20.422Z",
-            "objectCount": 1
-          }
-        ],
         "position": 9,
         "cleanPosition": 0,
         "total": 9
@@ -727,54 +565,6 @@
           "id": "functionEditor.channel",
           "text": "positionvelocitypivot.xpivot.yrotationscale.xscale.yskew",
           "value": "position",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.position",
-          "text": "position",
-          "value": "position",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.velocity",
-          "text": "velocity",
-          "value": "velocity",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.pivot.x",
-          "text": "pivot.x",
-          "value": "pivot.x",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.pivot.y",
-          "text": "pivot.y",
-          "value": "pivot.y",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.rotation",
-          "text": "rotation",
-          "value": "rotation",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.scale.x",
-          "text": "scale.x",
-          "value": "scale.x",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.scale.y",
-          "text": "scale.y",
-          "value": "scale.y",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.channel.skew",
-          "text": "skew",
-          "value": "skew",
           "disabled": false
         },
         {
@@ -868,12 +658,6 @@
           "disabled": false
         },
         {
-          "id": "functionEditor.reshapePreset",
-          "text": "constantlineareaseInOutfastInOutextremeEaseInOutextremeFastInOutslowAccelerationslowDeceleration",
-          "value": "constant",
-          "disabled": false
-        },
-        {
           "id": "functionEditor.reshape",
           "text": "Reshape",
           "value": "",
@@ -889,30 +673,6 @@
           "id": "functionEditor.panelSide",
           "text": "leftrighttopbottom",
           "value": "left",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.left",
-          "text": "left",
-          "value": "left",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.right",
-          "text": "right",
-          "value": "right",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.top",
-          "text": "top",
-          "value": "top",
-          "disabled": false
-        },
-        {
-          "id": "functionEditor.panelSide.bottom",
-          "text": "bottom",
-          "value": "bottom",
           "disabled": false
         },
         {

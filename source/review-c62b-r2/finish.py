@@ -1,0 +1,3 @@
+from pathlib import Path
+import sys,json,subprocess
+n=int(sys.argv[1]);note=sys.argv[2];p=Path('reviews/M6-C6.2b-review-r2-live-c.md');s=p.read_text();s=s.replace('\n## Not covered',f'\n{n}. {note}\n   Evidence: evidence/M6-C6.2b-r2c/step{n}.json.\n\n## Not covered');p.write_text(s,encoding='utf-8',newline='\n');subprocess.run(['git.exe','add',str(p),f'reviews/evidence/M6-C6.2b-r2c/step{n}.json','source/review-c62b-r2/live.py'],check=True);subprocess.run(['git.exe','commit','-m',f'review: R2C step {n} live result'],check=True);subprocess.run(['git.exe','push','origin','review/m6-c62b-r2'],check=True)
