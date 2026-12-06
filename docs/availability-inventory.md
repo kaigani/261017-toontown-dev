@@ -196,6 +196,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `anim.path.point.add` | `anim.notFound` | parameter | the path the caller names does not exist |  |
 | `anim.path.point.add` | `anim.notTransformable` | parameter | the node the caller names has no transformation |  |
 | `anim.path.point.add` | `anim.valueOutOfRange` | parameter | a value is out of range |  |
+| `anim.path.point.remove` | `anim.notFound` | parameter | a motion point the caller names does not exist |  |
+| `anim.path.point.remove` | `anim.frameInvalid` | execution | the integrity rule (05 §9.6) finds no free frame for the end point it converts to a keyframe |  |
 | `anim.record.options.set` | `arg.invalid` | parameter | a capture speed or smoothness the caller gives outside 05 §14.2's ranges |  |
 | `anim.record.run` | `anim.channelUnsupported` | parameter | the node the caller names has no channel of the recorded kind |  |
 | `anim.record.run` | `anim.frameInvalid` | parameter | the start frame the caller gives (or the current frame chosen by default) outside 1-100000 or inside a repeated loop cycle, or a recording that would end past frame 100000, or a drawing recorded past its range with auto-extend off |  |
