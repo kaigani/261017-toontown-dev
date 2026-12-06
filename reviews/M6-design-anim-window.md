@@ -284,7 +284,7 @@ Cancel, Escape, Tab past the last control, a refusal then a corrected value).
   - With no keys on the selected nodes, the dialog says so and OK is unavailable.
   - In a cell context the transfer dialog is unchanged. In every other context `edit.cutSpecial` is sent unchanged.
 - **Not changed in the kernel.** `edit.cutSpecial` in the staging context still cuts the selected nodes, as `edit.cut`
-  does. The channel cut is its own command, `anim.channel.cut`. This is a question in the handoff.
+  does. The channel cut is its own command, `anim.channel.cut`. Raised as SI-244, and a question in the handoff.
 - **Checks:**
   - Vitest: `ChannelCutDialog.test.tsx` (4 tests).
   - The parity surface `dialog:Cut Channel Keys`.

@@ -3088,6 +3088,20 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   cell context. Every channel is keyed with its current evaluated value; existing keys there keep theirs.
 - **Question:** is that the item, or should it key the channels' default values?
 
+## SI-244 — Cut Special in the scene: `edit.cutSpecial` or `anim.channel.cut` (M6 C6.2b step 6; interim)
+
+- **Sections:** 05 §15 ("Cut special: chooses which channels to cut from the selected pegs or elements (the keys of
+  those channels are copied, then removed)"); A line 535 (`anim.channel.cut`: "Cut special: copy then remove chosen
+  channels' keys", `nodeIds?, channels, from?, to?`); A's `edit.cutSpecial` (parameters `context`, `objectIds`,
+  `options: TimelineEditOptions`, the cell transfer options of 04 §11.14).
+- **Problem:** two commands answer "Cut special" in the scene. `edit.cutSpecial` has no way to name channels: its
+  options are the Timeline's transfer options. In the staging context it cuts the selected nodes, as `edit.cut` does.
+- **Interim decision (built on the proposal, ruling F-69):** the window's Edit › Cut Special in the staging context
+  opens the channel dialog and sends `anim.channel.cut` (design note 10 §7). An agent's `edit.cutSpecial` in the
+  staging context is unchanged: it cuts the nodes.
+- **Question:** should `edit.cutSpecial` in the staging context take channels (and do the channel cut itself), or
+  refuse there and point to `anim.channel.cut`?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
