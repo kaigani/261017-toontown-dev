@@ -546,3 +546,32 @@ fn an_extend_click_adds_and_removes_a_point_of_the_selection() {
     gesture(&h, "topView", &[at_key, at_key], &["shift"]);
     assert_eq!(sel(&h), Vec::<String>::new(), "none left");
 }
+
+/// Ruling F-107 item 1, across paths (SI-245): `anim.path.point.select` takes one node's points, so an extend click on a
+/// point of another path starts a new selection there.
+#[test]
+fn an_extend_click_on_another_paths_point_starts_a_new_selection() {
+    let h = ready(5);
+    let q = ok(&h, "element.create", json!({"type": "peg", "name": "Q"}))["elementIds"][0].as_str().unwrap().to_owned();
+    // Q's path: Bob's keyframes moved a little along X, so both paths are drawn in the Top view.
+    let shifted: Vec<Value> = points(&h)
+        .iter()
+        .filter(|p| p.1 == "key")
+        .map(|p| json!({"kind": "key", "frame": p.2, "x": p.3[0] + 0.5, "y": p.3[1], "z": p.3[2]}))
+        .collect();
+    ok(&h, "anim.path.set", json!({"nodeId": q, "points": shifted}));
+    ok(&h, "anim.node.pathDisplay.set", json!({"nodeIds": [q], "visible": true}));
+    let (control, at_control) = drawn_point(&h, "topView", "control", None);
+    gesture(&h, "topView", &[at_control, at_control], &["shift"]);
+    assert_eq!(ok(&h, "edit.selection.get", json!({"context": "functionEditor"}))["ids"], json!([control]));
+    let a = serde_json::to_value(h.canvas_scene("topView").unwrap()).unwrap();
+    let theirs = a["staging"]["paths"].as_array().unwrap().iter().find(|p| p["nodeId"] == json!(q)).cloned().unwrap();
+    let k = theirs["motionPoints"].as_array().unwrap().iter().find(|p| p["kind"] == "key").cloned().unwrap();
+    let cmd = gesture(&h, "topView", &[xy(&k["at"]), xy(&k["at"])], &["shift"]);
+    assert_eq!(cmd["commandId"], "anim.path.point.select", "{cmd}");
+    assert_eq!(
+        ok(&h, "edit.selection.get", json!({"context": "functionEditor"}))["ids"],
+        json!([k["id"]]),
+        "Q's point alone: one path's points at a time"
+    );
+}

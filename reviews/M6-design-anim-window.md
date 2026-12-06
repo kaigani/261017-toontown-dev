@@ -472,6 +472,51 @@ queue.
   `anim.path.point.remove` is now declared `gui`.
 - **The plot's release and cancel outcomes are on the canvas** (`data-tt-gesture`) for the rows.
 
+## 9c. C6.2b round 2's fix round, as built (rulings F-103 to F-107)
+
+**The kernel.**
+- **F-104 item 1: the pivot path's projection.** `function_plot` on `pivot.x` / `pivot.y` plots the effective pivot,
+  and the static pivot is its offset (`projection_offset`). For an element that is the rotation pivot when it rotates
+  about its pivot, else the scale pivot; for a camera, 0; otherwise the node's `pivot`. No registry command changed:
+  the editor opens the pivot channels it already lists.
+- **F-106 item 1:** `anim_function::listed_channels` leaves FOV out for a camera whose FOV mode is static.
+  `anim.function.list`, the editor's shown channel and `anim.functionEditor.open` all use it. When the mode goes
+  static while FOV is shown, the editor moves to the first listed channel.
+- **F-106 items 3 and 4:** §3's one-state rule (`function_editor::follow`, the Sync toggle).
+- **F-107 item 1 (SI-245):** with the Motion tool, an extend click (Shift) on a motion point adds it to its path's
+  selected points or removes it (`scene_gesture::motion_commands`):
+  - it sends `anim.path.point.select {pointIds, nodeId, moveCurrentFrame: false}`, so the frame does not move;
+  - removing the last point sends an empty `edit.selection.set` in the function editor context;
+  - a point of another path starts a new selection there.
+
+**The window.**
+- **F-103:** with the staging selection empty, the header ends with " (current element)" after the node's name. The
+  staging selection is read with `edit.selection.get`, and the read is declared.
+- **F-104 item 1:** the picker has one "pivot path" entry. A Pivot X / Pivot Y selector beside it
+  (`functionEditor.pivotProjection`) chooses the channel.
+- **F-104 item 2:** the mouse wheel and the generic View commands act on the plot:
+  - the wheel zooms the plot about the pointer, and Shift + the wheel scrolls its frames (a non-passive listener);
+  - with the function editor focused and no view named, View › Zoom In / Zoom Out step both axes along 01's zoom
+    table (`anim.functionEditor.view.set`);
+  - Reset Zoom fits the plot, Recentre drops the plot's own pan, and Reset View does both;
+  - Centre on Pointer centres the plot on the point last under the pointer;
+  - the rotation items say on the status line that the plot does not rotate (`plotView.ts`, the `makeActions`
+    intercept).
+- **F-105 item 1:** the plot answer is tied to the state it was asked for: node, channel, projection and a generation
+  (`askKey`; `plotCurrent`).
+  - While the drawn plot is not the current state's, a press grabs nothing, no field commits, and the offset is not
+    used.
+  - A held drag whose state changes ends with `CHANGED_LINE` and commits nothing.
+- **F-105 item 2:** the Delete button removes a selected control point (`anim.path.point.remove`) as well as a selected
+  key.
+- **F-105 item 3:** while a recording press is held:
+  - native menu commands (accelerators) are dropped in `App.tsx`;
+  - the Timeline's and the Exposure Sheet's own key handlers return.
+- **F-106 item 2:** a press and release with no move on a key whose handles are zero-length selects the key. The
+  first-move rule applies to drags only.
+- **F-106, the picker's words:** `channelLabel` (05 line 829's words: motion path, pivot path, scale X, scale Y, FOV).
+  The header names the projection in capitals.
+
 ## 10. Questions
 
 None that stop work. If the scene answer lacks the selected non-current camera's frame (§5), the canvas format change is

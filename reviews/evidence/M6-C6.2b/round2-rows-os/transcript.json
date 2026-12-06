@@ -1,0 +1,3116 @@
+[
+  {
+    "check": "the IPC recorder sees the page's commands",
+    "ok": true,
+    "detail": [
+      {
+        "command": "app.info.get",
+        "params": {}
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a712.4 (line 903), \u00a719.1 item 1 (lines 1174-1177); ruling F-3; design note 9)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.camera.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.camera.set",
+            "params": {
+              "cameraId": "el_01M95T7EF4WXQSKPADPYR2B0X0",
+              "fov": 40.63945555988778,
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Grabber's drag pans the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 660; 05 \u00a73.1; ruling F-81 item 1 (C61C-R1-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": 48,
+                "y": 24
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a holding the temporary-pan key (Space) with Select active pans (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": 48,
+                "y": 24
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's click zooms the view (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; 05 \u00a73.1; ruling F-81 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 165,
+                "y": 51
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a View \u203a Centre on Pointer pans to the point under the pointer (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 595; 05 line 304; ruling F-81 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "atPointer": true
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "atPointer": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 658; ruling F-83 item 1 (C61C-R2-01))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 9.5625,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": -33,
+                "y": -10
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a double click with the Zoom tool resets the zoom (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 line 659; ruling F-83 item 2 (C61C-R2-02))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (02 \u00a77.5; ruling F-83 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": -1,
+              "anchor": {
+                "x": 198,
+                "y": 61
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a key bound to Centre on Pointer centres on the point under the pointer (no step): the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 595; ruling F-83 item 5)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "atPointer": true
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "atPointer": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a75.1, \u00a73.1; ruling F-81 item 3 (round 1's step 3))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.transform.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.transform.set",
+            "params": {
+              "nodeIds": [
+                "el_01K7JJN8009HXT0BRG4BA3Q9A8"
+              ],
+              "target": "static",
+              "position": {
+                "x": 0.125,
+                "z": 0.03333333333333333
+              },
+              "relative": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Element",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a keys pressed during a held recording do not run; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; ruling F-90)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 31
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a arrow keys left with the Timeline during a held recording move nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.record.run",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 25
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 26
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 27
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 28
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 29
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Record Motion",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Escape during a held recording cancels it; nothing is committed: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056, line 399; ruling F-90)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 2
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 3
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 4
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 5
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 6
+            }
+          },
+          {
+            "command": "timeline.currentFrame.set",
+            "params": {
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Channel: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN800WWVTS0ZEZAP4V78V",
+              "channel": "scale.x"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Curve type: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.curveType.set",
+            "params": {
+              "nodeId": "el_01K7JJN8002J3S7Y7GGBMRCY37",
+              "channel": "rotation",
+              "curveType": "spline"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Curve Type",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Curve Type",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Grid: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "grid": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Fit: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "fit": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Add key: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.add",
+            "params": {
+              "nodeId": "el_01K7JJN800X1D3NZ168C7PCBKM",
+              "channel": "rotation",
+              "frame": 5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete key: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.remove",
+            "params": {
+              "nodeId": "el_01K7JJN800WKR8VN4BCJ3WJFD0",
+              "channel": "rotation",
+              "frames": [
+                9
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Sync current frame: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.syncFrame.set",
+            "params": {
+              "enabled": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Reshape: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.preset.apply",
+            "params": {
+              "nodeId": "el_01K7JJN8007EC0YNRKYTHAYNS0",
+              "channel": "rotation",
+              "preset": "constant",
+              "frame": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Reshape Curve",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Reshape Curve",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Frame (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800K48TMYTWV5Z8QBEM",
+              "channel": "rotation",
+              "frame": 9,
+              "newFrame": 7
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Value (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800SX9GQPRN43GVKXY6",
+              "channel": "rotation",
+              "frame": 9,
+              "value": 45
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800Z6NQANMQF861RFJ9",
+              "channel": "rotation",
+              "frame": 9,
+              "constantSegment": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X in: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomX": 2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom X out: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomX": 0.5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y in: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomY": 2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Zoom Y out: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a711.2-\u00a711.4; design note 10 \u00a73)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomY": 0.5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a key drag sets its value: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800FJNHKARXBYPWAVRN",
+              "channel": "rotation",
+              "frame": 9,
+              "value": 33.40816326530612
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a Shift drag moves the key in time: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN8007ZT0H3W5H91M0N50",
+              "channel": "rotation",
+              "frame": 9,
+              "newFrame": 6
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a primary drag duplicates the key: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1269; 05 \u00a711.3; SI-237, SI-241)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.duplicate",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.duplicate",
+            "params": {
+              "nodeId": "el_01K7JJN800B22A5R7GK56TBYB6",
+              "channel": "rotation",
+              "frame": 9,
+              "toFrame": 6
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Duplicate Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Duplicate Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on the curve adds a key: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1266; 05 \u00a711.3; SI-237, SI-241)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.add",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.add",
+            "params": {
+              "nodeId": "el_01K7JJN8001F0NB6VEQGZFS9CJ",
+              "channel": "rotation",
+              "frame": 5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: an alternate click on a key removes it: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1268; 05 \u00a711.3; SI-237, SI-241)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.remove",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.remove",
+            "params": {
+              "nodeId": "el_01K7JJN800FPGSJ486D6PD3PN7",
+              "channel": "rotation",
+              "frames": [
+                9
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Remove Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Left handle angle (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN80071KZ1WC8E9NQHCDA",
+              "channel": "rotation",
+              "frame": 9,
+              "left": {
+                "dt": -2.309401077,
+                "dv": -1.333333333
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Left handle length (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800CPTQ1RSFH4407HGH",
+              "channel": "rotation",
+              "frame": 9,
+              "left": {
+                "dt": -3,
+                "dv": 0
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Right handle angle (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800PMGSCFC1AER3C9FG",
+              "channel": "rotation",
+              "frame": 9,
+              "right": {
+                "dt": 0.939692621,
+                "dv": -0.342020143
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Right handle length (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.function.key.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800AZJ9C7NB4Q8PJV8K",
+              "channel": "rotation",
+              "frame": 9,
+              "right": {
+                "dt": 2,
+                "dv": 0
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Editing panel: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Tool bars: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      },
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Editing panel side: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "panelSide": "right"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Control point value (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 lines 858-859; ruling F-99 items 3, 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803B706RTF3VE35719A/mp_01K7JJN801X0XC2XDPE1CXTZ9M"
+              ],
+              "x": 0.75
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Lock in time: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 lines 832, 852; ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8038K2XW1RZVDE1RYXM/mp_01K7JJN8016KX3W6VQXTSG1CM8"
+              ],
+              "lockInTime": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Projection: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1273; 05 line 831 (the projection selector))",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.open",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN8008HXHKYFHAA8P7X3V",
+              "channel": "position",
+              "projection": "y"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a control point's drag moves only its value: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 lines 858-859; ruling F-99 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8031BJ5C4NQCQ04MVQ4/mp_01K7JJN801Q8R91WTCS1MYPDFF"
+              ],
+              "x": 0.5897959183673469
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a after an agent deletes the selected peg, the header names the node shown: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 822-823; design note 6 \u00a74 (the current element when nothing is selected); F-101 step 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Constant segment after refused field values (the reviewer's sequence): the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 835; 05 line 834 (values commit on confirm); E-53; F-101 step 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800911AGP6BT33CPB4V",
+              "channel": "rotation",
+              "frame": 9,
+              "newFrame": 20
+            }
+          },
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN800911AGP6BT33CPB4V",
+              "channel": "rotation",
+              "frame": 9,
+              "constantSegment": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a the motion path's curve type selector (shown, no type enabled): the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 830; spec/05_scene_planning.md:1263; F-101 step 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: with Sync off, a click on a key selects it: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1104; 05 \u00a711.3 (Select tool: click a key); F-101 step 8)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "edit.selection.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "functionEditor",
+              "ids": [
+                "ch_01K7JJN801TDSE73VB67F6PSWV/ky_01K7JJN800MDPXN179B7R7XF1F"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a click with no move on a key under zero-length handles selects it: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1104; 05 line 846; ruling F-106 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "edit.selection.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "functionEditor",
+              "ids": [
+                "ch_01K7JJN8018B671EB3EJXVAP0P/ky_01K7JJN8003ZVYA7XVMHH9JD7D"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: a keyframe's vertical drag in a path projection moves its coordinate: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 857-858; F-101 step 10)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.function.key.set",
+            "params": {
+              "nodeId": "el_01K7JJN8006FG26NPDN3G01GX5",
+              "channel": "position.x",
+              "frame": 12,
+              "value": 1.091156462585034
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Key",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held value drag commits nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 495; 05 \u00a711.3; ruling F-101 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held timing drag commits nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 495; 05 \u00a711.3; ruling F-101 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held duplicate drag commits nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 495; 05 \u00a711.3; ruling F-101 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a plot: Escape during a held handle drag commits nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (01 line 495; 05 \u00a711.3; ruling F-101 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a the pan tool moves the plot's window: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 832 (Tools: pan); ruling F-99 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a the current-frame line follows playback and is right after stop: the window sends exactly the command, changes the state and makes the spec's undo steps (design note 10 \u00a73; 05 line 837; ruling F-102 item 7)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "playback.start",
+            "params": {}
+          },
+          {
+            "command": "playback.stop",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page X (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8035Z9REGYYP4F0WWBP/mp_01K7JJN8019FT4K22ABY0PR2AR"
+              ],
+              "x": 0.75
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Y (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8034P96D13Y673G4PWT/mp_01K7JJN801DQ4J8ZGD1K7WHQDM"
+              ],
+              "y": 0.2
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Z (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803NGWJ8Q0DJ8Q5F9QR/mp_01K7JJN801G2KRVZ1VJ6R8YQ65"
+              ],
+              "z": 1
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Frame (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8034CEDRY9TDB0W9XQE/mp_01K7JJN801C13YAD7BZ5PPZX8K"
+              ],
+              "frame": 7
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Lock in time: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803RB151D69EWARDTW7/mp_01K7JJN8012S8J5N1QXF9XZXVQ"
+              ],
+              "lockInTime": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Constant segment: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803GBAE18GVG7KT8K50/mp_01K7JJN80113RYFPHWDK2QECWY"
+              ],
+              "constantSegment": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Rotation (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803NQKJAVG9ZZ9Q5E8E/mp_01K7JJN801Y6G9FY0T7EB7AMR8"
+              ],
+              "rotation": 30
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale X (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN80339YEGXCE8SM5XWC0/mp_01K7JJN8015B34ZSPW62EP64DN"
+              ],
+              "scale": {
+                "x": 2,
+                "y": 1
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Scale Y (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803Y2NF6JX42BHA74R2/mp_01K7JJN80157NH1BJ907413FRH"
+              ],
+              "scale": {
+                "x": 1,
+                "y": 3
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot X (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803A1VKRNYSY08VPCBS/mp_01K7JJN801QM236CRYGY446PHS"
+              ],
+              "pivot": {
+                "x": 0.5,
+                "y": 0
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Pivot Y (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8035B176JQECR1A5E0C/mp_01K7JJN801585PJXRCP2J5GGZY"
+              ],
+              "pivot": {
+                "x": 0,
+                "y": -0.5
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Tension (slider): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803G4RYXAYZDSE1FX8D/mp_01K7JJN8014VYW26KXXN3ZACMK"
+              ],
+              "tension": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Continuity (slider): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803ZG9PX0QK4Z4Y6DNM/mp_01K7JJN801YQ9VBY4GPNXG798V"
+              ],
+              "continuity": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page Bias (slider): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803TMYD501VQP12A0HH/mp_01K7JJN8019KDP1B5W64HDV96P"
+              ],
+              "bias": 0.63
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page: Lock in time unticked, then the Tension slider changes the path: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 lines 696, 702; F-101 step 13)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803B2HEZHZAGVZAQ981/mp_01K7JJN8017R2NJATMP5BVPZS9"
+              ],
+              "tension": 0.76
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Add keyframe: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1251; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.add",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.add",
+            "params": {
+              "nodeId": "el_01K7JJN800Y52X08D9XS5BSCTS",
+              "kind": "key"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Add control point: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1251; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.add",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.add",
+            "params": {
+              "nodeId": "el_01K7JJN800TPZXK3CZ2S44YHZY",
+              "kind": "control"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Add Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Add Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Remove: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1253; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.remove",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.remove",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803VDAHFP3XEZS8X5A6/mp_01K7JJN801SETAK1NDH3FN8FQ8"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Remove Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Remove Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Next: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1254; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "nodeId": "el_01K7JJN800W34W4AT7B7N9EKDZ",
+              "relation": "next"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Motion point page \u203a Previous: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1254; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "nodeId": "el_01K7JJN800ACX9DD3ETTGN4PWD",
+              "relation": "prev"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a the header marks the current element when nothing is selected: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 823; design note 6 \u00a74; ruling F-103)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Pivot projection (the pivot path's Y): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1273; 05 lines 829, 831; ruling F-104 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.open",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.open",
+            "params": {
+              "nodeId": "el_01K7JJN800J6BE8K8K2GG1QR7B",
+              "channel": "pivot.y"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a the mouse wheel zooms the plot about the pointer: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 851; 01 line 371; ruling F-104 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 View \u203a Zoom In with the function editor focused zooms its plot: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1275; 05 line 851; 01 \u00a76.5; ruling F-104 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "zoomX": 1.5,
+              "zoomY": 1.5
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a after a Sync sequence the selection, the selected frame and the fields agree: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 834-836; design note 10 \u00a73; ruling F-106 item 3)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.functionEditor.syncFrame.set",
+            "params": {
+              "enabled": true
+            }
+          },
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "functionEditor",
+              "ids": [
+                "ch_01K7JJN801PBTKPKVV2Q6N9C5F/ky_01K7JJN800S2Q649KC8F6GYS18"
+              ]
+            }
+          },
+          {
+            "command": "app.frame.move",
+            "params": {
+              "direction": "next"
+            }
+          },
+          {
+            "command": "anim.functionEditor.syncFrame.set",
+            "params": {
+              "enabled": false
+            }
+          },
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "functionEditor",
+              "ids": [
+                "ch_01K7JJN801PBTKPKVV2Q6N9C5F/ky_01K7JJN800S2Q649KC8F6GYS18"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a a click on a projection's keyframe shows its Frame and Value fields: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 858; ruling F-106 item 4)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "edit.selection.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "functionEditor",
+              "ids": [
+                "ch_01K7JJN803CRAN896S005BY6B6/mp_01K7JJN802EYSXDY4HKARRFYEP"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a a camera's FOV is listed only while dynamic: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1263; 05 line 829; ruling F-106 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [
+          [
+            "Change Camera",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Camera",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Function editor \u203a Delete removes the selected control point: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1253; 05 line 852; ruling F-105 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.remove",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.remove",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN803EAX85BRNT63FHY0X/mp_01K7JJN80100PXKXZ0EW0KJTB5"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Remove Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Remove Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a a Motion tool click on a motion point shows its Properties page: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.path.point.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.path.point.select",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN80309785TSNT96M6A26/mp_01K7JJN801NG62Z32TYHYP3CE9"
+              ]
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "anim.path.point.set",
+            "params": {
+              "pointIds": [
+                "ch_01K7JJN8032EMRGTMM9DFNPGVM/mp_01K7JJN801P5E6V6ZAD06EQF52",
+                "ch_01K7JJN8032EMRGTMM9DFNPGVM/mp_01K7JJN8020NT10ZDN2W85Q93B"
+              ],
+              "tension": 0.76
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Change Motion Point",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks: Delete removes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [
+          {
+            "command": "edit.delete",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Delete",
+            "user"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline \u203a the layout settles: the tracks canvas keeps its size and stays inside the panel",
+    "ok": true,
+    "detail": {
+      "name": "Timeline \u203a the layout settles",
+      "spec": "04 lines 600-610; M5 C5.1b",
+      "samples": [
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        },
+        {
+          "canvas": [
+            305,
+            305
+          ],
+          "panel": [
+            386,
+            771
+          ],
+          "canvasBottom": 745,
+          "scroll": 0
+        }
+      ],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 Function editor \u203a the layout settles: the plot keeps its size and the values stay inside the panel and the window",
+    "ok": true,
+    "detail": {
+      "name": "Function editor \u203a the layout settles",
+      "spec": "05 \u00a711.1; design note 10 \u00a73",
+      "samples": [
+        {
+          "canvas": [
+            830,
+            119
+          ],
+          "panelBottom": 771,
+          "valuesBottom": 753,
+          "window": 800
+        },
+        {
+          "canvas": [
+            830,
+            119
+          ],
+          "panelBottom": 771,
+          "valuesBottom": 753,
+          "window": 800
+        },
+        {
+          "canvas": [
+            830,
+            119
+          ],
+          "panelBottom": 771,
+          "valuesBottom": 753,
+          "window": 800
+        }
+      ],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1,
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "os",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-ot17p_5h\\D39-recent.animpkg",
+      "shownWhileHighlighted": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-ot17p_5h\\D39-recent.animpkg",
+      "before": "Edit function key: a key already exists at frame 20",
+      "afterClose": "Edit function key: a key already exists at frame 20",
+      "sent": [],
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "os",
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "onStatusBar": [
+        "Status Bar",
+        "Status Bar"
+      ],
+      "onEffectsInViews": [
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "before": [
+        "",
+        ""
+      ],
+      "afterClose": [
+        "",
+        ""
+      ],
+      "sent": [],
+      "ok": true
+    }
+  }
+]

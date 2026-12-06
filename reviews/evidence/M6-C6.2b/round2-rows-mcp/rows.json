@@ -1,0 +1,1866 @@
+[
+  {
+    "name": "Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line",
+    "spec": "05 \u00a712.4 (line 903), \u00a719.1 item 1 (lines 1174-1177); ruling F-3; design note 9",
+    "ok": true,
+    "notRun": "the drag is the window's real input; an agent sets the field of view with anim.camera.set (c62a_wedge's three-way row)"
+  },
+  {
+    "name": "Top view \u203a the Grabber's drag pans the view (no step)",
+    "spec": "02 line 660; 05 \u00a73.1; ruling F-81 item 1 (C61C-R1-01)",
+    "action": [
+      "gesture",
+      "topView",
+      "grabber",
+      "<function build_and_run.<locals>.nav_drag.<locals>.pts at 0x0000026B17EA1BC0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.8
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.26
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.pan.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": 48,
+                "y": 24
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "grabber",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 200,
+              "y": 150,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 212,
+              "y": 156,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 224,
+              "y": 162,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 236,
+              "y": 168,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 248,
+              "y": 174,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "grabber"
+              }
+            },
+            {
+              "commandId": "view.pan.set",
+              "params": {
+                "viewId": "topView",
+                "by": {
+                  "x": 48,
+                  "y": 24
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.0, \"y\": 0.0}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.29999999999999993, \"y\": 0.15000000000000002}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a holding the temporary-pan key (Space) with Select active pans (no step)",
+    "spec": "01 line 831; 02 lines 342, 660; 05 line 304; ruling F-81 item 1",
+    "ok": true,
+    "notRun": "a held key is the person's; an agent pans with view.pan.set"
+  },
+  {
+    "name": "Top view \u203a the Zoom tool's click zooms the view (no step)",
+    "spec": "02 \u00a77.5; 05 \u00a73.1; ruling F-81 item 1",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_click.<locals>.pts at 0x0000026B17EA22A0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        0.72
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.27
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 200,
+                "y": 150
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 200,
+              "y": 150,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 200,
+              "y": 150,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 200,
+                  "y": 150
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.29999999999999993, \"y\": 0.15000000000000002}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.2270833333333332, \"y\": -0.05624999999999997}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a View \u203a Centre on Pointer pans to the point under the pointer (no step)",
+    "spec": "01 line 595; 05 line 304; ruling F-81 item 1",
+    "ok": true,
+    "notRun": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"
+  },
+  {
+    "name": "Top view \u203a the Zoom tool's rectangle centres on its middle (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 line 658; ruling F-83 item 1 (C61C-R2-01)",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_rect.<locals>.pts at 0x0000026B17EA4B80>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.23
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.24
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 9.5625,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.pan.set",
+            "params": {
+              "viewId": "topView",
+              "by": {
+                "x": -75,
+                "y": -129
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 220,
+              "y": 172,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 230,
+              "y": 176,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 250,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 260,
+              "y": 188,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "zoom": 9.5625,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.pan.set",
+              "params": {
+                "viewId": "topView",
+                "by": {
+                  "x": -75,
+                  "y": -129
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.29750018676287704, \"y\": -0.23974370282193436}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.2755489850711278, \"y\": -0.48094309473733915}",
+          "zoom": 9.5625,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a the Zoom tool's click zooms about the click (pan, zoom 1.5, 37\u00b0; no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 1",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000026B17EA4F40>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.28
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.24
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.20513213164158395, \"y\": -0.6644367975592735}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": 0.34839442460008496, \"y\": -0.7247366455381248}",
+          "zoom": 2.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a a double click with the Zoom tool resets the zoom (no step)",
+    "spec": "02 line 659; ruling F-83 item 2 (C61C-R2-02)",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000026B17EA5300>",
+      [],
+      "double"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.3
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.24
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          },
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "zoom": 1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            },
+            {
+              "type": "doubleClick",
+              "x": 240,
+              "y": 180,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 5,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "zoom": 1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": 0.2779775711705411, \"y\": -0.9082303483600592}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.00854701474646169, \"y\": -0.7876306524023566}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a the alternate modifier and a click with the Zoom tool zooms out (no step)",
+    "spec": "02 \u00a77.5; ruling F-83 item 2",
+    "action": [
+      "gesture",
+      "topView",
+      "zoom",
+      "<function build_and_run.<locals>.nav_point.<locals>.pts at 0x0000026B17EA56C0>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.23
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.24
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "view.zoom.set",
+          "params": {
+            "viewId": "topView"
+          }
+        },
+        "sent": [
+          {
+            "command": "view.zoom.set",
+            "params": {
+              "viewId": "topView",
+              "steps": -1,
+              "anchor": {
+                "x": 240,
+                "y": 180
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "zoom",
+          "view": "topView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 240,
+              "y": 180,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "tool.active.set",
+              "params": {
+                "toolId": "zoom"
+              }
+            },
+            {
+              "commandId": "view.zoom.set",
+              "params": {
+                "viewId": "topView",
+                "steps": -1,
+                "anchor": {
+                  "x": 240,
+                  "y": 180
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "centre": "{\"x\": -0.07896386817600554, \"y\": -0.9711243552242911}",
+          "zoom": 1.5,
+          "rev": 9
+        },
+        "after": {
+          "centre": "{\"x\": -0.36548845409300834, \"y\": -0.8505246592665887}",
+          "zoom": 1.0,
+          "rev": 9
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Top view \u203a a key bound to Centre on Pointer centres on the point under the pointer (no step)",
+    "spec": "01 line 595; ruling F-83 item 5",
+    "ok": true,
+    "notRun": "the pointer's position is the person's; an agent centres with view.pan.set {centre}"
+  },
+  {
+    "name": "Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step)",
+    "spec": "05 \u00a75.1, \u00a73.1; ruling F-81 item 3 (round 1's step 3)",
+    "ok": true,
+    "notRun": "the pan, the zoom and the drag are the person's real input on the panned view; an agent moves an element with anim.transform.set"
+  },
+  {
+    "name": "Camera view \u203a keys pressed during a held recording do not run; the release records once",
+    "spec": "05 line 1056; ruling F-90",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12)"
+  },
+  {
+    "name": "Camera view \u203a arrow keys left with the Timeline during a held recording move nothing",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input"
+  },
+  {
+    "name": "Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once",
+    "spec": "05 line 1056; rulings F-90, F-105 item 3",
+    "ok": true,
+    "notRun": "the held press and the accelerators are the person's real input"
+  },
+  {
+    "name": "Camera view \u203a Escape during a held recording cancels it; nothing is committed",
+    "spec": "05 line 1056, line 399; ruling F-90",
+    "ok": true,
+    "notRun": "the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12)"
+  },
+  {
+    "name": "Function editor \u203a Channel",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Curve type",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Grid",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Fit",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Add key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Delete key",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Sync current frame",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Reshape",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Frame (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Value (typed)",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Constant segment",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom X out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y in",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Zoom Y out",
+    "spec": "05 \u00a711.2-\u00a711.4; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a key drag sets its value",
+    "spec": "spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a Shift drag moves the key in time",
+    "spec": "spec/05_scene_planning.md:1267; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a primary drag duplicates the key",
+    "spec": "spec/05_scene_planning.md:1269; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: an alternate click on the curve adds a key",
+    "spec": "spec/05_scene_planning.md:1266; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a plot: an alternate click on a key removes it",
+    "spec": "spec/05_scene_planning.md:1268; 05 \u00a711.3; SI-237, SI-241",
+    "ok": true,
+    "notRun": "a drag or click on the plot is the person's real input at the plot's pixels; an agent names the key in anim.function.key.* itself"
+  },
+  {
+    "name": "Function editor \u203a Left handle angle (typed)",
+    "spec": "spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Left handle length (typed)",
+    "spec": "spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Right handle angle (typed)",
+    "spec": "spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Right handle length (typed)",
+    "spec": "spec/05_scene_planning.md:1267; 05 lines 769-770, 834; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Editing panel",
+    "spec": "spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7",
+    "action": [
+      "dom",
+      "functionEditor.showPanel"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.29
+      ],
+      [
+        "0.stateBefore",
+        0.0
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.12
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.0
+      ],
+      [
+        "0.steps",
+        0.01
+      ],
+      [
+        "1.stateBefore",
+        0.0
+      ],
+      [
+        "1.position",
+        0.01
+      ],
+      [
+        "1.mark",
+        0.0
+      ],
+      [
+        "1.do",
+        0.07
+      ],
+      [
+        "1.observed",
+        0.82
+      ],
+      [
+        "1.stateAfter",
+        0.0
+      ],
+      [
+        "1.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "after": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": false,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "declared": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": false
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.26,
+          "renderedSeq": [
+            1218
+          ]
+        },
+        "ok": true
+      },
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showPanel": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": false,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "after": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "declared": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showPanel": true
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.26,
+          "renderedSeq": [
+            1252
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Tool bars",
+    "spec": "spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7",
+    "action": [
+      "dom",
+      "functionEditor.showToolbars"
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.35
+      ],
+      [
+        "0.stateBefore",
+        0.0
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.0
+      ],
+      [
+        "0.do",
+        0.07
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.0
+      ],
+      [
+        "0.steps",
+        0.01
+      ],
+      [
+        "1.stateBefore",
+        0.0
+      ],
+      [
+        "1.position",
+        0.01
+      ],
+      [
+        "1.mark",
+        0.0
+      ],
+      [
+        "1.do",
+        0.09
+      ],
+      [
+        "1.observed",
+        0.81
+      ],
+      [
+        "1.stateAfter",
+        0.0
+      ],
+      [
+        "1.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": false
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": false
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "after": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": false,
+          "panelSide": "left"
+        },
+        "declared": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": false
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.26,
+          "renderedSeq": [
+            1434
+          ]
+        },
+        "ok": true
+      },
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": true
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.functionEditor.view.set",
+            "params": {
+              "showToolbars": true
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": false,
+          "panelSide": "left"
+        },
+        "after": {
+          "grid": true,
+          "zoomX": 1.0,
+          "zoomY": 1.0,
+          "showPanel": true,
+          "showToolbars": true,
+          "panelSide": "left"
+        },
+        "declared": {
+          "command": "anim.functionEditor.view.set",
+          "params": {
+            "showToolbars": true
+          }
+        },
+        "shown": true,
+        "shownAfter": {
+          "seconds": 0.26,
+          "renderedSeq": [
+            1468
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Function editor \u203a Editing panel side",
+    "spec": "spec/05_scene_planning.md:1275; 05 line 838; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "a list's option is the person's choice in the open list; each option declares its reference (the parity manifest)"
+  },
+  {
+    "name": "Function editor \u203a Control point value (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 lines 858-859; ruling F-99 items 3, 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Lock in time",
+    "spec": "spec/05_scene_planning.md:1252; 05 lines 832, 852; ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a Projection",
+    "spec": "spec/05_scene_planning.md:1273; 05 line 831 (the projection selector)",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a plot: a control point's drag moves only its value",
+    "spec": "spec/05_scene_planning.md:1252; 05 lines 858-859; ruling F-99 item 3",
+    "ok": true,
+    "notRun": "a drag on the plot is the person's real input at the plot's pixels; an agent moves the point with anim.path.point.set itself"
+  },
+  {
+    "name": "Function editor \u203a after an agent deletes the selected peg, the header names the node shown",
+    "spec": "05 lines 822-823; design note 6 \u00a74 (the current element when nothing is selected); F-101 step 1",
+    "ok": true,
+    "notRun": "the header is the window's text; an agent reads anim.functionEditor.get"
+  },
+  {
+    "name": "Function editor \u203a Constant segment after refused field values (the reviewer's sequence)",
+    "spec": "05 line 835; 05 line 834 (values commit on confirm); E-53; F-101 step 7",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a the motion path's curve type selector (shown, no type enabled)",
+    "spec": "05 line 830; spec/05_scene_planning.md:1263; F-101 step 2",
+    "ok": true,
+    "notRun": "the selector is the window's control; an agent reads anim.function.list"
+  },
+  {
+    "name": "Function editor \u203a plot: with Sync off, a click on a key selects it",
+    "spec": "spec/01_application_shell.md:1104; 05 \u00a711.3 (Select tool: click a key); F-101 step 8",
+    "ok": true,
+    "notRun": "a click on the plot is the person's real input at the plot's pixels; an agent selects with edit.selection.set"
+  },
+  {
+    "name": "Function editor \u203a plot: a click with no move on a key under zero-length handles selects it",
+    "spec": "spec/01_application_shell.md:1104; 05 line 846; ruling F-106 item 2",
+    "ok": true,
+    "notRun": "a click on the plot is the person's real input at the plot's pixels; an agent selects with edit.selection.set"
+  },
+  {
+    "name": "Function editor \u203a plot: a keyframe's vertical drag in a path projection moves its coordinate",
+    "spec": "05 lines 857-858; F-101 step 10",
+    "ok": true,
+    "notRun": "a drag on the plot is the person's real input; an agent sets the key with its command"
+  },
+  {
+    "name": "Function editor \u203a plot: Escape during a held value drag commits nothing",
+    "spec": "01 line 495; 05 \u00a711.3; ruling F-101 item 1",
+    "ok": true,
+    "notRun": "Escape with the button held is the person's real input during the person's drag"
+  },
+  {
+    "name": "Function editor \u203a plot: Escape during a held timing drag commits nothing",
+    "spec": "01 line 495; 05 \u00a711.3; ruling F-101 item 1",
+    "ok": true,
+    "notRun": "Escape with the button held is the person's real input during the person's drag"
+  },
+  {
+    "name": "Function editor \u203a plot: Escape during a held duplicate drag commits nothing",
+    "spec": "01 line 495; 05 \u00a711.3; ruling F-101 item 1",
+    "ok": true,
+    "notRun": "Escape with the button held is the person's real input during the person's drag"
+  },
+  {
+    "name": "Function editor \u203a plot: Escape during a held handle drag commits nothing",
+    "spec": "01 line 495; 05 \u00a711.3; ruling F-101 item 1",
+    "ok": true,
+    "notRun": "Escape with the button held is the person's real input during the person's drag"
+  },
+  {
+    "name": "Function editor \u203a the pan tool moves the plot's window",
+    "spec": "05 line 832 (Tools: pan); ruling F-99 item 7",
+    "ok": true,
+    "notRun": "the pan is the person's view of the plot, not a command; an agent reads another window with the plot read's frames and values"
+  },
+  {
+    "name": "Function editor \u203a the current-frame line follows playback and is right after stop",
+    "spec": "design note 10 \u00a73; 05 line 837; ruling F-102 item 7",
+    "ok": true,
+    "notRun": "the line is the window's drawing during the person's playback; an agent reads the frame with app.state.get"
+  },
+  {
+    "name": "Properties \u203a Motion point page X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Z (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Frame (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Lock in time",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Constant segment",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Rotation (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Scale Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot X (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Pivot Y (typed)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Tension (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Continuity (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page Bias (slider)",
+    "spec": "spec/05_scene_planning.md:1252; 05 \u00a79.4; design note 10 \u00a74",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page: Lock in time unticked, then the Tension slider changes the path",
+    "spec": "spec/05_scene_planning.md:1252; 05 lines 696, 702; F-101 step 13",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page \u203a Add keyframe",
+    "spec": "spec/05_scene_planning.md:1251; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page \u203a Add control point",
+    "spec": "spec/05_scene_planning.md:1251; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page \u203a Remove",
+    "spec": "spec/05_scene_planning.md:1253; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page \u203a Next",
+    "spec": "spec/05_scene_planning.md:1254; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Properties \u203a Motion point page \u203a Previous",
+    "spec": "spec/05_scene_planning.md:1254; 05 \u00a79.4 (the actions row), \u00a79.5, \u00a79.6",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a the header marks the current element when nothing is selected",
+    "spec": "05 line 823; design note 6 \u00a74; ruling F-103",
+    "ok": true,
+    "notRun": "the header is the window's text; an agent reads anim.functionEditor.get and the selection"
+  },
+  {
+    "name": "Function editor \u203a Pivot projection (the pivot path's Y)",
+    "spec": "spec/05_scene_planning.md:1273; 05 lines 829, 831; ruling F-104 item 1",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Function editor \u203a the mouse wheel zooms the plot about the pointer",
+    "spec": "05 line 851; 01 line 371; ruling F-104 item 2",
+    "ok": true,
+    "notRun": "the wheel is the person's view of the plot, not a command"
+  },
+  {
+    "name": "View \u203a Zoom In with the function editor focused zooms its plot",
+    "spec": "spec/05_scene_planning.md:1275; 05 line 851; 01 \u00a76.5; ruling F-104 item 2",
+    "ok": true,
+    "notRun": "the menu acts on the panel the person focused; an agent names the editor's command"
+  },
+  {
+    "name": "Function editor \u203a after a Sync sequence the selection, the selected frame and the fields agree",
+    "spec": "05 lines 834-836; design note 10 \u00a73; ruling F-106 item 3",
+    "ok": true,
+    "notRun": "the sequence is the person's real clicks and key; the kernel's rule has its own test"
+  },
+  {
+    "name": "Function editor \u203a a click on a projection's keyframe shows its Frame and Value fields",
+    "spec": "05 line 858; ruling F-106 item 4",
+    "ok": true,
+    "notRun": "a click on the plot is the person's real input; an agent selects with edit.selection.set"
+  },
+  {
+    "name": "Function editor \u203a a camera's FOV is listed only while dynamic",
+    "spec": "spec/05_scene_planning.md:1263; 05 line 829; ruling F-106 item 1",
+    "ok": true,
+    "notRun": "the picker is the window's list; an agent reads anim.function.list"
+  },
+  {
+    "name": "Function editor \u203a Delete removes the selected control point",
+    "spec": "spec/05_scene_planning.md:1253; 05 line 852; ruling F-105 item 2",
+    "ok": true,
+    "notRun": "the reference names the node, channel or point the panel shows, completed by the panel the person sees; an agent names them in the command itself"
+  },
+  {
+    "name": "Top view \u203a a Motion tool click on a motion point shows its Properties page",
+    "spec": "05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2",
+    "ok": true,
+    "notRun": "the page shown is the window's answer to the person's own click; an agent's selection changes no page (F-101 item 2)"
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both",
+    "spec": "spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1",
+    "ok": true,
+    "notRun": "the clicks are the person's; an agent names the points in anim.path.point.select"
+  },
+  {
+    "name": "Top view \u203a two motion points selected by clicks: Delete removes both",
+    "spec": "spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1",
+    "ok": true,
+    "notRun": "the clicks and the key are the person's; an agent names the points"
+  },
+  {
+    "name": "Timeline \u203a the layout settles",
+    "spec": "04 lines 600-610; M5 C5.1b",
+    "ok": true,
+    "notRun": "the canvas's size is the window's layout, read through the webview's debugging port in the OS form"
+  },
+  {
+    "name": "Function editor \u203a the layout settles",
+    "spec": "05 \u00a711.1; design note 10 \u00a73",
+    "ok": true,
+    "notRun": "the panel's size is the window's layout, read through the webview's debugging port in the OS form"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-lhst29js\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-lhst29js\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

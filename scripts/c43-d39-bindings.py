@@ -3321,7 +3321,11 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.append({"name": "Top view › a drag of the camera's field-of-view handle: the wedge changes, no refusal on the "
                          "status line",
                  "spec": "05 §12.4 (line 903), §19.1 item 1 (lines 1174-1177); ruling F-3; design note 9",
-                 "action": ("gesture", "topView", "select", wedge_points, []), "expect": None, "label": None,
+                 # The drag sets the field of view (one "Change Camera" step; the row expected no command until the C6.2b
+                 # round 2 fix round's run found it).
+                 "action": ("gesture", "topView", "select", wedge_points, []),
+                 "expect": ("anim.camera.set", {}), "match": lambda prm, b: isinstance(prm.get("fov"), (int, float)),
+                 "label": "Change Camera",
                  "setup": status_cleared(tree_setup(top_framed)), "state": wedge_state,
                  "effect": lambda b, a, k: a["cameras"] != b["cameras"] and "M6 C6.2" not in (a["status"] or ""),
                  "disabled": None, "osOnly": True, "family": "scene",
@@ -3605,6 +3609,10 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # Select drag from inside its furniture box: the drag's place is the panned and zoomed view's.
     async def real_pan_and_zoom():
         await top_shown()
+        # From the view's reset transform: a row before this one (the F-107 Top view clicks) may leave it panned or
+        # zoomed, and a further real zoom would take the box off the screen.
+        await cmd("view.transform.reset", {"viewId": "topView"})
+        await asyncio.sleep(0.5)
         await cmd("tool.active.set", {"toolId": "grabber"})
         cx, cy = canvas_mid("topView")
         await t.input_gesture("topView", "grabber", [(cx, cy), (cx + 30, cy + 12), (cx + 60, cy + 24)], [])
@@ -3897,7 +3905,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # Ruling F-90 (05 line 1056: "During a recording other scene interaction is blocked"): a real recording press held,
     # then the frame-step key (.) and a scene tool key (Shift+R) pressed mid-drag: neither runs, and the release records
     # once. With Escape pressed before the release, the recording is cancelled and nothing is committed.
-    def held_record_flow(escape):
+    def held_record_flow(escape, accelerators=False):
         async def flow():
             x, y = hand["centre"]
             box = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
@@ -3919,8 +3927,12 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                     time.sleep(0.03)
                 # The press's answer arrives within this wait: the hold is set before the keys.
                 time.sleep(0.5)
-                key(0xBE)  # . (next frame)
-                key(0x52, 0x10)  # Shift+R (the Rotate tool, cycling)
+                if accelerators:
+                    key(0x5A, 0x11)  # Ctrl+Z (Edit > Undo's accelerator)
+                    key(0x5A, 0x11, 0x10)  # Ctrl+Shift+Z (Edit > Redo's accelerator)
+                else:
+                    key(0xBE)  # . (next frame)
+                    key(0x52, 0x10)  # Shift+R (the Rotate tool, cycling)
                 if escape:
                     key(0x1B)
                 for i in range(9, 18):
@@ -3929,7 +3941,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
             finally:
                 e6._send_button(False)
             await asyncio.sleep(1.2)
-            return ("a real recording press held, . and Shift+R pressed mid-drag" + (", then Escape" if escape else "")
+            pressed = "Ctrl+Z and Ctrl+Shift+Z (the menu's accelerators)" if accelerators else ". and Shift+R"
+            return (f"a real recording press held, {pressed} pressed mid-drag" + (", then Escape" if escape else "")
                     + ", the real release")
         return flow
 
@@ -4000,6 +4013,21 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "effect": lambda b, a, k: a["keys"] > b["keys"] + 3 and a["rev"] == (b["rev"] or 0) + 1,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "the held press and the keys are the person's real input"})
+    # Ruling F-105 item 3: the native menu's accelerators (Undo, Redo) pressed during a held recording run nothing: no
+    # undo or redo reaches the executor, and the release records once.
+    rows.append({"name": "Camera view › the menu's accelerators during a held recording run nothing; the release "
+                         "records once",
+                 "spec": "05 line 1056; rulings F-90, F-105 item 3", "action": ("none",),
+                 "custom": held_record_flow(False, True), "expect": ("anim.record.run", {}),
+                 "sentMatch": lambda sent, before: (only_record(sent, before)
+                                                    and not any(c.get("command") in ("edit.undo", "edit.redo")
+                                                                for c in sent)),
+                 "label": "Record Motion",
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "state": held_state,
+                 "effect": lambda b, a, k: a["keys"] > b["keys"] + 3 and a["rev"] == (b["rev"] or 0) + 1,
+                 "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the held press and the accelerators are the person's real input"})
     rows.append({"name": "Camera view › Escape during a held recording cancels it; nothing is committed",
                  "spec": "05 line 1056, line 399; ruling F-90", "action": ("none",), "custom": held_record_flow(True),
                  "expect": None,
@@ -5927,8 +5955,10 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "action": ("none",), "custom": read_only, "expect": None,
                  "sentMatch": lambda sent, before: sent == [], "label": None, "setup": peg_deleted_by_agent(),
                  "state": after_delete_state,
+                 # Nothing is selected after the deletion: the header marks the current element shown (F-103).
                  "effect": lambda b, a, k: (a["staging"] == [] and a["name"] is not None
-                                            and a["header"] is not None and a["header"].endswith(" — " + a["name"])
+                                            and a["header"] is not None
+                                            and a["header"].endswith(" — " + a["name"] + " (current element)")
                                             and a["name"] != a["deleted"]),
                  "disabled": None, "osOnly": True,
                  "mcpReason": "the header is the window's text; an agent reads anim.functionEditor.get", "family": "scene"})
@@ -5998,6 +6028,30 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                   and len(q.get("ids") or []) == 1),
                  "label": None, "setup": editor_shown(9), "state": editor_full,
                  "effect": lambda b, a, k: b["sync"] is False and b["selected"] == [9] and a["selected"] == [1],
+                 "disabled": None, "osOnly": True,
+                 "mcpReason": "a click on the plot is the person's real input at the plot's pixels; an agent selects with "
+                              "edit.selection.set",
+                 "family": "scene"})
+
+    # Ruling F-106 item 2 (05 line 846): on a spline channel whose key at 1 has zero-length handles, a real click with no
+    # move on that key selects it (the handles' first-move rule is for drags).
+    def zero_handles_shown():
+        async def go():
+            await editor_shown(9)()
+            await cmd("anim.function.curveType.set", {"nodeId": ctx["p"], "channel": "rotation", "curveType": "spline"})
+            await cmd("anim.function.key.set", {"nodeId": ctx["p"], "channel": "rotation", "frame": 1,
+                                                "left": {"dt": 0, "dv": 0}, "right": {"dt": 0, "dv": 0}})
+            await asyncio.sleep(0.8)
+        return go
+
+    rows.append({"name": "Function editor › plot: a click with no move on a key under zero-length handles selects it",
+                 "spec": f"{spec_line('edit.selection.set')}; 05 line 846; ruling F-106 item 2",
+                 "action": ("none",), "custom": plot_gesture(on_key_1, (), "a real click"),
+                 "expect": (lambda: ("edit.selection.set", {}))(),
+                 "sentMatch": one("edit.selection.set", lambda q: q.get("context") == "functionEditor"
+                                  and len(q.get("ids") or []) == 1),
+                 "label": None, "setup": zero_handles_shown(), "state": editor_full,
+                 "effect": lambda b, a, k: b["curve"] == "spline" and b["selected"] == [9] and a["selected"] == [1],
                  "disabled": None, "osOnly": True,
                  "mcpReason": "a click on the plot is the person's real input at the plot's pixels; an agent selects with "
                               "edit.selection.set",
@@ -6544,7 +6598,8 @@ async def xsheet_rows(t: Table, bob: str) -> list:
 
     rows.append({"name": "Function editor › a camera's FOV is listed only while dynamic",
                  "spec": f"{spec_line('anim.function.list')}; 05 line 829; ruling F-106 item 1", "action": ("none",),
-                 "custom": make_dynamic, "expect": None, "sentMatch": lambda sent, before: sent == [], "label": None,
+                 "custom": make_dynamic, "expect": None, "sentMatch": lambda sent, before: sent == [],
+                 "expectSteps": [["Change Camera", "agent"]],
                  "setup": camera_editor(), "state": fov_listed,
                  "effect": lambda b, a, k: "fov" not in (a["before"] or []) and "fov" in (a["options"] or []),
                  "disabled": None, "osOnly": True,
