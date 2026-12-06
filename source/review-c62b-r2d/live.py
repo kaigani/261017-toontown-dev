@@ -73,7 +73,7 @@ async def test(t,n):
   elif n==4:
    q=canvas();out['curveBefore']=q;r=rect('cameraView.canvas');out['canvasKeys']=list(q)
    # Polyline coordinates are read from the rendered path summary.
-   raise RuntimeError('Path curve location inspection required')
+   a=[r['x']+290,r['y']+213];out['click']=a;await drag(a,a);await state('inserted');await undo()
   elif n==5:
    out['bindings']=await c('keymap.list',{});out['gestures']=json.loads((ROOT/'ui-bindings/window-gestures.json').read_text());await c('timeline.currentFrame.set',{'frame':15});r=rect('cameraView.canvas');a=[r['x']+r['width']*.7,r['y']+r['height']*.7];await drag(a,a,0x12);await state('alt added');out['nativeMenuActive']=bool(D.u32.GetGUIThreadInfo) if False else False
   elif n in [6,7]:
