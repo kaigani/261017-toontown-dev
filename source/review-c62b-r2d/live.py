@@ -44,7 +44,7 @@ async def test(t,n):
    q=json.loads(js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]').getAttribute('data-tt-value')"));q.pop('metrics',None);return q
   def fields():return js("[...document.querySelectorAll('[data-tt-id^=\"properties.\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,value:e.value,checked:e.checked,disabled:e.disabled,readOnly:e.readOnly}))")
   async def state(label):
-   q={'label':label,'path':None if label=='node deleted' else await c('anim.path.get',{'nodeId':pg2}),'selection':await c('edit.selection.get',{'context':'staging'}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'tool':await c('anim.tool.get',{}),'fields':fields(),'canvas':canvas(),'text':js('document.body.innerText.slice(-1800)')};out['checks'].append(q);return q
+   q={'label':label,'path':None if label=='node deleted' else await c('anim.path.get',{'nodeId':pg2}),'pointSelection':await c('edit.selection.get',{'context':'functionEditor'}),'selection':await c('edit.selection.get',{'context':'staging'}),'app':await c('app.state.get',{}),'history':await c('edit.history.get',{'limit':3}),'tool':await c('anim.tool.get',{}),'fields':fields(),'canvas':canvas(),'text':js('document.body.innerText.slice(-1800)')};out['checks'].append(q);return q
   def point(f=None,control=False):
    q=next(q for q in canvas()['motionPoints'] if (q['kind']=='control' if control else q['frame']==f));r=rect('cameraView.canvas');return [r['x']+q['at'][0],r['y']+q['at'][1]]
   async def select(f=None,control=False,mod=None):
@@ -92,7 +92,8 @@ async def test(t,n):
    await select(1);click('properties.motionPoint.lockInTime');await state('refused end');old.key(0x0d);await asyncio.sleep(.3);await select(10);click('properties.motionPoint.lockInTime');await state('unlocked');click('properties.motionPoint.lockInTime');await state('locked')
   elif n in [11,12]:
    await select(10)
-   if n==12:await select(20,mod=0x11)
+   if n==12:
+    await select(20,mod=0x10);await state('shift attempt');await select(20,mod=0x11);await state('ctrl attempt');pts=(await c('anim.path.get',{'nodeId':pg2}))['points'];await c('anim.path.point.select',{'pointIds':[pts[1]['id'],pts[3]['id']],'moveCurrentFrame':False});await asyncio.sleep(.4)
    await state('selected');i='properties.motionPoint.tension';js('document.querySelector('+json.dumps('[data-tt-id="'+i+'"]')+').scrollIntoView({block:"center"})');await asyncio.sleep(.3);r=rect(i);a=[r['x']+r['width']*.5,r['y']+r['height']/2];move(*a);button(True);move(r['x']+r['width']*.8,a[1]);await shot('tension-held');await state('held');button(False);await asyncio.sleep(.5);await state('released');await undo()
   elif n==13:
    await select(control=True);await state('control');await select(10);await typed('properties.motionPoint.rotation',45);out['rotation']=await c('anim.function.get',{'nodeId':pg2,'channel':'rotation'});await state('rotation45')
@@ -149,7 +150,7 @@ async def test(t,n):
     elif n==21:
      await rec('translate',seconds=2);await rec('cancel',seconds=1.6,cancel=True)
     elif n==22:
-     await rec('blocked keys',seconds=1.8,keys=True);old.key(0xbe);await state('period after')
+     await rec('blocked keys',seconds=1.8,keys=True);old.key(0xbe);await asyncio.sleep(.5);await state('period after')
     else:
      await rec('regression translate');await undo()
      await c('timeline.view.set',{'zoomLevel':6,'firstFrame':1});await c('cell.select',{'elementIds':[pg2],'from':1,'to':10})
@@ -160,8 +161,8 @@ async def test(t,n):
   elif n in [23,24]:
    def dialog():return js("[...document.querySelectorAll('[data-tt-id^=\"pointPaste\"]')].map(e=>({id:e.dataset.ttId,text:e.children.length?'':e.textContent,checked:e.checked,disabled:e.disabled}))")
    if n==24:
-    D.choose_menu(['Edit']);out['freshMenu']=D.menu_items() if hasattr(D,'menu_items') else 'native menu inspected separately';old.key(0x1b)
-   await select(1);old.key(0x43,0x11);await select(10);out['target']=await c('anim.path.get',{'nodeId':pg2});D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['dialog']=dialog()
+    D.choose_menu(['Edit']);out['freshAgainEnabled']=D.native_enabled(['Edit','Paste Special Again']);old.key(0x1b)
+   await select(1);old.key(0x43,0x11);await select(10);out['target']=await c('anim.node.options.get',{'nodeId':pg2});D.choose_menu(['Edit','Paste Special']);await asyncio.sleep(.4);out['dialog']=dialog()
    for it in dialog():
     if it.get('checked') and it['id']!='pointPaste.x':click(it['id'])
    click('pointPaste.submit');await asyncio.sleep(.5);await state('paste X')
