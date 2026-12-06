@@ -1,0 +1,2359 @@
+{
+  "step": 21,
+  "checks": [
+    {
+      "label": "initial",
+      "path": {
+        "nodeId": "el_01K7JJN8000KX9AKHSDK8AK8F3",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN800V10QJW4EWVVBJA3D",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN801Q4BZ8D0SS67GMA4V",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN802RGAPZJK6SJZQG5VA",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN803X45APDJQN9Q587SS",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN8000KX9AKHSDK8AK8F3"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN8000KX9AKHSDK8AK8F3"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-635923",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-635923",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.295Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.335Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.366Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "select"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 0,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": null,
+        "overlay": false,
+        "drawn": 0,
+        "residentDrawings": 0,
+        "residentBytes": 10834400,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nProperties opened\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    },
+    {
+      "label": "record chosen",
+      "path": {
+        "nodeId": "el_01K7JJN8000KX9AKHSDK8AK8F3",
+        "lockDepth": false,
+        "length": 9.543951131842782,
+        "points": [
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN800V10QJW4EWVVBJA3D",
+            "kind": "key",
+            "frame": 1.0,
+            "x": -2.0,
+            "y": 0.0,
+            "z": 0.0,
+            "tension": 0.2,
+            "continuity": 0.3,
+            "bias": 0.4,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 0.0
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN801Q4BZ8D0SS67GMA4V",
+            "kind": "key",
+            "frame": 10.0,
+            "x": 2.0,
+            "y": 1.0,
+            "z": 2.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 4.5945065708979635
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN802RGAPZJK6SJZQG5VA",
+            "kind": "control",
+            "frame": 13.902,
+            "x": 3.0,
+            "y": 2.0,
+            "z": 1.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "arcLength": 6.525731617502102
+          },
+          {
+            "id": "ch_01K7JJN804P3MG3ABWKMBNDA3X/mp_01K7JJN803X45APDJQN9Q587SS",
+            "kind": "key",
+            "frame": 20.0,
+            "x": 4.0,
+            "y": 0.0,
+            "z": 3.0,
+            "tension": 0.0,
+            "continuity": 0.0,
+            "bias": 0.0,
+            "constantSegment": false,
+            "lockDepth": false,
+            "arcLength": 9.543951131842782
+          }
+        ]
+      },
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZM12QRZ7SZW3N389"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "app": {
+        "project": {
+          "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+          "name": "Scene-1",
+          "frameCount": 48
+        },
+        "frame": 1,
+        "element": {
+          "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800ZM12QRZ7SZW3N389"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-635923",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-635923",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.295Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.335Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.366Z",
+            "objectCount": 2
+          }
+        ],
+        "position": 11,
+        "cleanPosition": 0,
+        "total": 11
+      },
+      "tool": {
+        "tool": "record"
+      },
+      "fields": [
+        {
+          "id": "properties.page.toolOptions",
+          "text": "Tool options",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.pen",
+          "text": "Pen",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.drawing",
+          "text": "Drawing",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.element",
+          "text": "Element",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.cells",
+          "text": "Cells",
+          "value": "",
+          "disabled": false
+        },
+        {
+          "id": "properties.page.motionPoint",
+          "text": "Motion point",
+          "value": "",
+          "disabled": false
+        }
+      ],
+      "canvas": {
+        "backend": "webgl2",
+        "generation": 0,
+        "drawings": [
+          {
+            "id": "dr_01K7JJN800YJNF6G1SCFR99Q41",
+            "rev": 8,
+            "bucket": -1
+          }
+        ],
+        "failures": [],
+        "gesture": null,
+        "selection": {
+          "objects": 0,
+          "handles": 9,
+          "points": 0,
+          "pivot": false
+        },
+        "viewType": "camera",
+        "overlay": false,
+        "camera": {
+          "frame": true,
+          "pivots": 1,
+          "boxes": 1,
+          "otherCameras": 0,
+          "handles": 0
+        },
+        "furniture": {
+          "tool": "scene:record",
+          "box": [
+            264.4,
+            215.9,
+            315.6,
+            251.1
+          ],
+          "rotate": [
+            290,
+            191.9
+          ]
+        },
+        "drawn": 1,
+        "residentDrawings": 1,
+        "residentBytes": 21673460,
+        "lastError": null
+      },
+      "text": "A\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n25%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nLive camera\no\n.\nP2\n-\no\n.\nP1\no\n.\nD\n-\no\n.\nCamera Peg\no\n.\nCamera\no\n.\nDrawing\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nRectangle selects\nObjects inside\nObjects it touches\nDraw on Top LayerDraw BehindSnap to Contour\nMotion recording\n\u00d7\nCapture speed (\u00d7 the frame rate) \nSmoothness \nExtend the animated drawings' exposures over the recorded frames\n\nChoose the Motion recording tool, then drag the selected element's box: from inside to record its position, a scale handle its scale, the rotation handle its rotation.\n\nMotion recording opened\nMotion recording\nScene-1 \u00b7 frame 1\n1 selected\nAgent: mcp"
+    }
+  ],
+  "cameraCreate": {
+    "cameraId": "el_01K7JJN800MD49ZQYPNNP7NZTV"
+  },
+  "dpr": 1,
+  "presses": [
+    {
+      "label": "translate",
+      "kind": "translate",
+      "box": [
+        264.4,
+        215.9,
+        315.6,
+        251.1
+      ],
+      "at": [
+        290.0,
+        233.5
+      ]
+    },
+    {
+      "label": "cancel",
+      "kind": "translate",
+      "box": [
+        296.4,
+        228.9,
+        347.6,
+        264.1
+      ],
+      "at": [
+        322.0,
+        246.5
+      ]
+    }
+  ],
+  "midFrames": [
+    {
+      "project": {
+        "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+        "name": "Scene-1",
+        "frameCount": 48
+      },
+      "frame": 22,
+      "element": {
+        "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZM12QRZ7SZW3N389"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-635923",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-635923",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    },
+    {
+      "project": {
+        "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+        "name": "Scene-1",
+        "frameCount": 48
+      },
+      "frame": 44,
+      "element": {
+        "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZM12QRZ7SZW3N389"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-635923",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-635923",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    },
+    {
+      "project": {
+        "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+        "name": "Scene-1",
+        "frameCount": 60
+      },
+      "frame": 60,
+      "element": {
+        "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZM12QRZ7SZW3N389"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-635923",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-635923",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    },
+    {
+      "project": {
+        "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+        "name": "R2D",
+        "path": null,
+        "dirty": true,
+        "globalLibraryDirty": false,
+        "readOnly": false
+      },
+      "scene": {
+        "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+        "name": "Scene-1",
+        "frameCount": 60
+      },
+      "frame": 60,
+      "element": {
+        "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+        "name": "Live camera",
+        "type": "camera"
+      },
+      "drawing": null,
+      "mode": "staging",
+      "activeView": {
+        "viewId": "cameraView",
+        "panelId": "cameraView",
+        "type": "camera"
+      },
+      "focusedPanel": "properties",
+      "activeTool": null,
+      "selection": {
+        "context": "staging",
+        "ids": [
+          "el_01K7JJN800ZM12QRZ7SZW3N389"
+        ],
+        "kinds": [
+          "element"
+        ]
+      },
+      "workspace": {
+        "name": "Default",
+        "modified": true
+      },
+      "playback": {
+        "playing": false
+      },
+      "startScreenVisible": false,
+      "modal": {
+        "kind": "gesture",
+        "title": "record"
+      },
+      "agentSessions": [
+        {
+          "sessionId": "s1-635923",
+          "name": "mcp",
+          "acting": false
+        }
+      ],
+      "fullScreen": false,
+      "agent": {
+        "sessionId": "s1-635923",
+        "client": "mcp",
+        "policy": "autonomous",
+        "scopes": [
+          "read",
+          "edit",
+          "ui",
+          "input",
+          "files.read",
+          "files.write",
+          "prefs",
+          "library.global"
+        ],
+        "paused": false,
+        "limits": {
+          "policy": "autonomous",
+          "maxJobs": 2,
+          "maxBatchSteps": 1000,
+          "maxInlineImagePx": 2048,
+          "maxInlineBytes": 52428800,
+          "askInApp": true,
+          "letAgentMoveView": true,
+          "highlightAgentChanges": true
+        }
+      }
+    }
+  ],
+  "durations": [
+    {
+      "label": "translate",
+      "seconds": 2.423763799946755
+    },
+    {
+      "label": "cancel",
+      "seconds": 2.5741368997842073
+    }
+  ],
+  "recorded": [
+    {
+      "label": "translate",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 2.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 3.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 4.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 5.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 6.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 7.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 8.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 9.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 11.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 12.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 13.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 14.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 15.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 16.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 17.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 18.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 19.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 21.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 22.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 23.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 24.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 25.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 26.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 27.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 28.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 29.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 30.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 31.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 32.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 33.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 34.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 35.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 36.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 37.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 38.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 39.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 40.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 41.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 42.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 43.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 44.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 45.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 46.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 47.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 48.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 49.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 50.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 51.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 52.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 53.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 54.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 55.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 56.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 57.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 58.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 59.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 60.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "functions": [
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "rotation",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "scale.x",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "scale.y",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        }
+      ],
+      "state": {
+        "project": {
+          "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+          "name": "Scene-1",
+          "frameCount": 60
+        },
+        "frame": 60,
+        "element": {
+          "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800ZM12QRZ7SZW3N389"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-635923",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-635923",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.295Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.335Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.366Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.393Z",
+            "objectCount": 1
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.419Z",
+            "objectCount": 2
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Change Timing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.445Z",
+            "objectCount": 2
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.497Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Add Camera",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.519Z",
+            "objectCount": 2
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.545Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.572Z",
+            "objectCount": 2
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Set Motion Path",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.595Z",
+            "objectCount": 6
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Record Motion",
+            "source": "user",
+            "time": "2026-12-06T13:05:59.164Z",
+            "objectCount": 62
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      }
+    },
+    {
+      "label": "cancel",
+      "keys": {
+        "keys": [
+          {
+            "frame": 1.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 2.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 3.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 4.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 5.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 6.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 7.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 8.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 9.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 10.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 11.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 12.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 13.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 14.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 15.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 16.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 17.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 18.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 19.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 20.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 21.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 22.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 23.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 24.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 25.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 26.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 27.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 28.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 29.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 30.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 31.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 32.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 33.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 34.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 35.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 36.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 37.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 38.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 39.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 40.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 41.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 42.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 43.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 44.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 45.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 46.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 47.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 48.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 49.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 50.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 51.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 52.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 53.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 54.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 55.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 56.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 57.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 58.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 59.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          },
+          {
+            "frame": 60.0,
+            "channels": [
+              "position"
+            ],
+            "constant": [],
+            "descendantKeyed": false
+          }
+        ]
+      },
+      "functions": [
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "rotation",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "scale.x",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        },
+        {
+          "nodeId": "el_01K7JJN800ZM12QRZ7SZW3N389",
+          "channel": "scale.y",
+          "curveType": "interpolation",
+          "keys": [],
+          "pins": []
+        }
+      ],
+      "state": {
+        "project": {
+          "id": "pr_01M95QBZ0BNAQMMS5Y0JS75P4B",
+          "name": "R2D",
+          "path": null,
+          "dirty": true,
+          "globalLibraryDirty": false,
+          "readOnly": false
+        },
+        "scene": {
+          "id": "sc_01M95QBZ0BNAQMMS5Y0JS75P8F",
+          "name": "Scene-1",
+          "frameCount": 60
+        },
+        "frame": 60,
+        "element": {
+          "id": "el_01K7JJN800MD49ZQYPNNP7NZTV",
+          "name": "Live camera",
+          "type": "camera"
+        },
+        "drawing": null,
+        "mode": "staging",
+        "activeView": {
+          "viewId": "cameraView",
+          "panelId": "cameraView",
+          "type": "camera"
+        },
+        "focusedPanel": "properties",
+        "activeTool": null,
+        "selection": {
+          "context": "staging",
+          "ids": [
+            "el_01K7JJN800ZM12QRZ7SZW3N389"
+          ],
+          "kinds": [
+            "element"
+          ]
+        },
+        "workspace": {
+          "name": "Default",
+          "modified": true
+        },
+        "playback": {
+          "playing": false
+        },
+        "startScreenVisible": false,
+        "modal": null,
+        "agentSessions": [
+          {
+            "sessionId": "s1-635923",
+            "name": "mcp",
+            "acting": false
+          }
+        ],
+        "fullScreen": false,
+        "agent": {
+          "sessionId": "s1-635923",
+          "client": "mcp",
+          "policy": "autonomous",
+          "scopes": [
+            "read",
+            "edit",
+            "ui",
+            "input",
+            "files.read",
+            "files.write",
+            "prefs",
+            "library.global"
+          ],
+          "paused": false,
+          "limits": {
+            "policy": "autonomous",
+            "maxJobs": 2,
+            "maxBatchSteps": 1000,
+            "maxInlineImagePx": 2048,
+            "maxInlineBytes": 52428800,
+            "askInApp": true,
+            "letAgentMoveView": true,
+            "highlightAgentChanges": true
+          }
+        }
+      },
+      "history": {
+        "entries": [
+          {
+            "index": 1,
+            "stepId": "u-1",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.295Z",
+            "objectCount": 4
+          },
+          {
+            "index": 2,
+            "stepId": "u-2",
+            "label": "Create Drawing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.335Z",
+            "objectCount": 3
+          },
+          {
+            "index": 3,
+            "stepId": "u-3",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.366Z",
+            "objectCount": 2
+          },
+          {
+            "index": 4,
+            "stepId": "u-4",
+            "label": "Attach",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.393Z",
+            "objectCount": 1
+          },
+          {
+            "index": 5,
+            "stepId": "u-5",
+            "label": "New Elements",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.419Z",
+            "objectCount": 2
+          },
+          {
+            "index": 6,
+            "stepId": "u-6",
+            "label": "Change Timing",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.445Z",
+            "objectCount": 2
+          },
+          {
+            "index": 7,
+            "stepId": "u-7",
+            "label": "Rectangle Tool",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.497Z",
+            "objectCount": 3
+          },
+          {
+            "index": 8,
+            "stepId": "u-8",
+            "label": "Add Camera",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.519Z",
+            "objectCount": 2
+          },
+          {
+            "index": 9,
+            "stepId": "u-9",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.545Z",
+            "objectCount": 3
+          },
+          {
+            "index": 10,
+            "stepId": "u-10",
+            "label": "Add Key",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.572Z",
+            "objectCount": 2
+          },
+          {
+            "index": 11,
+            "stepId": "u-11",
+            "label": "Set Motion Path",
+            "source": "agent",
+            "agentSessionId": "s1-635923",
+            "agentName": "mcp",
+            "time": "2026-12-06T13:05:53.595Z",
+            "objectCount": 6
+          },
+          {
+            "index": 12,
+            "stepId": "u-12",
+            "label": "Record Motion",
+            "source": "user",
+            "time": "2026-12-06T13:05:59.164Z",
+            "objectCount": 62
+          }
+        ],
+        "position": 12,
+        "cleanPosition": 0,
+        "total": 12
+      }
+    }
+  ]
+}
