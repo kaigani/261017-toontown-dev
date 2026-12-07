@@ -426,3 +426,126 @@ fn a_copied_chain_pasted_twice_makes_two_and_each_undo_removes_one() {
     ok(&h, "edit.undo", json!({}));
     assert_eq!(count(&h), before, "both gone");
 }
+
+/// A move: its command and its parameters from (the Hand, the Tail).
+type Move = (&'static str, fn(&str, &str) -> Value);
+
+/// A bone's rest and parent, read by name.
+fn rest_of(h: &ExecutorHandle, skeleton: &str, name: &str) -> (Value, Value) {
+    let b = bones_of(h, skeleton).into_iter().find(|b| b["name"] == name).unwrap_or_else(|| panic!("{name}"));
+    (b["parentBoneId"].clone(), b["rest"].clone())
+}
+
+/// The fixture's rig with a Hand chained to the Arm and a freestanding Tail; their rests are unkeyed.
+fn rig_with_tail(h: &ExecutorHandle) -> (String, String) {
+    let hand = arm_and_hand(h);
+    let tail = ok(
+        h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "root": {"x": -1, "y": -1}, "tip": {"x": -2, "y": -1.5}, "name": "Tail"}),
+    )["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    (hand, tail)
+}
+
+fn close_rest(a: &Value, b: &Value, what: &str) {
+    for k in ["rotation", "length"] {
+        let (x, y) = (a[k].as_f64().unwrap(), b[k].as_f64().unwrap());
+        assert!((x - y).abs() < 1e-9, "{what}: {k} {x} against {y} ({a} / {b})");
+    }
+}
+
+/// Ruling F-123: each generic move of a bone converts its rest as `anim.bone.parent.set` does (05 line 977: "its rest
+/// rotation is converted to relative so its direction is kept"; unparented, "keeping its rest position and
+/// direction"). Each move on a fresh rig against `anim.bone.parent.set` on another fresh rig.
+#[test]
+fn generic_moves_of_a_bone_convert_its_rest_as_bone_parent_set_does() {
+    let reference = |child: &str, parent: Option<&str>| {
+        let h = fixture();
+        let (hand, tail) = rig_with_tail(&h);
+        let id = |n: &str| if n == "Hand" { hand.clone() } else { tail.clone() };
+        ok(&h, "anim.bone.parent.set", json!({"boneId": id(child), "parentBoneId": parent.map(id)}));
+        rest_of(&h, RIG, child)
+    };
+    // Detach the chained Hand: a root bone at its rest place and direction.
+    let want = reference("Hand", None);
+    let detaches: [Move; 2] = [
+        ("anim.hierarchy.detach", |hand, _| json!({"nodeIds": [hand]})),
+        ("element.parent.remove", |hand, _| json!({"elementIds": [hand]})),
+    ];
+    for (cmd, params) in detaches {
+        let h = fixture();
+        let (hand, tail) = rig_with_tail(&h);
+        ok(&h, cmd, params(&hand, &tail));
+        let got = rest_of(&h, RIG, "Hand");
+        assert_eq!(got.0, Value::Null, "{cmd}: a root bone");
+        close_rest(&got.1, &want.1, cmd);
+        for k in ["x", "y"] {
+            assert!((got.1[k].as_f64().unwrap() - want.1[k].as_f64().unwrap()).abs() < 1e-9, "{cmd}: {k}");
+        }
+    }
+    // Attach the Tail under the Hand: chained, its direction kept.
+    let want = reference("Tail", Some("Hand"));
+    let attaches: [Move; 2] = [
+        ("anim.hierarchy.attach", |hand, tail| json!({"childIds": [tail], "parentId": hand})),
+        ("element.parent.set", |hand, tail| json!({"elementIds": [tail], "parentId": hand})),
+    ];
+    for (cmd, params) in attaches {
+        let h = fixture();
+        let (hand, tail) = rig_with_tail(&h);
+        ok(&h, cmd, params(&hand, &tail));
+        let got = rest_of(&h, RIG, "Tail");
+        assert_eq!(got.0, json!(hand), "{cmd}: chained to the Hand");
+        close_rest(&got.1, &want.1, cmd);
+    }
+}
+
+/// Ruling F-123 across skeletons: the Tail attached under a bone of another skeleton placed elsewhere (its skeleton
+/// moved by 2 fields and turned 90 degrees) keeps its direction and length in the scene at rest, and its root snaps to
+/// the new parent's tip (05 line 977: "its root snaps to the target's tip").
+#[test]
+fn a_bone_moved_into_another_skeleton_keeps_its_place_in_the_scene() {
+    let h = fixture();
+    let (_, tail) = rig_with_tail(&h);
+    let other = ok(&h, "anim.skeleton.create", json!({"name": "Other"}))["skeletonId"].as_str().unwrap().to_owned();
+    ok(
+        &h,
+        "anim.transform.set",
+        json!({"nodeIds": [other], "target": "static", "position": {"x": 2, "y": 1}, "rotation": 90}),
+    );
+    let anchor = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": other, "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 0}}),
+    )["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let world = |h: &ExecutorHandle, sk: &str| {
+        let b = ok(h, "anim.skeleton.get", json!({"skeletonId": sk, "frame": 1}))["bones"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["name"] == "Tail")
+            .unwrap()
+            .clone();
+        let c = &b["current"];
+        [
+            c["rootWorld"]["x"].as_f64().unwrap(),
+            c["rootWorld"]["y"].as_f64().unwrap(),
+            c["tipWorld"]["x"].as_f64().unwrap(),
+            c["tipWorld"]["y"].as_f64().unwrap(),
+        ]
+    };
+    let before = world(&h, RIG);
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    ok(&h, "anim.hierarchy.attach", json!({"childIds": [tail], "parentId": anchor}));
+    let after = world(&h, &other);
+    let vec = |w: [f64; 4]| (w[2] - w[0], w[3] - w[1]);
+    let (b, a) = (vec(before), vec(after));
+    assert!((a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9, "direction and length kept: {b:?} -> {a:?}");
+    // The anchor's tip in world space: the Other skeleton at (2, 1) turned 90 degrees maps (1, 0) to (2, 2).
+    assert!((after[0] - 2.0).abs() < 1e-9 && (after[1] - 2.0).abs() < 1e-9, "the root at the anchor's tip: {after:?}");
+}

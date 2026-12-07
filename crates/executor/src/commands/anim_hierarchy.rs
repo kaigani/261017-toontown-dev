@@ -224,7 +224,7 @@ pub(crate) fn anim_peg_create(cx: &mut Cx, p: PegParams) -> Result<PegResult, Co
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct AttachParams {
-    /// The nodes to attach.
+    /// The nodes to attach. A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.
     #[schemars(length(min = 1, max = 100_000))]
     child_ids: Vec<String>,
     /// The parent, or `"next"`: the closest peg or effect above the first child at its level (05 line 528).
@@ -350,7 +350,7 @@ pub(crate) fn anim_hierarchy_attach(cx: &mut Cx, p: AttachParams) -> Result<Atta
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct DetachParams {
-    /// The nodes to detach (each moves up one level, directly above its former parent).
+    /// The nodes to detach (each moves up one level, directly above its former parent). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.
     #[schemars(length(min = 1, max = 100_000))]
     node_ids: Vec<String>,
     /// Keep each node's world placement at the current frame (05 line 531).

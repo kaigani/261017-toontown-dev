@@ -15991,7 +15991,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       childIds: {
-        description: "The nodes to attach.",
+        description: "The nodes to attach. A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.",
         type: "array",
         items: {
           type: "string",
@@ -16083,7 +16083,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       nodeIds: {
-        description: "The nodes to detach (each moves up one level, directly above its former parent).",
+        description: "The nodes to detach (each moves up one level, directly above its former parent). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.",
         type: "array",
         items: {
           type: "string",
@@ -49358,7 +49358,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       elementIds: {
-        description: "Elements (default: the selected rows, else the current element).",
+        description: "Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.",
         type: [
           "array",
           "null",
@@ -49401,7 +49401,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       elementIds: {
-        description: "Elements (default: the selected rows, else the current element).",
+        description: "Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.",
         type: [
           "array",
           "null",
@@ -89282,7 +89282,7 @@ export interface anim_functionEditor_view_set_result {
 
 /** `anim.hierarchy.attach` parameters. */
 export interface anim_hierarchy_attach_params {
-  /** The nodes to attach. */
+  /** The nodes to attach. A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is. */
   childIds: string[];
   /** The parent, or `"next"`: the closest peg or effect above the first child at its level (05 line 528). */
   parentId: string;
@@ -89312,7 +89312,7 @@ export interface anim_hierarchy_changed_result {
 
 /** `anim.hierarchy.detach` parameters. */
 export interface anim_hierarchy_detach_params {
-  /** The nodes to detach (each moves up one level, directly above its former parent). */
+  /** The nodes to detach (each moves up one level, directly above its former parent). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is. */
   nodeIds: string[];
   /** Keep each node's world placement at the current frame (05 line 531). */
   keepWorld?: boolean;
@@ -98936,7 +98936,7 @@ export interface element_order_set_result {
 
 /** `element.parent.remove` parameters. */
 export interface element_parent_remove_params {
-  /** Elements (default: the selected rows, else the current element). */
+  /** Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is. */
   elementIds?: string[] | null;
 }
 
@@ -98950,7 +98950,7 @@ export interface element_parent_remove_result {
 
 /** `element.parent.set` parameters. */
 export interface element_parent_set_params {
-  /** Elements (default: the selected rows, else the current element). */
+  /** Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is. */
   elementIds?: string[] | null;
   /** The parent: a peg, effect, skeleton, bone or camera. */
   parentId?: string | null;

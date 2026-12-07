@@ -1420,6 +1420,90 @@ fn rest_under(doc: &Document, bone: &Id, parent_bone: Option<&Id>) -> Result<Bon
     })
 }
 
+/// Ruling F-123: every bone whose parent the transaction changed since `before` (the document as last settled), and
+/// whose rest it did not set itself, keeps its rest place and direction in skeleton space, as `anim.bone.parent.set`
+/// converts it (`rest_under`): under a bone its rest rotation becomes relative to that bone's rest direction; as a
+/// root bone its rest position and rotation become absolute. A bone moved into another skeleton has its rest frame
+/// carried through the two skeletons' world transforms at the current frame, so it keeps its place in the scene at
+/// rest. Its keyed rotation (relative to its parent) is left as it is, as `anim.bone.parent.set` leaves it. Bones are
+/// taken parents first, so a moved parent's new rest is the one its child is measured against.
+pub(crate) fn settle_moved_bones(cx: &mut Cx, before: &Document) -> Result<(), CommandError> {
+    let after = cx.document()?.clone();
+    let mut moved: Vec<(usize, Id)> = Vec::new();
+    for e in after.elements().filter(|e| *e.element_type() == ElementType::Bone) {
+        let id = e.id();
+        let (Some(was), Some(now)) = (before.element(id), Some(e)) else { continue };
+        if parent_of(before, id) == parent_of(&after, id) || was.bone() != now.bone() {
+            continue;
+        }
+        let depth = std::iter::successors(parent_of(&after, id), |p| parent_of(&after, p)).count();
+        moved.push((depth, id.clone()));
+    }
+    if moved.is_empty() {
+        return Ok(());
+    }
+    moved.sort();
+    let frame = f64::from(cx.app().frame.max(1));
+    for (_, bone) in moved {
+        let doc = cx.document()?.clone();
+        // Only bones both documents hold are taken, so these reads find them; a bone they could not read keeps its
+        // rest as it is (no refusal of the command that moved it).
+        let Some((root, angle, length)) = rest_frame_of(before, &bone) else { continue };
+        // Across skeletons: the rest frame through the old skeleton's world into the new one's.
+        let (old_sk, new_sk) = (skeleton_of_bone(before, &bone), skeleton_of_bone(&doc, &bone));
+        let (root, angle, length) = match (old_sk, new_sk) {
+            (Some(a), Some(b)) if a != b => {
+                let tip = [root[0] + length * num::cos_deg(angle), root[1] + length * num::sin_deg(angle)];
+                let (Ok(wa), Ok(wb)) = (
+                    evaluator(before, "moving a bone").world(&a, frame),
+                    evaluator(&doc, "moving a bone").world(&b, frame),
+                ) else {
+                    continue;
+                };
+                let Some(inv) = wb.inverse() else { continue };
+                let carry = |p: [f64; 2]| {
+                    let w = wa.apply([p[0], p[1], 0.0]);
+                    let q = inv.apply(w);
+                    [q[0], q[1]]
+                };
+                let (r, t) = (carry(root), carry(tip));
+                let (dx, dy) = (t[0] - r[0], t[1] - r[1]);
+                (r, num::atan2_deg(dy, dx), (dx * dx + dy * dy).sqrt().max(0.011))
+            }
+            _ => (root, angle, length),
+        };
+        let Some(old) = doc.element(&bone).and_then(|e| e.bone().as_ref().map(|b| b.rest)) else { continue };
+        let rest = match parent_bone(&doc, &bone) {
+            Some(p) => {
+                let Some((_, pa, _)) = rest_frame_of(&doc, &p) else { continue };
+                BoneRest { x: old.x, y: old.y, rotation: tidy(wrap(angle - pa)), length: tidy(length) }
+            }
+            None => BoneRest { x: tidy(root[0]), y: tidy(root[1]), rotation: tidy(wrap(angle)), length: tidy(length) },
+        };
+        let mut changes = Changes::default();
+        changes.push(
+            EntryKey::Element(bone.clone()),
+            vec![op("replace", "/bone/rest", Some(serde_json::to_value(rest).map_err(super::timing::internal)?))],
+        );
+        changes.stage(cx)?;
+        emit_static(cx, &bone, &["bone.rest"]);
+    }
+    Ok(())
+}
+
+/// [`rest_frame`] without a refusal: `None` for a bone the document does not hold (the settle pass's reads).
+fn rest_frame_of(doc: &Document, bone: &Id) -> Option<([f64; 2], f64, f64)> {
+    let rest = doc.element(bone)?.bone().as_ref()?.rest;
+    match parent_bone(doc, bone) {
+        Some(p) => {
+            let (pr, pa, pl) = rest_frame_of(doc, &p)?;
+            let (s, c) = (num::sin_deg(pa), num::cos_deg(pa));
+            Some(([pr[0] + pl * c, pr[1] + pl * s], pa + rest.rotation, rest.length))
+        }
+        None => Some(([rest.x, rest.y], rest.rotation, rest.length)),
+    }
+}
+
 /// Re-parents bones in one skeleton: each under `parent` (a bone, or `None` for the bone group), its rest converted
 /// first (`rest_under`, on the document before the move).
 /// The surviving child chains of the bones among `deleted` handed up to the nearest surviving ancestor bone (or the

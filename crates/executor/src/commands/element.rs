@@ -1515,7 +1515,7 @@ pub(crate) fn element_order_set(cx: &mut Cx, p: OrderSetParams) -> Result<OrderS
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct ParentSetParams {
-    /// Elements (default: the selected rows, else the current element).
+    /// Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.
     #[serde(default)]
     element_ids: Option<Vec<String>>,
     /// The parent: a peg, effect, skeleton, bone or camera.
@@ -1635,7 +1635,7 @@ pub(crate) fn element_parent_set(cx: &mut Cx, p: ParentSetParams) -> Result<Pare
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct ParentRemoveParams {
-    /// Elements (default: the selected rows, else the current element).
+    /// Elements (default: the selected rows, else the current element). A bone keeps its rest place and direction (its rest converted as `anim.bone.parent.set` converts it; ruling F-123); its keyed rotation, relative to its parent, is left as it is.
     #[serde(default)]
     element_ids: Option<Vec<String>>,
 }
