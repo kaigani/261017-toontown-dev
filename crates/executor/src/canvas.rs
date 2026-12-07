@@ -184,6 +184,7 @@ pub(crate) fn payload(
 
 /// What a skin payload (TTSK 1.0, `docs/canvas-format.md` §18) is built from: the skin drawing's snapshot, the element
 /// and its placement in the skeleton at the Camera view's frame, and the payload's stamp.
+#[derive(Clone)]
 pub(crate) struct SkinSource {
     pub canvas: CanvasSource,
     pub element: Id,

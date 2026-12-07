@@ -42,6 +42,9 @@ struct Inner {
     running: BTreeMap<[u8; 8], Running>,
     done: VecDeque<Done>,
     parts: VecDeque<KeptParts>,
+    /// Stamps whose job was cancelled, with the drawing they were for (design note 12 §5: the scene answer says
+    /// `cancelled` until the key changes).
+    cancelled: VecDeque<([u8; 8], Weak<Drawing>)>,
 }
 
 /// The registry of skin payload jobs.
@@ -130,6 +133,26 @@ impl SkinJobs {
         }
     }
 
+    /// Records that the job of `stamp` (for `drawing`) was cancelled.
+    pub(crate) fn mark_cancelled(&self, stamp: &[u8; 8], drawing: Weak<Drawing>) {
+        let mut g = self.lock();
+        g.cancelled.retain(|(s, _)| s != stamp);
+        g.cancelled.push_back((*stamp, drawing));
+        while g.cancelled.len() > KEPT {
+            g.cancelled.pop_front();
+        }
+    }
+
+    /// Whether the job of `stamp` for `drawing` was cancelled.
+    fn was_cancelled(&self, stamp: &[u8; 8], drawing: &Arc<Drawing>) -> bool {
+        self.lock().cancelled.iter().any(|(s, d)| s == stamp && std::ptr::eq(d.as_ptr(), Arc::as_ptr(drawing)))
+    }
+
+    /// Forgets a cancel of `stamp` (an explicit ask for its payload starts it again).
+    fn clear_cancelled(&self, stamp: &[u8; 8]) {
+        self.lock().cancelled.retain(|(s, _)| s != stamp);
+    }
+
     /// The running job (its ID, or `""` before it is known) whose skin shows drawing `drawing`, if any.
     pub(crate) fn busy_drawing(&self, drawing: &str) -> Option<String> {
         self.lock().running.values().find(|r| r.drawing == drawing).map(|r| r.job.clone().unwrap_or_default())
@@ -138,6 +161,106 @@ impl SkinJobs {
     /// The running job of skeleton `skeleton`'s skin, if any.
     pub(crate) fn busy_skeleton(&self, skeleton: &str) -> Option<String> {
         self.lock().running.values().find(|r| r.skeleton == skeleton).map(|r| r.job.clone().unwrap_or_default())
+    }
+}
+
+/// Where a skin's payload stands (canvas-format §19.1's `state`).
+pub(crate) enum State {
+    /// Built, kept.
+    Ready(Arc<Vec<u8>>),
+    /// Within a frame's work: built at the ask, from these parts.
+    Inline(crate::canvas::SkinParts),
+    /// Its job runs (its ID, once known).
+    Pending(Option<String>),
+    /// Its job was cancelled and its key has not changed since.
+    Cancelled,
+}
+
+/// The state of `src`'s payload, starting its job when it is past a frame's work and neither built nor running (F-93;
+/// design note 12 §5). A cancelled key stays cancelled unless `restart` (an explicit ask, `canvas_skin`); the scene
+/// answer asks without. Shared by `canvas_skin` and the scene answer, so the two agree.
+///
+/// # Errors
+/// The walk's refusals; the job table's.
+pub(crate) fn ensure(
+    jobs: &Arc<crate::jobs::JobTable>,
+    registry: &Arc<SkinJobs>,
+    src: &crate::canvas::SkinSource,
+    generation: u64,
+    restart: bool,
+) -> Result<State, tt_registry::CommandError> {
+    let drawing = src.canvas.doc.drawing_shared(&src.canvas.drawing).cloned().ok_or_else(crate::cx::no_project)?;
+    match registry.find(&src.stamp, &drawing) {
+        Found::Ready(b) => return Ok(State::Ready(b)),
+        Found::Pending(job) => return Ok(State::Pending(job)),
+        Found::Absent => {}
+    }
+    if registry.was_cancelled(&src.stamp, &drawing) {
+        if !restart {
+            return Ok(State::Cancelled);
+        }
+        registry.clear_cancelled(&src.stamp);
+    }
+    // The walk and the tessellation here (kept across a rest change); the weights inline within about a frame's work,
+    // else as a cancellable job, during which the skin's content is refused (`anim.busyDeforming`).
+    let key = src.placement.parts_key(&src.element, &src.canvas.drawing, *drawing.rev());
+    let parts = match registry.parts(&key, &drawing) {
+        Some(kept) => kept.with_bones(src.placement.bone_count()),
+        None => {
+            let built = crate::canvas::skin_parts(src)?;
+            registry.keep_parts(key, &drawing, Arc::new(built.clone()));
+            built
+        }
+    };
+    if parts.work() <= INLINE_WORK {
+        return Ok(State::Inline(parts));
+    }
+    let skeleton = src.placement.skeleton.as_str().to_owned();
+    if !registry.start(src.stamp, &skeleton, src.canvas.drawing.as_str()) {
+        return Ok(State::Pending(None));
+    }
+    let reg = registry.clone();
+    let stamp = src.stamp;
+    let built_from = Arc::downgrade(&drawing);
+    let src = src.clone();
+    let job = jobs.submit("canvas_skin", "host", move |progress| {
+        let positions = parts.positions();
+        let chunk = 4096;
+        let mut weights = Vec::with_capacity(positions.len() * src.placement.bone_count());
+        for (i, part) in positions.chunks(chunk).enumerate() {
+            if progress.cancelled() {
+                reg.finish(&stamp, None);
+                reg.mark_cancelled(&stamp, built_from.clone());
+                return Err(tt_registry::CommandError::with_details(
+                    "job.cancelled",
+                    "the skin's deformation was cancelled; it is drawn undeformed until its key changes",
+                    serde_json::json!({ "stamp": crate::canvas::stamp_hex(&stamp) }),
+                ));
+            }
+            weights.extend(src.placement.weights_of(part));
+            let done = ((i + 1) * chunk).min(positions.len()) as f64 / positions.len().max(1) as f64;
+            progress.report(done, "Deforming the skin");
+        }
+        match crate::canvas::skin_encode(&src, parts, weights, generation) {
+            Ok(bytes) => {
+                reg.finish(&stamp, Some((built_from, bytes)));
+                Ok(serde_json::json!({ "stamp": crate::canvas::stamp_hex(&stamp) }))
+            }
+            Err(e) => {
+                reg.finish(&stamp, None);
+                Err(e)
+            }
+        }
+    });
+    match job {
+        Ok(id) => {
+            registry.set_job(&stamp, &id);
+            Ok(State::Pending(Some(id)))
+        }
+        Err(e) => {
+            registry.finish(&stamp, None);
+            Err(e)
+        }
     }
 }
 

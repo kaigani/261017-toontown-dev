@@ -1087,71 +1087,15 @@ impl ExecutorHandle {
                 serde_json::json!({ "elementId": element_id, "stamp": current, "jobId": job }),
             )
         };
-        let drawing = src.canvas.doc.drawing_shared(&src.canvas.drawing).cloned().ok_or_else(crate::cx::no_project)?;
-        match self.skin_jobs.find(&src.stamp, &drawing) {
-            skin_jobs::Found::Ready(b) => return Ok(b.as_ref().clone()),
-            skin_jobs::Found::Pending(job) => return Err(pending(job)),
-            skin_jobs::Found::Absent => {}
-        }
-        // The walk and the tessellation here; the weights inline within about a frame's work, else as a cancellable
-        // job (F-93; design note 12 §5), during which the skin's content is refused (`anim.busyDeforming`).
-        let key = src.placement.parts_key(&src.element, &src.canvas.drawing, *drawing.rev());
-        let parts = match self.skin_jobs.parts(&key, &drawing) {
-            Some(kept) => kept.with_bones(src.placement.bone_count()),
-            None => {
-                let built = canvas::skin_parts(&src)?;
-                self.skin_jobs.keep_parts(key, &drawing, Arc::new(built.clone()));
-                built
+        match skin_jobs::ensure(&self.jobs, &self.skin_jobs, &src, generation, true)? {
+            skin_jobs::State::Ready(b) => Ok(b.as_ref().clone()),
+            skin_jobs::State::Inline(parts) => {
+                let weights = src.placement.weights_of(&parts.positions());
+                canvas::skin_encode(&src, parts, weights, generation)
             }
-        };
-        if parts.work() <= skin_jobs::INLINE_WORK {
-            let weights = src.placement.weights_of(&parts.positions());
-            return canvas::skin_encode(&src, parts, weights, generation);
-        }
-        let skeleton = src.placement.skeleton.as_str().to_owned();
-        if !self.skin_jobs.start(src.stamp, &skeleton, src.canvas.drawing.as_str()) {
-            return Err(pending(None));
-        }
-        let registry = self.skin_jobs.clone();
-        let stamp_bytes = src.stamp;
-        let built_from = Arc::downgrade(&drawing);
-        let job = self.jobs.submit("canvas_skin", "host", move |progress| {
-            let positions = parts.positions();
-            let chunk = 4096;
-            let mut weights = Vec::with_capacity(positions.len() * src.placement.bone_count());
-            for (i, part) in positions.chunks(chunk).enumerate() {
-                if progress.cancelled() {
-                    registry.finish(&stamp_bytes, None);
-                    return Err(CommandError::with_details(
-                        "job.cancelled",
-                        "the skin's deformation was cancelled; it is drawn undeformed until its key changes",
-                        serde_json::json!({ "stamp": canvas::stamp_hex(&stamp_bytes) }),
-                    ));
-                }
-                weights.extend(src.placement.weights_of(part));
-                let done = ((i + 1) * chunk).min(positions.len()) as f64 / positions.len().max(1) as f64;
-                progress.report(done, "Deforming the skin");
-            }
-            match canvas::skin_encode(&src, parts, weights, generation) {
-                Ok(bytes) => {
-                    registry.finish(&stamp_bytes, Some((built_from, bytes)));
-                    Ok(serde_json::json!({ "stamp": canvas::stamp_hex(&stamp_bytes) }))
-                }
-                Err(e) => {
-                    registry.finish(&stamp_bytes, None);
-                    Err(e)
-                }
-            }
-        });
-        match job {
-            Ok(id) => {
-                self.skin_jobs.set_job(&stamp_bytes, &id);
-                Err(pending(Some(id)))
-            }
-            Err(e) => {
-                self.skin_jobs.finish(&stamp_bytes, None);
-                Err(e)
-            }
+            skin_jobs::State::Pending(job) => Err(pending(job)),
+            // An explicit ask restarts a cancelled key (`restart`), so this is not answered; refused as pending.
+            skin_jobs::State::Cancelled => Err(pending(None)),
         }
     }
 
