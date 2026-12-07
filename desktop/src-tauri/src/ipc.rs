@@ -477,6 +477,42 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
     answer.map(|p| Response::new(p.bytes)).map_err(|e| error_json(&engine_error(&e)))
 }
 
+/// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CanvasSkinRequest {
+    element_id: String,
+    stamp: String,
+    /// The Camera view the skin is drawn in; absent: the main one.
+    #[serde(default)]
+    view_id: Option<String>,
+}
+
+/// One skin element's TTSK payload (§18) for the Camera view, binary, when its key's stamp is still `stamp` (§19.4).
+/// The engine generation in the header (offset 16) is this host's: a payload built by a job the scene answer started
+/// carries 0, so it is written here, as the window compares it with the scene answer's.
+///
+/// # Errors
+/// The JSON text of the kernel's refusal: `canvas.stale`, `canvas.pending` (with the job's id), `ref.notFound`.
+#[tauri::command]
+pub async fn canvas_skin(app: AppHandle, json: String) -> Result<Response, String> {
+    let req: CanvasSkinRequest = parse(&json)?;
+    let answer = tauri::async_runtime::spawn_blocking(move || {
+        let host = app.state::<Host>();
+        let generation = host.generation();
+        let view = req.view_id.as_deref().unwrap_or("cameraView");
+        host.exec().canvas_skin(view, &req.element_id, &req.stamp, generation).map(|mut bytes| {
+            if let Some(field) = bytes.get_mut(16..24) {
+                field.copy_from_slice(&generation.to_le_bytes());
+            }
+            bytes
+        })
+    })
+    .await
+    .map_err(|e| internal(e.to_string()))?;
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
+}
+
 /// A gesture the user made in a Drawing view window (M4 C4.2b; design note 2 §6): the `pointer` request's events,
 /// run by the same gesture driver as the headless `pointer` tool, with the user's origin, so the window path and the
 /// headless path produce the same command (G2, ruling D-4). Answers the `pointer` envelope. The request names the

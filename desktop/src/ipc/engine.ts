@@ -167,6 +167,9 @@ export interface EngineApi {
     /** Which objects (M4 C4.3b, preview note §3): every object, the selected ones, or the rest. */
     part?: 'all' | 'selection' | 'rest',
   ): Promise<ArrayBuffer>;
+  /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
+   *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
+  canvasSkin?(elementId: string, stamp: string, viewId?: string): Promise<ArrayBuffer>;
   /** `gesture_commit` (M4 C4.2b; design note 2 §6): a gesture made in a view window, as `pointer` request fields; the
    *  host runs the headless `pointer` driver with the user's origin and answers its envelope. The request names the
    *  generation the window follows; a gesture of a replaced engine is refused, nothing run (D-7b). */
@@ -763,6 +766,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
       return transport.invokeBinary('canvas_load', {
         json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part }),
       });
+    },
+    async canvasSkin(elementId, stamp, viewId = 'cameraView') {
+      if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
+      return transport.invokeBinary('canvas_skin', { json: stringifyWireJson({ elementId, stamp, viewId }) });
     },
     onEvent(handler) {
       return transport.listen(ENGINE_EVENT, (payload) => {
