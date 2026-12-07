@@ -3124,6 +3124,33 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   - An extend click moves no frame.
 - **Question:** is the extend click the gesture for several motion points, and may the points be on several paths?
 
+## SI-246 — The Bone creator's *new-chain modifier* has no key (M6 C6.3a design note 11 §6; interim)
+
+- **Sections:** 05 §13.4 line 971 (the Bone creator: "With the *new-chain modifier* held, the bone is freestanding (root
+  at the press point)"); 01 §8 and 02 §5.2 name the physical keys of the constrain, alternate and temporary-select
+  modifiers, not this one.
+- **Problem:** no section says which key is the new-chain modifier.
+- **Interim decision (built on the proposal, ruling F-69):** the alternate modifier (Alt / Option), as SI-237 chose for
+  the add-key modifier: with the Bone creator active it has no other meaning. Shift stays the constrain modifier and
+  Ctrl / Meta the temporary Select. Built in `bone_gesture.rs`; test `c63a_bone_tools`
+  ("the_bone_creator_chains_to_the_selected_bone_or_starts_a_new_chain"). No command's parameters change (D-57).
+- **Question:** which key should the new-chain modifier be?
+
+## SI-247 — The Bone creator: when is a skeleton "active"? (M6 C6.3a design note 11 §6; interim)
+
+- **Sections:** 05 §13.4 line 971 ("If no skeleton is active and a drawing or image element is selected, a skeleton is
+  created automatically"); §13.1 line 925 (*Select skeleton root* "selects the skeleton … of the current bone or skin
+  element").
+- **Problem:** 05 does not say what makes a skeleton active. A skeleton has no "active" state in 05 §13.6 or in the
+  data model (10).
+- **Interim decision (built on the proposal, ruling F-69), by analogy with line 925:** the active skeleton is that of
+  the first selected (else the current) skeleton, bone or skin element: the skeleton itself, or the skeleton above it. Then the new bone goes in that
+  skeleton, chained to the selected bone unless the new-chain modifier (SI-246) is held. With none and a drawing or image
+  element selected, a skeleton is made for it and the bone created with it, in one undo step. Built in `bone_gesture.rs`;
+  tests `c63a_bone_tools` ("the_bone_creator_makes_a_skeleton_for_a_selected_drawing_in_one_step",
+  "a_cancelled_bone_creator_drag_leaves_no_skeleton").
+- **Question:** is "the skeleton of the selected or current skeleton, bone or skin element" what 05 means?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
