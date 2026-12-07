@@ -1,0 +1,174 @@
+# M6 C6.3b design note 13: bones and skeletons in the window (05 §13; the C6.3 plan; rulings F-92, F-110 to F-115)
+
+Builder: Claude Opus 5.5. C6.3b is the window half of the C6.3 plan (its table's C6.3b row). It also holds the kernel
+parts that only the window can show working (F-111, F-114). It builds on:
+
+- design note 11 (`reviews/M6-design-bones.md`): the kernel, the bone tools, the bone overlay;
+- design note 12 (`reviews/M6-design-skinning.md`): the deformed skin in the interactive views;
+- `docs/canvas-format.md` §18-§19: TTSK 1.1, scene form 1.9, the bone overlay.
+
+Its review is static and live (F-97). No GUI hold starts before its handoff.
+
+## 1. The kernel part (F-111, F-114; in C6.3b's handoff as its kernel part)
+
+1. **Scene form 1.9's skin members** (canvas-format §19.1-§19.3; design note 12 §4):
+   - `sceneForm: "1.9"` for a Camera view answer;
+   - `skeletons` (each skeleton with a drawn skin: `id`, `plane`, and the per-bone matrices D_i of the frame);
+   - each deformed entry's `skin` (`skeletonId`, `stamp`, `state`: `ready` / `pending` / `cancelled`; `matrix` while
+     not ready).
+
+   The stamp is the one `canvas_skin` answers (C6.3a). The `cancelled` state needs a fact the kernel keeps today only
+   inside the job: the skin-job registry records a cancelled stamp until its key changes. The validation rules R24-R27
+   and the golden answers of §19's fixture list are written with it (`camera-1.9-skin.json`,
+   `camera-1.9-skin-pending.json`, `camera-1.9-bones.json`, a corrupt answer per rule).
+2. **The host command `canvas_skin`** in `src-tauri`, beside `canvas_load`: `{elementId, stamp}` → the TTSK bytes as
+   a binary answer, its refusals passed through (`canvas.stale`, `canvas.pending`, `ref.notFound`).
+3. **The bone tools' furniture** (canvas-format §19.6's second row; R12 of form 1.9):
+   - `boneRoot` and `boneTip` with a bone tool active and a bone selected;
+   - `zoneLength` and `zoneWidth` (or `regionVertex`) with Bone influence.
+
+   A press is already picked from the overlay's points (C6.3a). The handles make the same points visible, so the
+   furniture rule holds: a press lands on what is drawn.
+4. **The Scale tool on a bone** (05 line 980, §5.5; plan §3: `anim.bone.pose.set`; F-114). With the Scale tool and a
+   bone selected, a drag along the bone scales its length (keys `bone.length`). A bone has no `scale` channel (05
+   §13.1's channels), so its length is what scales. The tool's handles on a bone are its tip only (a bone has no box).
+   Kernel leg in `scene_gesture.rs`, window furniture alike. 05 line 980 stays bold in the line-by-line table until
+   it is built.
+
+## 2. The Bone tools in the window
+
+- **The palette.** The seven bone tools of 05 §13.4 join the Animation tools palette after Motion, in 05's order:
+  Bone creator, Bone setup, Bone manipulator, Natural movement (inverse), Natural movement (forward), Bone influence,
+  Bone parent. The envelope display toggle (05 line 978) is the menu's existing *Bone Envelopes* item
+  (`anim.display.envelopes.set`), not a tool.
+  Each sends `anim.tool.set` with its id (C6.3a's mapping).
+- **The pointer.** The tools act in the Camera view only (05 line 967). In the Top and Side views the cursor shows the
+  tool as unavailable, and a press does nothing (as the kernel already answers).
+- **Alt on Windows (F-113, SI-246).** The new-chain modifier is Alt. Pressed and released alone, Windows wakes the
+  native menu bar on Alt's release, and the next key goes to the menu. The window has no Alt handling for this yet
+  (none was needed: SI-237's add-key Alt is a click, and was not checked for it).
+  - **The fix:** when Alt was held through a canvas pointer gesture, its key-up is consumed, so the menu bar stays
+    asleep. This serves SI-237's Alt click too.
+  - **To check first:** whether WebView2 passes Alt's release to the native menu at all, in a real-input row before
+    any code.
+  - **Evidence:** the handoff says what a person sees after an Alt drag: no menu highlight, and the next key reaches
+    the canvas. A D-39 key row checks it (an Alt drag, then a tool key, and the tool changes).
+
+## 3. The overlay drawn (from the scene answer; no geometry of the window's own)
+
+- **Bones:** from `staging.bones`. Each bone is drawn as a tapered shape from root to tip in the skeleton's bone
+  colour (05 §13.6; the interface preference when unset). A selected bone is drawn in the selection colour. A chained
+  bone's root sits at its parent's tip, as the answer gives it.
+- **The root marker:** `rootMarker`, when present (*show root*).
+- **Zones:** `zones`, outlined (*show influence*, or the envelope display option).
+- **Handles:** the furniture's `boneRoot` (square), `boneTip` (round), `zoneLength` / `zoneWidth` / `regionVertex`,
+  drawn as the existing handles are (view pixels).
+- **Read gates:** the overlay is part of the scene answer, so it follows the answer's existing read gate (desktop
+  async reads, the read gate memory).
+
+## 4. The deformed skin drawn (design note 12 §4; F-92 (B))
+
+- **Loading.** For each entry with `skin.state: ready`, the window loads the TTSK payload once per stamp with
+  `canvas_skin` and keeps it while the stamp is unchanged (§19's loading rule), as it keeps TTRD per drawing revision.
+  A refused load (`canvas.stale`) asks for the scene again.
+- **Drawing.** Each vertex p is drawn at Σ w_i · D_i · p (05 §13.3 step 4, with the frame's D_i from `skeletons`),
+  then the skeleton's plane:
+  - **WebGL:** in the vertex shader. The weights are an attribute; for many bones they go in a texture, since an
+    attribute holds four.
+  - **2D:** per vertex before drawing.
+- **Gradients:** the rigid-fill bit of TTSK 1.1 (03 §7.5) picks the point the unit map takes: the rest-space point
+  (bit clear) or the deformed one (bit set).
+- **Pending and cancelled:** the entry's own TTRD, drawn rigidly with its `matrix`, and the notice line ("Deforming the
+  skin…" / "Skin deformation cancelled").
+- **Status bar:** a running `canvas_skin` job shows its progress there (01 §9), as other jobs do.
+- **One state, one answer:** the window's skin and the kernel's render deform the same rest-space vertices with the
+  same weights. A Vitest case decodes the corpus payload, deforms it with a fixture's D_i, and compares with the
+  kernel's `anim.skeleton.deform.get` on the same points (within 1e-4 du).
+
+## 5. Properties (plan §7; 05 §13.5, §13.6)
+
+`ElementPage` gains two branches beside peg and camera:
+
+- **The bone page.** It carries Name, start and duration (04). Below them sit the bone's own fields:
+  - position X / Y, for root bones only;
+  - length (> 0.01);
+  - rotation;
+  - influence: type, length radius, width radius, and a region (shown as a vertex count with a clear button);
+  - Function editor… (the bone's channels).
+
+  With the Bone setup tool active, the fields show and edit rest values (`anim.bone.rest.set`). Otherwise they show
+  the animated values at the current frame and editing keys them (`anim.bone.pose.set`). This is 05 §13.5's design
+  decision. The page's title says which ("Rest values" / "At frame N").
+- **The skeleton page:**
+  - the peg page's fields: transform, pivot, apply pivot to, Constant Z, orient to path, loops, Velocity…;
+  - bone colour, show track, show root, show bones, show influence, vector quality and deformation enabled
+    (`anim.skeleton.set`);
+  - Copy Rest Pose to Current Frame and Copy Rest Pose to All Keyframes (`anim.skeleton.restPose.apply`).
+- Both pages read `anim.skeleton.get` (one read per skeleton, kept until its revision changes) and follow the read gate.
+
+## 6. The Timeline (plan §8; 05 §13.1)
+
+- **Rows.** The skeleton's row holds its two parameter rows (C6.3a's structure):
+  - the bone group: one row per bone, a chain nested child under parent, freestanding bones directly under the group,
+    creation order front first;
+  - the skin group.
+
+  `timeline.rows.list` already lists parameter rows and their children. C6.3b checks it orders bone rows as 05
+  §13.1 says, and fixes the kernel there if not.
+- **Drops:**
+  - an element row dropped into the skin group → `anim.skeleton.skin.add`;
+  - a skin element dropped out of it → `.remove`;
+  - a bone row dropped onto another bone row → `anim.bone.parent.set`;
+  - a bone row dropped onto the bone group → `anim.bone.parent.set {parentBoneId: null}`.
+
+  The existing drop interpreter (the timing-gesture kernel) gains these targets, with rows in its gesture table.
+- **The child-keyed indicator:** on a collapsed skeleton row, as on a collapsed peg (05 line 973).
+
+## 7. Menus (plan §3)
+
+- **Animation:** Select Skeleton Root (`anim.skeleton.root.select`), Copy Rest Pose to Current Frame and Copy Rest Pose
+  to All Keyframes (`anim.skeleton.restPose.apply`), in a group after Select. Each takes its enabled state from its
+  precheck (availability).
+- **Element › Add › Skeleton** stays `element.create {type: skeleton}`: it makes the same skeleton with its two groups
+  as `anim.skeleton.create` without skins. This is 04's Add menu. Built on the proposal (F-69), not a stop.
+- **Element › Select › Skeleton Root** stays `element.hierarchy.select` (04). Animation's item is 05's
+  `anim.skeleton.root.select`. Both select the same skeleton. A test checks that they agree on a bone and on a skin
+  element.
+- **The scene and Timeline context menus:** Select Skeleton Root, and Delete for bones and skeletons (the existing
+  Delete, which routes by selection).
+
+## 8. Rows, budgets, E4, manual
+
+- **D-39 rows** (family `scene`): every control in both forms (OS and MCP):
+  - the palette's seven buttons;
+  - the bone page's and the skeleton page's fields in both modes;
+  - the menu items;
+  - the Timeline drops;
+  - the Alt key row (§2).
+- **Three-way rows:** each bone tool's gesture from the window (real drag), the MCP tools (`pointer` in attached mode)
+  and the kernel (the gesture table). The three give the same commands and the same document.
+- **Budget:** Camera view playback of the receipt's skinned character at 24 fps, work per frame ≤ 8 ms p95 (C6.1's
+  form; the cadence rule of D-33), pinned both ways (F-39). The receipt's skin (10,095 vertices, 30 bones) is loaded
+  once, then 48 frames of a posed cycle are played.
+- **E4 interactive** (plan §9; F-95):
+  - the C6.3a rig built and posed with the bone tools;
+  - in the OS form, real drags; in the MCP form, `pointer` gestures in attached mode;
+  - checked through `anim.evaluate` within 1e-6 of the angles the gestures were computed to make (from the gesture's
+    geometry in the test).
+- **Manual script:** `reviews/manual/M6/` gains 05 §13.7's workflow: select the artwork, create bones from the back, set
+  rest values, set zones, pose at frames.
+
+## 9. Order of work
+
+1. This note; the kernel part (§1.1-§1.3) with canvas-format's fixtures, and the host command.
+2. The palette and the overlay drawn (§2, §3); the Alt handling.
+3. The skin drawn (§4), WebGL and 2D, with the Vitest deformation check.
+4. The bone and skeleton pages (§5).
+5. The Timeline rows and drops (§6); the menus (§7).
+6. The Scale tool on bones (§1.4).
+7. The rows, the budget, E4 interactive and the manual script (§8).
+8. **F-115** goes in C6.3a's fix round, not here: the Windows `check` split.
+
+## 10. Questions
+
+None that stop work. Spec issues are raised when met, from SI-248.
