@@ -1222,11 +1222,32 @@ fn paste(
             // A live bank with the copy's bank ID is the source bank only when the copy was made in this project.
             let same_project = copied_here(clip, &doc);
             let mut scene_ops = Vec::new();
+            // A pasted bone that is a root of the copy has no place at the top level (05 §13.1; ruling F-118 item 1):
+            // it joins the bone group of the skeleton it was copied from, when that skeleton is in this scene, as a
+            // freestanding bone at its rest place (a chained source's rest made absolute, 05 §13.2). Otherwise the
+            // document's rule refuses the paste (`tree.invalid`). Built on the proposal (F-69), not a stop.
+            let mut bone_home: BTreeMap<String, String> = BTreeMap::new();
             for (old, parent, mut v) in prepared {
                 let id = map.get(&old).cloned().ok_or_else(|| internal("mapped id"))?;
                 match parent.as_ref().and_then(|p| map.get(p)) {
                     Some(np) => children.entry(np.clone()).or_default().push(id.clone()),
                     None => roots.push(id.clone()),
+                }
+                let is_root = parent.as_ref().and_then(|p| map.get(p)).is_none();
+                if is_root
+                    && v.get("elementType").and_then(Value::as_str) == Some("bone")
+                    && let Ok(src) = Id::parse(&old)
+                    && doc.element(&src).is_some()
+                    && let Some(skeleton) = super::anim_bone::skeleton_above(&doc, &src)
+                    && doc.scene_of(&skeleton) == Some(&scene)
+                    && let Ok((group, _)) = super::anim_bone::groups(&doc, &skeleton)
+                    && let Some(at) = tree_pointer(sc.tree(), &group, "/tree")
+                {
+                    if let Ok((root, direction, length)) = super::anim_bone::rest_frame(&doc, &src) {
+                        v["bone"]["rest"] =
+                            json!({ "x": root[0], "y": root[1], "rotation": direction, "length": length });
+                    }
+                    bone_home.insert(id.clone(), format!("{at}/children/-"));
                 }
                 if let Some(bank) = v.get("drawingBankId").and_then(Value::as_str).map(str::to_owned)
                     && !(same_project && Id::parse(&bank).ok().is_some_and(|b| doc.bank(&b).is_some()))
@@ -1297,7 +1318,8 @@ fn paste(
                 json!({ "id": id, "children": kids })
             }
             for r in &roots {
-                scene_ops.push(op("add", "/tree/-", Some(node(r, &children))));
+                let at = bone_home.get(r).map_or("/tree/-", String::as_str);
+                scene_ops.push(op("add", at, Some(node(r, &children))));
             }
             changes.push((EntryKey::Scene(scene), scene_ops));
         }
@@ -2252,6 +2274,14 @@ pub(crate) fn paste_elements(cx: &mut Cx, scene: &Id) -> Result<Vec<String>, Com
     let dest = Destination { scene: Some(scene.as_str().to_owned()), ..Destination::default() };
     let r = paste(cx, EditContext::Timeline, &clip, &dest, Special::None)?;
     Ok(r.created_ids)
+}
+
+/// The JSON pointer of node `id` in a scene tree (`at` the pointer of `nodes`), if it is there.
+fn tree_pointer(nodes: &[tt_model::entities::scene::TreeNode], id: &Id, at: &str) -> Option<String> {
+    nodes.iter().enumerate().find_map(|(i, n)| {
+        let here = format!("{at}/{i}");
+        if &n.id == id { Some(here) } else { tree_pointer(&n.children, id, &format!("{here}/children")) }
+    })
 }
 
 /// The fixes of the references an element's JSON holds to deleted elements (`element.delete`; SI-022), last

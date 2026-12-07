@@ -319,3 +319,30 @@ fn the_inverse_tool_keys_no_bone_it_leaves_unturned() {
     assert!(keys(&h, ARM, "rotation").iter().all(|k| k.0 != 4.0), "the Arm unkeyed at frame 4: {r}");
     assert!(keys(&h, &hand, "rotation").iter().any(|k| k.0 == 4.0), "the Hand keyed: {r}");
 }
+
+/// Ruling F-118 item 1 (05 §13.1): a bone copied and pasted alone (a root of the copy) joins the bone group of the
+/// skeleton it was copied from, as a freestanding bone at its rest place (a chained source's rest made absolute, 05
+/// §13.2: root at its parent's tip, direction the sum of the angles); the structure holds and one undo removes it.
+#[test]
+fn a_pasted_bone_joins_its_skeletons_bone_group_at_its_rest_place() {
+    let h = fixture();
+    let hand = arm_and_hand(&h);
+    ok(&h, "edit.copy", json!({"context": "staging", "objectIds": [hand]}));
+    let made = ok(&h, "edit.paste", json!({"context": "staging"}))["createdIds"][0].as_str().unwrap().to_owned();
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    let b = sk["bones"].as_array().unwrap().iter().find(|b| b["id"] == made).unwrap().clone();
+    assert_eq!(b["parentBoneId"], Value::Null, "freestanding: {b}");
+    // The Hand's rest frame: its root at the Arm's rest tip, its direction the direction to its rest tip (3, 1).
+    let a = 15f64.to_radians();
+    let root = (0.5 + 1.5 * a.cos(), -0.25 + 1.5 * a.sin());
+    let dir = (1.0 - root.1).atan2(3.0 - root.0).to_degrees();
+    let r = &b["rest"];
+    assert!(
+        (r["x"].as_f64().unwrap() - root.0).abs() < 1e-9 && (r["y"].as_f64().unwrap() - root.1).abs() < 1e-9,
+        "{b}"
+    );
+    assert!((r["rotation"].as_f64().unwrap() - dir).abs() < 1e-9, "{b}");
+    ok(&h, "edit.undo", json!({}));
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+    assert!(sk["bones"].as_array().unwrap().iter().all(|b| b["id"] != made), "one undo removes it");
+}
