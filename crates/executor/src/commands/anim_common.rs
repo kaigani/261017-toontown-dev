@@ -26,6 +26,9 @@ pub(crate) const MAX_DISTANCE: f64 = 1e6;
 pub(crate) const MAX_SCALE: f64 = 1e6;
 /// Smallest scale magnitude (05 §2.1).
 pub(crate) const MIN_SCALE: f64 = 0.001;
+
+/// A bone's length is more than this (05 line 989: "Length | distance > 0.01").
+pub(crate) const MIN_BONE_LENGTH: f64 = 0.01;
 /// Largest rotation magnitude and largest generic 1-D value (SI-101).
 pub(crate) const MAX_VALUE: f64 = 1e9;
 
@@ -128,6 +131,13 @@ pub(crate) fn check_value(channel: &str, v: f64) -> Result<(), CommandError> {
     match channel {
         "skew" => bound(-89.0, 89.0),
         "fov" => bound(1.0, 179.0),
+        "bone.length" => {
+            if v > MIN_BONE_LENGTH && v <= MAX_DISTANCE {
+                Ok(())
+            } else {
+                Err(out_of_range(channel, v, MIN_BONE_LENGTH, MAX_DISTANCE))
+            }
+        }
         "scale.x" | "scale.y" => {
             if v.abs() < MIN_SCALE || v.abs() > MAX_SCALE {
                 Err(out_of_range(channel, v.abs(), MIN_SCALE, MAX_SCALE))
@@ -235,6 +245,8 @@ pub(crate) struct ChannelEdit {
     /// The local frames touched.
     pub from: Option<u32>,
     pub to: Option<u32>,
+    /// A chained bone (05 line 933: its position channels are not used), read with the element.
+    chained_bone: bool,
 }
 
 /// A typed channel's keys and points as JSON (what the JSON view of a channel holds).
@@ -248,6 +260,7 @@ impl ChannelEdit {
         let src = doc.element_arc(id).ok_or_else(|| internal("the element to edit"))?;
         let typed = src.channels().clone().unwrap_or_default();
         let existed = typed.keys().cloned().collect();
+        let chained_bone = *src.element_type() == ElementType::Bone && super::anim_bone::chained(doc, id);
         Ok(Self {
             id: id.clone(),
             src,
@@ -257,6 +270,7 @@ impl ChannelEdit {
             existed,
             from: None,
             to: None,
+            chained_bone,
         })
     }
 
@@ -464,6 +478,37 @@ impl ChannelEdit {
         Ok(true)
     }
 
+    /// The bone rules every key writer passes through here, at staging (rulings F-116 items 2 and 4): a chained bone's
+    /// position channels hold no key (05 line 933, `anim.boneChained`), and every key of a bone's length is more than
+    /// 0.01 field (05 line 989, `anim.valueOutOfRange`). Only the channels this edit changed are checked.
+    fn check_bone_rules(&self) -> Result<(), CommandError> {
+        if *self.src.element_type() != ElementType::Bone {
+            return Ok(());
+        }
+        let values = |name: &str| -> Vec<f64> {
+            self.channel_json(name)
+                .and_then(|c| c.get("keys").and_then(Value::as_array).cloned())
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|k| k.get("value").and_then(Value::as_f64))
+                .collect()
+        };
+        for name in &self.changed {
+            match name.as_str() {
+                "bone.x" | "bone.y" if self.chained_bone && !values(name).is_empty() => {
+                    return Err(super::anim_bone::bone_chained(&self.id, "/channel"));
+                }
+                "bone.length" => {
+                    for v in values(name) {
+                        check_value(name, v)?;
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
     /// Writes the keys of a 1-D channel as JSON, creating or removing it as needed.
     pub(crate) fn set_keys(&mut self, cx: &mut Cx, name: &str, keys: Vec<Value>) -> Result<(), CommandError> {
         self.changed.insert(name.to_owned());
@@ -513,6 +558,7 @@ impl ChannelEdit {
     /// operations on its keys (design note 5 §3.1 step 2: the model's key fast path takes them; a typed channel's
     /// serialises only its added or changed keys); any other change as the whole channel.
     pub(crate) fn stage(&self, changes: &mut Changes) -> Result<(), CommandError> {
+        self.check_bone_rules()?;
         let mut ops = Vec::new();
         let read = self.src.channels().as_ref();
         for name in &self.changed {

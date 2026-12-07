@@ -3,6 +3,8 @@
 //! type `skeleton` with two parameter rows, its bone group (`bones`) and its skin group (`skin`); bones are elements of
 //! type `bone` under the bone group, a chain nested child under parent; all bone values are in skeleton space (05 §13.2).
 
+use std::collections::BTreeMap;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -129,11 +131,11 @@ pub(crate) fn current_frame(
     }
 }
 
-fn chained(doc: &Document, bone: &Id) -> bool {
+pub(crate) fn chained(doc: &Document, bone: &Id) -> bool {
     parent_bone(doc, bone).is_some()
 }
 
-fn bone_chained(bone: &Id, pointer: &str) -> CommandError {
+pub(crate) fn bone_chained(bone: &Id, pointer: &str) -> CommandError {
     err(
         "anim.boneChained",
         "a chained bone starts at its parent's tip: its position channels and rest position are not used (05 §13.2)",
@@ -711,6 +713,11 @@ fn plan_pose(cx: &Cx, p: &PoseSetParams) -> Result<(f64, Vec<(Id, Values)>), Com
     let frame = scene_frame(cx, p.frame)?;
     let doc = cx.document()?;
     let mut ev = evaluator(doc, "posing bones");
+    // The rotations this call gives, by bone (the last one given wins): a skeleton-space angle is true in the pose the
+    // call makes, so a parent's direction is the one after the call, its own angle given here included (C63A-R1SA-01).
+    let given: BTreeMap<Id, f64> =
+        p.bones.iter().filter_map(|b| Some((bone_id(cx, &b.bone_id).ok()?, b.rotation?))).collect();
+    let mut after: BTreeMap<Id, f64> = BTreeMap::new();
     let mut out = Vec::new();
     for (i, b) in p.bones.iter().enumerate() {
         let bone = bone_id(cx, &b.bone_id)?;
@@ -719,7 +726,9 @@ fn plan_pose(cx: &Cx, p: &PoseSetParams) -> Result<(f64, Vec<(Id, Values)>), Com
         if let Some(r) = b.rotation {
             check_finite(r, &at("rotation"))?;
             let local = match (p.rotation_space, parent_bone(doc, &bone)) {
-                (RotationSpace::Skeleton, Some(pb)) => wrap(r - current_frame(doc, &mut ev, &pb, frame)?.1),
+                (RotationSpace::Skeleton, Some(pb)) => {
+                    wrap(r - direction_after(doc, &mut ev, frame, p.rotation_space, &given, &mut after, &pb)?)
+                }
                 _ => r,
             };
             keys.push(("rotation", local));
@@ -741,6 +750,42 @@ fn plan_pose(cx: &Cx, p: &PoseSetParams) -> Result<(f64, Vec<(Id, Values)>), Com
         out.push((bone, keys));
     }
     Ok((frame, out))
+}
+
+/// A bone's skeleton-space direction in the pose `anim.bone.pose.set` makes (05 §13.2: a chained bone's angle is relative
+/// to its parent's direction): its angle as `given` in skeleton space, else its given or current local angle added to
+/// its parent's direction after the call, resolved from the root down (memoised in `after`).
+fn direction_after(
+    doc: &Document,
+    ev: &mut tt_anim::eval::Evaluator<'_, CommandError>,
+    frame: f64,
+    space: RotationSpace,
+    given: &BTreeMap<Id, f64>,
+    after: &mut BTreeMap<Id, f64>,
+    bone: &Id,
+) -> Result<f64, CommandError> {
+    if let Some(d) = after.get(bone) {
+        return Ok(*d);
+    }
+    let parent = parent_bone(doc, bone);
+    let parent_after = match &parent {
+        Some(pb) => Some(direction_after(doc, ev, frame, space, given, after, pb)?),
+        None => None,
+    };
+    let d = match (given.get(bone), space) {
+        (Some(r), RotationSpace::Skeleton) => *r,
+        (Some(r), _) => r + parent_after.unwrap_or(0.0),
+        (None, _) => {
+            let own = current_frame(doc, ev, bone, frame)?.1;
+            let local = match &parent {
+                Some(pb) => own - current_frame(doc, ev, pb, frame)?.1,
+                None => own,
+            };
+            local + parent_after.unwrap_or(0.0)
+        }
+    };
+    after.insert(bone.clone(), d);
+    Ok(d)
 }
 
 /// `anim.bone.pose.set`'s precheck: the handler's own plan.
@@ -1697,8 +1742,12 @@ fn plan_reach(cx: &Cx, p: &ReachParams) -> Result<ReachPlan, CommandError> {
                 bad("/rotationDelta", "`fk` turns the bone by a rotation change: give `rotationDelta`")
             })?;
             check_finite(d, "/rotationDelta")?;
-            // The dragged bone turns by Δ; each descendant at depth k adds −Δ · 0.5^k (05 line 975).
-            let mut changed = vec![(bone.clone(), tidy(values(&mut ev, &bone)?[2] + d))];
+            // The dragged bone turns by Δ; each descendant at depth k adds −Δ · 0.5^k (05 line 975). Only a bone whose
+            // rotation changes is keyed ("keys `rotation` of all changed bones"; ruling F-116 item 5).
+            let mut changed = Vec::new();
+            if d != 0.0 {
+                changed.push((bone.clone(), tidy(values(&mut ev, &bone)?[2] + d)));
+            }
             let scene =
                 doc.scene_of(&bone).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
             let mut level: Vec<Id> = h::level_ids(scene.tree(), Some(&bone));
@@ -1708,8 +1757,10 @@ fn plan_reach(cx: &Cx, p: &ReachParams) -> Result<ReachPlan, CommandError> {
                 for c in &level {
                     budget.spend(1)?;
                     if doc.element(c).is_some_and(|e| *e.element_type() == ElementType::Bone) {
-                        let r = values(&mut ev, c)?[2] - d * 0.5_f64.powi(k);
-                        changed.push((c.clone(), tidy(r)));
+                        let lag = d * 0.5_f64.powi(k);
+                        if lag != 0.0 {
+                            changed.push((c.clone(), tidy(values(&mut ev, c)?[2] - lag)));
+                        }
                         next.extend(h::level_ids(scene.tree(), Some(c)));
                     }
                 }

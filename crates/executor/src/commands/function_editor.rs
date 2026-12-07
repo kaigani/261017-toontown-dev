@@ -119,7 +119,7 @@ pub(crate) fn shown(st: &EditorState, app: &AppContext, doc: &Document) -> Optio
     };
     // The listed channels (05 line 829; F-106 item 1: a camera's FOV only while dynamic): a channel no longer listed
     // gives way to the first listed, which the header then names.
-    let allowed = super::anim_function::listed_channels(doc.element(&node)?);
+    let allowed = super::anim_function::listed_channels(doc, doc.element(&node)?);
     let channel =
         st.channel.as_deref().filter(|c| allowed.contains(c)).or_else(|| allowed.first().copied())?.to_owned();
     let projection =
@@ -221,7 +221,7 @@ fn opened(cx: &Cx, p: &OpenParams) -> Result<(Id, Option<String>), CommandError>
         None => default_node(cx.app(), doc).ok_or_else(nothing_shown)?,
     };
     let e = node(doc, &id)?;
-    if !super::anim_function::listed_channels(e).contains(&p.channel.as_str()) {
+    if !super::anim_function::listed_channels(doc, e).contains(&p.channel.as_str()) {
         return Err(unsupported(&p.channel, e, "not a channel the function editor lists for this node"));
     }
     let projection = match (p.channel == PATH, p.projection) {

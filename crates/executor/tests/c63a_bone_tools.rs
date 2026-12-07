@@ -299,13 +299,17 @@ fn natural_movement_inverse_reaches_and_forward_lags_the_child() {
     let arm_after = sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == arm).unwrap()["current"]["rotation"]
         .as_f64()
         .unwrap();
+    // Ruling F-117 item 4 (F-95: the expected angle from the gesture's geometry): the pointer turned −30 degrees about
+    // the Arm's root in view pixels (y down); the skeleton's plane here is a similarity with y up, so in skeleton space
+    // the turn is +30 degrees. The Arm turns by exactly that, and its child's local rotation moves by −15 (05 line 975:
+    // "adds −Δ · 0.5ᵏ … k = 1 for direct children").
     let delta = arm_after - arm_rot;
-    assert!(delta.abs() > 1.0, "the Arm turned ({delta})");
+    assert!((delta - 30.0).abs() < 1e-6, "the Arm turned {delta}, not the drag's 30");
     assert!(
-        (local(&h) - before + delta / 2.0).abs() < 1e-6,
-        "the child lags by half: {} against {}",
+        (local(&h) - (before - 15.0)).abs() < 1e-6,
+        "the child lags by 15: {} against {}",
         local(&h),
-        before - delta / 2.0
+        before - 15.0
     );
 }
 
@@ -361,6 +365,132 @@ fn bone_parent_drops_a_chain_onto_a_bone_or_empty_space() {
     let mid = ((r.0 + t.0) / 2.0, (r.1 + t.1) / 2.0);
     drag(&h, "cameraView", mid, (mid.0 + 200.0, mid.1 + 150.0), &[]);
     assert_eq!(parent(&h), Value::Null);
+}
+
+/// The commands a drag answers, refused or not (the tests below expect none or a refusal).
+fn answered(h: &ExecutorHandle, a: V, b: V) -> tt_executor::Envelope {
+    let pts: Vec<V> =
+        (0..=8).map(|k| (a.0 + (b.0 - a.0) * f64::from(k) / 8.0, a.1 + (b.1 - a.1) * f64::from(k) / 8.0)).collect();
+    h.pointer(Origin::User, json!({"view": "cameraView", "events": events(&pts, &[])}))
+}
+
+fn sent_nothing(h: &ExecutorHandle, a: V, b: V, what: &str) {
+    let before = h.snapshot().unwrap().unwrap().document_rev();
+    let env = answered(h, a, b);
+    assert!(env.is_ok(), "{what}: {env:?}");
+    let sent = env.result.unwrap()["commands"].as_array().cloned().unwrap_or_default();
+    assert!(sent.is_empty(), "{what}: {sent:?}");
+    assert_eq!(h.snapshot().unwrap().unwrap().document_rev(), before, "{what}: nothing changed");
+}
+
+/// Ruling F-117 item 1 (04 line 72: "A locked element cannot be selected or edited in the scene-planning views"): no
+/// bone tool's press grabs a handle, the tip, the body or a zone handle of a locked bone, selected or not, nor of a
+/// bone under a locked skeleton.
+#[test]
+fn a_locked_bone_or_skeleton_takes_no_press() {
+    for (tool, lock) in [
+        ("boneSetup", ARM),
+        ("boneManipulate", ARM),
+        ("boneForward", ARM),
+        ("boneInverse", ARM),
+        ("boneInfluence", ARM),
+        ("boneParent", ARM),
+        ("boneManipulate", RIG),
+        ("boneInfluence", RIG),
+    ] {
+        let (h, arm) = ready(tool);
+        ok(
+            &h,
+            "anim.bone.influence.set",
+            json!({"boneId": ARM, "type": "elliptical", "lengthRadius": 1.0, "widthRadius": 0.4, "regionPath": []}),
+        );
+        ok(&h, "anim.display.envelopes.set", json!({"enabled": true}));
+        let sc = scene(&h);
+        let m: Vec<f64> =
+            sc["camera"]["cameraToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let zone = &sc["staging"]["bones"][0]["zones"][0]["points"][0];
+        let (zx, zy) = (zone[0].as_f64().unwrap(), zone[1].as_f64().unwrap());
+        let zone_at = (m[0] * zx + m[2] * zy + m[4], m[1] * zx + m[3] * zy + m[5]);
+        let (root, tip) = bone_view(&h, &arm);
+        let mid = ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0);
+        ok(&h, "element.lock.set", json!({"elementIds": [lock], "locked": true}));
+        for (what, at) in [("root handle", root), ("tip handle", tip), ("body", mid), ("zone handle", zone_at)] {
+            sent_nothing(&h, at, (at.0 + 25.0, at.1 - 15.0), &format!("{tool}, {lock} locked: the {what}"));
+        }
+    }
+}
+
+/// Ruling F-117 item 2 (04 line 71: "A hidden element is not drawn in the scene-planning views"; canvas-format §19.6:
+/// "One item per skeleton whose bones are shown"): a skeleton hidden in the scene, or under a hidden peg, is not in the
+/// overlay and takes no press; with *selection always visible* on, a selected hidden skeleton is shown, as the Camera
+/// view's entries are.
+#[test]
+fn a_hidden_skeleton_is_not_drawn_or_picked() {
+    for under_peg in [false, true] {
+        let (h, arm) = ready("boneForward");
+        let (root, tip) = bone_view(&h, &arm);
+        let mid = ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0);
+        let hidden = if under_peg {
+            let peg = ok(&h, "element.create", json!({"type": "peg", "name": "Holder", "above": RIG}))["elementIds"][0]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            ok(&h, "anim.hierarchy.attach", json!({"childIds": [RIG], "parentId": peg}));
+            peg
+        } else {
+            RIG.to_owned()
+        };
+        ok(&h, "element.visibility.set", json!({"elementIds": [hidden], "scope": "scene", "visible": false}));
+        let sc = scene(&h);
+        let listed = sc["staging"]["bones"].as_array().map_or(0, Vec::len);
+        assert_eq!(listed, 0, "under a hidden peg: {under_peg}: {}", sc["staging"]["bones"]);
+        sent_nothing(&h, mid, (mid.0 + 20.0, mid.1 - 30.0), &format!("hidden (under a peg: {under_peg})"));
+        // Selection always visible: the selected skeleton is shown again.
+        ok(&h, "prefs.set", json!({"values": {"staging.selection.alwaysVisible": true}}));
+        ok(&h, "edit.selection.set", json!({"context": "timeline", "ids": [id(&h, RIG)]}));
+        let listed = scene(&h)["staging"]["bones"].as_array().map_or(0, Vec::len);
+        assert_eq!(listed, 1, "kept visible by its selection (under a peg: {under_peg})");
+    }
+}
+
+/// Ruling F-117 item 2, a bone outside its own start and duration (05 §19.1.4: no key can be set there): it is drawn
+/// (its held values still act on the skin) but takes no press.
+#[test]
+fn a_bone_outside_its_range_is_drawn_but_not_picked() {
+    let (h, arm) = ready("boneManipulate");
+    let (root, tip) = bone_view(&h, &arm);
+    ok(&h, "element.timing.set", json!({"elementIds": [ARM], "start": 10, "duration": 5}));
+    let sc = scene(&h);
+    assert_eq!(sc["staging"]["bones"][0]["bones"][0]["boneId"], arm, "still drawn at frame 1");
+    sent_nothing(&h, tip, (tip.0 + 20.0, tip.1 - 20.0), "outside its range: the tip");
+    let _ = root;
+}
+
+/// Ruling F-117 item 3 (05 line 977: "Dropping in empty space unparents the bone"): a Bone parent drag released on the
+/// dragged bone itself is not empty space and sends nothing; released on its descendant, the command's
+/// `anim.hierarchyCycle` refusal is what the person sees.
+#[test]
+fn a_bone_parent_release_on_itself_or_its_descendant() {
+    let (h, arm) = ready("boneCreate");
+    let (_, tip) = bone_view(&h, &arm);
+    drag(&h, "cameraView", (tip.0 + 3.0, tip.1), (tip.0 + 60.0, tip.1 - 10.0), &[]);
+    let child = ok(&h, "edit.selection.get", json!({"context": "staging"}))["ids"][0].as_str().unwrap().to_owned();
+    ok(&h, "anim.tool.set", json!({"tool": "boneParent"}));
+    let (r, t) = bone_view(&h, &arm);
+    let (a, b) =
+        (((r.0 * 3.0 + t.0) / 4.0, (r.1 * 3.0 + t.1) / 4.0), ((r.0 + t.0 * 3.0) / 4.0, (r.1 + t.1 * 3.0) / 4.0));
+    sent_nothing(&h, a, b, "released on the dragged bone itself");
+    let (cr, ct) = bone_view(&h, &child);
+    let env = answered(&h, a, ((cr.0 + ct.0) / 2.0, (cr.1 + ct.1) / 2.0));
+    let code = env.error.as_ref().map(|e| e.code.clone()).or_else(|| {
+        env.result.as_ref().and_then(|r| {
+            r["commands"]
+                .as_array()
+                .and_then(|c| c.last())
+                .and_then(|c| c["envelope"]["error"]["code"].as_str().map(str::to_owned))
+        })
+    });
+    assert_eq!(code.as_deref(), Some("anim.hierarchyCycle"), "{env:?}");
 }
 
 /// "All bone tools act in the Camera view": in the Top view a bone tool's drag does nothing.

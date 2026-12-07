@@ -148,10 +148,21 @@ pub(crate) struct FunctionListResult {
 }
 
 /// The channels the function editor lists for a node (05 line 829): its kind's, a camera's FOV only while its FOV mode
-/// is dynamic (ruling F-106 item 1: "FOV (when dynamic)").
-pub(crate) fn listed_channels(e: &tt_model::entities::element::Element) -> Vec<&'static str> {
+/// is dynamic (ruling F-106 item 1: "FOV (when dynamic)"), a bone's position X and Y for root bones only ("bones →
+/// position X, position Y (root bones), rotation, length"; ruling F-116 item 2).
+pub(crate) fn listed_channels(
+    doc: &tt_model::document::Document,
+    e: &tt_model::entities::element::Element,
+) -> Vec<&'static str> {
     let fov_static = e.camera().as_ref().is_some_and(|c| c.fov_mode == tt_model::entities::element::FovMode::Static);
-    e.element_type().allowed_channels().iter().copied().filter(|c| !(fov_static && *c == "fov")).collect()
+    let chained =
+        *e.element_type() == tt_model::entities::element::ElementType::Bone && super::anim_bone::chained(doc, e.id());
+    e.element_type()
+        .allowed_channels()
+        .iter()
+        .copied()
+        .filter(|c| !(fov_static && *c == "fov") && !(chained && matches!(*c, "bone.x" | "bone.y")))
+        .collect()
 }
 
 #[command(
@@ -169,7 +180,7 @@ pub(crate) fn anim_function_list(cx: &mut Cx, p: NodeParams) -> Result<FunctionL
     let e = node(&doc, &id)?;
     let stored = e.channels().clone().unwrap_or_default();
     let has_path = stored.contains_key("position");
-    let channels = listed_channels(e)
+    let channels = listed_channels(&doc, e)
         .iter()
         .map(|c| {
             let ch = stored.get(*c);

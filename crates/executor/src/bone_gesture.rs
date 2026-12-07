@@ -84,6 +84,33 @@ pub(crate) struct BoneView {
     pub tip: Point,
     /// Skeleton space (fields) → view pixels.
     pub to_view: Matrix,
+    /// Whether a press may grab it (ruling F-117 items 1 and 2): not locked, itself or above it (04 line 72: "A locked
+    /// element cannot be selected or edited in the scene-planning views"), and inside its own range at the frame (a key
+    /// can be set there, 05 §19.1.4). A bone outside its range is still drawn: its held values act on the skin.
+    pub pickable: bool,
+}
+
+/// Whether `id` or any node above it in its scene tree passes `test` (a lock, a hidden flag, inherited down).
+fn up_the_tree(
+    doc: &tt_model::document::Document,
+    id: &Id,
+    test: impl Fn(&tt_model::entities::element::Element) -> bool,
+) -> bool {
+    let Some(tree) = doc.scene_of(id).and_then(|s| doc.scene(s)).map(|s| s.tree()) else { return false };
+    let parents = tt_anim::hierarchy::parents(tree);
+    let mut at = Some(id.clone());
+    while let Some(n) = at {
+        if doc.element(&n).is_some_and(&test) {
+            return true;
+        }
+        at = parents.get(&n).cloned().flatten();
+    }
+    false
+}
+
+/// Locked, itself or above it (04 line 72).
+fn locked_here(doc: &tt_model::document::Document, id: &Id) -> bool {
+    up_the_tree(doc, id, |e| *e.locked())
 }
 
 /// A skeleton's plane: its drawing units → view pixels (`None` behind the camera).
@@ -103,7 +130,22 @@ fn view_to_sk(m: &Matrix, v: Point) -> Option<[f64; 2]> {
     Some([q.x / DU, q.y / DU])
 }
 
-/// The scene's skeletons whose bones are shown (05 §13.6 *show bones*), in the scene's element order.
+/// Whether node `id` is shown in the scene views (ruling F-117 item 2; 04 line 71: "A hidden element is not drawn in
+/// the scene-planning views"): visible in the scene itself and every node above it, or kept visible by its selection
+/// with *selection always visible* on, as the Camera view's entries are (02 §10.7; ruling D-85 item 1).
+fn shown_in_scene(cx: &Cx, doc: &tt_model::document::Document, id: &Id) -> bool {
+    if !up_the_tree(doc, id, |e| !*e.visible_in_scene()) {
+        return true;
+    }
+    let keep = crate::commands::anim_display::selection_display(cx).keep_selection_visible;
+    keep && ["timeline", "xsheet", "staging"]
+        .iter()
+        .flat_map(|c| cx.app().selection_list(c).iter())
+        .any(|k| k == id.as_str())
+}
+
+/// The scene's skeletons whose bones are shown (05 §13.6 *show bones*; shown in the scene, F-117 item 2), in the
+/// scene's element order.
 pub(crate) fn shown_skeletons(cx: &Cx, chain: &Chain) -> Result<Vec<Id>, CommandError> {
     let doc = cx.document()?;
     Ok(doc
@@ -111,6 +153,7 @@ pub(crate) fn shown_skeletons(cx: &Cx, chain: &Chain) -> Result<Vec<Id>, Command
         .filter(|e| *e.element_type() == ElementType::Skeleton)
         .filter(|e| e.skeleton().as_ref().is_none_or(|s| s.show_bones))
         .filter(|e| doc.scene_of(e.id()) == Some(&chain.scene))
+        .filter(|e| shown_in_scene(cx, doc, e.id()))
         .map(|e| e.id().clone())
         .collect())
 }
@@ -125,6 +168,12 @@ pub(crate) fn bones_in_view(cx: &Cx, chain: &Chain) -> Result<Vec<BoneView>, Com
         let Some(m) = skeleton_to_view(cx, chain, &skeleton)? else { continue };
         let (group, _) = anim_bone::groups(&doc, &skeleton)?;
         for bone in anim_bone::bone_order(&doc, &group)? {
+            if !shown_in_scene(cx, &doc, &bone) {
+                continue;
+            }
+            let in_range =
+                crate::commands::anim_common::data_of(&doc, &bone, &mut crate::commands::timing::Budget::new("bones"))
+                    .is_ok_and(|d| crate::commands::anim_common::key_frame(&d, f).is_ok());
             let (r, a, l) = anim_bone::current_frame(&doc, &mut ev, &bone, f)?;
             let tip = [r[0] + l * num::cos_deg(a), r[1] + l * num::sin_deg(a)];
             out.push(BoneView {
@@ -132,6 +181,7 @@ pub(crate) fn bones_in_view(cx: &Cx, chain: &Chain) -> Result<Vec<BoneView>, Com
                 root: sk_to_view(&m, r),
                 tip: sk_to_view(&m, tip),
                 to_view: m,
+                pickable: in_range && !locked_here(&doc, &bone),
                 bone,
             });
         }
@@ -187,9 +237,8 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
         return Ok(BoneGrab::Create);
     }
     let bones = bones_in_view(cx, chain)?;
-    let doc = cx.document()?;
     if let Some(sel) = selected_bone(cx)
-        && let Some(b) = bones.iter().find(|b| b.bone == sel)
+        && let Some(b) = bones.iter().find(|b| b.bone == sel && b.pickable)
     {
         match tool {
             "boneSetup" | "boneManipulate" => {
@@ -210,11 +259,10 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
             _ => {}
         }
     }
-    let locked = |id: &Id| doc.element(id).is_some_and(|e| *e.locked());
-    if let Some(b) = bones.iter().find(|b| !locked(&b.bone) && dist(b.tip, v) <= PICK_PX) {
+    if let Some(b) = bones.iter().find(|b| b.pickable && dist(b.tip, v) <= PICK_PX) {
         return Ok(BoneGrab::Tip { bone: b.bone.clone() });
     }
-    if let Some(b) = bones.iter().find(|b| !locked(&b.bone) && segment_dist(v, b.root, b.tip) <= PICK_PX) {
+    if let Some(b) = bones.iter().find(|b| b.pickable && segment_dist(v, b.root, b.tip) <= PICK_PX) {
         return Ok(BoneGrab::Body { bone: b.bone.clone() });
     }
     Ok(BoneGrab::Empty)
@@ -354,12 +402,19 @@ pub(crate) fn commands(
             one("anim.bone.influence.set", json!({ "boneId": bone.as_str(), "regionPath": path }))
         }
         ("boneParent", BoneGrab::Tip { bone } | BoneGrab::Body { bone }) => {
-            // Dropped onto another bone of the same skeleton: its chain becomes that bone's child; onto empty space, a root.
-            let target = bones_in_view(cx, chain)?
+            // Dropped onto another bone of the same skeleton: its chain becomes that bone's child; onto empty space, a root
+            // (05 line 977). A release on the dragged bone itself is not empty space and sends nothing; on one of its
+            // descendants the command's `anim.hierarchyCycle` is what the person sees; on a locked bone (or one under a
+            // locked node) nothing is sent: it cannot be edited (ruling F-117 items 1 and 3).
+            let hit = bones_in_view(cx, chain)?
                 .into_iter()
-                .filter(|b| &b.bone != bone)
-                .find(|b| dist(b.tip, pn) <= PICK_PX || segment_dist(pn, b.root, b.tip) <= PICK_PX)
-                .map(|b| b.bone);
+                .find(|b| dist(b.tip, pn) <= PICK_PX || segment_dist(pn, b.root, b.tip) <= PICK_PX);
+            if let Some(b) = &hit
+                && (&b.bone == bone || locked_here(cx.document()?, &b.bone))
+            {
+                return Ok(Vec::new());
+            }
+            let target = hit.map(|b| b.bone);
             one(
                 "anim.bone.parent.set",
                 json!({ "boneId": bone.as_str(), "parentBoneId": target.map(|t| t.as_str().to_owned()) }),
@@ -488,6 +543,9 @@ pub(crate) fn overlay(cx: &Cx, chain: &Chain, envelopes: bool) -> Result<Vec<Ske
         let mut bones = Vec::new();
         let mut zones = Vec::new();
         for bone in anim_bone::bone_order(&doc, &group)? {
+            if !shown_in_scene(cx, &doc, &bone) {
+                continue;
+            }
             let (r, a, l) = anim_bone::current_frame(&doc, &mut ev, &bone, f)?;
             let tip = [r[0] + l * num::cos_deg(a), r[1] + l * num::sin_deg(a)];
             bones.push(BoneAt {

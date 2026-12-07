@@ -209,6 +209,73 @@ fn a_pose_keys_the_bones_and_a_skeleton_space_rotation_is_made_local() {
     assert_eq!((e.code.as_str(), e.details["pointer"].as_str()), ("arg.invalid", Some("/bones/0/length")));
 }
 
+/// Ruling F-116 item 1 (C63A-R1SA-01; design note 11 §3: "`rotationSpace: skeleton` converts to the bone's local
+/// angle"): every skeleton-space angle given in one call is true in the pose the call makes, its ancestors given in the
+/// same call included. A skeleton-space direction is the sum of the local angles from the chain's root (05 §13.2).
+#[test]
+fn skeleton_space_angles_given_together_are_all_true_in_the_resulting_pose() {
+    let chain = |h: &ExecutorHandle| -> (Value, Value) {
+        let hand = ok(
+            h,
+            "anim.bone.create",
+            json!({"skeletonId": RIG, "parentBoneId": ARM, "tip": {"x": 1.5, "y": 2.5}, "name": "Hand"}),
+        )["boneId"]
+            .clone();
+        let finger = ok(
+            h,
+            "anim.bone.create",
+            json!({"skeletonId": RIG, "parentBoneId": hand, "tip": {"x": 2.0, "y": 3.0}, "name": "Finger"}),
+        )["boneId"]
+            .clone();
+        ok(h, "anim.function.key.set", json!({"nodeId": ARM, "channel": "rotation", "frame": 1, "value": 0}));
+        (hand, finger)
+    };
+    let local = |h: &ExecutorHandle, name: &str| {
+        let sk = ok(h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+        bone(&sk, name)["current"]["rotation"].as_f64().unwrap()
+    };
+    // The pair, in both orders: the Arm to 30 and the Hand to 90 in skeleton space.
+    for order in [[0usize, 1], [1, 0]] {
+        let h = fixture();
+        let (hand, _) = chain(&h);
+        let entries = [json!({"boneId": ARM, "rotation": 30}), json!({"boneId": hand, "rotation": 90})];
+        let bones: Vec<Value> = order.iter().map(|i| entries[*i].clone()).collect();
+        dry_equals_run(&h, "anim.bone.pose.set", json!({"frame": 1, "rotationSpace": "skeleton", "bones": bones}))
+            .unwrap();
+        close(local(&h, "Arm"), 30.0, &format!("{order:?}: the Arm"));
+        close(local(&h, "Arm") + local(&h, "Hand"), 90.0, &format!("{order:?}: the Hand's direction"));
+    }
+    // Three bones, all given, in every order of the list: 30, 60, 100 in skeleton space.
+    for order in [[0usize, 1, 2], [2, 1, 0], [1, 2, 0]] {
+        let h = fixture();
+        let (hand, finger) = chain(&h);
+        let entries = [
+            json!({"boneId": ARM, "rotation": 30}),
+            json!({"boneId": hand, "rotation": 60}),
+            json!({"boneId": finger, "rotation": 100}),
+        ];
+        let bones: Vec<Value> = order.iter().map(|i| entries[*i].clone()).collect();
+        dry_equals_run(&h, "anim.bone.pose.set", json!({"frame": 1, "rotationSpace": "skeleton", "bones": bones}))
+            .unwrap();
+        let (a, b, c) = (local(&h, "Arm"), local(&h, "Hand"), local(&h, "Finger"));
+        close(a, 30.0, &format!("{order:?}: the Arm"));
+        close(a + b, 60.0, &format!("{order:?}: the Hand's direction"));
+        close(a + b + c, 100.0, &format!("{order:?}: the Finger's direction"));
+    }
+    // Three bones, the middle one not given: it keeps its local angle under its parent's new direction.
+    let h = fixture();
+    let (_, finger) = chain(&h);
+    let hand_local = local(&h, "Hand");
+    dry_equals_run(
+        &h,
+        "anim.bone.pose.set",
+        json!({"frame": 1, "rotationSpace": "skeleton", "bones": [{"boneId": finger, "rotation": 100}, {"boneId": ARM, "rotation": 30}]}),
+    )
+    .unwrap();
+    close(local(&h, "Hand"), hand_local, "the Hand keeps its local angle");
+    close(local(&h, "Arm") + local(&h, "Hand") + local(&h, "Finger"), 100.0, "the Finger's direction");
+}
+
 fn element_block(h: &ExecutorHandle, r: &str, block: &str) -> Value {
     get(h, r)[block].clone()
 }
