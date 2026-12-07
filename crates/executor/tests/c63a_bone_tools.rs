@@ -501,3 +501,41 @@ fn a_bone_tool_does_nothing_in_the_top_view() {
     let sent = drag(&h, "topView", (100.0, 100.0), (150.0, 120.0), &[]);
     assert!(sent.is_empty(), "{sent:?}");
 }
+
+/// Form 1.9's bone furniture (`docs/canvas-format.md` §19.6; design note 13 §1.3): with Bone setup and the Arm (a root
+/// bone) selected, the furniture's `boneRoot` and `boneTip` are the overlay's root and tip in view pixels (the points a
+/// press grabs); with Bone influence and an elliptical zone, `zoneLength` and `zoneWidth`; with another tool, no bone
+/// handles.
+#[test]
+fn the_bone_tools_furniture_is_the_handles_a_press_grabs() {
+    let (h, arm) = ready("boneSetup");
+    let (root, tip) = bone_view(&h, &arm);
+    let f = scene(&h)["staging"]["furniture"].clone();
+    assert_eq!(f["tool"], "scene:boneSetup", "{f}");
+    let at = |kind: &str| -> Option<V> {
+        let h = f["handles"].as_array().unwrap().iter().find(|x| x["kind"] == kind)?;
+        Some((h["at"][0].as_f64().unwrap(), h["at"][1].as_f64().unwrap()))
+    };
+    near(at("boneRoot").unwrap(), root, 1e-6, "boneRoot at the root");
+    near(at("boneTip").unwrap(), tip, 1e-6, "boneTip at the tip");
+    ok(
+        &h,
+        "anim.bone.influence.set",
+        json!({"boneId": ARM, "type": "elliptical", "lengthRadius": 1.0, "widthRadius": 0.4, "regionPath": []}),
+    );
+    ok(&h, "anim.tool.set", json!({"tool": "boneInfluence"}));
+    let kinds: Vec<String> = scene(&h)["staging"]["furniture"]["handles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x["kind"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(kinds, ["zoneLength", "zoneWidth"], "{kinds:?}");
+    ok(&h, "anim.tool.set", json!({"tool": "select"}));
+    let f = scene(&h)["staging"]["furniture"].clone();
+    assert!(
+        f.is_null()
+            || f["handles"].as_array().unwrap().iter().all(|x| !x["kind"].as_str().unwrap().starts_with("bone")),
+        "{f}"
+    );
+}

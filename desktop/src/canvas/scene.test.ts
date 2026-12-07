@@ -195,6 +195,28 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     expect(p.skeletons ?? null).toBeNull();
   });
 
+  it("form 1.9 reads the bone tools' handle kinds (§19.6); a region vertex's index is its place; 1.8 refuses them", () => {
+    const raw = load('valid', 'camera-1.9-skin.json') as {
+      scene: { staging: { furniture: { handles: unknown[] } } };
+    };
+    const bone = JSON.parse(JSON.stringify(raw)) as typeof raw;
+    bone.scene.staging.furniture.handles = [
+      { kind: 'boneRoot', index: 0, at: [10, 10] },
+      { kind: 'boneTip', index: 0, at: [40, 10] },
+      { kind: 'regionVertex', index: 5, at: [20, 30] },
+    ];
+    const kinds = parseSceneAnswer(bone).scene.staging?.furniture?.handles.map((h) => h.kind);
+    expect(kinds).toEqual(['boneRoot', 'boneTip', 'regionVertex']);
+    const older = JSON.parse(JSON.stringify(bone)) as { scene: Record<string, unknown> };
+    older.scene['sceneForm'] = '1.8';
+    delete older.scene['skeletons'];
+    (older.scene['entries'] as Record<string, unknown>[]).forEach((e) => {
+      delete e['skin'];
+      e['matrix'] = [1, 0, 0, 1, 0, 0];
+    });
+    expect(() => parseSceneAnswer(older)).toThrow('kind: unknown boneRoot');
+  });
+
   it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {
     const raw = load('valid', 'top-1.7.json');
     expect(parseSceneAnswer(raw).scene.buildSeq).toBe(42n);

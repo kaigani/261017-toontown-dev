@@ -295,6 +295,44 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
     Ok(BoneGrab::Empty)
 }
 
+/// The bone tools' furniture (form 1.9, `docs/canvas-format.md` §19.6; design note 13 §1.3): with a bone tool active
+/// and a pickable bone selected, the handles a press grabs, at the points it grabs them (the furniture rule):
+/// `boneRoot` (a root bone's square handle) and `boneTip` (the round tip handle) for Bone setup and the manipulator;
+/// `zoneLength`, `zoneWidth` or each `regionVertex` (`index` its place) for Bone influence. The box is the bone's
+/// segment box, view pixels. `None` for another tool or without such a bone.
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn furniture(cx: &Cx, chain: &Chain) -> Result<Option<crate::scene_gesture::Furniture>, CommandError> {
+    use crate::scene_gesture::{Furniture, HandleAt};
+    let tool = cx.ui().shell().scene_tool.clone();
+    if !matches!(tool.as_str(), "boneSetup" | "boneManipulate" | "boneInfluence") {
+        return Ok(None);
+    }
+    let Some(sel) = selected_bone(cx) else { return Ok(None) };
+    let bones = bones_in_view(cx, chain)?;
+    let Some(b) = bones.iter().find(|b| b.bone == sel && b.pickable) else { return Ok(None) };
+    let handle = |kind: &str, index: usize, at: Point| HandleAt { kind: kind.to_owned(), index, at: [at.x, at.y] };
+    let mut handles = Vec::new();
+    if tool == "boneInfluence" {
+        for (g, at) in zone_handles(cx, &sel, &b.to_view)? {
+            match g {
+                BoneGrab::ZoneLength { .. } => handles.push(handle("zoneLength", 0, at)),
+                BoneGrab::ZoneWidth { .. } => handles.push(handle("zoneWidth", 0, at)),
+                BoneGrab::RegionVertex { index, .. } => handles.push(handle("regionVertex", index, at)),
+                _ => {}
+            }
+        }
+    } else {
+        if b.parent.is_none() {
+            handles.push(handle("boneRoot", 0, b.root));
+        }
+        handles.push(handle("boneTip", 0, b.tip));
+    }
+    let bbox = [b.root.x.min(b.tip.x), b.root.y.min(b.tip.y), b.root.x.max(b.tip.x), b.root.y.max(b.tip.y)];
+    Ok(Some(Furniture { tool: format!("scene:{tool}"), bbox, handles, pivot: None, circle: None }))
+}
+
 /// The angle of `p` seen from `c`, degrees from +X (skeleton space).
 fn angle(c: [f64; 2], p: [f64; 2]) -> f64 {
     num::atan2_deg(p[1] - c[1], p[0] - c[0])

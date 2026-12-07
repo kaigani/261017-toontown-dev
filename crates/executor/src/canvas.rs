@@ -1325,6 +1325,12 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let mapping = crate::scene_mapping::SceneMapping::Camera(Box::new(chain));
     let mut staging = crate::scene_overlay::build(cx, &mapping, [w.size.width, w.size.height])?;
     staging.furniture = crate::scene_gesture::furniture(cx, &mapping, &shown)?;
+    // Form 1.9 (§19.6): with a bone tool, the selected bone's handles are the furniture.
+    if let crate::scene_mapping::SceneMapping::Camera(chain) = &mapping
+        && let Some(f) = crate::bone_gesture::furniture(cx, chain)?
+    {
+        staging.furniture = Some(f);
+    }
     out.staging = Some(staging);
     Ok(out)
 }

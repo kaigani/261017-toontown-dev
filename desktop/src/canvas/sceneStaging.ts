@@ -56,7 +56,16 @@ export function rotateHandleOf(f: { handles: readonly { kind: string; at: Pt2 }[
 }
 
 /** A furniture handle's kind (R12; `rotate` from form 1.8). */
-export type HandleKind = 'corner' | 'side' | 'skew' | 'rotate';
+export type HandleKind =
+  | 'corner'
+  | 'side'
+  | 'skew'
+  | 'rotate'
+  | 'boneRoot'
+  | 'boneTip'
+  | 'zoneLength'
+  | 'zoneWidth'
+  | 'regionVertex';
 
 export interface StagingFurniture {
   tool: string;
@@ -319,9 +328,11 @@ function delta(v: unknown, at: string): StagingDelta {
 }
 
 const HANDLE_KINDS = new Set(['corner', 'side', 'skew']);
+/** Form 1.9 (§19.6): the bone tools' handle kinds. */
+const BONE_HANDLE_KINDS = new Set(['boneRoot', 'boneTip', 'zoneLength', 'zoneWidth', 'regionVertex']);
 
 /** R12, R20, R23: the furniture; `rotation` (form 1.8) admits the Record tool's rotation handle. */
-function furnitureOf(v: unknown, rotation = false): StagingFurniture | null {
+function furnitureOf(v: unknown, rotation = false, bones = false): StagingFurniture | null {
   if (v === null) return null;
   const o = rec(v, 'staging/furniture');
   // R20 (§14.1): `corners` (a Top or Side answer, plane units) or `box` (view pixels), never both; the scene's parse
@@ -344,10 +355,18 @@ function furnitureOf(v: unknown, rotation = false): StagingFurniture | null {
     const at = `staging/furniture/handles/${String(i)}`;
     const r = rec(h, at);
     const kind = text(r['kind'], `${at}/kind`);
-    if (!HANDLE_KINDS.has(kind) && !(rotation && kind === 'rotate'))
+    if (
+      !HANDLE_KINDS.has(kind) &&
+      !(rotation && kind === 'rotate') &&
+      !(bones && BONE_HANDLE_KINDS.has(kind))
+    )
       throw new TypeError(`${at}/kind: unknown ${kind}`);
     const index = fin(r['index'], `${at}/index`);
-    if (!Number.isInteger(index) || index < 0 || index > 3) throw new TypeError(`${at}/index: not 0-3`);
+    // A region vertex's index is its place in the region (§19.6); every other kind's is 0-3.
+    if (kind === 'regionVertex') {
+      if (!Number.isInteger(index) || index < 0) throw new TypeError(`${at}/index: not a vertex index`);
+    } else if (!Number.isInteger(index) || index < 0 || index > 3)
+      throw new TypeError(`${at}/index: not 0-3`);
     // R23 (form 1.8): the rotation handle has index 0.
     if (kind === 'rotate' && index !== 0) throw new TypeError(`${at}/index: a rotation handle is index 0`);
     return { kind: kind as HandleKind, index, at: pt2(r['at'], `${at}/at`) };
@@ -406,7 +425,13 @@ export function stagingPathOf(x: unknown, at: string, stamped = false): StagingP
 }
 
 /** R12, R13 (and R18 with `stamped`, form 1.4): the staging overlays; every member present. */
-export function stagingOf(v: unknown, stamped = false, selection = false, rotation = false): StagingOverlay {
+export function stagingOf(
+  v: unknown,
+  stamped = false,
+  selection = false,
+  rotation = false,
+  bones = false,
+): StagingOverlay {
   const o = rec(v, 'staging');
   for (const k of [
     'paths',
@@ -486,7 +511,7 @@ export function stagingOf(v: unknown, stamped = false, selection = false, rotati
     ghosts,
     arms,
     nudge,
-    furniture: furnitureOf(o['furniture'], rotation),
+    furniture: furnitureOf(o['furniture'], rotation, bones),
     display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),
