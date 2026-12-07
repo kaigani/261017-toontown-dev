@@ -3154,6 +3154,20 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   "a_cancelled_bone_creator_drag_leaves_no_skeleton").
 - **Question:** is "the skeleton of the selected or current skeleton, bone or skin element" what 05 means?
 
+## SI-248 — A root bone's position keys when the bone is chained (M6 C6.3a fix round, ruling F-116 item 2; interim)
+
+- **Sections:** 05 line 933 (a chained bone's "position channels are not used (`anim.boneChained` if set)"); line 977
+  (Bone parent: "the first bone's chain becomes a child of the target (its root snaps to the target's tip; its rest
+  rotation is converted to relative so its direction is kept)").
+- **Problem:** a root bone may have keys on `bone.x` and `bone.y`. 05 does not say what becomes of them when
+  `anim.bone.parent.set` (or the Bone parent tool) makes the bone chained: kept, removed with the step, or a refusal.
+- **Interim decision (built on the proposal, ruling F-69):** they are kept and ignored. The evaluator does not use a
+  chained bone's position channels, the function editor does not list them, and every key writer refuses to change
+  them (`anim.boneChained`; a removal is allowed). They act again if the bone is unparented, so an unparent restores
+  the bone's animated position. Test `c63a_fixes` ("no_writer_keys_a_chained_bones_position").
+- **Question:** should chaining a bone remove its position keys in the same undo step instead, or refuse while it has
+  them?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

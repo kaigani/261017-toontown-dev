@@ -893,6 +893,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.copy` | `edit.clipboardInvalid` | execution | a consistency check of content copied from a valid document |  |
 | `edit.copy` | `edit.wrongElementType` | parameter | a cell the caller names in `objectIds` belongs to an element without exposure; the selection setter refuses such cells (`ref.wrongType`) and an element's type never changes, so the selection cannot hold one |  |
 | `edit.copy` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cut` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.cut` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.cut` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cut` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.cut` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -902,6 +904,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cut` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cut` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cut` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.cutSpecial` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.cutSpecial` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.cutSpecial` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.cutSpecial` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.cutSpecial` | `command.disabled` | precheck | nothing selected, or no current scene; an agent's call in the staging context (rulings F-88, F-100: `reason: "useChannelCut"`, the user's origin unchanged; both origins in `c62b_cut_special_origin`) | refuse: element · pass: element-selected |
@@ -911,6 +915,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `edit.cutSpecial` | `element.locked` | precheck | a selected element is locked | refuse: locked-element-selected · pass: element-selected |
 | `edit.cutSpecial` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `edit.cutSpecial` | `anim.notFound` | unreachable | the motion point is resolved before it is copied (`pick`), so `point_item` finds it |  |
+| `edit.delete` | `arg.invalid` | unreachable | handing a deleted bone's surviving chains up moves them within their own skeleton (ruling F-118 item 2): one scene, never another |  |
+| `edit.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
+| `edit.delete` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `edit.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
 | `edit.delete` | `cell.frameOutOfRange` | parameter | a frame value is outside 1-100000 |  |
 | `edit.delete` | `command.disabled` | precheck | nothing selected, or no current scene | refuse: element · pass: element-selected |
@@ -968,7 +975,9 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `element.create` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `element.create` | `element.notParentable` | parameter | the parent the caller names cannot take children |  |
 | `element.current.set` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `element.delete` | `anim.hierarchyCycle` | unreachable | handing a deleted bone's surviving chains up moves them to their nearest surviving ancestor bone or the bone group (ruling F-118 item 2): an ancestor of the deleted bone, never one of the moved chain's own descendants |  |
 | `element.delete` | `anim.lastCamera` | precheck | the scene's only camera would go | refuse: camera-selected · pass: element-selected |
+| `element.delete` | `anim.notFound` | unreachable | handing a deleted bone's chains up reads its skeleton's bone group, which every skeleton holds (05 §13.1, the document rule of ruling F-118 item 1) |  |
 | `element.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `element.delete` | `element.notFound` | precheck | no element given, selected or current | untestable: a project always has a current element: a new project makes its first element current, another becomes current when it goes, and a scene's last camera cannot be deleted |
 | `element.drawing.delete` | `drawing.inUse` | parameter | a drawing the caller names is exposed in a cell |  |
