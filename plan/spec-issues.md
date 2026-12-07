@@ -3134,6 +3134,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   the add-key modifier: with the Bone creator active it has no other meaning. Shift stays the constrain modifier and
   Ctrl / Meta the temporary Select. Built in `bone_gesture.rs`; test `c63a_bone_tools`
   ("the_bone_creator_chains_to_the_selected_bone_or_starts_a_new_chain"). No command's parameters change (D-57).
+- **On Windows (ruling F-113):** the alternate modifier is Alt, which also wakes the native menu bar when it is
+  pressed and released alone. An Alt drag with the Bone creator must leave the menu bar asleep, so the next key goes to
+  the canvas, not the menu. C6.3b's handoff says what a person sees after such a drag.
 - **Question:** which key should the new-chain modifier be?
 
 ## SI-247 — The Bone creator: when is a skeleton "active"? (M6 C6.3a design note 11 §6; interim)
