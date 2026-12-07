@@ -1271,7 +1271,7 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     // Element arms (05 line 374): with the Rotate tool, each selected peg with two or more attached elements.
     if display.arms && cx.ui().shell().scene_tool == "rotate" {
         // The selection as a press resolves it (peg-only mode: the parent pegs), as the furniture's (design note 2 §3).
-        let selected: Vec<Id> = crate::scene_gesture::selected(cx);
+        let selected: Vec<Id> = crate::scene_gesture::editable_selected(cx);
         for peg in selected.iter().filter(|id| kind_of(doc, id) == Some(ElementType::Peg)) {
             let (_, children) = crate::commands::anim_node::relations(doc, peg);
             let kids: Vec<Id> = children.into_iter().filter(|c| kind_of(doc, c).is_some_and(content_kind)).collect();
@@ -1296,7 +1296,7 @@ fn build_with(cx: &Cx, m: &SceneMapping, view: [f64; 2], full: bool) -> Result<S
     // The arrow keys' nudge for the first node the nudge moves: the staging selection as the press and the nudge's
     // completion resolve it (peg-only mode: the parent peg), its delta in that node's own parent space, by the function
     // a drag uses (ruling F-53 item 1, C61B-R2S-01: the child's vector applied to the peg moved it wrongly).
-    let first = crate::scene_gesture::selected(cx).into_iter().next().filter(|_| full);
+    let first = crate::scene_gesture::editable_selected(cx).into_iter().next().filter(|_| full);
     if let Some(id) = first.filter(|id| doc.element(id).is_some_and(|e| e.transform().is_some())) {
         let o = Point { x: 0.0, y: 0.0 };
         let r = m.delta_to_parent(cx, &id, o, Point { x: 1.0, y: 0.0 });

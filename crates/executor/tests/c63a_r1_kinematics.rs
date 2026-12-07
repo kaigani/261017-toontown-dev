@@ -107,7 +107,7 @@ fn case_5_chained_positions_refused_without_storage() {
         assert_eq!(
             code,
             if cmd == "anim.key.add" {
-                "anim.notTransformable"
+                "anim.boneChained"
             } else if cmd == "anim.function.key.set" {
                 "anim.frameInvalid"
             } else {

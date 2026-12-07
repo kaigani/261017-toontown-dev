@@ -245,7 +245,7 @@ pub(crate) fn furniture(
     }
     let tool = acting_tool(&shell.scene_tool, Mods::default());
     let doc = cx.document()?;
-    let sel = selected(cx);
+    let sel = editable_selected(cx);
     let Some(b) = union(sel.iter().filter_map(|id| node_box(doc, id, boxes))) else { return Ok(None) };
     let pivot = match pivot_kind(tool) {
         Some(k) if !ortho => pivot_marker(cx, m, &sel[0], k)?,
@@ -420,6 +420,16 @@ pub(crate) fn selected(cx: &Cx) -> Vec<Id> {
         }
     }
     out
+}
+
+/// The staging selection a view interaction acts on (the furniture, a press, the Rotate tool's arms, the nudges): as
+/// [`selected`] resolves it, without locked nodes. 04 line 72: "A locked element cannot be selected or edited in the
+/// scene-planning views" (ruling F-120; D-80: the element lock is a scene-planning aid, an agent addressing the element
+/// by id still acts). 04 §10.4 makes the lock per element; it does not pass to children. A locked node stays selected,
+/// its selection highlight drawn, but it has no furniture and no press grabs it.
+pub(crate) fn editable_selected(cx: &Cx) -> Vec<Id> {
+    let Ok(doc) = cx.document() else { return selected(cx) };
+    selected(cx).into_iter().filter(|id| !locked(doc, id)).collect()
 }
 
 fn locked(doc: &Document, id: &Id) -> bool {
@@ -714,7 +724,7 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
     let ortho = matches!(m, SceneMapping::Ortho(_));
     let peg_only = crate::commands::anim_display::peg_only(cx);
     let (boxes, list, composition) = shown_boxes(cx, &m)?;
-    let sel = selected(cx);
+    let sel = editable_selected(cx);
     let bbox = union(sel.iter().filter_map(|id| node_box(doc, id, &boxes)));
     let pivot = match pivot_kind(tool) {
         Some(k) if !ortho && !sel.is_empty() => pivot_marker(cx, &m, &sel[0], k)?,

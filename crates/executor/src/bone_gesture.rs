@@ -108,9 +108,34 @@ fn up_the_tree(
     false
 }
 
-/// Locked, itself or above it (04 line 72).
+/// A bone that cannot be edited in the scene views: locked itself, or its skeleton locked (04 line 72; ruling F-117 item
+/// 1: "a bone under a locked skeleton"). 04 §10.4 makes the lock per element and does not pass it to children, so a
+/// peg above the skeleton, or a parent bone, locks nothing else (ruling F-120 item 1).
 fn locked_here(doc: &tt_model::document::Document, id: &Id) -> bool {
-    up_the_tree(doc, id, |e| *e.locked())
+    let locked = |x: &Id| doc.element(x).is_some_and(|e| *e.locked());
+    locked(id) || anim_bone::skeleton_above(doc, id).is_some_and(|s| locked(&s))
+}
+
+/// Whether a natural-movement gesture from `bone` would rotate a locked bone (F-120 item 1: no gesture edits a locked
+/// node): the inverse tool turns the chain from the bone toward its root, the forward tool the bone's descendants.
+fn moves_a_locked_bone(doc: &tt_model::document::Document, tool: &str, bone: &Id) -> bool {
+    match tool {
+        "boneInverse" => {
+            let mut at = anim_bone::parent_bone(doc, bone);
+            while let Some(b) = at {
+                if locked_here(doc, &b) {
+                    return true;
+                }
+                at = anim_bone::parent_bone(doc, &b);
+            }
+            false
+        }
+        "boneForward" => {
+            let Some(tree) = doc.scene_of(bone).and_then(|s| doc.scene(s)).map(|s| s.tree()) else { return false };
+            tt_anim::hierarchy::descendants(tree, bone).iter().any(|d| locked_here(doc, d))
+        }
+        _ => false,
+    }
 }
 
 /// A skeleton's plane: its drawing units → view pixels (`None` behind the camera).
@@ -259,10 +284,12 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
             _ => {}
         }
     }
-    if let Some(b) = bones.iter().find(|b| b.pickable && dist(b.tip, v) <= PICK_PX) {
+    let doc = cx.document()?;
+    let grabbable = |b: &BoneView| b.pickable && !moves_a_locked_bone(doc, tool, &b.bone);
+    if let Some(b) = bones.iter().find(|b| grabbable(b) && dist(b.tip, v) <= PICK_PX) {
         return Ok(BoneGrab::Tip { bone: b.bone.clone() });
     }
-    if let Some(b) = bones.iter().find(|b| b.pickable && segment_dist(v, b.root, b.tip) <= PICK_PX) {
+    if let Some(b) = bones.iter().find(|b| grabbable(b) && segment_dist(v, b.root, b.tip) <= PICK_PX) {
         return Ok(BoneGrab::Body { bone: b.bone.clone() });
     }
     Ok(BoneGrab::Empty)

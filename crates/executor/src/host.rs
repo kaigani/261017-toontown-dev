@@ -737,6 +737,10 @@ fn nudge_targets(
         } else {
             id
         };
+        // A locked node is not nudged: the nudges are view interaction (04 line 72; ruling F-120 item 3).
+        if doc.element(&target).is_some_and(|e| *e.locked()) {
+            continue;
+        }
         let t = target.as_str().to_owned();
         if seen.insert(t.clone()) {
             out.push(t);
@@ -779,8 +783,10 @@ fn complete(
     }
     // An empty staging selection leaves the depth nudge's own default (the selected rows, else the current element,
     // 05 §19.1.3); the arrow nudge has no other target.
+    // A staging selection of locked nodes only leaves no target either (F-120 item 3): the depth nudge does not fall
+    // back to its default then.
     if let Some(Ok(ids)) = nudge_targets(s, command_id, &params)
-        && (!ids.is_empty() || command_id == "anim.transform.set")
+        && (!ids.is_empty() || command_id == "anim.transform.set" || !s.app.selection_list("staging").is_empty())
     {
         params.insert("nodeIds".to_owned(), json!(ids));
     }
