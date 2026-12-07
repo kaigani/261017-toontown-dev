@@ -177,6 +177,22 @@ fn structure(h: &ExecutorHandle) {
     let d = h.snapshot().unwrap().unwrap();
     for s in d.scenes() {
         walk(&d, s.tree(), None);
+        fn rigs(h: &ExecutorHandle, ns: &[tt_model::entities::scene::TreeNode]) {
+            for n in ns {
+                let d = h.snapshot().unwrap().unwrap();
+                if *d.element(&n.id).unwrap().element_type() == T::Skeleton {
+                    let sk = ok(h, "anim.skeleton.get", json!({"skeletonId":n.id}));
+                    let bones = sk["bones"].as_array().unwrap();
+                    for b in bones {
+                        if !b["parentBoneId"].is_null() {
+                            assert!(bones.iter().any(|p| p["id"] == b["parentBoneId"]), "foreign parent: {b}");
+                        }
+                    }
+                }
+                rigs(h, &n.children);
+            }
+        }
+        rigs(h, s.tree());
     }
 }
 #[test]
@@ -184,6 +200,9 @@ fn case6_moves_cut_paste_delete_and_undo() {
     let mut failures = Vec::new();
     for which in 0..10 {
         let (h, s, bs) = chain();
+        if which == 6 {
+            ok(&h, "anim.bone.create", json!({"skeletonId":s,"parentBoneId":bs[0],"tip":{"x":1,"y":2}}));
+        }
         let other = ok(&h, "anim.skeleton.create", json!({"name":"Other"}))["skeletonId"].clone();
         let ob =
             ok(&h, "anim.bone.create", json!({"skeletonId":other,"root":{"x":0,"y":5},"tip":{"x":1,"y":5}}))["boneId"]
@@ -208,7 +227,7 @@ fn case6_moves_cut_paste_delete_and_undo() {
         let r = h.invoke(Invocation::user(c, p));
         assert!(!r.error.as_ref().is_some_and(|e| e.code.contains("internal")), "{r:?}");
         structure(&h);
-        if h.snapshot().unwrap().unwrap().document_rev() != before && !(5..=7).contains(&which) {
+        if h.snapshot().unwrap().unwrap().document_rev() != before {
             ok(&h, "edit.undo", json!({}));
             structure(&h);
             ok(&h, "edit.redo", json!({}));
@@ -258,7 +277,7 @@ fn case7_seeded_sequences() {
             let b = (state >> 40) as usize;
             let bone = &bs[a % bs.len()];
             let sk = if b.is_multiple_of(2) { &s } else { &t };
-            let (c, p) = match a % 11 {
+            let (c, p) = match a % 14 {
                 0 => ("anim.hierarchy.attach", json!({"childIds":[bone],"parentId":pegs[b%2]})),
                 1 => ("anim.hierarchy.attach", json!({"childIds":[pegs[b%2]],"parentId":bone})),
                 2 => ("anim.hierarchy.detach", json!({"nodeIds":[bone]})),
@@ -269,6 +288,9 @@ fn case7_seeded_sequences() {
                 7 => ("anim.skeleton.skin.remove", json!({"skeletonId":sk,"elementIds":[es[b%4]]})),
                 8 => ("edit.undo", json!({})),
                 9 => ("edit.redo", json!({})),
+                11 => ("edit.cut", json!({"context":"staging","objectIds":[bone]})),
+                12 => ("edit.paste", json!({"context":"staging"})),
+                13 => ("edit.delete", json!({"context":"staging","objectIds":[bone]})),
                 _ => ("anim.hierarchy.attach", json!({"childIds":[bone],"parentId":bs[b%bs.len()]})),
             };
             println!("seed {seed} step {step} {c}");
