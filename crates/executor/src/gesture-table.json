@@ -377,7 +377,8 @@
       "commands": [
         "edit.selection.set",
         "anim.transform.set",
-        "timeline.currentFrame.set"
+        "timeline.currentFrame.set",
+        "anim.bone.pose.set"
       ]
     },
     {

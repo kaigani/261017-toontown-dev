@@ -683,6 +683,10 @@ fn battery() -> BTreeMap<(String, String), BTreeSet<String>> {
         let (h, root, tip) = fresh("boneParent");
         let m = mid(root, tip);
         put("camera", "scene:boneParent", answered(&h, req(&[m, (m.0 + 300.0, m.1 + 200.0)])));
+        // The Scale tool on a selected bone (05 line 440; F-114): its tip dragged along the bone keys its length.
+        let (h, root, tip) = fresh("scale");
+        let out = (tip.0 + (tip.0 - root.0) * 0.25, tip.1 + (tip.1 - root.1) * 0.25);
+        put("camera", "scene:scale", answered(&h, req(&[tip, out])));
     }
     // The Contour Editor (C4.4b; design note 3 §2): every row of its gesture table in both views, and the Delete key the
     // kernel's key dispatch routes to it while it is active (SI-184).

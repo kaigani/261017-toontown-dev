@@ -741,6 +741,12 @@ pub(crate) fn press(cx: &Cx, view_id: &str, v: Point, tool: &str) -> Result<Pres
             let chain = camera_view::chain(cx, &w)?;
             grab = Grab::Bone(crate::bone_gesture::press(cx, &chain, tool.trim_start_matches("scene:"), v)?);
         }
+    } else if tool == SCENE_SCALE
+        && !ortho
+        && let Some(g) = crate::bone_gesture::scale_press(cx, &camera_view::chain(cx, &w)?, v)?
+    {
+        // 05 line 440: "On a bone, Scale grabs the bone tip and changes only that bone's length" (F-114).
+        grab = Grab::Bone(g);
     } else if tool != SCENE_MOTION
         && let Some(b) = bbox
         && let Some(h) = handle_at(tool, ortho, &b, pivot, v)

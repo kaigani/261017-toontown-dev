@@ -306,7 +306,7 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
 pub(crate) fn furniture(cx: &Cx, chain: &Chain) -> Result<Option<crate::scene_gesture::Furniture>, CommandError> {
     use crate::scene_gesture::{Furniture, HandleAt};
     let tool = cx.ui().shell().scene_tool.clone();
-    if !matches!(tool.as_str(), "boneSetup" | "boneManipulate" | "boneInfluence") {
+    if !matches!(tool.as_str(), "boneSetup" | "boneManipulate" | "boneInfluence" | "scale") {
         return Ok(None);
     }
     let Some(sel) = selected_bone(cx) else { return Ok(None) };
@@ -323,6 +323,9 @@ pub(crate) fn furniture(cx: &Cx, chain: &Chain) -> Result<Option<crate::scene_ge
                 _ => {}
             }
         }
+    } else if tool == "scale" {
+        // 05 line 440: the Scale tool on a bone grabs its tip only.
+        handles.push(handle("boneTip", 0, b.tip));
     } else {
         if b.parent.is_none() {
             handles.push(handle("boneRoot", 0, b.root));
@@ -331,6 +334,20 @@ pub(crate) fn furniture(cx: &Cx, chain: &Chain) -> Result<Option<crate::scene_ge
     }
     let bbox = [b.root.x.min(b.tip.x), b.root.y.min(b.tip.y), b.root.x.max(b.tip.x), b.root.y.max(b.tip.y)];
     Ok(Some(Furniture { tool: format!("scene:{tool}"), bbox, handles, pivot: None, circle: None }))
+}
+
+/// The Scale tool's press on a selected bone (05 line 440; F-114): its tip handle, when the press is on it; `None`
+/// otherwise (the Scale tool's own furniture, or nothing).
+///
+/// # Errors
+/// The evaluator's refusals.
+pub(crate) fn scale_press(cx: &Cx, chain: &Chain, v: Point) -> Result<Option<BoneGrab>, CommandError> {
+    let Some(sel) = selected_bone(cx) else { return Ok(None) };
+    let bones = bones_in_view(cx, chain)?;
+    Ok(bones
+        .iter()
+        .find(|b| b.bone == sel && b.pickable && dist(b.tip, v) <= HANDLE_PX)
+        .map(|b| BoneGrab::Tip { bone: b.bone.clone() }))
 }
 
 /// The angle of `p` seen from `c`, degrees from +X (skeleton space).
@@ -417,6 +434,18 @@ pub(crate) fn commands(
                 _ => json!({ "boneId": bone.as_str(), "rotation": dir + angle(r, b) - angle(r, a) }),
             };
             one("anim.bone.pose.set", json!({ "frame": frame, "bones": [pose], "rotationSpace": "skeleton" }))
+        }
+        // 05 line 440: Scale on a bone "changes only that bone's length (`bone.length`); children keep their length and
+        // follow the moved tip": the drag's reach along the bone's direction at the frame.
+        ("scale", BoneGrab::Tip { bone }) => {
+            let Some((_, _, b)) = points(cx, chain, bone, p0, pn)? else { return Ok(Vec::new()) };
+            let mut ev = evaluator(&doc, "scaling a bone");
+            let (r, dir, _) = anim_bone::current_frame(&doc, &mut ev, bone, f64::from(frame))?;
+            let along = (b[0] - r[0]) * num::cos_deg(dir) + (b[1] - r[1]) * num::sin_deg(dir);
+            one(
+                "anim.bone.pose.set",
+                json!({ "frame": frame, "bones": [{ "boneId": bone.as_str(), "length": along.max(0.011) }] }),
+            )
         }
         ("boneInverse", BoneGrab::Tip { bone } | BoneGrab::Body { bone }) => {
             let Some((_, _, b)) = points(cx, chain, bone, p0, pn)? else { return Ok(Vec::new()) };

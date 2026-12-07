@@ -539,3 +539,39 @@ fn the_bone_tools_furniture_is_the_handles_a_press_grabs() {
         "{f}"
     );
 }
+
+/// The Scale tool on a bone (05 line 440: "On a bone, Scale grabs the bone tip and changes only that bone's length
+/// (`bone.length`); children keep their length and follow the moved tip"; F-114): the furniture is the tip handle
+/// alone; a drag of the tip outward along the bone by a quarter of its view length keys a length 1.25 times the old
+/// one (the plane is a similarity), its rotation unchanged; a drag across the bone changes nothing of its length.
+#[test]
+fn the_scale_tool_on_a_bone_changes_its_length_only() {
+    let (h, arm) = ready("scale");
+    let current = |h: &ExecutorHandle| {
+        let sk = ok(h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 1}));
+        let b = sk["bones"].as_array().unwrap().iter().find(|x| x["id"] == arm).unwrap()["current"].clone();
+        (b["length"].as_f64().unwrap(), b["rotation"].as_f64().unwrap())
+    };
+    let kinds: Vec<String> = scene(&h)["staging"]["furniture"]["handles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x["kind"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(kinds, ["boneTip"], "{kinds:?}");
+    let (len0, rot0) = current(&h);
+    let (root, tip) = bone_view(&h, &arm);
+    let out = (tip.0 + (tip.0 - root.0) * 0.25, tip.1 + (tip.1 - root.1) * 0.25);
+    let sent = drag(&h, "cameraView", tip, out, &[]);
+    assert_eq!(sent.last().unwrap()["commandId"], "anim.bone.pose.set", "{sent:?}");
+    let (len1, rot1) = current(&h);
+    assert!((len1 - len0 * 1.25).abs() < 1e-6, "length {len0} -> {len1}, not 1.25 times");
+    assert!((rot1 - rot0).abs() < 1e-9, "rotation unchanged");
+    // Across the bone: the projection on its direction is the tip's own, so the length stays.
+    let (root, tip) = bone_view(&h, &arm);
+    let (nx, ny) = (-(tip.1 - root.1), tip.0 - root.0);
+    let n = (nx * nx + ny * ny).sqrt();
+    drag(&h, "cameraView", tip, (tip.0 + 30.0 * nx / n, tip.1 + 30.0 * ny / n), &[]);
+    let (len2, _) = current(&h);
+    assert!((len2 - len1).abs() < 1e-6, "a drag across keeps the length: {len1} -> {len2}");
+}
