@@ -1,0 +1,9 @@
+Head 778ec2a040ab30aa6c54e7dfd396d3ff6f5898f2; product f4a3355e.
+Round 1: kinematics 4/4, commands 8/8, skin 5/5, robust 5/5.
+Group A: 6 passed, 1 failed. case6 completes all ten operations before failing.
+Chained bone cut/paste and root-chain cut/paste refuse tree.invalid at /tree/14.
+Source skeleton still exists. Whole skeleton cut and paste twice succeeds.
+Inspected edit_ops.rs:1237-1243: source bone must still exist to find its home.
+Seeds 631, 632, 633: 150 steps each pass structure and skeleton queries.
+Clippy: fixed needless_range_loop and manual_is_multiple_of warnings.
+Disk before tests: 483 GB free.
