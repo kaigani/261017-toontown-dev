@@ -575,3 +575,15 @@ fn the_scale_tool_on_a_bone_changes_its_length_only() {
     let (len2, _) = current(&h);
     assert!((len2 - len1).abs() < 1e-6, "a drag across keeps the length: {len1} -> {len2}");
 }
+
+/// The bone overlay's colour (`docs/canvas-format.md` §19.6; 05 §13.6: "Bone colour | colour | interface preference for
+/// skeletons and bones"): the preference `interface.elementColours.bone` while the skeleton has none, its own once set.
+#[test]
+fn the_bone_overlay_carries_the_skeletons_bone_colour() {
+    let (h, _) = ready("boneManipulate");
+    let colour = |h: &ExecutorHandle| scene(h)["staging"]["bones"][0]["colour"].clone();
+    ok(&h, "prefs.set", json!({"values": {"interface.elementColours.bone": "#102030FF"}}));
+    assert_eq!(colour(&h), json!([16, 32, 48, 255]), "the preference");
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": RIG, "boneColour": "#FF8000FF"}));
+    assert_eq!(colour(&h), json!([255, 128, 0, 255]), "the skeleton's own");
+}

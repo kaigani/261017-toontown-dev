@@ -111,6 +111,11 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R25-skin-pending-matrix.json': 'entries/0/matrix',
     'R26-skin-form.json': 'entries/0/skin: only in a Camera view answer of form 1.9 or later',
     'R26-skeletons-form.json': 'skeletons: only in a Camera view answer of form 1.9 or later',
+    // Form 1.9 (§19.6): the bone overlay.
+    'R27-bone-colour.json': 'staging/bones/0/colour: not an RGBA8',
+    'R27-zone-points.json': 'staging/bones/0/zones/0/points: fewer than three',
+    'R27-skeleton-id.json': 'staging/bones/0/skeletonId: empty',
+    'R27-bone-selected.json': 'staging/bones/0/bones/0/selected: not a boolean',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -193,6 +198,16 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     expect(p.entries[0]?.skin?.state).toBe('pending');
     expect(p.entries[0]?.matrix).toBeDefined();
     expect(p.skeletons ?? null).toBeNull();
+  });
+
+  it('form 1.9 reads the bone overlay (§19.6): each skeleton with its colour, bones, root marker and zones', () => {
+    const st = parseSceneAnswer(load('valid', 'camera-1.9-bones.json')).scene.staging;
+    const sk = st?.bones?.[0];
+    expect(sk?.colour).toEqual([127, 163, 200, 255]);
+    expect(sk?.bones.map((b) => b.parentBoneId)).toEqual([null, 'el_01K7B0NE000000000000000001']);
+    expect(sk?.rootMarker).toEqual([640, 360]);
+    expect(sk?.zones[0]?.points).toHaveLength(4);
+    expect(st?.furniture?.handles.map((h) => h.kind)).toEqual(['boneRoot', 'boneTip']);
   });
 
   it("form 1.9 reads the bone tools' handle kinds (§19.6); a region vertex's index is its place; 1.8 refuses them", () => {

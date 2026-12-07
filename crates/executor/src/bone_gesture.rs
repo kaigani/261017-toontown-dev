@@ -609,6 +609,8 @@ pub struct ZoneAt {
 #[serde(rename_all = "camelCase")]
 pub struct SkeletonBones {
     pub skeleton_id: String,
+    /// The skeleton's bone colour (05 §13.6), else the interface preference `interface.elementColours.bone`, RGBA8.
+    pub colour: [u8; 4],
     pub root_marker: Option<[f64; 2]>,
     pub bones: Vec<BoneAt>,
     pub zones: Vec<ZoneAt>,
@@ -674,8 +676,14 @@ pub(crate) fn overlay(cx: &Cx, chain: &Chain, envelopes: bool) -> Result<Vec<Ske
             };
             zones.push(ZoneAt { bone_id: bone.as_str().to_owned(), points });
         }
+        let colour = block.and_then(|b| b.bone_colour).map(|c| c.channels()).unwrap_or_else(|| {
+            cx.pref("interface.elementColours.bone")
+                .and_then(|v| v.as_str().and_then(|t| tt_model::value::Colour::parse(t).ok()))
+                .map_or([0x7F, 0xA3, 0xC8, 0xFF], |c| c.channels())
+        });
         out.push(SkeletonBones {
             skeleton_id: skeleton.as_str().to_owned(),
+            colour,
             root_marker: block.filter(|b| b.show_root).map(|_| out_pt(&m, [0.0, 0.0])),
             bones,
             zones,

@@ -137,6 +137,65 @@ export interface StagingOverlay {
   thinned: boolean;
   /** A safety ceiling cut frame ticks the 2-pixel rule would have kept (§12.2). */
   capped: boolean;
+  /** Form 1.9 (§19.6), Camera view: each shown skeleton's bones, root marker and zones, overlay space; empty when
+   *  absent. */
+  bones?: StagingSkeleton[];
+}
+
+/** One skeleton of the bone overlay (§19.6). */
+export interface StagingSkeleton {
+  skeletonId: string;
+  /** Its bone colour (05 §13.6), straight RGBA8. */
+  colour: [number, number, number, number];
+  rootMarker: Pt2 | null;
+  bones: { boneId: string; parentBoneId: string | null; root: Pt2; tip: Pt2; selected: boolean }[];
+  zones: { boneId: string; points: Pt2[] }[];
+}
+
+/** R27 (form 1.9, §19.6): `staging.bones`. */
+function bonesOf(v: unknown): StagingSkeleton[] {
+  if (v === undefined || v === null) return [];
+  return arr(v, 'staging/bones').map((k, i) => {
+    const at = `staging/bones/${String(i)}`;
+    const o = rec(k, at);
+    const skeletonId = text(o['skeletonId'], `${at}/skeletonId`);
+    if (skeletonId === '') throw new TypeError(`${at}/skeletonId: empty`);
+    const c = arr(o['colour'], `${at}/colour`);
+    if (c.length !== 4 || !c.every((x) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 255))
+      throw new TypeError(`${at}/colour: not an RGBA8`);
+    const rm = o['rootMarker'];
+    const bones = arr(o['bones'], `${at}/bones`).map((b, j) => {
+      const bt = `${at}/bones/${String(j)}`;
+      const r = rec(b, bt);
+      const boneId = text(r['boneId'], `${bt}/boneId`);
+      if (boneId === '') throw new TypeError(`${bt}/boneId: empty`);
+      const p = r['parentBoneId'];
+      if (p !== null && typeof p !== 'string')
+        throw new TypeError(`${bt}/parentBoneId: not a string or null`);
+      if (typeof r['selected'] !== 'boolean') throw new TypeError(`${bt}/selected: not a boolean`);
+      return {
+        boneId,
+        parentBoneId: p,
+        root: pt2(r['root'], `${bt}/root`),
+        tip: pt2(r['tip'], `${bt}/tip`),
+        selected: r['selected'],
+      };
+    });
+    const zones = arr(o['zones'], `${at}/zones`).map((z, j) => {
+      const zt = `${at}/zones/${String(j)}`;
+      const r = rec(z, zt);
+      const points = arr(r['points'], `${zt}/points`).map((q, n) => pt2(q, `${zt}/points/${String(n)}`));
+      if (points.length < 3) throw new TypeError(`${zt}/points: fewer than three`);
+      return { boneId: text(r['boneId'], `${zt}/boneId`), points };
+    });
+    return {
+      skeletonId,
+      colour: c as [number, number, number, number],
+      rootMarker: rm === null ? null : pt2(rm, `${at}/rootMarker`),
+      bones,
+      zones,
+    };
+  });
 }
 
 function rec(v: unknown, at: string): Record<string, unknown> {
@@ -515,5 +574,6 @@ export function stagingOf(
     display: displayOf(o['display']),
     thinned: flag(o['thinned'], 'staging/thinned'),
     capped: flag(o['capped'], 'staging/capped'),
+    bones: bonesOf(o['bones']),
   };
 }

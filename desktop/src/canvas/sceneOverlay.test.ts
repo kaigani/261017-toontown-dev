@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Scene } from './scene';
 import { ViewPen, ViewTris } from './geometry';
-import { drawPath, stagingTris } from './sceneOverlay';
+import { drawPath, drawSkeleton, stagingTris } from './sceneOverlay';
 import type { SceneSegment, StagingOverlay, StagingPath } from './sceneStaging';
 
 const segment = (elementId: string, x: number, selected: boolean): SceneSegment => ({
@@ -91,5 +91,33 @@ describe('the selected motion points (form 1.6, docs/canvas-format.md §15)', ()
     for (let i = 0; i < plain.length; i += 6)
       expect([chosen[i], chosen[i + 1]]).toEqual([plain[i], plain[i + 1]]);
     expect(drawn(new Set(['other/k9']))).toEqual(plain);
+  });
+});
+
+describe('the bone overlay (form 1.9, §19.6; design note 13 §3)', () => {
+  it('draws each bone, the root marker and the zones; the counts reach the summary', () => {
+    const t = new ViewTris();
+    const n = drawSkeleton(new ViewPen(t), {
+      skeletonId: 'sk',
+      colour: [127, 163, 200, 255],
+      rootMarker: [10, 10],
+      bones: [
+        { boneId: 'a', parentBoneId: null, root: [10, 10], tip: [60, 10], selected: true },
+        { boneId: 'b', parentBoneId: 'a', root: [60, 10], tip: [90, 40], selected: false },
+      ],
+      zones: [
+        {
+          boneId: 'a',
+          points: [
+            [10, 0],
+            [60, 0],
+            [60, 20],
+            [10, 20],
+          ],
+        },
+      ],
+    });
+    expect(n).toBe(2);
+    expect(t.vertexCount).toBeGreaterThan(0);
   });
 });

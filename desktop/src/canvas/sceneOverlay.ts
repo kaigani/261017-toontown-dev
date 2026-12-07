@@ -13,6 +13,7 @@ import type {
   StagingFurniture,
   StagingOverlay,
   StagingPath,
+  StagingSkeleton,
 } from './sceneStaging';
 import { HANDLE_SIZE, SELECTION_ACCENT, type Pt } from './selection';
 
@@ -53,6 +54,8 @@ export interface StagingDrawn {
     arms: number;
     handles: number;
     circle: boolean;
+    /** Form 1.9: the bones drawn. */
+    bones?: number;
   };
 }
 
@@ -150,6 +153,26 @@ export function tickGroups(st: StagingOverlay): Map<string, { frame: number; at:
   return byNode;
 }
 
+/** One skeleton of the bone overlay (§19.6; design note 13 §3): each bone a line from root to tip, tapered by a wider
+ *  disc at the root than at the tip, in the skeleton's bone colour (the selected one in the selection accent); the
+ *  root marker a cross; the zones outlined. Returns the bones drawn. */
+export function drawSkeleton(t: Pen, sk: StagingSkeleton): number {
+  const ink = sk.colour;
+  const faint: Rgba = [ink[0], ink[1], ink[2], Math.round(ink[3] * 0.55)];
+  for (const z of sk.zones) t.polyline(z.points, 1, faint, true);
+  for (const b of sk.bones) {
+    const c = b.selected ? SELECTION_ACCENT : ink;
+    t.line(b.root, b.tip, b.selected ? 3 : 2.5, c);
+    t.disc(b.root, 4.5, c);
+    t.disc(b.tip, 2.5, c);
+  }
+  if (sk.rootMarker) {
+    t.stroke(sk.rootMarker, [-7, 0], [7, 0], 1.5, ink);
+    t.stroke(sk.rootMarker, [0, -7], [0, 7], 1.5, ink);
+  }
+  return sk.bones.length;
+}
+
 /** A peg's element arms (05 line 374): a line to each attached element ending in a handle; the furniture's part. */
 export function drawArm(t: Pen, a: StagingOverlay['arms'][number]): void {
   for (const q of a.to) {
@@ -222,6 +245,7 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     arms: 0,
     handles: 0,
     circle: false,
+    bones: 0,
   };
   // Segments, cameras and the furniture are view pixels already; the staging overlays go through `overlayToView`.
   const still = new ViewPen(t);
@@ -247,6 +271,8 @@ export function stagingTris(scene: Scene, furniture = true, split = false): Stag
     drawTicks(mapped, list);
     shown.markers += list.length;
   }
+  // Form 1.9 (§19.6): the bones, overlay space like the paths.
+  for (const sk of st.bones ?? []) shown.bones += drawSkeleton(mapped, sk);
   // The arms are the Rotate tool's handles over the selected pegs (05 lines 374, 426): furniture, in its part, smoothed
   // by Smooth Tool Furniture (line 379) and moved with a drag's preview (ruling F-53 item 3, C61B-R2S-03).
   const movingMapped = new ViewPen(moving, v);
