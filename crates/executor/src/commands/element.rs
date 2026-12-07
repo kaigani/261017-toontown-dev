@@ -268,6 +268,38 @@ fn selected_row(cx: &Cx, doc: &Document, scene: &Id) -> Option<Id> {
         .find(|id| doc.scene_of(id) == Some(scene))
 }
 
+/// The row a new element of type `t` goes above when `row` is selected (ruling F-118 item 1; 05 §13.1): `row` itself,
+/// unless its level is a skeleton's bone group or a bone (only bones go there) or its skin group (only drawing and image
+/// elements go there) and `t` may not go there; then the skeleton, so the new element goes at the skeleton's level.
+fn outside_skeleton_groups(doc: &Document, sc: &tt_model::entities::scene::Scene, row: Id, t: ElementType) -> Id {
+    let parents = h::parents(sc.tree());
+    let mut row = row;
+    for _ in 0..10_000 {
+        let Some(lvl) = parents.get(&row).cloned().flatten() else { return row };
+        let Some(le) = doc.element(&lvl) else { return row };
+        let slot = if *le.element_type() == ElementType::EffectParameter { *le.slot() } else { None };
+        let allowed = match (*le.element_type(), slot) {
+            (ElementType::Bone, _) | (ElementType::EffectParameter, Some(ParamSlot::Bones)) => t == ElementType::Bone,
+            (ElementType::EffectParameter, Some(ParamSlot::Skin)) => {
+                matches!(t, ElementType::Drawing | ElementType::Image)
+            }
+            _ => return row,
+        };
+        if allowed {
+            return row;
+        }
+        // Out of a group: the skeleton (the group's parent) is the row; out of a bone: its parent's level next.
+        row = match slot {
+            Some(_) => match parents.get(&lvl).cloned().flatten() {
+                Some(skeleton) => return skeleton,
+                None => return lvl,
+            },
+            None => lvl,
+        };
+    }
+    row
+}
+
 /// The first selected Exposure Sheet column of a scene.
 fn selected_column(cx: &Cx, doc: &Document, scene: &Id) -> Option<Id> {
     let cells = super::timing::selected_cells(cx).map(|s| s.0).unwrap_or_default();
@@ -419,7 +451,7 @@ pub(crate) fn element_create(cx: &mut Cx, p: CreateParams) -> Result<CreateResul
             let i = h::level_ids(sc.tree(), lvl.as_ref()).iter().position(|x| x == a);
             (lvl, i)
         }
-        (None, None) => match selected_row(cx, &doc, &scene) {
+        (None, None) => match selected_row(cx, &doc, &scene).map(|r| outside_skeleton_groups(&doc, sc, r, t)) {
             Some(row) if p.scene_id.is_none() => {
                 let lvl = h::parents(sc.tree()).get(&row).cloned().flatten();
                 let i = h::level_ids(sc.tree(), lvl.as_ref()).iter().position(|x| *x == row);

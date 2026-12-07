@@ -1925,6 +1925,11 @@ impl Document {
                     ));
                 }
             }
+            if let Some(why) =
+                skeleton_structure(parent, el, &n.children, |id| self.elements.get(id).map(AsRef::as_ref))
+            {
+                out.push(Issue::error(codes::TREE_INVALID, &s.id, &p, why));
+            }
             self.tree_integrity(s, &n.children, Some(el), &format!("{p}/children"), members, seen, out);
         }
     }
@@ -2062,4 +2067,47 @@ fn ptr_eq_opt<T>(a: Option<&Arc<T>>, b: Option<&Arc<T>>) -> bool {
         (None, None) => true,
         _ => false,
     }
+}
+
+/// 05 §13.1's structure, an invariant of the document (ruling F-118 item 1): a bone's parent is a bone or its
+/// skeleton's bone group; only bones sit in a bone group or under a bone; a skin group holds drawing and image elements
+/// only (05 line 919); a skeleton holds exactly its bone group and its skin group. `None` when node `el` (under
+/// `parent`, with `children`) keeps it.
+fn skeleton_structure<'e>(
+    parent: Option<&Element>,
+    el: &Element,
+    children: &[TreeNode],
+    element: impl Fn(&Id) -> Option<&'e Element>,
+) -> Option<String> {
+    let slot = |e: &Element| if e.element_type == ElementType::EffectParameter { e.slot } else { None };
+    let parent_type = parent.map(|p| (p.element_type, slot(p)));
+    let bone_place =
+        matches!(parent_type, Some((ElementType::Bone, _) | (ElementType::EffectParameter, Some(ParamSlot::Bones))));
+    if el.element_type == ElementType::Bone && !bone_place {
+        return Some(format!("bone `{}` sits under its skeleton's bone group or under another bone (05 §13.1)", el.id));
+    }
+    if bone_place && el.element_type != ElementType::Bone {
+        return Some(format!(
+            "only bones sit in a bone group or under a bone (05 §13.1); `{}` is a {} element",
+            el.id,
+            el.element_type.as_str()
+        ));
+    }
+    if matches!(parent_type, Some((ElementType::EffectParameter, Some(ParamSlot::Skin))))
+        && !matches!(el.element_type, ElementType::Drawing | ElementType::Image)
+    {
+        return Some(format!(
+            "a skin group holds drawing and image elements only (05 line 919); `{}` is a {} element",
+            el.id,
+            el.element_type.as_str()
+        ));
+    }
+    if el.element_type == ElementType::Skeleton {
+        let slots: Vec<Option<ParamSlot>> = children.iter().map(|c| element(&c.id).and_then(&slot)).collect();
+        let count = |s: ParamSlot| slots.iter().filter(|x| **x == Some(s)).count();
+        if count(ParamSlot::Bones) != 1 || count(ParamSlot::Skin) != 1 || slots.len() != 2 {
+            return Some(format!("skeleton `{}` holds exactly its bone group and its skin group (05 §13.1)", el.id));
+        }
+    }
+    None
 }
