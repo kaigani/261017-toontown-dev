@@ -100,10 +100,36 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R22-build-seq.json': 'buildSeq',
     // Form 1.8 (§17.2; ruling F-102 item 2): the Record tool's rotation handle is index 0.
     'R23-rotate-index.json': 'a rotation handle is index 0',
+    // Form 1.9 (§19.3; M6 C6.3b): the skeletons and the skin entries.
+    'R24-skeleton-twice.json': 'skeletons/1/id: given twice',
+    'R24-skeleton-plane.json': 'skeletons/0/plane: a singular matrix',
+    'R24-skeleton-d.json': 'skeletons/0/d: not a non-empty array',
+    'R25-skin-stamp.json': 'entries/0/skin/stamp: not 16 lower-case hexadecimal digits',
+    'R25-skin-state.json': 'entries/0/skin/state: unknown done',
+    'R25-skin-ready-matrix.json': 'entries/0/matrix: a ready skin entry has no matrix',
+    'R25-skin-ready-skeleton.json': "a ready skin's skeleton is not in skeletons",
+    'R25-skin-pending-matrix.json': 'entries/0/matrix',
+    'R26-skin-form.json': 'entries/0/skin: only in a Camera view answer of form 1.9 or later',
+    'R26-skeletons-form.json': 'skeletons: only in a Camera view answer of form 1.9 or later',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
-    for (const r of ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R16', 'R17', 'R18', 'R19'])
+    for (const r of [
+      'R1',
+      'R2',
+      'R3',
+      'R4',
+      'R5',
+      'R6',
+      'R7',
+      'R16',
+      'R17',
+      'R18',
+      'R19',
+      'R24',
+      'R25',
+      'R26',
+    ])
       expect(corrupt.some((n) => n.startsWith(r))).toBe(true);
     expect([...corrupt].sort()).toEqual(Object.keys(refusedFor).sort());
   });
@@ -152,6 +178,21 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     const hs = two.scene.staging.furniture.handles;
     hs.push(hs[hs.length - 1]);
     expect(() => parseSceneAnswer(two)).toThrow('more than one rotation handle');
+  });
+
+  it('form 1.9 names a skin entry and its skeleton (§19.1): a ready entry has no matrix, a pending one keeps it', () => {
+    const s = parseSceneAnswer(load('valid', 'camera-1.9-skin.json')).scene;
+    expect(s.entries[0]?.skin).toEqual({
+      skeletonId: 'el_01K7SKE1ET0N00000000000000',
+      stamp: '0f1e2d3c4b5a6978',
+      state: 'ready',
+    });
+    expect(s.entries[0]?.matrix).toBeUndefined();
+    expect(s.skeletons?.[0]?.d).toHaveLength(2);
+    const p = parseSceneAnswer(load('valid', 'camera-1.9-skin-pending.json')).scene;
+    expect(p.entries[0]?.skin?.state).toBe('pending');
+    expect(p.entries[0]?.matrix).toBeDefined();
+    expect(p.skeletons ?? null).toBeNull();
   });
 
   it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {

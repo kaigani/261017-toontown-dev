@@ -328,6 +328,37 @@ pub(crate) fn skin_encode(
     tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))
 }
 
+/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending` or `cancelled`, from the
+/// same [`crate::skin_jobs::ensure`] `canvas_skin` answers by, so the two agree; a payload past a frame's work starts
+/// its job here (design note 12 §5). The engine generation is the host's: the payload is built with 0, and the host's
+/// `canvas_skin` writes its own into the header (§18.1).
+fn skin_state(
+    cx: &crate::cx::Cx,
+    en: &crate::commands::render_list::Entry,
+    d: &tt_model::entities::drawing::Drawing,
+    s: &crate::commands::render_skin::SkinPlacement,
+) -> Result<&'static str, CommandError> {
+    let session = cx.session();
+    let Some(project) = session.project.as_ref() else { return Ok("pending") };
+    let src = SkinSource {
+        canvas: CanvasSource {
+            doc: project.doc.clone(),
+            drawing: d.id().clone(),
+            selection: Vec::new(),
+            cache: session.planar.clone(),
+            blobs: Some(project.store.blobs.clone()),
+        },
+        element: en.id.clone(),
+        placement: s.clone(),
+        stamp: s.stamp(&en.id, d.id(), *d.rev()),
+    };
+    Ok(match crate::skin_jobs::ensure(&session.jobs, &session.skin_jobs, &src, 0, false)? {
+        crate::skin_jobs::State::Ready(_) | crate::skin_jobs::State::Inline(_) => "ready",
+        crate::skin_jobs::State::Pending(_) => "pending",
+        crate::skin_jobs::State::Cancelled => "cancelled",
+    })
+}
+
 /// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
 pub(crate) fn stamp_hex(stamp: &[u8; 8]) -> String {
     stamp.iter().map(|b| format!("{b:02x}")).collect()
@@ -355,8 +386,36 @@ pub struct SceneEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub element_id: Option<String>,
     /// Camera view: drawing units → camera output pixels, the final renderer's plane matrix (camera-view note §2).
+    /// Absent for a skin entry in state `ready` (form 1.9, §19.1): its payload is drawn through its skeleton.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matrix: Option<[f64; 6]>,
+    /// Form 1.9 (§19.1): the entry is drawn deformed, from its TTSK payload (§18).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skin: Option<SceneSkin>,
+}
+
+/// A skin entry's payload key and state (form 1.9, `docs/canvas-format.md` §19.1).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkin {
+    /// The skeleton deforming it.
+    pub skeleton_id: String,
+    /// The payload's key: 16 lower-case hexadecimal digits (§18.1).
+    pub stamp: String,
+    /// `ready` (the payload exists or is built at the ask), `pending` (its job runs) or `cancelled`.
+    pub state: String,
+}
+
+/// A skeleton with a ready skin entry (form 1.9, §19.1): its plane and the frame's deformation matrices.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkeleton {
+    /// The skeleton element.
+    pub id: String,
+    /// The skeleton's drawing units → camera output pixels.
+    pub plane: [f64; 6],
+    /// D_i per bone (05 §13.3 step 1) in the skeleton's drawing units, in its payloads' bone order.
+    pub d: Vec<[f64; 6]>,
 }
 
 /// The Camera view's camera (scene answer form 1.1, §11.2).
@@ -534,6 +593,9 @@ pub struct Scene {
     /// keys' nudge (design note 2 §5), in the view's overlay space; absent in the Drawing view.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub staging: Option<crate::scene_overlay::StagingOverlay>,
+    /// Form 1.9 (§19.1): the Camera view's skeletons with a ready skin entry; absent when there is none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skeletons: Option<Vec<SceneSkeleton>>,
     /// Whether the view shows the current element (rulings D-79, D-80): always in the Drawing view; in the Camera view
     /// when the composition would draw it, ink or not (an empty drawing, or one of invisible strokes only, is still
     /// shown). The window's alone: not part of the scene answer.
@@ -599,7 +661,7 @@ pub struct SceneToolBox {
 }
 
 /// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17).
-pub const SCENE_FORM: &str = "1.8";
+pub const SCENE_FORM: &str = "1.9";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -852,6 +914,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             outline,
             element_id: None,
             matrix: None,
+            skin: None,
         })
     };
     let current = s.app.current_drawing(doc);
@@ -971,6 +1034,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         segments: None,
         cameras: None,
         staging: None,
+        skeletons: None,
         contours: None,
         tool_box: None,
         text_edit: None,
@@ -1084,6 +1148,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         segments: None,
         cameras: None,
         staging: None,
+        skeletons: None,
     };
     let chain = match crate::camera_view::chain(cx, &w) {
         Ok(c) => c,
@@ -1134,6 +1199,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
     let fade = !display.box_highlighting;
     let outlines = display.box_highlighting && display.outline_on_selection;
     let mut outlined = Vec::new();
+    let mut skeletons: Vec<SceneSkeleton> = Vec::new();
     // The current element is shown when the composition places it and would draw its ink (rulings D-79, D-80): the
     // verdicts drawn and out of frame, a hidden element kept visible by its selection, and also an exposed drawing with
     // nothing visible yet or no drawing at the frame (round 1 live probe l3b 7: a new text box in an empty drawing).
@@ -1164,7 +1230,35 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             outline: false,
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
+            skin: None,
         });
+        // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
+        // through its skeleton (no `matrix`), a pending or cancelled one undeformed through its own.
+        if let Some(s) = &en.skin {
+            let state = skin_state(cx, en, d, s)?;
+            if state == "ready" {
+                if !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                    skeletons.push(SceneSkeleton {
+                        id: s.skeleton.as_str().to_owned(),
+                        plane: s.to_pixel.0,
+                        d: s.d_du(),
+                    });
+                }
+                if let Some(last) = out.entries.last_mut() {
+                    last.matrix = None;
+                }
+            }
+            if let Some(last) = out.entries.last_mut() {
+                last.skin = Some(SceneSkin {
+                    skeleton_id: s.skeleton.as_str().to_owned(),
+                    stamp: stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
+                    state: state.to_owned(),
+                });
+            }
+        }
+    }
+    if !skeletons.is_empty() {
+        out.skeletons = Some(std::mem::take(&mut skeletons));
     }
     for (d, en, m) in outlined {
         out.entries.push(SceneEntry {
@@ -1177,6 +1271,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             outline: true,
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
+            skin: None,
         });
     }
     // The overlays: the selected elements' boxes and pivots, and the selected non-current cameras' frames.
@@ -1294,6 +1389,7 @@ pub(crate) fn ortho_composition(
         segments: Some(Vec::new()),
         cameras: Some(Vec::new()),
         staging: None,
+        skeletons: None,
     };
     let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
     let kept: Vec<Id> = ["timeline", "xsheet", "staging"]

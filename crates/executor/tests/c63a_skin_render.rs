@@ -703,3 +703,30 @@ fn a_hit_test_finds_the_skin_where_it_is_drawn_deformed() {
     assert!(hit(960.0 + 0.5 * 160.0, 540.0 - 0.5 * 160.0).contains(&sq), "and inside it");
     assert!(!hit(960.0 + 3.5 * 160.0, 540.0).contains(&sq), "nothing past its deformed edge");
 }
+
+/// Scene form 1.9 (`docs/canvas-format.md` §19.1; design note 13 §1.1): the Camera view's answer names a skin entry's
+/// payload key and state, the same stamp `canvas_skin` answers by; a ready entry has no `matrix` and its skeleton is
+/// listed with its plane and one D_i per bone (05 §13.3 step 1, the bone stretched 2 → 4: D's linear part
+/// diag(2, 1)); with deformation off the entry is an ordinary one again.
+#[test]
+fn the_scene_answer_names_a_skin_entry_and_its_skeleton() {
+    let (h, sq, sk, bone, _) = skinned_square();
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    let scene = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    assert_eq!(scene["sceneForm"], "1.9");
+    let entry = scene["entries"].as_array().unwrap().iter().find(|e| e["elementId"] == sq).unwrap().clone();
+    assert_eq!(entry["skin"]["skeletonId"], sk, "{entry}");
+    assert_eq!(entry["skin"]["state"], "ready", "{entry}");
+    assert_eq!(entry["skin"]["stamp"], current_stamp(&h, &sq), "the stamp canvas_skin answers by");
+    assert!(entry.get("matrix").is_none(), "a ready skin entry has no matrix: {entry}");
+    let k = scene["skeletons"].as_array().unwrap().iter().find(|k| k["id"] == sk).unwrap().clone();
+    assert_eq!(k["d"].as_array().unwrap().len(), 1, "one bone");
+    let d: Vec<f64> = k["d"][0].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    assert!((d[0] - 2.0).abs() < 1e-9 && d[1].abs() < 1e-9 && d[2].abs() < 1e-9 && (d[3] - 1.0).abs() < 1e-9, "{d:?}");
+    ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "deformationEnabled": false}));
+    let scene = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let entry = scene["entries"].as_array().unwrap().iter().find(|e| e["elementId"] == sq).unwrap().clone();
+    assert!(entry.get("skin").is_none() && entry["matrix"].is_array(), "{entry}");
+    assert!(scene.get("skeletons").is_none());
+}

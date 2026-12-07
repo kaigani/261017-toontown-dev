@@ -447,6 +447,12 @@ impl SkinPlacement {
         h.finish().to_le_bytes()
     }
 
+    /// The frame's D_i per bone in the skeleton's drawing units (form 1.9's `skeletons[].d`, §19.1): the pose's maps
+    /// (fields) with their translation scaled to drawing units, in the payload's bone order.
+    pub(crate) fn d_du(&self) -> Vec<[f64; 6]> {
+        self.pose.d.iter().map(|m| [m[0], m[1], m[2], m[3], m[4] * DU_PER_FIELD, m[5] * DU_PER_FIELD]).collect()
+    }
+
     /// The key of the skin's rest-space records ([`Self::records`]): the stamp's parts but the bones, which the records
     /// do not depend on (a rest or zone change keeps them; only the weights are computed again).
     pub(crate) fn parts_key(&self, element: &Id, drawing: &Id, rev: u64) -> [u8; 8] {
