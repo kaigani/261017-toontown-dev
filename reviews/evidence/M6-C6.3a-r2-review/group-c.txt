@@ -1,0 +1,10 @@
+Skin binary: 3 passed, 0 failed.
+Square payload fill vertices low/medium/high/highest: 16/32/64/128.
+Exposure render: frame 3 ink at (240,135), blank at (300,135);
+frame 8 ink at (300,135), blank at (240,135).
+Independent oracle: D=T(.75,0), input x=-.75 and +.75 fields;
+quarter Camera mapping x=240+40*field.
+Rest copy: frame 7 root x=2,y=3,rotation=90,length=2;
+chained rotation=0,length=1, no position keys.
+Per-channel values from function.get; channel membership from key.list.
+Clippy completed without warnings.
