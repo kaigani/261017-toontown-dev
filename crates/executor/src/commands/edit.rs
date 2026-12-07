@@ -757,7 +757,26 @@ pub(crate) fn validate_clipboard(c: &Clipboard) -> Result<(), CommandError> {
                         return Err(clipboard_invalid(format!("{at}/elementId"), "elementId is an ID"));
                     }
                 } else {
-                    object_of(ObjectType::Element, Some(&Value::Object(item.clone())), at)?;
+                    // A bone's clipboard information (ruling F-121 item 1): its source skeleton and its rest frame in
+                    // skeleton space, carried beside the element, never stored; checked here, the element without them.
+                    let mut element = item.clone();
+                    if let Some(sk) = element.shift_remove("sourceSkeletonId")
+                        && !is_id(Some(&sk))
+                    {
+                        return Err(clipboard_invalid(format!("{at}/sourceSkeletonId"), "sourceSkeletonId is an ID"));
+                    }
+                    if let Some(f) = element.shift_remove("restFrame") {
+                        let ok = ["x", "y", "rotation", "length"]
+                            .iter()
+                            .all(|k| f.get(k).and_then(Value::as_f64).is_some_and(f64::is_finite));
+                        if !ok {
+                            return Err(clipboard_invalid(
+                                format!("{at}/restFrame"),
+                                "restFrame has finite x, y, rotation and length",
+                            ));
+                        }
+                    }
+                    object_of(ObjectType::Element, Some(&Value::Object(element)), at)?;
                 }
             }
             ClipboardKind::ElementProperties => {

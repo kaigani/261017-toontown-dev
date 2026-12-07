@@ -495,6 +495,21 @@ fn copy_content(
                 for (id, parent) in picked {
                     let mut m = raw(&id)?;
                     m.insert("parentId".into(), json!(parent));
+                    // A bone names its skeleton and its rest frame in skeleton space (ruling F-121 item 1), so a paste
+                    // places it without the source bone, which a cut removes.
+                    if let Ok(bone) = Id::parse(&id)
+                        && doc.element(&bone).is_some_and(|e| *e.element_type() == ElementType::Bone)
+                    {
+                        if let Some(sk) = super::anim_bone::skeleton_above(doc, &bone) {
+                            m.insert("sourceSkeletonId".into(), json!(sk.as_str()));
+                        }
+                        if let Ok((root, direction, length)) = super::anim_bone::rest_frame(doc, &bone) {
+                            m.insert(
+                                "restFrame".into(),
+                                json!({ "x": root[0], "y": root[1], "rotation": direction, "length": length }),
+                            );
+                        }
+                    }
                     // The copy carries the element's drawing bank (C31-R1-04).
                     if let Some(b) = m.get("drawingBankId").and_then(Value::as_str).and_then(|b| Id::parse(b).ok()) {
                         payload.capture_bank(cx, doc, &b)?;
@@ -687,9 +702,11 @@ fn with_descendants(doc: &Document, keys: &[String]) -> Result<Vec<(String, Fore
 }
 
 /// Derived and transient element properties (AG-04): carried on the clipboard as information, never stored.
-const ELEMENT_DERIVED: [&str; 11] = [
+const ELEMENT_DERIVED: [&str; 13] = [
     "path",
     "parentId",
+    "sourceSkeletonId",
+    "restFrame",
     "childIds",
     "depth",
     "timelineIndex",
@@ -1222,10 +1239,19 @@ fn paste(
             // A live bank with the copy's bank ID is the source bank only when the copy was made in this project.
             let same_project = copied_here(clip, &doc);
             let mut scene_ops = Vec::new();
-            // A pasted bone that is a root of the copy has no place at the top level (05 §13.1; ruling F-118 item 1):
-            // it joins the bone group of the skeleton it was copied from, when that skeleton is in this scene, as a
-            // freestanding bone at its rest place (a chained source's rest made absolute, 05 §13.2). Otherwise the
-            // document's rule refuses the paste (`tree.invalid`). Built on the proposal (F-69), not a stop.
+            // A pasted bone that is a root of the copy has no place at the top level (05 §13.1; rulings F-118 item 1,
+            // F-121 item 1): the chain joins, freestanding, the bone group of the skeleton of the current selection (a
+            // bone, a skeleton or a skin element of one), else of the skeleton it was copied from when that still
+            // exists in this scene; its root keeps its rest place and direction in skeleton space (a chained source's
+            // rest made absolute, 05 §13.2). Otherwise the document's rule refuses the paste (`tree.invalid`).
+            let selected_skeleton = cx
+                .app()
+                .selection_list("staging")
+                .iter()
+                .chain(cx.app().selection_list("timeline").iter())
+                .filter_map(|k| Id::parse(k).ok())
+                .find_map(|id| super::anim_bone::skeleton_above(&doc, &id))
+                .filter(|sk| doc.scene_of(sk) == Some(&scene));
             let mut bone_home: BTreeMap<String, String> = BTreeMap::new();
             for (old, parent, mut v) in prepared {
                 let id = map.get(&old).cloned().ok_or_else(|| internal("mapped id"))?;
@@ -1234,20 +1260,30 @@ fn paste(
                     None => roots.push(id.clone()),
                 }
                 let is_root = parent.as_ref().and_then(|p| map.get(p)).is_none();
-                if is_root
-                    && v.get("elementType").and_then(Value::as_str) == Some("bone")
-                    && let Ok(src) = Id::parse(&old)
-                    && doc.element(&src).is_some()
-                    && let Some(skeleton) = super::anim_bone::skeleton_above(&doc, &src)
-                    && doc.scene_of(&skeleton) == Some(&scene)
-                    && let Ok((group, _)) = super::anim_bone::groups(&doc, &skeleton)
-                    && let Some(at) = tree_pointer(sc.tree(), &group, "/tree")
-                {
-                    if let Ok((root, direction, length)) = super::anim_bone::rest_frame(&doc, &src) {
-                        v["bone"]["rest"] =
-                            json!({ "x": root[0], "y": root[1], "rotation": direction, "length": length });
+                if is_root && v.get("elementType").and_then(Value::as_str) == Some("bone") {
+                    let src = Id::parse(&old).ok().filter(|s| doc.element(s).is_some());
+                    // The source skeleton: as the clipboard names it, else (a reference item) the live bone's.
+                    let source_skeleton = v
+                        .get("sourceSkeletonId")
+                        .and_then(Value::as_str)
+                        .and_then(|k| Id::parse(k).ok())
+                        .or_else(|| src.as_ref().and_then(|s| super::anim_bone::skeleton_above(&doc, s)))
+                        .filter(|sk| doc.element(sk).is_some() && doc.scene_of(sk) == Some(&scene));
+                    let home = selected_skeleton.clone().or(source_skeleton);
+                    if let Some(skeleton) = home
+                        && let Ok((group, _)) = super::anim_bone::groups(&doc, &skeleton)
+                        && let Some(at) = tree_pointer(sc.tree(), &group, "/tree")
+                    {
+                        let frame = v.get("restFrame").cloned().or_else(|| {
+                            src.as_ref()
+                                .and_then(|s| super::anim_bone::rest_frame(&doc, s).ok())
+                                .map(|(r, d, l)| json!({ "x": r[0], "y": r[1], "rotation": d, "length": l }))
+                        });
+                        if let Some(f) = frame {
+                            v["bone"]["rest"] = f;
+                        }
+                        bone_home.insert(id.clone(), format!("{at}/children/-"));
                     }
-                    bone_home.insert(id.clone(), format!("{at}/children/-"));
                 }
                 if let Some(bank) = v.get("drawingBankId").and_then(Value::as_str).map(str::to_owned)
                     && !(same_project && Id::parse(&bank).ok().is_some_and(|b| doc.bank(&b).is_some()))

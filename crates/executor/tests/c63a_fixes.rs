@@ -346,3 +346,83 @@ fn a_pasted_bone_joins_its_skeletons_bone_group_at_its_rest_place() {
     let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG}));
     assert!(sk["bones"].as_array().unwrap().iter().all(|b| b["id"] != made), "one undo removes it");
 }
+
+/// The bones of the Rig by name: (id, parent bone, rest).
+fn bones_of(h: &ExecutorHandle, skeleton: &str) -> Vec<Value> {
+    ok(h, "anim.skeleton.get", json!({"skeletonId": skeleton}))["bones"].as_array().unwrap().clone()
+}
+
+/// Ruling F-121 item 1 (01 line 519: "Cut removes the selection and places it on the clipboard with all its
+/// properties"): a cut chain (the Hand with a Finger under it, a key on the Finger) pasted with a bone of another
+/// skeleton selected lands, freestanding, in that skeleton's bone group: the Hand at its rest place and direction in
+/// skeleton space (05 §13.2: its root at the Arm's rest tip), the Finger still its child with its key and influence.
+/// With nothing of a skeleton selected it returns to its source skeleton.
+#[test]
+fn a_cut_chain_is_pasted_into_the_selected_skeleton_or_back_into_its_own() {
+    for into_other in [true, false] {
+        let h = fixture();
+        let hand = arm_and_hand(&h);
+        let finger = ok(
+            &h,
+            "anim.bone.create",
+            json!({"skeletonId": RIG, "parentBoneId": hand, "tip": {"x": 3.5, "y": 2}, "name": "Finger"}),
+        )["boneId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        ok(&h, "anim.function.key.add", json!({"nodeId": finger, "channel": "rotation", "frame": 3, "value": 12}));
+        ok(&h, "anim.bone.influence.set", json!({"boneId": finger, "type": "elliptical", "lengthRadius": 0.4}));
+        let other = ok(&h, "anim.skeleton.create", json!({"name": "Other"}))["skeletonId"].as_str().unwrap().to_owned();
+        let anchor =
+            ok(&h, "anim.bone.create", json!({"skeletonId": other, "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 0}}))
+                ["boneId"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+        ok(&h, "edit.cut", json!({"context": "staging", "objectIds": [hand]}));
+        let selection = if into_other { json!([anchor]) } else { json!([]) };
+        ok(&h, "edit.selection.set", json!({"context": "staging", "ids": selection}));
+        ok(&h, "edit.selection.set", json!({"context": "timeline", "ids": []}));
+        let made = ok(&h, "edit.paste", json!({"context": "staging"}))["createdIds"].as_array().unwrap().clone();
+        assert_eq!(made.len(), 2, "the chain pasted whole");
+        let home = if into_other { other.as_str() } else { RIG };
+        let bones = bones_of(&h, home);
+        let new_hand = bones.iter().find(|b| b["id"] == made[0]).unwrap_or_else(|| panic!("in {home}: {bones:?}"));
+        let new_finger = bones.iter().find(|b| b["id"] == made[1]).unwrap();
+        assert_eq!(new_hand["parentBoneId"], Value::Null, "freestanding");
+        assert_eq!(new_finger["parentBoneId"], made[0], "the Finger still its child");
+        let a = 15f64.to_radians();
+        let (rx, ry) = (0.5 + 1.5 * a.cos(), -0.25 + 1.5 * a.sin());
+        let r = &new_hand["rest"];
+        assert!((r["x"].as_f64().unwrap() - rx).abs() < 1e-9 && (r["y"].as_f64().unwrap() - ry).abs() < 1e-9, "{r}");
+        assert!((r["rotation"].as_f64().unwrap() - (1.0 - ry).atan2(3.0 - rx).to_degrees()).abs() < 1e-9, "{r}");
+        let f = made[1].as_str().unwrap();
+        assert_eq!(keys(&h, f, "rotation"), [(3.0, 12.0)], "the Finger's key carried");
+        let infl = bones.iter().find(|b| b["id"] == made[1]).unwrap()["influence"].clone();
+        assert_eq!(infl["type"], "elliptical", "{infl}");
+    }
+}
+
+/// Ruling F-121 item 1: a copied chain pasted twice makes two chains; the undo of each paste removes exactly its chain.
+#[test]
+fn a_copied_chain_pasted_twice_makes_two_and_each_undo_removes_one() {
+    let h = fixture();
+    let hand = arm_and_hand(&h);
+    ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": RIG, "parentBoneId": hand, "tip": {"x": 3.5, "y": 2}, "name": "Finger"}),
+    );
+    ok(&h, "edit.copy", json!({"context": "staging", "objectIds": [hand]}));
+    let count = |h: &ExecutorHandle| bones_of(h, RIG).len();
+    let before = count(&h);
+    let first = ok(&h, "edit.paste", json!({"context": "staging"}))["createdIds"].clone();
+    let second = ok(&h, "edit.paste", json!({"context": "staging"}))["createdIds"].clone();
+    assert_eq!(count(&h), before + 4, "two chains of two");
+    ok(&h, "edit.undo", json!({}));
+    let ids: Vec<Value> = bones_of(&h, RIG).iter().map(|b| b["id"].clone()).collect();
+    assert!(second.as_array().unwrap().iter().all(|i| !ids.contains(i)), "the second chain gone");
+    assert!(first.as_array().unwrap().iter().all(|i| ids.contains(i)), "the first kept");
+    ok(&h, "edit.undo", json!({}));
+    assert_eq!(count(&h), before, "both gone");
+}
