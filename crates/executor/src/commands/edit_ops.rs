@@ -848,8 +848,16 @@ fn delete_with(
     descendants: bool,
     replacing: bool,
 ) -> Result<Vec<String>, CommandError> {
+    deletion_refusal(&cx.document()?.clone(), picked, descendants, replacing)?;
+    // A deleted bone's surviving chains go to its nearest surviving ancestor bone, keeping their rest place, as
+    // `anim.bone.delete` hands them up (ruling F-118 item 2): before the deletion reads the document.
+    if let Picked::Elements(keys) = picked
+        && !descendants
+    {
+        let ids: Vec<Id> = keys.iter().filter_map(|k| Id::parse(k).ok()).collect();
+        super::anim_bone::hand_up_chains(cx, &ids)?;
+    }
     let doc = cx.document()?.clone();
-    deletion_refusal(&doc, picked, descendants, replacing)?;
     match picked {
         Picked::Drawing(keys) => {
             let keys = top_level(&doc, keys);

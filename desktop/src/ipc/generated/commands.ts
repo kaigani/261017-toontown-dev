@@ -19469,7 +19469,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       elementIds: {
-        description: "The drawing or image elements.",
+        description: "The drawing or image elements. Adding one that is in another skeleton's skin group moves it from there to this\none, keeping its place on screen; one undo step restores both skeletons (ruling F-118 item 2). Removing one\nrequires it to be in this skeleton's skin group.",
         type: "array",
         items: {
           type: "string",
@@ -19510,7 +19510,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       elementIds: {
-        description: "The drawing or image elements.",
+        description: "The drawing or image elements. Adding one that is in another skeleton's skin group moves it from there to this\none, keeping its place on screen; one undo step restores both skeletons (ruling F-118 item 2). Removing one\nrequires it to be in this skeleton's skin group.",
         type: "array",
         items: {
           type: "string",
@@ -90314,7 +90314,7 @@ export interface anim_skeleton_set_result {
 export interface anim_skeleton_skin_add_params {
   /** The skeleton. */
   skeletonId: string;
-  /** The drawing or image elements. */
+  /** The drawing or image elements. Adding one that is in another skeleton's skin group moves it from there to this one, keeping its place on screen; one undo step restores both skeletons (ruling F-118 item 2). Removing one requires it to be in this skeleton's skin group. */
   elementIds: string[];
 }
 
@@ -90327,7 +90327,7 @@ export interface anim_skeleton_skin_add_result {
 export interface anim_skeleton_skin_remove_params {
   /** The skeleton. */
   skeletonId: string;
-  /** The drawing or image elements. */
+  /** The drawing or image elements. Adding one that is in another skeleton's skin group moves it from there to this one, keeping its place on screen; one undo step restores both skeletons (ruling F-118 item 2). Removing one requires it to be in this skeleton's skin group. */
   elementIds: string[];
 }
 

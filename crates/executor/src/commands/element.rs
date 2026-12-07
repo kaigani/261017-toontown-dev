@@ -1146,6 +1146,8 @@ pub(crate) struct DeleteResult {
 )]
 pub(crate) fn element_delete(cx: &mut Cx, p: DeleteParams) -> Result<DeleteResult, CommandError> {
     let ids = targets(cx, p.element_ids.as_deref())?;
+    // A deleted bone's surviving chains are handed up first (ruling F-118 item 2; `anim.bone.delete`'s rule).
+    super::anim_bone::hand_up_chains(cx, &ids)?;
     let doc = cx.document()?.clone();
     let mut budget = Budget::new("deleting elements");
     // Parameter elements are created and deleted only with their effect (10 §4.6).

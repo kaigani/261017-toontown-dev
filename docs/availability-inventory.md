@@ -59,6 +59,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 
 | command | code | class | reason |
 |---|---|---|---|
+| `*` | `anim.boneChained` | execution | a key the command would leave on a chained bone's `bone.x` or `bone.y` (05 line 933; ruling F-116 item 2): every key writer stages its channel edit through one check, so the refusal is known only when the edit is staged, and only for a chained bone's position channel |
+| `*` | `anim.valueOutOfRange` | execution | a bone length key of 0.01 field or less the command would leave (05 line 989; ruling F-116 item 4): checked where every key writer stages its channel edit, so known only when the edit is staged, and only for a bone's `bone.length` |
 | `*` | `anim.busyDeforming` | execution | a change staged to a skin drawing (or the skeleton's skin) while that skin's weights are computed by a job (05 §13.3; F-93): known only when the change is staged, and only while the job runs |
 | `*` | `command.timeout` | execution | the caller's watchdog budget passed while the work ran |
 | `*` | `confirmation.declined` | parameter | only agent callers are asked to confirm (11 §6.3); the GUI calls as the user |

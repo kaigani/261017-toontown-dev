@@ -498,10 +498,14 @@ impl SkinPlacement {
                 out.push(self.grid_record(width, height, &acc.then_after(&Affine(unit_to_pixel)), slot));
             }
             Item::Fill { path, rule, paint } => {
+                // The payload's rings sample an explicit close as the render does (one geometry, ruling F-118 item 3).
+                let n = self.pose.samples.max(1);
                 let rings: Vec<Vec<P>> = self
                     .sampled(&path, acc)
                     .into_iter()
-                    .map(|(line, _)| line.into_iter().map(|p| self.rest_point(p)).collect())
+                    .map(|(line, closed)| {
+                        with_closing_samples(line, closed, n).into_iter().map(|p| self.rest_point(p)).collect()
+                    })
                     .collect();
                 let path = rings_path(rings);
                 if !path.is_empty() {
@@ -743,20 +747,8 @@ impl SkinPlacement {
                 Item::Fill { path, rule, paint } => {
                     let mut rings = Vec::new();
                     for (line, closed) in self.sampled(&path, acc) {
-                        let mut idx: Vec<usize> = line.iter().map(|q| self.geo_add(g, *q)).collect();
-                        // An explicit close's segment is sampled too (05 §13.3 step 5: a straight segment bends).
-                        if closed
-                            && let (Some(&first), Some(&last)) = (line.first(), line.last())
-                            && (last.x - first.x).abs().max((last.y - first.y).abs()) > 1e-12
-                        {
-                            for k in 1..n {
-                                let t = k as f64 / n as f64;
-                                idx.push(self.geo_add(
-                                    g,
-                                    P::new(last.x + (first.x - last.x) * t, last.y + (first.y - last.y) * t),
-                                ));
-                            }
-                        }
+                        let idx: Vec<usize> =
+                            with_closing_samples(line, closed, n).iter().map(|q| self.geo_add(g, *q)).collect();
                         rings.push((idx, closed));
                     }
                     let paint = self.paint(paint, acc);
@@ -931,6 +923,21 @@ impl SkinPlacement {
             }
         }
     }
+}
+
+/// A sampled ring with an explicit close's segment sampled too (05 §13.3 step 5: every segment is sampled by the
+/// quality, a straight one too, so it bends): `n − 1` points between the last point and the first.
+fn with_closing_samples(mut line: Vec<P>, closed: bool, n: usize) -> Vec<P> {
+    if closed
+        && let (Some(&first), Some(&last)) = (line.first(), line.last())
+        && (last.x - first.x).abs().max((last.y - first.y).abs()) > 1e-12
+    {
+        for k in 1..n {
+            let t = k as f64 / n as f64;
+            line.push(P::new(last.x + (first.x - last.x) * t, last.y + (first.y - last.y) * t));
+        }
+    }
+    line
 }
 
 /// Closed polygons as path elements.

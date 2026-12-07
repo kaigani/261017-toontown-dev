@@ -2,8 +2,10 @@
 //! from 05's sentence, quoted beside it.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
 
+mod c33_support;
 mod common;
 
+use c33_support::*;
 use common::*;
 use serde_json::{Value, json};
 use tt_executor::ExecutorHandle;
@@ -149,4 +151,171 @@ fn forward_natural_movement_with_no_change_keys_nothing() {
     assert!(r.error.is_none(), "{:?}", r.error);
     let after: Vec<Value> = [ARM, hand.as_str()].iter().map(|b| json!(keys(&h, b, "rotation"))).collect();
     assert_eq!(before, after, "no bone keyed");
+}
+
+/// The skin payload of skin element `el`, decoded.
+fn payload(h: &ExecutorHandle, el: &str) -> tt_render::skin::SkinPayload {
+    let e = h.canvas_skin("cameraView", el, "0000000000000000", 0).unwrap_err();
+    let st = e.details["stamp"].as_str().unwrap().to_owned();
+    tt_render::skin::decode_skin(&h.canvas_skin("cameraView", el, &st, 0).unwrap()).unwrap()
+}
+
+/// F-118 item 2: `anim.skeleton.skin.add` of an element in another skeleton's skin moves it there; one undo step
+/// restores both skeletons.
+#[test]
+fn a_skin_element_added_to_another_skeleton_moves_and_one_undo_restores_both() {
+    let h = fixture();
+    let bob = get(&h, "scene:\"Intro\"/element:\"Bob\"")["id"].as_str().unwrap().to_owned();
+    ok(&h, "anim.skeleton.skin.add", json!({"skeletonId": RIG, "elementIds": [bob]}));
+    let other = ok(&h, "anim.skeleton.create", json!({"name": "Other"}))["skeletonId"].as_str().unwrap().to_owned();
+    let skins = |h: &ExecutorHandle, sk: &str| ok(h, "anim.skeleton.get", json!({"skeletonId": sk}))["skinIds"].clone();
+    ok(&h, "anim.skeleton.skin.add", json!({"skeletonId": other, "elementIds": [bob]}));
+    assert_eq!(skins(&h, &other), json!([bob]), "moved into the other skeleton's skin");
+    assert_eq!(skins(&h, RIG), json!([]), "out of the Rig's");
+    ok(&h, "edit.undo", json!({}));
+    assert_eq!(skins(&h, RIG), json!([bob]), "one undo: back in the Rig's skin");
+    assert_eq!(skins(&h, &other), json!([]), "and out of the other's");
+}
+
+/// F-118 item 2: `edit.delete` of a root bone does what `anim.bone.delete` does (its child becomes a root bone, its root
+/// where it was: the deleted bone's rest tip, its direction kept, 05 §13.2's rest frame).
+#[test]
+fn edit_delete_of_a_root_bone_is_anim_bone_delete() {
+    let rest = |h: &ExecutorHandle| -> Value {
+        let sk = ok(h, "anim.skeleton.get", json!({"skeletonId": RIG}));
+        let b = sk["bones"].as_array().unwrap().iter().find(|b| b["name"] == "Hand").unwrap().clone();
+        json!({"parent": b["parentBoneId"], "rest": b["rest"]})
+    };
+    let a = fixture();
+    arm_and_hand(&a);
+    ok(&a, "anim.bone.delete", json!({"boneIds": [ARM]}));
+    let b = fixture();
+    arm_and_hand(&b);
+    let arm = get(&b, ARM)["id"].as_str().unwrap().to_owned();
+    ok(&b, "edit.delete", json!({"context": "timeline", "objectIds": [arm]}));
+    assert_eq!(rest(&a), rest(&b), "edit.delete is anim.bone.delete");
+    let r = rest(&b);
+    assert_eq!(r["parent"], Value::Null, "a root bone now");
+    // The Arm's rest tip: (0.5, -0.25) + 1.5 (cos 15°, sin 15°).
+    let (x, y) = (0.5 + 1.5 * 15f64.to_radians().cos(), -0.25 + 1.5 * 15f64.to_radians().sin());
+    assert!(
+        (r["rest"]["x"].as_f64().unwrap() - x).abs() < 1e-9 && (r["rest"]["y"].as_f64().unwrap() - y).abs() < 1e-9,
+        "{r}"
+    );
+}
+
+/// F-118 item 3 (05 lines 956-957: "samples per Bézier segment by the skeleton's vector quality: low 4, medium 8
+/// (default), high 16, highest 32"): the payload of a skinned square (four segments) holds 4 × n fill vertices.
+#[test]
+fn the_vector_quality_sets_the_samples_per_segment_in_the_payload() {
+    for (quality, n) in [("low", 4usize), ("medium", 8), ("high", 16), ("highest", 32)] {
+        let h = fixture();
+        clear(&h);
+        let (c, _) = solids(&h, 1)[0].clone();
+        let sq = square(&h, "Square", 100.0, &c);
+        let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [sq]}))["skeletonId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        ok(&h, "anim.bone.create", json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 1, "y": 0}}));
+        ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "vectorQuality": quality}));
+        let p = payload(&h, &sq);
+        let fill: usize = p
+            .records
+            .iter()
+            .filter_map(|r| match r {
+                tt_render::canvas::Record::Solid { vertices, .. }
+                | tt_render::canvas::Record::Gradient { vertices, .. }
+                    if vertices.iter().all(|v| v.flags & tt_render::canvas::VERTEX_STROKE == 0) =>
+                {
+                    Some(vertices.len())
+                }
+                _ => None,
+            })
+            .sum();
+        assert_eq!(fill, 4 * n, "{quality}: 4 segments of {n} samples");
+    }
+}
+
+/// F-118 item 3: a skin element showing drawing 1 on frames 1-5 and drawing 2 on frames 6-10 is deformed from the drawing
+/// it shows at the frame. A vertical line at x = −0.5 field in drawing 1 and x = +0.5 field in drawing 2; the bone moved
+/// 0.5 field along X (its weight 1): at frame 3 the line is drawn at x = 0 (pixel 240), at frame 8 at x = 1 (pixel 280)
+/// (40 pixels a field, the origin at pixel 240, as `c63a_skin_render`).
+#[test]
+fn the_deformation_uses_the_drawing_exposed_at_the_frame() {
+    let h = fixture();
+    clear(&h);
+    let el = ok(&h, "element.create", json!({"type": "drawing", "name": "Two", "sceneId": INTRO}))["elementIds"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for (name, from, to, x) in [("1", 1, 5, -50.0), ("2", 6, 10, 50.0)] {
+        ok(&h, "element.drawing.create", json!({"elementId": el, "name": name, "exposeFrom": from, "exposeTo": to}));
+        let line = json!([{"x": x, "y": -60}, {"x": x, "y": 60}]);
+        ok(
+            &h,
+            "draw.stroke.add",
+            json!({"elementId": el, "frame": from, "kind": "pencil", "points": line, "thickness": 12}),
+        );
+    }
+    let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [el]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let bone = ok(
+        &h,
+        "anim.bone.create",
+        json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 1, "y": 0}}),
+    )["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    ok(&h, "anim.bone.influence.set", json!({"boneId": bone, "type": "infinite"}));
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "x": -0.5}]}));
+    let paper = [255u8, 255, 255, 255];
+    let at = |f: u32| render(&h, json!({"frame": f, "scale": 0.25}));
+    let f3 = at(3);
+    assert_ne!(f3.at(240, 135), paper, "frame 3: drawing 1's line moved to x = 0");
+    assert_eq!(f3.at(280, 135), paper, "frame 3: nothing at x = 1");
+    let f8 = at(8);
+    assert_ne!(f8.at(280, 135), paper, "frame 8: drawing 2's line moved to x = 1");
+    assert_eq!(f8.at(240, 135), paper, "frame 8: nothing at x = 0");
+}
+
+/// F-118 item 3 (05 line 936: "Copy rest pose to current frame keys every bone's channels with its rest values"; 05
+/// line 933: a chained bone's position channels are not used): a root bone gets its four channels keyed with its rest
+/// values, a chained bone its rotation and length only.
+#[test]
+fn copy_rest_pose_keys_a_chained_bone_without_its_position() {
+    let h = fixture();
+    let hand = arm_and_hand(&h);
+    ok(&h, "anim.skeleton.restPose.apply", json!({"skeletonId": RIG, "frame": 2}));
+    let at2 = |node: &str, ch: &str| keys(&h, node, ch).into_iter().find(|k| k.0 == 2.0).map(|k| k.1);
+    assert_eq!(at2(ARM, "bone.x"), Some(0.5));
+    assert_eq!(at2(ARM, "bone.y"), Some(-0.25));
+    assert_eq!(at2(ARM, "rotation"), Some(15.0));
+    assert_eq!(at2(ARM, "bone.length"), Some(1.5));
+    assert!(at2(&hand, "rotation").is_some() && at2(&hand, "bone.length").is_some(), "the Hand's rotation and length");
+    assert_eq!((at2(&hand, "bone.x"), at2(&hand, "bone.y")), (None, None), "no position key on a chained bone");
+}
+
+/// F-118 item 3 (05 line 974: the inverse tool "keys `rotation` of every changed bone"): a target the Hand reaches by
+/// turning alone (on the circle of its length about its root, 30 degrees round) leaves the Arm unturned and unkeyed.
+#[test]
+fn the_inverse_tool_keys_no_bone_it_leaves_unturned() {
+    let h = fixture();
+    let hand = arm_and_hand(&h);
+    // The pose at frame 4 before the gesture (the fixture keys the Arm's rotation), by 05 §13.2: the Hand's root at the
+    // Arm's tip, its direction the Arm's plus its own local angle.
+    let sk = ok(&h, "anim.skeleton.get", json!({"skeletonId": RIG, "frame": 4}));
+    let cur = |name: &str, k: &str| {
+        sk["bones"].as_array().unwrap().iter().find(|b| b["name"] == name).unwrap()["current"][k].as_f64().unwrap()
+    };
+    let (ax, ay, aa, al) = (cur("Arm", "x"), cur("Arm", "y"), cur("Arm", "rotation"), cur("Arm", "length"));
+    let root = (ax + al * aa.to_radians().cos(), ay + al * aa.to_radians().sin());
+    let (len, dir) = (cur("Hand", "length"), (aa + cur("Hand", "rotation") + 30.0).to_radians());
+    let target = json!({"x": root.0 + len * dir.cos(), "y": root.1 + len * dir.sin()});
+    let r = ok(&h, "anim.bone.reach.apply", json!({"boneId": hand, "frame": 4, "mode": "ik", "target": target}));
+    assert!(keys(&h, ARM, "rotation").iter().all(|k| k.0 != 4.0), "the Arm unkeyed at frame 4: {r}");
+    assert!(keys(&h, &hand, "rotation").iter().any(|k| k.0 == 4.0), "the Hand keyed: {r}");
 }

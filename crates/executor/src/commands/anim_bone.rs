@@ -1260,7 +1260,9 @@ pub(crate) fn anim_skeleton_rest_pose_apply(cx: &mut Cx, p: RestPoseParams) -> R
 pub(crate) struct SkinParams {
     /// The skeleton.
     skeleton_id: String,
-    /// The drawing or image elements.
+    /// The drawing or image elements. Adding one that is in another skeleton's skin group moves it from there to this
+    /// one, keeping its place on screen; one undo step restores both skeletons (ruling F-118 item 2). Removing one
+    /// requires it to be in this skeleton's skin group.
     #[schemars(length(min = 1, max = 100_000))]
     element_ids: Vec<String>,
 }
@@ -1420,6 +1422,31 @@ fn rest_under(doc: &Document, bone: &Id, parent_bone: Option<&Id>) -> Result<Bon
 
 /// Re-parents bones in one skeleton: each under `parent` (a bone, or `None` for the bone group), its rest converted
 /// first (`rest_under`, on the document before the move).
+/// The surviving child chains of the bones among `deleted` handed up to the nearest surviving ancestor bone (or the
+/// bone group), each keeping its rest place and direction (05 §13.2; `anim.bone.delete`'s rule, which every deletion
+/// of a bone follows: `element.delete`, `edit.delete`, a cut; ruling F-118 item 2). Not bones: nothing.
+pub(crate) fn hand_up_chains(cx: &mut Cx, deleted: &[Id]) -> Result<(), CommandError> {
+    for b in deleted {
+        let doc = cx.document()?.clone();
+        if doc.element(b).is_none_or(|e| *e.element_type() != ElementType::Bone) {
+            continue;
+        }
+        let Some(skeleton) = skeleton_of_bone(&doc, b) else { continue };
+        let Some(scene) = doc.scene_of(b).and_then(|s| doc.scene(s)) else { continue };
+        let children: Vec<Id> =
+            h::level_ids(scene.tree(), Some(b)).into_iter().filter(|c| !deleted.contains(c)).collect();
+        let mut up = parent_bone(&doc, b);
+        while let Some(u) = up.clone() {
+            if !deleted.contains(&u) {
+                break;
+            }
+            up = parent_bone(&doc, &u);
+        }
+        reparent_bones(cx, &skeleton, &children, up.as_ref())?;
+    }
+    Ok(())
+}
+
 fn reparent_bones(cx: &mut Cx, skeleton: &Id, bones: &[Id], parent: Option<&Id>) -> Result<(), CommandError> {
     if bones.is_empty() {
         return Ok(());
