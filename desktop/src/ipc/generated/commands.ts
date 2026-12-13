@@ -19274,8 +19274,12 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       skeletonId: {
-        description: "The skeleton.",
-        type: "string",
+        description: "The skeleton; default: the skeleton above the current element (itself, a bone's, or the one whose skin it is),\nas the Animation menu's items send it (M6 C6.3b).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       scope: {
         description: "One frame or every keyframe.",
@@ -19293,9 +19297,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       },
     },
     additionalProperties: false,
-    required: [
-      "skeletonId",
-    ],
   },
   "anim.skeleton.restPose.apply.result": {
     title: "RestPoseResult",
@@ -90257,8 +90258,8 @@ export type anim_skeleton_restPose_apply_RestScope = 'frame' | 'allKeyframes';
 
 /** `anim.skeleton.restPose.apply` parameters. */
 export interface anim_skeleton_restPose_apply_params {
-  /** The skeleton. */
-  skeletonId: string;
+  /** The skeleton; default: the skeleton above the current element (itself, a bone's, or the one whose skin it is), as the Animation menu's items send it (M6 C6.3b). */
+  skeletonId?: string | null;
   /** One frame or every keyframe. */
   scope?: anim_skeleton_restPose_apply_RestScope;
   /** The frame (`scope: frame`; default: the current frame). */

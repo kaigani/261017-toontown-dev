@@ -24429,6 +24429,34 @@
       }
     },
     {
+      "id": "menu:Animation/Select Skeleton Root",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.root.select"
+      ],
+      "params": {}
+    },
+    {
+      "id": "menu:Animation/Copy Rest Pose to Current Frame",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "scope": "frame"
+      }
+    },
+    {
+      "id": "menu:Animation/Copy Rest Pose to All Keyframes",
+      "surface": "menu",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "scope": "allKeyframes"
+      }
+    },
+    {
       "id": "menu:Animation/Flip Horizontal",
       "surface": "menu",
       "commands": [

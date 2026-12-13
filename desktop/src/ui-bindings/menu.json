@@ -1286,6 +1286,34 @@
         },
         {
           "kind": "command",
+          "command": "anim.skeleton.root.select",
+          "label": "Select Skeleton Root",
+          "params": {},
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.skeleton.restPose.apply",
+          "label": "Copy Rest Pose to Current Frame",
+          "params": {
+            "scope": "frame"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "command",
+          "command": "anim.skeleton.restPose.apply",
+          "label": "Copy Rest Pose to All Keyframes",
+          "params": {
+            "scope": "allKeyframes"
+          },
+          "enabledWithoutProject": false
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
           "command": "anim.flip.apply",
           "label": "Flip Horizontal",
           "params": {

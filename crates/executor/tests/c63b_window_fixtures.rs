@@ -168,3 +168,33 @@ fn the_skeleton_read_serves_both_pages() {
     let e = err(&h, "anim.skeleton.get", json!({"skeletonId": sq}));
     assert_eq!(e.code, "anim.notFound", "a skin element is neither a skeleton nor a bone: {e:?}");
 }
+
+/// Design note 13 §7: the Animation menu's items act on the current element. Select Skeleton Root
+/// (`anim.skeleton.root.select`) and the Element menu's (`element.hierarchy.select {relation: skeletonRoot}`) select the
+/// same skeleton from a bone and from a skin element; Copy Rest Pose without a skeleton keys the current element's
+/// skeleton.
+#[test]
+fn the_animation_menu_items_act_on_the_current_elements_skeleton() {
+    let (h, sq, sk, a, b) = rig();
+    let selected = |h: &ExecutorHandle| ok(h, "edit.selection.get", json!({"context": "staging"}))["ids"].clone();
+    for from in [&a, &sq] {
+        ok(&h, "app.context.set", json!({"elementId": from, "frame": 1}));
+        ok(&h, "anim.skeleton.root.select", json!({}));
+        let by_animation = selected(&h);
+        ok(&h, "element.hierarchy.select", json!({"relation": "skeletonRoot"}));
+        assert_eq!(selected(&h), by_animation, "from {from}");
+        assert_eq!(by_animation, json!([sk]), "from {from}");
+    }
+    // Copy Rest Pose to Current Frame, from the bone: every bone keyed at frame 1 with its rest values.
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 90}]}));
+    ok(&h, "app.context.set", json!({"elementId": a, "frame": 1}));
+    let r = ok(&h, "anim.skeleton.restPose.apply", json!({"scope": "frame"}));
+    assert_eq!(r["frames"], json!([1]), "{r}");
+    let got = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk, "frame": 1}));
+    let second = got["bones"].as_array().unwrap().iter().find(|x| x["id"] == json!(b)).unwrap().clone();
+    assert_eq!(second["current"]["rotation"], second["rest"]["rotation"], "{second}");
+    // An element with no skeleton above it: refused.
+    let bob = ok(&h, "element.get", json!({"elementId": "scene:\"Intro\"/element:\"Bob\""}))["id"].clone();
+    ok(&h, "app.context.set", json!({"elementId": bob, "frame": 1}));
+    assert_eq!(err(&h, "anim.skeleton.restPose.apply", json!({})).code, "anim.notFound");
+}

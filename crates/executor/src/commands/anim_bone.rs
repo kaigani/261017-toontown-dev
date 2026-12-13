@@ -1084,7 +1084,7 @@ pub(crate) fn precheck_root_select(cx: &Cx, v: &Value) -> Result<(), CommandErro
     scopes = [ui],
     needs_project,
     example(title = "Select the Arm's skeleton", params = r#"{"fromId": "scene:\"Intro\"/element:\"Arm\""}"#),
-    gui = "the scene views' menu and the Timeline row menu: Select Skeleton (05 §13.1; window M6 C6.3b)",
+    gui = "the Animation menu, the scene views' menu and the Timeline row menu: Select Skeleton Root (05 §13.1; window M6 C6.3b)",
 )]
 pub(crate) fn anim_skeleton_root_select(cx: &mut Cx, p: RootSelectParams) -> Result<SkeletonResult, CommandError> {
     let skeleton = plan_root_select(cx, &p)?;
@@ -1167,8 +1167,10 @@ pub(crate) enum RestScope {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct RestPoseParams {
-    /// The skeleton.
-    skeleton_id: String,
+    /// The skeleton; default: the skeleton above the current element (itself, a bone's, or the one whose skin it is),
+    /// as the Animation menu's items send it (M6 C6.3b).
+    #[serde(default)]
+    skeleton_id: Option<String>,
     /// One frame or every keyframe.
     #[serde(default)]
     scope: RestScope,
@@ -1188,7 +1190,10 @@ pub(crate) struct RestPoseResult {
 
 /// The bones and the scene frames the rest pose is keyed at (each frame a whole frame of every bone).
 fn plan_rest_pose(cx: &Cx, p: &RestPoseParams) -> Result<(Vec<Id>, Vec<f64>), CommandError> {
-    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let skeleton = match &p.skeleton_id {
+        Some(r) => skeleton_id(cx, r)?,
+        None => plan_root_select(cx, &RootSelectParams { from_id: None })?,
+    };
     let doc = cx.document()?;
     let bones = bones_of(doc, &skeleton)?;
     let mut budget = Budget::new("applying the rest pose");
@@ -1233,7 +1238,7 @@ pub(crate) fn precheck_rest_pose(cx: &Cx, v: &Value) -> Result<(), CommandError>
     undo = "Apply Rest Pose",
     needs_project,
     example(title = "The Rig's rest pose at frame 1", params = r#"{"skeletonId": "scene:\"Intro\"/element:\"Rig\"", "frame": 1}"#),
-    gui = "the skeleton page and the Bone manipulator's menu: Rest Pose (05 line 936; window M6 C6.3b)",
+    gui = "the skeleton page, the Animation menu's Copy Rest Pose items and the Bone manipulator's menu: Rest Pose (05 line 936; window M6 C6.3b)",
 )]
 pub(crate) fn anim_skeleton_rest_pose_apply(cx: &mut Cx, p: RestPoseParams) -> Result<RestPoseResult, CommandError> {
     let (bones, frames) = plan_rest_pose(cx, &p)?;

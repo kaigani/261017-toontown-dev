@@ -81,8 +81,9 @@ fn the_skeleton_read_gives_each_bone_rest_and_current_values() {
     let d = (t["x"].as_f64().unwrap() - r["x"].as_f64().unwrap())
         .hypot(t["y"].as_f64().unwrap() - r["y"].as_f64().unwrap());
     assert!(d > 0.0, "{arm}");
-    // A node that is not a skeleton is refused.
-    assert_eq!(err(&h, "anim.skeleton.get", json!({"skeletonId": ARM})).code, "anim.notFound");
+    // C6.3b (design note 13 §5): a bone reads its skeleton; a node that is neither is refused.
+    assert_eq!(ok(&h, "anim.skeleton.get", json!({"skeletonId": ARM}))["skeletonId"], get(&h, RIG)["id"]);
+    assert_eq!(err(&h, "anim.skeleton.get", json!({"skeletonId": BOB})).code, "anim.notFound");
 }
 
 #[test]
