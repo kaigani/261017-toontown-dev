@@ -852,6 +852,34 @@ as a binary answer like `canvas_load`'s. It refuses with:
 The scene answer never names a stamp as `ready` before its payload exists, and names a too-large key `tooLarge`, so
 the window does not ask for it.
 
+### 19.7 A skin's outline entry (C6.3 fix pass; ruling F-126; design note 12 §11)
+
+In the Camera view an outline entry (`outline: true`: a selected occurrence drawn again as outlines in the highlight
+colour, "Show outline on selection", 02 lines 959-961) of a skin entry in state `ready` is drawn deformed, as the skin
+is (05 lines 956-958 make no exception for a display form).
+
+| Member | Type | Meaning |
+|---|---|---|
+| `entries[].skinOutline` | object | Camera view, an outline entry whose element's skin entry is `ready`: `{skeletonId: string, pose: string of 16 lower-case hexadecimal digits}`. `pose` keys the deformed outline: the skin's stamp (§18.1) and the frame's D_i. |
+
+- **The payload.** `canvas_load {drawingId, bucket, outline: true, elementId, pose}` answers a TTRD payload of the
+  outline-only form (header flag 1, §3): the drawing's brush outlines and pencil centre lines (planar fills left out),
+  each path sampled at the skeleton's vector quality (§18.2's samples), each point moved by its non-zero weights,
+  `Σ_i w_i · D_i · p` (§18.3; `p` itself when it has none), in the skeleton's drawing units, then stroked one view
+  pixel wide at the bucket's top zoom. The window draws it through the skeleton's `plane` (§19.1's `skeletons`).
+- **A stale pose.** `canvas_load` refuses with `canvas.stale` (`details: {pose}`, the current one) when `pose` is no
+  longer the element's; the window asks for the scene again.
+- **The window** keys the payload by drawing, bucket and pose: a new pose loads again. Until it is loaded, and if
+  loading it fails, the entry is drawn as an ordinary outline entry: the drawing's outline payload through its
+  `matrix`, undeformed. A failed pose is not asked for again.
+- **Absent** for an outline entry whose skin entry is `pending`, `cancelled` or `tooLarge`: drawn undeformed through
+  its `matrix`, as the skin is.
+- **Validation (R28).** `skinOutline`, when present: the entry has `outline: true` and a `matrix`; `skeletonId` is
+  non-empty and names an item of `skeletons`; `pose` is 16 lower-case hexadecimal digits; `viewType` is `"camera"` and
+  the form 1.9 or later.
+
+The form stays 1.9, as §19.3 says of the fix pass's other changes.
+
 ### 19.6 The bone overlay (design note M6-design-bones §6-§7)
 
 05 §13.4: "All bone tools act in the Camera view". The kernel picks a bone tool's press from this overlay's
