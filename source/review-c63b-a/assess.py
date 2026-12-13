@@ -18,6 +18,13 @@ if n==10 and not q.get('error'):
     finger=next(b for b in q['checks'][-1]['rig']['bones'] if b['name']=='Finger')['current']['tipWorld'];err=math.dist(target,[finger['x'],finger['y']])
     q['assessment']={'expectedTargetFields':target,'tipErrorFields':err};p.write_text(json.dumps(q,indent=2)+'\n',encoding='utf-8',newline='\n');print('ASSESSMENT',q['assessment'])
 if q.get('error'):print(q.get('trace'),q.get('diagnostic'))
+if n==23 and not q.get('error'):
+    held=next(s for s in q['checks'] if s['label']=='deleted-held');released=next(s for s in q['checks'] if s['label']=='released')
+    if q.get('deleteSucceeded'):
+        q['assessment']={'rigUnchangedByRelease':held['rig']==released['rig'],'keysUnchangedByRelease':held['keys']==released['keys'],'historyUnchangedByRelease':held['history']['position']==released['history']['position'],'answersAfterRelease':bool(released['app'])}
+    else:
+        q['assessment']={'deletionScenarioExecuted':False,'cause':q['deleteAttempt']['error'],'answersAfterRelease':bool(released['app']),'otherBoneKeysUnchanged':all(held['keys'][k]==released['keys'][k] for k in ('Arm','Finger','Leg'))}
+    p.write_text(json.dumps(q,indent=2)+'\n',encoding='utf-8',newline='\n');print('ASSESSMENT',q['assessment'])
 if n in (19,20,22) and not q.get('error'):
     root=Path(__file__).resolve().parents[2]
     sp=importlib.util.spec_from_file_location('raster',root/'scripts/c63b-skin-raster.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)

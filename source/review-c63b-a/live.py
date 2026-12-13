@@ -120,7 +120,7 @@ async def test(t, n):
             q={'label':label,'canvas':canvas(),'tool':await c('anim.tool.get',{}),'selection':await c('edit.selection.get',{'context':'staging'}),'history':await c('edit.history.get',{'limit':12}),'app':await c('app.state.get',{}),'text':js('document.body.innerText.slice(-1400)')}
             if 'sk' in ids:
                 q['rig']=await c('anim.skeleton.get',{'skeletonId':ids['sk'],'frame':12 if n in (7,8,9,10,11,15,19,20,21,22,23,24) else 1})
-                q['keys']={name:await c('anim.key.list',{'nodeId':bid}) for name,bid in ids.items() if name in ('Arm','Hand','Finger','Leg') and not (n==23 and 'delete' in out and name=='Hand')}
+                q['keys']={name:await c('anim.key.list',{'nodeId':bid}) for name,bid in ids.items() if name in ('Arm','Hand','Finger','Leg') and not (n==23 and out.get('deleteSucceeded') and name=='Hand')}
             out['checks'].append(q);return q
         async def shot(label,frame=False):
             r=rect('cameraView.canvas');clip={'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}
@@ -191,7 +191,8 @@ async def test(t, n):
                 if n==21:
                     await asyncio.sleep(.8);await state('held');await shot('held')
                 if n==23:
-                    record('delete',await c('anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}));await state('deleted-held');await shot('deleted-held')
+                    answer=record('deleteAttempt',await old.e.run_cmd(t.s,'anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}))
+                    record('deleteSucceeded',answer.get('status')=='ok');await state('deleted-held');await shot('deleted-held')
             await drag(a,b,during=mid if n in (21,23) else None,arcRoot=root if n in (5,7,11,21,23) else None)
             if n in (5,7,11,21,23):
                 sent=out['gestures'][-1];sa,sb=sent['sentFrom'],sent['sentTo'];record('expectedSweepDegrees',math.degrees(math.atan2(-(sb[1]-root[1]),sb[0]-root[0])-math.atan2(-(sa[1]-root[1]),sa[0]-root[0])))
