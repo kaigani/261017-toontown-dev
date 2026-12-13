@@ -57,7 +57,7 @@ import { setRecordingHeld } from './recordingHold';
 import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
-import { sceneCursor } from './sceneCursor';
+import { boneToolUnavailable, sceneCursor } from './sceneCursor';
 import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
@@ -1616,7 +1616,9 @@ export function CanvasView({
           const markers = (st?.markers ?? []).map((m) =>
             toView ? apply(toView, m.at[0], m.at[1]) : ([m.at[0], m.at[1]] as [number, number]),
           );
-          canvas.style.cursor = sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
+          canvas.style.cursor = boneToolUnavailable(vt, sceneTool)
+            ? 'not-allowed'
+            : sceneCursor(st?.furniture ?? null, markers, [p.x, p.y]);
           return;
         }
         if (style.tool === 'text' && !(model?.scene?.viewType === 'camera' && sceneFamily)) {

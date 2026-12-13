@@ -2,7 +2,7 @@
 // answer's furniture, in view pixels.
 import { describe, expect, it } from 'vitest';
 
-import { sceneCursor } from './sceneCursor';
+import { boneToolUnavailable, sceneCursor } from './sceneCursor';
 import type { StagingFurniture } from './sceneStaging';
 
 const box = [100, 100, 200, 160] as [number, number, number, number];
@@ -82,5 +82,24 @@ describe('the scene hover cursor', () => {
   it('a frame marker shows the pointing hand; nothing under the pointer leaves the default', () => {
     expect(sceneCursor(null, [[50, 50]], [52, 51])).toBe('pointer');
     expect(sceneCursor(null, [[50, 50]], [60, 60])).toBe('');
+  });
+});
+
+describe('the bone tools outside the Camera view (05 line 967; design note 13 §2)', () => {
+  it('show the tool unavailable in the Top and Side views only', () => {
+    for (const tool of [
+      'boneCreate',
+      'boneSetup',
+      'boneManipulate',
+      'boneInverse',
+      'boneForward',
+      'boneInfluence',
+      'boneParent',
+    ]) {
+      expect(boneToolUnavailable('top', tool)).toBe(true);
+      expect(boneToolUnavailable('side', tool)).toBe(true);
+      expect(boneToolUnavailable('camera', tool)).toBe(false);
+    }
+    expect(boneToolUnavailable('top', 'transform')).toBe(false);
   });
 });

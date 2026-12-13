@@ -21,6 +21,12 @@ function handleCursor(kind: 'corner' | 'side' | 'skew', i: number): string {
   return i % 2 === 0 ? 'ew-resize' : 'ns-resize';
 }
 
+/** The bone tools act in the Camera view only (05 line 967; design note 13 §2): in the Top and Side views the cursor
+ *  shows the tool unavailable (a press there does nothing: the kernel refuses it). */
+export function boneToolUnavailable(viewType: string, tool: string): boolean {
+  return (viewType === 'top' || viewType === 'side') && tool.startsWith('bone');
+}
+
 /**
  * The cursor over `p` (view pixels): `furniture` is the answer's (null without a selection), `markers` the frame
  * markers in view pixels. '' leaves the canvas's default.
