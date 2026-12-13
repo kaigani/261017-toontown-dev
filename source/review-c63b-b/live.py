@@ -60,6 +60,33 @@ async def test(t,n):
    opts=js('[...'+el(ident)+'.options].map(e=>e.value)');click(ident);old.key(0x24)
    for _ in range(opts.index(value)):old.key(0x28)
    old.key(0x0d);time.sleep(.35)
+  def native_menu(path):
+   h=D.front();handle=D.u32.GetMenu(h)
+   for label in path:
+    labels=D.menu_labels(handle);i=labels.index(label);r=D.wintypes.RECT()
+    if not D.u32.GetMenuItemRect(h,handle,i,ctypes.byref(r)):raise RuntimeError('native menu rectangle missing '+label)
+    o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o));move(((r.left+r.right)/2-o.x)/ratio,((r.top+r.bottom)/2-o.y)/ratio);button(True);button(False);time.sleep(.15);handle=D.u32.GetSubMenu(handle,i)
+  def native_capture(label):
+   from PIL import ImageGrab
+   r=D.wintypes.RECT();D.u32.GetWindowRect(D.front(),ctypes.byref(r));im=ImageGrab.grab(bbox=(r.left,r.top,r.right,r.bottom));im.save(OUT/f'step{n}-{label}.png',optimize=True)
+  async def manual():
+   control=B.RUNTIME/'control.json'
+   if control.exists():control.unlink()
+   print('MANUAL READY',flush=True)
+   end=time.monotonic()+180
+   while time.monotonic()<end:
+    if control.exists():
+     actions=json.loads(control.read_text());control.unlink()
+     for a in actions:
+      if 'click' in a:move(*a['click']);button(True);button(False)
+      if 'key' in a:old.key(*a['key'])
+      if 'text' in a:old.text(a['text'])
+      if 'field' in a:typeval(*a['field'])
+      await asyncio.sleep(.15)
+     native_capture('manual');print('MANUAL ACTIONS DONE',flush=True)
+     if any(a.get('done') for a in actions):return
+    await asyncio.sleep(.2)
+   raise RuntimeError('manual control deadline')
   def drag(a,b):
    move(*a);button(True)
    for k in range(1,13):move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
@@ -112,7 +139,12 @@ async def test(t,n):
   elif n==10:
    await select('sk');rec('skeletonFields',fields());await shot('skeleton-page')
   elif n==11:
-   await select('sk');await shot('before','cameraView.canvas');click('properties.skeleton.boneColour');rec('colourDialog',js('document.body.innerText'));await shot('colour-dialog')
+   await select('sk');await state('before colour');await shot('before','cameraView.canvas');click('properties.skeleton.boneColour');await asyncio.sleep(.7);click('properties.skeleton.boneColour');await asyncio.sleep(.4)
+   r=rect('properties.skeleton.boneColour');native_capture('colour-dialog')
+   # Picker above its swatch: switch RGB -> HSL -> Hex, then one complete colour.
+   for _ in range(2):move(r['x']+199,r['y']-23);button(True);button(False);await asyncio.sleep(.15)
+   move(r['x']+110,r['y']-56);button(True);button(False);old.key(0x41,0x11);old.text('#ff0000');old.key(0x0d);old.key(0x1b);await asyncio.sleep(.5)
+   await state('red');await shot('red','cameraView.canvas');native_capture('red-native');rec('focusBeforeUndo',js('({tag:document.activeElement.tagName,id:document.activeElement.dataset.ttId})'));click(row('sk')+'.label');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo');await shot('undo','cameraView.canvas');rec('colourHistory',await c('edit.history.get',{'offset':12,'limit':20}))
   elif n==12:
    await c('anim.bone.influence.set',{'boneId':ids['Arm'],'type':'elliptical','lengthRadius':1.5,'widthRadius':.7});await select('sk');await shot('before','cameraView.canvas')
    for f in ('showBones','showRoot','showInfluence'):
@@ -122,18 +154,23 @@ async def test(t,n):
    for label in ('off','on'):
     click('properties.skeleton.deformationEnabled');await state(label);await shot(label,'cameraView.canvas')
   elif n==14:
-   await select('sk');rec('transformControls',fields());await shot('before','cameraView.canvas')
+   await select('sk');await state('before transform');rec('nodeBefore',await c('anim.node.get',{'nodeId':ids['sk']}));await shot('before','cameraView.canvas');typeval('properties.skeleton.rotation',30);await state('rotated');rec('nodeAfter',await c('anim.node.get',{'nodeId':ids['sk']}));await shot('rotated','cameraView.canvas');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
   elif n in (15,16):
    await frame(5 if n==15 else 1);await select('sk');await state('before action');click('properties.skeleton.'+('restPoseFrame' if n==15 else 'restPoseAll'));await state('copied');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
-  elif n==17:rec('menu setup','pending')
+  elif n==17:
+   for name in ('Hand','Bob'):
+    await select(name);native_menu(['Animation','Select Skeleton Root']);await asyncio.sleep(.4);rec('selection from '+name,await c('edit.selection.get',{'context':'staging'}))
+   await select('Background');native_menu(['Animation']);rec('backgroundItemEnabled',D.native_enabled(['Animation','Select Skeleton Root']));old.key(0x1b)
   elif n==18:
-   await select('Arm');await state('before delete');click(row('Arm'),True);rec('rowMenu',fields('timeline.'));await shot('row-menu')
+   await select('Arm');await state('before delete');click(row('Arm'),True);rec('rowMenu',fields('timeline.rowMenu'));await shot('row-menu');click('timeline.rowMenu.timeline.row.delete');await asyncio.sleep(.5);await state('deleted');rec('elementsAfter',await c('element.list',{}));old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
   elif n==19:
    await state('before drop');drag(point(row('Leg')),point(row('Hand')));await state('dropped');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
   elif n==20:
-   rec('rows',await c('timeline.rows.list',{}));rec('timeline',fields('timeline.'))
+   rig=out['checks'][0]['rig'];drag(point(row('Background')+'.label'),point(row(rig['skinGroupId'])+'.label'));await state('Background in skin')
+   # Outside target before the first top-level row: left of all indentation.
+   a=point(row('Bob')+'.label');r=rect(row('sk'));drag(a,[r['x']+5,r['y']+1]);await state('Bob out');await frame(12);await shot('bar-out','cameraView.canvas');rec('rows',await c('timeline.rows.list',{}))
   elif n==21:
-   rec('timeline',fields('timeline.'))
+   click(row('sk')+'.collapsed');rec('rows',await c('timeline.rows.list',{}));rec('tracks',fields('timeline.tracks'));await shot('collapsed','timeline')
   elif n==24:
    await state('before detach');rec('detach',await c('anim.hierarchy.detach',{'nodeIds':[ids['Hand']]}));await state('detached');await shot('detached','cameraView.canvas')
   elif n==25:rec('regression','pending')

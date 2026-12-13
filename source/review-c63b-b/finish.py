@@ -38,6 +38,12 @@ elif n==9:
  text='Real Function editor button opens visible editor on Hand, Rotation.\n   Editor state and visible channel controls recorded. step9.json.'
 elif n==10:
  text='Real Body row click shows name/start/duration, loops, Velocity,\n   bone colour, all four Show switches, quality/deformation, static transform,\n   pivot/apply, Constant Z, orient and both rest actions. step10.json.'
+elif n==11:
+ print([(k,v['rig']['boneColour'],v['history']['position']) for k,v in s.items()])
+ assert s['red']['rig']['boneColour'].lower() in ('#ff0000','#ff0000ff')
+ assert s['red']['history']['position']==s['before colour']['history']['position']+6
+ assert s['undo']['history']['position']==s['red']['history']['position']-1
+ text='Real swatch and native Hex #ff0000 draw red bones, read agrees.\n   Finding 01: six undo steps; after moving focus, one real Undo gives\n   #0FF000FF, not the original preference colour. step11.json and captures.'
 else:raise RuntimeError('author completion for step '+str(n))
 p=R/'reviews/M6-C6.3b-review-r1-live-b.md';body=p.read_text();body=body.replace('## Not covered',f'{n}. DONE - '+text+'\n\n## Not covered');p.write_text(body,encoding='utf-8',newline='\n')
 print(text)

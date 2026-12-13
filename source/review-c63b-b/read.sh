@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 set -e
-rg -n 'id:|rotation|static' desktop/src/panels/TransformFields.tsx
-rg -n 'drop|skin' scripts/c51b-timing-three-way.py
+rg -n -i 'undo|continuous|gesture|colour picker' '/c/Users/kaiga/Documents/SYNC/261017 toontown/spec/01_application_shell.md'
