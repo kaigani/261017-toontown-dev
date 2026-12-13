@@ -17,7 +17,10 @@ proposal, not a stop"; a stop is only for a guess that would cost more than an h
 - **Built locally, not pushed:** one rule for every path of a gridded skin. A stroke's centre line and the outline's
   ring are split at the grid lines as a fill's ring is, so the fill's edge, the line and the outline pass through the
   same deformed points. A builder test (`c63b_fill_grid`, the outline has a vertex at every crossing; 28 of 30 missing
-  without the rule) passes, as do the window fixtures and the c33 golden, re-recorded.
+  without the rule) passes, as do the window fixtures and the c33 golden, re-recorded. On a release build with the
+  rule, the raster's bar case passes on both back ends at medium and highest (worst 2 pixels both ways; its outline
+  pixels found at 16 levels, design note 12 §13); the same judgement on the build without the rule fails medium by
+  13 pixels, and the review's step 20 captures by 26.
 - **The conflict:** `c63b_r2_surfaces.rs` (headless reviewer, F-139: must pass unchanged) case 09b,
   `case09b_filled_rectangle_outline`, defines the outline as the polyline through the path's samples alone, and
   asserts every outline vertex within 0.002 unit of those chords. The crossings lie on the deformed edge, off the
