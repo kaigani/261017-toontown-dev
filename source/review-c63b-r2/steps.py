@@ -138,8 +138,15 @@ async def run(env):
   clickat(point(row('sk')+'.label'),True);rec('menu',fields('timeline.rowMenu'));s.click('timeline.rowMenu.timeline.row.delete');await asyncio.sleep(.5);rec('afterDelete',await c('element.list',{}));await s.shot('deleted')
   s.old.key(0x5a,0x11);await asyncio.sleep(.5);rec('restored',await c('element.list',{}))
   expand();s.click(row('sk')+'.label');s.hold(0x10,True);s.click(row('Arm')+'.label');s.hold(0x10,False);rec('skeletonArmSelection',await c('edit.selection.get',{'context':'staging'}))
-  # Empty camera click would clear selection; focus its native canvas without a press.
-  s.js(el('cameraView.canvas')+'.focus()');rec('deleteFocus',s.js('document.activeElement.dataset.ttId'));s.old.key(0x2e);await asyncio.sleep(.5);rec('afterKeyDelete',await c('element.list',{}));s.old.key(0x5a,0x11);await asyncio.sleep(.5);rec('keyRestored',await c('element.list',{}))
+  # Shift-Tab changes focus by real input while preserving the selected rows.
+  focus=[]
+  for _ in range(120):
+   active=s.js('document.activeElement.dataset.ttId');focus.append(active)
+   if active=='cameraView.canvas':break
+   s.old.key(0x09,0x10)
+  rec('deleteFocusTraversal',focus);rec('deleteFocus',s.js('document.activeElement.dataset.ttId'))
+  if focus[-1]!='cameraView.canvas':raise RuntimeError('Camera focus not reachable after 120 real Shift-Tab keys')
+  s.old.key(0x2e);await asyncio.sleep(.5);rec('afterKeyDelete',await c('element.list',{}));s.old.key(0x5a,0x11);await asyncio.sleep(.5);rec('keyRestored',await c('element.list',{}))
  elif n==22:
   expand()
   async def rowdrag(name):
