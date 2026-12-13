@@ -246,8 +246,12 @@ async def test(t, n):
         elif n==22:
             for f,v in [(1,0),(12,90),(24,0)]:await c('anim.bone.pose.set',{'frame':f,'bones':[{'boneId':ids['Hand'],'rotation':v}]})
             await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await frame(1);await tool('boneManipulate');p=[20,20];await drag(p,p);record('keymap',await c('keymap.list',{}));old.key(0x0d)
-            for k in range(3):await asyncio.sleep(.5);await shot('playing'+str(k));record('playing'+str(k),await c('app.state.get',{}))
-            old.key(0x0d);await asyncio.sleep(.4);await compare('stopped')
+            started=time.monotonic()
+            for k in range(3):
+                await asyncio.sleep(max(0,started+.05+.5*k-time.monotonic()))
+                record('captureSeconds'+str(k),time.monotonic()-started)
+                await shot('playing'+str(k));record('playing'+str(k),await c('app.state.get',{}));record('playback'+str(k),await c('playback.state.get',{}))
+            old.key(0x0d,0x10);await asyncio.sleep(.4);record('stoppedPlayback',await c('playback.state.get',{}));await compare('stopped')
         await state('final')
     except Exception as e:
         out['error']=type(e).__name__+': '+str(e)
