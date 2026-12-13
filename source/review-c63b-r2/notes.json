@@ -8,7 +8,7 @@
  "7":"DONE - Arm has a round tip and square root; Hand has a round tip and no root square. Scale also has a round tip.",
  "8":"DONE - Influence draws the ellipse, bounding box and handles with Show influence off. Expected diameter is 240 by 112 pixels at 80 pixels/field. Handle drag follows while held.",
  "9":"DONE - Bone creator press in the selected Top-view box changes neither the held picture nor state after release.",
- "10":"DONE - Alt alone activates the native menu baseline. Alt-drag release leaves it inactive; the next standalone Alt activates it again.",
+ "10":"DONE - Finding C63B-R2L-02: Alt alone activates the native menu baseline and Alt-drag correctly leaves it inactive, but the next standalone Alt fails to activate it, including after one second.",
  "11":"DONE - Automatic skeleton occupies Bob's hierarchy index between Above and Below. Bob joins its skin group; default names are Bone 1 and Bone 2.",
  "12":"DONE - Arm-to-Finger cycle gesture leaves hierarchy and history unchanged and gives a readable status refusal.",
  "13":"DONE - Length accepts 0.0105 fields and 0.03 centimetres, refuses 0.01 fields and 0.02 centimetres with inline text and restored field.",

@@ -84,17 +84,19 @@ async def run(env):
   q=s.canvas('topView');rec('topBefore',q);r=s.rect('topView.canvas');a=[r['width']/2,r['height']/2]
   await s.shot('before');await rawdrag(a,[a[0]+60,a[1]-30],'top','topView');rec('topAfter',s.canvas('topView'))
  elif n==10:
+  s.js('window.reviewKeys=[];for(let k of ["keydown","keyup"])document.addEventListener(k,e=>{window.reviewKeys.push({type:e.type,key:e.key,alt:e.altKey,trusted:e.isTrusted,prevented:e.defaultPrevented});},true)')
   s.old.key(0x12);rec('altAloneBaseline',menu_state());s.old.key(0x1b);rec('baselineMenuClosed',menu_state())
   await s.tool('boneCreate');a=s.body('Leg');a=[a[0]+45,a[1]+30]
   await s.drag(a,[a[0]+50,a[1]-30],0x12);rec('afterAltDragMenu',menu_state())
-  s.old.key(0x12);rec('nextAltAloneMenu',menu_state());s.old.key(0x1b);rec('finalMenu',menu_state())
+  s.old.key(0x12);rec('nextAltAloneMenu',menu_state());await asyncio.sleep(1);rec('nextAltSettledMenu',menu_state());rec('altKeys',s.js('window.reviewKeys'));s.old.key(0x1b);rec('finalMenu',menu_state())
  elif n==11:
-  await c('anim.skeleton.delete',{'skeletonIds':[ids['sk']]})
+  await c('anim.skeleton.delete',{'skeletonId':ids['sk'],'keepSkin':True})
   for e in (await c('element.list',{}))['elements']:
-   if e['name']!='Bob':await c('element.delete',{'elementIds':[e['id']]})
+   if e['name']!='Bob' and e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
   ids['Below']=(await c('element.create',{'type':'drawing','name':'Below'}))['elementIds'][0]
   ids['Above']=(await c('element.create',{'type':'drawing','name':'Above'}))['elementIds'][0]
-  # New elements prepend; moving Above before Bob establishes the stated order.
+  all_els=(await c('element.list',{}))['elements'];rest=[e['id'] for e in all_els if not e.get('parentId') and e['id'] not in (ids['Above'],ids['Bob'],ids['Below'])]
+  await c('element.order.set',{'order':'timeline','elementIds':[ids['Above'],ids['Bob'],ids['Below']]+rest})
   rec('beforeOrder',await c('element.list',{}))
   await c('app.context.set',{'elementId':ids['Bob']});await c('edit.selection.set',{'context':'staging','ids':[ids['Bob']]});await s.tool('boneCreate')
   r=s.rect('cameraView.canvas');x,y=r['width']/2,r['height']/2
