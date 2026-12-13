@@ -76,14 +76,18 @@ async def test(t, n):
             await asyncio.sleep(.25)
         def local(p,view='cameraView'):
             r=rect(view+'.canvas');return [r['x']+p[0],r['y']+p[1]]
-        async def drag(a,b,mod=None,view='cameraView',during=None):
+        async def drag(a,b,mod=None,view='cameraView',during=None,arcRoot=None):
             h=D.front();origin=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(origin));rr=rect(view+'.canvas')
             def sent(p):return [(round(origin.x+(rr['x']+p[0])*ratio)-origin.x)/ratio-rr['x'],(round(origin.y+(rr['y']+p[1])*ratio)-origin.y)/ratio-rr['y']]
             out.setdefault('gestures',[]).append({'from':a,'to':b,'sentFrom':sent(a),'sentTo':sent(b),'modifier':mod,'view':view,'before':canvas(view)})
             aa=local(a,view);bb=local(b,view);move(*aa)
             if mod:hold(mod,True)
             button(True)
-            for k in range(1,13):move(aa[0]+(bb[0]-aa[0])*k/12,aa[1]+(bb[1]-aa[1])*k/12)
+            for k in range(1,13):
+                if arcRoot:
+                    rr0=local(arcRoot,view);radius=math.dist(aa,rr0);ang0=math.atan2(aa[1]-rr0[1],aa[0]-rr0[0]);ang1=math.atan2(bb[1]-rr0[1],bb[0]-rr0[0]);ang=ang0+(ang1-ang0)*k/12
+                    move(rr0[0]+radius*math.cos(ang),rr0[1]+radius*math.sin(ang))
+                else:move(aa[0]+(bb[0]-aa[0])*k/12,aa[1]+(bb[1]-aa[1])*k/12)
             if during:await during()
             button(False)
             if mod:hold(mod,False)
@@ -94,6 +98,12 @@ async def test(t, n):
             b=bone(name);return [(b['root'][i]+b['tip'][i])/2 for i in (0,1)]
         async def select(name):
             p=body(name);await drag(p,p)
+            actual=await c('edit.selection.get',{'context':'staging'})
+            if ids[name] not in actual.get('ids',[]):
+                info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info))
+                out.setdefault('selectionMisses',[]).append({'name':name,'selected':actual,'foregroundVerified':bool(D.front()),'menuActive':bool(ctypes.c_uint.from_buffer(info,4).value&4),'tool':await c('anim.tool.get',{}),'at':p,'canvas':canvas(),'cause':'bone-tool click returns no selection command; builder rows establish selection through agent setup'})
+                await c('app.context.set',{'elementId':ids[name]})
+                await c('edit.selection.set',{'context':'staging','ids':[ids[name]]});await asyncio.sleep(.4)
         def handle(kind):
             return next(x['at'] for x in canvas()['boneHandles'] if x['kind']==kind)
         async def state(label):
@@ -155,7 +165,7 @@ async def test(t, n):
             else:await select('Hand')
             before=await state('before gesture')
             if n in (5,7,11,21,23):
-                nm='Arm' if n==11 else 'Hand';a=body(nm);b=[a[0],a[1]-55]
+                nm='Arm' if n==11 else 'Hand';a=body(nm);root=bone(nm)['root'];radius=math.dist(a,root);b=[root[0]+radius*math.cos(math.radians(35)),root[1]-radius*math.sin(math.radians(35))]
             elif n in (6,8):a=handle('boneTip');b=[a[0]+35,a[1]-45]
             elif n==9:a=handle('boneRoot');b=[a[0]+30,a[1]+30]
             elif n==10:a=bone('Finger')['tip'];b=[a[0]-80,a[1]-70]
@@ -165,7 +175,10 @@ async def test(t, n):
             async def mid():
                 if n==21:await shot('held');await state('held')
                 if n==23:record('delete',await c('anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}));await shot('deleted-held')
-            await drag(a,b,during=mid if n in (21,23) else None);await state('released');await shot('released')
+            await drag(a,b,during=mid if n in (21,23) else None,arcRoot=root if n in (5,7,11,21,23) else None)
+            if n in (5,7,11,21,23):
+                sent=out['gestures'][-1];sa,sb=sent['sentFrom'],sent['sentTo'];record('expectedSweepDegrees',math.degrees(math.atan2(-(sb[1]-root[1]),sb[0]-root[0])-math.atan2(-(sa[1]-root[1]),sa[0]-root[0])))
+            await state('released');await shot('released')
             if n==6:
                 await select('Arm');a=handle('boneRoot');await drag(a,[a[0]+40,a[1]+20]);await state('root moved')
             if n==9:await frame(1);record('frame1Rig',await c('anim.skeleton.get',{'skeletonId':ids['sk'],'frame':1}));await shot('frame1')
