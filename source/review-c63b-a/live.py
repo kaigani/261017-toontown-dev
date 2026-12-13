@@ -205,7 +205,12 @@ async def test(t, n):
         elif n==16:
             await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['topView'],'current':'topView','size':500}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}});await asyncio.sleep(.8)
             for nm in ('boneManipulate','boneCreate'):
-                await tool(nm);r=rect('topView.canvas');a=[r['width']*.4,r['height']/2];b=[a[0]+100,a[1]-40];move(*local(a,'topView'));record(nm+'Cursor',js('getComputedStyle(document.querySelector("[data-tt-id=\\"topView.canvas\\"]")).cursor'));await state(nm+' before');await drag(a,b,view='topView');await state(nm+' after');record(nm+'Top',canvas('topView'));await shot(nm)
+                await tool(nm)
+                r=rect('topView.canvas');a=[r['width']*.4,r['height']/2];b=[a[0]+100,a[1]-40]
+                at=local(a,'topView');move(*at);await asyncio.sleep(.2)
+                record(nm+'Cursor',js('(()=>{let e=document.elementFromPoint('+str(at[0])+','+str(at[1])+');return {tag:e.tagName,id:e.dataset.ttId,cursor:getComputedStyle(e).cursor}})()'))
+                await state(nm+' before');await shot(nm+'-before')
+                await drag(a,b,view='topView');await state(nm+' after');record(nm+'Top',canvas('topView'));await shot(nm)
         elif n==17:
             await tool('boneManipulate');await select('Hand');await c('element.lock.set',{'elementIds':[ids['Hand']],'locked':True});await state('locked Hand');a=body('Hand');await drag(a,[a[0],a[1]-40]);await state('locked Hand dragged')
             await c('element.lock.set',{'elementIds':[ids['Hand']],'locked':False});await drag(a,[a[0],a[1]-40]);await state('unlocked Hand dragged')
