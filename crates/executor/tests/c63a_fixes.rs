@@ -153,11 +153,21 @@ fn forward_natural_movement_with_no_change_keys_nothing() {
     assert_eq!(before, after, "no bone keyed");
 }
 
-/// The skin payload of skin element `el`, decoded.
+/// The skin payload of skin element `el`, decoded (after its preparation job, when one runs: `canvas.pending`).
 fn payload(h: &ExecutorHandle, el: &str) -> tt_render::skin::SkinPayload {
     let e = h.canvas_skin("cameraView", el, "0000000000000000", 0).unwrap_err();
     let st = e.details["stamp"].as_str().unwrap().to_owned();
-    tt_render::skin::decode_skin(&h.canvas_skin("cameraView", el, &st, 0).unwrap()).unwrap()
+    let bytes = match h.canvas_skin("cameraView", el, &st, 0) {
+        Ok(b) => b,
+        Err(err) => {
+            assert_eq!(err.code, "canvas.pending", "{err:?}");
+            let r =
+                h.jobs().wait(err.details["jobId"].as_str().unwrap(), std::time::Duration::from_secs(110)).unwrap().0;
+            assert_eq!(r.state, tt_executor::JobState::Succeeded, "{r:?}");
+            h.canvas_skin("cameraView", el, &st, 0).unwrap()
+        }
+    };
+    tt_render::skin::decode_skin(&bytes).unwrap()
 }
 
 /// F-118 item 2: `anim.skeleton.skin.add` of an element in another skeleton's skin moves it there; one undo step
@@ -205,14 +215,36 @@ fn edit_delete_of_a_root_bone_is_anim_bone_delete() {
 }
 
 /// F-118 item 3 (05 lines 956-957: "samples per Bézier segment by the skeleton's vector quality: low 4, medium 8
-/// (default), high 16, highest 32"): the payload of a skinned square (four segments) holds 4 × n fill vertices.
+/// (default), high 16, highest 32"): the payload of a skinned square (four segments) holds its 4 × n samples as fill
+/// vertices. The fill is also cut by the skin's fill grid (F-138 item 1, design note 12 §13: lines at the multiples of
+/// the bounds' side over the grid divisions, 2 n here), which adds vertices where a side crosses a grid line. The square
+/// is placed off the grid, (−97, −97) to (103, 103), so its samples and the crossings differ: the fill's vertices on the
+/// square's sides away from the grid lines are exactly the 4 × n samples.
 #[test]
 fn the_vector_quality_sets_the_samples_per_segment_in_the_payload() {
     for (quality, n) in [("low", 4usize), ("medium", 8), ("high", 16), ("highest", 32)] {
         let h = fixture();
         clear(&h);
         let (c, _) = solids(&h, 1)[0].clone();
-        let sq = square(&h, "Square", 100.0, &c);
+        let sq =
+            ok(&h, "element.create", json!({ "type": "drawing", "name": "Square", "sceneId": INTRO }))["elementIds"][0]
+                .as_str()
+                .unwrap()
+                .to_owned();
+        let (lo, hi) = (-97.0, 103.0);
+        ok(
+            &h,
+            "draw.rectangle.add",
+            json!({ "elementId": sq, "frame": 1, "from": {"x": lo, "y": lo}, "to": {"x": hi, "y": hi}, "layer": "new" }),
+        );
+        let d = drawing_at(&h, &sq, 1);
+        ok(&h, "colour.paint.apply", json!({ "drawingId": d, "points": [{"x": 3, "y": 3}], "colourId": c }));
+        let name = get(&h, &d)["name"].as_str().unwrap().to_owned();
+        ok(
+            &h,
+            "xsheet.exposures.set",
+            json!({ "columns": [{ "elementId": sq, "from": 1, "to": 48, "exposures": [{ "drawing": name, "from": 1, "to": 48 }] }] }),
+        );
         let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [sq]}))["skeletonId"]
             .as_str()
             .unwrap()
@@ -220,7 +252,7 @@ fn the_vector_quality_sets_the_samples_per_segment_in_the_payload() {
         ok(&h, "anim.bone.create", json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 1, "y": 0}}));
         ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "vectorQuality": quality}));
         let p = payload(&h, &sq);
-        let fill: usize = p
+        let fill: Vec<[f64; 2]> = p
             .records
             .iter()
             .filter_map(|r| match r {
@@ -228,12 +260,51 @@ fn the_vector_quality_sets_the_samples_per_segment_in_the_payload() {
                 | tt_render::canvas::Record::Gradient { vertices, .. }
                     if vertices.iter().all(|v| v.flags & tt_render::canvas::VERTEX_STROKE == 0) =>
                 {
-                    Some(vertices.len())
+                    Some(vertices.iter().map(|v| [f64::from(v.x), f64::from(v.y)]).collect::<Vec<_>>())
                 }
                 _ => None,
             })
-            .sum();
-        assert_eq!(fill, 4 * n, "{quality}: 4 segments of {n} samples");
+            .flatten()
+            .collect();
+        let cell = (hi - lo) / (2 * n) as f64;
+        let on_grid = |v: f64| ((v / cell) - (v / cell).round()).abs() < 1e-4;
+        let side = |v: f64| (v - lo).abs() < 1e-3 || (v - hi).abs() < 1e-3;
+        // The fill's distinct vertices on a side, away from the grid lines crossing it.
+        let mut found: Vec<[f64; 2]> = Vec::new();
+        for q in &fill {
+            let along = if side(q[0]) {
+                Some(q[1])
+            } else if side(q[1]) {
+                Some(q[0])
+            } else {
+                None
+            };
+            if along.is_some_and(|a| !on_grid(a)) && !found.iter().any(|f| (f[0] - q[0]).hypot(f[1] - q[1]) < 1e-3) {
+                found.push(*q);
+            }
+        }
+        // The samples: each side from corner to corner at t = k / n (corners included).
+        let corners = [[lo, lo], [hi, lo], [hi, hi], [lo, hi]];
+        let mut samples: Vec<[f64; 2]> = Vec::new();
+        for (i, a) in corners.iter().enumerate() {
+            let b = corners[(i + 1) % 4];
+            for k in 0..n {
+                let t = k as f64 / n as f64;
+                samples.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+            }
+        }
+        assert_eq!(samples.len(), 4 * n);
+        for s_ in &samples {
+            assert!(
+                found.iter().any(|f| (f[0] - s_[0]).hypot(f[1] - s_[1]) < 1e-3),
+                "{quality}: the sample {s_:?} is a fill vertex"
+            );
+        }
+        assert_eq!(found.len(), 4 * n, "{quality}: 4 segments of {n} samples, and no other vertex off the grid lines");
+        assert!(
+            fill.iter().all(|q| q[0] >= lo - 1e-3 && q[0] <= hi + 1e-3 && q[1] >= lo - 1e-3 && q[1] <= hi + 1e-3),
+            "{quality}: every fill vertex in the square"
+        );
     }
 }
 

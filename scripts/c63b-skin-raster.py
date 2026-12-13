@@ -634,15 +634,16 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
             sk = (await cmd("anim.skeleton.create", {"skinIds": [bar]})).get("skeletonId")
             parent = None
             hand = None
-            for bone, root, tip in (("Arm", (-3, 0), (-1, 0)), ("Hand", None, (1, 0)), ("Finger", None, (3, 0)),
-                                    ("Leg", (0, -1.3), (0, -0.5))):
+            # Named "Bar …": the sample document has elements of its own named Arm and Hand (names are scene-wide).
+            for bone, root, tip in (("Bar Arm", (-3, 0), (-1, 0)), ("Bar Hand", None, (1, 0)),
+                                    ("Bar Finger", None, (3, 0)), ("Bar Leg", (0, -1.3), (0, -0.5))):
                 p = {"skeletonId": sk, "name": bone, "tip": {"x": tip[0], "y": tip[1]}}
                 if root is None:
                     p["parentBoneId"] = parent
                 else:
                     p["root"] = {"x": root[0], "y": root[1]}
                 parent = (await cmd("anim.bone.create", p)).get("boneId")
-                if bone == "Hand":
+                if bone == "Bar Hand":
                     hand = parent
             await cmd("anim.skeleton.set", {"skeletonId": sk, "showBones": False, "showRoot": False,
                                             "showTrack": False, "showInfluence": False})
