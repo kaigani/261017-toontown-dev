@@ -5,6 +5,24 @@ lines, where the details are), and pushed at once. An entry is removed when it i
 ledger of `reviews/M6-C6.1-plan.md`. Ruling F-69: a small choice is built on its proposal and recorded here as "built on the
 proposal, not a stop"; a stop is only for a guess that would cost more than an hour to undo.
 
+- **2026-12-13, C6.3 fix pass, F-125 and F-126's raster row (built on the proposal, not a stop).** The tolerances stand
+  as written: 2 levels, a 2-pixel band, 32 for the outline, 90 per cent. Three things in the row changed after its
+  first run on the release build. That run's images and JSON are kept in `reviews/evidence/M6-C6.3b-r2/raster-first-run/`.
+  - **The fold's colour difference is the pencil line.** At the bend the rectangle's folded side runs inside the
+    skin, so the colour test judged a line the two rasterisers antialias differently (34 to 49 levels; C6.3b's opaque
+    bends were reported at 43 to 51 with the fold fix nowhere in sight). With the stencil, translucent bends dropped
+    from 2,200-2,700 such pixels to the opaque bends' 230-290.
+  - **The band now covers the kernel's line too, and the line is judged on position** (every line pixel within 2 of
+    the other image's).
+  - **The line is 6 drawing units, not 2.** At 0.8 pixels the view drew it dotted where the fold thins it and the
+    kernel drew it faint. That is a sub-pixel feature neither resolves, with the positions alike.
+  - **The outline is judged against the kernel's line, not the skin's edge.** At the bend the outline correctly
+    follows the folded side inside the skin. At rest the selection box hides the outline's sides, so the selection's
+    marks, measured from a third capture with nothing selected, are left out with `tol` around them.
+  - **The outline wait now accepts the plain outline kept resident as the undeformed fallback**, which is not drawn.
+
+  Details: the script's docstring (`scripts/c63b-skin-raster.py`).
+
 - **2026-12-13, C6.3 fix pass, F-126 (built on the proposal, not a stop).** canvas-format §19.7 as first written drew a
   skin's outline entry undeformed while a new pose loads. During playback or a bone drag that flickers between
   undeformed and deformed at every pose. So the window keeps the last pose loaded until the new one arrives, as a
