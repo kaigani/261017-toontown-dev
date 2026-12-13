@@ -221,6 +221,42 @@ fn case04_and_05_adjacent_bone_counts_at_bound() {
     assert!(over.3["warnings"].as_array().unwrap().iter().any(|w| w["code"] == "render.skinTooLarge"));
     ok(&h, "anim.skeleton.set", json!({"skeletonId":s,"deformationEnabled":false}));
     assert_eq!(over.2, render(&h).2);
+    // Locate the export's adjacent passing/failing bone counts independently of
+    // the payload boundary: the two render paths have different point sets.
+    ok(&h, "anim.skeleton.set", json!({"skeletonId":s,"deformationEnabled":true}));
+    bs.push(extra);
+    let resize = |bs: &mut Vec<serde_json::Value>, target: usize| {
+        if bs.len() > target {
+            let gone = bs.split_off(target);
+            ok(&h, "anim.bone.delete", json!({"boneIds":gone}));
+        }
+        while bs.len() < target {
+            bs.push(bone(&h, &s, -3.0, 0.0));
+        }
+        let poses: Vec<_> = bs.iter().map(|b| json!({"boneId":b,"y":1})).collect();
+        ok(&h, "anim.bone.pose.set", json!({"frame":1,"bones":poses}));
+    };
+    let warned =
+        |r: &serde_json::Value| r["warnings"].as_array().unwrap().iter().any(|w| w["code"] == "render.skinTooLarge");
+    let (mut low, mut high) = (under / 4, bs.len());
+    while low + 1 < high {
+        let mid = (low + high) / 2;
+        resize(&mut bs, mid);
+        if warned(&render(&h).3) {
+            high = mid;
+        } else {
+            low = mid;
+        }
+    }
+    resize(&mut bs, low);
+    let last = render(&h);
+    assert!(!warned(&last.3));
+    assert!((y.saturating_sub(2)..=y + 2).any(|yy| {
+        (x.saturating_sub(2)..=x + 2).any(|xx| last.2[(yy * last.0 + xx) * 4..(yy * last.0 + xx) * 4 + 3] != [255; 3])
+    }));
+    resize(&mut bs, high);
+    assert!(warned(&render(&h).3));
+    println!("export adjacent boundary: {low} bones deformed, {high} bones refused");
     let memory = std::process::Command::new("powershell.exe")
         .args(["-NoProfile", "-Command", &format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id())])
         .output()
