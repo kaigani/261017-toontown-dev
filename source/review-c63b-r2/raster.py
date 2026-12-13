@@ -19,8 +19,8 @@ async def run_raster(s,rec):
  drawing=await c('draw.drawing.get',{'elementId':ids['Bob'],'frame':1});rec('oldDrawingKeys',list(drawing))
  await c('draw.object.delete',{'elementId':ids['Bob'],'frame':1,'ids':[x['id'] for x in drawing['nodes']]})
  await c('app.context.set',{'elementId':ids['Bob'],'frame':12})
- await c('draw.rectangle.add',{'elementId':ids['Bob'],'frame':1,'from':{'x':-300,'y':-30},'to':{'x':300,'y':30},'layer':'new','thickness':0,'colourId':'palette:"Default"/swatch:"Colour 2"'})
- await c('colour.paint.apply',{'elementId':ids['Bob'],'frame':1,'points':[{'x':0,'y':0}],'colourId':'palette:"Default"/swatch:"Colour 4"' if n==19 else 'palette:"Default"/swatch:"Colour 2"'})
+ await c('draw.rectangle.add',{'elementId':ids['Bob'],'frame':1,'from':{'x':-300,'y':-30},'to':{'x':300,'y':30},'layer':'new','thickness':0 if n==19 else 2,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+ await c('colour.paint.apply',{'elementId':ids['Bob'],'frame':1,'points':[{'x':0,'y':0}],'colourId':'palette:"Default"/swatch:"Colour 4"' if n==19 else 'palette:"Default"/swatch:"Colour 14"'})
  await c('anim.bone.pose.set',{'frame':12,'bones':[{'boneId':ids['Hand'],'rotation':130 if n==19 else 60}]})
  await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await c('tool.active.set',{'toolId':'grabber'});await c('view.zoom.set',{'viewId':'cameraView','zoom':.25});await asyncio.sleep(1)
  async def cap(label):return await s.shot(label,True)
@@ -55,7 +55,11 @@ async def run_raster(s,rec):
   def white(px):return tuple(round(px[k]*px[3]/255+255*(1-px[3]/255)) for k in range(3))
   samples=[{'at':p,'view':white(im.getpixel(p)),'export':white(ki.getpixel(p))} for p in chosen];ref=white(im.getpixel(reference));rec('overlapSamples',samples);rec('singleReference',{'at':reference,'view':ref});rec('maxViewExportDiff',max(abs(v['view'][k]-v['export'][k]) for v in samples for k in range(3)));rec('maxOverlapDarkening',max(ref[k]-v['view'][k] for v in samples for k in range(3)))
  else:
-  await c('edit.selection.set',{'context':'staging','ids':[ids['Bob']]});await c('drawAid.selectionDisplay.set',{'boxHighlighting':True,'outlineOnSelection':True});await asyncio.sleep(1);on=await cap('outline-on')
+  await c('edit.selection.set',{'context':'staging','ids':[ids['Bob']]});await c('drawAid.selectionDisplay.set',{'boxHighlighting':True,'outlineOnSelection':True})
+  for _ in range(60):
+   if any('#outline:' in d['id'] for d in s.canvas().get('drawings',[])):break
+   await asyncio.sleep(.1)
+  await asyncio.sleep(.5);rec('outlineOnCanvas',s.canvas());on=await cap('outline-on')
   await c('drawAid.selectionDisplay.set',{'outlineOnSelection':False});await asyncio.sleep(.5);off=await cap('outline-off')
   a=Image.open(io.BytesIO(on)).convert('RGB');b=Image.open(io.BytesIO(off)).convert('RGB');outline=[]
   for y in range(h):
@@ -64,9 +68,9 @@ async def run_raster(s,rec):
   # Export boundary is independently the transition from nonzero skin alpha to
   # empty pixels. Choose ten spaced points on the upper bent boundary, away from joint.
   edge=[]
-  for x in range(w//2+8,w-5):
-   ys=[y for y in range(3,h-3) if ki.getpixel((x,y))[3]>200 and min(ki.getpixel((x,y))[:3])<100]
-   if ys:edge.append((x,min(ys)))
+  for x in range(w//2-20,w-5):
+   ys=[y for y in range(3,h-3) if ki.getpixel((x,y))[3]>200 and min(ki.getpixel((x,y))[:3])<240]
+   if ys and min(ys)>8:edge.append((x,min(ys)))
   chosen=[edge[round(i*(len(edge)-1)/9)] for i in range(10)] if len(edge)>=10 else []
   distances=[{'at':p,'distance':min((math.dist(p,q) for q in outline),default=9999)} for p in chosen];rec('outlinePixelCount',len(outline));rec('bentEdgeSamples',distances);rec('maxOutlineDistance',max((v['distance'] for v in distances),default=9999))
   await c('drawAid.selectionDisplay.set',{'outlineOnSelection':True});await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':True});await s.tool('boneManipulate');await s.select('Hand')

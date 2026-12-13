@@ -11,3 +11,10 @@ Reproduce: fresh launch, real Alt press/release establishes active native menu, 
 Observed twice in fresh launches: native menu inactive after drag as required, but still inactive after the standalone Alt and after a one-second settle. Trusted event log shows that standalone Alt key-up was not default-prevented, so this is the observed native result, not a claim that the guard consumed that event.
 Expected: the standalone Alt activates the menu as it did in this launch's baseline.
 Evidence: step10.json (native GUI flags, trusted keys, gesture and baseline).
+
+C63B-R2L-03 - P2 - The deformed outline diverges from the filled skin edge.
+Requirement: ruling F-126 applies the skin deformation to its outline display form; 05_scene_planning.md:956 says "Vector drawings are discretised before deformation" without a display-form exception. The live brief's step 20 requires the outline within 3 pixels of the export's bent skin edge.
+Reproduce: stated rig, replace Bob's pencil bar with a six-field by 0.6-field rectangle, 2-du black boundary and grey fill; Hand rotation 60 at frame 12; bones hidden, Grabber chosen, zoom 0.25; select Bob and enable box highlighting plus Show outline on selection. Capture after the deformed outline entry is resident. Export the filled frame at 480x270; capture again with the outline off.
+Observed: the blue outline is bent, but lies inside the filled shape along the upper bent edge. Ten independently chosen export-edge points at x=220..254, y=43..9 have nearest outline distances 15.23, 13.89, 12.21, 11.18, 9.85, 8.49, 6.71, 5.83, 4.24 and 2.83 pixels. All are away from the joint, selection-box edges and crop boundary.
+Expected: the outline follows the same bent skin edge within 3 pixels. This reports a shape mismatch, not a claim that the outline stays at the rest pose.
+Evidence: step20.json, step20-outline-on.png, step20-outline-off.png, step20-export.png; independent measurement in source/review-c63b-r2/outline_measure.py.
