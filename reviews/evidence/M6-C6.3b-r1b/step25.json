@@ -1,0 +1,2188 @@
+{
+ "step": 25,
+ "checks": [
+  {
+   "label": "initial",
+   "rig": {
+    "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "boneGroupId": "el_01K7JJN801K1834ZPG3D8FMNDK",
+    "skinGroupId": "el_01K7JJN802FYPY30NMSTMXQT4Y",
+    "skinIds": [
+     "el_01K7JJN80020WJX093YECY7VGT"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN80076J4B91EFK9VWN1F",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-920de4",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:49:40.777Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-920de4",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:49:40.859Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN80076J4B91EFK9VWN1F"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone",
+     "tag": "DIV",
+     "title": ""
+    },
+    {
+     "id": "properties.element.name",
+     "tag": "SPAN",
+     "text": "Hand",
+     "title": ""
+    },
+    {
+     "id": "properties.element.start",
+     "tag": "SPAN",
+     "text": "1",
+     "title": ""
+    },
+    {
+     "id": "properties.element.duration",
+     "tag": "SPAN",
+     "text": "48",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.mode",
+     "tag": "P",
+     "text": "At frame 1",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.length",
+     "tag": "INPUT",
+     "text": "",
+     "value": "2",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.rotation",
+     "tag": "INPUT",
+     "text": "",
+     "value": "40",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influence",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType",
+     "tag": "SELECT",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.infinite",
+     "tag": "OPTION",
+     "text": "Infinite",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.elliptical",
+     "tag": "OPTION",
+     "text": "Elliptical",
+     "value": "elliptical",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.lengthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1.5",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.widthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0.7",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.region",
+     "tag": "SPAN",
+     "text": "None",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.regionClear",
+     "tag": "BUTTON",
+     "text": "Clear",
+     "value": "",
+     "disabled": true,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.functionEditor",
+     "tag": "BUTTON",
+     "text": "Function editor\u2026",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800BF99FEQ76VB8MSG6",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800HNG0987YAKYEZZNK#skin:el_01K7JJN80020WJX093YECY7VGT",
+      "rev": 5,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -22.99999999999997
+     ],
+     [
+      736,
+      355
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "root": [
+       232.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN80076J4B91EFK9VWN1F",
+      "root": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       94.00778771510761
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+      "root": [
+       400.00000000000006,
+       238.80000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       219.86670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 15995384,
+    "lastError": null
+   }
+  },
+  {
+   "label": "final",
+   "rig": {
+    "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "boneGroupId": "el_01K7JJN801K1834ZPG3D8FMNDK",
+    "skinGroupId": "el_01K7JJN802FYPY30NMSTMXQT4Y",
+    "skinIds": [
+     "el_01K7JJN80020WJX093YECY7VGT"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN80076J4B91EFK9VWN1F",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-920de4",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:49:40.777Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-920de4",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:49:40.859Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 19,
+    "cleanPosition": 0,
+    "total": 19
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800SCJDJDGMEH0YVVDF"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint",
+     "tag": "DIV",
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.owner",
+     "tag": "SPAN",
+     "text": "Regression Peg",
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.frame",
+     "tag": "INPUT",
+     "text": "",
+     "value": "6",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.lockInTime",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": true,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.constantSegment",
+     "tag": "INPUT",
+     "text": "",
+     "value": "on",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.position",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.x",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.y",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0.5 N",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.z",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.atFrame",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.rotation",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.scaleX",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.scaleY",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.pivotX",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.pivotY",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.tcb",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.tension",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.tension.value",
+     "tag": "OUTPUT",
+     "text": "0.00",
+     "value": "0.00",
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.continuity",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.continuity.value",
+     "tag": "OUTPUT",
+     "text": "0.00",
+     "value": "0.00",
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.bias",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.bias.value",
+     "tag": "OUTPUT",
+     "text": "0.00",
+     "value": "0.00",
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.addKey",
+     "tag": "BUTTON",
+     "text": "Add keyframe",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.addControl",
+     "tag": "BUTTON",
+     "text": "Add control point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.remove",
+     "tag": "BUTTON",
+     "text": "Remove",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.previous",
+     "tag": "BUTTON",
+     "text": "Previous",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.motionPoint.next",
+     "tag": "BUTTON",
+     "text": "Next",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800BF99FEQ76VB8MSG6",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800HNG0987YAKYEZZNK#skin:el_01K7JJN80020WJX093YECY7VGT",
+      "rev": 5,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN8009Q8S53DA0CPCYE41",
+      "rev": 18,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:motion",
+     "box": [
+      379.84000000000003,
+      207.44000000000003,
+      420.1600000000001,
+      214.16000000000003
+     ]
+    },
+    "motionPoints": [
+     {
+      "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+      "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN8004K1FBK2Z9C8NSGH1",
+      "kind": "key",
+      "frame": 1,
+      "at": [
+       366.40000000000003,
+       166.00000000000003
+      ]
+     },
+     {
+      "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+      "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN801PBNT45CVJGYB93E4",
+      "kind": "key",
+      "frame": 6,
+      "at": [
+       400.00000000000006,
+       138.00000000000003
+      ]
+     },
+     {
+      "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+      "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN802JG994PE3FNHSGJ96",
+      "kind": "key",
+      "frame": 12,
+      "at": [
+       433.6,
+       166.00000000000003
+      ]
+     }
+    ],
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -22.99999999999997
+     ],
+     [
+      736,
+      355
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+      "root": [
+       232.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN80076J4B91EFK9VWN1F",
+      "root": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       94.00778771510761
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+      "boneId": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+      "root": [
+       400.00000000000006,
+       238.80000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       219.86670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 3,
+    "residentDrawings": 3,
+    "residentBytes": 21308300,
+    "lastError": null
+   }
+  }
+ ],
+ "dpr": 1,
+ "dpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN80020WJX093YECY7VGT",
+  "Background": "el_01K7JJN800X96ZJQVQ771RFP4Z",
+  "sk": "el_01K7JJN800WFYRSVY7BMBV57XC",
+  "Arm": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+  "Hand": "el_01K7JJN80076J4B91EFK9VWN1F",
+  "Leg": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+  "Peg": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+  "Plain": "el_01K7JJN800J38JWHZ4MZXJZWSH"
+ },
+ "pegFields": [
+  {
+   "id": "properties.page.toolOptions",
+   "tag": "BUTTON",
+   "text": "Tool options",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.pen",
+   "tag": "BUTTON",
+   "text": "Pen",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.drawing",
+   "tag": "BUTTON",
+   "text": "Drawing",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.element",
+   "tag": "BUTTON",
+   "text": "Element",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.cells",
+   "tag": "BUTTON",
+   "text": "Cells",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.motionPoint",
+   "tag": "BUTTON",
+   "text": "Motion point",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg",
+   "tag": "DIV",
+   "title": ""
+  },
+  {
+   "id": "properties.element.name",
+   "tag": "SPAN",
+   "text": "Regression Peg",
+   "title": ""
+  },
+  {
+   "id": "properties.element.start",
+   "tag": "SPAN",
+   "text": "1",
+   "title": ""
+  },
+  {
+   "id": "properties.element.duration",
+   "tag": "SPAN",
+   "text": "48",
+   "title": ""
+  },
+  {
+   "id": "properties.peg.velocity",
+   "tag": "BUTTON",
+   "text": "Velocity\u2026",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.loops",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.constantZ",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.transformation",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.offsetEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.offsetEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.offsetNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.offsetNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.offsetFB",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.offsetFB.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Offset FB in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.rotation",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.rotation.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Rotation in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.skew",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.skew.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Skew in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.scaleEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.scaleEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Scale EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.scaleNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.scaleNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Scale NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.controls",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.keepProportions",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.useChildDrawingPivot",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.orientToPath",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotEW",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotEW.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Pivot EW in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.pivotNS",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotNS.function",
+   "tag": "BUTTON",
+   "text": "f(x)",
+   "value": "",
+   "disabled": true,
+   "title": "Edit Pivot NS in the function editor \u2014 arrives with M6 C6.2"
+  },
+  {
+   "id": "properties.peg.pivotAppliesTo",
+   "tag": "SELECT",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotAppliesTo.rotation",
+   "tag": "OPTION",
+   "text": "Rotation",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotAppliesTo.scaling",
+   "tag": "OPTION",
+   "text": "Scaling",
+   "value": "scaling",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.pivotAppliesTo.both",
+   "tag": "OPTION",
+   "text": "Both",
+   "value": "both",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.advanced",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.groupOnExport",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.peg.compositeForExportGroup",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  }
+ ],
+ "pegHistoryBefore": {
+  "entries": [
+   {
+    "index": 1,
+    "stepId": "u-1",
+    "label": "Delete Elements",
+    "source": "agent",
+    "agentSessionId": "s1-920de4",
+    "agentName": "mcp",
+    "time": "2026-12-13T15:49:40.777Z",
+    "objectCount": 4
+   }
+  ],
+  "position": 17,
+  "cleanPosition": 0,
+  "total": 17
+ },
+ "pegAfter": {
+  "id": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+  "kind": "peg",
+  "static": {
+   "position": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "rotation": 30.0,
+   "skew": 0.0,
+   "scale": {
+    "x": 1.0,
+    "y": 1.0
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "options": {
+   "role": "normal",
+   "deformable": false,
+   "keepProportions": false,
+   "orientToPath": false,
+   "lockDepth": false,
+   "pivotAppliesTo": "rotation",
+   "useChildDrawingPivot": false,
+   "groupOnExport": false,
+   "compositeForExportGroup": false
+  },
+  "channels": [],
+  "loop": {
+   "loops": 1,
+   "loopType": "count",
+   "positionLoop": "cycle",
+   "cycleLength": null
+  },
+  "parentId": null,
+  "childIds": []
+ },
+ "pegHistoryAfter": {
+  "entries": [
+   {
+    "index": 1,
+    "stepId": "u-1",
+    "label": "Delete Elements",
+    "source": "agent",
+    "agentSessionId": "s1-920de4",
+    "agentName": "mcp",
+    "time": "2026-12-13T15:49:40.777Z",
+    "objectCount": 4
+   }
+  ],
+  "position": 18,
+  "cleanPosition": 0,
+  "total": 18
+ },
+ "pegUndo": {
+  "id": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+  "kind": "peg",
+  "static": {
+   "position": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "rotation": 0.0,
+   "skew": 0.0,
+   "scale": {
+    "x": 1.0,
+    "y": 1.0
+   },
+   "pivot": {
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "options": {
+   "role": "normal",
+   "deformable": false,
+   "keepProportions": false,
+   "orientToPath": false,
+   "lockDepth": false,
+   "pivotAppliesTo": "rotation",
+   "useChildDrawingPivot": false,
+   "groupOnExport": false,
+   "compositeForExportGroup": false
+  },
+  "channels": [],
+  "loop": {
+   "loops": 1,
+   "loopType": "count",
+   "positionLoop": "cycle",
+   "cycleLength": null
+  },
+  "parentId": null,
+  "childIds": []
+ },
+ "plainAfterDrop": {
+  "id": "el_01K7JJN800J38JWHZ4MZXJZWSH",
+  "path": "scene:\"Scene-1\"/element:\"Plain\"",
+  "name": "Plain",
+  "elementType": "drawing",
+  "sceneId": "sc_01M9R1GX2M1VZ2ZQCEQ893CGNK",
+  "parentId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+  "childIds": [],
+  "depth": 1,
+  "timelineIndex": 1,
+  "xsheetIndex": 2,
+  "start": 1,
+  "duration": 48,
+  "loops": 1,
+  "annotation": false,
+  "role": "normal",
+  "deformable": false,
+  "visibleInScene": true,
+  "hiddenByParent": false,
+  "visibleInXsheet": true,
+  "locked": false,
+  "collapsed": false,
+  "markerColour": null,
+  "backgroundColour": null,
+  "effectiveMarkerColour": "#8FD98FFF",
+  "note": "",
+  "columnWidth": 80,
+  "cloneGroupId": null,
+  "cloneIds": [],
+  "drawingCount": 1,
+  "media": null
+ },
+ "rowsAfterDrop": {
+  "sceneId": "sc_01M9R1GX2M1VZ2ZQCEQ893CGNK",
+  "sceneLength": 48,
+  "currentFrame": 1,
+  "playbackRange": {
+   "mode": "auto",
+   "start": 1,
+   "end": 48
+  },
+  "rows": [
+   {
+    "elementId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+    "name": "Regression Peg",
+    "type": "peg",
+    "depth": 0,
+    "parentId": null,
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN800J38JWHZ4MZXJZWSH",
+    "name": "Plain",
+    "type": "drawing",
+    "depth": 1,
+    "parentId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "name": "Body",
+    "type": "skeleton",
+    "depth": 0,
+    "parentId": null,
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": [
+     12,
+     20
+    ]
+   },
+   {
+    "elementId": "el_01K7JJN801K1834ZPG3D8FMNDK",
+    "name": "Body-bones",
+    "type": "effectParameter",
+    "depth": 1,
+    "parentId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": [
+     12,
+     20
+    ]
+   },
+   {
+    "elementId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+    "name": "Arm",
+    "type": "bone",
+    "depth": 2,
+    "parentId": "el_01K7JJN801K1834ZPG3D8FMNDK",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": [
+     12
+    ]
+   },
+   {
+    "elementId": "el_01K7JJN80076J4B91EFK9VWN1F",
+    "name": "Hand",
+    "type": "bone",
+    "depth": 3,
+    "parentId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [
+     {
+      "frame": 12,
+      "channels": [
+       "rotation"
+      ],
+      "segmentAfter": "interpolated"
+     }
+    ],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+    "name": "Leg",
+    "type": "bone",
+    "depth": 2,
+    "parentId": "el_01K7JJN801K1834ZPG3D8FMNDK",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [
+     {
+      "frame": 20,
+      "channels": [
+       "rotation"
+      ],
+      "segmentAfter": "interpolated"
+     }
+    ],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN802FYPY30NMSTMXQT4Y",
+    "name": "Body-skin",
+    "type": "effectParameter",
+    "depth": 1,
+    "parentId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN80020WJX093YECY7VGT",
+    "name": "Bob",
+    "type": "drawing",
+    "depth": 2,
+    "parentId": "el_01K7JJN802FYPY30NMSTMXQT4Y",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01K7JJN800X96ZJQVQ771RFP4Z",
+    "name": "Background",
+    "type": "drawing",
+    "depth": 0,
+    "parentId": null,
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 48,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01M9R1GX2M1VZ2ZQCEQ893CGNM",
+    "name": "Camera Peg",
+    "type": "peg",
+    "depth": 0,
+    "parentId": null,
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 1,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   },
+   {
+    "elementId": "el_01M9R1GX2M1VZ2ZQCEQ893CGNN",
+    "name": "Camera",
+    "type": "camera",
+    "depth": 1,
+    "parentId": "el_01M9R1GX2M1VZ2ZQCEQ893CGNM",
+    "collapsed": false,
+    "visibleInScene": true,
+    "hiddenByParent": false,
+    "locked": false,
+    "bar": {
+     "start": 1,
+     "end": 1,
+     "loops": 1
+    },
+    "keyframes": [],
+    "childKeyframeFrames": []
+   }
+  ]
+ },
+ "motionBefore": {
+  "backend": "webgl2",
+  "generation": 0,
+  "drawings": [
+   {
+    "id": "dr_01K7JJN800BF99FEQ76VB8MSG6",
+    "rev": 8,
+    "bucket": 0
+   },
+   {
+    "id": "dr_01K7JJN800HNG0987YAKYEZZNK#skin:el_01K7JJN80020WJX093YECY7VGT",
+    "rev": 5,
+    "bucket": 0
+   },
+   {
+    "id": "dr_01K7JJN8009Q8S53DA0CPCYE41",
+    "rev": 18,
+    "bucket": 0
+   }
+  ],
+  "failures": [],
+  "gesture": null,
+  "selection": {
+   "objects": 0,
+   "handles": 0,
+   "points": 0,
+   "pivot": false
+  },
+  "viewType": "camera",
+  "overlay": false,
+  "camera": {
+   "frame": true,
+   "pivots": 0,
+   "boxes": 0,
+   "otherCameras": 0,
+   "handles": 0
+  },
+  "furniture": {
+   "tool": "scene:motion",
+   "box": [
+    346.24,
+    235.44000000000003,
+    386.56000000000006,
+    242.16000000000003
+   ]
+  },
+  "motionPoints": [
+   {
+    "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+    "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN8004K1FBK2Z9C8NSGH1",
+    "kind": "key",
+    "frame": 1,
+    "at": [
+     366.40000000000003,
+     166.00000000000003
+    ]
+   },
+   {
+    "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+    "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN801PBNT45CVJGYB93E4",
+    "kind": "key",
+    "frame": 6,
+    "at": [
+     400.00000000000006,
+     138.00000000000003
+    ]
+   },
+   {
+    "nodeId": "el_01K7JJN800SCJDJDGMEH0YVVDF",
+    "id": "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN802JG994PE3FNHSGJ96",
+    "kind": "key",
+    "frame": 12,
+    "at": [
+     433.6,
+     166.00000000000003
+    ]
+   }
+  ],
+  "cameraFrame": [
+   [
+    64.00000000000006,
+    -22.99999999999997
+   ],
+   [
+    736,
+    355
+   ]
+  ],
+  "bones": [
+   {
+    "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "boneId": "el_01K7JJN800KNTB9CRYZXPYNHBD",
+    "root": [
+     232.00000000000006,
+     166.00000000000003
+    ],
+    "tip": [
+     344.00000000000006,
+     166.00000000000003
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "boneId": "el_01K7JJN80076J4B91EFK9VWN1F",
+    "root": [
+     344.00000000000006,
+     166.00000000000003
+    ],
+    "tip": [
+     429.79697762932557,
+     94.00778771510761
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800WFYRSVY7BMBV57XC",
+    "boneId": "el_01K7JJN800XFXZ03TJ24Z2ESGM",
+    "root": [
+     400.00000000000006,
+     238.80000000000004
+    ],
+    "tip": [
+     440.6025888592419,
+     219.86670187401668
+    ],
+    "selected": false
+   }
+  ],
+  "drawn": 3,
+  "residentDrawings": 3,
+  "residentBytes": 21308300,
+  "lastError": null
+ },
+ "motionSelection": {
+  "context": "functionEditor",
+  "ids": [
+   "ch_01K7JJN803287WZ5DK18PPWHX6/mp_01K7JJN801PBNT45CVJGYB93E4"
+  ],
+  "kinds": [
+   "motionPoint"
+  ]
+ },
+ "motionPage": "true",
+ "motionFields": [
+  {
+   "id": "properties.page.toolOptions",
+   "tag": "BUTTON",
+   "text": "Tool options",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.pen",
+   "tag": "BUTTON",
+   "text": "Pen",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.drawing",
+   "tag": "BUTTON",
+   "text": "Drawing",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.element",
+   "tag": "BUTTON",
+   "text": "Element",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.cells",
+   "tag": "BUTTON",
+   "text": "Cells",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.page.motionPoint",
+   "tag": "BUTTON",
+   "text": "Motion point",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint",
+   "tag": "DIV",
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.owner",
+   "tag": "SPAN",
+   "text": "Regression Peg",
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.frame",
+   "tag": "INPUT",
+   "text": "",
+   "value": "6",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.lockInTime",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": true,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.constantSegment",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.position",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.x",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.y",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0.5 N",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.z",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.atFrame",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.rotation",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.scaleX",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.scaleY",
+   "tag": "INPUT",
+   "text": "",
+   "value": "1",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.pivotX",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.pivotY",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.tcb",
+   "tag": "FIELDSET",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.tension",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.tension.value",
+   "tag": "OUTPUT",
+   "text": "0.00",
+   "value": "0.00",
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.continuity",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.continuity.value",
+   "tag": "OUTPUT",
+   "text": "0.00",
+   "value": "0.00",
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.bias",
+   "tag": "INPUT",
+   "text": "",
+   "value": "0",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.bias.value",
+   "tag": "OUTPUT",
+   "text": "0.00",
+   "value": "0.00",
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.addKey",
+   "tag": "BUTTON",
+   "text": "Add keyframe",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.addControl",
+   "tag": "BUTTON",
+   "text": "Add control point",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.remove",
+   "tag": "BUTTON",
+   "text": "Remove",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.previous",
+   "tag": "BUTTON",
+   "text": "Previous",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "properties.motionPoint.next",
+   "tag": "BUTTON",
+   "text": "Next",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  }
+ ],
+ "captures": [
+  "step25-regression.png"
+ ]
+}
