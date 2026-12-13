@@ -157,7 +157,10 @@ async def test(t,n):
   elif n==14:
    await select('sk');await state('before transform');rec('nodeBefore',await c('anim.node.get',{'nodeId':ids['sk']}));await shot('before','cameraView.canvas');typeval('properties.skeleton.rotation',30);await state('rotated');rec('nodeAfter',await c('anim.node.get',{'nodeId':ids['sk']}));await shot('rotated','cameraView.canvas');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
   elif n in (15,16):
-   await frame(5 if n==15 else 1);await select('sk');await state('before action');click('properties.skeleton.'+('restPoseFrame' if n==15 else 'restPoseAll'));await state('copied');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
+   await frame(5 if n==15 else 1);await select('sk');await state('before action');click('properties.skeleton.'+('restPoseFrame' if n==15 else 'restPoseAll'));await state('copied')
+   if n==16:
+    for f in (12,20):await frame(f);await state('copied frame '+str(f))
+   click(row('sk')+'.label');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
   elif n==17:
    for name in ('Hand','Bob'):
     await select(name);native_menu(['Animation','Select Skeleton Root']);await asyncio.sleep(.4);rec('selection from '+name,await c('edit.selection.get',{'context':'staging'}))

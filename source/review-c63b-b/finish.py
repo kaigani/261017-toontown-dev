@@ -56,6 +56,9 @@ elif n==14:
  assert s['undo']['history']['position']==s['before transform']['history']['position']
  text='Typed skeleton static Rotation 30 turns bar and all bones together.\n   Node read agrees, history +1; real Undo restores. Captures inspected.\n   step14.json.'
 elif n in (15,16):
+ for label in (('copied',) if n==15 else ('copied frame 12','copied frame 20')):
+  for b in s[label]['rig']['bones']:
+   for k in (('length','rotation') if b['parentBoneId'] else ('x','y','length','rotation')):assert b['current'][k]==b['rest'][k]
  for b in s['copied']['rig']['bones']:
   keys=s['copied']['keys'][b['name']]['keys'];frames=[k['frame'] for k in keys]
   if n==15:assert 5 in frames
