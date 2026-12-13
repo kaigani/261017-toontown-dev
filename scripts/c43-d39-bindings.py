@@ -3808,6 +3808,224 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "disabled": None, "osOnly": True, "family": "scene", "after": peg_only_off,
                  "mcpReason": "the status line is the window's: an agent's press answers the refusal to the agent"})
 
+    # ----- M6 C6.3b (05 §13.4; design note 13 §8): the bone tools' gestures in the Camera view, in both forms: a real drag
+    # (the OS form) and an agent's pointer gesture played by the window (the MCP form); the commands each commits are
+    # the window's record (the canvas summary's lastGesture), checked against the gesture table's row for the tool
+    # (the third leg: the parity battery checks the table against the kernel). A rig of its own per row: a drawing in
+    # the skin group of a skeleton with Arm (-2, 0) -> (0, 0), Hand chained to (2, 0), and a freestanding Leg
+    # (0, -3) -> (0, -1.5), in fields; removed after the row. The tool is chosen by a real click on the palette in the
+    # OS form (the pointer gesture names it in the MCP form). -----
+    bone_rig: dict = {}
+
+    async def camera_view_summary():
+        if getattr(t, "cdp", None) is not None:
+            v = t.cdp.js("document.querySelector('[data-tt-id=\"cameraView.canvas\"]')?.getAttribute('data-tt-value') ?? '{}'")
+        else:
+            answer = await e2e.call(t.s, "inspect_ui", {"target": "window", "depth": 32})
+            root_ = (answer.get("result") or answer).get("root") or {}
+            v = (McpTable.node(root_, "cameraView.canvas") or {}).get("value")
+        try:
+            return json.loads(v or "{}")
+        except ValueError:
+            return {}
+
+    def rigged(tool, selected="hand", zone=False, lock=None):
+        async def go():
+            bone_rig.clear()
+            made = await cmd("element.create", {"type": "drawing"})
+            bone_rig["skin"] = (made.get("elementIds") or [None])[0]
+            await cmd("element.drawing.create", {"elementId": bone_rig["skin"], "name": "1", "exposeFrom": 1, "exposeTo": 24})
+            bone_rig["sk"] = (await cmd("anim.skeleton.create", {"skinIds": [bone_rig["skin"]]})).get("skeletonId")
+            mk = lambda p: cmd("anim.bone.create", {"skeletonId": bone_rig["sk"], **p})  # noqa: E731
+            bone_rig["arm"] = (await mk({"root": {"x": -2, "y": 0}, "tip": {"x": 0, "y": 0}})).get("boneId")
+            bone_rig["hand"] = (await mk({"parentBoneId": bone_rig["arm"], "tip": {"x": 2, "y": 0}})).get("boneId")
+            bone_rig["leg"] = (await mk({"root": {"x": 0, "y": -3}, "tip": {"x": 0, "y": -1.5}})).get("boneId")
+            if zone:
+                await cmd("anim.bone.influence.set", {"boneId": bone_rig["arm"], "type": "elliptical",
+                                                      "lengthRadius": 1.5, "widthRadius": 0.7})
+            await cmd("app.context.set", {"elementId": bone_rig[selected], "frame": 1})
+            await cmd("edit.selection.set", {"context": "staging", "ids": [bone_rig[selected]]})
+            if lock:
+                await cmd("element.lock.set", {"elementIds": [bone_rig[lock]], "locked": True})
+            if getattr(t, "cdp", None) is not None:
+                await cmd("window.toolbar.set", {"toolbarId": "animationTools", "visible": True})
+                await asyncio.sleep(0.6)
+                t.click(f"animationTools.{tool}")
+            else:
+                await cmd("anim.tool.set", {"tool": tool})
+            # The overlay drawn (a wait for the state, D-45): the rig's bones in the view's summary.
+            for _ in range(40):
+                shown = {b.get("boneId") for b in (await camera_view_summary()).get("bones") or []}
+                if {bone_rig["arm"], bone_rig["hand"], bone_rig["leg"]} <= shown:
+                    break
+                await asyncio.sleep(0.25)
+            else:
+                raise RuntimeError("the Camera view draws no rig")
+        return go
+
+    async def rig_gone():
+        with contextlib.suppress(Exception):
+            await cmd("element.lock.set", {"locked": False, "apply": "all"})
+        with contextlib.suppress(Exception):
+            await cmd("anim.skeleton.delete", {"skeletonId": bone_rig["sk"], "keepSkin": False})
+        await cmd("anim.tool.set", {"tool": "select"})
+
+    async def bone_at(name):
+        b = next((x for x in (await camera_view_summary()).get("bones") or [] if x.get("boneId") == bone_rig[name]), None)
+        if not b:
+            raise RuntimeError(f"the Camera view does not draw {name}")
+        return b
+
+    async def handle_at(kind):
+        for _ in range(20):
+            h = next((x for x in (await camera_view_summary()).get("boneHandles") or [] if x.get("kind") == kind), None)
+            if h:
+                return h["at"]
+            await asyncio.sleep(0.25)
+        raise RuntimeError(f"no {kind} handle drawn")
+
+    def path(a, b, n=8):
+        return [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
+
+    def body(b, f=0.5):
+        return (b["root"][0] + (b["tip"][0] - b["root"][0]) * f, b["root"][1] + (b["tip"][1] - b["root"][1]) * f)
+
+    async def rig_state():
+        s_ = await cmd("anim.skeleton.get", {"skeletonId": bone_rig["sk"], "frame": 1})
+        bones_ = {b.get("id"): b for b in s_.get("bones") or []}
+        return {"count": len(bones_), "bones": json.dumps(bones_, sort_keys=True),
+                "parents": {k: v.get("parentBoneId") for k, v in bones_.items()},
+                "hand": bones_.get(bone_rig.get("hand")) or {}, "arm": bones_.get(bone_rig.get("arm")) or {},
+                "tool": (await cmd("anim.tool.get", {})).get("tool")}
+
+    async def created_chained():
+        tip = (await bone_at("hand"))["tip"]
+        return path((tip[0] + 10, tip[1] - 30), (tip[0] + 60, tip[1] - 70))
+
+    async def created_free():
+        leg = await bone_at("leg")
+        start = (leg["tip"][0] + 80, leg["tip"][1])
+        return path(start, (start[0] + 60, start[1] - 40))
+
+    async def setup_tip():
+        at = await handle_at("boneTip")
+        return path(at, (at[0] + 30, at[1] - 40))
+
+    async def manipulate_body():
+        b = body(await bone_at("hand"), 0.6)
+        return path(b, (b[0], b[1] - 50))
+
+    async def inverse_tip():
+        tip = (await bone_at("hand"))["tip"]
+        return path(tip, (tip[0] - 30, tip[1] - 60))
+
+    async def forward_body():
+        b = body(await bone_at("arm"), 0.6)
+        return path(b, (b[0], b[1] - 40))
+
+    async def zone_length():
+        at = await handle_at("zoneLength")
+        arm = await bone_at("arm")
+        dx, dy = arm["tip"][0] - arm["root"][0], arm["tip"][1] - arm["root"][1]
+        n = math.hypot(dx, dy) or 1.0
+        return path(at, (at[0] + 30 * dx / n, at[1] + 30 * dy / n))
+
+    async def parent_drag():
+        return path(body(await bone_at("leg")), body(await bone_at("arm")))
+
+    sel = lambda name: lambda prm: prm.get("boneId") == bone_rig[name]  # noqa: E731
+    bone_tool_rows = (
+        ("Bone creator: a drag chains a new bone to the selected one", "boneCreate", "hand", False, created_chained, [],
+         "anim.bone.create", lambda prm, b: prm.get("parentBoneId") == bone_rig["hand"],
+         lambda b, a, k: a["count"] == b["count"] + 1),
+        ("Bone creator with Alt (the new-chain modifier, SI-246): a freestanding bone at the press", "boneCreate", "hand",
+         False, created_free, ["alt"], "anim.bone.create",
+         lambda prm, b: not prm.get("parentBoneId") and isinstance(prm.get("root"), dict),
+         lambda b, a, k: a["count"] == b["count"] + 1 and sum(1 for p in a["parents"].values() if not p) == 3),
+        ("Bone setup: the tip handle's drag sets the rest length and rotation", "boneSetup", "hand", False, setup_tip, [],
+         "anim.bone.rest.set", lambda prm, b: sel("hand")(prm),
+         lambda b, a, k: (a["hand"].get("rest") or {}) != (b["hand"].get("rest") or {})),
+        ("Bone manipulator: the body's drag keys the rotation at the current frame", "boneManipulate", "hand", False,
+         manipulate_body, [], "anim.bone.pose.set",
+         lambda prm, b: [x.get("boneId") for x in prm.get("bones") or []] == [bone_rig["hand"]],
+         lambda b, a, k: (a["hand"].get("current") or {}).get("rotation") != (b["hand"].get("current") or {}).get("rotation")),
+        ("Natural movement (inverse): the tip's drag turns the chain", "boneInverse", "hand", False, inverse_tip, [],
+         "anim.bone.reach.apply", lambda prm, b: True,
+         lambda b, a, k: a["bones"] != b["bones"]),
+        ("Natural movement (forward): the body's drag turns the bone and its child", "boneForward", "arm", False,
+         forward_body, [], "anim.bone.reach.apply", lambda prm, b: True,
+         lambda b, a, k: (a["arm"].get("current") or {}).get("rotation") != (b["arm"].get("current") or {}).get("rotation")),
+        ("Bone influence: the zone's length handle's drag sets the length radius", "boneInfluence", "arm", True,
+         zone_length, [], "anim.bone.influence.set", lambda prm, b: sel("arm")(prm) and "lengthRadius" in prm,
+         lambda b, a, k: (a["arm"].get("influence") or {}).get("lengthRadius")
+         != (b["arm"].get("influence") or {}).get("lengthRadius")),
+        ("Bone parent: a drag from Leg onto Arm chains Leg to Arm", "boneParent", "leg", False, parent_drag, [],
+         "anim.bone.parent.set", lambda prm, b: sel("leg")(prm) and prm.get("parentBoneId") == bone_rig["arm"],
+         lambda b, a, k: a["parents"].get(bone_rig["leg"]) == bone_rig["arm"]),
+    )
+    for name, tool, selected, zone, points, mods, command, match, effect in bone_tool_rows:
+        rows.append({"name": f"Camera view › {name}",
+                     "spec": f"{spec_line(command)}; 05 §13.4; design note 13 §8",
+                     "action": ("gesture", "cameraView", tool, points, mods),
+                     "expect": (command, {}), "match": match, "undoOf": command,
+                     "setup": scene_setup(rigged(tool, selected, zone)), "state": rig_state, "effect": effect,
+                     "after": rig_gone, "disabled": None, "family": "scene"})
+
+    # Ruling F-113 (SI-246): after an Alt drag with the Bone creator, Windows' menu bar does not take the next key: a real
+    # Alt drag, then the real key Shift+R in the Camera view changes the tool (with the menu bar awake the key would go
+    # to the menu and the tool would stay the Bone creator).
+    async def alt_dragged():
+        pts = await created_free()
+        await t.input_gesture("cameraView", "boneCreate", pts, ["alt"])
+        await asyncio.sleep(0.8)
+
+    rows.append({"name": "Camera view › after an Alt drag with the Bone creator the next key reaches the view (Shift+R "
+                         "chooses Rotate; the menu bar stays asleep)",
+                 "spec": f"{spec_line('anim.tool.set')}; 05 §13.4 (the new-chain modifier); rulings F-113, SI-246; "
+                         "design note 13 §2",
+                 "action": ("key", 0x52, "Shift+R", "cameraView", (0x10,)),
+                 "expect": ("anim.tool.set", {"tool": "rotate", "cycleRotate": True}),
+                 "match": has({"cycleRotate": True}), "label": None,
+                 "setup": scene_setup(rigged("boneCreate"), alt_dragged), "state": rig_state,
+                 "effect": lambda b, a, k: b["tool"] == "boneCreate" and a["tool"] == "rotate",
+                 "after": rig_gone, "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "the native menu bar's wake on Alt's release is the operating system's, which only real "
+                              "keys reach"})
+
+    # Ruling F-120 (04 line 72: a locked element cannot be selected or edited in the scene views): a press on a locked
+    # bone grabs nothing (the Bone manipulator on Hand's body; Bone setup on its tip), and the arrow nudge of a locked
+    # selected node does nothing. The Properties fields and an agent's commands still act (c63a_locks).
+    for name, tool, points in (("Bone manipulator", "boneManipulate", manipulate_body),
+                               ("Bone setup", "boneSetup", inverse_tip)):
+        rows.append({"name": f"Camera view › {name} on a locked bone: the press grabs nothing (F-120)",
+                     "spec": "04 line 72; 05 §13.4; ruling F-120 items 1 and 4; design note 13 §8",
+                     "action": ("gesture", "cameraView", tool, points, []),
+                     "expect": None, "label": None,
+                     "setup": scene_setup(rigged(tool, lock="hand")), "state": rig_state,
+                     "effect": lambda b, a, k: a["bones"] == b["bones"],
+                     "after": rig_gone, "disabled": None, "family": "scene"})
+
+    async def ann_locked():
+        await cmd("edit.selection.set", {"context": "staging", "ids": [tree["Ann"]]})
+        await cmd("element.lock.set", {"elementIds": [tree["Ann"]], "locked": True})
+        await asyncio.sleep(0.5)
+
+    async def ann_static():
+        g = await cmd("anim.node.get", {"nodeId": tree["Ann"]})
+        return {"static": json.dumps(g.get("static"), sort_keys=True)}
+
+    async def unlock_all():
+        await cmd("element.lock.set", {"locked": False, "apply": "all"})
+
+    rows.append({"name": "Camera view › the arrow nudge of a locked selected element does nothing (F-120)",
+                 "spec": "04 line 72; 05 line 350; ruling F-120 item 3; design note 13 §8",
+                 "action": ("key", 0x27, "Right", "cameraView"), "expect": None, "label": None,
+                 "setup": tree_setup(plain_display, ann_square, ann_locked), "state": ann_static,
+                 "effect": lambda b, a, k: a["static"] == b["static"], "after": unlock_all,
+                 "disabled": None, "family": "scene", "osOnly": True,
+                 "mcpReason": "a real arrow key in the focused scene view; an agent's commands act on a locked element "
+                              "by id (D-80)"})
+
     # M6 C6.2b (05 §14.3; design note 10 §6): the Record tool chosen by a real click on the Animation tools palette, then
     # a real drag from inside Ann's box in the Camera view (a recording acts there only: the Top and Side views refuse
     # it, `orthographicView`), about 0.75 s long: the release records one anim.record.run (one step, "Record Motion"),

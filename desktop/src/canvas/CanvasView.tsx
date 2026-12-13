@@ -158,6 +158,9 @@ const NUDGE_KEYS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, -1],
 };
 
+/** The bone tools' handle kinds (form 1.9, R12), published in the summary. */
+const BONE_HANDLES = new Set(['boneRoot', 'boneTip', 'zoneLength', 'zoneWidth', 'regionVertex']);
+
 export function CanvasView({
   engine,
   viewId,
@@ -1100,6 +1103,9 @@ export function CanvasView({
         scene?.staging?.furniture?.tool ?? null,
         scene?.staging?.furniture?.box ?? null,
         scene?.staging?.furniture?.handles.find((h) => h.kind === 'rotate')?.at ?? null,
+        scene?.staging?.furniture?.handles ?? null,
+        scene?.staging?.bones ?? null,
+        scene?.camera ?? null,
         scene?.cameras ?? null,
         previewKind,
         pv,
@@ -1157,6 +1163,38 @@ export function CanvasView({
                   at: apply(overlayToView(scene), q.at[0], q.at[1]),
                 })),
               ),
+            }
+          : {}),
+        // The Camera view's camera output frame in view pixels (its corners (0, 0) and (w, h) mapped): where the
+        // three-way raster row compares the view's pixels with the kernel's render (F-92; M6 C6.3b, design note 13 §8).
+        ...(scene?.camera
+          ? {
+              cameraFrame: [
+                apply(scene.camera.cameraToView, 0, 0),
+                apply(scene.camera.cameraToView, scene.camera.size[0], scene.camera.size[1]),
+              ],
+            }
+          : {}),
+        // The bone overlay's bones in view pixels, and the bone tools' handles (form 1.9; M6 C6.3b, design note 13 §8):
+        // where the rows press a bone, its tip or a zone handle.
+        ...(scene?.staging?.bones?.length
+          ? {
+              bones: scene.staging.bones.flatMap((k) =>
+                k.bones.map((b) => ({
+                  skeletonId: k.skeletonId,
+                  boneId: b.boneId,
+                  root: apply(overlayToView(scene), b.root[0], b.root[1]),
+                  tip: apply(overlayToView(scene), b.tip[0], b.tip[1]),
+                  selected: b.selected,
+                })),
+              ),
+            }
+          : {}),
+        ...(scene?.staging?.furniture?.handles.some((h) => BONE_HANDLES.has(h.kind))
+          ? {
+              boneHandles: scene.staging.furniture.handles
+                .filter((h) => BONE_HANDLES.has(h.kind))
+                .map((h) => ({ kind: h.kind, index: h.index, at: h.at })),
             }
           : {}),
         // A Top or Side view's cameras and their field-of-view handles in view pixels (M6 C6.1b round 1): where the
