@@ -6,12 +6,13 @@ Launches the product with `--canvas-metrics` and, over attached mode, builds C6.
 (`crates/executor/examples/c63_budgets.rs`): a pencil line of 480 points (about 10,000 skin vertices) on a drawing
 element in a skeleton of 30 freestanding bones along it, posed in a 48-frame cycle (every bone keyed at frames 1, 13,
 25, 37 and 48, a travelling wave). The skin's payload is loaded once (its job ends before the measurement). Then the
-scene plays at 24 fps, looping frames 1 to 48, for N seconds (default 8) in the Camera view, the active view.
+scene plays at 24 fps, looping frames 1 to 48, for N seconds (default 15: more than the canvas's 300-frame rings at 24 fps, so they hold playback frames only) in the Camera view, the active view.
 
 Each frame's work is the canvas's own measurement (desktop/src/canvas/metrics.ts): from the frame callback's start to
 its end, which includes the scene answer applied and the skin deformed on the CPU (`Σ w_i · D_i · p`, design note 13
-§4) and the draw. Playback frames are the canvas's gesture population (`gestureWork`, `gestureIntervals`: frames drawn
-while the window plays). The control (D-33): the webview's own `requestAnimationFrame` cadence on the start screen.
+§4) and the draw. Playback frames are the canvas's idle population (`idleWork`, `frameIntervals`: playback is not a
+gesture), read while still playing; the receipt checks that the ring's intervals span less than the play time, so every
+frame in it was drawn while playing. The control (D-33): the webview's own `requestAnimationFrame` cadence on the start screen.
 
 Bounds: `workstation` asserts work per frame p95 at most 8 ms (plan §12) and at most 1 % of intervals longer than twice
 the control's median; `ci` loose sanity bounds (D-5). The receipt is `measurements.json` (kind
@@ -127,21 +128,26 @@ async def measure(url, token, run, record: dict, seconds: float) -> None:
         settled = None
         for _ in range(240):
             s = await summary(session)
-            if s.get("viewType") == "camera" and s.get("metrics") and (s.get("drawn") or 0) > 0:
+            tree = (await e2e.tree(session)).get("result") or {}
+            notice = c42.find(tree.get("root") or {}, lambda n: n.get("id") == f"{VIEW}.skinNotice")
+            if s.get("viewType") == "camera" and s.get("metrics") and (s.get("drawn") or 0) > 0 and not notice:
                 settled = s
                 break
             await asyncio.sleep(0.5)
         run.check(settled is not None, "the Camera view draws the skin with its metrics", None)
-        jobs = await cmd("job.list", {"all": True})
-        listed = jobs if isinstance(jobs, list) else (jobs.get("jobs") or [])
-        record["jobs"] = [{k: j.get(k) for k in ("commandId", "state", "progress")} for j in listed][-5:]
+        # The skin's job is the window's (canvas_skin), which an agent session may not list (11 §15.2): the settled
+        # summary above (the skin drawn, deformed) is the evidence that it ended.
         await asyncio.sleep(3.0)
+        # Playback is not a gesture: its frames join the canvas's idle population (`idleWork`, `frameIntervals`; rings
+        # of the last 300 frames). Read while still playing, the ring holds playback frames only when its intervals
+        # sum to less than the time since playback started (checked in `assess`).
+        t0 = time.monotonic()
         await cmd("playback.start", {})
         await asyncio.sleep(seconds)
         m = (await summary(session)).get("metrics") or {}
+        record["playedMs"] = round((time.monotonic() - t0) * 1000, 1)
         await cmd("playback.stop", {})
-        record["playback"] = top.phase(m, "gestureWork", "gestureIntervals")
-        record["idleDuring"] = top.phase(m, "idleWork", "frameIntervals")
+        record["playback"] = top.phase(m, "idleWork", "frameIntervals")
         record["skin"] = {"line": LINE, "bones": BONES, "keys": list(KEYS)}
 
 
@@ -156,6 +162,10 @@ def assess(record: dict, bounds: dict, run) -> None:
     r["longIntervalShare"] = long_share
     run.check(r.get("frames", 0) >= bounds["minFrames"], f"playback: at least {bounds['minFrames']} frames measured",
               r.get("frames"))
+    span = sum(intervals)
+    run.check(bool(intervals) and span < (record.get("playedMs") or 0),
+              "playback: every measured frame was drawn while playing (the intervals span less than the play time)",
+              {"intervalsMs": round(span, 1), "playedMs": record.get("playedMs")})
     run.check(r.get("workP95") is not None and r["workP95"] <= bounds["workP95Ms"],
               f"playback: work per frame p95 <= {bounds['workP95Ms']} ms (plan §12)", r.get("workP95"))
     run.check(long_share is not None and long_share <= bounds["longIntervals"],
@@ -168,7 +178,7 @@ def main() -> int:
     ap.add_argument("app")
     ap.add_argument("out")
     ap.add_argument("--bounds", choices=["workstation", "ci"], default="ci")
-    ap.add_argument("--seconds", type=float, default=8.0)
+    ap.add_argument("--seconds", type=float, default=15.0)
     a = ap.parse_args()
     out = Path(a.out)
     if os.environ.get("TT_CORES"):
