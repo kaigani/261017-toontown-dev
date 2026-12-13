@@ -105,7 +105,12 @@ async def test(t, n):
                 info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;D.u32.GetGUIThreadInfo(0,ctypes.byref(info))
                 out.setdefault('selectionMisses',[]).append({'name':name,'selected':actual,'foregroundVerified':bool(D.front()),'menuActive':bool(ctypes.c_uint.from_buffer(info,4).value&4),'tool':await c('anim.tool.get',{}),'at':p,'canvas':canvas(),'cause':'bone-tool click returns no selection command; builder rows establish selection through agent setup'})
                 await c('app.context.set',{'elementId':ids[name]})
-                await c('edit.selection.set',{'context':'staging','ids':[ids[name]]});await asyncio.sleep(.4)
+                await c('edit.selection.set',{'context':'staging','ids':[ids[name]]})
+                for _ in range(40):
+                    if any(b['boneId']==ids[name] and b.get('selected') for b in canvas().get('bones',[])):break
+                    await asyncio.sleep(.15)
+                else:raise RuntimeError('Camera selection did not update to '+name+' within six seconds')
+                await asyncio.sleep(.2)
         def handle(kind):
             return next(x['at'] for x in canvas()['boneHandles'] if x['kind']==kind)
         async def state(label):
@@ -218,7 +223,7 @@ async def test(t, n):
             old.key(0x0d);await asyncio.sleep(.4);await compare('stopped')
         await state('final')
     except Exception as e:
-        out['error']=str(e)
+        out['error']=type(e).__name__+': '+str(e)
         out['trace']=traceback.format_exc()
         try:out['diagnostic']={'foreground':int(D.u32.GetForegroundWindow()),'window':int(D.window_handle()),'canvas':canvas(),'text':js('document.body.innerText.slice(-1600)')};await shot('error')
         except Exception:pass
