@@ -24,7 +24,19 @@ channels are the rest values). The manipulator's body
 drag adds angle(r, B) - angle(r, A) to the bone's direction (05 line 973: the body's drag rotates); its tip drag points
 the bone at the release: angle(root, R). In the OS form each point is placed on a device pixel, so the page receives it
 exactly (the expected values use the placed points). Checked through `anim.evaluate` (each bone's animated rotation)
-within 1e-6 degrees. Output: `e4-interactive.json` (kind `toontown.c63b.e4-interactive`).
+within 1e-6 degrees.
+
+The C6.3 fix pass's rows (ruling F-131 items 1 and 2):
+- **Mid-drag captures, OS form** (item 1: views update live during a drag). Body carries a pencil line along Upper and
+  Lower (the skin). Three drags are held before their release: the Bone creator's second drag (the bone being drawn),
+  the manipulator's body drag of Lower and a natural movement (inverse: Lower's tip dragged). Each held drag captures
+  the Camera view before the press, at the drag's middle (held 0.8 s) and after the commit. A drag is live when the
+  middle differs from both the before and the after captures: more than 50 pixels apart by more than 32 in a channel.
+  The skin follows when the near-black pixels (the line's colour) differ too: more than 30 pixels.
+- **Click-select, both forms** (item 2): with the manipulator, a click on Tail's body selects Tail alone, and a click in
+  empty space clears the selection; neither adds an undo step.
+
+Output: `e4-interactive-<mode>.json` (kind `toontown.c63b.e4-interactive`) and, in the OS form, the captures.
 """
 
 from __future__ import annotations
@@ -60,6 +72,33 @@ def wrap(a: float) -> float:
     return (a + 180.0) % 360.0 - 180.0
 
 
+raster_spec = importlib.util.spec_from_file_location("raster", ROOT / "scripts" / "c63b-skin-raster.py")
+raster = importlib.util.module_from_spec(raster_spec)
+raster_spec.loader.exec_module(raster)
+
+LIVE_PIXELS = 50
+LIVE_DIFF = 32
+SKIN_PIXELS = 30
+
+
+def differ(a: bytes, b: bytes) -> dict:
+    """Pixels more than LIVE_DIFF apart in a channel, and near-black pixels (the skin's line) in one image only."""
+    aw, ah, ar = raster.decode_png(a)
+    bw, bh, br = raster.decode_png(b)
+    if (aw, ah) != (bw, bh):
+        return {"error": "sizes differ", "pixels": 0, "skin": 0}
+    n = k = 0
+    for y in range(ah):
+        ra, rb = ar[y], br[y]
+        for x in range(aw):
+            i = 4 * x
+            if max(abs(ra[i + c] - rb[i + c]) for c in range(3)) > LIVE_DIFF:
+                n += 1
+            if (max(ra[i:i + 3]) < 60) != (max(rb[i:i + 3]) < 60):
+                k += 1
+    return {"pixels": n, "skin": k}
+
+
 class Input:
     """The gesture's input in one form: real OS input (through the D-39 table's own drag) or an agent's pointer."""
 
@@ -83,8 +122,39 @@ class Input:
             return await d39.Table.input_gesture(self, VIEW, tool, pts, mods)
         return await d39.McpTable.input_gesture(self, VIEW, tool, pts, mods)
 
+    def capture(self) -> bytes:
+        r = self.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
+                        " return {x: b.x, y: b.y, width: b.width, height: b.height}; })()" % VIEW)
+        raw = self.cdp.call("Page.captureScreenshot", {"format": "png", "clip": {**r, "scale": 1}})["result"]["data"]
+        import base64
+        return base64.b64decode(raw)
 
-async def run(app: str, mode: str) -> dict:
+    def held_drag(self, pts: list, mid: int, on_mid) -> str:
+        """A real left drag through view points, held 0.8 s at point `mid` while `on_mid()` runs (OS form only)."""
+        box = self.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]')"
+                          ".getBoundingClientRect(); return {x: b.x, y: b.y, dpr: window.devicePixelRatio || 1}; })()"
+                          % VIEW)
+        client = [((box["x"] + q[0]) * box["dpr"], (box["y"] + q[1]) * box["dpr"]) for q in pts]
+        h = d39.front()
+        origin = d39.wintypes.POINT(0, 0)
+        d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+        d39.u32.SetCursorPos(int(origin.x + client[0][0]), int(origin.y + client[0][1]))
+        time.sleep(0.1)
+        d39.e6._send_button(True)
+        try:
+            for i, (x, y) in enumerate(client[1:], 1):
+                time.sleep(0.03)
+                d39.u32.SetCursorPos(int(origin.x + x), int(origin.y + y))
+                if i == mid:
+                    time.sleep(0.8)
+                    on_mid()
+            time.sleep(0.05)
+        finally:
+            d39.e6._send_button(False)
+        return f"a real drag through {len(pts)} points, held at point {mid}"
+
+
+async def run(app: str, mode: str, out: Path) -> dict:
     work = Path(tempfile.mkdtemp(prefix="tt-c63b-e4-"))
     user = work / "user"
     (user / "Settings").mkdir(parents=True)
@@ -182,8 +252,35 @@ async def run(app: str, mode: str) -> dict:
 
             b1 = await bones()
             start2 = sn((p1[0] + 12.0, p1[1] - 4.0))
-            rec["lowerInput"] = await inp.drag("boneCreate", line(start2, q2), [])
-            b2 = await committed(b1, bones, "the second Bone creator drag")
+            live: dict = {}
+            rec["live"] = live
+
+            async def held(name: str, tool: str, pts: list, commit) -> None:
+                """Item 1's row: the drag held at its middle, the view captured before, then and after the commit."""
+                await asyncio.sleep(1.0)
+                before = inp.capture()
+                shots: dict = {}
+                rec[f"{name}Input"] = inp.held_drag(pts, len(pts) // 2, lambda: shots.update(mid=inp.capture()))
+                await commit()
+                await asyncio.sleep(1.5)
+                after = inp.capture()
+                for k, v in (("before", before), ("mid", shots.get("mid") or b""), ("after", after)):
+                    (out / f"live-{name}-{k}.png").write_bytes(v)
+                r = {"midVsBefore": differ(before, shots["mid"]), "midVsAfter": differ(shots["mid"], after)}
+                r["live"] = r["midVsBefore"]["pixels"] > LIVE_PIXELS and r["midVsAfter"]["pixels"] > LIVE_PIXELS
+                r["skinFollows"] = r["midVsBefore"]["skin"] > SKIN_PIXELS
+                live[name] = r
+                print(name, json.dumps(r), flush=True)
+
+            if mode == "os":
+                await held("creator", "boneCreate", line(start2, q2),
+                           lambda: committed(b1, bones, "the second Bone creator drag"))
+                b2 = await bones()
+                check("mid-drag, the Bone creator: the bone being drawn is shown before the release",
+                      live["creator"]["live"], live["creator"])
+            else:
+                rec["lowerInput"] = await inp.drag("boneCreate", line(start2, q2), [])
+                b2 = await committed(b1, bones, "the second Bone creator drag")
             rec["tailInput"] = await inp.drag("boneCreate", line(p3, q3), ["alt"])
             b3 = await committed(b2, bones, "the Alt drag")
             check("three bones, in creation order", len(b3) == 3, b3)
@@ -204,6 +301,22 @@ async def run(app: str, mode: str) -> dict:
             check(f"the rest rotations made by the drags read back within {TOLERANCE} degrees", worst <= TOLERANCE,
                   rest_rows)
 
+            # The skin (item 1's rows): a pencil line along Upper and Lower in Body's drawing units (a field is 100 units,
+            # y up: the skeleton's and the drawing's spaces at their default placement).
+            chain = {b["id"]: b["current"] for b in (await cmd("anim.skeleton.get", {"skeletonId": sk})).get("bones") or []}
+            ends = [chain[upper]["rootWorld"], chain[upper]["tipWorld"], chain[lower]["tipWorld"]]
+            line_pts = []
+            for u, v in zip(ends, ends[1:]):
+                for i in range(30):
+                    t = i / 30
+                    line_pts.append({"x": 100 * (u["x"] + (v["x"] - u["x"]) * t),
+                                     "y": 100 * (u["y"] + (v["y"] - u["y"]) * t)})
+            line_pts.append({"x": 100 * ends[-1]["x"], "y": 100 * ends[-1]["y"]})
+            await cmd("draw.stroke.add", {"elementId": body, "frame": 1, "kind": "pencil", "points": line_pts,
+                                          "fit": False, "thickness": 6,
+                                          "colourId": 'palette:"Default"/swatch:"Colour 2"'})
+            await cmd("edit.selection.set", {"context": "staging", "ids": []})
+
             # 4: the manipulator at frame 12.
             await cmd("app.context.set", {"frame": 12})
             await cmd("anim.tool.set", {"tool": "boneManipulate"})
@@ -219,8 +332,15 @@ async def run(app: str, mode: str) -> dict:
             async def posed():
                 return json.dumps(await cmd("anim.evaluate", {"nodeIds": [lower, tail], "frames": [12]}))
 
-            rec["lowerPoseInput"] = await inp.drag("boneManipulate", line(a, b), [])
-            after_lower = await committed(keys_before, posed, "the manipulator's body drag")
+            if mode == "os":
+                await held("manipulator", "boneManipulate", line(a, b),
+                           lambda: committed(keys_before, posed, "the manipulator's body drag"))
+                after_lower = await posed()
+                check("mid-drag, the manipulator: the bones and the skin follow the pointer before the release",
+                      live["manipulator"]["live"] and live["manipulator"]["skinFollows"], live["manipulator"])
+            else:
+                rec["lowerPoseInput"] = await inp.drag("boneManipulate", line(a, b), [])
+                after_lower = await committed(keys_before, posed, "the manipulator's body drag")
             await cmd("edit.selection.set", {"context": "staging", "ids": [tail]})
             await asyncio.sleep(0.8)
             r = sn((q3[0] - 20.4, q3[1] - 61.7))
@@ -235,6 +355,55 @@ async def run(app: str, mode: str) -> dict:
             rec["pose"] = {"rows": pose_rows, "worst": worst}
             check(f"the poses made by the manipulator's drags read back within {TOLERANCE} degrees at frame 12",
                   worst <= TOLERANCE, pose_rows)
+
+            # Item 2: a click with a bone tool selects the bone under it; a click in empty space clears the selection;
+            # neither is an undo step. Tail's body middle at frame 12: from P3 along angle(P3, R), half its length.
+            async def steps_n():
+                return len((await cmd("edit.history.get", {"limit": 1000})).get("entries") or [])
+
+            async def selected():
+                return (await cmd("edit.selection.get", {"context": "staging"})).get("ids") or []
+
+            await cmd("edit.selection.set", {"context": "staging", "ids": [lower]})
+            await asyncio.sleep(0.8)
+            n0 = await steps_n()
+            half = math.dist(p3, q3) / 2
+            ta = math.radians(angle(p3, r))
+            tail_mid = sn((p3[0] + half * math.cos(ta), p3[1] - half * math.sin(ta)))
+            rec["clickTailInput"] = await inp.drag("boneManipulate", [tail_mid, tail_mid], [])
+            got = []
+            for _ in range(20):
+                got = await selected()
+                if got == [tail]:
+                    break
+                await asyncio.sleep(0.25)
+            n1 = await steps_n()
+            check("a click on a bone with the manipulator selects it alone, with no undo step",
+                  got == [tail] and n1 == n0, {"selection": got, "steps": [n0, n1]})
+            empty = sn((x0 + 24.0, y0 + 24.0))
+            rec["clickEmptyInput"] = await inp.drag("boneManipulate", [empty, empty], [])
+            for _ in range(20):
+                got = await selected()
+                if not got:
+                    break
+                await asyncio.sleep(0.25)
+            n2 = await steps_n()
+            check("a click in empty space with the manipulator clears the selection, with no undo step",
+                  not got and n2 == n0, {"selection": got, "steps": [n0, n2]})
+
+            # Item 1's third row (OS form): a natural movement, inverse, Lower's tip dragged.
+            if mode == "os":
+                await cmd("anim.tool.set", {"tool": "boneInverse"})
+                await cmd("edit.selection.set", {"context": "staging", "ids": [lower]})
+                la = math.radians(lower_abs)
+                ln = math.dist(p1, q2)
+                tip = sn((p1[0] + ln * math.cos(la), p1[1] - ln * math.sin(la)))
+                goal = sn((tip[0] - 42.0, tip[1] + 27.0))
+                before_nm = await posed()
+                await held("natural", "boneInverse", line(tip, goal),
+                           lambda: committed(before_nm, posed, "the natural movement's drag"))
+                check("mid-drag, natural movement (inverse): the bones and the skin follow the pointer before the release",
+                      live["natural"]["live"] and live["natural"]["skinFollows"], live["natural"])
             hist = await cmd("edit.history.get", {"limit": 10})
             rec["steps"] = [(e.get("label"), e.get("source")) for e in (hist.get("entries") or [])][-6:]
     except Exception as ex:  # noqa: BLE001 - reported as a failure with its text
@@ -254,7 +423,7 @@ def main() -> int:
     d39.e6.dpi_aware()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    rec = asyncio.run(run(a.app, a.mode))
+    rec = asyncio.run(run(a.app, a.mode, out))
     rec = {"kind": "toontown.c63b.e4-interactive", "tolerance": TOLERANCE, "when": time.strftime("%Y-%m-%dT%H:%M:%S"),
            **rec}
     (out / f"e4-interactive-{a.mode}.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")

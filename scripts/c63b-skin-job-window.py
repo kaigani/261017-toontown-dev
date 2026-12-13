@@ -12,13 +12,16 @@ at frame 1 (the view asks for no skin while building); then:
 1. Frame 2: the Camera view (the central view) asks for the skin (`canvas_skin`): the weights job starts. While it runs, the view's
    notice line reads "Deforming the skin…" and the view draws the skin (its own drawing, rigidly: never blank); a
    capture of the view is kept.
-2. The status bar's jobs segment, then the progress window's Cancel, pressed with real input: each focused, then a real
-   Space key (the D-39 table's path for a control it cannot point at). A real pointer click on the segment while the
-   job ran did not open the window in three runs (the handoff states it); the D-39 row "status bar › jobs" clicks it
-   for real outside a job's first seconds. The window lists the job with its title, step and progress.
-3. The view then reads "Skin deformation cancelled" and still draws the skin rigidly (a capture is kept).
-4. A pose change keeps the payload's key (canvas-format §19.2): the skin stays cancelled. A rest change (an agent's
-   `anim.bone.rest.set`) is a new key: its job starts and ends with no notice line and the skin drawn.
+2. The status bar's jobs segment, clicked by a real pointer within a second of the job's appearing (ruling F-132 item
+   2: the segment has a stable place, last in the bar). The progress window lists the job with its title, step and
+   progress. Its Cancel is then hit-tested at its centre (`elementFromPoint` returns Cancel: F-132 item 1, the window
+   is not clipped) and clicked by a real pointer: never focus and a key.
+3. The view then reads "Skin deformation cancelled" and still draws the skin rigidly (a capture is kept). The first job
+   prepares the skin before its weights (design note 12 §12): the time from Cancel to the cancelled notice is reported.
+4. A pose change keeps the payload's key (canvas-format §19.2): the skin stays cancelled.
+5. Four more jobs (each a rest change of another bone, `anim.bone.rest.set`: a new key), each opened and cancelled as
+   in step 2: five of five.
+6. The last step: a rest change whose job runs to its end, with no notice line and the skin drawn.
 
 The checks read the window's own tree (the notice line, the progress window's rows) and the Camera view's canvas
 summary (`drawn`). Output: `skin-job-window.json` (kind `toontown.c63b.skin-job-window`) and the captures.
@@ -72,6 +75,26 @@ class Os:
 
     def dom(self, expr: str):
         return self.cdp.js(expr)
+
+    def pointer_click(self, ident: str) -> dict:
+        """A real pointer click at the control's centre after a hit test there returns the control; nothing is sent
+        when it does not (F-132 item 1: no focus-and-key fallback)."""
+        r = self.cdp.js(
+            "(() => { const e = document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']'); if (!e) return null;"
+            " const b = e.getBoundingClientRect(); if (!b.width) return {hidden: true};"
+            " const x = b.x + b.width / 2, y = b.y + b.height / 2; const top = document.elementFromPoint(x, y);"
+            " return {x, y, dpr: window.devicePixelRatio || 1,"
+            " top: top?.closest('[data-tt-id]')?.getAttribute('data-tt-id') ?? top?.tagName ?? null,"
+            " reachable: !!top && (top === e || e.contains(top))}; })()" % json.dumps(ident))
+        if not r or r.get("hidden"):
+            return {"ident": ident, "present": False, "reachable": False, "clicked": False}
+        if not r["reachable"]:
+            return {"ident": ident, "present": True, "reachable": False, "top": r["top"], "clicked": False}
+        h = d39.front()
+        origin = d39.wintypes.POINT(0, 0)
+        d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
+        d39.click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
+        return {"ident": ident, "present": True, "reachable": True, "top": r["top"], "clicked": True}
 
     def capture(self, path: Path) -> dict:
         r = self.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
@@ -212,42 +235,58 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
                 if isinstance(img, str):
                     (out / "probe-kernel.png").write_bytes(base64.b64decode(img))
                 return rec
-            await until("a running job in the status bar", segment_enabled, 120)
-            rec["jobSeenAfterS"] = round(time.monotonic() - t0, 2)
-            rec["jobsSegmentRect"] = page.rect("status.jobs")
-            rec["jobsSegment"] = page.press("status.jobs")
-            seen = rec.setdefault("afterClick", [])
+            seen: list = []
 
             async def window_rows():
                 got = jobs_rows(page)
-                seen.append([round(time.monotonic() - t0, 2), page.dom(
-                    "(() => { const b = document.querySelector('[data-tt-id=\"status.jobs\"]');"
-                    " return [!!b && b.disabled, b?.getAttribute('aria-expanded') ?? null,"
-                    " !!document.querySelector('[data-tt-id=\"jobsWindow\"]'), b?.textContent ?? null]; })()"), len(got)])
+                seen.append([round(time.monotonic() - t0, 2), len(got)])
                 return got
 
-            rows = await until("the progress window's row", window_rows, 10)
-            rec["jobsRows"] = rows
-            row = rows[0]
-            n_pending = drawn_dom(page)
-            pending_notice = notice(page)
-            rec["pendingCapture"] = page.capture(out / "pending.png")
-            rec["cancelClick"] = page.click(f"jobsWindow.cancel.{row['jobId']}")
-            t1 = time.monotonic()
+            async def open_and_cancel(run: int, wait_cancel: float) -> dict:
+                """Steps 2-3 for one job: the segment clicked by a real pointer within a second of its appearing, the
+                window's row read, Cancel hit-tested and clicked by a real pointer, the cancelled notice awaited."""
+                r: dict = {"run": run}
+                await until("a running job in the status bar", segment_enabled, 120)
+                t_seen = time.monotonic()
+                r["jobSeenAfterS"] = round(t_seen - t0, 2)
+                r["segment"] = page.pointer_click("status.jobs")
+                r["segmentClickAfterS"] = round(time.monotonic() - t_seen, 2)
+                rows = await until("the progress window's row", window_rows, 10)
+                r["rows"] = rows
+                row = rows[0]
+                r["pendingNotice"] = notice(page)
+                r["pendingDrawn"] = drawn_dom(page)
+                if run == 1:
+                    rec["pendingCapture"] = page.capture(out / "pending.png")
+                r["cancel"] = page.pointer_click(f"jobsWindow.cancel.{row['jobId']}")
+                t1 = time.monotonic()
+                with contextlib.suppress(RuntimeError):
+                    await until("the cancelled notice", lambda: asyncio.sleep(0, notice(page) == CANCELLED), wait_cancel)
+                r["cancelledAfterS"] = round(time.monotonic() - t1, 2)
+                r["cancelledNotice"] = notice(page)
+                await asyncio.sleep(1.0)
+                r["leftWindow"] = not any(x["jobId"] == row["jobId"] for x in jobs_rows(page))
+                r["ok"] = (r["segment"]["clicked"] and r["segmentClickAfterS"] <= 1.0 and bool(row.get("title"))
+                           and row.get("progress") is not None and row.get("cancel") and r["cancel"]["clicked"]
+                           and r["cancelledNotice"] == CANCELLED and r["leftWindow"])
+                print(json.dumps({k: v for k, v in r.items() if k != "rows"}), flush=True)
+                return r
+
+            # The first job prepares the skin (its rest tessellation) before its weights: its Cancel may wait for that.
+            runs = [await open_and_cancel(1, 300)]
+            first = runs[0]
+            rec["afterClick"] = seen
             check("the progress window lists the skin's job with its title, step, progress and Cancel",
-                  bool(row.get("title")) and row.get("progress") is not None and row.get("cancel"), rows)
+                  bool(first["rows"]) and first["rows"][0].get("cancel"), first["rows"])
             check("while the weights are pending the view says so and draws the skin (never blank)",
-                  pending_notice == PENDING and (n_pending or 0) > 0, {"notice": pending_notice, "drawn": n_pending})
-            await until("the cancelled notice", lambda: asyncio.sleep(0, notice(page) == CANCELLED), 20)
-            rec["cancelledAfterS"] = round(time.monotonic() - t1, 2)
-            await asyncio.sleep(0.5)
+                  first["pendingNotice"] == PENDING and (first["pendingDrawn"] or 0) > 0,
+                  {"notice": first["pendingNotice"], "drawn": first["pendingDrawn"]})
+            rec["cancelledAfterS"] = first["cancelledAfterS"]
             n_cancel = drawn_dom(page)
             rec["cancelledCapture"] = page.capture(out / "cancelled.png")
             check("after the cancel the view says so and still draws the skin rigidly",
                   notice(page) == CANCELLED and (n_cancel or 0) > 0, {"notice": notice(page), "drawn": n_cancel})
-            await asyncio.sleep(1.0)
-            check("the cancelled job leaves the progress window", not any(r["jobId"] == row["jobId"] for r in jobs_rows(page)),
-                  jobs_rows(page))
+            check("the cancelled job leaves the progress window", first["leftWindow"], jobs_rows(page))
 
             # 4. A pose change keeps the payload's key (canvas-format §19.2), so the skin stays cancelled; a rest change
             # is a new key: its job starts and ends with the skin deformed.
@@ -255,6 +294,21 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
             await asyncio.sleep(2.0)
             check("a pose change keeps the cancelled key: the view still says the deformation was cancelled",
                   notice(page) == CANCELLED, {"notice": notice(page)})
+
+            # 5. Four more jobs, each a new key (a rest change of another bone), opened and cancelled by real pointer
+            # clicks: five of five (F-132 items 1 and 2).
+            for run in range(2, 6):
+                t0 = time.monotonic()
+                await cmd("anim.bone.rest.set", {"boneId": bones[run], "length": 0.2})
+                runs.append(await open_and_cancel(run, 30))
+            rec["runs"] = [{k: v for k, v in r.items() if k != "rows"} for r in runs]
+            check("five of five: a real click on the jobs segment within a second of the job's start opens the window",
+                  all(r["segment"]["clicked"] and r["segmentClickAfterS"] <= 1.0 and r["rows"] for r in runs),
+                  rec["runs"])
+            check("five of five: Cancel's centre hit-tests to Cancel and a real pointer click cancels the job",
+                  all(r["cancel"]["clicked"] and r["cancelledNotice"] == CANCELLED for r in runs), rec["runs"])
+
+            # 6. The last step: a rest change whose job runs to its end.
             await cmd("anim.bone.rest.set", {"boneId": bones[0], "length": 0.2})
             await until("the pending notice again", lambda: asyncio.sleep(0, notice(page) == PENDING), 120)
             t2 = time.monotonic()
@@ -273,7 +327,7 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
         check("the run completed", False, repr(ex))
     finally:
         e2e.stop(proc)
-    rec["pass"] = all(c["ok"] for c in rec["checks"]) and len(rec["checks"]) >= 6
+    rec["pass"] = all(c["ok"] for c in rec["checks"]) and len(rec["checks"]) >= 8
     return rec
 
 

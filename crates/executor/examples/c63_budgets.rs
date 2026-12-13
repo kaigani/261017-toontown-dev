@@ -12,6 +12,9 @@
 //!   deformation's own share of a frame;
 //! - **A bone tool's drag preview** (bound p95 ≤ 16 ms): a dry run of `anim.bone.reach.apply` (IK) on a 10-bone chain,
 //!   as the drag previews it (F-62's rule);
+//! - **The live redraw's per-move cost on the receipt skin** (ruling F-131 item 1, a target p95 ≤ 16 ms, F-96): the host
+//!   read `scene_bone_preview` per pointer move of the Bone manipulator's body drag (the window's deformation of the
+//!   skin by the answer's matrices is the playback receipt's per-frame work);
 //! - **A skinned frame's render** at 1920 × 1080 (bound p95 ≤ 100 ms; the ratio to the unskinned frame ≤ 3).
 //!
 //! The CI shapes of these are `tests/c63a_budget_shapes.rs`.
@@ -232,6 +235,42 @@ fn main() {
             })
         })
         .collect();
+    // 3b. A bone drag's live preview on the receipt skin (ruling F-131 item 1; design note 13 §11): the host read
+    // `scene_bone_preview` per pointer move, the Bone manipulator's body drag of the middle bone turning about its root
+    // (a pose drag: the release's commands as one dry run, the bone overlay, the furniture and the skin's matrices).
+    ok(&h, "anim.tool.set", json!({"tool": "boneManipulate"}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [bones[15]]}));
+    let sc = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let m: Vec<f64> = sc["camera"]["cameraToView"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let to_view = |p: &Value| {
+        let (x, y) = (p[0].as_f64().unwrap(), p[1].as_f64().unwrap());
+        (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+    };
+    let mid_bone = sc["staging"]["bones"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["bones"].as_array().unwrap().clone())
+        .find(|b| b["boneId"] == bones[15].as_str())
+        .unwrap();
+    let (root, tip) = (to_view(&mid_bone["root"]), to_view(&mid_bone["tip"]));
+    let body = ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0);
+    let grab =
+        h.scene_press(json!({"view": "cameraView", "x": body.0, "y": body.1})).unwrap()["grabId"].as_u64().unwrap();
+    let per_move: Vec<f64> = (0..SAMPLES)
+        .map(|i| {
+            let a = 0.05 * (i + 1) as f64;
+            let (dx, dy) = (body.0 - root.0, body.1 - root.1);
+            let p = (root.0 + dx * a.cos() - dy * a.sin(), root.1 + dx * a.sin() + dy * a.cos());
+            time(|| {
+                let out = h.scene_bone_preview(json!({"view": "cameraView", "grabId": grab, "x": p.0, "y": p.1,
+                                                      "modifiers": []}));
+                assert!(out.is_ok(), "{out:?}");
+            })
+        })
+        .collect();
+    h.scene_abort(grab).unwrap();
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": []}));
     // 4. A skinned frame at 1920 × 1080 against the unskinned one.
     let full = json!({"frame": 1, "width": 1920, "height": 1080});
     let render = |deform: bool| -> Vec<f64> {
@@ -258,6 +297,7 @@ fn main() {
         "smallFrameSkinned": summary(skinned_small, f64::INFINITY),
         "smallFrameUndeformed": summary(rigid_small, f64::INFINITY),
         "ikPreview10Bones": summary(preview, 16.0),
+        "bonePreviewPerMoveReceiptSkin": summary(per_move, 16.0),
         "skinnedRender1080": summary(skinned_full, 100.0),
         "unskinnedRender1080": summary(rigid_full, f64::INFINITY),
         "renderRatio": { "value": render_ratio, "bound": 3.0, "withinBound": render_ratio <= 3.0 },
