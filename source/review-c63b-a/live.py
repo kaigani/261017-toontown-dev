@@ -124,7 +124,7 @@ async def test(t, n):
             out['checks'].append(q);return q
         async def shot(label,frame=False):
             r=rect('cameraView.canvas');clip={'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}
-            if label in ('palette','cycle-message'):clip={'x':0,'y':0,'width':js('innerWidth'),'height':js('innerHeight'),'scale':1}
+            if label in ('palette','cycle-message') or n==16:clip={'x':0,'y':0,'width':js('innerWidth'),'height':js('innerHeight'),'scale':1}
             if frame:
                 (x0,y0),(x1,y1)=canvas()['cameraFrame'];clip.update(x=r['x']+min(x0,x1),y=r['y']+min(y0,y1),width=abs(x1-x0),height=abs(y1-y0))
             data=base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'])
