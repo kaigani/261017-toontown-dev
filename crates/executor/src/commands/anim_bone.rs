@@ -264,7 +264,7 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct SkeletonGetParams {
-    /// The skeleton.
+    /// The skeleton, or one of its bones (the bone page reads its skeleton by the bone; M6 C6.3b).
     skeleton_id: String,
     /// The scene frame of the current values (default: the current frame).
     #[serde(default)]
@@ -281,13 +281,18 @@ pub(crate) struct SkeletonGetParams {
     gui = "read by the Properties panel's bone and skeleton pages (05 §13.5, §13.6; window M6 C6.3b)",
 )]
 pub(crate) fn anim_skeleton_get(cx: &mut Cx, p: SkeletonGetParams) -> Result<Value, CommandError> {
-    let skeleton = skeleton_id(cx, &p.skeleton_id)?;
+    let skeleton = match node_id(cx, &p.skeleton_id) {
+        Ok(id) if cx.document()?.element(&id).is_some_and(|e| *e.element_type() == ElementType::Bone) => {
+            skeleton_of_bone(cx.document()?, &id).ok_or_else(|| not_found("skeleton", &p.skeleton_id))?
+        }
+        _ => skeleton_id(cx, &p.skeleton_id)?,
+    };
     let frame = scene_frame(cx, p.frame)?;
     let doc = cx.document()?.clone();
     let (bones, skin) = groups(&doc, &skeleton)?;
     let scene = doc.scene_of(&skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
     let skin_ids: Vec<String> = h::level_ids(scene.tree(), Some(&skin)).iter().map(|i| i.as_str().to_owned()).collect();
-    let quality = element(&doc, &skeleton)?.skeleton().as_ref().map(|s| s.vector_quality).unwrap_or_default();
+    let block = element(&doc, &skeleton)?.skeleton().unwrap_or_default();
     // The bones depth first, a chain's parent before its children, in the bone group's order.
     let mut order = Vec::new();
     let mut stack: Vec<Id> = h::level_ids(scene.tree(), Some(&bones)).into_iter().rev().collect();
@@ -322,7 +327,15 @@ pub(crate) fn anim_skeleton_get(cx: &mut Cx, p: SkeletonGetParams) -> Result<Val
         "boneGroupId": bones.as_str(),
         "skinGroupId": skin.as_str(),
         "skinIds": skin_ids,
-        "vectorQuality": quality,
+        // The skeleton's own fields (05 §13.6), read by the skeleton page (C6.3b): `boneColour` null for the
+        // preference.
+        "boneColour": block.bone_colour,
+        "showTrack": block.show_track,
+        "showRoot": block.show_root,
+        "showBones": block.show_bones,
+        "showInfluence": block.show_influence,
+        "vectorQuality": block.vector_quality,
+        "deformationEnabled": block.deformation_enabled,
         "bones": out,
     }))
 }

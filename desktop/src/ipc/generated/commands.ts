@@ -19233,7 +19233,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     type: "object",
     properties: {
       skeletonId: {
-        description: "The skeleton.",
+        description: "The skeleton, or one of its bones (the bone page reads its skeleton by the bone; M6 C6.3b).",
         type: "string",
       },
       frame: {
@@ -90244,7 +90244,7 @@ export interface anim_skeleton_delete_result {
 
 /** `anim.skeleton.get` parameters. */
 export interface anim_skeleton_get_params {
-  /** The skeleton. */
+  /** The skeleton, or one of its bones (the bone page reads its skeleton by the bone; M6 C6.3b). */
   skeletonId: string;
   /** The scene frame of the current values (default: the current frame). */
   frame?: number | null;

@@ -146,3 +146,25 @@ fn the_window_deformation_check_fixtures_are_the_kernels() {
         close(&was, now, name);
     }
 }
+
+/// Design note 13 §5: the pages' one read. `anim.skeleton.get` answers the skeleton's own fields (05 §13.6) beside its
+/// bones, and takes one of its bones in place of the skeleton (the bone page reads by the bone).
+#[test]
+fn the_skeleton_read_serves_both_pages() {
+    let (h, sq, sk, a, _) = rig();
+    ok(
+        &h,
+        "anim.skeleton.set",
+        json!({"skeletonId": sk, "boneColour": "#112233", "showInfluence": true, "vectorQuality": "high"}),
+    );
+    let by_skeleton = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}));
+    assert_eq!(by_skeleton["boneColour"], "#112233FF");
+    assert_eq!(by_skeleton["showInfluence"], true);
+    assert_eq!(by_skeleton["showRoot"], true);
+    assert_eq!(by_skeleton["vectorQuality"], "high");
+    assert_eq!(by_skeleton["deformationEnabled"], true);
+    let by_bone = ok(&h, "anim.skeleton.get", json!({"skeletonId": a}));
+    assert_eq!(by_bone, by_skeleton);
+    let e = err(&h, "anim.skeleton.get", json!({"skeletonId": sq}));
+    assert_eq!(e.code, "anim.notFound", "a skin element is neither a skeleton nor a bone: {e:?}");
+}

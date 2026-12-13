@@ -19,6 +19,7 @@ import { useRenderProbe } from '../state/renderProbe';
 import { frameOnlyNotice, projectOpen } from '../state/selectors';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { CameraFields } from './CameraFields';
+import { BoneFields, SkeletonFields } from './SkeletonFields';
 import { TransformFields } from './TransformFields';
 import { parseElement, SOUND_OWNER, type ElementFacts } from './elementModel';
 
@@ -98,7 +99,8 @@ export function ElementPage() {
       .catch(() => undefined);
   }, [engine, elementGate, open, currentId]);
 
-  const peg = el?.type === 'peg';
+  // A skeleton is a peg with bones (05 §13.6): its page carries the peg's fields.
+  const peg = el?.type === 'peg' || el?.type === 'skeleton';
   const readKeys = useCallback(() => {
     if (!open || currentId === null || !peg) return;
     const live = keysGate();
@@ -171,7 +173,7 @@ export function ElementPage() {
         velocityRef,
       ];
     }
-    if (el.type === 'peg') {
+    if (el.type === 'peg' || el.type === 'skeleton') {
       return [
         { commandId: 'anim.loop.set', params: { nodeId: el.id, loops: el.loops } },
         {
@@ -184,7 +186,7 @@ export function ElementPage() {
         velocityRef,
       ];
     }
-    if (el.type === 'camera') return [velocityRef];
+    if (el.type === 'camera' || el.type === 'bone') return [velocityRef];
     return [];
   }, [el, segmentStart, frame]);
   const availability = useAvailability(refs);
@@ -212,7 +214,7 @@ export function ElementPage() {
       disabled={!enabledIn(velocityFacts)}
       {...(velocityFacts?.reason ? { title: velocityFacts.reason } : {})}
       data-tt-role="button"
-      data-tt-id={`properties.${el.type === 'peg' ? 'peg' : el.type === 'camera' ? 'camera' : 'element'}.velocity`}
+      data-tt-id={`properties.${['peg', 'camera', 'skeleton', 'bone'].includes(el.type) ? el.type : 'element'}.velocity`}
       data-tt-command="anim.functionEditor.open"
       data-tt-params={JSON.stringify(velocityParams)}
       onClick={() => {
@@ -291,8 +293,9 @@ export function ElementPage() {
     );
   }
 
-  if (el.type === 'peg') {
+  if (el.type === 'peg' || el.type === 'skeleton') {
     const [loopRef, depthRef] = refs;
+    const kind = el.type;
     const loopFacts = loopRef ? availability(loopRef) : undefined;
     const depthFacts = depthRef ? availability(depthRef) : undefined;
     const depthParams =
@@ -300,13 +303,18 @@ export function ElementPage() {
         ? (depthFacts.params as Record<string, unknown>)
         : (depthRef?.params ?? {});
     return (
-      <div className="element-page" data-tt-role="group" data-tt-id="properties.peg" data-tt-label="Peg">
+      <div
+        className="element-page"
+        data-tt-role="group"
+        data-tt-id={`properties.${kind}`}
+        data-tt-label={kind === 'peg' ? 'Peg' : 'Skeleton'}
+      >
         {common}
         {velocity}
         <label className="field">
           Loops (1: not looped){' '}
           <NumericField
-            id="properties.peg.loops"
+            id={`properties.${kind}.loops`}
             label="Loops"
             role="field"
             command="anim.loop.set"
@@ -326,7 +334,7 @@ export function ElementPage() {
             disabled={!enabledIn(depthFacts)}
             {...(depthFacts?.reason ? { title: depthFacts.reason } : {})}
             data-tt-role="checkbox"
-            data-tt-id="properties.peg.constantZ"
+            data-tt-id={`properties.${kind}.constantZ`}
             data-tt-command="anim.path.lockDepth.set"
             data-tt-params={JSON.stringify(depthParams)}
             onChange={() => {
@@ -335,7 +343,17 @@ export function ElementPage() {
           />{' '}
           Constant Z
         </label>
-        <TransformFields nodeId={el.id} frame={frame} prefix="properties.peg" />
+        <TransformFields nodeId={el.id} frame={frame} prefix={`properties.${kind}`} />
+        {kind === 'skeleton' && <SkeletonFields skeletonId={el.id} frame={frame} />}
+      </div>
+    );
+  }
+
+  if (el.type === 'bone') {
+    return (
+      <div className="element-page" data-tt-role="group" data-tt-id="properties.bone" data-tt-label="Bone">
+        {common}
+        <BoneFields boneId={el.id} frame={frame} />
       </div>
     );
   }

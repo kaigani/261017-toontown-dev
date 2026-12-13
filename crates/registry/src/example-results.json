@@ -1954,7 +1954,13 @@
         "boneGroupId": "el_01K742SG1BRDWJ0WNJDQZ83WKE",
         "skinGroupId": "el_01K742SG1C65EBSWTVDPTZ7EJ0",
         "skinIds": [],
+        "boneColour": null,
+        "showTrack": false,
+        "showRoot": true,
+        "showBones": true,
+        "showInfluence": false,
         "vectorQuality": "medium",
+        "deformationEnabled": true,
         "bones": [
           {
             "id": "el_01K742SG1DA6M66PRBFSTF1J1Y",

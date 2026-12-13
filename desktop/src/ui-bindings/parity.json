@@ -26614,6 +26614,10 @@
       "file": "desktop/src/prefs/AgentAccessPage.tsx"
     },
     {
+      "command": "anim.bone.influence.set",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
       "command": "anim.camera.current.get",
       "file": "desktop/src/shell/Toolbars.tsx"
     },
@@ -26668,6 +26672,10 @@
     {
       "command": "anim.functionEditor.open",
       "file": "desktop/src/panels/ElementPage.tsx"
+    },
+    {
+      "command": "anim.functionEditor.open",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
     },
     {
       "command": "anim.functionEditor.syncFrame.set",
@@ -26730,8 +26738,16 @@
       "file": "desktop/src/panels/MotionRecordingPanel.tsx"
     },
     {
+      "command": "anim.skeleton.get",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
+    },
+    {
       "command": "anim.tool.get",
       "file": "desktop/src/canvas/CanvasView.tsx"
+    },
+    {
+      "command": "anim.tool.get",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
     },
     {
       "command": "anim.tool.get",
@@ -27388,6 +27404,10 @@
     {
       "command": "window.panel.set",
       "file": "desktop/src/panels/PanelBody.tsx"
+    },
+    {
+      "command": "window.panel.set",
+      "file": "desktop/src/panels/SkeletonFields.tsx"
     },
     {
       "command": "window.panel.set",
@@ -29636,6 +29656,24 @@
       ]
     },
     {
+      "command": "anim.bone.influence.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.bone.pose.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.bone.rest.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
       "command": "anim.camera.create",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
@@ -29689,6 +29727,7 @@
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx"
       ]
@@ -29827,7 +29866,8 @@
       "command": "anim.functionEditor.open",
       "files": [
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx"
       ]
     },
     {
@@ -29985,6 +30025,24 @@
       ]
     },
     {
+      "command": "anim.skeleton.get",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.skeleton.restPose.apply",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.skeleton.set",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
       "command": "anim.stretch.apply",
       "files": [
         "desktop/src/shell/makeActions.tsx"
@@ -29995,6 +30053,7 @@
       "files": [
         "desktop/src/canvas/CanvasView.tsx",
         "desktop/src/canvas/toolFamily.ts",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -30003,6 +30062,7 @@
       "files": [
         "desktop/src-tauri/src/host.rs",
         "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/shell/Toolbars.tsx"
       ]
     },
@@ -30157,6 +30217,12 @@
       "command": "bone.length",
       "files": [
         "desktop/src/functionEditor/editor.ts"
+      ]
+    },
+    {
+      "command": "bone.rotation",
+      "files": [
+        "desktop/src/panels/SkeletonFields.tsx"
       ]
     },
     {
@@ -30566,6 +30632,7 @@
         "desktop/src/panels/DrawingInspectorPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/MotionPointPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/shell/Toolbars.tsx",
         "desktop/src/state/store.ts",
@@ -31268,6 +31335,7 @@
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TransformFields.tsx",
         "desktop/src/timeline/TimelinePanel.tsx",
         "desktop/src/xsheet/ExposureSheetPanel.tsx"
@@ -32289,6 +32357,7 @@
         "desktop/src/panels/MotionRecordingPanel.tsx",
         "desktop/src/panels/PanelBody.tsx",
         "desktop/src/panels/PenPanel.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/panels/TextPanel.tsx",
         "desktop/src/panels/ToolOptionsPage.tsx",
         "desktop/src/panels/TransformFields.tsx",
@@ -32391,6 +32460,13 @@
       ]
     },
     {
+      "command": "properties.bone",
+      "files": [
+        "desktop/src/panels/ElementPage.tsx",
+        "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
       "command": "properties.camera",
       "files": [
         "desktop/src/panels/CameraFields.tsx",
@@ -32452,21 +32528,9 @@
       ]
     },
     {
-      "command": "properties.peg",
+      "command": "properties.skeleton",
       "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
-      "command": "properties.peg.constantZ",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
-      ]
-    },
-    {
-      "command": "properties.peg.loops",
-      "files": [
-        "desktop/src/panels/ElementPage.tsx"
+        "desktop/src/panels/SkeletonFields.tsx"
       ]
     },
     {
@@ -34113,6 +34177,7 @@
         "desktop/src/dock/DockArea.tsx",
         "desktop/src/panels/ElementPage.tsx",
         "desktop/src/panels/PanelBody.tsx",
+        "desktop/src/panels/SkeletonFields.tsx",
         "desktop/src/shell/StatusBar.tsx"
       ]
     },
