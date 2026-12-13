@@ -18,7 +18,7 @@ async def test(t, n):
         await c('project.create', {'name': 'Live A', 'onUnsaved': 'discard'})
         for e in (await c('element.list',{}))['elements']:
             if e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
-        await c('workspace.layout.set', {'layout': {'fullScreen': {'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [], 'mainToolbar': {'visible': False, 'items': []}}, 'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [{'id': 'animationTools', 'visible': True, 'floating': False}], 'mainToolbar': {'visible': True, 'items': []}}})
+        await c('workspace.layout.set', {'layout': {'fullScreen': {'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [], 'mainToolbar': {'visible': False, 'items': []}}, 'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [{'id': 'animationTools', 'visible': True, 'floating': False}], 'mainToolbar': {'visible': True, 'items': ['playStop'] if n==22 else []}}})
         await c('project.properties.set', {'frameRate': 24})
         ids['Bob'] = (await c('element.create', {'type': 'drawing', 'name': 'Bob'}))['elementIds'][0]
         await c('element.drawing.create', {'elementId': ids['Bob'], 'name': '1', 'exposeFrom': 1, 'exposeTo': 48})
@@ -159,8 +159,12 @@ async def test(t, n):
                 await drag([cx-30,cy+50],[cx+80,cy]);q=canvas();ids['Hand']=q['bones'][-1]['boneId'];await state('second bone')
                 record('twoDragUndoSteps',(await c('edit.history.get',{'limit':1}))['position']-h0)
             if n==24:
-                await drag([cx+100,cy+30],[cx+240,cy]);ids['Finger']=canvas()['bones'][-1]['boneId'];await frame(12);await tool('boneManipulate');await select('Hand');a=body('Hand');await drag(a,[a[0],a[1]-65]);before=await state('before save');await shot('before-save')
-                saved=t.work/'Saved.animpkg';await c('project.saveAs',{'path':str(saved),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'discard'});await c('project.open',{'path':str(saved),'onUnsaved':'discard'});await frame(12);after=await state('reopened');await shot('reopened');check('rig persisted',before['rig']==after['rig']);check('keys persisted',before['keys']==after['keys'])
+                await drag([cx+100,cy+30],[cx+240,cy]);ids['Finger']=canvas()['bones'][-1]['boneId'];await frame(12);await tool('boneManipulate');await select('Hand');a=body('Hand');await drag(a,[a[0],a[1]-65])
+                await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.7)
+                before=await state('before save');image_before=await shot('before-save')
+                saved=t.work/'Saved.animpkg';await c('project.saveAs',{'path':str(saved),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'discard'});await c('project.open',{'path':str(saved),'onUnsaved':'discard'});await frame(12);await asyncio.sleep(.7)
+                after=await state('reopened');image_after=await shot('reopened');check('rig persisted',before['rig']==after['rig']);check('keys persisted',before['keys']==after['keys']);check('capture persisted',image_before==image_after)
+                record('captureHashes',{'before':hashlib.sha256(image_before).hexdigest(),'after':hashlib.sha256(image_after).hexdigest()});record('savedBytes',saved.stat().st_size)
         elif n==4:
             await tool('boneCreate');a=[body('Leg')[0]+100,body('Leg')[1]];await drag(a,[a[0]+75,a[1]-45],0x12);await state('alt release')
             info=ctypes.create_string_buffer(72);ctypes.c_uint.from_buffer(info).value=72;ok=D.u32.GetGUIThreadInfo(0,ctypes.byref(info));record('nativeMenu',{'read':bool(ok),'active':bool(ctypes.c_uint.from_buffer(info,4).value&4)})
@@ -247,13 +251,20 @@ async def test(t, n):
                 await c('anim.skeleton.set',{'skeletonId':ids['sk'],'deformationEnabled':False});await compare('deformation-off');await c('anim.skeleton.set',{'skeletonId':ids['sk'],'deformationEnabled':True});await c('element.properties.set',{'elementId':ids['Bob'],'deformable':False});await compare('deformable-off');await c('element.properties.set',{'elementId':ids['Bob'],'deformable':True});await compare('restored')
         elif n==22:
             for f,v in [(1,0),(12,90),(24,0)]:await c('anim.bone.pose.set',{'frame':f,'bones':[{'boneId':ids['Hand'],'rotation':v}]})
-            await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await frame(1);await tool('boneManipulate');p=[20,20];await drag(p,p);record('keymap',await c('keymap.list',{}));old.key(0x0d)
+            await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await frame(1);await tool('boneManipulate');p=[20,20];await drag(p,p);record('keymap',await c('keymap.list',{}))
+            record('focusBeforeEnter',js('(()=>{let e=document.activeElement;return {tag:e.tagName,id:e.dataset.ttId,text:e.textContent}})()'))
+            old.key(0x0d);await asyncio.sleep(.15)
+            entered=record('enterPlayback',await c('playback.state.get',{}))
+            if not entered['playing']:
+                record('enterDiagnosis',{'foregroundVerified':bool(D.front()),'focus':js('(()=>{let e=document.activeElement;return {tag:e.tagName,id:e.dataset.ttId,text:e.textContent}})()'),'app':await c('app.state.get',{}),'tool':await c('anim.tool.get',{})})
+                click('mainToolbar.playStop')
+                check('real Play button started playback',(await c('playback.state.get',{}))['playing'])
             started=time.monotonic()
             for k in range(3):
                 await asyncio.sleep(max(0,started+.05+.5*k-time.monotonic()))
                 record('captureSeconds'+str(k),time.monotonic()-started)
                 await shot('playing'+str(k));record('playing'+str(k),await c('app.state.get',{}));record('playback'+str(k),await c('playback.state.get',{}))
-            old.key(0x0d,0x10);await asyncio.sleep(.4);record('stoppedPlayback',await c('playback.state.get',{}));await compare('stopped')
+            click('mainToolbar.playStop');await asyncio.sleep(.4);record('stoppedPlayback',await c('playback.state.get',{}));await compare('stopped')
         await state('final')
     except Exception as e:
         out['error']=type(e).__name__+': '+str(e)
