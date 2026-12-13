@@ -44,6 +44,8 @@ export interface SceneEntry {
   matrix?: Matrix;
   /** Form 1.9 (§19.1): the entry is drawn deformed from its TTSK payload. */
   skin?: SceneSkin;
+  /** Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn from its deformed outline at `pose`. */
+  skinOutline?: SceneSkinOutline;
   /** The canvas model's choice for a ready skin entry (never on the wire; §19.2): the resident it draws and the matrix
    *  it draws it through. The payload of the entry's stamp through the skeleton's plane; a payload of an earlier stamp
    *  still held, with its own last matrices (F-130 item 1: never deformed by another stamp's D_i); or, while the payload
@@ -60,6 +62,15 @@ export interface SceneSkin {
   /** A ready entry's skeleton plane (the parser copies it from `skeletons`): its deformed vertices, the skeleton's
    *  drawing units, are drawn through it (§19.1). */
   plane?: Matrix;
+}
+
+/** An outline entry's deformed outline (form 1.9, §19.7). */
+export interface SceneSkinOutline {
+  skeletonId: string;
+  /** 16 lower-case hexadecimal digits: the skin's stamp and the frame's D_i. */
+  pose: string;
+  /** The skeleton's plane (the parser copies it from `skeletons`): the deformed outline is drawn through it. */
+  plane: Matrix;
 }
 
 /** A skeleton with a ready skin entry (form 1.9, §19.1). */
@@ -551,8 +562,15 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
     const at = `entries/${String(i)}`;
     // R4 (Camera view: every occurrence names its element and matrix, a skin entry's in every state, R25) and R6
     // (Drawing view: no matrix).
-    let occurrence: { elementId?: string; matrix?: Matrix; skin?: SceneSkin } = {};
+    let occurrence: {
+      elementId?: string;
+      matrix?: Matrix;
+      skin?: SceneSkin;
+      skinOutline?: SceneSkinOutline;
+    } = {};
     const skin = skinOf(o['skin'], at, camera, formMinor(sceneForm), skeletons);
+    const outline = bool(o['outline'], `${at}/outline`);
+    const skinOutline = skinOutlineOf(o['skinOutline'], at, camera, formMinor(sceneForm), skeletons, outline);
     if (camera) {
       const id = str(o['elementId'], `${at}/elementId`);
       if (id === '') throw new TypeError(`${at}/elementId: empty`);
@@ -560,6 +578,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
         elementId: id,
         matrix: matrixOf(o['matrix'], `${at}/matrix`),
         ...(skin ? { skin } : {}),
+        ...(skinOutline ? { skinOutline } : {}),
       };
     } else if (o['matrix'] !== undefined) {
       throw new TypeError(`${at}/matrix: a Drawing view entry has no matrix`);
@@ -572,7 +591,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       opacity: unit(o['opacity'], `entries/${String(i)}/opacity`),
       tint: tint === null ? null : rgba(tint, `entries/${String(i)}/tint`),
       shade: bool(o['shade'], `entries/${String(i)}/shade`),
-      outline: bool(o['outline'], `entries/${String(i)}/outline`),
+      outline,
     };
   });
   // R3, R4, R5, R6: the Camera view's members.
@@ -742,19 +761,53 @@ function skinOf(
   return { skeletonId, stamp, state, ...(state === 'ready' && k ? { plane: k.plane } : {}) };
 }
 
+/** R28: an outline entry's `skinOutline`. */
+function skinOutlineOf(
+  v: unknown,
+  at: string,
+  camera: boolean,
+  minor: number,
+  skeletons: SceneSkeleton[] | null,
+  outline: boolean,
+): SceneSkinOutline | undefined {
+  if (v === undefined) return undefined;
+  if (!camera || minor < 9)
+    throw new TypeError(`${at}/skinOutline: only in a Camera view answer of form 1.9 or later`);
+  if (!outline) throw new TypeError(`${at}/skinOutline: only on an outline entry`);
+  const o = obj(v);
+  if (!o) throw new TypeError(`${at}/skinOutline: not an object`);
+  const skeletonId = str(o['skeletonId'], `${at}/skinOutline/skeletonId`);
+  if (skeletonId === '') throw new TypeError(`${at}/skinOutline/skeletonId: empty`);
+  const pose = str(o['pose'], `${at}/skinOutline/pose`);
+  if (!/^[0-9a-f]{16}$/.test(pose))
+    throw new TypeError(`${at}/skinOutline/pose: not 16 lower-case hexadecimal digits`);
+  const k = (skeletons ?? []).find((x) => x.id === skeletonId);
+  if (!k) throw new TypeError(`${at}/skinOutline/skeletonId: not in skeletons`);
+  return { skeletonId, pose, plane: k.plane };
+}
+
+/** An outline entry's deformed-outline resident key (§19.7): by drawing, element and pose (the bucket is the
+ *  resident's own). */
+export function skinOutlineKey(
+  e: Pick<SceneEntry, 'drawingId' | 'elementId' | 'skinOutline'>,
+): string | null {
+  return e.skinOutline ? `${e.drawingId}#outline:${e.elementId ?? ''}@${e.skinOutline.pose}` : null;
+}
+
 /** A skin entry's TTSK resident key: its drawing's, per element (§19.1: each skin element deforms its drawing by its
  *  own weights). */
 export function skinKey(e: Pick<SceneEntry, 'drawingId' | 'elementId'>): string {
   return `${e.drawingId}#skin:${e.elementId ?? ''}`;
 }
 
-/** The resident key an entry is drawn from: the canvas model's choice for a ready skin entry (`drawn`); else the
+/** The resident key an entry is drawn from: the canvas model's choice for a ready skin entry or its outline entry
+ *  (`drawn`); else the
  *  drawing, its outline-only form apart (02 §10.2), a ready skin entry's TTSK payload apart again ([`skinKey`]). */
 export function residentKey(
   e: Pick<SceneEntry, 'drawingId' | 'outline' | 'skin' | 'elementId' | 'drawn'>,
 ): string {
-  if (e.outline) return `${e.drawingId}#outline`;
   if (e.drawn) return e.drawn.key;
+  if (e.outline) return `${e.drawingId}#outline`;
   return e.skin?.state === 'ready' ? skinKey(e) : e.drawingId;
 }
 

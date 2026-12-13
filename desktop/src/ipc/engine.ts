@@ -169,6 +169,9 @@ export interface EngineApi {
     fastPencil?: boolean,
     /** Which objects (M4 C4.3b, preview note §3): every object, the selected ones, or the rest. */
     part?: 'all' | 'selection' | 'rest',
+    /** An outline entry's deformed outline (canvas-format §19.7): the skin element and the pose its `skinOutline` names.
+     *  Rejects with `canvas.stale` when the pose is no longer the element's. */
+    skin?: { elementId: string; pose: string; viewId?: string },
   ): Promise<ArrayBuffer>;
   /** `canvas_skin` (canvas-format §19.4): a skin element's TTSK payload when its stamp is still `stamp` (validated by
    *  `canvas/skin.ts`). Rejects with the host's error value (`canvas.stale`, `canvas.pending`, `ref.notFound`). */
@@ -767,10 +770,10 @@ export function createEngineApi(transport: HostTransport): EngineApi {
         }
       });
     },
-    async canvasLoad(drawingId, bucket, outline = false, fastPencil = false, part = 'all') {
+    async canvasLoad(drawingId, bucket, outline = false, fastPencil = false, part = 'all', skin) {
       if (!transport.invokeBinary) throw new Error('ipc.unsupported: this transport has no binary commands');
       return transport.invokeBinary('canvas_load', {
-        json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part }),
+        json: stringifyWireJson({ drawingId, bucket, outline, fastPencil, part, ...(skin ?? {}) }),
       });
     },
     async canvasSkin(elementId, stamp, viewId = 'cameraView') {

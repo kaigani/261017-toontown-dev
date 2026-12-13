@@ -588,7 +588,6 @@ impl SkinPlacement {
         Ok(())
     }
 
-    /// The bones of the pose.
     /// About how many points the rest tessellation samples (design note 12 §12): each path element times the quality's
     /// samples, a stroke's twice (its two sides), a bitmap's grid. Decides whether a skin's records are built on the
     /// calling thread or in its job.
@@ -607,6 +606,58 @@ impl SkinPlacement {
         items.iter().map(|(i, _)| count(i, n, grid)).fold(0, usize::saturating_add)
     }
 
+    /// The key of a skin's deformed outline (`docs/canvas-format.md` §19.7): its payload's stamp and the frame's D_i.
+    pub(crate) fn pose_key(&self, stamp: &[u8; 8]) -> [u8; 8] {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        stamp.hash(&mut h);
+        for m in &self.pose.d {
+            for v in m {
+                v.to_bits().hash(&mut h);
+            }
+        }
+        h.finish().to_le_bytes()
+    }
+
+    /// The outline-only form of a skin's walk items, deformed (§19.7; design note 12 §11): planar (even-odd) fills left
+    /// out, as the outline form leaves them; every other path sampled at the quality, each point moved by its weights,
+    /// in the skeleton's drawing units, stroked `width` wide (those units).
+    pub(crate) fn deformed_outline(&self, items: Vec<(Item, u16)>, width: f64) -> Vec<(Item, u16)> {
+        let mut out = Vec::new();
+        for (item, slot) in items {
+            self.outline_item(item, slot, &Affine::IDENTITY, width, &mut out);
+        }
+        out
+    }
+
+    fn outline_item(&self, item: Item, slot: u16, acc: &Affine, width: f64, out: &mut Vec<(Item, u16)>) {
+        match item {
+            Item::Layer { transform, items } => {
+                let inner = acc.then_after(&Affine(transform));
+                for i in items {
+                    self.outline_item(i, slot, &inner, width, out);
+                }
+            }
+            Item::Fill { rule: tt_render::Rule::EvenOdd, .. } => {}
+            Item::Fill { path, paint, .. } | Item::Stroke { path, paint, .. } => {
+                let mut els = Vec::new();
+                for (line, closed) in self.sampled(&path, acc) {
+                    let mut pts = line.into_iter().map(|p| self.point(p));
+                    let Some(first) = pts.next() else { continue };
+                    els.push(El::MoveTo(first.x, first.y));
+                    els.extend(pts.map(|q| El::LineTo(q.x, q.y)));
+                    if closed {
+                        els.push(El::Close);
+                    }
+                }
+                if !els.is_empty() {
+                    out.push((Item::Stroke { path: els, width, paint: self.paint(paint, acc) }, slot));
+                }
+            }
+        }
+    }
+
+    /// The bones of the pose.
     pub(crate) fn bone_count(&self) -> usize {
         self.pose.bones.len()
     }

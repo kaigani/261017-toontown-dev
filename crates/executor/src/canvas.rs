@@ -298,6 +298,33 @@ impl SkinWalk {
     }
 }
 
+/// A skin's deformed outline (`docs/canvas-format.md` §19.7; design note 12 §11): a TTRD payload of the outline-only
+/// form (header flag 1) in the skeleton's drawing units, drawn through the skeleton's plane.
+///
+/// # Errors
+/// The walk's; `internal` when the payload does not fit the format.
+pub(crate) fn skin_outline_payload(src: &SkinSource, generation: u64, bucket: i16) -> Result<Vec<u8>, CommandError> {
+    let SkinWalk { items, slots, rev } = skin_walk(src)?;
+    let width = canvas::tolerance(bucket) * 4.0;
+    let out: Vec<CanvasItem> = src
+        .placement
+        .deformed_outline(items, width)
+        .into_iter()
+        .map(|(item, slot)| CanvasItem { item, slot, bitmap: None })
+        .collect();
+    let records = canvas::tessellate_with(&out, bucket, true);
+    let bounds = canvas::bounds(&records);
+    let drawing_id = src.canvas.drawing.as_str().strip_prefix("dr_").unwrap_or(src.canvas.drawing.as_str()).to_owned();
+    let drawing = CanvasDrawing {
+        identity: Identity { generation, rev, drawing_id, bucket },
+        flags: FLAG_OUTLINE,
+        slots,
+        records,
+        bounds,
+    };
+    canvas::encode(&drawing).map_err(|e| CommandError::internal(e.to_string()))
+}
+
 /// The walk of a skin source's drawing.
 ///
 /// # Errors
@@ -470,6 +497,19 @@ pub struct SceneEntry {
     /// Form 1.9 (§19.1): the entry is drawn deformed, from its TTSK payload (§18).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skin: Option<SceneSkin>,
+    /// Form 1.9 (§19.7; ruling F-126): an outline entry of a ready skin, drawn deformed from its outline payload.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skin_outline: Option<SceneSkinOutline>,
+}
+
+/// A ready skin's outline entry (form 1.9, `docs/canvas-format.md` §19.7): its skeleton and its deformed outline's key.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneSkinOutline {
+    /// The skeleton deforming it (an item of `skeletons`).
+    pub skeleton_id: String,
+    /// The deformed outline's key: 16 lower-case hexadecimal digits (the payload's stamp and the frame's D_i).
+    pub pose: String,
 }
 
 /// A skin entry's payload key and state (form 1.9, `docs/canvas-format.md` §19.1).
@@ -993,6 +1033,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             element_id: None,
             matrix: None,
             skin: None,
+            skin_outline: None,
         })
     };
     let current = s.app.current_drawing(doc);
@@ -1309,6 +1350,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
             skin: None,
+            skin_outline: None,
         });
         // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
         // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
@@ -1327,10 +1369,20 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             }
         }
     }
-    if !skeletons.is_empty() {
-        out.skeletons = Some(std::mem::take(&mut skeletons));
-    }
     for (d, en, m) in outlined {
+        // §19.7 (F-126): a ready skin's outline is drawn deformed, through its skeleton (listed for it).
+        let mut skin_outline = None;
+        if let Some(s) = &en.skin
+            && skin_state(cx, en, d, s)? == "ready"
+        {
+            if !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+            }
+            skin_outline = Some(SceneSkinOutline {
+                skeleton_id: s.skeleton.as_str().to_owned(),
+                pose: stamp_hex(&s.pose_key(&s.stamp(&en.id, d.id(), *d.rev()))),
+            });
+        }
         out.entries.push(SceneEntry {
             drawing_id: d.id().as_str().to_owned(),
             rev: *d.rev(),
@@ -1342,7 +1394,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             element_id: Some(en.id.as_str().to_owned()),
             matrix: Some(m.0),
             skin: None,
+            skin_outline,
         });
+    }
+    if !skeletons.is_empty() {
+        out.skeletons = Some(std::mem::take(&mut skeletons));
     }
     // The overlays: the selected elements' boxes and pivots, and the selected non-current cameras' frames.
     let mut boxes = Vec::new();

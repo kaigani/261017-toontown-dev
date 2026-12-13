@@ -347,6 +347,33 @@ the handoff says by how much and no budget is claimed for it.
 - An outline case in the raster row, if its comparison can be made on the outline form. The row's other cases use
   the full form.
 
+**As built** (canvas-format §19.7).
+- **The scene answer.** An outline entry of a `ready` skin carries `skinOutline {skeletonId, pose}` and keeps its own
+  `matrix`, so the undeformed form stays drawable. `pose` hashes the stamp and the D_i bits (`render_skin.rs`
+  `pose_key`).
+- **The payload.** `canvas_load {drawingId, bucket, outline: true, elementId, pose, viewId?}` goes to
+  `Executor::canvas_skin_outline`.
+  - It walks the skin's drawing (`skin_walk`) and keeps stroke centre lines and non-zero fill rings
+    (`deformed_outline`; even-odd fills are left out, as `outline_of` leaves planar fills).
+  - It samples each path at the skeleton's quality and moves each point by the sparse weights.
+  - It strokes the moved paths at `tolerance(bucket) × 4` and tessellates them as flag 1.
+  - An old pose is refused with `canvas.stale {elementId, pose}`.
+- **The window.**
+  - Rule R28 is in `scene.ts`; the deformed outline's resident key is `skinOutlineKey`: drawing, element and pose.
+  - The model asks for the undeformed outline and the pose together, and draws the pose through the skeleton's plane
+    once it is resident.
+  - While a new pose loads, it keeps drawing the last pose loaded (no flicker between poses). The replaced pose is
+    dropped when the new one arrives.
+  - A stale refusal asks for the scene again. Any other failure draws undeformed, and that pose is never asked again.
+- **Tests.** `crates/executor/tests/c63b_skin_outline.rs`:
+  - every vertex of the payload lies within half the stroke width of the reference deformed centre line, and every
+    reference point within half a width of the payload (a 130° bend);
+  - a new pose is a new key and the old one is stale;
+  - with deformation off there is no `skinOutline`.
+
+  `desktop/src/canvas/skinOutline.test.ts` covers the load, the held pose, a stale pose and a failed pose. The
+  `scene.test.ts` corpus has one valid answer and three corrupt R28 answers.
+
 ## 12. The preparation inside the job (C6.3 fix pass; ruling F-132's question)
 
 **What the 600-bone fixture's "about 40 seconds" was.** The rest-space tessellation, on the calling thread, before any

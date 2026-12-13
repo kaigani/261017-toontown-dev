@@ -442,6 +442,16 @@ struct CanvasLoadRequest {
     /// Which objects (M4 C4.3b, preview note §3): `all` (absent), `selection` or `rest`.
     #[serde(default)]
     part: Option<String>,
+    /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the element, with `pose` and
+    /// `outline: true`.
+    #[serde(default)]
+    element_id: Option<String>,
+    /// The deformed outline's key (§19.7), with `elementId`.
+    #[serde(default)]
+    pose: Option<String>,
+    /// The Camera view the skin is drawn in, with `elementId`; absent: the main one.
+    #[serde(default)]
+    view_id: Option<String>,
 }
 
 /// One drawing's TTRD payload for the interactive canvas (M4 C4.2b; design note 1 §2, §8, §9), binary, at the
@@ -466,15 +476,32 @@ pub async fn canvas_load(app: AppHandle, json: String) -> Result<Response, Strin
             }));
         }
     };
+    // A skin's deformed outline (§19.7): the element with its pose, in the outline form only.
+    let skin = match (req.element_id.clone(), req.pose.clone()) {
+        (None, None) => None,
+        (Some(element), Some(pose)) if req.outline => Some((element, pose)),
+        _ => {
+            return Err(error_json(&tt_engine::ErrorInfo {
+                code: "arg.invalid".into(),
+                message: "a skin's outline takes `elementId` and `pose` together, with `outline: true`".into(),
+                details: json!({ "pointer": if req.element_id.is_some() { "/pose" } else { "/elementId" } }),
+            }));
+        }
+    };
     let answer = tauri::async_runtime::spawn_blocking(move || {
         let host = app.state::<Host>();
         let generation = host.generation();
+        let bucket = req.bucket.clamp(-8, 8);
+        if let Some((element, pose)) = skin {
+            let view = req.view_id.as_deref().unwrap_or("cameraView");
+            return host.exec().canvas_skin_outline(view, &element, &pose, bucket, generation);
+        }
         let opts = tt_executor::canvas::PayloadOptions { outline: req.outline, fast_pencil: req.fast_pencil, part };
-        host.exec().canvas_drawing(Some(&req.drawing_id), generation, req.bucket.clamp(-8, 8), opts)
+        host.exec().canvas_drawing(Some(&req.drawing_id), generation, bucket, opts).map(|p| p.bytes)
     })
     .await
     .map_err(|e| internal(e.to_string()))?;
-    answer.map(|p| Response::new(p.bytes)).map_err(|e| error_json(&engine_error(&e)))
+    answer.map(Response::new).map_err(|e| error_json(&engine_error(&e)))
 }
 
 /// `canvas_skin` request (`docs/canvas-format.md` §19.4; design note 13 §1.2).

@@ -7,7 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
-import { assembleSceneAnswer, entryMatrix, heldOf, knownOf, parseSceneAnswer, residentKey } from './scene';
+import {
+  assembleSceneAnswer,
+  entryMatrix,
+  heldOf,
+  knownOf,
+  parseSceneAnswer,
+  residentKey,
+  skinOutlineKey,
+} from './scene';
 
 const here = fileURLToPath(new URL('./', import.meta.url));
 const dir = (sub: string) => `${here}testdata/scene/${sub}/`;
@@ -117,6 +125,10 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R27-zone-points.json': 'staging/bones/0/zones/0/points: fewer than three',
     'R27-skeleton-id.json': 'staging/bones/0/skeletonId: empty',
     'R27-bone-selected.json': 'staging/bones/0/bones/0/selected: not a boolean',
+    // Form 1.9 (§19.7; ruling F-126): an outline entry's deformed outline.
+    'R28-outline-pose.json': 'entries/3/skinOutline/pose: not 16 lower-case hexadecimal digits',
+    'R28-outline-skeleton.json': 'entries/3/skinOutline/skeletonId: not in skeletons',
+    'R28-outline-not-outline.json': 'entries/3/skinOutline: only on an outline entry',
   };
   const corrupt = readdirSync(dir('corrupt')).filter((n) => n.endsWith('.json'));
   it('has a corrupt answer for each rule R1-R7, each with the field it is refused for', () => {
@@ -135,6 +147,7 @@ describe('the scene answer, form 1.1 (§11)', () => {
       'R24',
       'R25',
       'R26',
+      'R28',
     ])
       expect(corrupt.some((n) => n.startsWith(r))).toBe(true);
     expect([...corrupt].sort()).toEqual(Object.keys(refusedFor).sort());
@@ -215,6 +228,24 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     expect(big.entries[0]?.skin?.state).toBe('tooLarge');
     expect(entryMatrix(big.entries[0] ?? {})).toEqual(p.entries[0]?.matrix);
     expect(residentKey(big.entries[0] ?? { drawingId: '', outline: false })).toBe(big.entries[0]?.drawingId);
+  });
+
+  it("form 1.9 reads an outline entry's deformed outline (§19.7): its pose, the skeleton's plane", () => {
+    const s = parseSceneAnswer(load('valid', 'camera-1.9-skin-outline.json')).scene;
+    const o = s.entries[3];
+    expect(o?.outline).toBe(true);
+    expect(o?.skinOutline).toEqual({
+      skeletonId: s.skeletons?.[0]?.id,
+      pose: '7a6b5c4d3e2f1a0b',
+      plane: s.skeletons?.[0]?.plane,
+    });
+    expect(skinOutlineKey(o ?? { drawingId: '' })).toBe(
+      `${o?.drawingId ?? ''}#outline:${o?.elementId ?? ''}@7a6b5c4d3e2f1a0b`,
+    );
+    // Undeformed until the canvas model chooses the deformed outline (`drawn`).
+    expect(residentKey(o ?? { drawingId: '', outline: false })).toBe(`${o?.drawingId ?? ''}#outline`);
+    expect(entryMatrix(o ?? {})).toEqual(o?.matrix);
+    expect(s.entries[0]?.skinOutline).toBeUndefined();
   });
 
   it('form 1.9 reads the bone overlay (§19.6): each skeleton with its colour, bones, root marker and zones', () => {

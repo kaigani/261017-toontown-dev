@@ -1052,6 +1052,37 @@ impl ExecutorHandle {
         canvas::payload(&src, generation, bucket, opts)
     }
 
+    /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the TTRD outline payload at
+    /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`.
+    ///
+    /// # Errors
+    /// `canvas.stale` (`details.pose`: the current key) when the pose moved on; `ref.notFound` for an element the view
+    /// does not draw deformed; the walk's refusals.
+    pub fn canvas_skin_outline(
+        &self,
+        view_id: &str,
+        element_id: &str,
+        pose: &str,
+        bucket: i16,
+        generation: u64,
+    ) -> Result<Vec<u8>, CommandError> {
+        let (view, element) = (view_id.to_owned(), element_id.to_owned());
+        let src = self.call("canvas", |r| {
+            Request::Run(Box::new(move |core| {
+                let _ = r.send(core.skin_source(&view, &element));
+            }))
+        })??;
+        let current = canvas::stamp_hex(&src.placement.pose_key(&src.stamp));
+        if current != pose {
+            return Err(CommandError::with_details(
+                "canvas.stale",
+                format!("the outline of `{element_id}` is now at pose {current}"),
+                serde_json::json!({ "elementId": element_id, "pose": current }),
+            ));
+        }
+        canvas::skin_outline_payload(&src, generation, bucket.clamp(-8, 8))
+    }
+
     /// `canvas_skin` (`docs/canvas-format.md` §19.4): the TTSK payload of skin element `element_id` as the Camera view
     /// `view_id` draws it now, when its stamp is `stamp` (16 hexadecimal digits). The snapshot is taken on the document
     /// thread; the walk, the tessellation, the weights and the encoding run on the calling thread.
