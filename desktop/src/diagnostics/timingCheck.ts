@@ -27,7 +27,9 @@ interface Point {
   readonly y: number;
 }
 type Surface = 'ruler' | 'tracks' | 'layers' | 'xsheetGrid' | 'xsheetHeaders';
-/** The height the sheet's dock area is given for its cases (pixels): room for the cases' points outside the edge band. */
+/** The height the sheet's dock area is given for its cases (pixels): room for the cases' points outside the edge band.
+ *  The rig's cases give the Timeline's area the same height (the rig adds seven rows; the default arrangement shows
+ *  about three, and a real press below them falls outside the window). */
 const SHEET_AREA = 420;
 type Role = 'extend' | 'toggle' | 'singleCell' | 'copy' | 'link';
 
@@ -37,10 +39,17 @@ interface Case {
   readonly surface: Surface;
   /** The command the plan must hold (the case reaches the gesture it names). */
   readonly command: string | null;
-  /** Commands run before the gesture (each from the reopened sample document). */
+  /** M6 C6.3b (design note 13 §6): a skeleton "Body" made first, Bob in its skin, with a bone "Upper" from (0, 0) to
+   *  (1, 0) and a freestanding bone "Lower" from (0, −2) to (0, −1) (the sample's own rig is "Rig" with a bone "Arm").
+   *  `ids` gains Body, Upper, Lower and "Body skin" (its skin group). */
+  readonly rig?: boolean;
+  /** Commands run before the gesture (each from the reopened sample document; after the rig). */
   readonly setup?: (ids: Ids) => [string, Json][];
   /** The layer list's first shown row (so the case's rows are in view). */
   readonly scrollRow?: number;
+  /** The layer list scrolled so the topmost row of these `ids` entries is the first shown (rows the rig adds move the
+   *  sample's own rows below the list's visible height; a real press there falls outside the window). */
+  readonly scrollTo?: readonly string[];
   /** The points in the surface's own pixels, the layer list scrolled as `scrollRow` says. */
   readonly points: (g: Geometry) => Point[];
   readonly roles?: readonly Role[];
@@ -63,6 +72,10 @@ interface Geometry {
   edge(f: number): number;
   /** A y inside a row: `at` 'top' (upper quarter), 'upper' (upper half), 'middle', 'lower' (lower half). */
   y(name: string, at: 'top' | 'upper' | 'middle' | 'lower'): number;
+  /** The same by the row's element id (rows whose names repeat: a skeleton's groups). */
+  yId(id: string, at: 'top' | 'upper' | 'middle' | 'lower'): number;
+  /** An element's id by name (the case's ids). */
+  id(name: string): string;
   /** The Exposure Sheet (M5 C5.2b; its cases only): a shown column's centre x by element name, its index, a frame's
    *  row centre y and the y just above its row's bottom edge (the exposure edge's grab zone), the last frame of the
    *  run that holds a frame, and the x right of the grid (the static light-table panel). */
@@ -453,6 +466,49 @@ const CASES: readonly Case[] = [
       { x: g.sheet.x(g.sheet.column(1)) + XS.columnWidth / 2 + 4, y: HEADER_Y },
     ],
   },
+  // M6 C6.3b (design note 13 §6; 05 §13.1): the skeleton's drops, the interpreter's targets (timing_gesture's
+  // skeleton_drop), each as the battery's layers:drag rows make them.
+  {
+    name: 'layer list: a bone row dropped onto another bone row chains it',
+    spec: '05 §13.1; design note 13 §6',
+    surface: 'layers',
+    command: 'anim.bone.parent.set',
+    rig: true,
+    setup: (ids) => [['element.select', { elementIds: [ids['Lower']] }]],
+    points: (g) => [
+      { x: NAME_X, y: g.y('Lower', 'middle') },
+      { x: NAME_X, y: g.y('Lower', 'middle') - 12 },
+      { x: NAME_X, y: g.y('Upper', 'middle') },
+    ],
+  },
+  {
+    name: 'layer list: an element row dropped onto the skin group joins the skin',
+    spec: '05 §13.1 line 919; design note 13 §6',
+    surface: 'layers',
+    command: 'anim.skeleton.skin.add',
+    rig: true,
+    scrollTo: ['Body skin', 'Bob'],
+    setup: (ids) => [['element.select', { elementIds: [ids['Background']] }]],
+    points: (g) => [
+      { x: NAME_X, y: g.y('Background', 'middle') },
+      { x: NAME_X, y: g.y('Background', 'middle') - 12 },
+      { x: NAME_X, y: g.yId(g.id('Body skin'), 'middle') },
+    ],
+  },
+  {
+    name: 'layer list: a skin element dropped between rows of the top level leaves the skin',
+    spec: '05 §13.1; design note 13 §6',
+    surface: 'layers',
+    command: 'anim.skeleton.skin.remove',
+    rig: true,
+    scrollTo: ['Body skin', 'Bob'],
+    setup: (ids) => [['element.select', { elementIds: [ids['Bob']] }]],
+    points: (g) => [
+      { x: NAME_X, y: g.y('Bob', 'middle') },
+      { x: NAME_X, y: g.y('Bob', 'middle') + 12 },
+      { x: NAME_X, y: g.y('Camera', 'top') },
+    ],
+  },
 ];
 
 interface Recording {
@@ -639,19 +695,30 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       // The sheet's cases (ruling E-82 item 3): the sheet's dock area given a known height (the same-place move that
       // records an area's size), so the cases' points lie inside the grid and outside its edge band, where a held drag
       // auto-scrolls; the CI runner's default arrangement shows six rows.
-      if (sheetCase) {
+      if (sheetCase || c.rig === true) {
+        const panelId = sheetCase ? 'xsheet' : 'timeline';
         const listed = (await run('window.panel.list', {})) as unknown;
         const panels = Array.isArray(listed) ? (listed as Json[]) : [];
-        const area = panels.find((p) => p['panelId'] === 'xsheet')?.['area'];
+        const area = panels.find((p) => p['panelId'] === panelId)?.['area'];
         if (area === 'bottom' || area === 'top' || area === 'left' || area === 'right') {
           await run('window.panel.move', {
-            panelId: 'xsheet',
+            panelId,
             area,
-            relativeTo: 'xsheet',
+            relativeTo: panelId,
             position: 'tab',
             size: SHEET_AREA,
           });
         }
+      }
+      if (c.rig === true) {
+        const made = await run('anim.skeleton.create', { name: 'Body', skinIds: [ids['Bob'] ?? ''] });
+        const sk = made['skeletonId'] as string;
+        ids['Body'] = sk;
+        ids['Body skin'] = made['skinGroupId'] as string;
+        const bone = async (name: string, root: Json, tip: Json) =>
+          (await run('anim.bone.create', { skeletonId: sk, name, root, tip }))['boneId'] as string;
+        ids['Upper'] = await bone('Upper', { x: 0, y: 0 }, { x: 1, y: 0 });
+        ids['Lower'] = await bone('Lower', { x: 0, y: -2 }, { x: 0, y: -1 });
       }
       for (const [command, params] of c.setup?.(ids) ?? []) await run(command, params);
       if (!sheetCase) await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });
@@ -697,6 +764,13 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       const gridBox = el('xsheet.grid')?.getBoundingClientRect();
       const shownRows = ((await run('timeline.rows.list', {}))['rows'] as Json[] | undefined) ?? [];
       const order = shownRows.map((r) => r['name'] as string);
+      const orderIds = shownRows.map((r) => r['elementId'] as string);
+      if (c.scrollTo !== undefined && list) {
+        const at = c.scrollTo.map((n) => orderIds.indexOf(ids[n] ?? '')).filter((i) => i >= 0);
+        list.scrollTop = (at.length > 0 ? Math.min(...at) : 0) * LAYOUT.rowHeight;
+        list.dispatchEvent(new Event('scroll'));
+        await sleep(250);
+      }
       const scroll = list?.scrollTop ?? 0;
       const z = CELL;
       const g: Geometry = {
@@ -708,6 +782,12 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
           const h = LAYOUT.rowHeight;
           return top + (at === 'top' ? 2 : at === 'upper' ? 5 : at === 'middle' ? h / 2 : h - 6);
         },
+        yId: (id, at) => {
+          const top = orderIds.indexOf(id) * LAYOUT.rowHeight - scroll;
+          const h = LAYOUT.rowHeight;
+          return top + (at === 'top' ? 2 : at === 'upper' ? 5 : at === 'middle' ? h / 2 : h - 6);
+        },
+        id: (name) => ids[name] ?? '',
         sheet: {
           x: (name) => {
             const h = el(`xsheet.header.${ids[name] ?? ''}`)?.getBoundingClientRect();

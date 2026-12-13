@@ -1,0 +1,548 @@
+{
+  "host": {
+    "name": "Toontown",
+    "version": "0.0.1",
+    "platform": "windows",
+    "arch": "x86_64",
+    "formatVersion": "1.0",
+    "registryVersion": "0.1.0",
+    "runMode": "attached"
+  },
+  "frontend": {
+    "ok": true,
+    "platform": "windows",
+    "external": false,
+    "rows": [
+      {
+        "name": "layer list: a click on a row name selects it",
+        "spec": "04 §9.3; plan §6.3 row 4",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 33,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 33,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 44,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.select",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "mode": "replace"
+              }
+            ],
+            [
+              "element.current.set",
+              {
+                "elementId": "el_01K742SG12CTMHXEB7TY99G4XV"
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.select",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "mode": "replace"
+              }
+            ],
+            [
+              "element.current.set",
+              {
+                "elementId": "el_01K742SG12CTMHXEB7TY99G4XV"
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: a row dropped between rows of its level reorders",
+        "spec": "04 line 478; plan §6.3 row 6",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 55,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 43,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 2,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 22,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.order.set",
+              {
+                "order": "timeline",
+                "elementIds": [
+                  "el_01K742SG0ZZYY8HE4MW501XMJV",
+                  "el_01K742SG12CTMHXEB7TY99G4XV",
+                  "el_01K742SG101DH4FAEWCWWK4QXC",
+                  "el_01K742SG16N99XRCS0QEBWMRXY",
+                  "el_01K742SG18FWWKH14N0RFB0V71",
+                  "el_01K742SG1997BY67AWW1M4Q0ZJ",
+                  "el_01K742SG1AC44Z1PPR4WQ603NH",
+                  "el_01K742SG1E231F7W54P5SD2AAB",
+                  "el_01K742SG1G9A0XG0WHZYSGT4WG",
+                  "el_01K742SG1M9CJZV12YYC0CWB8B",
+                  "el_01K742SG1PHXPEHSG259WYPMBV"
+                ]
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.order.set",
+              {
+                "order": "timeline",
+                "elementIds": [
+                  "el_01K742SG0ZZYY8HE4MW501XMJV",
+                  "el_01K742SG12CTMHXEB7TY99G4XV",
+                  "el_01K742SG101DH4FAEWCWWK4QXC",
+                  "el_01K742SG16N99XRCS0QEBWMRXY",
+                  "el_01K742SG18FWWKH14N0RFB0V71",
+                  "el_01K742SG1997BY67AWW1M4Q0ZJ",
+                  "el_01K742SG1AC44Z1PPR4WQ603NH",
+                  "el_01K742SG1E231F7W54P5SD2AAB",
+                  "el_01K742SG1G9A0XG0WHZYSGT4WG",
+                  "el_01K742SG1M9CJZV12YYC0CWB8B",
+                  "el_01K742SG1PHXPEHSG259WYPMBV"
+                ]
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: a row dropped onto a peg row is attached",
+        "spec": "04 §9.2 line 487; plan §6.3 row 7",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 55,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 43,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 11,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 22,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.parent.set",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "parentId": "el_01K742SG101DH4FAEWCWWK4QXC"
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.parent.set",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "parentId": "el_01K742SG101DH4FAEWCWWK4QXC"
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: a row dropped between rows of another level",
+        "spec": "04 §9.2; plan §6.3 row 7",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 55,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 43,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 24,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 22,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.parent.set",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "element.parent.set",
+              {
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ],
+                "parentId": "el_01K742SG101DH4FAEWCWWK4QXC",
+                "index": 0
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: a bone row dropped onto another bone row chains it",
+        "spec": "05 §13.1; design note 13 §6",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 77,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 65,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 55,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 0,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.bone.parent.set",
+              {
+                "boneId": "el_01K7JJN800DDW44SJVC40KANBT",
+                "parentBoneId": "el_01K7JJN800FJRWFM4KTPMG2Y8P"
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.bone.parent.set",
+              {
+                "boneId": "el_01K7JJN800DDW44SJVC40KANBT",
+                "parentBoneId": "el_01K7JJN800FJRWFM4KTPMG2Y8P"
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: an element row dropped onto the skin group joins the skin",
+        "spec": "05 §13.1 line 919; design note 13 §6",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 99,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 87,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 11,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 88,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.skeleton.skin.add",
+              {
+                "skeletonId": "el_01K7JJN800J6GZ68MHS01HNTDM",
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ]
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.skeleton.skin.add",
+              {
+                "skeletonId": "el_01K7JJN800J6GZ68MHS01HNTDM",
+                "elementIds": [
+                  "el_01K742SG12CTMHXEB7TY99G4XV"
+                ]
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      },
+      {
+        "name": "layer list: a skin element dropped between rows of the top level leaves the skin",
+        "spec": "05 §13.1; design note 13 §6",
+        "surface": "layers",
+        "focusedAtStart": true,
+        "pressSeen": true,
+        "pressAnswer": {
+          "ok": true
+        },
+        "blurs": 0,
+        "remounted": false,
+        "aborted": false,
+        "samples": [
+          {
+            "x": 120,
+            "y": 33,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 45,
+            "modifiers": []
+          },
+          {
+            "x": 120,
+            "y": 46,
+            "modifiers": []
+          }
+        ],
+        "layout": {
+          "surface": "layers",
+          "zoomLevel": 6,
+          "firstFrame": 1,
+          "scrollTop": 88,
+          "platform": "windows"
+        },
+        "windowPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.skeleton.skin.remove",
+              {
+                "skeletonId": "el_01K7JJN800J6GZ68MHS01HNTDM",
+                "elementIds": [
+                  "el_01K742SG11W3SGB8Q1H50W74VB"
+                ]
+              }
+            ]
+          ]
+        },
+        "replayPlan": {
+          "kind": "commands",
+          "commands": [
+            [
+              "anim.skeleton.skin.remove",
+              {
+                "skeletonId": "el_01K7JJN800J6GZ68MHS01HNTDM",
+                "elementIds": [
+                  "el_01K742SG11W3SGB8Q1H50W74VB"
+                ]
+              }
+            ]
+          ]
+        },
+        "planEqual": true,
+        "hitsTheGesture": true,
+        "committed": true,
+        "stateEqual": true,
+        "ok": true,
+        "events": [],
+        "selectedTextAtStart": ""
+      }
+    ],
+    "failed": []
+  }
+}
