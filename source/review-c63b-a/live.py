@@ -184,8 +184,10 @@ async def test(t, n):
             if n in (5,7,11,21,23):
                 root=bone('Arm' if n==11 else 'Hand')['root'];record('expectedSweepDegrees',math.degrees(math.atan2(-(b[1]-root[1]),b[0]-root[0])-math.atan2(-(a[1]-root[1]),a[0]-root[0])))
             async def mid():
-                if n==21:await shot('held');await state('held')
-                if n==23:record('delete',await c('anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}));await shot('deleted-held')
+                if n==21:
+                    await asyncio.sleep(.8);await state('held');await shot('held')
+                if n==23:
+                    record('delete',await c('anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}));await state('deleted-held');await shot('deleted-held')
             await drag(a,b,during=mid if n in (21,23) else None,arcRoot=root if n in (5,7,11,21,23) else None)
             if n in (5,7,11,21,23):
                 sent=out['gestures'][-1];sa,sb=sent['sentFrom'],sent['sentTo'];record('expectedSweepDegrees',math.degrees(math.atan2(-(sb[1]-root[1]),sb[0]-root[0])-math.atan2(-(sa[1]-root[1]),sa[0]-root[0])))
