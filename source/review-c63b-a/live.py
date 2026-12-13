@@ -214,7 +214,22 @@ async def test(t, n):
         elif n==17:
             await tool('boneManipulate');await select('Hand');await c('element.lock.set',{'elementIds':[ids['Hand']],'locked':True});await state('locked Hand');a=body('Hand');await drag(a,[a[0],a[1]-40]);await state('locked Hand dragged')
             await c('element.lock.set',{'elementIds':[ids['Hand']],'locked':False});await drag(a,[a[0],a[1]-40]);await state('unlocked Hand dragged')
-            ids['Box']=(await c('element.create',{'type':'drawing','name':'Box'}))['elementIds'][0];await c('element.drawing.create',{'elementId':ids['Box'],'name':'1','exposeFrom':1,'exposeTo':48});await c('app.context.set',{'elementId':ids['Box'],'frame':1});await c('draw.stroke.add',{'elementId':ids['Box'],'frame':1,'kind':'pencil','points':[{'x':-60,'y':100,'pressure':1},{'x':60,'y':100,'pressure':1}],'thickness':20,'colourId':'palette:"Default"/swatch:"Colour 2"'});await c('edit.selection.set',{'context':'staging','ids':[ids['Box']]});await tool('translate');await c('element.lock.set',{'elementIds':[ids['Box']],'locked':True});record('BoxBefore',await c('anim.node.get',{'nodeId':ids['Box']}));r=rect('cameraView.canvas');a=[r['width']/2,r['height']/2-80];await drag(a,[a[0]+40,a[1]+20]);old.key(0x27);record('BoxLockedAfter',await c('anim.node.get',{'nodeId':ids['Box']}));await c('element.lock.set',{'elementIds':[ids['Box']],'locked':False});await drag(a,[a[0]+40,a[1]+20]);record('BoxUnlockedAfter',await c('anim.node.get',{'nodeId':ids['Box']}))
+            ids['Box']=(await c('element.create',{'type':'drawing','name':'Box'}))['elementIds'][0]
+            await c('element.drawing.create',{'elementId':ids['Box'],'name':'1','exposeFrom':1,'exposeTo':48})
+            await c('app.context.set',{'elementId':ids['Box'],'frame':1})
+            await c('draw.stroke.add',{'elementId':ids['Box'],'frame':1,'kind':'pencil','points':[{'x':-60,'y':100,'pressure':1},{'x':60,'y':100,'pressure':1}],'thickness':20,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+            await c('edit.selection.set',{'context':'staging','ids':[ids['Box']]});await tool('translate');await asyncio.sleep(.8)
+            await c('element.lock.set',{'elementIds':[ids['Box']],'locked':True});await asyncio.sleep(.5)
+            record('BoxBefore',await c('anim.node.get',{'nodeId':ids['Box']}));record('BoxBeforePath',await c('anim.path.get',{'nodeId':ids['Box']}))
+            r=rect('cameraView.canvas');a=[r['width']/2,r['height']/2-80]
+            await drag(a,[a[0]+40,a[1]+20]);old.key(0x27)
+            record('BoxLockedAfter',await c('anim.node.get',{'nodeId':ids['Box']}));record('BoxLockedPath',await c('anim.path.get',{'nodeId':ids['Box']}));record('BoxLockedSelection',await c('edit.selection.get',{'context':'staging'}))
+            await c('element.lock.set',{'elementIds':[ids['Box']],'locked':False});await asyncio.sleep(.5)
+            await drag(a,[a[0]+40,a[1]+20]);record('BoxFirstUnlockedGesture',canvas().get('lastGesture'))
+            # A locked hit clears selection. Restore it with a real click before
+            # comparing the same drag on an unlocked, selected element.
+            await drag(a,a);await asyncio.sleep(.4);await drag(a,[a[0]+40,a[1]+20])
+            record('BoxUnlockedAfter',await c('anim.node.get',{'nodeId':ids['Box']}));record('BoxUnlockedPath',await c('anim.path.get',{'nodeId':ids['Box']}));record('BoxUnlockedKeys',await c('anim.key.list',{'nodeId':ids['Box']}))
         elif n==18:
             await c('anim.bone.influence.set',{'boneId':ids['Arm'],'type':'elliptical','lengthRadius':1.5,'widthRadius':.7});await c('edit.selection.set',{'context':'staging','ids':[]})
             for label,values in [('red',{'boneColour':'#ff0000'}),('hidden',{'showBones':False}),('influence',{'showBones':True,'showInfluence':True})]:
