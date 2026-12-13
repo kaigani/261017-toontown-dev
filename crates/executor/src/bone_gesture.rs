@@ -415,7 +415,40 @@ pub(crate) struct BoneDrag {
     pub is_click: bool,
 }
 
-/// The release command(s) of a bone tool's drag (a click does nothing).
+/// A bone tool's click (ruling F-131 item 2): selects the bone under the press as the scene tools' click selects
+/// content (05 line 397): the staging selection replaced by it, or with the extend modifier the bone toggled in it. The
+/// bone is the one the press grabbed, else the pickable bone whose tip, then body, is under the press (the Bone
+/// creator's click, or a natural-movement press a locked bone refused: selecting edits nothing). A click in empty space
+/// clears the staging selection, or with the extend modifier changes nothing. A selection is no undo step.
+///
+/// # Errors
+/// The overlay's refusals.
+fn click(cx: &Cx, chain: &Chain, grab: &BoneGrab, p0: Point, mods: Mods) -> Result<Vec<(String, Value)>, CommandError> {
+    let bone = match grab {
+        BoneGrab::Root { bone }
+        | BoneGrab::Tip { bone }
+        | BoneGrab::Body { bone }
+        | BoneGrab::ZoneLength { bone }
+        | BoneGrab::ZoneWidth { bone }
+        | BoneGrab::RegionVertex { bone, .. } => Some(bone.clone()),
+        BoneGrab::Create | BoneGrab::Empty => {
+            let bones = bones_in_view(cx, chain)?;
+            bones
+                .iter()
+                .find(|b| b.pickable && dist(b.tip, p0) <= PICK_PX)
+                .or_else(|| bones.iter().find(|b| b.pickable && segment_dist(p0, b.root, b.tip) <= PICK_PX))
+                .map(|b| b.bone.clone())
+        }
+    };
+    let ids: Vec<String> = bone.map(|b| b.as_str().to_owned()).into_iter().collect();
+    if mods.constrain && ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mode = if mods.constrain { "toggle" } else { "replace" };
+    Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
+}
+
+/// The release command(s) of a bone tool's drag; a click selects ([`click`]).
 pub(crate) fn commands(
     cx: &Cx,
     chain: &Chain,
@@ -425,7 +458,7 @@ pub(crate) fn commands(
 ) -> Result<Vec<(String, Value)>, CommandError> {
     let BoneDrag { p0, pn, mods, is_click } = drag;
     if is_click {
-        return Ok(Vec::new());
+        return click(cx, chain, grab, p0, mods);
     }
     let doc = cx.document()?.clone();
     let frame = chain.frame;
