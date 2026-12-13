@@ -5,6 +5,32 @@ lines, where the details are), and pushed at once. An entry is removed when it i
 ledger of `reviews/M6-C6.1-plan.md`. Ruling F-69: a small choice is built on its proposal and recorded here as "built on the
 proposal, not a stop"; a stop is only for a guess that would cost more than an hour to undo.
 
+## 2026-12-13, C6.3b F-138 item 1: the outline on the fill grid against `c63b_r2_surfaces` case 09b (a stop)
+
+- **What:** the raster row's new filled-outline case (the review's bar and rig, the release build) failed: the skin's
+  edge lay 13 pixels off the outline at medium, 5 at highest (bound 3), on both back ends. The cause is the fill grid's
+  own: it gave the fill's edge vertices where it crosses a grid line, and the outline and the line deform the path's
+  samples only (8 a side at medium, every 75 units). On this rig the free Leg holds the bottom edge back below the bar's
+  middle, so the exactly deformed edge (`anim.skeleton.deform.get` every 0.02 field) has a dent about 0.6 field long,
+  not a fold (the Jacobian is 0.75 to 5 around the joint). The fill's edge follows it through its grid crossings; the
+  outline and the line cut across it. Details: design note 12 §13, "The line and the outline on the grid".
+- **Built locally, not pushed:** one rule for every path of a gridded skin. A stroke's centre line and the outline's
+  ring are split at the grid lines as a fill's ring is, so the fill's edge, the line and the outline pass through the
+  same deformed points. A builder test (`c63b_fill_grid`, the outline has a vertex at every crossing; 28 of 30 missing
+  without the rule) passes, as do the window fixtures and the c33 golden, re-recorded.
+- **The conflict:** `c63b_r2_surfaces.rs` (headless reviewer, F-139: must pass unchanged) case 09b,
+  `case09b_filled_rectangle_outline`, defines the outline as the polyline through the path's samples alone, and
+  asserts every outline vertex within 0.002 unit of those chords. The crossings lie on the deformed edge, off the
+  chords: 10.75 units at medium in the dent. Case 09 (the line without a fill: no grid) passes.
+- **Proposal:** keep the rule, and extend case 09b's independent expectation by the same crossings: the rest ring's
+  samples plus the points where it crosses a multiple of the grid side (the larger side of the fill's rest bounds over
+  the quality's divisions, 2 n), each deformed by `anim.skeleton.deform.get`. One expectation extended, the rest as
+  committed. **The alternative**, with no reviewer edit: drop the rule; the outline stays on the samples, and the
+  raster case's judgement allows the sampling's own chord error, so at medium the outline cuts across a dent the fill
+  shows.
+- **Asked:** which one? Both this and the entry below (case 12) stand between the fix pass and a 42-green run. I keep
+  the rule local meanwhile and go on with the OS-form rows and the receipts.
+
 ## 2026-12-13, C6.3b F-138 item 1: a reviewer test counts a fill's vertices; the fill grid adds some (a stop)
 
 - **What:** the fix for C63B-R2L-03 (design note 12 §13, commit "F-138 item 1") cuts each skin fill by the skin's grid
