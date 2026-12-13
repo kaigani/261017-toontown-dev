@@ -232,6 +232,35 @@ fn selected_bone(cx: &Cx) -> Option<Id> {
 
 /// An elliptical zone's handles in view pixels: the length radius on the bone's axis, the width radius across it, from
 /// the rest midpoint (the zone is in rest space, 05 §13.3), or a custom region's vertices.
+/// A bone's zone outline in its skeleton's space (fields): an elliptical zone sampled at [`ZONE_SAMPLES`] points about
+/// the rest segment's middle, or a custom region's vertices; `None` for an infinite zone.
+///
+/// # Errors
+/// The rest frame's refusals.
+fn zone_outline(doc: &tt_model::document::Document, bone: &Id) -> Result<Option<Vec<[f64; 2]>>, CommandError> {
+    let Some(influence) = doc.element(bone).and_then(|e| e.bone().clone()).map(|b| b.influence) else {
+        return Ok(None);
+    };
+    if influence.influence_type != InfluenceType::Elliptical {
+        return Ok(None);
+    }
+    if let Some(region) = influence.region.as_ref().filter(|r| r.len() >= 3) {
+        return Ok(Some(region.iter().map(|q| [q.x, q.y]).collect()));
+    }
+    let (rr, ra, rl) = anim_bone::rest_frame(doc, bone)?;
+    let (c, s) = (num::cos_deg(ra), num::sin_deg(ra));
+    let mid = [rr[0] + rl / 2.0 * c, rr[1] + rl / 2.0 * s];
+    Ok(Some(
+        (0..ZONE_SAMPLES)
+            .map(|k| {
+                let t = 360.0 * f64::from(k) / f64::from(ZONE_SAMPLES);
+                let (x, y) = (influence.length_radius * num::cos_deg(t), influence.width_radius * num::sin_deg(t));
+                [mid[0] + x * c - y * s, mid[1] + x * s + y * c]
+            })
+            .collect(),
+    ))
+}
+
 fn zone_handles(cx: &Cx, bone: &Id, m: &Matrix) -> Result<Vec<(BoneGrab, Point)>, CommandError> {
     let doc = cx.document()?;
     let Some(block) = doc.element(bone).and_then(|e| e.bone().clone()) else { return Ok(Vec::new()) };
@@ -299,7 +328,9 @@ pub(crate) fn press(cx: &Cx, chain: &Chain, tool: &str, v: Point) -> Result<Bone
 /// and a pickable bone selected, the handles a press grabs, at the points it grabs them (the furniture rule):
 /// `boneRoot` (a root bone's square handle) and `boneTip` (the round tip handle) for Bone setup and the manipulator;
 /// `zoneLength`, `zoneWidth` or each `regionVertex` (`index` its place) for Bone influence. The box is the bone's
-/// segment box, view pixels. `None` for another tool or without such a bone.
+/// segment box, view pixels; for Bone influence the zone's bounding box (05 line 976: "shows its zone with a bounding
+/// box and handles"; ruling F-131 item 4), the segment's for an infinite zone. `None` for another tool or without such
+/// a bone.
 ///
 /// # Errors
 /// The evaluator's refusals.
@@ -332,7 +363,15 @@ pub(crate) fn furniture(cx: &Cx, chain: &Chain) -> Result<Option<crate::scene_ge
         }
         handles.push(handle("boneTip", 0, b.tip));
     }
-    let bbox = [b.root.x.min(b.tip.x), b.root.y.min(b.tip.y), b.root.x.max(b.tip.x), b.root.y.max(b.tip.y)];
+    let mut bbox = [b.root.x.min(b.tip.x), b.root.y.min(b.tip.y), b.root.x.max(b.tip.x), b.root.y.max(b.tip.y)];
+    if tool == "boneInfluence"
+        && let Some(outline) = zone_outline(cx.document()?, &sel)?
+    {
+        let pts: Vec<Point> = outline.into_iter().map(|q| sk_to_view(&b.to_view, q)).collect();
+        bbox = pts.iter().fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |a, q| {
+            [a[0].min(q.x), a[1].min(q.y), a[2].max(q.x), a[3].max(q.y)]
+        });
+    }
     Ok(Some(Furniture { tool: format!("scene:{tool}"), bbox, handles, pivot: None, circle: None }))
 }
 
@@ -620,13 +659,16 @@ pub struct SkeletonBones {
 const ZONE_SAMPLES: u32 = 32;
 
 /// The Camera view's bone overlay (§19.6): each shown skeleton's bones at the chain's frame, its root marker when *show
-/// root* is on, and its elliptical zones (rest space) when *show influence* or the envelope display option is on. The
+/// root* is on, and its elliptical zones (rest space) when *show influence* or the envelope display option is on; with
+/// the Bone influence tool active, the selected bone's zone whatever they say (05 line 976; ruling F-131 item 4). The
 /// same points the bone tools pick from ([`bones_in_view`] maps them to view pixels).
 pub(crate) fn overlay(cx: &Cx, chain: &Chain, envelopes: bool) -> Result<Vec<SkeletonBones>, CommandError> {
     let doc = cx.document()?.clone();
     let mut ev = evaluator(&doc, "drawing the bones");
     let f = f64::from(chain.frame);
     let selected: Vec<Id> = crate::scene_gesture::selected(cx);
+    let influence_tool = cx.ui().shell().scene_tool == "boneInfluence";
+    let tool_bone = if influence_tool { selected_bone(cx) } else { None };
     let out_pt = |m: &Matrix, p: [f64; 2]| {
         let q = sk_to_view(m, p);
         [q.x, q.y]
@@ -651,29 +693,12 @@ pub(crate) fn overlay(cx: &Cx, chain: &Chain, envelopes: bool) -> Result<Vec<Ske
                 tip: out_pt(&m, tip),
                 selected: selected.contains(&bone),
             });
-            let show_zone = envelopes || block.is_some_and(|b| b.show_influence);
-            let Some(influence) = doc.element(&bone).and_then(|e| e.bone().clone()).map(|b| b.influence) else {
-                continue;
-            };
-            if !show_zone || influence.influence_type != InfluenceType::Elliptical {
+            let show_zone = envelopes || block.is_some_and(|b| b.show_influence) || tool_bone.as_ref() == Some(&bone);
+            if !show_zone {
                 continue;
             }
-            let points = match influence.region.as_ref().filter(|r| r.len() >= 3) {
-                Some(region) => region.iter().map(|q| out_pt(&m, [q.x, q.y])).collect(),
-                None => {
-                    let (rr, ra, rl) = anim_bone::rest_frame(&doc, &bone)?;
-                    let (c, s) = (num::cos_deg(ra), num::sin_deg(ra));
-                    let mid = [rr[0] + rl / 2.0 * c, rr[1] + rl / 2.0 * s];
-                    (0..ZONE_SAMPLES)
-                        .map(|k| {
-                            let t = 360.0 * f64::from(k) / f64::from(ZONE_SAMPLES);
-                            let (x, y) =
-                                (influence.length_radius * num::cos_deg(t), influence.width_radius * num::sin_deg(t));
-                            out_pt(&m, [mid[0] + x * c - y * s, mid[1] + x * s + y * c])
-                        })
-                        .collect()
-                }
-            };
+            let Some(outline) = zone_outline(&doc, &bone)? else { continue };
+            let points = outline.into_iter().map(|q| out_pt(&m, q)).collect();
             zones.push(ZoneAt { bone_id: bone.as_str().to_owned(), points });
         }
         let colour = block.and_then(|b| b.bone_colour).map(|c| c.channels()).unwrap_or_else(|| {
