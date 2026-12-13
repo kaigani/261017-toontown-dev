@@ -258,3 +258,42 @@ fn timeline_drops_into_and_out_of_a_skeleton_use_its_commands() {
     assert_eq!(drag_row(&h, &sq, None), json!(["anim.skeleton.skin.remove", {"skeletonId": sk, "elementIds": [sq]}]));
     assert_ne!(parent(&sq), json!(skin));
 }
+
+/// Design note 13 §6 (05 §13.1 lines 917-918): the bone group lists one row per bone, a chain nested child under
+/// parent, freestanding bones directly under the group, bones created earlier first.
+#[test]
+fn the_bone_group_lists_its_bones_in_creation_order_chains_nested() {
+    let (h, _sq, sk, a, b) = rig();
+    let bone = |p: Value| ok(&h, "anim.bone.create", p)["boneId"].as_str().unwrap().to_owned();
+    let c = bone(json!({"skeletonId": sk, "root": {"x": 0, "y": 1}, "tip": {"x": 0, "y": 2}}));
+    let d = bone(json!({"skeletonId": sk, "parentBoneId": c, "tip": {"x": 0, "y": 3}}));
+    let e = bone(json!({"skeletonId": sk, "parentBoneId": a, "tip": {"x": -1, "y": 1}}));
+    let group = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}))["boneGroupId"].as_str().unwrap().to_owned();
+    let rows = ok(&h, "timeline.rows.list", json!({}))["rows"].as_array().cloned().unwrap();
+    let at = rows.iter().position(|r| r["elementId"] == group).unwrap();
+    let base = rows[at]["depth"].as_u64().unwrap();
+    let under: Vec<(String, u64)> = rows[at + 1..]
+        .iter()
+        .take_while(|r| r["depth"].as_u64().unwrap() > base)
+        .map(|r| (r["elementId"].as_str().unwrap().to_owned(), r["depth"].as_u64().unwrap() - base))
+        .collect();
+    assert_eq!(under, vec![(a, 1), (b, 2), (e, 2), (c, 1), (d, 2)]);
+}
+
+/// Design note 13 §6 (05 line 973): a skeleton's row carries its bones' keys as child keys (the window draws them on
+/// the row when it is collapsed, as on a peg's), and so does the bone group's.
+#[test]
+fn a_skeleton_row_carries_its_bones_keys_as_child_keys() {
+    let (h, _sq, sk, a, b) = rig();
+    ok(&h, "anim.bone.pose.set", json!({"frame": 7, "bones": [{"boneId": a, "rotation": 20}]}));
+    ok(&h, "anim.bone.pose.set", json!({"frame": 11, "bones": [{"boneId": b, "rotation": -15}]}));
+    let group = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}))["boneGroupId"].as_str().unwrap().to_owned();
+    let rows = ok(&h, "timeline.rows.list", json!({}))["rows"].as_array().cloned().unwrap();
+    for id in [&sk, &group] {
+        let row = rows.iter().find(|r| r["elementId"] == **id).unwrap();
+        let frames = row["childKeyframeFrames"].as_array().unwrap();
+        for f in [7, 11] {
+            assert!(frames.contains(&json!(f)), "{f} on {id}'s row: {row}");
+        }
+    }
+}
