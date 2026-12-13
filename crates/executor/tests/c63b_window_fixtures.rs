@@ -113,7 +113,7 @@ fn the_window_deformation_check_fixtures_are_the_kernels() {
     assert_eq!(skin.bone_count, 2);
     let pos = tt_render::skin::positions(&skin.records);
     // Both bones reach the square, so the weights vary across it (a bend folds it).
-    assert!(skin.weights.chunks(2).any(|w| w[0] > 0.2 && w[1] > 0.2), "a vertex shared by both bones");
+    assert!(skin.weights.dense(2).chunks(2).any(|w| w[0] > 0.2 && w[1] > 0.2), "a vertex shared by both bones");
 
     // The bend: the second bone turned 130° from the first (≥ 120°, F-92's row).
     ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 130}]}));

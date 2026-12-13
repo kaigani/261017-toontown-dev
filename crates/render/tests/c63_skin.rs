@@ -1,6 +1,7 @@
-//! M6 C6.3 (builder), TTSK 1.1 (`docs/canvas-format.md` §18; design note M6-design-skinning §2): the skin payload's
-//! golden corpus (a vector skin, with a rigid gradient fill's record flag (§18.2, 03 §7.5), and a bitmap skin, each
-//! round-tripping byte for byte), the header fields carried through, and the validation matrix (S1-S10).
+//! M6 C6.3 (builder), TTSK 2.0 (`docs/canvas-format.md` §18; design note M6-design-skinning §2, §9): the skin payload's
+//! golden corpus (a vector skin, with a rigid gradient fill's record flag (§18.2, 03 §7.5) and vertices listing one, two
+//! and no weights, and a bitmap skin, each round-tripping byte for byte), the header fields carried through, the
+//! validation matrix (S1-S12) and the exact sparse lists (§18.3: no threshold).
 //!
 //! The corpus lives in `desktop/src/canvas/testdata/skin/` for the window's decoder too. `TT_UPDATE_CANVAS_CORPUS=1`
 //! rewrites it; otherwise every file is compared byte for byte.
@@ -10,7 +11,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 use tt_render::canvas::{Record, Slot, SlotKind, VERTEX_STROKE, Vertex};
-use tt_render::skin::{SkinPayload, decode_skin, encode_skin, positions};
+use tt_render::skin::{MAX_WEIGHTS, SkinPayload, SkinWeights, decode_skin, encode_skin, positions};
 
 fn testdata() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/canvas/testdata/skin")
@@ -64,7 +65,11 @@ fn to_json(p: &SkinPayload) -> Value {
             }),
         }).collect::<Vec<_>>(),
         "recordFlags": p.record_flags,
-        "weights": p.weights,
+        // Each vertex's pairs, [bone, weight].
+        "weights": (0..p.weights.vertex_count()).map(|v| {
+            let (bones, values) = p.weights.vertex(v);
+            bones.iter().zip(values).map(|(b, w)| json!([b, w])).collect::<Vec<_>>()
+        }).collect::<Vec<_>>(),
     })
 }
 
@@ -72,16 +77,20 @@ const DRAWING: &str = "01K7SK1NDRAW1NG00000000000";
 const ELEMENT: &str = "01K7SK1NE1EMENT00000000000";
 const SKELETON: &str = "01K7SKE1ET0N00000000000000";
 
-/// Normalised weights of two bones for `n` vertices: the first vertex all on bone 0, the last all zero (no bone reaches
-/// it), the others shared.
-fn weights(n: usize) -> Vec<f32> {
-    (0..n)
-        .flat_map(|i| match i {
+/// Normalised weights of two bones for `n` vertices: the first vertex all on bone 0 (one pair), the second all on bone 1
+/// (one pair), the last all zero (no bone reaches it: no pair), the others shared (two pairs).
+fn weights(n: usize) -> SkinWeights {
+    let mut w = SkinWeights::new();
+    for i in 0..n {
+        let dense = match i {
             0 => [1.0, 0.0],
+            1 => [0.0, 1.0],
             _ if i == n - 1 => [0.0, 0.0],
             _ => [0.25, 0.75],
-        })
-        .collect()
+        };
+        w.push_vertex(&dense, MAX_WEIGHTS).unwrap();
+    }
+    w
 }
 
 /// A vector skin: a fill (two triangles), a stroke's outline (one triangle, the stroke flag) and a gradient fill whose
@@ -167,7 +176,7 @@ fn the_vector_and_bitmap_skins_round_trip_byte_for_byte() {
     }
 }
 
-/// §18.3: the vertices in weight order, record by record; a bitmap reference (which TTSK 1.0 does not hold) adds none.
+/// §18.3: the vertices in weight order, record by record; a bitmap reference (which TTSK does not hold) adds none.
 #[test]
 fn weights_follow_the_records_vertices() {
     let p = positions(&vector().records);
@@ -180,12 +189,20 @@ fn weights_follow_the_records_vertices() {
 #[test]
 fn the_encoder_refuses_what_the_format_cannot_hold() {
     let mut p = vector();
-    p.weights.pop();
-    assert!(encode_skin(&p).is_err(), "too few weights");
+    p.weights.start.pop();
+    assert!(encode_skin(&p).is_err(), "one vertex's list missing");
     let mut p = vector();
     p.bone_count = 0;
-    p.weights.clear();
     assert!(encode_skin(&p).is_err(), "no bone");
+    let mut p = vector();
+    p.bone_count = 1;
+    assert!(encode_skin(&p).is_err(), "a bone index out of range");
+    let mut p = vector();
+    p.weights.values[0] = 0.0;
+    assert!(encode_skin(&p).is_err(), "a listed zero");
+    let mut p = vector();
+    p.weights.bones.swap(2, 3);
+    assert!(encode_skin(&p).is_err(), "bone indices not increasing");
     let mut p = vector();
     p.element_id = "short".into();
     assert!(encode_skin(&p).is_err(), "an element id of the wrong length");
@@ -198,13 +215,29 @@ fn the_encoder_refuses_what_the_format_cannot_hold() {
     assert!(encode_skin(&p).is_err(), "a record without its flags");
 }
 
-/// TTSK 1.1 (§18.2): the payload says minor 1, and a gradient record's rigid-fill bit reads back as written (the
-/// vector corpus's third record).
+/// TTSK 2.0 (§18.1-§18.2): the payload says 2.0, and keeps 1.1's rigid-fill bit: a gradient record's reads back as
+/// written (the vector corpus's third record).
 #[test]
 fn the_rigid_fill_flag_is_carried_in_the_record_header() {
     let b = encode_skin(&vector()).unwrap();
-    assert_eq!(u16::from_le_bytes([b[6], b[7]]), 1, "minor 1");
+    assert_eq!((u16::from_le_bytes([b[4], b[5]]), u16::from_le_bytes([b[6], b[7]])), (2, 0), "2.0");
     assert_eq!(decode_skin(&b).unwrap().record_flags, vec![0, 0, 1]);
+}
+
+/// §18.3: a vertex lists exactly the bones whose `f32` weight is not zero, with no threshold (a weight too small for
+/// `f32` is zero and is not listed; the smallest `f32` that is not is), and the bound stops a vertex that would pass it
+/// without adding any of its pairs (§18.6).
+#[test]
+fn the_lists_are_exact_and_bounded() {
+    let mut w = SkinWeights::new();
+    w.push_vertex(&[1.0, 1e-50, 1e-44, 0.0], MAX_WEIGHTS).unwrap();
+    assert_eq!(w.vertex(0), (&[0u32, 2][..], &[1.0f32, 1e-44f64 as f32][..]), "the f32 subnormal listed, 1e-50 not");
+    w.push_vertex(&[0.0, 0.0, 0.0, 0.0], MAX_WEIGHTS).unwrap();
+    assert_eq!(w.vertex(1).0.len(), 0, "no bone reaches it: no pair");
+    assert_eq!(w.push_vertex(&[0.5, 0.5, 0.0, 0.0], 3), Err(4), "two pairs then two more: past a bound of 3");
+    assert_eq!((w.vertex_count(), w.len()), (2, 2), "the refused vertex added nothing");
+    w.push_vertex(&[0.0, 1.0, 0.0, 0.0], 3).expect("one more pair: at the bound");
+    assert_eq!(w.dense(4), vec![1.0, 0.0, 1e-44f64 as f32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
 }
 
 /// A valid empty payload with one bitmap reference appended (and the record count set to 1): only S7 refuses it.
@@ -212,7 +245,7 @@ fn with_bitmap_reference() -> Vec<u8> {
     let mut p = vector();
     p.records.clear();
     p.record_flags.clear();
-    p.weights.clear();
+    p.weights = SkinWeights::new();
     p.bounds = [0.0; 4];
     let mut b = encode_skin(&p).unwrap();
     let id = b"img0";
@@ -238,12 +271,14 @@ fn with_bitmap_reference() -> Vec<u8> {
 fn every_validation_rule_refuses_its_corrupt_file() {
     let p = vector();
     let good = encode_skin(&p).unwrap();
-    let weights_at = good.len() - p.weights.len() * 4;
+    // The weights section: vertex 0 (bone 0) and vertex 1 (bone 1) list one pair each (12 bytes), vertices 2-8 two
+    // (20 bytes), vertex 9 none (4 bytes).
+    let weights_at = good.len() - (2 * 12 + 7 * 20 + 4);
     let set = |b: &mut Vec<u8>, at: usize, v: &[u8]| b[at..at + v.len()].copy_from_slice(v);
     type Corrupt = Box<dyn Fn(&mut Vec<u8>)>;
     let cells: Vec<(&str, &str, Corrupt)> = vec![
         ("S1", "magic", Box::new(|b| b[3] = b'D')),
-        ("S2", "major", Box::new(move |b| set(b, 4, &2u16.to_le_bytes()))),
+        ("S2", "major", Box::new(move |b| set(b, 4, &1u16.to_le_bytes()))),
         ("S3", "header-length", Box::new(move |b| set(b, 8, &80u16.to_le_bytes()))),
         ("S3", "short-header", Box::new(|b| b.truncate(100))),
         ("S4", "no-bones", Box::new(move |b| set(b, 64, &0u32.to_le_bytes()))),
@@ -257,14 +292,27 @@ fn every_validation_rule_refuses_its_corrupt_file() {
             }),
         ),
         ("S5", "trailing-bytes", Box::new(|b| b.extend_from_slice(&[0, 0, 0, 0]))),
-        // The second vertex's weights 0.25 / 0.75 become 0.25 / 0.5: they no longer sum to 1.
-        ("S6", "not-normalised", Box::new(move |b| set(b, weights_at + 12, &0.5f32.to_le_bytes()))),
+        // The third vertex's weights 0.25 / 0.75 become 0.25 / 0.5: they no longer sum to 1.
+        ("S6", "not-normalised", Box::new(move |b| set(b, weights_at + 40, &0.5f32.to_le_bytes()))),
         ("S7", "bitmap-reference", Box::new(|b| *b = with_bitmap_reference())),
         ("S8", "quality", Box::new(|b| b[10] = 4)),
-        ("S9", "weight-above-one", Box::new(move |b| set(b, weights_at, &1.5f32.to_le_bytes()))),
-        ("S9", "non-finite-weight", Box::new(move |b| set(b, weights_at + 4, &f32::NAN.to_le_bytes()))),
+        ("S9", "weight-above-one", Box::new(move |b| set(b, weights_at + 8, &1.5f32.to_le_bytes()))),
+        ("S9", "non-finite-weight", Box::new(move |b| set(b, weights_at + 32, &f32::NAN.to_le_bytes()))),
+        ("S9", "listed-zero", Box::new(move |b| set(b, weights_at + 32, &0f32.to_le_bytes()))),
         ("S10", "element-id", Box::new(|b| b[88] = b'U')),
         ("S10", "skeleton-id", Box::new(|b| b[116] = b'I')),
+        ("S11", "count-above-bones", Box::new(move |b| set(b, weights_at, &3u32.to_le_bytes()))),
+        ("S11", "bone-out-of-range", Box::new(move |b| set(b, weights_at + 16, &2u32.to_le_bytes()))),
+        ("S11", "bone-repeated", Box::new(move |b| set(b, weights_at + 36, &0u32.to_le_bytes()))),
+        // A header of 9,000,000 bones and a first count past the bound: refused before any pair is read.
+        (
+            "S12",
+            "over-the-bound",
+            Box::new(move |b| {
+                set(b, 64, &9_000_000u32.to_le_bytes());
+                set(b, weights_at, &(MAX_WEIGHTS as u32 + 1).to_le_bytes());
+            }),
+        ),
     ];
     assert_eq!(decode_skin(&good).unwrap(), p, "the unmodified file decodes");
     let mut index =
@@ -278,7 +326,7 @@ fn every_validation_rule_refuses_its_corrupt_file() {
         corpus(&file, &b);
         index.push(json!({ "file": file, "rule": rule }));
     }
-    for rule in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"] {
+    for rule in ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"] {
         assert!(cells.iter().any(|c| c.0 == rule), "{rule} has a cell");
     }
     corpus_json("corrupt.json", &Value::Array(index));

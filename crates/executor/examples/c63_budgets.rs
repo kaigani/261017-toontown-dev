@@ -82,10 +82,13 @@ fn skin(h: &ExecutorHandle, line: u32) -> (String, String, Vec<String>) {
             json!({"x": -300.0 + 600.0 * t, "y": 80.0 * (t * 23.0).sin()})
         })
         .collect();
+    // Black, the default palette's second swatch (ruling F-128): the first, a new project's current colour, is
+    // transparent, so the line would be rendered unseen.
     ok(
         h,
         "draw.stroke.add",
-        json!({"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": false, "thickness": 8}),
+        json!({"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": false, "thickness": 8,
+               "colourId": "palette:\"Default\"/swatch:\"Colour 2\""}),
     );
     let sk = ok(h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [el]}))["skeletonId"]
         .as_str()
@@ -126,7 +129,7 @@ fn weights(h: &ExecutorHandle, el: &str, bone: &str) -> (usize, Vec<f64>) {
         }
     };
     let first = payload(&stamp());
-    let vertices = tt_render::skin::decode_skin(&first).unwrap().weights.len() / 30;
+    let vertices = tt_render::skin::decode_skin(&first).unwrap().weights.vertex_count();
     let samples = (0..SAMPLES)
         .map(|i| {
             ok(h, "anim.bone.rest.set", json!({"boneId": bone, "rotation": 1e-4 * (i + 1) as f64}));

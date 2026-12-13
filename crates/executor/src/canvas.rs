@@ -293,7 +293,7 @@ pub(crate) fn skin_parts(src: &SkinSource) -> Result<SkinParts, CommandError> {
 pub(crate) fn skin_encode(
     src: &SkinSource,
     parts: SkinParts,
-    weights: Vec<f32>,
+    weights: tt_render::skin::SkinWeights,
     generation: u64,
 ) -> Result<Vec<u8>, CommandError> {
     let c = &src.canvas;
@@ -328,7 +328,7 @@ pub(crate) fn skin_encode(
     tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))
 }
 
-/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending` or `cancelled`, from the
+/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending`, `cancelled` or `tooLarge`, from the
 /// same [`crate::skin_jobs::ensure`] `canvas_skin` answers by, so the two agree; a payload past a frame's work starts
 /// its job here (design note 12 §5). The engine generation is the host's: the payload is built with 0, and the host's
 /// `canvas_skin` writes its own into the header (§18.1).
@@ -356,7 +356,59 @@ fn skin_state(
         crate::skin_jobs::State::Ready(_) | crate::skin_jobs::State::Inline(_) => "ready",
         crate::skin_jobs::State::Pending(_) => "pending",
         crate::skin_jobs::State::Cancelled => "cancelled",
+        crate::skin_jobs::State::TooLarge(_) => "tooLarge",
     })
+}
+
+/// The bone drag preview's reading (design note 13 §11; ruling F-131 item 1), from the document as it stands (the
+/// staged one in the preview's dry run): the Camera view `view_id`'s bone overlay (`staging.bones`'s form, §19.6) and
+/// bone furniture (`staging.furniture`'s form), each skin entry's `{elementId, skeletonId, stamp}`, and each skinned
+/// skeleton's `{id, plane, d}` (§19.2). No skin state is asked, so no skin job starts: the window redraws a skin with
+/// these matrices only while its stamp is the payload's it holds.
+///
+/// # Errors
+/// `no.project`; `render.noCamera`; the evaluator's refusals.
+pub(crate) fn bone_preview(cx: &crate::cx::Cx, view_id: &str) -> Result<Value, CommandError> {
+    use crate::commands::render_list::{self, Overrides, Request};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let chain = crate::camera_view::chain(cx, &w)?;
+    let doc = cx.document()?;
+    let overrides = Overrides::default();
+    let req = Request {
+        scene: &chain.scene,
+        frame: chain.frame,
+        camera: None,
+        width: chain.width,
+        height: chain.height,
+        only: None,
+        overrides: &overrides,
+        never_wait: true,
+    };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
+    let list = render_list::shared(cx, &req, &mut ev)?;
+    let mut skins = Vec::new();
+    let mut skeletons: Vec<SceneSkeleton> = Vec::new();
+    for en in &list.entries {
+        let (Some(s), Some(d)) = (&en.skin, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
+        skins.push(json!({
+            "elementId": en.id.as_str(),
+            "skeletonId": s.skeleton.as_str(),
+            "stamp": stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
+        }));
+        if !skeletons.iter().any(|k| k.id == s.skeleton.as_str()) {
+            skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+        }
+    }
+    let display = crate::commands::anim_display::display(cx);
+    let bones = crate::bone_gesture::overlay(cx, &chain, display.envelopes)?;
+    let furniture = crate::bone_gesture::furniture(cx, &chain)?;
+    Ok(json!({
+        "documentRev": doc.document_rev(),
+        "bones": bones,
+        "furniture": furniture,
+        "skins": skins,
+        "skeletons": skeletons,
+    }))
 }
 
 /// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
@@ -1233,20 +1285,12 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             skin: None,
         });
         // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
-        // through its skeleton (no `matrix`), a pending or cancelled one undeformed through its own.
+        // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
+        // entry keeps its `matrix` (F-127 item 6), so a payload the window cannot load is drawn undeformed.
         if let Some(s) = &en.skin {
             let state = skin_state(cx, en, d, s)?;
-            if state == "ready" {
-                if !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
-                    skeletons.push(SceneSkeleton {
-                        id: s.skeleton.as_str().to_owned(),
-                        plane: s.to_pixel.0,
-                        d: s.d_du(),
-                    });
-                }
-                if let Some(last) = out.entries.last_mut() {
-                    last.matrix = None;
-                }
+            if state == "ready" && !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
             }
             if let Some(last) = out.entries.last_mut() {
                 last.skin = Some(SceneSkin {

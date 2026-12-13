@@ -823,6 +823,17 @@ pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response
     window_read(app, json, |h, r| h.scene_path_preview(r)).await
 }
 
+/// A bone tool's drag preview (ruling F-131 item 1; design note 13 §11): `{generation, view, grabId, x, y, modifiers}`
+/// answers the bone overlay, the bone furniture, the skins' stamps and the skeletons' matrices as a release there would
+/// show them. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed commands' refusals, or of a stale generation.
+#[tauri::command]
+pub async fn scene_bone_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.scene_bone_preview(r)).await
+}
+
 /// The motion recording's dots while dragging (ruling F-34; design note 7 §4): the samples so far with the window's
 /// generation, answered as the kernel's resampling (one dot per frame that will be keyed).
 ///

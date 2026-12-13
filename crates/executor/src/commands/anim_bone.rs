@@ -250,6 +250,22 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
     let made = super::element::element_create(cx, serde_json::from_value(params).map_err(super::timing::internal)?)?;
     let created = made.element_ids.first().cloned().ok_or_else(|| super::timing::internal("no skeleton created"))?;
     let skeleton = Id::parse(&created)?;
+    // 05 line 971 (C63B-R1A-01, ruling F-131 item 3): made from elements, the skeleton is "placed at that element's
+    // position in the hierarchy": the first skin element's own index among its siblings, under its parent. A call that
+    // names another parent keeps it there (the Bone creator names the skin's own parent).
+    if let Some(first) = skins.first() {
+        let doc = cx.document()?.clone();
+        let level = parent_of(&doc, first);
+        if p.parent_id.is_none() || parent_of(&doc, &skeleton) == level {
+            let scene =
+                doc.scene_of(first).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+            let at = h::level_ids(scene.tree(), level.as_ref())
+                .into_iter()
+                .filter(|x| *x != skeleton)
+                .position(|x| x == *first);
+            super::element::tree_move(cx, std::slice::from_ref(&skeleton), level.as_ref(), at)?;
+        }
+    }
     let doc = cx.document()?.clone();
     let (bones, skin) = groups(&doc, &skeleton)?;
     if !skins.is_empty() {
@@ -1143,15 +1159,58 @@ fn make_deformable(cx: &mut Cx, ids: &[Id]) -> Result<(), CommandError> {
 }
 
 fn move_keeping_world(cx: &mut Cx, ids: &[Id], parent: Option<&Id>) -> Result<(), CommandError> {
+    move_keeping_world_at(cx, ids, parent, None)
+}
+
+/// [`move_keeping_world`] to position `index` of the level (`None`: its end).
+fn move_keeping_world_at(
+    cx: &mut Cx,
+    ids: &[Id],
+    parent: Option<&Id>,
+    index: Option<usize>,
+) -> Result<(), CommandError> {
     if ids.is_empty() {
         return Ok(());
     }
     let frame = scene_frame(cx, None)?;
     let doc = cx.document()?.clone();
     let before = super::anim_hierarchy::worlds(&doc, ids, frame)?;
-    super::element::tree_move(cx, ids, parent, None)?;
+    super::element::tree_move(cx, ids, parent, index)?;
     super::anim_hierarchy::keep_world(cx, &before, frame)?;
     Ok(())
+}
+
+/// Ruling F-130 item 8 (C63B-R1S-08): a generic deletion (`element.delete`, `edit.delete`) of skeletons, alone or with
+/// anything else. Each deleted skeleton takes its bone group, its bones and its skin group; its skin elements that are
+/// not deleted themselves move out to the skeleton's place (its level, where it stood), keeping their world placement,
+/// as a peg's deletion promotes its children. Stages the moves (the deletion that follows is the same transaction, one
+/// undo step) and answers the elements to delete: `ids`, then each skeleton's bones not already among them, and with
+/// `rows` its two groups (`element.delete` takes a deleted element's parameter rows itself).
+pub(crate) fn with_skeleton_rows(cx: &mut Cx, ids: &[Id], rows: bool) -> Result<Vec<Id>, CommandError> {
+    let doc = cx.document()?.clone();
+    let skeletons: Vec<Id> = ids
+        .iter()
+        .filter(|i| doc.element(i).is_some_and(|e| *e.element_type() == ElementType::Skeleton))
+        .cloned()
+        .collect();
+    let mut out = ids.to_vec();
+    for s in &skeletons {
+        let doc = cx.document()?.clone();
+        let (bones, skin) = groups(&doc, s)?;
+        let scene = doc.scene_of(s).and_then(|x| doc.scene(x)).ok_or_else(|| super::timing::internal("scene"))?;
+        let level = parent_of(&doc, s);
+        let at = h::level_ids(scene.tree(), level.as_ref()).iter().position(|x| x == s);
+        let keep: Vec<Id> = h::level_ids(scene.tree(), Some(&skin)).into_iter().filter(|e| !ids.contains(e)).collect();
+        move_keeping_world_at(cx, &keep, level.as_ref(), at)?;
+        let doc = cx.document()?.clone();
+        let groups = if rows { vec![bones.clone(), skin] } else { Vec::new() };
+        for row in descendants(&doc, &bones).into_iter().chain(groups) {
+            if !out.contains(&row) {
+                out.push(row);
+            }
+        }
+    }
+    Ok(out)
 }
 
 // ----- anim.skeleton.restPose.apply ----------------------------------------------------------------------------------
@@ -1405,18 +1464,12 @@ pub(crate) fn anim_skeleton_delete(cx: &mut Cx, p: SkeletonDeleteParams) -> Resu
     let skeleton = skeleton_id(cx, &p.skeleton_id)?;
     let doc = cx.document()?.clone();
     let (_, skin) = groups(&doc, &skeleton)?;
-    let skin_top = h::level_ids(
-        doc.scene_of(&skeleton).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?.tree(),
-        Some(&skin),
-    );
-    let mut gone: Vec<Id> = bones_of(&doc, &skeleton)?;
-    if p.keep_skin {
-        let level = parent_of(&doc, &skeleton);
-        move_keeping_world(cx, &skin_top, level.as_ref())?;
-    } else {
+    // The generic deletion takes the bones and moves the skin out to the skeleton's place (`with_skeleton_rows`); not
+    // keeping the skin deletes it with the skeleton.
+    let mut gone: Vec<Id> = vec![skeleton.clone()];
+    if !p.keep_skin {
         gone.extend(descendants(&doc, &skin));
     }
-    gone.push(skeleton.clone());
     let ids: Vec<String> = gone.iter().map(|i| i.as_str().to_owned()).collect();
     super::element::element_delete(
         cx,

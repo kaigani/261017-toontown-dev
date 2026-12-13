@@ -1224,6 +1224,17 @@ fn record_commands(cx: &Cx, pr: &Press, samples: &[crate::gesture::Sample]) -> R
     )])
 }
 
+/// The commands a bone tool's drag released at `to` with `mods` would send (design note 13 §11; ruling F-131 item 1:
+/// the bone preview runs them as a dry run); `None` for a press that grabbed no bone or outside the Camera view.
+///
+/// # Errors
+/// The bone gesture's refusals.
+pub(crate) fn bone_drag(cx: &Cx, pr: &Press, to: Point, mods: Mods) -> Result<Option<Vec<Command>>, CommandError> {
+    let (Grab::Bone(grab), SceneMapping::Camera(chain)) = (&pr.grab, &pr.mapping) else { return Ok(None) };
+    let drag = crate::bone_gesture::BoneDrag { p0: pr.at, pn: to, mods, is_click: false };
+    crate::bone_gesture::commands(cx, chain, pr.tool.trim_start_matches("scene:"), grab, drag).map(Some)
+}
+
 /// The command a Motion tool point drag released at `to` would send, with the dragged point's node (ruling F-62: the
 /// preview runs it as a dry run); `None` for any other press.
 ///

@@ -82,6 +82,7 @@ command_registry![
     ipc::agent_acting,
     ipc::function_plot,
     ipc::scene_path_preview,
+    ipc::scene_bone_preview,
     ipc::record_dots,
     ipc::motion_points,
 ];
@@ -118,6 +119,7 @@ command_registry![
     ipc::agent_acting,
     ipc::function_plot,
     ipc::scene_path_preview,
+    ipc::scene_bone_preview,
     ipc::record_dots,
     ipc::motion_points,
     diagnostics::bench_plan,
@@ -359,6 +361,8 @@ mod tests {
                 // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
                 "function_plot",
                 "scene_path_preview",
+                // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+                "scene_bone_preview",
                 "record_dots",
                 "motion_points"
             ]
@@ -416,6 +420,8 @@ mod tests {
                 // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
                 "function_plot",
                 "scene_path_preview",
+                // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+                "scene_bone_preview",
                 "record_dots",
                 "motion_points"
             ]

@@ -3,8 +3,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
 
 use tt_anim::skin::{
-    BoneFrame, Influence, SkinBone, bezier_samples, deform, deformation, grid, grid_divisions, raw_weight,
-    sample_cubic, segment_distance, weights,
+    BoneFrame, Influence, SkinBone, affine2, bezier_samples, deform, deform2, deform2_pairs, deformation, grid,
+    grid_divisions, raw_weight, sample_cubic, segment_distance, weights,
 };
 use tt_model::entities::element::VectorQuality;
 
@@ -153,4 +153,33 @@ fn the_discretisation_follows_the_quality() {
     let (_, rows, v) = grid([0.0, 0.0], 100.0, 30.0, 8);
     assert_eq!(rows, 3);
     near(v.last().unwrap()[1], 30.0);
+}
+
+/// Design note 12 §9 (TTSK 2.0's sparse lists): the sum over a point's non-zero weights is the dense sum, bit for bit, in
+/// the same order; a point no bone reaches stays where it is.
+#[test]
+fn the_sum_over_the_non_zero_weights_is_the_dense_sum() {
+    let ell = Influence::Elliptical { length_radius: 0.4, width_radius: 0.3 };
+    let bones: Vec<SkinBone> = (0..5)
+        .map(|i| {
+            let x = f64::from(i);
+            bone(frame([x, 0.0], 0.0, 1.0), frame([x, 0.1 * x], 0.2 * x, 1.0 + 0.1 * x), ell.clone())
+        })
+        .collect();
+    let d: Vec<[f64; 6]> = bones.iter().map(|b| affine2(&deformation(&b.rest, &b.current))).collect();
+    let mut sparse_points = 0;
+    for k in 0..200 {
+        let p = [f64::from(k) * 0.027 - 0.5, f64::from(k % 7) * 0.05 - 0.15];
+        let w = weights(&bones, p);
+        let pairs: Vec<(u32, f64)> =
+            w.iter().enumerate().filter(|(_, v)| **v != 0.0).map(|(b, v)| (b as u32, *v)).collect();
+        if pairs.len() < w.len() {
+            sparse_points += 1;
+        }
+        let dense = deform2(p, &w, &d);
+        let sparse = deform2_pairs(p, pairs, &d);
+        assert_eq!(dense.map(f64::to_bits), sparse.map(f64::to_bits), "point {p:?}");
+    }
+    assert!(sparse_points > 100, "most points list fewer than all bones: {sparse_points}");
+    assert_eq!(deform2_pairs([9.0, 9.0], [], &d), [9.0, 9.0], "no weight: not moved");
 }

@@ -60,11 +60,31 @@
     "rule": "S9"
   },
   {
+    "file": "corrupt/S9-listed-zero.ttsk",
+    "rule": "S9"
+  },
+  {
     "file": "corrupt/S10-element-id.ttsk",
     "rule": "S10"
   },
   {
     "file": "corrupt/S10-skeleton-id.ttsk",
     "rule": "S10"
+  },
+  {
+    "file": "corrupt/S11-count-above-bones.ttsk",
+    "rule": "S11"
+  },
+  {
+    "file": "corrupt/S11-bone-out-of-range.ttsk",
+    "rule": "S11"
+  },
+  {
+    "file": "corrupt/S11-bone-repeated.ttsk",
+    "rule": "S11"
+  },
+  {
+    "file": "corrupt/S12-over-the-bound.ttsk",
+    "rule": "S12"
   }
 ]
