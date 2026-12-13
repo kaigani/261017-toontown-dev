@@ -62,13 +62,13 @@ async def run(env):
   await s.tool('boneSetup');await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4)
   h=(await c('edit.history.get',{'limit':1}))['position']
   for name in ('Arm','Hand'):
-   await select(name);await s.state(name+' clicked');rec(name+'Timeline',fields('timeline.row.'+ids[name]));rec(name+'Properties',fields('properties.bone'));await s.shot(name)
+   await select(name);await s.state(name+' clicked');rec(name+'Timeline',{'row':fields('timeline.row.'+ids[name]),'ariaSelected':s.js(el(row(name))+'.getAttribute("aria-selected")'),'className':s.js(el(row(name))+'.className')});rec(name+'Properties',fields('properties.bone'));await s.shot(name);await s.shot('cycle-message')
   check('clicks add no undo',(await c('edit.history.get',{'limit':1}))['position']==h)
  elif n==7:
   await c('view.zoom.set',{'viewId':'cameraView','zoom':.8});await asyncio.sleep(.5)
   await s.tool('boneSetup')
   for name in ('Arm','Hand'):await select(name);await s.shot(name);await s.state(name+' handles')
-  await s.tool('scale');await select('Hand');await s.shot('scale');await s.state('scale handles')
+  await s.tool('scale');await s.shot('scale');await s.state('scale handles')
  elif n==8:
   await c('anim.bone.influence.set',{'boneId':ids['Arm'],'type':'elliptical','lengthRadius':1.5,'widthRadius':.7})
   await s.tool('boneInfluence');await select('Arm');await s.state('ellipse');await s.shot('ellipse')

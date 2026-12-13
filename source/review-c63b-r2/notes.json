@@ -4,7 +4,7 @@
  "3":"DONE - Hand tip reaches the pointer and Finger starts there while held. The skin stretches and bends, with the released picture matching.",
  "4":"DONE - Creator previews the new bone; inverse movement previews the reaching chain and skin. Setup previews rest bones while retaining the previous skin until release, as design note 13 section 11 specifies.",
  "5":"DONE - Agent pose edit during the held gesture is refused by ui.busy. Release commits the dragged Hand pose; Leg stays unchanged and the application answers.",
- "6":"DONE - Real clicks select Arm then Hand, replacing selection. Timeline, bone Properties and handles agree; neither click adds history.",
+ "6":"DONE - Finding C63B-R2L-01: clicks replace staging selection and draw the right handles without history, but current element, Timeline row and Properties remain Background.",
  "7":"DONE - Arm has a round tip and square root; Hand has a round tip and no root square. Scale also has a round tip.",
  "8":"DONE - Influence draws the ellipse, bounding box and handles with Show influence off. Expected diameter is 240 by 112 pixels at 80 pixels/field. Handle drag follows while held.",
  "9":"DONE - Bone creator press in the selected Top-view box changes neither the held picture nor state after release.",

@@ -8,6 +8,7 @@ for k,v in q.items():
  if k not in ('checks','gestures','diagnostic','trace','ids'):print(k,json.dumps(v)[:1800])
 for st in q['checks']:
  print(st['label'],'history',st['history']['position'],'selection',st['selection']['ids'])
+ if n=='6':print('app',st['app'],'text',st['text'])
  print('bones',[(b['name'],b['current'],b['rest']) for b in st.get('rig',{}).get('bones',[])])
 for a,b in [('before','escaped'),('body-held','body-release'),('tip-held','tip-release'),('top-held','before')]:
  p=E/f'step{n}-{a}.png';r=E/f'step{n}-{b}.png'
