@@ -72,6 +72,19 @@ describe('parseNumber', () => {
       ok: false,
       problem: 'Enter a whole number.',
     });
+    // An exclusive minimum refuses the minimum itself and nothing above it (05 line 989; ruling F-130 item 2).
+    const MORE = { min: 0.01, minExclusive: true };
+    expect(parseNumber('0.0105', MORE)).toEqual({ ok: true, value: 0.0105 });
+    expect(parseNumber('0.01', MORE)).toEqual({
+      ok: false,
+      problem: 'The value is more than 0.01.',
+      range: MORE,
+    });
+    expect(parseNumber('0.001', MORE)).toEqual({
+      ok: false,
+      problem: 'The value is more than 0.01.',
+      range: MORE,
+    });
   });
 
   it("reads a command's declared range from the generated schema", () => {

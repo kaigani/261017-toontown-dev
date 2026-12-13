@@ -27,6 +27,13 @@ export function boneToolUnavailable(viewType: string, tool: string): boolean {
   return (viewType === 'top' || viewType === 'side') && tool.startsWith('bone');
 }
 
+/** Whether a press is ignored whole (design note 13 §2; ruling F-130 item 6, C63B-R1S-06): a bone tool's press in the
+ *  Top or Side view starts no collector, no scene press and no preview. The temporary pan (Space held) is the view's
+ *  navigation, not the tool's press: it still pans. */
+export function pressIgnored(viewType: string, tool: string, spaceHeld: boolean): boolean {
+  return !spaceHeld && boneToolUnavailable(viewType, tool);
+}
+
 /**
  * The cursor over `p` (view pixels): `furniture` is the answer's (null without a selection), `markers` the frame
  * markers in view pixels. '' leaves the canvas's default.

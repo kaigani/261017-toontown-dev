@@ -4,9 +4,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Scene } from './scene';
-import { ViewPen, ViewTris } from './geometry';
-import { drawPath, drawSkeleton, stagingTris } from './sceneOverlay';
-import type { SceneSegment, StagingOverlay, StagingPath } from './sceneStaging';
+import { AnchorPen, AnchorTris, IDENTITY, ViewPen, ViewTris } from './geometry';
+import { drawFurniture, drawPath, drawSkeleton, stagingTris } from './sceneOverlay';
+import type { SceneSegment, StagingFurniture, StagingOverlay, StagingPath } from './sceneStaging';
 
 const segment = (elementId: string, x: number, selected: boolean): SceneSegment => ({
   elementId,
@@ -119,5 +119,76 @@ describe('the bone overlay (form 1.9, §19.6; design note 13 §3)', () => {
     });
     expect(n).toBe(2);
     expect(t.vertexCount).toBeGreaterThan(0);
+  });
+});
+
+/** The colour (0-255, rounded) the last triangle covering `p` gives it, or null: the drawn picture at one point. */
+function colourAt(t: ViewTris, p: [number, number]): number[] | null {
+  const d = t.data;
+  let hit: number[] | null = null;
+  const side = (ax: number, ay: number, bx: number, by: number) =>
+    (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax);
+  for (let i = 0; i + 17 < d.length; i += 18) {
+    const [ax, ay, bx, by, cx, cy] = [d[i], d[i + 1], d[i + 6], d[i + 7], d[i + 12], d[i + 13]].map(
+      (v) => v ?? 0,
+    ) as [number, number, number, number, number, number];
+    const s1 = side(ax, ay, bx, by);
+    const s2 = side(bx, by, cx, cy);
+    const s3 = side(cx, cy, ax, ay);
+    if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0))
+      hit = [d[i + 2], d[i + 3], d[i + 4], d[i + 5]].map((v) => Math.round((v ?? 0) * 255));
+  }
+  return hit;
+}
+
+// Ruling F-130 item 5 (C63B-R1S-05; 05 line 972, "the round tip handle", "the square root handle"): the drawn shapes.
+// A square handle covers its corners; the round tip does not, and is white within its accent edge.
+describe('the bone handles drawn (05 line 972)', () => {
+  // Every tool that shows a bone's tip handle draws it through drawFurniture: Bone setup, the manipulator, Scale.
+  const furniture = (tool: string): StagingFurniture => ({
+    tool,
+    box: [200, 200, 260, 260],
+    handles: [
+      { kind: 'boneRoot', index: 0, at: [10, 10] },
+      { kind: 'boneTip', index: 0, at: [40, 10] },
+    ],
+    pivot: null,
+    circle: null,
+  });
+  const pens: [string, (f: StagingFurniture) => ViewTris][] = [
+    [
+      'a view pen',
+      (f) => {
+        const t = new ViewTris();
+        drawFurniture(new ViewPen(t), f);
+        return t;
+      },
+    ],
+    [
+      'an anchored pen',
+      (f) => {
+        const a = new AnchorTris();
+        drawFurniture(new AnchorPen(a, [1, 0, 0, 1]), f);
+        return a.toView(IDENTITY);
+      },
+    ],
+  ];
+  const cases = pens.flatMap(([name, draw]) =>
+    ['boneSetup', 'boneManipulator', 'scale'].map((tool) => [name, tool, draw] as const),
+  );
+  it.each(cases)('with %s, tool %s: boneRoot is square, boneTip round', (_name, tool, draw) => {
+    const t = draw(furniture(tool));
+    const white = [255, 255, 255, 255];
+    // The root: a square of 8 (its corners at 4, 4 from the centre are inside at 3.8).
+    expect(colourAt(t, [10 + 3.8, 10 + 3.8])).not.toBeNull();
+    expect(colourAt(t, [10 - 3.8, 10 - 3.8])).not.toBeNull();
+    // The tip: a disc of radius 5 (the edge) round a white one of 4: the square's corner is outside it.
+    expect(colourAt(t, [40 + 3.8, 10 + 3.8])).toBeNull();
+    expect(colourAt(t, [40 - 3.8, 10 - 3.8])).toBeNull();
+    expect(colourAt(t, [40, 10])).toEqual(white);
+    expect(colourAt(t, [40 + 2.5, 10 + 2.5])).toEqual(white);
+    const edge = colourAt(t, [40 + 4.6, 10]);
+    expect(edge).not.toBeNull();
+    expect(edge).not.toEqual(white);
   });
 });

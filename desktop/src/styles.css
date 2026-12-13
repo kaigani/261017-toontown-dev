@@ -459,10 +459,9 @@ select:focus-visible {
   color: var(--tt-accentText);
 }
 
+/* A status-bar popup is placed by StatusPopup (fixed, outside the bar, which clips its own overflow; F-132 item 1). */
 .agent-popover {
-  position: absolute;
-  right: 0;
-  bottom: 26px;
+  position: fixed;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -998,9 +997,14 @@ select:focus-visible {
   clip-path: inset(50%);
 }
 
-/* The progress window (01 §9.5; C43B-R2-06): the running jobs, above the status bar's jobs segment. */
+/* The progress window (01 §9.5; C43B-R2-06): the running jobs, above the status bar's jobs segment. The segment keeps
+   its width while no job runs (F-132 item 2): its place never changes when a job starts. */
 .status-jobs-area {
   position: relative;
+}
+
+.status-jobs {
+  min-width: 10em;
 }
 
 .status-jobs:disabled {
@@ -1009,9 +1013,7 @@ select:focus-visible {
 }
 
 .jobs-window {
-  position: absolute;
-  right: 0;
-  bottom: 26px;
+  position: fixed;
   z-index: 40;
   display: flex;
   flex-direction: column;

@@ -58,7 +58,7 @@ import { setRecordingHeld } from './recordingHold';
 import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
-import { boneToolUnavailable, sceneCursor } from './sceneCursor';
+import { boneToolUnavailable, pressIgnored, sceneCursor } from './sceneCursor';
 import { altGuard } from './altRelease';
 import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
@@ -1409,6 +1409,9 @@ export function CanvasView({
         secondary = { x: e.clientX, y: e.clientY };
         return;
       }
+      // A bone tool's press in the Top or Side view does nothing (design note 13 §2; ruling F-130 item 6, C63B-R1S-06):
+      // no collector, no scene press, no preview (the cursor shows the tool unavailable). The temporary pan still pans.
+      if (pressIgnored(model?.scene?.viewType ?? windowType.current ?? '', sceneTool, spaceHeld)) return;
       if (playing) {
         // P2: the user's press wins; the agent's gesture is discarded before any command.
         void engine.gestureAbort(playing.input.requestId).catch(() => undefined);
@@ -1686,7 +1689,7 @@ export function CanvasView({
     };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
-      if (collector.pressed) altRelease.pointer(e);
+      altRelease.pointer(e, collector.pressed);
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -1899,6 +1902,7 @@ export function CanvasView({
       );
     };
     const onKey = (e: KeyboardEvent) => {
+      if (e.type === 'keydown') altRelease.keyDown(e);
       const bt = boxTool();
       if (bt && hoverAt && !collector.active && e.key === 'Alt') {
         const tb = model?.scene?.toolBox ?? null;
@@ -1977,6 +1981,8 @@ export function CanvasView({
     };
     // The window losing focus between a Polyline's clicks discards it (no capture is held between clicks).
     const onBlur = () => {
+      // Alt released outside the window is not seen: a later Alt is not this gesture's (F-130 item 4).
+      altRelease.disarm();
       if (collector.active && !collector.pressed) cancelGesture();
     };
     const onWheel = (e: WheelEvent) => {

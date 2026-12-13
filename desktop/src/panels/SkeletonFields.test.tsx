@@ -74,8 +74,9 @@ const SKELETON = {
   ],
 };
 
-async function page(current: string, tool = 'select'): Promise<ScriptedHost> {
+async function page(current: string, tool = 'select', unit = 'fields'): Promise<ScriptedHost> {
   const h = createScriptedHost({
+    'prefs.get': () => ok({ values: { 'staging.units.coordinate': unit, 'staging.units.showSuffix': true } }),
     'app.state.get': () => ok(STATE),
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 }),
@@ -133,6 +134,57 @@ describe('the bone page (05 §13.5)', () => {
         bones: [{ boneId: 'el_arm', length: 3 }],
       });
     });
+  });
+
+  // Ruling F-130 item 2 and F-132 item 4 (C63B-R1S-02, C63B-R1B-03; 05 line 989, "Length | distance > 0.01"): the
+  // field accepts every length the kernel accepts, in every unit, and refuses 0.01 fields itself.
+  it('Length accepts anything more than 0.01 fields and refuses 0.01 itself, in fields', async () => {
+    const h = await page('el_arm');
+    await waitFor(() => {
+      expect(el('properties.bone.length', HTMLInputElement).value).toBe('2.5');
+    });
+    type('properties.bone.length', '0.0105');
+    await waitFor(() => {
+      expect(sent(h, 'anim.bone.pose.set')).toContainEqual({
+        frame: 5,
+        bones: [{ boneId: 'el_arm', length: 0.0105 }],
+      });
+    });
+    const before = sent(h, 'anim.bone.pose.set').length;
+    type('properties.bone.length', '0.01');
+    await waitFor(() => {
+      expect(el('properties.bone.length', HTMLInputElement).getAttribute('data-tt-problem')).toMatch(
+        /The value is more than 0\.01\.$/,
+      );
+    });
+    expect(sent(h, 'anim.bone.pose.set')).toHaveLength(before);
+  });
+
+  it('Length converts its minimum with the unit: in centimetres more than 0.0254', async () => {
+    const h = await page('el_arm', 'select', 'centimetres');
+    await waitFor(() => {
+      expect(el('properties.bone.length', HTMLInputElement).value).toBe(String(2.5 * 2.54));
+    });
+    type('properties.bone.length', '0.0254');
+    await waitFor(() => {
+      expect(el('properties.bone.length', HTMLInputElement).getAttribute('data-tt-problem')).toMatch(
+        /The value is more than 0\.0254\.$/,
+      );
+    });
+    expect(sent(h, 'anim.bone.pose.set')).toEqual([]);
+    // 0.02 cm is 0.00787 fields: refused too; 0.03 cm (0.0118 fields) is sent in fields.
+    type('properties.bone.length', '0.02');
+    await waitFor(() => {
+      expect(el('properties.bone.length', HTMLInputElement).getAttribute('data-tt-problem')).toMatch(
+        /more than/,
+      );
+    });
+    type('properties.bone.length', '0.03');
+    await waitFor(() => {
+      expect(sent(h, 'anim.bone.pose.set')).toHaveLength(1);
+    });
+    const [p] = sent(h, 'anim.bone.pose.set') as { bones: { length: number }[] }[];
+    expect(p?.bones[0]?.length).toBeCloseTo(0.03 / 2.54, 12);
   });
 
   it('under Bone setup shows and sets the rest values (anim.bone.rest.set)', async () => {
@@ -222,6 +274,46 @@ describe('the skeleton page (05 §13.6)', () => {
         { skeletonId: 'el_rig', scope: 'frame', frame: 5 },
         { skeletonId: 'el_rig', scope: 'allKeyframes' },
       ]);
+    });
+  });
+
+  // Ruling F-132 item 3 (C63B-R1B-01; 01 lines 494-495): one visit to the picker is one step. Its changes while open
+  // (input events, as the picker's hex typing and dragging give) send nothing; the picker's close (change) sends one
+  // command with the last colour; a blur afterwards sends nothing more.
+  it('one visit to the Bone colour picker sends one anim.skeleton.set, with the last colour', async () => {
+    const h = await page('el_rig');
+    const swatch = await waitFor(() => {
+      const s = el('properties.skeleton.boneColour', HTMLInputElement);
+      if (s.disabled) throw new Error('disabled');
+      return s;
+    });
+    swatch.focus();
+    for (const v of ['#f00000', '#ff0000', '#ff00aa', '#0ff000', '#ff0000']) {
+      fireEvent.input(swatch, { target: { value: v } });
+    }
+    expect(swatch.value).toBe('#ff0000');
+    expect(sent(h, 'anim.skeleton.set')).toEqual([]);
+    fireEvent.change(swatch, { target: { value: '#ff0000' } });
+    fireEvent.blur(swatch);
+    await waitFor(() => {
+      expect(sent(h, 'anim.skeleton.set')).toEqual([{ skeletonId: 'el_rig', boneColour: '#FF0000' }]);
+    });
+  });
+
+  it('a visit that ends on the colour already set sends nothing; a blur alone ends a visit', async () => {
+    const h2 = await page('el_rig');
+    const s2 = await waitFor(() => {
+      const s = el('properties.skeleton.boneColour', HTMLInputElement);
+      if (s.disabled) throw new Error('disabled');
+      return s;
+    });
+    fireEvent.input(s2, { target: { value: '#123456' } });
+    fireEvent.input(s2, { target: { value: '#7fa3c8' } });
+    fireEvent.blur(s2);
+    fireEvent.input(s2, { target: { value: '#00ff00' } });
+    fireEvent.blur(s2);
+    await waitFor(() => {
+      expect(sent(h2, 'anim.skeleton.set')).toEqual([{ skeletonId: 'el_rig', boneColour: '#00FF00' }]);
     });
   });
 

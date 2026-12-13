@@ -112,4 +112,44 @@ describe('the progress window (C43B-R2-06)', () => {
     fireEvent.click(must(segment, 'jobs segment'));
     expect(screen.queryByRole('dialog', { name: 'Jobs' })).toBeNull();
   });
+
+  // Ruling F-132 item 1 (C63B-R1B-02): the status bar clips its own overflow, so a popup inside it was invisible and a
+  // click at its Cancel reached the view beneath. Both status-bar popups are outside the bar (in the page's body),
+  // placed above their segments. The OS form's row proves the visibility: a hit test at Cancel's centre is Cancel.
+  it('the progress window and the agent sessions are outside the status bar, placed above their segments', async () => {
+    const { set } = setup();
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    set([job('job-4', 'agent:s1', true)]);
+    const win = await screen.findByRole('dialog', { name: 'Jobs' });
+    const bar = must(document.querySelector('[data-tt-id="statusBar"]'), 'status bar');
+    expect(bar.contains(win)).toBe(false);
+    expect(win.parentElement).toBe(document.body);
+    expect(win.style.right).toMatch(/^\d+px$/);
+    expect(win.style.bottom).toMatch(/^\d+px$/);
+    fireEvent.click(must(document.querySelector('[data-tt-id="agent.toggle"]'), 'agent toggle'));
+    const sessions = await screen.findByRole('dialog', { name: 'Agent sessions' });
+    expect(bar.contains(sessions)).toBe(false);
+    expect(sessions.parentElement).toBe(document.body);
+    expect(sessions.style.bottom).toMatch(/^\d+px$/);
+  });
+
+  // Ruling F-132 item 2: the jobs segment is the bar's last, present (its width reserved) while no job runs, so the
+  // agent indicator's text growing never moves it and a job's start never moves it under the pointer.
+  it("the jobs segment is the status bar's last, there before any job runs", async () => {
+    const { set } = setup();
+    await screen.findByRole('toolbar', { name: 'Main toolbar' });
+    const bar = must(document.querySelector('[data-tt-id="statusBar"]'), 'status bar');
+    const segment = must(
+      document.querySelector<HTMLButtonElement>('[data-tt-id="status.jobs"]'),
+      'jobs segment',
+    );
+    expect(segment.className).toBe('status-jobs');
+    expect(bar.lastElementChild?.contains(segment)).toBe(true);
+    set([job('job-5', 'user', true)]);
+    await waitFor(() => {
+      expect(segment.textContent).toBe('1 job running');
+    });
+    expect(document.querySelector('[data-tt-id="status.jobs"]')).toBe(segment);
+    expect(bar.lastElementChild?.contains(segment)).toBe(true);
+  });
 });

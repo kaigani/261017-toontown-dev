@@ -7,8 +7,16 @@ import type { SchemaObject } from '../ipc/schema';
 /** A numeric control's declared range. */
 export interface NumericRange {
   readonly min?: number;
+  /** The minimum itself is refused: a value must be more than `min` (05 line 989, a bone's "distance > 0.01"). */
+  readonly minExclusive?: boolean;
   readonly max?: number;
   readonly integer?: boolean;
+}
+
+/** Whether `value` is below the range's minimum (at it too, for an exclusive minimum). */
+export function belowMin(value: number, r: NumericRange): boolean {
+  if (r.min === undefined) return false;
+  return r.minExclusive ? value <= r.min : value < r.min;
 }
 
 const bound = (b: unknown): number | undefined =>
@@ -44,6 +52,10 @@ export type Parsed =
   | { readonly ok: false; readonly problem: string; readonly range?: NumericRange };
 
 function rangeText(r: NumericRange): string {
+  if (r.min !== undefined && r.minExclusive)
+    return r.max !== undefined
+      ? `more than ${String(r.min)} and at most ${String(r.max)}`
+      : `more than ${String(r.min)}`;
   if (r.min !== undefined && r.max !== undefined) return `from ${String(r.min)} to ${String(r.max)}`;
   if (r.min !== undefined) return `at least ${String(r.min)}`;
   return `at most ${String(r.max)}`;
@@ -57,7 +69,7 @@ export function parseNumber(text: string, range: NumericRange): Parsed {
   const value = Number(t);
   if (!Number.isFinite(value)) return { ok: false, problem: `"${t}" is not a number.` };
   if (range.integer && !Number.isInteger(value)) return { ok: false, problem: 'Enter a whole number.' };
-  if ((range.min !== undefined && value < range.min) || (range.max !== undefined && value > range.max))
+  if (belowMin(value, range) || (range.max !== undefined && value > range.max))
     return { ok: false, problem: `The value is ${rangeText(range)}.`, range };
   return { ok: true, value };
 }

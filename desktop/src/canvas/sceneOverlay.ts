@@ -205,6 +205,11 @@ export function drawFurniture(moving: Pen, f: StagingFurniture): { handles: numb
       const top = Math.min(b[1], b[3]);
       moving.stroke(h.at, [0, 0], [0, top - h.at[1]], 1, SELECTION_ACCENT);
       moving.disc(h.at, HANDLE_SIZE / 2 + 1, SELECTION_ACCENT);
+    } else if (h.kind === 'boneTip') {
+      // The round tip handle (05 line 972; design note 13 §3; ruling F-130 item 5, C63B-R1S-05): a white disc edged in
+      // the accent, the size of a square handle, in every tool that shows it (setup, manipulator, the Scale tool).
+      moving.disc(h.at, HANDLE_SIZE / 2 + 1, SELECTION_ACCENT);
+      moving.disc(h.at, HANDLE_SIZE / 2, HANDLE_FILL);
     } else moving.square(h.at, HANDLE_SIZE, HANDLE_FILL, SELECTION_ACCENT);
     handles++;
   }

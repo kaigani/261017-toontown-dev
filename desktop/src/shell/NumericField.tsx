@@ -15,7 +15,14 @@
 import { useContext, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 
 import { MessagesContext } from './messagesApi';
-import { parseNumber, refusalOf, type CommitAnswer, type NumericRange, type Parsed } from './numeric';
+import {
+  belowMin,
+  parseNumber,
+  refusalOf,
+  type CommitAnswer,
+  type NumericRange,
+  type Parsed,
+} from './numeric';
 import { refusalLine } from './refusals';
 
 export function NumericField({
@@ -152,7 +159,9 @@ export function NumericField({
       const base = read(draft, {});
       const by = step ?? 1;
       let next = (base.ok ? base.value : value) + (e.key === 'ArrowUp' ? by : -by);
-      if (range.min !== undefined) next = Math.max(range.min, next);
+      // A step below an exclusive minimum keeps the value (the minimum itself is refused).
+      if (range.min !== undefined && belowMin(next, range))
+        next = range.minExclusive ? (base.ok ? base.value : value) : range.min;
       if (range.max !== undefined) next = Math.min(range.max, next);
       setTyped({ from: value, text: show(Number(next.toFixed(6))) });
     }

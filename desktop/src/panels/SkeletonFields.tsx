@@ -9,11 +9,13 @@
 //   (`anim.skeleton.set`), and Copy Rest Pose to Current Frame / to All Keyframes (`anim.skeleton.restPose.apply`).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import type { Envelope } from '../ipc';
 import { useActions } from '../shell/actionsApi';
 import type { CommandRef } from '../shell/availability';
 import { optionRef, runChosen } from '../shell/listControl';
 import { NumericField } from '../shell/NumericField';
 import { enabledIn, useAvailability } from '../shell/useAvailability';
+import type { NumericRange } from '../shell/numeric';
 import { useShell } from '../state/context';
 import { useReadGate, useReadQueue } from '../state/readGate';
 import { useRenderProbe } from '../state/renderProbe';
@@ -24,8 +26,8 @@ import { distanceField, useDistanceUnits } from './useDistanceUnits';
 type Obj = Record<string, unknown>;
 /** Events after which the skeleton is read again. */
 const REREAD = new Set(['anim.changed', 'doc.changed', 'element.state.changed', 'project.opened']);
-/** The length's floor (05 §13.5: more than 0.01 fields). */
-const MIN_LENGTH = 0.011;
+/** The length's floor in fields, itself refused (05 line 989: "distance > 0.01"; ruling F-130 item 2). */
+const MIN_LENGTH = 0.01;
 
 /** `anim.skeleton.get {skeletonId: ref, frame}` kept current, and the scene tool (`anim.tool.get`) when `tool`. */
 function useSkeletonRead(ref: string, frame: number, tool: boolean) {
@@ -128,9 +130,18 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
     label: string,
     value: number,
     members: (v: number) => Obj,
-    opts: { range?: { min?: number; max?: number }; distance?: boolean; cmd?: string; on?: boolean } = {},
+    opts: { range?: NumericRange; distance?: boolean; cmd?: string; on?: boolean } = {},
   ) => {
     const d = opts.distance ? distanceField(units, id === 'y' ? AXES.y : AXES.x) : null;
+    // The range is in fields; a distance field shows and reads display units, so its bounds are converted too (to 12
+    // significant digits, as a person reads them: 0.01 fields is 0.0254 cm, not 0.025400000000000002).
+    const r = opts.range ?? {};
+    const conv = (v: number) => (d ? Number(d.shown(v).toPrecision(12)) : v);
+    const range: NumericRange = {
+      ...r,
+      ...(r.min !== undefined ? { min: conv(r.min) } : {}),
+      ...(r.max !== undefined ? { max: conv(r.max) } : {}),
+    };
     const cmd = opts.cmd ?? command;
     const p = (v: number) => (opts.cmd ? { boneId, ...members(v) } : params(members(v)));
     return (
@@ -141,7 +152,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
             id={`${prefix}.${id}`}
             label={label}
             value={d ? d.shown(value) : value}
-            range={opts.range ?? {}}
+            range={range}
             command={cmd}
             params={p(value)}
             disabled={!(opts.on ?? enabled)}
@@ -161,7 +172,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
       {bone.parentBoneId === null && field('x', 'Position X', shown.x, (v) => ({ x: v }), { distance: true })}
       {bone.parentBoneId === null && field('y', 'Position Y', shown.y, (v) => ({ y: v }), { distance: true })}
       {field('length', 'Length', shown.length, (v) => ({ length: v }), {
-        range: { min: MIN_LENGTH },
+        range: { min: MIN_LENGTH, minExclusive: true },
         distance: true,
       })}
       {field('rotation', 'Rotation (°)', shown.rotation, (v) => ({ rotation: v }))}
@@ -253,6 +264,69 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
 /** `#RRGGBB` of a `#RRGGBBAA` (the colour input's form). */
 const rgbOf = (c: string | null) => (c ?? '#7FA3C8FF').slice(0, 7).toLowerCase();
 
+/** The Bone colour swatch (ruling F-132 item 3, C63B-R1B-01; 01 lines 494-495: "A multi-step interaction ... is
+ *  recorded as one step"). The picker's changes while it is open are a draft the swatch shows; the visit's end, the
+ *  native `change` when the picker closes or the swatch losing focus, sends one `anim.skeleton.set` with the colour the
+ *  swatch holds, unless it is the colour already set or already sent. The draft stays until the skeleton is read again
+ *  with another colour, or the command is refused. */
+function BoneColourField(props: {
+  colour: string | null;
+  disabled: boolean;
+  id: string;
+  command: string;
+  onCommit: (rgb: string) => Promise<Envelope | null>;
+}) {
+  const { colour, disabled, id, command, onCommit } = props;
+  const current = rgbOf(colour);
+  // The draft and what was sent hold the colour read when they were made: a new read with another colour ends both.
+  const [draft, setDraft] = useState<{ base: string; value: string } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const sentRef = useRef<{ base: string; value: string } | null>(null);
+  const latest = useRef({ current, onCommit });
+  useEffect(() => {
+    latest.current = { current, onCommit };
+  });
+  const commit = useCallback(() => {
+    const el = input.current;
+    if (!el) return;
+    const v = el.value.toLowerCase();
+    const { current: now, onCommit: send } = latest.current;
+    const sent = sentRef.current;
+    if (v === now || (sent?.base === now && sent.value === v)) return;
+    sentRef.current = { base: now, value: v };
+    void send(v.toUpperCase()).then((env) => {
+      if (env?.status !== 'ok') {
+        sentRef.current = null;
+        setDraft(null);
+      }
+    });
+  }, []);
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.addEventListener('change', commit);
+    return () => {
+      el.removeEventListener('change', commit);
+    };
+  }, [commit]);
+  return (
+    <input
+      ref={input}
+      type="color"
+      aria-label="Bone colour"
+      value={draft?.base === current ? draft.value : current}
+      disabled={disabled}
+      data-tt-role="field"
+      data-tt-id={id}
+      data-tt-command={command}
+      onChange={(e) => {
+        setDraft({ base: current, value: e.currentTarget.value.toLowerCase() });
+      }}
+      onBlur={commit}
+    />
+  );
+}
+
 /** The skeleton page's own fields (05 §13.6). */
 export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; frame: number }) {
   useRenderProbe('SkeletonFields');
@@ -322,17 +396,12 @@ export function SkeletonFields({ skeletonId, frame }: { skeletonId: string; fram
     <>
       <label className="field">
         Bone colour{' '}
-        <input
-          type="color"
-          aria-label="Bone colour"
-          value={rgbOf(skeleton.boneColour)}
+        <BoneColourField
+          colour={skeleton.boneColour}
           disabled={!enabled}
-          data-tt-role="field"
-          data-tt-id={`${prefix}.boneColour`}
-          data-tt-command={SET}
-          onChange={(e) => {
-            void actions.perform(SET, { skeletonId, boneColour: e.currentTarget.value.toUpperCase() });
-          }}
+          id={`${prefix}.boneColour`}
+          command={SET}
+          onCommit={(boneColour) => actions.perform(SET, { skeletonId, boneColour })}
         />
         {skeleton.boneColour === null ? ' (preference)' : ''}
       </label>

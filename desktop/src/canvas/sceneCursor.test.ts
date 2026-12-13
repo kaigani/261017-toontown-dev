@@ -2,7 +2,7 @@
 // answer's furniture, in view pixels.
 import { describe, expect, it } from 'vitest';
 
-import { boneToolUnavailable, sceneCursor } from './sceneCursor';
+import { boneToolUnavailable, pressIgnored, sceneCursor } from './sceneCursor';
 import type { StagingFurniture } from './sceneStaging';
 
 const box = [100, 100, 200, 160] as [number, number, number, number];
@@ -101,5 +101,25 @@ describe('the bone tools outside the Camera view (05 line 967; design note 13 §
       expect(boneToolUnavailable('camera', tool)).toBe(false);
     }
     expect(boneToolUnavailable('top', 'transform')).toBe(false);
+  });
+
+  // Ruling F-130 item 6 (C63B-R1S-06; design note 13 §2, "a press does nothing"): the view ignores a bone tool's press
+  // in Top and Side whole (no collector, no scene press, no preview); the temporary pan still pans; other tools press.
+  it("a bone tool's press in Top or Side is ignored, the temporary pan is not", () => {
+    for (const tool of [
+      'boneCreate',
+      'boneSetup',
+      'boneManipulator',
+      'boneInverse',
+      'boneParent',
+      'boneInfluence',
+    ]) {
+      expect(pressIgnored('top', tool, false)).toBe(true);
+      expect(pressIgnored('side', tool, false)).toBe(true);
+      expect(pressIgnored('top', tool, true)).toBe(false);
+      expect(pressIgnored('camera', tool, false)).toBe(false);
+    }
+    expect(pressIgnored('top', 'transform', false)).toBe(false);
+    expect(pressIgnored('side', 'select', false)).toBe(false);
   });
 });

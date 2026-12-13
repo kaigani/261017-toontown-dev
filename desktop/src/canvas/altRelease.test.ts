@@ -35,4 +35,48 @@ describe('the Alt release after a gesture (F-113)', () => {
     // Still armed for Alt's own release.
     expect(g.keyUp(key('Alt'))).toBe(true);
   });
+
+  // Ruling F-130 item 4 (C63B-R1S-04): a release the view does not see never consumes a later Alt.
+  it('disarms when focus leaves the window with Alt down', () => {
+    const g = altGuard();
+    g.pointer({ altKey: true });
+    g.disarm();
+    const up = key('Alt');
+    expect(g.keyUp(up)).toBe(false);
+    expect(up.prevented).toBe(false);
+  });
+
+  it('disarms at a pointer event without Alt, and at a fresh Alt press (not a repeat)', () => {
+    const g = altGuard();
+    g.pointer({ altKey: true });
+    g.pointer({ altKey: false }, false);
+    expect(g.keyUp(key('Alt'))).toBe(false);
+    g.pointer({ altKey: true });
+    g.keyDown({ key: 'Alt', repeat: true });
+    expect(g.keyUp(key('Alt'))).toBe(true);
+    g.pointer({ altKey: true });
+    g.keyDown({ key: 'Alt', repeat: false });
+    expect(g.keyUp(key('Alt'))).toBe(false);
+    // Other keys leave it armed.
+    g.pointer({ altKey: true });
+    g.keyDown({ key: 'b' });
+    expect(g.keyUp(key('Alt'))).toBe(true);
+  });
+
+  it('a hover with Alt held arms nothing; only a press or a pressed move does', () => {
+    const g = altGuard();
+    g.pointer({ altKey: true }, false);
+    expect(g.keyUp(key('Alt'))).toBe(false);
+    g.pointer({ altKey: true }, true);
+    expect(g.keyUp(key('Alt'))).toBe(true);
+  });
+
+  it("AltGr's release is never consumed and disarms the guard", () => {
+    const g = altGuard();
+    g.pointer({ altKey: true });
+    const gr = key('AltGraph');
+    expect(g.keyUp(gr)).toBe(false);
+    expect(gr.prevented).toBe(false);
+    expect(g.keyUp(key('Alt'))).toBe(false);
+  });
 });
