@@ -1,7 +1,12 @@
-import asyncio, json, math, time
+import asyncio, base64, json, math, time
 
 async def run_jobs(s,rec,clickat,el,fields):
  c=s.c;n=s.n
+ async def whole(label):
+  clip={'x':0,'y':0,'width':s.js('innerWidth'),'height':s.js('innerHeight'),'scale':1};raw=base64.b64decode(s.t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'])
+  if len(raw)>=300000:raise RuntimeError('whole-window capture exceeds evidence bound')
+  (s.OUT/f'step{n}-{label}.png').write_bytes(raw);s.out.setdefault('captures',[]).append(f'step{n}-{label}.png');return raw
+ s.shot=whole
  await c('project.create',{'name':'Long skin','onUnsaved':'discard'})
  await c('app.context.set',{'frame':1})
  skin=(await c('element.create',{'type':'drawing','name':'Skin'}))['elementIds'][0]
@@ -31,7 +36,7 @@ async def run_jobs(s,rec,clickat,el,fields):
   clickat(p);clicked=time.monotonic();rec('acknowledgement',{'seconds':time.monotonic()-clicked,'ui':ui(),'cancelDisabled':s.js(el(ident)+'.disabled')});await s.shot('acknowledged');rec('ackCaptureSeconds',time.monotonic()-clicked)
   if n==16:
    # Close only the popup, then focus the Camera with a real empty-space click.
-   s.click('status.jobs');r=s.rect('cameraView.canvas');clickat([r['x']+20,r['y']+20]);before=await c('app.state.get',{});s.old.key(0x27);rec('frameKey',{'before':before,'after':await c('app.state.get',{})})
+   s.click('status.jobs');r=s.rect('cameraView.canvas');clickat([r['x']+20,r['y']+20]);before=await c('app.state.get',{});s.old.key(0xBE);rec('frameKey',{'before':before,'after':await c('app.state.get',{})})
    bg=next(e['id'] for e in (await c('element.list',{}))['elements'] if e['name']=='Background');rec('renameDuringCancel',await c('element.rename',{'elementId':bg,'name':'Background renamed'}))
  while time.monotonic()-start<240:
   q=ui()
@@ -39,6 +44,6 @@ async def run_jobs(s,rec,clickat,el,fields):
   await asyncio.sleep(.2)
  rec('finishedAfterSeconds',time.monotonic()-start);rec('finished',ui());rec('finishedCanvas',s.canvas());rec('agentResponsive',len((await c('element.list',{}))['elements']));await s.shot('finished')
  if n==18:
-  r=s.rect('cameraView.canvas');clickat([r['x']+20,r['y']+20]);before=await c('app.state.get',{});s.old.key(0x27);rec('frameKey',{'before':before,'after':await c('app.state.get',{})});await c('anim.bone.pose.set',{'frame':3,'bones':[{'boneId':bones[300],'rotation':65}]});await asyncio.sleep(1);rec('afterPose',s.canvas());await s.shot('posed')
+  r=s.rect('cameraView.canvas');clickat([r['x']+20,r['y']+20]);before=await c('app.state.get',{});s.old.key(0xBE);rec('frameKey',{'before':before,'after':await c('app.state.get',{})});await c('anim.bone.pose.set',{'frame':3,'bones':[{'boneId':bones[300],'rotation':65}]});await asyncio.sleep(1);rec('afterPose',s.canvas());await s.shot('posed')
  # The outer fixture was replaced; outer state must use this skeleton only.
  s.ids.clear();s.ids.update(sk=sk,Bob=skin)
