@@ -54,7 +54,7 @@ async def run(env):
   await s.tool('boneManipulate');await select('Hand');a=s.handle('boneTip');b=[a[0]+20,a[1]-50]
   rec('target',b);await rawdrag(a,b,'tip')
  elif n==4:
-  await s.tool('boneCreate');await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.4)
+  await s.tool('boneCreate');await c('edit.selection.set',{'context':'staging','ids':[ids['sk']]});await c('app.context.set',{'elementId':ids['sk']});await asyncio.sleep(.4)
   a=s.body('Leg');a=[a[0]-90,a[1]+20];await rawdrag(a,[a[0]+70,a[1]-30],'creator')
   await s.tool('boneInverse');await select('Finger');a=s.bone('Finger')['tip'];await rawdrag(a,[a[0]-40,a[1]-60],'inverse')
   await s.tool('boneSetup');await select('Hand');a=s.body('Hand');await rawdrag(a,[a[0],a[1]-35],'setup')
