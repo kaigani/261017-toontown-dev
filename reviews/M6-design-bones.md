@@ -193,6 +193,12 @@ release command (F-62's rule), as the Motion tool.
   none (a selected skeleton counts as its own). Raised as SI-247.
 - **The new-chain modifier:** 05 names no key; interim the alternate modifier (as SI-237 did), raised as SI-246.
 - A held bone-tool drag answers `gesture.targetChanged` at the release when its target changed (the existing rule).
+- **A click** (C6.3 fix pass, ruling F-131 item 2) with any bone tool, the Bone creator included, and with the Scale
+  tool on a bone's tip, is a selection click: the scene tools' rule (05 line 397). The bone the press grabbed, else
+  the pickable bone whose tip, then body, lies under the press, replaces the staging selection (`edit.selection.set`,
+  no undo step); the extend modifier toggles it. A click in empty space clears the selection, or with the extend
+  modifier sends nothing. The creator's click creates nothing; it selects the bone the next one chains to.
+  Tests: `c63b_bone_click.rs`.
 
 **As built (step 4, `bone_gesture.rs`).**
 - **Activation.** `anim.tool.set` takes the seven bone tools (F-2's refusal removed). They act in the Camera view
