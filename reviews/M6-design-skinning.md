@@ -170,7 +170,15 @@ runs at two vector qualities, for a vector skin and for a bitmap skin.
 
 **Where they may differ, said beforehand.**
 - **Overlaps.** At a sharp bend the inner side of the joint overlaps itself.
-  - The kernel fills each deformed ring once (non-zero winding), so an overlapped region is covered once.
+  - The kernel covers an overlapped region once.
+    - As first built, it filled each deformed ring under non-zero winding. A fold reverses the folded part's
+      direction, so where it lies over the rest of the skin the windings cancel to 0, and the export left a hole
+      there. The raster row found this at the 130° bend (C6.3b).
+    - Now each fill is triangulated at rest under its own rule (once per geometry, as the deformable gradients'
+      triangles already were). It is drawn as one non-zero fill of its deformed triangles, each turned
+      counter-clockwise again: their union, covered once, in one antialiased pass. Strokes already worked this
+      way.
+    - Test: `c63b_skin_fold.rs`, which fails on the ring fill (231 folded points over paper).
   - The window draws each triangle, so a region covered by two folded triangles is drawn twice.
   - For opaque colours the pixels are the same. For a translucent colour the overlap is darker in the view.
   - The row uses opaque colours plus one translucent case, and reports the translucent case's difference with its

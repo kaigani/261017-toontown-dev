@@ -609,10 +609,13 @@ pub(crate) struct SkinGeometry {
 
 #[derive(Debug)]
 enum GeoItem {
-    /// A fill's rings (point indices), sampled by the quality, explicitly closed rings with their closing segment. A
-    /// gradient or texture fill whose swatch is deformable (03 §7.5) also has its rest-space triangles (`warp`): each
-    /// is drawn under the map its deformed corners fix, so the fill warps with the skin.
-    Fill { rule: tt_render::Rule, paint: Paint, rings: Vec<(Vec<usize>, bool)>, warp: Option<Vec<[usize; 3]>> },
+    /// A fill's rest-space triangles (point indices): its rings, sampled by the quality (explicitly closed rings with
+    /// their closing segment), triangulated under the fill's rule. The fill is drawn as the non-zero union of its
+    /// deformed triangles, each turned counter-clockwise again, so a region a sharp bend folds over itself is covered
+    /// once (design note 12 §6), not cancelled as the deformed ring's own winding would. A gradient or texture fill
+    /// whose swatch is deformable (03 §7.5, `warp`) draws each triangle under the map its deformed corners fix, so
+    /// the fill warps with the skin.
+    Fill { paint: Paint, tris: Vec<[usize; 3]>, warp: bool },
     /// A stroke's outline pieces (point indices), each turned counter-clockwise again after the deformation.
     Stroke { paint: Paint, pieces: Vec<Vec<usize>> },
     /// A bitmap's grid (05 §13.3 step 5): its vertices' unit coordinates and point indices, row by row.
@@ -759,8 +762,8 @@ impl SkinPlacement {
                     }
                     let paint = self.paint(paint, acc);
                     let mapped = matches!(paint, Paint::Linear { .. } | Paint::Radial { .. } | Paint::Image { .. });
-                    let warp = (follows && mapped).then(|| self.rest_triangles(g, &rings, rule));
-                    g.items.push(GeoItem::Fill { rule, paint, rings, warp });
+                    let tris = self.rest_triangles(g, &rings, rule);
+                    g.items.push(GeoItem::Fill { paint, tris, warp: follows && mapped });
                 }
                 Item::Stroke { path, width, paint } => {
                     let w = width * acc.det().abs().sqrt();
@@ -794,22 +797,22 @@ impl SkinPlacement {
         let mut out = Vec::with_capacity(g.items.len());
         for it in &g.items {
             match it {
-                GeoItem::Fill { paint, warp: Some(tris), .. } => self.warped(g, paint, tris, &pts, &mut out),
-                GeoItem::Fill { rule, paint, rings, warp: None } => {
-                    let mut path = Vec::new();
-                    for (ring, closed) in rings {
-                        let Some((first, rest)) = ring.split_first() else { continue };
-                        let p0 = at(*first);
-                        path.push(El::MoveTo(p0.x, p0.y));
-                        path.extend(rest.iter().map(|i| {
-                            let q = at(*i);
-                            El::LineTo(q.x, q.y)
-                        }));
-                        if *closed {
-                            path.push(El::Close);
-                        }
+                GeoItem::Fill { paint, tris, warp: true } => self.warped(g, paint, tris, &pts, &mut out),
+                GeoItem::Fill { paint, tris, warp: false } => {
+                    let rings: Vec<Vec<P>> = tris
+                        .iter()
+                        .map(|t| {
+                            let mut q = vec![at(t[0]), at(t[1]), at(t[2])];
+                            if tt_vector::geom::signed_area(&q) < 0.0 {
+                                q.reverse();
+                            }
+                            q
+                        })
+                        .collect();
+                    let path = rings_path(rings);
+                    if !path.is_empty() {
+                        out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint: paint.clone() });
                     }
-                    out.push(Item::Fill { path, rule: *rule, paint: paint.clone() });
                 }
                 GeoItem::Stroke { paint, pieces } => {
                     let rings: Vec<Vec<P>> = pieces
