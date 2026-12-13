@@ -94,7 +94,11 @@ fn a_long_weight_computation_is_a_job_and_the_skin_waits_for_it() {
     let bytes = h.canvas_skin("cameraView", &line, &stamp, 0).unwrap();
     let p = tt_render::skin::decode_skin(&bytes).unwrap();
     assert_eq!(p.bone_count, 60);
-    assert!(p.weights.len() / 60 > 1000, "a heavy skin: {} vertices", p.weights.len() / 60);
+    assert!(p.weights.vertex_count() > 1000, "a heavy skin: {} vertices", p.weights.vertex_count());
+    // Infinite zones (a new bone's): every vertex lists all 60 bones, about half `docs/canvas-format.md` §18.6's bound.
+    assert_eq!(p.weights.len(), p.weights.vertex_count() * 60, "every bone at every vertex");
+    assert!(p.weights.len() < tt_render::skin::MAX_WEIGHTS, "under the bound: {}", p.weights.len());
+    eprintln!("the heavy skin: {} vertices, {} weights", p.weights.vertex_count(), p.weights.len());
     ok(
         &h,
         "draw.rectangle.add",

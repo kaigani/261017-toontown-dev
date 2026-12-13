@@ -645,6 +645,7 @@ fn canvas_skin_answers_the_rest_space_geometry_and_its_weights() {
     );
     // The weights are 05 §13.3's, as anim.skeleton.deform.get answers them at the same rest points (fields).
     let pos = tt_render::skin::positions(&p.records);
+    let dense = p.weights.dense(2);
     let bones = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}))["bones"].as_array().unwrap().clone();
     for i in [0, pos.len() / 2, pos.len() - 1] {
         let q = pos[i];
@@ -660,7 +661,7 @@ fn canvas_skin_answers_the_rest_space_geometry_and_its_weights() {
                 .iter()
                 .find(|w| w["boneId"] == bone["id"])
                 .map_or(0.0, |w| w["w"].as_f64().unwrap());
-            let got = f64::from(p.weights[i * 2 + b]);
+            let got = f64::from(dense[i * 2 + b]);
             assert!((got - want).abs() < 1e-6, "vertex {i} bone {b}: {got} against {want}");
         }
     }
@@ -705,8 +706,9 @@ fn a_hit_test_finds_the_skin_where_it_is_drawn_deformed() {
 }
 
 /// Scene form 1.9 (`docs/canvas-format.md` §19.1; design note 13 §1.1): the Camera view's answer names a skin entry's
-/// payload key and state, the same stamp `canvas_skin` answers by; a ready entry has no `matrix` and its skeleton is
-/// listed with its plane and one D_i per bone (05 §13.3 step 1, the bone stretched 2 → 4: D's linear part
+/// payload key and state, the same stamp `canvas_skin` answers by; a ready entry keeps its `matrix` (the undeformed
+/// placement, drawn if its payload cannot be loaded: F-127 item 6) and its skeleton is listed with its plane and one D_i
+/// per bone (05 §13.3 step 1, the bone stretched 2 → 4: D's linear part
 /// diag(2, 1)); with deformation off the entry is an ordinary one again.
 #[test]
 fn the_scene_answer_names_a_skin_entry_and_its_skeleton() {
@@ -719,7 +721,7 @@ fn the_scene_answer_names_a_skin_entry_and_its_skeleton() {
     assert_eq!(entry["skin"]["skeletonId"], sk, "{entry}");
     assert_eq!(entry["skin"]["state"], "ready", "{entry}");
     assert_eq!(entry["skin"]["stamp"], current_stamp(&h, &sq), "the stamp canvas_skin answers by");
-    assert!(entry.get("matrix").is_none(), "a ready skin entry has no matrix: {entry}");
+    assert!(entry["matrix"].is_array(), "a ready skin entry keeps its matrix: {entry}");
     let k = scene["skeletons"].as_array().unwrap().iter().find(|k| k["id"] == sk).unwrap().clone();
     assert_eq!(k["d"].as_array().unwrap().len(), 1, "one bone");
     let d: Vec<f64> = k["d"][0].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();

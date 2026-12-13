@@ -293,7 +293,7 @@ pub(crate) fn skin_parts(src: &SkinSource) -> Result<SkinParts, CommandError> {
 pub(crate) fn skin_encode(
     src: &SkinSource,
     parts: SkinParts,
-    weights: Vec<f32>,
+    weights: tt_render::skin::SkinWeights,
     generation: u64,
 ) -> Result<Vec<u8>, CommandError> {
     let c = &src.canvas;
@@ -328,7 +328,7 @@ pub(crate) fn skin_encode(
     tt_render::skin::encode_skin(&payload).map_err(|e| CommandError::internal(e.to_string()))
 }
 
-/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending` or `cancelled`, from the
+/// A skin entry's payload state as the scene answer names it (§19.1): `ready`, `pending`, `cancelled` or `tooLarge`, from the
 /// same [`crate::skin_jobs::ensure`] `canvas_skin` answers by, so the two agree; a payload past a frame's work starts
 /// its job here (design note 12 §5). The engine generation is the host's: the payload is built with 0, and the host's
 /// `canvas_skin` writes its own into the header (§18.1).
@@ -356,6 +356,7 @@ fn skin_state(
         crate::skin_jobs::State::Ready(_) | crate::skin_jobs::State::Inline(_) => "ready",
         crate::skin_jobs::State::Pending(_) => "pending",
         crate::skin_jobs::State::Cancelled => "cancelled",
+        crate::skin_jobs::State::TooLarge(_) => "tooLarge",
     })
 }
 
@@ -1233,20 +1234,12 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             skin: None,
         });
         // Form 1.9 (§19.1; design note 13 §1.1): a skin entry names its payload's key and state; a ready one is drawn
-        // through its skeleton (no `matrix`), a pending or cancelled one undeformed through its own.
+        // through its skeleton, a pending, cancelled or too large one undeformed through its own `matrix`. Every skin
+        // entry keeps its `matrix` (F-127 item 6), so a payload the window cannot load is drawn undeformed.
         if let Some(s) = &en.skin {
             let state = skin_state(cx, en, d, s)?;
-            if state == "ready" {
-                if !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
-                    skeletons.push(SceneSkeleton {
-                        id: s.skeleton.as_str().to_owned(),
-                        plane: s.to_pixel.0,
-                        d: s.d_du(),
-                    });
-                }
-                if let Some(last) = out.entries.last_mut() {
-                    last.matrix = None;
-                }
+            if state == "ready" && !skeletons.iter().any(|k: &SceneSkeleton| k.id == s.skeleton.as_str()) {
+                skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
             }
             if let Some(last) = out.entries.last_mut() {
                 last.skin = Some(SceneSkin {

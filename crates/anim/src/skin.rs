@@ -280,6 +280,25 @@ pub fn deform2(p: [f64; 2], weights: &[f64], d: &[[f64; 6]]) -> [f64; 2] {
     if any { out } else { p }
 }
 
+/// [`deform2`] over a point's non-zero weights only (`docs/canvas-format.md` §18.3, design note 12 §9): (bone index,
+/// weight) pairs, the bone indices increasing. The same sum in the same order as [`deform2`] over the dense weights, so
+/// the same bits; a bone index past `d` is skipped.
+#[must_use]
+pub fn deform2_pairs(p: [f64; 2], pairs: impl IntoIterator<Item = (u32, f64)>, d: &[[f64; 6]]) -> [f64; 2] {
+    let mut out = [0.0, 0.0];
+    let mut any = false;
+    for (b, w) in pairs {
+        let Some(m) = d.get(b as usize) else { continue };
+        if w == 0.0 {
+            continue;
+        }
+        any = true;
+        out[0] += w * (m[0] * p[0] + m[2] * p[1] + m[4]);
+        out[1] += w * (m[1] * p[0] + m[3] * p[1] + m[5]);
+    }
+    if any { out } else { p }
+}
+
 /// Step 5, vector drawings: samples per Bézier segment by the vector quality (low 4, medium 8, high 16, highest 32).
 #[must_use]
 pub fn bezier_samples(q: VectorQuality) -> usize {

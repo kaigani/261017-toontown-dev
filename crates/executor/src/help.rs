@@ -203,6 +203,14 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
         "canvas.stale",
         "The skin's geometry asked for is no longer current (its rest pose, zones, quality or drawing changed); ask the scene again.",
     ),
+    (
+        "canvas.tooLarge",
+        "The skin is too large to deform: its bone weights pass 8,388,608 (canvas-format §18.6), so it is drawn undeformed. A smaller drawing, fewer bones or smaller influence zones bring it under the bound.",
+    ),
+    (
+        "render.skinTooLarge",
+        "A skin was drawn undeformed: its bone weights pass 8,388,608 (canvas-format §18.6). A smaller drawing, fewer bones or smaller influence zones bring it under the bound.",
+    ),
     ("command.timeout", "The command did not answer in time and was cancelled unless it had already committed."),
     ("project.mediaMissing", "Some media referenced by the project are missing; placeholders are shown."),
 ];

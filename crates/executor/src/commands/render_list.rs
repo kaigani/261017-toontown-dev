@@ -454,6 +454,18 @@ pub(crate) fn build(
     })
 }
 
+/// Warns that skin element `element` is drawn undeformed, its weights past `docs/canvas-format.md` §18.6's bound
+/// (`reached` the pairs its geometry would have held): `render.skinTooLarge`, never silently (design note 12 §5, §9).
+fn undeformed(b: &mut Builder, element: &str, reached: Option<usize>) {
+    b.warnings.push(serde_json::json!({
+        "code": "render.skinTooLarge",
+        "objectId": element,
+        "colourId": null,
+        "weights": reached,
+        "limit": tt_render::skin::MAX_WEIGHTS,
+    }));
+}
+
 /// The rasteriser items of a render list: each drawn element's drawing, built in drawing units and wrapped in a layer
 /// that takes them to output pixels. Returns the items, the warnings (objects not drawn and why) and the work used.
 ///
@@ -481,8 +493,10 @@ pub(crate) fn items(
             super::render_skin::cached_geometry(&key, d).map(|g| (key, g))
         });
         let geometry = match (&en.skin, kept) {
-            (Some(_), Some((_, g))) => Some(g),
-            _ => {
+            (Some(_), Some((_, g))) if g.too_large().is_none() => Some(g),
+            (_, kept) => {
+                // A kept geometry past the bound (`docs/canvas-format.md` §18.6): drawn undeformed again.
+                let over = kept.and_then(|(_, g)| g.too_large());
                 let zones: BTreeMap<String, crate::planar::LayerZones> =
                     crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
                 if en.skin.is_some() {
@@ -495,6 +509,11 @@ pub(crate) fn items(
                     continue;
                 }
                 match &en.skin {
+                    Some(_) if over.is_some() => {
+                        undeformed(&mut b, en.id.as_str(), over);
+                        out.push(Item::Layer { transform: m.0, items });
+                        None
+                    }
                     Some(s) => {
                         // 03 §7.5: whether each item's swatch follows the deformation (a gradient or texture asks).
                         let follows: Vec<bool> = tags
@@ -506,7 +525,17 @@ pub(crate) fn items(
                             .collect();
                         let g = std::sync::Arc::new(s.geometry(items, &follows));
                         super::render_skin::keep_geometry(s.stamp(&en.id, d.id(), *d.rev()), d, g.clone());
-                        Some(g)
+                        if g.too_large().is_some() {
+                            // Past the bound: its items went into the geometry, so walk the drawing again (once; the
+                            // kept geometry says so from now on), and draw it undeformed with the warning.
+                            b.nodes(d.nodes(), &zones)?;
+                            let items = b.take_items();
+                            undeformed(&mut b, en.id.as_str(), g.too_large());
+                            out.push(Item::Layer { transform: m.0, items });
+                            None
+                        } else {
+                            Some(g)
+                        }
                     }
                     None => {
                         out.push(Item::Layer { transform: m.0, items });

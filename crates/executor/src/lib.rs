@@ -1057,7 +1057,8 @@ impl ExecutorHandle {
     /// thread; the walk, the tessellation, the weights and the encoding run on the calling thread.
     ///
     /// # Errors
-    /// `canvas.stale` when the current stamp differs; `ref.notFound` for an element not drawn deformed; `view.notFound`,
+    /// `canvas.stale` when the current stamp differs; `ref.notFound` for an element not drawn deformed; `canvas.pending`
+    /// while its job runs; `canvas.tooLarge` past §18.6's bound; `view.notFound`,
     /// `no.project`, the walk's refusals, `command.timeout`, `internal`.
     pub fn canvas_skin(
         &self,
@@ -1090,12 +1091,17 @@ impl ExecutorHandle {
         match skin_jobs::ensure(&self.jobs, &self.skin_jobs, &src, generation, true)? {
             skin_jobs::State::Ready(b) => Ok(b.as_ref().clone()),
             skin_jobs::State::Inline(parts) => {
-                let weights = src.placement.weights_of(&parts.positions());
+                // Within a frame's work (vertices x bones), so never past §18.6's bound; refused if it were.
+                let mut weights = tt_render::skin::SkinWeights::new();
+                src.placement
+                    .weights_of(&parts.positions(), &mut weights)
+                    .map_err(|reached| skin_jobs::too_large(element_id, &src.stamp, reached))?;
                 canvas::skin_encode(&src, parts, weights, generation)
             }
             skin_jobs::State::Pending(job) => Err(pending(job)),
             // An explicit ask restarts a cancelled key (`restart`), so this is not answered; refused as pending.
             skin_jobs::State::Cancelled => Err(pending(None)),
+            skin_jobs::State::TooLarge(reached) => Err(skin_jobs::too_large(element_id, &src.stamp, reached)),
         }
     }
 

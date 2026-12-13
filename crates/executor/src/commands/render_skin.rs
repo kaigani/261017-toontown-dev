@@ -52,10 +52,25 @@ pub(crate) struct SkinPose {
 const CACHED_SIGNATURES: usize = 4;
 /// Points kept per signature; past it the signature's points are dropped and gathered again.
 const CACHED_POINTS: usize = 1 << 20;
+/// Weight pairs kept per signature, likewise (design note 12 §9: 16 MiB a signature).
+const CACHED_PAIRS: usize = 1 << 20;
 
-type Weights = std::rc::Rc<[f64]>;
-/// One signature's cached weights, by rest place.
-type PointWeights = std::collections::HashMap<[u64; 2], Weights, PointHash>;
+/// A point's non-zero weights, (bone index, weight), the bones increasing (`docs/canvas-format.md` §18.3's lists in
+/// `f64`; design note 12 §9: no table of every bone's weight is kept).
+type Weights = std::rc::Rc<[(u32, f64)]>;
+/// One signature's cached weights, by rest place, and the pairs they hold (bounded by [`CACHED_PAIRS`], as the points
+/// are by [`CACHED_POINTS`]).
+type PointWeights = (std::collections::HashMap<[u64; 2], Weights, PointHash>, usize);
+
+/// The non-zero weights of `dense` as pairs (exact: no threshold).
+fn pairs_of(dense: &[f64]) -> Weights {
+    dense
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| **w != 0.0)
+        .map(|(b, w)| (u32::try_from(b).unwrap_or(u32::MAX), *w))
+        .collect()
+}
 
 /// A fast hash for a point's two coordinate bits (the default SipHash dominated a frame's deformation, plan §12): a
 /// multiplicative mix. The keys are a document's own geometry, not an adversary's input.
@@ -126,12 +141,12 @@ fn signature(skeleton: &Id, bones: &[SkinBone]) -> u64 {
 /// The weights at rest place `f` under pose `pose`, from the cache or computed (and kept).
 fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
     let key = [f[0].to_bits(), f[1].to_bits()];
-    let hit =
-        WEIGHTS.with(|w| w.borrow().iter().find(|(s, _)| *s == pose.signature).and_then(|(_, m)| m.get(&key).cloned()));
+    let hit = WEIGHTS
+        .with(|w| w.borrow().iter().find(|(s, _)| *s == pose.signature).and_then(|(_, (m, _))| m.get(&key).cloned()));
     if let Some(w) = hit {
         return w;
     }
-    let computed: Weights = pose.prepared.weights(f).into();
+    let computed = pairs_of(&pose.prepared.weights(f));
     WEIGHTS.with(|w| {
         let mut all = w.borrow_mut();
         let at = match all.iter().position(|(s, _)| *s == pose.signature) {
@@ -140,14 +155,16 @@ fn cached_weights(pose: &SkinPose, f: [f64; 2]) -> Weights {
                 if all.len() >= CACHED_SIGNATURES {
                     all.remove(0);
                 }
-                all.push((pose.signature, std::collections::HashMap::with_hasher(PointHash)));
+                all.push((pose.signature, (std::collections::HashMap::with_hasher(PointHash), 0)));
                 all.len() - 1
             }
         };
-        let map = &mut all[at].1;
-        if map.len() >= CACHED_POINTS {
+        let (map, pairs) = &mut all[at].1;
+        if map.len() >= CACHED_POINTS || *pairs + computed.len() > CACHED_PAIRS {
             map.clear();
+            *pairs = 0;
         }
+        *pairs += computed.len();
         map.insert(key, computed.clone());
     });
     computed
@@ -278,7 +295,7 @@ impl SkinPlacement {
     fn point(&self, p: P) -> P {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
         let w = cached_weights(&self.pose, [f[0], f[1]]);
-        let q = skin::deform2([f[0], f[1]], &w, &self.pose.d);
+        let q = skin::deform2_pairs([f[0], f[1]], w.iter().copied(), &self.pose.d);
         P::new(q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD)
     }
 
@@ -554,14 +571,21 @@ impl SkinPlacement {
         tt_render::canvas::Record::Solid { vertices, indices }
     }
 
-    /// Each vertex's weights (05 §13.3 steps 2 and 3) at its rest place, `B` per vertex in the pose's bone order.
-    pub(crate) fn weights_of(&self, positions: &[[f32; 2]]) -> Vec<f32> {
-        let mut out = Vec::with_capacity(positions.len() * self.pose.bones.len());
+    /// Each vertex's non-zero weights (05 §13.3 steps 2 and 3) at its rest place, added to `into` (TTSK 2.0's lists,
+    /// `docs/canvas-format.md` §18.3): a vertex's `B` weights are computed and dropped before the next vertex's.
+    ///
+    /// # Errors
+    /// The pairs the next vertex would take `into` to, past [`tt_render::skin::MAX_WEIGHTS`] (§18.6): it stops there.
+    pub(crate) fn weights_of(
+        &self,
+        positions: &[[f32; 2]],
+        into: &mut tt_render::skin::SkinWeights,
+    ) -> Result<(), usize> {
         for q in positions {
             let f = [f64::from(q[0]) / DU_PER_FIELD, f64::from(q[1]) / DU_PER_FIELD];
-            out.extend(self.pose.prepared.weights(f).into_iter().map(|w| w as f32));
+            into.push_vertex(&self.pose.prepared.weights(f), tt_render::skin::MAX_WEIGHTS)?;
         }
-        out
+        Ok(())
     }
 
     /// The bones of the pose.
@@ -601,10 +625,54 @@ impl SkinPlacement {
 pub(crate) struct SkinGeometry {
     /// Rest places, skeleton-space fields.
     points: Vec<[f64; 2]>,
-    /// `bones` weights per point.
-    weights: Vec<f64>,
-    bones: usize,
+    /// Each point's non-zero weights (design note 12 §9): point `i`'s are `bones[start[i]..start[i + 1]]` and
+    /// `values` alike.
+    start: Vec<u32>,
+    bones: Vec<u32>,
+    values: Vec<f64>,
+    /// The pairs it would hold, once past [`tt_render::skin::MAX_WEIGHTS`] (`docs/canvas-format.md` §18.6): its weights
+    /// are dropped and no more are computed, and the skin is drawn undeformed.
+    over: Option<usize>,
     items: Vec<GeoItem>,
+}
+
+impl SkinGeometry {
+    /// The pairs it would hold, when past the bound (§18.6): then it is drawn undeformed.
+    pub(crate) fn too_large(&self) -> Option<usize> {
+        self.over
+    }
+
+    /// Adds point `f`'s weights: its non-zero ones, until the bound is passed.
+    fn weigh(&mut self, w: &[f64]) {
+        if self.over.is_some() {
+            return;
+        }
+        for (b, v) in w.iter().enumerate() {
+            if *v != 0.0 {
+                self.bones.push(u32::try_from(b).unwrap_or(u32::MAX));
+                self.values.push(*v);
+            }
+        }
+        if self.values.len() > tt_render::skin::MAX_WEIGHTS {
+            self.over = Some(self.values.len());
+            self.bones = Vec::new();
+            self.values = Vec::new();
+            self.start = Vec::new();
+            return;
+        }
+        self.start.push(u32::try_from(self.values.len()).unwrap_or(u32::MAX));
+    }
+
+    /// Point `i`'s pairs.
+    fn pairs_of(&self, i: usize) -> impl Iterator<Item = (u32, f64)> + '_ {
+        let (a, b) = match (self.start.get(i), self.start.get(i + 1)) {
+            (Some(a), Some(b)) => (*a as usize, *b as usize),
+            _ => (0, 0),
+        };
+        let bones = self.bones.get(a..b).unwrap_or(&[]);
+        let values = self.values.get(a..b).unwrap_or(&[]);
+        bones.iter().copied().zip(values.iter().copied())
+    }
 }
 
 #[derive(Debug)]
@@ -677,8 +745,14 @@ impl SkinPlacement {
     /// The skin's geometry from its drawing's walk items (drawing units): sampled, in rest space, each point weighed.
     /// `deformable` holds, item by item, whether its paint's swatch follows bone deformation (03 §7.5).
     pub(crate) fn geometry(&self, items: Vec<Item>, deformable: &[bool]) -> SkinGeometry {
-        let mut g =
-            SkinGeometry { points: Vec::new(), weights: Vec::new(), bones: self.pose.bones.len(), items: Vec::new() };
+        let mut g = SkinGeometry {
+            points: Vec::new(),
+            start: vec![0],
+            bones: Vec::new(),
+            values: Vec::new(),
+            over: None,
+            items: Vec::new(),
+        };
         self.geo_walk(items, &Affine::IDENTITY, &mut g, deformable);
         g
     }
@@ -686,7 +760,9 @@ impl SkinPlacement {
     /// A point already in the skeleton's rest space (fields) added to `g` with its weights.
     fn geo_add_rest(&self, g: &mut SkinGeometry, f: [f64; 2]) -> usize {
         g.points.push(f);
-        g.weights.extend(self.pose.prepared.weights(f));
+        if g.over.is_none() {
+            g.weigh(&self.pose.prepared.weights(f));
+        }
         g.points.len() - 1
     }
 
@@ -735,7 +811,9 @@ impl SkinPlacement {
     fn geo_add(&self, g: &mut SkinGeometry, p: P) -> usize {
         let f = self.to_skeleton.apply([p.x / DU_PER_FIELD, p.y / DU_PER_FIELD, 0.0]);
         g.points.push([f[0], f[1]]);
-        g.weights.extend(self.pose.prepared.weights([f[0], f[1]]));
+        if g.over.is_none() {
+            g.weigh(&self.pose.prepared.weights([f[0], f[1]]));
+        }
         g.points.len() - 1
     }
 
@@ -782,14 +860,12 @@ impl SkinPlacement {
     /// The skin's items at this pose (the skeleton's drawing units): each point's Σ w_i · D_i · p (05 §13.3 step 4),
     /// each stroke piece counter-clockwise again, each bitmap triangle under the map its deformed corners fix.
     pub(crate) fn instantiate(&self, g: &SkinGeometry) -> Vec<Item> {
-        let b = g.bones.max(1);
         let pts: Vec<P> = g
             .points
             .iter()
             .enumerate()
             .map(|(i, q)| {
-                let w = g.weights.get(i * b..(i + 1) * b).unwrap_or(&[]);
-                let d = skin::deform2(*q, w, &self.pose.d);
+                let d = skin::deform2_pairs(*q, g.pairs_of(i), &self.pose.d);
                 P::new(d[0] * DU_PER_FIELD, d[1] * DU_PER_FIELD)
             })
             .collect();

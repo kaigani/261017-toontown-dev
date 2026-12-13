@@ -100,7 +100,7 @@ fn weights(line: u32) -> (usize, f64) {
         }
     };
     let first = payload(&stamp());
-    let vertices = tt_render::skin::decode_skin(&first).unwrap().weights.len() / 30;
+    let vertices = tt_render::skin::decode_skin(&first).unwrap().weights.vertex_count();
     let samples = (0..SAMPLES)
         .map(|i| {
             ok(&h, "anim.bone.rest.set", json!({"boneId": bones[0], "rotation": 1e-4 * (i + 1) as f64}));
