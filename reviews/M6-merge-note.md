@@ -81,6 +81,9 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
   leaves the previously selected key selected, so a Delete right after it removes the old key, not the new one. 05
   line 847 does not ask for the new key to be selected (C6.2b round 4, step 9; an observation, not a finding; no change
   in M6).
+- **Owned by M11 C11.1, the small items (ruling F-124):** `anim.depth.move`'s precheck grows with the selection's size,
+  about 12 ms per call at 10,000 selected; c41's steady availability pass is 64 ms against its 100 ms ceiling (C6.3b
+  handoff §3).
 
 - **Owned by M9 (ruling F-94): the skeleton motion templates.** 05 §13.7: "The application SHOULD ship ready-made
   skeleton motion templates (library, section 08) for human and animal rigs in front, side and three-quarter views,
