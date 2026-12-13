@@ -59,7 +59,18 @@ fn main() {
             json!({ "entry": entry, "mediaType": "image/png", "size": png.len(), "sha256": sha }),
         ),
     ];
-    let (doc, _) = doc.with_patched_entries(&[(EntryKey::Drawing(drawing.clone()), ops)]).unwrap();
+    // The sample palette has no translucent solid: its first swatch ("Skin") becomes one in every style, so the
+    // translucent case has a colour (alpha 128).
+    let main = doc.palettes().find(|p| p.name() == "Main").unwrap();
+    let skin_ops: Vec<PatchOp> = main
+        .styles()
+        .iter()
+        .map(|st| replace(&format!("/swatches/0/values/{}/rgba", st.id().as_str()), json!("#2050A080")))
+        .collect();
+    let main_id = main.id().clone();
+    let (doc, _) = doc
+        .with_patched_entries(&[(EntryKey::Drawing(drawing.clone()), ops), (EntryKey::Palette(main_id), skin_ops)])
+        .unwrap();
     let mut blobs = Blobs::default();
     blobs.insert(entry, BlobData::Bytes(Arc::new(png)));
     // The sample's sound asset (its content is not read here).

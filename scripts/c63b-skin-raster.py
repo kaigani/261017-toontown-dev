@@ -16,17 +16,22 @@ fields (the skin is 2 fields wide and 4 high, centred on the origin):
   twice by the window and once by the kernel, so this case's difference is reported with its figure).
 
 Each skin at two vector qualities (medium and highest; for the bitmap the grid's 1/16 and 1/64) and three poses at
-frame 1: `rest`, `bend` (Hand turned 130 degrees), `stretch` (Arm's length doubled). For each: the Camera view's
+frame 1: `rest`, `bend` (Hand turned 130 degrees), `stretch` (Arm's length 1.5 times, 3 fields: doubled, the skin's top passed the camera frame's). For each: the Camera view's
 camera frame captured through the debugging port (the page's own pixels, `Page.captureScreenshot` clipped to the
 frame the view's summary gives, `cameraFrame`), and `render.frame.run` at the same pixel size (the kernel's export of
 the same frame). The bone overlay is off (`anim.skeleton.set`), nothing is selected.
 
 The comparison is of coverage: a pixel is the skin's where its colour is further from the background (each image's
-own corner pixel) than half the skin's own distance (the view draws a bitmap in its mean colour until pixels are
+most common colour) than half the skin's own distance (the view draws a bitmap in its mean colour until pixels are
 transported, SI-137; a solid image's mean is its colour). The tolerance, fixed before any run and not widened: every
 pixel whose coverage differs lies within 2 pixels (Chebyshev) of the kernel's skin edge (one pixel for the frame's
 registration in the view, one for the two rasterisers' edge rules). Reported per case: the differing pixels, the
-largest distance of one from the kernel's edge, and the skin's area in each. Output: `raster.json` (kind
+largest distance of one from the kernel's edge, and the skin's area in each. The clip's outermost pixels hold the
+view's camera-frame outline (not skin): they are left out of the view's mask while the kernel has no skin there,
+reported as `kernelOnBorder`. Before the capture the view is zoomed (1, 1/2 or 1/4, the pan reset) so that the whole
+camera frame lies inside it. Also reported, not judged: inside both masks (more than the tolerance from the kernel's
+edge) the largest channel difference (`colourMaxDiff`) and the pixels differing by more than 8 (`colourOver8`): the
+translucent case's overlap at a fold. Output: `raster.json` (kind
 `toontown.c63b.skin-raster`) and each pair of images.
 """
 
@@ -114,8 +119,10 @@ def decode_png(data: bytes) -> tuple[int, int, list[bytes]]:
 
 
 def coverage(w: int, h: int, rows: list[bytes]) -> tuple[list[list[bool]], list[int]]:
-    """The skin's pixels: further from the background (the corner pixel) than half the furthest pixel's distance."""
-    bg = rows[0][0:3]
+    """The skin's pixels: further from the background (the image's most common colour; a corner pixel may be the
+    view's frame outline) than half the furthest pixel's distance."""
+    from collections import Counter
+    bg = Counter(bytes(r[4 * x:4 * x + 3]) for r in rows for x in range(w)).most_common(1)[0][0]
 
     def dist(r: bytes, x: int) -> int:
         return max(abs(r[4 * x + k] - bg[k]) for k in range(3))
@@ -159,11 +166,24 @@ def compare(view_png: bytes, kernel_png: bytes) -> dict:
     vm, vbg = coverage(vw, vh, vrows)
     km, kbg = coverage(kw, kh, krows)
     dist = edge_distance(km)
+    # The clip's outermost pixels carry the view's camera-frame outline, which is not skin. They are left out of both
+    # masks only while the kernel has no skin there (reported: `kernelOnBorder`).
+    border = [(x, y) for y in range(kh) for x in range(kw) if x in (0, kw - 1) or y in (0, kh - 1)]
+    on_border = sum(1 for x, y in border if km[y][x])
+    if on_border == 0:
+        for x, y in border:
+            vm[y][x] = False
     differing = [(x, y) for y in range(kh) for x in range(kw) if vm[y][x] != km[y][x]]
     worst = max((dist[y][x] for x, y in differing), default=0)
+    # Colour inside the skin (both masks, more than the tolerance from the kernel's edge): reported, not judged (the
+    # translucent case's overlap at a fold is drawn twice by the view, design note 12 §6).
+    inner = [(x, y) for y in range(kh) for x in range(kw) if vm[y][x] and km[y][x] and dist[y][x] > TOLERANCE_PX]
+    cdiff = [max(abs(vrows[y][4 * x + c] - krows[y][4 * x + c]) for c in range(3)) for x, y in inner]
     beyond = sum(1 for x, y in differing if dist[y][x] > TOLERANCE_PX)
     return {"size": [kw, kh], "viewArea": sum(map(sum, vm)), "kernelArea": sum(map(sum, km)),
-            "differing": len(differing), "worstEdgeDistancePx": worst, "beyondTolerance": beyond,
+            "colourMaxDiff": max(cdiff, default=0), "colourOver8": sum(1 for d in cdiff if d > 8),
+            "kernelOnBorder": on_border, "differing": len(differing), "worstEdgeDistancePx": worst,
+            "beyondTolerance": beyond,
             "background": {"view": vbg, "kernel": kbg}, "pass": beyond == 0}
 
 
@@ -211,7 +231,14 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
             client = await stack.enter_async_context(e2e.httpx2.AsyncClient(
                 headers={"Authorization": f"Bearer {d['token']}"}, timeout=e2e.httpx2.Timeout(60.0, read=300.0)))
             streams = await stack.enter_async_context(e2e.streamable_http_client(d["endpoint"], http_client=client))
-            s = await stack.enter_async_context(e2e.ClientSession(streams[0], streams[1]))
+            from mcp import types as mtypes
+
+            async def roots(context):
+                # The fixture's folder and the work folder are this session's roots (11 §6.2).
+                return mtypes.ListRootsResult(roots=[mtypes.Root(uri=Path(project).resolve().parent.as_uri(), name="fixture"),
+                                                     mtypes.Root(uri=work.resolve().as_uri(), name="work")])
+
+            s = await stack.enter_async_context(e2e.ClientSession(streams[0], streams[1], list_roots_callback=roots))
             await s.initialize()
 
             async def cmd(n, p):
@@ -227,6 +254,17 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
             await cmd("project.open", {"path": project, "onUnsaved": "fail"})
             await cmd("window.panel.set", {"panelId": VIEW, "visible": True})
             await cmd("view.active.set", {"viewId": VIEW})
+            cdp = d39.Cdp(d39.CDP_PORT)
+            # The whole camera frame inside the view: the largest of 1, 1/2, 1/4 at which it fits, the pan reset.
+            await cmd("view.transform.reset", {"viewId": VIEW})
+            for zoom in (1, 0.5, 0.25):
+                await cmd("view.zoom.set", {"viewId": VIEW, "zoom": zoom})
+                await asyncio.sleep(0.5)
+                (x0, y0), (x1, y1) = summary(cdp)["cameraFrame"]
+                size = cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]')"
+                              ".getBoundingClientRect(); return [b.width, b.height]; })()" % VIEW)
+                if min(x0, x1) >= 0 and min(y0, y1) >= 0 and max(x0, x1) <= size[0] and max(y0, y1) <= size[1]:
+                    break
             listed = await cmd("element.list", {})
             listed = listed.get("elements") if isinstance(listed, dict) else listed
             everything = [e["id"] for e in listed or [] if e.get("type") != "camera"]
@@ -242,7 +280,6 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                                                  "elementId": el, "frame": 1})
                 return el
 
-            cdp = d39.Cdp(d39.CDP_PORT)
             skins = [("vector", lambda: vector_skin(fixture["opaque"][0]))]
             skins.append(("bitmap", None))
             if fixture.get("translucent"):
@@ -269,7 +306,7 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                         if pose == "bend":
                             await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": hand, "rotation": 130}]})
                         if pose == "stretch":
-                            await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": arm, "length": 4}]})
+                            await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": arm, "length": 3}]})
                         # The skin drawn: no notice line (pending or cancelled), and the view's summary settled.
                         last, still = None, 0
                         for _ in range(120):

@@ -1,0 +1,676 @@
+{
+  "kind": "toontown.c63b.skin-raster",
+  "tolerancePx": 2,
+  "when": "2026-12-13T02:04:32",
+  "backend": "webgpu",
+  "backendSeen": "webgpu",
+  "cases": [
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9408,
+      "kernelArea": 9379,
+      "colourMaxDiff": 50,
+      "colourOver8": 248,
+      "kernelOnBorder": 0,
+      "differing": 69,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16000,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 200,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9876,
+      "kernelArea": 9849,
+      "colourMaxDiff": 43,
+      "colourOver8": 290,
+      "kernelOnBorder": 0,
+      "differing": 65,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "vector",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16000,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 200,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9753,
+      "kernelArea": 9650,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 107,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16000,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 200,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9925,
+      "kernelArea": 9854,
+      "colourMaxDiff": 1,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 81,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "bitmap",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16000,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 200,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9366,
+      "kernelArea": 9364,
+      "colourMaxDiff": 74,
+      "colourOver8": 2227,
+      "kernelOnBorder": 0,
+      "differing": 86,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "medium",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16002,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 202,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "rest",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 12960,
+      "kernelArea": 12800,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 160,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "bend",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 9845,
+      "kernelArea": 9850,
+      "colourMaxDiff": 68,
+      "colourOver8": 2670,
+      "kernelOnBorder": 0,
+      "differing": 71,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    },
+    {
+      "backend": "webgpu",
+      "skin": "translucent",
+      "quality": "highest",
+      "pose": "stretch",
+      "clip": [
+        310.5,
+        233.00000000000003,
+        480.0,
+        270.0
+      ],
+      "size": [
+        480,
+        270
+      ],
+      "viewArea": 16200,
+      "kernelArea": 16002,
+      "colourMaxDiff": 0,
+      "colourOver8": 0,
+      "kernelOnBorder": 0,
+      "differing": 202,
+      "worstEdgeDistancePx": 0,
+      "beyondTolerance": 0,
+      "background": {
+        "view": [
+          255,
+          255,
+          255
+        ],
+        "kernel": [
+          255,
+          255,
+          255
+        ]
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}
