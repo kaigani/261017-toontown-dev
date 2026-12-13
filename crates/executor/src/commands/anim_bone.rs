@@ -50,8 +50,17 @@ fn bone_id(cx: &Cx, r: &str) -> Result<Id, CommandError> {
 
 /// A node's parent in its scene's tree.
 pub(crate) fn parent_of(doc: &Document, id: &Id) -> Option<Id> {
+    ancestors(doc, id)?.into_iter().next()
+}
+
+/// A node's ancestors in its scene's tree, nearest first (`None` when the node is in no scene). One walk to the node,
+/// no map of the scene built: the Animation menu's prechecks climb from the current element every availability pass,
+/// and a map per step scaled with the scene (c41's large project, run 49093170603).
+pub(crate) fn ancestors(doc: &Document, id: &Id) -> Option<Vec<Id>> {
     let scene = doc.scene_of(id).and_then(|s| doc.scene(s))?;
-    h::parents(scene.tree()).get(id).cloned().flatten()
+    let path = h::path(scene.tree(), id)?;
+    let above = path.len().saturating_sub(1);
+    Some(path.iter().take(above).rev().filter_map(|(level, index)| level.get(*index).map(|n| n.id.clone())).collect())
 }
 
 /// A skeleton's bone group and skin group (its parameter rows with the slots `bones` and `skin`, 05 §13.1).
@@ -76,11 +85,10 @@ pub(crate) fn parent_bone(doc: &Document, bone: &Id) -> Option<Id> {
 
 /// The skeleton a bone belongs to: up through its parent bones to the bone group, then the group's skeleton.
 pub(crate) fn skeleton_of_bone(doc: &Document, bone: &Id) -> Option<Id> {
-    let mut at = parent_of(doc, bone)?;
-    while doc.element(&at).is_some_and(|e| *e.element_type() == ElementType::Bone) {
-        at = parent_of(doc, &at)?;
-    }
-    parent_of(doc, &at).filter(|s| doc.element(s).is_some_and(|e| *e.element_type() == ElementType::Skeleton))
+    let up = ancestors(doc, bone)?;
+    // Past the chain's bones to the bone group, then its parent.
+    let group = up.iter().position(|a| doc.element(a).is_none_or(|e| *e.element_type() != ElementType::Bone))?;
+    up.get(group + 1).filter(|s| doc.element(s).is_some_and(|e| *e.element_type() == ElementType::Skeleton)).cloned()
 }
 
 fn rest_of(doc: &Document, bone: &Id) -> Result<BoneRest, CommandError> {
@@ -1045,13 +1053,9 @@ pub(crate) fn skeleton_above(doc: &Document, id: &Id) -> Option<Id> {
         ElementType::Bone => skeleton_of_bone(doc, id),
         _ => {
             // Up the tree to a skin group (a parameter row of slot `skin`), then its skeleton.
-            let mut at = parent_of(doc, id)?;
-            loop {
-                if doc.element(&at).is_some_and(|e| *e.slot() == Some(ParamSlot::Skin)) {
-                    return parent_of(doc, &at).filter(|s| kind(s) == Some(ElementType::Skeleton));
-                }
-                at = parent_of(doc, &at)?;
-            }
+            let up = ancestors(doc, id)?;
+            let skin = up.iter().position(|a| doc.element(a).is_some_and(|e| *e.slot() == Some(ParamSlot::Skin)))?;
+            up.get(skin + 1).filter(|s| kind(s) == Some(ElementType::Skeleton)).cloned()
         }
     }
 }
