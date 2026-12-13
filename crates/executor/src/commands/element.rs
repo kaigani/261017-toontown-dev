@@ -116,13 +116,14 @@ fn default_base(t: ElementType) -> &'static str {
 }
 
 /// `count` default names of a type in a scene: `Name`, `Name_1`, …; sound elements a sound-track style zero-padded
-/// counter (`Sound-01`, `Sound-02`, …; 04 §3.3).
+/// counter (`Sound-01`, `Sound-02`, …; 04 §3.3); bones "Bone 1", "Bone 2", … (05 line 971; C63B-R1A-02, ruling F-131
+/// item 6), each the first number not taken.
 fn default_names(t: ElementType, taken: &BTreeSet<String>, count: usize) -> Vec<String> {
-    if t == ElementType::Sound {
+    if matches!(t, ElementType::Sound | ElementType::Bone) {
         let mut out = Vec::new();
         let mut n = 1u32;
         while out.len() < count {
-            let name = format!("Sound-{n:02}");
+            let name = if t == ElementType::Bone { format!("Bone {n}") } else { format!("Sound-{n:02}") };
             if !taken.contains(&name) {
                 out.push(name);
             }

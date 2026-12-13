@@ -250,6 +250,22 @@ pub(crate) fn anim_skeleton_create(cx: &mut Cx, p: SkeletonCreateParams) -> Resu
     let made = super::element::element_create(cx, serde_json::from_value(params).map_err(super::timing::internal)?)?;
     let created = made.element_ids.first().cloned().ok_or_else(|| super::timing::internal("no skeleton created"))?;
     let skeleton = Id::parse(&created)?;
+    // 05 line 971 (C63B-R1A-01, ruling F-131 item 3): made from elements, the skeleton is "placed at that element's
+    // position in the hierarchy": the first skin element's own index among its siblings, under its parent. A call that
+    // names another parent keeps it there (the Bone creator names the skin's own parent).
+    if let Some(first) = skins.first() {
+        let doc = cx.document()?.clone();
+        let level = parent_of(&doc, first);
+        if p.parent_id.is_none() || parent_of(&doc, &skeleton) == level {
+            let scene =
+                doc.scene_of(first).and_then(|s| doc.scene(s)).ok_or_else(|| super::timing::internal("scene"))?;
+            let at = h::level_ids(scene.tree(), level.as_ref())
+                .into_iter()
+                .filter(|x| *x != skeleton)
+                .position(|x| x == *first);
+            super::element::tree_move(cx, std::slice::from_ref(&skeleton), level.as_ref(), at)?;
+        }
+    }
     let doc = cx.document()?.clone();
     let (bones, skin) = groups(&doc, &skeleton)?;
     if !skins.is_empty() {
