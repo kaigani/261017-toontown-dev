@@ -3134,6 +3134,30 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                      "effect": (lambda w: lambda b, a, k: a["ids"] == [path_points["ids"][w]] != b["ids"])(want),
                      "disabled": None, "family": "scene", "osOnly": True, "mcpReason": menu_reason})
 
+    # M6 C6.3b (05 §13.1; design note 13 §7): Select Skeleton Root from a skin element selected in the view. A drawing
+    # and a skeleton of their own (the tree's elements keep their places for the other rows).
+    rig: dict = {}
+
+    async def skin_selected():
+        made = await cmd("element.create", {"type": "drawing"})
+        rig["skin"] = (made.get("elementIds") or [None])[0]
+        rig["sk"] = (await cmd("anim.skeleton.create", {"skinIds": [rig["skin"]]})).get("skeletonId")
+        await cmd("edit.selection.set", {"context": "staging", "ids": [rig["skin"]]})
+        await cmd("app.context.set", {"elementId": rig["skin"], "frame": 1})
+
+    async def staging_selection():
+        sel = await cmd("edit.selection.get", {"context": "staging"})
+        return {"ids": sorted(sel.get("ids") or [])}
+
+    rows.append({"name": "Camera view context menu (scene tool) › Select Skeleton Root",
+                 "spec": f"{spec_line('anim.skeleton.root.select')}; 05 §13.1; design note 13 §7",
+                 "action": ("context", "cameraView.canvas", "cameraView.sceneMenu.select.skeletonRoot"),
+                 "expect": ("anim.skeleton.root.select", {}),
+                 "match": lambda params, before: params.get("fromId") == rig.get("skin"),
+                 "label": None, "setup": tree_setup(skin_selected), "state": staging_selection,
+                 "effect": lambda b, a, k: a["ids"] == [rig["sk"]] != b["ids"],
+                 "disabled": None, "family": "scene", "osOnly": True, "mcpReason": menu_reason})
+
     # M6 C6.2b step 4 (05 §6.2; design note 10 §5): Animation › Select Current Camera selects the scene's current camera.
     # Ruling F-102 item 6 (C62B-R1B-06; 05 line 480): after it the camera's row is the Timeline's selected row (drawn
     # on screen) and the Properties panel shows the camera's page (the Element page with the camera's fields).
@@ -6281,6 +6305,147 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                  "label": None, "setup": camera_page(), "state": camera_state,
                  "effect": lambda b, a, k: a["editor"] == [ctx["cam"], "velocity"], "disabled": None, "osOnly": True,
                  "mcpReason": tab, "family": "scene"})
+
+    # ----- M6 C6.3b (05 §13.5, §13.6; design note 13 §5): the bone and skeleton pages. A skeleton of two chained bones
+    # (Arm (0, 0) -> (1, 0), Hand to (2, 0)); the current element at frame 5, its Element page chosen by a real click on
+    # the tab. The bone page edits the rest values under Bone setup (anim.bone.rest.set) and keys the values at the
+    # current frame otherwise (anim.bone.pose.set). -----
+    def bone_page(current="bone", tool="select", zone=None, keyed=False):
+        async def go():
+            await fixture("peg")
+            ctx["sk"] = (await cmd("anim.skeleton.create", {})).get("skeletonId")
+            ctx["bone"] = (await cmd("anim.bone.create", {"skeletonId": ctx["sk"], "root": {"x": 0, "y": 0},
+                                                          "tip": {"x": 1, "y": 0}})).get("boneId")
+            ctx["hand"] = (await cmd("anim.bone.create", {"skeletonId": ctx["sk"], "parentBoneId": ctx["bone"],
+                                                          "tip": {"x": 2, "y": 0}})).get("boneId")
+            if zone == "elliptical":
+                await cmd("anim.bone.influence.set", {"boneId": ctx["bone"], "type": "elliptical",
+                                                      "lengthRadius": 0.75, "widthRadius": 0.35})
+            if zone == "region":
+                await cmd("anim.bone.influence.set", {"boneId": ctx["bone"], "regionPath": [
+                    {"x": -0.5, "y": -0.5}, {"x": 1.5, "y": -0.5}, {"x": 1.5, "y": 0.5}]})
+            if keyed:
+                await cmd("anim.bone.pose.set", {"frame": 5, "bones": [{"boneId": ctx["bone"], "rotation": 40}]})
+            await cmd("anim.tool.set", {"tool": tool})
+            await cmd("window.panel.set", {"panelId": "properties", "visible": True})
+            el = ctx["bone"] if current == "bone" else ctx["sk"]
+            await cmd("app.context.set", {"elementId": el, "frame": 5})
+            await run("xsheet.currentCell.set", {"elementId": el, "frame": 5})
+            await asyncio.sleep(0.6)
+            t.click("properties.page.element")
+            await asyncio.sleep(0.8)
+        return go
+
+    async def skeleton_state():
+        s = await cmd("anim.skeleton.get", {"skeletonId": ctx["sk"], "frame": 5})
+        bone = next((b for b in s.get("bones") or [] if b.get("id") == ctx["bone"]), {})
+        g = await cmd("anim.functionEditor.get", {})
+        return {"rest": bone.get("rest"), "current": bone.get("current"), "influence": bone.get("influence"),
+                "fields": {k: s.get(k) for k in ("showTrack", "showRoot", "showBones", "showInfluence",
+                                                  "deformationEnabled", "vectorQuality")},
+                "editor": [g.get("nodeId"), g.get("channel")]}
+
+    on_bone = lambda prm: prm.get("boneId") == ctx["bone"]  # noqa: E731
+
+    def posed(member, value):
+        return one("anim.bone.pose.set", lambda q: q.get("frame") == 5 and q.get("bones") == [
+            {"boneId": ctx["bone"], member: value}])
+
+    bone_rows = (
+        ("Rotation (typed)", "rotation", "30", "select", None, posed("rotation", 30),
+         lambda b, a, k: (a["current"] or {}).get("rotation") == 30, "anim.bone.pose.set"),
+        ("Length (typed)", "length", "3", "select", None, posed("length", 3),
+         lambda b, a, k: (a["current"] or {}).get("length") == 3, "anim.bone.pose.set"),
+        ("X (typed)", "x", "0.5", "select", None, posed("x", 0.5),
+         lambda b, a, k: (a["current"] or {}).get("x") == 0.5, "anim.bone.pose.set"),
+        ("Y (typed)", "y", "-0.5", "select", None, posed("y", -0.5),
+         lambda b, a, k: (a["current"] or {}).get("y") == -0.5, "anim.bone.pose.set"),
+        ("Rotation under Bone setup (typed)", "rotation", "15", "boneSetup", None,
+         one("anim.bone.rest.set", lambda q: on_bone(q) and q.get("rotation") == 15),
+         lambda b, a, k: (a["rest"] or {}).get("rotation") == 15, "anim.bone.rest.set"),
+        ("Length radius (typed)", "lengthRadius", "1.2", "select", "elliptical",
+         one("anim.bone.influence.set", lambda q: on_bone(q) and q.get("lengthRadius") == 1.2),
+         lambda b, a, k: (a["influence"] or {}).get("lengthRadius") == 1.2, "anim.bone.influence.set"),
+        ("Width radius (typed)", "widthRadius", "0.4", "select", "elliptical",
+         one("anim.bone.influence.set", lambda q: on_bone(q) and q.get("widthRadius") == 0.4),
+         lambda b, a, k: (a["influence"] or {}).get("widthRadius") == 0.4, "anim.bone.influence.set"),
+    )
+    for name, field_, text, tool_, zone_, check, effect, undo_of in bone_rows:
+        ident = f"properties.bone.{field_}"
+        rows.append({"name": f"Properties › Bone page {name}",
+                     "spec": f"{spec_line(undo_of)}; 05 §13.5; design note 13 §5",
+                     "action": ("none",), "custom": seen(ident, typed_value(ident, text)),
+                     "expect": (lambda c=undo_of: (c, {}))(), "sentMatch": check, "undoOf": undo_of,
+                     "setup": bone_page(tool=tool_, zone=zone_), "state": skeleton_state, "effect": effect,
+                     "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    rows.append({"name": "Properties › Bone page Zone type",
+                 "spec": f"{spec_line('anim.bone.influence.set')}; 05 §13.5; design note 13 §5",
+                 "action": ("none",), "custom": seen("properties.bone.influenceType",
+                                                     choose("properties.bone.influenceType", "elliptical")),
+                 "expect": ("anim.bone.influence.set", {}),
+                 "sentMatch": one("anim.bone.influence.set", lambda q: on_bone(q) and q.get("type") == "elliptical"),
+                 "undoOf": "anim.bone.influence.set", "setup": bone_page(), "state": skeleton_state,
+                 "effect": lambda b, a, k: (a["influence"] or {}).get("type") == "elliptical" != (b["influence"] or {}).get("type"),
+                 "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    rows.append({"name": "Properties › Bone page Clear (the zone's region)",
+                 "spec": f"{spec_line('anim.bone.influence.set')}; 05 §13.5; design note 13 §5",
+                 "action": ("none",), "custom": seen("properties.bone.regionClear", clicked_only("properties.bone.regionClear")),
+                 "expect": ("anim.bone.influence.set", {}),
+                 "sentMatch": one("anim.bone.influence.set", lambda q: on_bone(q) and q.get("regionPath") == []),
+                 "undoOf": "anim.bone.influence.set", "setup": bone_page(zone="region"), "state": skeleton_state,
+                 "effect": lambda b, a, k: not (a["influence"] or {}).get("region") and bool((b["influence"] or {}).get("region")),
+                 "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    rows.append({"name": "Properties › Bone page Function editor…",
+                 "spec": f"{spec_line('anim.functionEditor.open')}; 05 §10.3, §13.5; design note 13 §5",
+                 "action": ("none",), "custom": seen("properties.bone.functionEditor",
+                                                     clicked_only("properties.bone.functionEditor")),
+                 "expect": ("anim.functionEditor.open", {}),
+                 "sentMatch": lambda sent, before: [(c.get("command"), c.get("params")) for c in sent] == [
+                     ("anim.functionEditor.open", {"nodeId": ctx["bone"], "channel": "bone.rotation"}),
+                     ("window.panel.set", {"panelId": "functionEditor", "visible": True})],
+                 "label": None, "setup": bone_page(), "state": skeleton_state,
+                 "effect": lambda b, a, k: a["editor"] == [ctx["bone"], "bone.rotation"], "disabled": None,
+                 "osOnly": True, "mcpReason": tab, "family": "scene"})
+
+    on_sk = lambda prm: prm.get("skeletonId") == ctx["sk"]  # noqa: E731
+    for field_, label in (("showTrack", "Show track"), ("showRoot", "Show root"), ("showBones", "Show bones"),
+                          ("showInfluence", "Show influence"), ("deformationEnabled", "Deformation")):
+        rows.append({"name": f"Properties › Skeleton page {label}",
+                     "spec": f"{spec_line('anim.skeleton.set')}; 05 §13.6; design note 13 §5",
+                     "action": ("none",), "custom": seen(f"properties.skeleton.{field_}",
+                                                         clicked_only(f"properties.skeleton.{field_}")),
+                     "expect": ("anim.skeleton.set", {}),
+                     "sentMatch": (lambda f: lambda sent, before: len(sent) == 1
+                                   and sent[0].get("command") == "anim.skeleton.set"
+                                   and on_sk(sent[0].get("params") or {})
+                                   and (sent[0].get("params") or {}).get(f) == (not before["fields"][f]))(field_),
+                     "undoOf": "anim.skeleton.set", "setup": bone_page(current="skeleton"), "state": skeleton_state,
+                     "effect": (lambda f: lambda b, a, k: a["fields"][f] == (not b["fields"][f]))(field_),
+                     "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    rows.append({"name": "Properties › Skeleton page Vector quality",
+                 "spec": f"{spec_line('anim.skeleton.set')}; 05 §13.3 item 5, §13.6; design note 13 §5",
+                 "action": ("none",), "custom": seen("properties.skeleton.vectorQuality",
+                                                     choose("properties.skeleton.vectorQuality", "high")),
+                 "expect": ("anim.skeleton.set", {}),
+                 "sentMatch": one("anim.skeleton.set", lambda q: on_sk(q) and q.get("vectorQuality") == "high"),
+                 "undoOf": "anim.skeleton.set", "setup": bone_page(current="skeleton"), "state": skeleton_state,
+                 "effect": lambda b, a, k: a["fields"]["vectorQuality"] == "high" != b["fields"]["vectorQuality"],
+                 "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
+    for field_, label, scope in (("restPoseFrame", "Copy Rest Pose to Current Frame", "frame"),
+                                 ("restPoseAll", "Copy Rest Pose to All Keyframes", "allKeyframes")):
+        members = {"skeletonId": None, "scope": scope, **({"frame": 5} if scope == "frame" else {})}
+        rows.append({"name": f"Properties › Skeleton page {label}",
+                     "spec": f"{spec_line('anim.skeleton.restPose.apply')}; 05 §13.2, §13.6; design note 13 §5",
+                     "action": ("none",), "custom": seen(f"properties.skeleton.{field_}",
+                                                         clicked_only(f"properties.skeleton.{field_}")),
+                     "expect": ("anim.skeleton.restPose.apply", {}),
+                     "sentMatch": (lambda m: one("anim.skeleton.restPose.apply", lambda q: q == {**m, "skeletonId": ctx["sk"]}))(members),
+                     "undoOf": "anim.skeleton.restPose.apply", "setup": bone_page(current="skeleton", keyed=True),
+                     "state": skeleton_state,
+                     # The key at frame 5 (rotation 40) takes the rest rotation (0).
+                     "effect": lambda b, a, k: (b["current"] or {}).get("rotation") == 40
+                     and (a["current"] or {}).get("rotation") == (a["rest"] or {}).get("rotation"),
+                     "disabled": None, "osOnly": True, "mcpReason": tab, "family": "scene"})
 
     # The motion point page (05 §9.4): the peg's path of three keyframes, the middle one selected; the page chosen by a
     # real click on its tab.

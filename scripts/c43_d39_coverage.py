@@ -89,7 +89,9 @@ SCENE_OWN = {"order.front": "Bring to Front", "order.forward": "Bring Forward", 
              "display.antialiasToolOverlays": "Smooth Tool Furniture",
              # M6 C6.2b (05 §9.6, §12.2).
              "motionPoint.previous": "Previous Motion Point", "motionPoint.next": "Next Motion Point",
-             "addCamera": "Add Camera"}
+             "addCamera": "Add Camera",
+             # M6 C6.3b (05 §13.1; design note 13 §7).
+             "select.skeletonRoot": "Select Skeleton Root"}
 #: M6 C6.1b: the Element and Peg pages' transform fields and options (05 §8.1-§8.2; ruling F-5), by control id suffix.
 TRANSFORM = {"offsetEW": "Offset EW", "offsetNS": "Offset NS", "offsetFB": "Offset FB", "rotation": "Rotation",
              "skew": "Skew", "scaleEW": "Scale EW", "scaleNS": "Scale NS", "keepProportions": "Keep proportions",
@@ -465,6 +467,32 @@ COVERAGE: dict[str, dict] = {
     "motionRecording.autoExtend": {"rows": ["Motion recording › Extend exposures"]},
     "properties.camera.fovMode*": {"rows": ["Properties › Camera page FOV mode"]},
     "properties.camera.velocity": {"rows": ["Properties › Camera page Velocity…"]},
+    # M6 C6.3b (05 §13.5, §13.6; design note 13 §5): the bone and skeleton pages.
+    "properties.bone.rotation": {"rows": ["Properties › Bone page Rotation (typed)",
+                                          "Properties › Bone page Rotation under Bone setup (typed)"]},
+    "properties.bone.length": {"rows": ["Properties › Bone page Length (typed)"]},
+    "properties.bone.x": {"rows": ["Properties › Bone page X (typed)"]},
+    "properties.bone.y": {"rows": ["Properties › Bone page Y (typed)"]},
+    "properties.bone.lengthRadius": {"rows": ["Properties › Bone page Length radius (typed)"]},
+    "properties.bone.widthRadius": {"rows": ["Properties › Bone page Width radius (typed)"]},
+    "properties.bone.influenceType*": {"rows": ["Properties › Bone page Zone type"]},
+    "properties.bone.regionClear": {"rows": ["Properties › Bone page Clear (the zone's region)"]},
+    "properties.bone.functionEditor": {"rows": ["Properties › Bone page Function editor…"]},
+    **{f"properties.skeleton.{f}": {"rows": [f"Properties › Skeleton page {label}"]}
+       for f, label in (("showTrack", "Show track"), ("showRoot", "Show root"), ("showBones", "Show bones"),
+                        ("showInfluence", "Show influence"), ("deformationEnabled", "Deformation"),
+                        ("restPoseFrame", "Copy Rest Pose to Current Frame"),
+                        ("restPoseAll", "Copy Rest Pose to All Keyframes"))},
+    "properties.skeleton.vectorQuality*": {"rows": ["Properties › Skeleton page Vector quality"]},
+    "properties.skeleton.boneColour": {"reason": "a colour input: the choice is made in the operating system's colour "
+                                                 "chooser, which the table's real input does not drive; Vitest "
+                                                 "(SkeletonFields.test.tsx) checks the field sends anim.skeleton.set "
+                                                 "with the colour, and the manual script (C6.3b-bones-and-skin.md step "
+                                                 "7) the chooser"},
+    **{f"properties.skeleton.{f}": {"reason": "the peg page's own field, rendered on the skeleton page by the same "
+                                              "component (05 §13.1: the skeleton transforms like a peg); its rows are "
+                                              "the Peg page's"}
+       for f in ("constantZ", "loops", "velocity")},
     "properties.motionPoint.x": {"rows": ["Properties › Motion point page X (typed)"]},
     "properties.motionPoint.y": {"rows": ["Properties › Motion point page Y (typed)"]},
     "properties.motionPoint.z": {"rows": ["Properties › Motion point page Z (typed)"]},

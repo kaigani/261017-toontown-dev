@@ -206,4 +206,15 @@ describe('the skeleton page (05 §13.6)', () => {
       ]);
     });
   });
+
+  it('sends the chosen bone colour, upper-case', async () => {
+    const h = await page('el_rig');
+    await waitFor(() => {
+      expect(el('properties.skeleton.boneColour', HTMLInputElement).disabled).toBe(false);
+    });
+    fireEvent.change(el('properties.skeleton.boneColour', HTMLInputElement), { target: { value: '#12ab9f' } });
+    await waitFor(() => {
+      expect(sent(h, 'anim.skeleton.set')).toContainEqual({ skeletonId: 'el_rig', boneColour: '#12AB9F' });
+    });
+  });
 });
