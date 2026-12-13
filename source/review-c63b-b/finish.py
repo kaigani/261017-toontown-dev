@@ -80,10 +80,11 @@ elif n==19:
  b=bone('before drop','Leg')['current'];a=bone('dropped','Leg')['current'];assert bone('dropped','Leg')['parentBoneId']==q['ids']['Hand']
  before=__import__('math').degrees(__import__('math').atan2(b['tipWorld']['y']-b['rootWorld']['y'],b['tipWorld']['x']-b['rootWorld']['x']))
  after=__import__('math').degrees(__import__('math').atan2(a['tipWorld']['y']-a['rootWorld']['y'],a['tipWorld']['x']-a['rootWorld']['x']))
- assert abs(before-after)<.1
+ assert abs(before-25)<.1 and abs(after-65)<.1
+ assert bone('dropped','Leg')['rest']['rotation']==bone('before drop','Leg')['rest']['rotation']==90
  assert s['dropped']['history']['position']==s['before drop']['history']['position']+1
  assert s['undo']['rig']==s['before drop']['rig']
- text=f'Real Leg-to-Hand row drag parents Leg to Hand; scene direction\n   remains {before:g} degrees. One step; real Undo restores rig. step19.json.'
+ text='Real Leg-to-Hand row drag parents Leg, one step, Undo restores.\n   Current direction 25->65: existing absolute Leg key 25 plus new parent\n   pose 40. Rest direction stays 90 as 05:977 requires. step19.json.'
 elif n==20:
  assert q['ids']['Background'] in s['Background in skin']['rig']['skinIds']
  assert q['ids']['Bob'] not in s['Bob out']['rig']['skinIds']
@@ -92,5 +93,5 @@ elif n==21:
  row=next(r for r in q['rows']['rows'] if r['elementId']==q['ids']['sk']);assert row['collapsed'];assert row['childKeyframeFrames']==[12,20]
  text='Real collapse click shows child-keyed marks on Body at 12 and 20;\n   none at unkeyed frame 5. Collapsed rows read confirms [12,20].\n   step21.json, step21-collapsed.png.'
 else:raise RuntimeError('author completion for step '+str(n))
-p=R/'reviews/M6-C6.3b-review-r1-live-b.md';body=p.read_text();body=body.replace('## Not covered',f'{n}. DONE - '+text+'\n\n## Not covered');p.write_text(body,encoding='utf-8',newline='\n')
+p=R/'reviews/M6-C6.3b-review-r1-live-b.md';body=p.read_text();status='NOT DONE' if n==19 else 'DONE';body=body.replace('## Not covered',f'{n}. {status} - '+text+'\n\n## Not covered');p.write_text(body,encoding='utf-8',newline='\n')
 print(text)
