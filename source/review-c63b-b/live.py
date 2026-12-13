@@ -1,0 +1,152 @@
+import asyncio, base64, ctypes, json, math, sys, time, traceback
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'source/review-c63b-a'))
+import bootstrap as B
+D,old=B.D,B.old
+B.RUNTIME=ROOT/'source/review-c63b-b/runtime'
+B.RUNTIME.mkdir(exist_ok=True)
+old.tempfile.mkdtemp=lambda **kw:B._mktemp(dir=B.RUNTIME,**kw)
+OUT=ROOT/'reviews/evidence/M6-C6.3b-r1b'
+OUT.mkdir(parents=True,exist_ok=True)
+
+async def test(t,n):
+ c=t.cmd; out={'step':n,'checks':[]}; ids={}
+ def rec(k,v):out[k]=v;return v
+ try:
+  await c('project.create',{'name':'Live B','onUnsaved':'discard'})
+  for e in (await c('element.list',{}))['elements']:
+   if e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
+  await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':330}],'right':[{'tabs':['properties'],'current':'properties','size':360}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
+  await c('project.properties.set',{'frameRate':24})
+  for name,y in [('Bob',0),('Background',150)]:
+   ids[name]=(await c('element.create',{'type':'drawing','name':name}))['elementIds'][0]
+   await c('element.drawing.create',{'elementId':ids[name],'name':'1','exposeFrom':1,'exposeTo':48})
+   await c('draw.stroke.add',{'elementId':ids[name],'frame':1,'kind':'pencil','points':[{'x':-300+i*10,'y':y,'pressure':1} for i in range(61)],'fit':False,'thickness':26,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+  ids['sk']=(await c('anim.skeleton.create',{'name':'Body','skinIds':[ids['Bob']]}))['skeletonId']
+  for name,root,tip in [('Arm',[-3,0],[-1,0]),('Hand',None,[1,0]),('Leg',[0,-1.3],[0,-.5])]:
+   p={'skeletonId':ids['sk'],'name':name,'tip':dict(zip(('x','y'),tip))}
+   if root:p['root']=dict(zip(('x','y'),root))
+   else:p['parentBoneId']=ids['Arm']
+   ids[name]=(await c('anim.bone.create',p))['boneId']
+  for name,f,v in [('Hand',12,40),('Leg',20,25)]:await c('anim.bone.pose.set',{'frame':f,'bones':[{'boneId':ids[name],'rotation':v}]})
+  await c('app.context.set',{'elementId':ids['Hand'],'frame':1})
+  await c('edit.selection.set',{'context':'staging','ids':[ids['Hand']]})
+  await c('view.active.set',{'viewId':'cameraView'})
+  await c('view.zoom.set',{'viewId':'cameraView','zoom':.35})
+  await asyncio.sleep(1)
+  t.cdp=D.Cdp(D.CDP_PORT);js=t.cdp.js;ratio=rec('dpr',js('devicePixelRatio'));rec('dpi',D.u32.GetDpiForWindow(D.front()));rec('ids',ids)
+  def el(ident):return 'document.querySelector('+json.dumps('[data-tt-id="'+ident+'"]')+')'
+  def rect(ident):return js(el(ident)+'.getBoundingClientRect().toJSON()')
+  def fields(prefix='properties.'):
+   return js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith('+json.dumps(prefix)+')).map(e=>({id:e.dataset.ttId,tag:e.tagName,text:e.children.length?undefined:e.textContent,value:e.value,disabled:e.disabled,checked:e.checked,title:e.title}))')
+  def move(x,y):
+   h=D.front();o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o));p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p));x=round(o.x+x*ratio);y=round(o.y+y*ratio)
+   for k in range(1,7):D.front();D.u32.SetCursorPos(round(p.x+(x-p.x)*k/6),round(p.y+(y-p.y)*k/6));time.sleep(.006)
+  def button(down,right=False):
+   D.front()
+   if right:D.u32.mouse_event(8 if down else 16,0,0,0,0)
+   else:D.e6._send_button(down)
+  def point(ident):
+   js(el(ident)+'.scrollIntoView({block:"nearest"})');time.sleep(.08);r=rect(ident);x=r['x']+r['width']/2;y=r['y']+r['height']/2
+   hit=js('(()=>{let e='+el(ident)+';let r=e.getBoundingClientRect();let h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!e.disabled&&e.contains(h),hit:h?.dataset.ttId,tag:h?.tagName,disabled:e.disabled}})()')
+   if not hit['ok']:raise RuntimeError('control centre unavailable '+ident+': '+json.dumps(hit))
+   return x,y
+  def click(ident,right=False):
+   move(*point(ident));button(True,right);button(False,right);time.sleep(.25)
+  def typeval(ident,value):
+   click(ident);old.key(0x24);old.key(0x23,0x10);old.text(str(value));old.key(0x0d);time.sleep(.35)
+  def choose(ident,value):
+   opts=js('[...'+el(ident)+'.options].map(e=>e.value)');click(ident);old.key(0x24)
+   for _ in range(opts.index(value)):old.key(0x28)
+   old.key(0x0d);time.sleep(.35)
+  def drag(a,b):
+   move(*a);button(True)
+   for k in range(1,13):move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12)
+   button(False);time.sleep(.6)
+  async def shot(label,ident=None):
+   clip={'x':0,'y':0,'width':js('innerWidth'),'height':js('innerHeight'),'scale':1}
+   if ident:
+    r=rect(ident);clip={k:r[k] for k in ('x','y','width','height')};clip['scale']=1
+   raw=base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'])
+   if len(raw)>300000:raise RuntimeError('capture too large')
+   p=OUT/f'step{n}-{label}.png';p.write_bytes(raw);out.setdefault('captures',[]).append(p.name)
+  def canvas():
+   q=json.loads(js(el('cameraView.canvas')+'.getAttribute("data-tt-value")'));q.pop('metrics',None);q.pop('lastGesture',None);return q
+  async def state(label):
+   q={'label':label,'rig':await c('anim.skeleton.get',{'skeletonId':ids['sk'],'frame':(await c('app.state.get',{}))['frame']}),'keys':{name:await c('anim.key.list',{'nodeId':ids[name]}) for name in ('Arm','Hand','Leg') if name!='Arm' or label!='deleted'},'history':await c('edit.history.get',{'limit':2}),'selection':await c('edit.selection.get',{'context':'staging'}),'fields':fields(),'canvas':canvas()}
+   out['checks'].append(q);return q
+  async def frame(f):await c('timeline.currentFrame.set',{'frame':f});await asyncio.sleep(.4)
+  def row(name):return 'timeline.row.'+ids.get(name,name)
+  async def select(name):
+   click(row(name));await asyncio.sleep(.4)
+  def expand():
+   for _ in range(12):
+    a=js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("timeline.")&&e.getAttribute("aria-expanded")==="false").map(e=>e.dataset.ttId)')
+    if not a:break
+    click(a[0])
+  click('properties.page.element');expand();await state('initial')
+  if n==1:
+   rig=out['checks'][0]['rig']
+   for ident in (ids['sk'],rig['boneGroupId'],rig['skinGroupId']):
+    click('timeline.row.'+ident+'.collapsed');click('timeline.row.'+ident+'.collapsed')
+   rec('rows',await c('timeline.rows.list',{}));rec('timeline',fields('timeline.'));await shot('rows','timeline')
+  elif n==2:
+   await select('Hand');rec('bonePage',fields());await shot('bone-page')
+  elif n==3:
+   await select('Hand');rec('chainedFields',fields());await select('Arm');typeval('properties.bone.x','-2.5');await state('typed X')
+  elif n==4:
+   click('animationTools.select');await frame(30);await select('Hand');await state('before');typeval('properties.bone.rotation',25);await state('typed25');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo');old.key(0x59,0x11);await frame(12);await state('frame12')
+  elif n==5:
+   await frame(12);await select('Hand');click('animationTools.boneSetup');await state('rest before');typeval('properties.bone.rotation',10);await state('rest after');click('animationTools.select');await state('select again')
+  elif n==6:
+   await frame(30);await select('Hand');typeval('properties.bone.length',3);await state('length3')
+   for v in ('0','0.005','word'):
+    typeval('properties.bone.length',v);rec('refusal '+v,{'field':fields('properties.bone.length'),'text':js('document.body.innerText.slice(-1800)')});await state('after '+v)
+  elif n==7:
+   await select('Hand');await state('before units');await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await asyncio.sleep(.6);await state('centimetres');typeval('properties.bone.length','5.08');await state('typed centimetres')
+  elif n==8:
+   await select('Arm');choose('properties.bone.influenceType','elliptical');await state('elliptical');typeval('properties.bone.lengthRadius','1.8');await state('radius');choose('properties.bone.influenceType','infinite');await state('infinite')
+  elif n==9:
+   await select('Hand');click('properties.bone.functionEditor');await asyncio.sleep(.5);rec('editor',await c('anim.functionEditor.get',{}));rec('editorFields',fields('functionEditor'));await shot('function-editor')
+  elif n==10:
+   await select('sk');rec('skeletonFields',fields());await shot('skeleton-page')
+  elif n==11:
+   await select('sk');await shot('before','cameraView.canvas');click('properties.skeleton.boneColour');rec('colourDialog',js('document.body.innerText'));await shot('colour-dialog')
+  elif n==12:
+   await c('anim.bone.influence.set',{'boneId':ids['Arm'],'type':'elliptical','lengthRadius':1.5,'widthRadius':.7});await select('sk');await shot('before','cameraView.canvas')
+   for f in ('showBones','showRoot','showInfluence'):
+    click('properties.skeleton.'+f);await state(f);await shot(f,'cameraView.canvas')
+  elif n==13:
+   await frame(12);await select('sk');choose('properties.skeleton.vectorQuality','highest');await state('highest');await shot('highest','cameraView.canvas')
+   for label in ('off','on'):
+    click('properties.skeleton.deformationEnabled');await state(label);await shot(label,'cameraView.canvas')
+  elif n==14:
+   await select('sk');rec('transformControls',fields());await shot('before','cameraView.canvas')
+  elif n in (15,16):
+   await frame(5 if n==15 else 1);await select('sk');await state('before action');click('properties.skeleton.'+('restPoseFrame' if n==15 else 'restPoseAll'));await state('copied');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
+  elif n==17:rec('menu setup','pending')
+  elif n==18:
+   await select('Arm');await state('before delete');click(row('Arm'),True);rec('rowMenu',fields('timeline.'));await shot('row-menu')
+  elif n==19:
+   await state('before drop');drag(point(row('Leg')),point(row('Hand')));await state('dropped');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo')
+  elif n==20:
+   rec('rows',await c('timeline.rows.list',{}));rec('timeline',fields('timeline.'))
+  elif n==21:
+   rec('timeline',fields('timeline.'))
+  elif n==24:
+   await state('before detach');rec('detach',await c('anim.hierarchy.detach',{'nodeIds':[ids['Hand']]}));await state('detached');await shot('detached','cameraView.canvas')
+  elif n==25:rec('regression','pending')
+  await state('final')
+ except Exception as e:
+  rec('error',str(e));rec('trace',traceback.format_exc())
+  try:rec('diagnostic',{'fields':fields(),'text':js('document.body.innerText.slice(-2200)'),'foreground':bool(D.front())});await shot('error')
+  except Exception:pass
+ finally:
+  try:button(False)
+  except Exception:pass
+  (OUT/f'step{n}.json').write_text(json.dumps(out,indent=1,ensure_ascii=True)+'\n',encoding='utf-8',newline='\n')
+  print('STEP',n,'ERROR',out.get('error'),flush=True)
+
+old.test=test
+if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
