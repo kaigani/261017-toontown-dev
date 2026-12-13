@@ -5,7 +5,14 @@
 //! skin itself, over MCP.
 //!
 //! Usage: `cargo run -p tt-executor --example c63b_skin_fixture -- <out.animpkg>`
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "example")]
+#![allow(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    missing_docs,
+    reason = "fixture tool"
+)]
 
 use serde_json::{Value, json};
 use std::sync::Arc;
