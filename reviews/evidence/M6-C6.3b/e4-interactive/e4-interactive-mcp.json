@@ -1,0 +1,149 @@
+{
+  "kind": "toontown.c63b.e4-interactive",
+  "tolerance": 1e-06,
+  "when": "2026-12-13T01:41:45",
+  "mode": "mcp",
+  "checks": [
+    {
+      "name": "the first drag made one skeleton (none active, a drawing selected)",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN800CKRMMMZ4P1YWEY1B"
+      ]
+    },
+    {
+      "name": "three bones, in creation order",
+      "ok": true,
+      "detail": [
+        "el_01K7JJN8030S2HF77V5DKH2J54",
+        "el_01K7JJN800SGAG6H7T78Q6VP3B",
+        "el_01K7JJN8007C8YS7XRTMQ1QRQH"
+      ]
+    },
+    {
+      "name": "Lower is chained to Upper; Tail is freestanding (Alt)",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN8030S2HF77V5DKH2J54": null,
+        "el_01K7JJN800SGAG6H7T78Q6VP3B": "el_01K7JJN8030S2HF77V5DKH2J54",
+        "el_01K7JJN8007C8YS7XRTMQ1QRQH": null
+      }
+    },
+    {
+      "name": "the rest rotations made by the drags read back within 1e-06 degrees",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN8030S2HF77V5DKH2J54": [
+          80.40109693145824,
+          80.40109693145821
+        ],
+        "el_01K7JJN800SGAG6H7T78Q6VP3B": [
+          41.44638626602958,
+          41.44638626602962
+        ],
+        "el_01K7JJN8007C8YS7XRTMQ1QRQH": [
+          141.62131364181693,
+          141.62131364181693
+        ]
+      }
+    },
+    {
+      "name": "the poses made by the manipulator's drags read back within 1e-06 degrees at frame 12",
+      "ok": true,
+      "detail": {
+        "el_01K7JJN800SGAG6H7T78Q6VP3B": [
+          -8.954710665428678,
+          -8.954710665428678
+        ],
+        "el_01K7JJN8007C8YS7XRTMQ1QRQH": [
+          125.20015133113239,
+          125.20015133113236
+        ]
+      }
+    }
+  ],
+  "points": {
+    "P0": [
+      433.80000000000007,
+      300.6
+    ],
+    "P1": [
+      452.20000000000005,
+      191.8
+    ],
+    "Q2": [
+      518.9000000000001,
+      132.9
+    ],
+    "P3": [
+      299.30000000000007,
+      282.9
+    ],
+    "Q3": [
+      246.90000000000006,
+      241.4
+    ]
+  },
+  "upperInput": "an agent's pointer gesture played by the window (ok)",
+  "lowerInput": "an agent's pointer gesture played by the window (ok)",
+  "tailInput": "an agent's pointer gesture played by the window (ok)",
+  "rest": {
+    "rows": {
+      "el_01K7JJN8030S2HF77V5DKH2J54": [
+        80.40109693145824,
+        80.40109693145821
+      ],
+      "el_01K7JJN800SGAG6H7T78Q6VP3B": [
+        41.44638626602958,
+        41.44638626602962
+      ],
+      "el_01K7JJN8007C8YS7XRTMQ1QRQH": [
+        141.62131364181693,
+        141.62131364181693
+      ]
+    },
+    "worst": 5.684341886080802e-14
+  },
+  "lowerPoseInput": "an agent's pointer gesture played by the window (ok)",
+  "tailPoseInput": "an agent's pointer gesture played by the window (ok)",
+  "pose": {
+    "rows": {
+      "el_01K7JJN800SGAG6H7T78Q6VP3B": [
+        -8.954710665428678,
+        -8.954710665428678
+      ],
+      "el_01K7JJN8007C8YS7XRTMQ1QRQH": [
+        125.20015133113239,
+        125.20015133113236
+      ]
+    },
+    "worst": 2.842170943040401e-14
+  },
+  "steps": [
+    [
+      "Create Drawing",
+      "agent"
+    ],
+    [
+      "Transform Nodes",
+      "agent"
+    ],
+    [
+      "Create Bone",
+      "agent"
+    ],
+    [
+      "Create Bone",
+      "agent"
+    ],
+    [
+      "Pose Bones",
+      "agent"
+    ],
+    [
+      "Pose Bones",
+      "agent"
+    ]
+  ],
+  "pass": true
+}

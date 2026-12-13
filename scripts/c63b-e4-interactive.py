@@ -19,7 +19,8 @@ E4's rig (C6.3a's bone part: a chain Upper -> Lower and a freestanding Tail) mad
 The expected angles come from the gesture's own geometry, computed here (F-95: not from the product's answer): an angle
 seen from c to p in view pixels is atan2(-(p.y - c.y), p.x - c.x) (the view's y runs down; the Camera view maps the
 skeleton's plane by a uniform scale, so angles in view pixels are angles in skeleton space). Upper's rest rotation is
-angle(P0, P1); Lower's (relative to Upper) angle(P1, Q2) - angle(P0, P1); Tail's angle(P3, Q3). The manipulator's body
+angle(P0, P1); Lower's direction angle(P1, Q2); Tail's angle(P3, Q3) (read as each bone's world rotation: unkeyed
+channels are the rest values). The manipulator's body
 drag adds angle(r, B) - angle(r, A) to the bone's direction (05 line 973: the body's drag rotates); its tip drag points
 the bone at the release: angle(root, R). In the OS form each point is placed on a device pixel, so the page receives it
 exactly (the expected values use the placed points). Checked through `anim.evaluate` (each bone's animated rotation)
@@ -192,10 +193,12 @@ async def run(app: str, mode: str) -> dict:
             check("Lower is chained to Upper; Tail is freestanding (Alt)",
                   parents.get(lower) == upper and parents.get(tail) is None, parents)
 
-            want_rest = {upper: angle(p0, p1), lower: wrap(angle(p1, q2) - angle(p0, p1)), tail: angle(p3, q3)}
+            # Unkeyed, a bone's channels are its rest values (05 §13.2); its world direction is the sum of its own
+            # and its parents' rotations: Upper's angle(P0, P1), Lower's angle(P1, Q2), Tail's angle(P3, Q3).
+            want_rest = {upper: angle(p0, p1), lower: angle(p1, q2), tail: angle(p3, q3)}
             ev = await cmd("anim.evaluate", {"nodeIds": [upper, lower, tail], "frames": [1]})
             nodes = dict(zip([upper, lower, tail], ev["frames"][0]["nodes"]))
-            rest_rows = {b: (nodes[b]["animated"]["rotation"], want_rest[b]) for b in (upper, lower, tail)}
+            rest_rows = {b: (nodes[b]["world"]["rotation"], want_rest[b]) for b in (upper, lower, tail)}
             worst = max(abs(wrap(g - w)) for g, w in rest_rows.values())
             rec["rest"] = {"rows": rest_rows, "worst": worst}
             check(f"the rest rotations made by the drags read back within {TOLERANCE} degrees", worst <= TOLERANCE,
