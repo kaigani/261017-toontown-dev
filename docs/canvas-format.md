@@ -869,9 +869,11 @@ is (05 lines 956-958 make no exception for a display form).
   pixel wide at the bucket's top zoom. The window draws it through the skeleton's `plane` (§19.1's `skeletons`).
 - **A stale pose.** `canvas_load` refuses with `canvas.stale` (`details: {pose}`, the current one) when `pose` is no
   longer the element's; the window asks for the scene again.
-- **The window** keys the payload by drawing, bucket and pose: a new pose loads again. Until it is loaded, and if
-  loading it fails, the entry is drawn as an ordinary outline entry: the drawing's outline payload through its
-  `matrix`, undeformed. A failed pose is not asked for again.
+- **The window** keys the payload by drawing, element, bucket and pose: a new pose loads again. Until it is loaded the
+  entry is drawn from the last pose loaded for it, through the skeleton's current `plane`, as a skin keeps its last
+  vertices while a new stamp loads (§19.2; F-130 item 1); with no pose loaded, or when loading it fails, it is drawn as
+  an ordinary outline entry: the drawing's outline payload through its `matrix`, undeformed. A failed pose is not asked
+  for again.
 - **Absent** for an outline entry whose skin entry is `pending`, `cancelled` or `tooLarge`: drawn undeformed through
   its `matrix`, as the skin is.
 - **Validation (R28).** `skinOutline`, when present: the entry has `outline: true` and a `matrix`; `skeletonId` is
@@ -908,4 +910,5 @@ kernel, which picks in this order:
 
 One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`camera-1.9-skin.json`). One with a
 pending entry (`camera-1.9-skin-pending.json`), one with a too-large entry (`camera-1.9-skin-too-large.json`). One with the bone overlay and a bone tool's furniture
-(`camera-1.9-bones.json`). One corrupt answer per rule R24-R27.
+(`camera-1.9-bones.json`). One with an outline entry's deformed outline (`camera-1.9-skin-outline.json`, §19.7). One
+corrupt answer per rule R24-R28.
