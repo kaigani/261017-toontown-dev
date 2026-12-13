@@ -5,6 +5,17 @@ lines, where the details are), and pushed at once. An entry is removed when it i
 ledger of `reviews/M6-C6.1-plan.md`. Ruling F-69: a small choice is built on its proposal and recorded here as "built on the
 proposal, not a stop"; a stop is only for a guess that would cost more than an hour to undo.
 
+- **2026-12-13, C6.3 fix pass, a Cancel during a skin's preparation (a stop; work continues meanwhile).** The 600-bone
+  window row (`reviews/evidence/M6-C6.3b-r2/skin-job-window`) cancels its first job by a real pointer click during
+  "Preparing the skin". The cancelled notice came 39.6 s later, when the tessellation returned. A later job (the
+  records cached by their key) cancels at once. Design note 12 §12 states that the tessellation is not divided. The
+  40 s is one stroke at the highest quality, filled as one non-zero path.
+  - **(a) Accept as stated**, the progress window's step saying "Preparing the skin" while it waits.
+  - **(b) Make the preparation interruptible.** That means dividing one stroke's fill (which changes how a record's
+    union is built, in both the kernel and the view) or making the fill itself faster for a dense outline.
+
+  Both are more than an hour, and (b) touches the export's geometry. **The proposal: (a) for this round**, with the
+  latency stated in the handoff, and (b) as a later item with the tessellator's cost.
 - **2026-12-13, C6.3 fix pass, F-125 and F-126's raster row (built on the proposal, not a stop).** The tolerances stand
   as written: 2 levels, a 2-pixel band, 32 for the outline, 90 per cent. What the row judges changed after its first
   run on the release build. That run's images and JSON are kept in `reviews/evidence/M6-C6.3b-r2/raster-first-run/`.
