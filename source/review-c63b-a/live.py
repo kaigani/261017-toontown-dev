@@ -71,6 +71,7 @@ async def test(t, n):
             if not ok: raise RuntimeError('control centre unavailable: '+ident)
             move(x,y);button(True);button(False);time.sleep(.25)
         async def tool(name):
+            if name=='translate':name='transform'
             click('animationTools.'+name)
             q=await c('anim.tool.get',{});check('tool '+name,q.get('tool')==name,q)
             await asyncio.sleep(.25)
