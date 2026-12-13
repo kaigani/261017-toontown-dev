@@ -628,7 +628,7 @@ resolve (`Handle::Rotate`), like every handle.
 One valid Camera answer of form 1.8 with the Record tool's furniture and its rotation handle (`camera-1.8-record.json`),
 and one corrupt answer for R23 (a `rotate` handle with index 1).
 
-## 18. TTSK 1.0: a skin element's deformable geometry (M6 C6.3; design note M6-design-skinning §1-§3)
+## 18. TTSK 2.0: a skin element's deformable geometry (M6 C6.3; design note M6-design-skinning §1-§3)
 
 Status: normative (design note 12, ruling F-92 (B)), written before its code (F-56). One TTSK payload is one skin
 element's drawing at one revision, discretised once in the kernel by the skeleton's vector quality (05 §13.3 step 5),
@@ -640,13 +640,20 @@ TTSK reuses TTRD 1.0's conventions (§1), colour table (§3), records (§4) and 
 header, in the coordinates (the skeleton's drawing units in the rest pose, not the drawing's), and in the weights
 section that follows the records.
 
+**TTSK 2.0 (C6.3 fix pass; ruling F-127).** The weights section lists each vertex's non-zero weights only (§18.3), and
+a skin has at most 2,097,152 of them (§18.6). 1.x held every vertex's `B` weights, `N × B × 4` bytes: a 600-bone skin
+of some tens of thousands of vertices was hundreds of megabytes, and the window did not survive loading it. F-127 named
+the change 1.2; §7 makes a change of layout a new major version, so it is 2.0 (built on that rule, not a stop: the
+payload is never stored, only sent by the kernel to its own window, so no 1.x payload outlives a build). A 2.0 reader
+refuses 1.x under S2.
+
 ### 18.1 Header (152 bytes)
 
 | Offset | Size | Type | Field | Meaning |
 |---|---|---|---|---|
 | 0 | 4 | `bytes[4]` | magic | the ASCII bytes `TTSK` (`54 54 53 4B`) |
-| 4 | 2 | `u16` | major | 1 |
-| 6 | 2 | `u16` | minor | 1 from TTSK 1.1 (§18.2's rigid-fill flag); a 1.x reader reads any minor, §7's rule |
+| 4 | 2 | `u16` | major | 2 (1 until the C6.3 fix pass: dense weights) |
+| 6 | 2 | `u16` | minor | 0; a 2.x reader reads any minor, §7's rule. (1.1 added §18.2's rigid-fill flag, which 2.0 keeps.) |
 | 8 | 2 | `u16` | header length | 152 |
 | 10 | 1 | `u8` | vector quality | 0 low, 1 medium, 2 high, 3 highest (05 §13.6); any other value is refused (S8) |
 | 11 | 1 | `u8` | reserved | |
@@ -670,7 +677,7 @@ The colour table follows at offset 152, then the records, then the weights.
 ### 18.2 Records
 
 TTRD 1.0's mesh records (§4.1-§4.3: kinds 1 and 2) in painter order, with every coordinate in the skeleton's
-rest-space drawing units (y up). TTSK 1.0 holds no bitmap reference (kind 3, refused under S7):
+rest-space drawing units (y up). TTSK holds no bitmap reference (kind 3, refused under S7):
 
 - **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2).
   A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
@@ -691,20 +698,27 @@ rest-space drawing units (y up). TTSK 1.0 holds no bitmap reference (kind 3, ref
 
 ### 18.3 Weights
 
-Immediately after the last record: `N` × `B` × `f32`, vertex by vertex, bone by bone, the vertices in record order
-and, within a record, in vertex order.
+Immediately after the last record, vertex by vertex (the vertices in record order and, within a record, in vertex
+order):
 
-A vertex's `B` weights are 05 §13.3's normalised weights at its rest position. They sum to 1 (within 1e-5), or are all
-zero for a point no bone reaches (it is drawn at its rest place, moved rigidly by the skeleton).
+| Size | Type | Field | Meaning |
+|---|---|---|---|
+| 4 | `u32` | count `k` | the vertex's non-zero weights, 0 to `B` |
+| `k` × 8 | `k` × (`u32`, `f32`) | pairs | each a bone index (0 to `B − 1`, in the header's bone order) and its weight; the bone indices strictly increase |
 
-The payload ends with the last weight (S5).
+A vertex's weights are 05 §13.3's normalised weights at its rest position, written as `f32`. The pairs list exactly
+the bones whose `f32` weight is not zero: no threshold, so a bone the vertex's weights reach with any non-zero value is
+listed, and a listed weight is never 0. The listed weights sum to 1 (within 1e-5); a vertex no bone reaches has
+`k = 0` and is drawn at its rest place, moved rigidly by the skeleton. Every unlisted weight is 0.
+
+The payload ends with the last vertex's last pair (S5).
 
 ### 18.4 Validation
 
 A reader validates the whole payload and refuses it with the first rule it breaks, in this order:
 
 1. Fewer than 4 bytes, or the magic is not `TTSK`: **S1**.
-2. Fewer than 8 bytes: **S3**. Major other than 1: **S2**.
+2. Fewer than 8 bytes: **S3**. Major other than 2: **S2**.
 3. Fewer than 152 bytes, or a header length other than 152: **S3**.
 4. The header in offset order:
    - a drawing, element or skeleton id is not 26 characters of V10's alphabet: **S10**;
@@ -714,8 +728,16 @@ A reader validates the whole payload and refuses it with the first rule it break
 5. The colour table and the records under TTRD's rules (§8 steps 6 and 7), reported as TTRD's V4-V9; then a record of
    kind 3: **S7**.
 6. The vertex count differs from the vertices the records hold: **S4**.
-7. The weights: fewer or more than `N × B × 4` bytes after the last record: **S5**. A weight not finite, or outside
-   0-1: **S9**. A vertex whose weights neither sum to 1 within 1e-5 nor are all zero: **S6**.
+7. The weights, vertex by vertex, each vertex's checks in this order:
+   - the bytes end inside the vertex's count or pairs: **S5**;
+   - a count above `B`: **S11**;
+   - the counts read so far sum to more than 2,097,152 (§18.6): **S12**, before the vertex's pairs are read, so a
+     reader never holds more than the bound;
+   - a bone index of `B` or more, or not above the vertex's previous one: **S11**;
+   - a weight not finite, 0 or less, or above 1: **S9**;
+   - a vertex with `k > 0` whose weights do not sum to 1 within 1e-5: **S6**.
+
+   Then bytes after the last vertex: **S5**.
 
 | Rule | What it refuses |
 |---|---|
@@ -723,19 +745,38 @@ A reader validates the whole payload and refuses it with the first rule it break
 | S2 | another major version |
 | S3 | a payload shorter than the header, or another header length |
 | S4 | a bone count of 0, or a vertex count that does not match the records |
-| S5 | a weights section of the wrong length (truncated, or bytes after the last weight) |
-| S6 | a vertex's weights that are not normalised |
-| S7 | a bitmap reference (kind 3), which TTSK 1.0 does not hold |
+| S5 | a weights section of the wrong length (truncated, or bytes after the last vertex) |
+| S6 | a vertex's listed weights that do not sum to 1 |
+| S7 | a bitmap reference (kind 3), which TTSK does not hold |
 | S8 | an unknown vector quality |
-| S9 | a non-finite float, or a weight outside 0-1 |
+| S9 | a non-finite float, or a listed weight that is not above 0 and at most 1 |
 | S10 | an id that is not 26 Crockford base-32 characters |
+| S11 | a vertex's count above `B`, or a bone index out of range, repeated or out of order (2.0) |
+| S12 | more than 2,097,152 weights in all (§18.6; 2.0) |
 
 ### 18.5 Golden corpus
 
 `desktop/src/canvas/testdata/skin/`: one valid payload for a vector skin (with a gradient record carrying the
-rigid-fill bit, TTSK 1.1) and one for a bitmap skin, each with the JSON it decodes to (`recordFlags` beside the records), and one corrupt payload per rule S1-S10 (`corrupt.json`). `cargo test -p tt-render --test c63_skin`
+rigid-fill bit, and vertices listing one, two and no weights) and one for a bitmap skin, each with the JSON it decodes
+to (`recordFlags` beside the records; `weights` as each vertex's pairs), and one corrupt payload per rule S1-S12
+(`corrupt.json`; S12's is a header and counts only, not 16 MiB of pairs). `cargo test -p tt-render --test c63_skin`
 encodes the valid ones byte for byte and refuses the corrupt ones; `desktop/src/canvas/skin.test.ts` decodes the same
 files.
+
+### 18.6 The size bound (ruling F-127)
+
+A skin's payload holds at most **2,097,152** (2^21) non-zero weights in all. So its weights section is at most
+16 MiB plus 4 bytes per vertex; the records are as large as the drawing's own TTRD payload at that quality.
+
+- **The kernel computes the weights vertex by vertex and stops** when the next vertex would take the total past the
+  bound. It does not build the payload: the key is **too large**. That holds until the key changes (a pose keeps it,
+  design note 12 §3), and an explicit ask (`canvas_skin`) does not start it again. A smaller drawing, fewer bones or
+  smaller influence zones change the key.
+- **The kernel's own renders** (`render.frame.run`, the export, hit testing) hold each point's non-zero weights the
+  same way, under the same bound over their own points. A skin over it is drawn undeformed in those renders, with the
+  warning `skin.tooLarge` (design note 12 §9).
+- **No table of `N × B` weights is held anywhere,** in the kernel or the window: a vertex's `B` weights are computed
+  and dropped before the next vertex's.
 
 ## 19. Form 1.9: the deformed skin (M6 C6.3; design note M6-design-skinning §4-§5)
 
@@ -747,22 +788,34 @@ element from its TTSK payload (§18), loaded once per key, and from the per-fram
 | Member | Type | Meaning |
 |---|---|---|
 | `skeletons` | array | Camera view, when at least one entry is a skin entry (§19.2) in state `ready`; else absent. One item per such skeleton: `{id: string, plane: matrix, d: [matrix]}`. `plane` maps the skeleton's drawing units to camera output pixels: the final renderer's map for the skeleton's plane. `d` holds D_i (05 §13.3 step 1) per bone in the skeleton's drawing units, in its payloads' bone order, so `d` has `B` items. The member is sent whole in every answer: a few numbers per bone. |
-| `entries[].skin` | object | Camera view: the entry's element is drawn deformed (in a skin group, deformable, under a skeleton with deformation on). `{skeletonId: string, stamp: string of 16 lower-case hexadecimal digits, state: "ready"\|"pending"\|"cancelled"}`. |
+| `entries[].skin` | object | Camera view: the entry's element is drawn deformed (in a skin group, deformable, under a skeleton with deformation on). `{skeletonId: string, stamp: string of 16 lower-case hexadecimal digits, state: "ready"\|"pending"\|"cancelled"\|"tooLarge"}`. |
 
-**A skin entry's `matrix`** depends on its state:
-- `ready`: `matrix` is absent. The window draws the TTSK payload of `stamp`, each vertex p at
-  `plane · Σ_i w_i · D_i · p`, or `plane · p` when every weight is zero.
-- `pending` (the payload's weights are being computed, design note 12 §5) or `cancelled` (that computation was
-  cancelled): `matrix` is present. The window draws the drawing's own TTRD payload through it, undeformed, as an
-  ordinary entry.
+**A skin entry's `matrix`** is present in every state (from the C6.3 fix pass, F-127 item 6; before it, a `ready`
+entry had none): the element's undeformed placement, as an ordinary entry's.
+- `ready`: the window draws the TTSK payload of `stamp`, each vertex p at `plane · Σ_i w_i · D_i · p` over the
+  vertex's listed weights, or `plane · p` when it lists none. Until the payload is loaded, and if loading it fails, it
+  draws the drawing's own TTRD payload through `matrix`, undeformed (§19.2).
+- `pending` (the payload's weights are being computed, design note 12 §5), `cancelled` (that computation was
+  cancelled) or `tooLarge` (the key is over §18.6's bound): the window draws the drawing's own TTRD payload through
+  `matrix`, undeformed, as an ordinary entry, and does not ask for the TTSK payload.
 
 ### 19.2 Meaning for the window
 
 - **Loading.** The window loads a TTSK payload with `canvas_skin {elementId, stamp}` once per stamp, and keeps it
   while the stamp is unchanged; a pose change keeps the stamp (design note 12 §3). An answer for a stamp that is no
   longer current is refused with `canvas.stale`, and the window asks for the scene again.
-- **The notice line.** While any entry is `pending`, the view shows the notice line "Deforming the skin…". While any
-  entry is `cancelled` (and none is pending), it shows "Skin deformation cancelled". Otherwise it shows none.
+- **A failed load.** Any other refusal (`canvas.tooLarge` among them), a payload the decoder refuses (S1-S12), or a
+  transport failure: the window keeps the stamp as failed, draws the entry undeformed through its `matrix`, and does
+  not ask for that stamp again; a new stamp is asked for as usual. The view, the window and the agent connection carry
+  on (F-127 item 6).
+- **The notice line.** The first that applies, over every skin entry:
+  1. one is `pending`: "Deforming the skin…";
+  2. one is `tooLarge`: "Skin too large to deform (over 2,097,152 bone weights): drawn undeformed";
+  3. one failed to load: "Skin could not be loaded: drawn undeformed";
+  4. one is `cancelled`: "Skin deformation cancelled".
+
+  Otherwise it shows none. A smaller drawing, fewer bones or smaller influence zones bring a too-large skin under
+  the bound (manual, C6.3b step 14).
 - **Unchanged.** Everything else about a mesh is drawn as TTRD's: slots, gradients, painter order and bitmap quads.
   Hit testing stays the kernel's: a press goes to the kernel, whose render list deforms the same geometry.
 
@@ -775,13 +828,14 @@ element from its TTSK payload (§18), loaded once per key, and from the per-fram
   - the `id`s are distinct.
 - **R25** An entry's `skin`, when present:
   - it has a non-empty `skeletonId`, a `stamp` of 16 lower-case hexadecimal digits, and a `state` of `ready`,
-    `pending` or `cancelled`;
-  - with `state: "ready"`, `matrix` is absent and `skeletonId` names an item of `skeletons`;
-  - otherwise `matrix` is present.
+    `pending`, `cancelled` or `tooLarge`;
+  - `matrix` is present;
+  - with `state: "ready"`, `skeletonId` names an item of `skeletons`.
 - **R26** `skeletons` and `skin` appear only with `viewType: "camera"` and a form of 1.9 or later.
 
-A form 1.8 reader ignores `skeletons` and draws a ready skin entry without a `matrix`; R4 refuses that entry. So the
-form changes.
+Form 1.9 changes the form: a 1.8 reader would draw a ready skin entry through its `matrix`, undeformed, without a
+word. The fix pass's changes to 1.9 (`tooLarge`; `matrix` in every state) keep the form at 1.9: no 1.9 answer has
+left the branch that builds it.
 
 ### 19.4 The host command `canvas_skin`
 
@@ -789,9 +843,12 @@ form changes.
 as a binary answer like `canvas_load`'s. It refuses with:
 - `canvas.stale` when the key's stamp differs (the scene moved on);
 - `ref.notFound` for an element that is not drawn deformed;
-- `canvas.pending` while the payload's job runs.
+- `canvas.pending` while the payload's job runs;
+- `canvas.tooLarge` when the key is over §18.6's bound (`details: {elementId, stamp, weights, limit}`, `weights` the
+  count reached when the kernel stopped). The ask does not start it again.
 
-The scene answer never names a stamp as `ready` before its payload exists.
+The scene answer never names a stamp as `ready` before its payload exists, and names a too-large key `tooLarge`, so
+the window does not ask for it.
 
 ### 19.6 The bone overlay (design note M6-design-bones §6-§7)
 
@@ -820,5 +877,5 @@ kernel, which picks in this order:
 ### 19.5 Golden corpus
 
 One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`camera-1.9-skin.json`). One with a
-pending entry (`camera-1.9-skin-pending.json`). One with the bone overlay and a bone tool's furniture
+pending entry (`camera-1.9-skin-pending.json`), one with a too-large entry (`camera-1.9-skin-too-large.json`). One with the bone overlay and a bone tool's furniture
 (`camera-1.9-bones.json`). One corrupt answer per rule R24-R27.

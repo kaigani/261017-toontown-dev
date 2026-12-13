@@ -203,3 +203,134 @@ runs at two vector qualities, for a vector skin and for a bitmap skin.
 
 None that stop work. The stroke change (§1) alters what step 3's renders draw for a stroked skin under stretch. It is
 built on this proposal (F-69), because it makes the kernel and the view one answer; undoing it is an hour's work.
+
+## 9. Bounded skins (C6.3 fix pass; ruling F-127)
+
+**What failed.** In C6.3b's F-93 window script (600 bones, a 4,800-point line), a rest change restarted the weights
+job. The view then drew nothing new for 61 s, and the agent connection dropped. TTSK 1.x held every vertex's `B`
+weights, so that payload was hundreds of megabytes. The cause of the drop (memory in the page or the host, or a
+message size limit) is found after the GUI hold (F-129) and stated in the handoff; this section removes the size.
+
+**Where dense tables were held** (F-127 item 4), all three now sparse:
+- **The job** (`skin_jobs.rs`) collected `N × B` `f32` before encoding.
+- **The kernel's own renders** (`render_skin.rs`'s `SkinGeometry`: `render.frame.run`, the export, hit testing)
+  kept `points × B` `f64` per key.
+- **`canvas_skin`'s inline path** collected the same table as the job; it is bounded by `INLINE_WORK` (60,000), so it
+  was never large.
+
+**The format** (`docs/canvas-format.md` §18, TTSK 2.0; §19).
+- **Sparse weights.** Each vertex lists its non-zero `f32` weights as (bone index, weight) pairs: exact, no threshold
+  (F-127 item 1).
+- **The bound.** At most 2,097,152 weights in all (§18.6).
+  - The kernel stops at the vertex that would pass it, and builds no payload.
+  - The scene answer names that key `tooLarge`, so the window never asks for it.
+  - `canvas_skin` refuses it with `canvas.tooLarge {elementId, stamp, weights, limit}`.
+  - The notice line says "Skin too large to deform (over 2,097,152 bone weights): drawn undeformed".
+- **Every skin entry carries `matrix`** (form 1.9, amended), so the window can draw any entry undeformed. It does so
+  when its payload is refused or fails to decode, with the notice "Skin could not be loaded: drawn undeformed", and
+  does not ask for that stamp again (F-127 item 6).
+
+**The figure.** 2^21 pairs:
+- 16 MiB of payload weights, decoded in the window into one `Uint32Array` and one `Float32Array` of that length (16 MiB);
+- in the kernel's geometry, 24 MiB (`u32` + `f64`).
+
+C6.3b's 600-bone line with small elliptical zones lists a few weights per vertex: well under the bound, so the
+restarted job should end and the skin be drawn deformed (F-127 item 5, shown after the hold). A skin with infinite
+zones lists every bone at every vertex: 600 bones pass the bound at about 3,500 vertices.
+
+**The kernel's renders over the bound** draw the skin undeformed through the element's placement, with the warning
+`skin.tooLarge` (not silently, §5). Their bound is counted over their own points (fills' rings and strokes' outline
+pieces), which are not the payload's vertices. Near the bound the two can therefore disagree, as they already do
+while a job is pending or cancelled; the notice line says which the view shows.
+
+**The window** (after the hold).
+- `skin.ts` decodes 2.0: S11 and S12, and the bound checked before the pairs are read.
+- The sum loops over a vertex's pairs.
+- A failed load is caught, kept per stamp, drawn undeformed and noticed.
+
+**Tests.**
+- Kernel: a skin over the bound (600 bones, infinite zones, about 4,000 vertices) answers `tooLarge` in the scene,
+  `canvas.tooLarge` from `canvas_skin`, and draws undeformed with the warning in `render.frame.run`.
+- The encoder: byte-for-byte equality with the 2.0 corpus.
+- Window (after the hold): the corpus with S11 and S12; a refused load leaves the entry drawn and the notice shown.
+- The 600-bone window script's last step passes.
+
+## 10. The translucent fold (C6.3 fix pass; ruling F-125)
+
+F-125 does not accept the doubled overlap of §6. It offers two ways:
+- **(a)** draw a skin fill's triangles as one union in the view, with a stencil pass in both back ends;
+- **(b)** F-92 item 4: send kernel-deformed geometry for any skin fill whose paint is not opaque.
+
+**Chosen: (a), by cost.**
+- **(b)'s cost.**
+  - A translucent skin would need a new TTRD payload at every pose: during playback, one round trip and one kernel
+    tessellation per frame.
+  - On the 10,000-point receipt skin, the tessellation alone is several milliseconds (§5's figures). That spends
+    the 8 ms playback budget the window path now meets in about 4 ms.
+  - It also needs a new form member, and a second drawing path for one paint property.
+- **(a)'s cost.**
+  - About half a day per back end, and the frame cost is unchanged: one draw per record, as now.
+  - Both back ends draw into offscreen multisampled targets (WebGL2 `renderbufferStorageMultisample`; WebGPU
+    `sampleCount`). Each gains an 8-bit stencil attachment of the same sample count.
+
+**The rule, per record.** It applies to a solid record (fill or stroke), and to a gradient record with the rigid-fill
+bit.
+- The record is drawn with stencil test "not equal r" and operation "replace with r", where r is the record's
+  number (1-255, cycling; the stencil is cleared when r wraps and at each frame).
+- A sample is therefore written by the first triangle of the record that covers it, and by no other.
+- The record's pixels are its union, covered once at every sample. That is the kernel's non-zero union of the record's
+  counter-clockwise triangles (§6), antialiased by the same samples.
+- One draw, no second pass.
+- A record is one walk item: the payload tessellates each fill and each stroke on its own
+  (`SkinPlacement::records`), so two translucent fills of one colour that overlap in the drawing still overlap in the
+  view, as in the kernel.
+
+**Left as they are, in both kernel and window:**
+- deformable gradients (the warp, drawn triangle by triangle in the kernel too, `warped`);
+- bitmap meshes (`mesh_items`).
+
+They are each a set of separately mapped triangles, so a fold overlaps them the same way in both. With a
+translucent paint, the kernel's grown seams (`SEAM_PX`) also show as thin lines that the window does not draw. That
+is an existing difference; it is stated in the handoff with its figure from the raster row, not changed here.
+
+**The raster row.**
+- The translucent case is judged on colour, under a tolerance fixed before the run: at most 2 levels (0-255) per
+  channel at every pixel outside the 2-pixel edge band.
+- Inside the band, the coverage test stays as it is.
+- The tolerance is written into the row's script before the run, and the handoff gives the figure (F-125 expects
+  about 0).
+
+## 11. The outline-only form (C6.3 fix pass; ruling F-126)
+
+**What happens now.** The Camera view's outline-only form (02 §10.2) loads a skin entry's TTRD outline payload
+(`canvas_load {outline: true}`). It draws that payload through the entry's `matrix`, undeformed, and never asks for
+TTSK (`model.ts`: `e.skin?.state === 'ready' && !e.outline`). F-126: it must be drawn deformed.
+
+**Chosen: kernel-deformed outline geometry.** F-126 accepts it if window deformation costs more than about half a day,
+and it does.
+- **What the window form would take.** The outline form strokes every path at `tolerance(bucket) × 4`: a width in
+  view pixels, by zoom bucket.
+  - A window form would need a TTSK outline variant per stamp *and* per bucket, each with its own weights job, kept
+    and loaded per bucket.
+  - Its rest-space hairlines would also widen and narrow as bones stretch, unlike every other outline in the view.
+  - That is a day or more.
+- **The kernel form.** `canvas_load` takes the skin's element and builds the outline payload from the deformed paths,
+  in the skeleton's drawing units.
+  - It walks the skin's drawing and samples each path at the skeleton's quality: fill rings and stroke centre lines,
+    as `outline_of` keeps them.
+  - It moves each point by §18.3's sparse weights at the current pose: the same `tt_anim::skin` sum
+    `anim.skeleton.deform.get` uses.
+  - It strokes the moved paths at the bucket's outline width.
+  - The scene answer's skin entry, in the outline form, carries the pose in its key. Its `matrix` is the skeleton's
+    `plane`, and the window reloads at each new key.
+  - About half a day.
+
+**Its cost.** A payload per pose: during playback in the outline form, one load per frame. That is measured after
+the hold and stated. The outline form is a working view, not a playback one; if the measure misses the frame budget,
+the handoff says by how much and no budget is claimed for it.
+
+**Test.**
+- A kernel model test: the outline payload's centre-line points at a bent pose equal
+  `anim.skeleton.deform.get`'s answer for the same rest points (within 1e-4 drawing units).
+- An outline case in the raster row, if its comparison can be made on the outline form. The row's other cases use
+  the full form.
