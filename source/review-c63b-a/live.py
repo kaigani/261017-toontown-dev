@@ -16,6 +16,8 @@ async def test(t, n):
         out['assertions'].append({'check': label, 'pass': bool(passed), 'detail': detail})
     try:
         await c('project.create', {'name': 'Live A', 'onUnsaved': 'discard'})
+        for e in (await c('element.list',{}))['elements']:
+            if e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
         await c('workspace.layout.set', {'layout': {'fullScreen': {'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [], 'mainToolbar': {'visible': False, 'items': []}}, 'centralPanel': 'cameraView', 'corners': 'sides', 'docks': {}, 'floating': [], 'toolPalettes': [{'id': 'animationTools', 'visible': True, 'floating': False}], 'mainToolbar': {'visible': True, 'items': []}}})
         await c('project.properties.set', {'frameRate': 24})
         ids['Bob'] = (await c('element.create', {'type': 'drawing', 'name': 'Bob'}))['elementIds'][0]
@@ -50,6 +52,8 @@ async def test(t, n):
         def canvas(view='cameraView'):
             q = json.loads(js('document.querySelector('+json.dumps('[data-tt-id="'+view+'.canvas"]')+').getAttribute("data-tt-value")'))
             q.pop('metrics',None)
+            g=q.get('lastGesture')
+            if g and g.get('events'):g['events']=[g['events'][0],g['events'][-1]]
             return q
         def move(x,y):
             h=D.front();o=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(o));p=D.wintypes.POINT();D.u32.GetCursorPos(ctypes.byref(p))
@@ -73,7 +77,9 @@ async def test(t, n):
         def local(p,view='cameraView'):
             r=rect(view+'.canvas');return [r['x']+p[0],r['y']+p[1]]
         async def drag(a,b,mod=None,view='cameraView',during=None):
-            out.setdefault('gestures',[]).append({'from':a,'to':b,'modifier':mod,'view':view,'before':canvas(view)})
+            h=D.front();origin=D.wintypes.POINT();D.u32.ClientToScreen(h,ctypes.byref(origin));rr=rect(view+'.canvas')
+            def sent(p):return [(round(origin.x+(rr['x']+p[0])*ratio)-origin.x)/ratio-rr['x'],(round(origin.y+(rr['y']+p[1])*ratio)-origin.y)/ratio-rr['y']]
+            out.setdefault('gestures',[]).append({'from':a,'to':b,'sentFrom':sent(a),'sentTo':sent(b),'modifier':mod,'view':view,'before':canvas(view)})
             aa=local(a,view);bb=local(b,view);move(*aa)
             if mod:hold(mod,True)
             button(True)
