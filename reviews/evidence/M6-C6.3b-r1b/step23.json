@@ -1,0 +1,169 @@
+{
+ "step": 23,
+ "checks": [],
+ "runs": [
+  {
+   "launch": 1,
+   "domOpened": false,
+   "clickRecipient": "agent.toggle",
+   "eventJobsRect": null,
+   "beforeJobsRect": {
+    "x": 928.671875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 1018.015625,
+    "bottom": 797,
+    "left": 928.671875
+   },
+   "clickXY": [
+    1131,
+    786
+   ],
+   "visibleCancelHit": "CANVAS",
+   "clickAfterFirstVisibleJobSeconds": 0.19359999999403954,
+   "cancelledNotice": "Skin deformation cancelled",
+   "drawn": 1,
+   "evidence": "step231.json"
+  },
+  {
+   "launch": 2,
+   "domOpened": false,
+   "clickRecipient": "agent.toggle",
+   "eventJobsRect": {
+    "x": 928.671875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 1018.015625,
+    "bottom": 797,
+    "left": 928.671875
+   },
+   "beforeJobsRect": {
+    "x": 734.71875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 824.0625,
+    "bottom": 797,
+    "left": 734.71875
+   },
+   "clickXY": [
+    1131,
+    786
+   ],
+   "visibleCancelHit": "CANVAS",
+   "clickAfterFirstVisibleJobSeconds": 0.1942999999821186,
+   "cancelledNotice": "Skin deformation cancelled",
+   "drawn": 1,
+   "evidence": "step232.json"
+  },
+  {
+   "launch": 3,
+   "domOpened": false,
+   "clickRecipient": "agent.toggle",
+   "eventJobsRect": {
+    "x": 734.71875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 824.0625,
+    "bottom": 797,
+    "left": 734.71875
+   },
+   "beforeJobsRect": {
+    "x": 1085.890625,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 1175.234375,
+    "bottom": 797,
+    "left": 1085.890625
+   },
+   "clickXY": [
+    973,
+    786
+   ],
+   "visibleCancelHit": "CANVAS",
+   "clickAfterFirstVisibleJobSeconds": 0.2275,
+   "cancelledNotice": "Skin deformation cancelled",
+   "drawn": 1,
+   "evidence": "step233.json"
+  },
+  {
+   "launch": 4,
+   "domOpened": false,
+   "clickRecipient": "agent.toggle",
+   "eventJobsRect": {
+    "x": 734.71875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 824.0625,
+    "bottom": 797,
+    "left": 734.71875
+   },
+   "beforeJobsRect": {
+    "x": 1085.890625,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 1175.234375,
+    "bottom": 797,
+    "left": 1085.890625
+   },
+   "clickXY": [
+    973,
+    786
+   ],
+   "visibleCancelHit": "CANVAS",
+   "clickAfterFirstVisibleJobSeconds": 0.21109999999403953,
+   "cancelledNotice": "Skin deformation cancelled",
+   "drawn": 1,
+   "evidence": "step234.json"
+  },
+  {
+   "launch": 5,
+   "domOpened": true,
+   "clickRecipient": "status.jobs",
+   "eventJobsRect": {
+    "x": 734.71875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 824.0625,
+    "bottom": 797,
+    "left": 734.71875
+   },
+   "beforeJobsRect": {
+    "x": 928.671875,
+    "y": 775,
+    "width": 89.34375,
+    "height": 22,
+    "top": 775,
+    "right": 1018.015625,
+    "bottom": 797,
+    "left": 928.671875
+   },
+   "clickXY": [
+    779,
+    786
+   ],
+   "visibleCancelHit": "CANVAS",
+   "clickAfterFirstVisibleJobSeconds": 0.19590000000596047,
+   "cancelledNotice": "Skin deformation cancelled",
+   "drawn": 1,
+   "evidence": "step235.json"
+  }
+ ],
+ "domOpened": 1,
+ "visibleOpened": 0
+}

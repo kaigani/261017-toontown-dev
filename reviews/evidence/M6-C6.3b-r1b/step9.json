@@ -1,0 +1,1021 @@
+{
+ "step": 9,
+ "checks": [
+  {
+   "label": "initial",
+   "rig": {
+    "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+    "boneGroupId": "el_01K7JJN8019RZJFKDCQZHARKCQ",
+    "skinGroupId": "el_01K7JJN802BMP3NK34DAEHB7Y3",
+    "skinIds": [
+     "el_01K7JJN800VER0XNF9MZJ71PV0"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800RJXD502K44PZEMBN",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800A5B12GQY0KWWR6BH",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-b1ac21",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:09.052Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-b1ac21",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:09.159Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800RJXD502K44PZEMBN"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone",
+     "tag": "DIV",
+     "title": ""
+    },
+    {
+     "id": "properties.element.name",
+     "tag": "SPAN",
+     "text": "Hand",
+     "title": ""
+    },
+    {
+     "id": "properties.element.start",
+     "tag": "SPAN",
+     "text": "1",
+     "title": ""
+    },
+    {
+     "id": "properties.element.duration",
+     "tag": "SPAN",
+     "text": "48",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.mode",
+     "tag": "P",
+     "text": "At frame 1",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.length",
+     "tag": "INPUT",
+     "text": "",
+     "value": "2",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.rotation",
+     "tag": "INPUT",
+     "text": "",
+     "value": "40",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influence",
+     "tag": "FIELDSET",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType",
+     "tag": "SELECT",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.infinite",
+     "tag": "OPTION",
+     "text": "Infinite",
+     "value": "infinite",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.influenceType.elliptical",
+     "tag": "OPTION",
+     "text": "Elliptical",
+     "value": "elliptical",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.lengthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "1.5",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.widthRadius",
+     "tag": "INPUT",
+     "text": "",
+     "value": "0.7",
+     "disabled": false,
+     "checked": false,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.region",
+     "tag": "SPAN",
+     "text": "None",
+     "title": ""
+    },
+    {
+     "id": "properties.bone.regionClear",
+     "tag": "BUTTON",
+     "text": "Clear",
+     "value": "",
+     "disabled": true,
+     "title": ""
+    },
+    {
+     "id": "properties.bone.functionEditor",
+     "tag": "BUTTON",
+     "text": "Function editor\u2026",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800DWREN8W87KXT4A0D",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800ANNNH5S1S7PGH91E#skin:el_01K7JJN800VER0XNF9MZJ71PV0",
+      "rev": 5,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800ANNNH5S1S7PGH91E#skin:el_01K7JJN800VER0XNF9MZJ71PV0: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN800VER0XNF9MZJ71PV0` is now at stamp 91b8a0c1fbf49cdd\",\"details\":{\"elementId\":\"el_01K7JJN800VER0XNF9MZJ71PV0\",\"stamp\":\"91b8a0c1fbf49cdd\"}}"
+    ],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -22.99999999999997
+     ],
+     [
+      736,
+      355
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "root": [
+       232.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN800RJXD502K44PZEMBN",
+      "root": [
+       344.00000000000006,
+       166.00000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       94.00778771510761
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN800A5B12GQY0KWWR6BH",
+      "root": [
+       400.00000000000006,
+       238.80000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       219.86670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 15995384,
+    "lastError": null
+   }
+  },
+  {
+   "label": "final",
+   "rig": {
+    "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+    "boneGroupId": "el_01K7JJN8019RZJFKDCQZHARKCQ",
+    "skinGroupId": "el_01K7JJN802BMP3NK34DAEHB7Y3",
+    "skinIds": [
+     "el_01K7JJN800VER0XNF9MZJ71PV0"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800RJXD502K44PZEMBN",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 40.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.532088886237956,
+        "y": 1.2855752193730785
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800A5B12GQY0KWWR6BH",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 25.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.72504622962932,
+        "y": -0.9619053906074404
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": []
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 20.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-b1ac21",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:09.052Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-b1ac21",
+      "agentName": "mcp",
+      "time": "2026-12-13T15:22:09.159Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800RJXD502K44PZEMBN"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "fields": [
+    {
+     "id": "properties.page.toolOptions",
+     "tag": "BUTTON",
+     "text": "Tool options",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.pen",
+     "tag": "BUTTON",
+     "text": "Pen",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.drawing",
+     "tag": "BUTTON",
+     "text": "Drawing",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.element",
+     "tag": "BUTTON",
+     "text": "Element",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.cells",
+     "tag": "BUTTON",
+     "text": "Cells",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    },
+    {
+     "id": "properties.page.motionPoint",
+     "tag": "BUTTON",
+     "text": "Motion point",
+     "value": "",
+     "disabled": false,
+     "title": ""
+    }
+   ],
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800DWREN8W87KXT4A0D",
+      "rev": 8,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800ANNNH5S1S7PGH91E#skin:el_01K7JJN800VER0XNF9MZJ71PV0",
+      "rev": 5,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      64.00000000000006,
+      -10.499999999999972
+     ],
+     [
+      736,
+      367.5
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN8005CBAA8CSV44TPYTR",
+      "root": [
+       232.00000000000006,
+       178.50000000000003
+      ],
+      "tip": [
+       344.00000000000006,
+       178.50000000000003
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN800RJXD502K44PZEMBN",
+      "root": [
+       344.00000000000006,
+       178.50000000000003
+      ],
+      "tip": [
+       429.79697762932557,
+       106.50778771510761
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8009A2RXWTT20RHQEV6",
+      "boneId": "el_01K7JJN800A5B12GQY0KWWR6BH",
+      "root": [
+       400.00000000000006,
+       251.30000000000004
+      ],
+      "tip": [
+       440.6025888592419,
+       232.36670187401668
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 17195384,
+    "lastError": null
+   }
+  }
+ ],
+ "dpr": 1,
+ "dpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN800VER0XNF9MZJ71PV0",
+  "Background": "el_01K7JJN8001DWFJBYCRBRE381S",
+  "sk": "el_01K7JJN8009A2RXWTT20RHQEV6",
+  "Arm": "el_01K7JJN8005CBAA8CSV44TPYTR",
+  "Hand": "el_01K7JJN800RJXD502K44PZEMBN",
+  "Leg": "el_01K7JJN800A5B12GQY0KWWR6BH"
+ },
+ "editor": {
+  "nodeId": "el_01K7JJN800RJXD502K44PZEMBN",
+  "channel": "rotation",
+  "projection": "",
+  "selectedFrames": [],
+  "syncFrame": false,
+  "view": {
+   "grid": true,
+   "zoomX": 1.0,
+   "zoomY": 1.0,
+   "showPanel": true,
+   "showToolbars": true,
+   "panelSide": "left"
+  }
+ },
+ "editorFields": [
+  {
+   "id": "functionEditor",
+   "tag": "DIV",
+   "title": ""
+  },
+  {
+   "id": "functionEditor.header",
+   "tag": "SPAN",
+   "text": "rotation \u2014 Hand",
+   "title": ""
+  },
+  {
+   "id": "functionEditor.showToolbars",
+   "tag": "BUTTON",
+   "text": "Tool bars",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.tool.select",
+   "tag": "BUTTON",
+   "text": "Select",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.tool.pan",
+   "tag": "BUTTON",
+   "text": "Pan",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.channel",
+   "tag": "SELECT",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.channel.rotation",
+   "tag": "OPTION",
+   "text": "rotation",
+   "value": "rotation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.channel.bone.length",
+   "tag": "OPTION",
+   "text": "length",
+   "value": "bone.length",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.curveType",
+   "tag": "SELECT",
+   "value": "interpolation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.curveType.spline",
+   "tag": "OPTION",
+   "text": "spline",
+   "value": "spline",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.curveType.interpolation",
+   "tag": "OPTION",
+   "text": "interpolation",
+   "value": "interpolation",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.curveType.velocityBased",
+   "tag": "OPTION",
+   "text": "velocityBased",
+   "value": "velocityBased",
+   "disabled": true,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.grid",
+   "tag": "BUTTON",
+   "text": "Grid",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.fit",
+   "tag": "BUTTON",
+   "text": "Fit",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.zoomX.in",
+   "tag": "BUTTON",
+   "text": "Frames +",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.zoomX.out",
+   "tag": "BUTTON",
+   "text": "Frames \u2212",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.zoomY.in",
+   "tag": "BUTTON",
+   "text": "Values +",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.zoomY.out",
+   "tag": "BUTTON",
+   "text": "Values \u2212",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.addKey",
+   "tag": "BUTTON",
+   "text": "Add key",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.deleteKey",
+   "tag": "BUTTON",
+   "text": "Delete key",
+   "value": "",
+   "disabled": true,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.syncFrame",
+   "tag": "INPUT",
+   "text": "",
+   "value": "on",
+   "disabled": false,
+   "checked": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.reshapePreset",
+   "tag": "SELECT",
+   "value": "constant",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.reshape",
+   "tag": "BUTTON",
+   "text": "Reshape",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.showPanel",
+   "tag": "BUTTON",
+   "text": "Editing panel",
+   "value": "",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.panelSide",
+   "tag": "SELECT",
+   "value": "left",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.panelSide.left",
+   "tag": "OPTION",
+   "text": "left",
+   "value": "left",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.panelSide.right",
+   "tag": "OPTION",
+   "text": "right",
+   "value": "right",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.panelSide.top",
+   "tag": "OPTION",
+   "text": "top",
+   "value": "top",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.panelSide.bottom",
+   "tag": "OPTION",
+   "text": "bottom",
+   "value": "bottom",
+   "disabled": false,
+   "title": ""
+  },
+  {
+   "id": "functionEditor.plot",
+   "tag": "CANVAS",
+   "text": "",
+   "title": ""
+  },
+  {
+   "id": "functionEditor.readout",
+   "tag": "DIV",
+   "text": "",
+   "title": ""
+  }
+ ],
+ "captures": [
+  "step9-function-editor.png"
+ ]
+}
