@@ -106,7 +106,8 @@ describe('the scene answer, form 1.1 (§11)', () => {
     'R24-skeleton-d.json': 'skeletons/0/d: not a non-empty array',
     'R25-skin-stamp.json': 'entries/0/skin/stamp: not 16 lower-case hexadecimal digits',
     'R25-skin-state.json': 'entries/0/skin/state: unknown done',
-    'R25-skin-ready-matrix.json': 'entries/0/matrix: a ready skin entry has no matrix',
+    // F-127 item 6: a skin entry keeps its matrix in every state, so a payload that cannot be loaded is drawn undeformed.
+    'R25-skin-ready-no-matrix.json': 'entries/0/matrix',
     'R25-skin-ready-skeleton.json': "a ready skin's skeleton is not in skeletons",
     'R25-skin-pending-matrix.json': 'entries/0/matrix',
     'R26-skin-form.json': 'entries/0/skin: only in a Camera view answer of form 1.9 or later',
@@ -185,7 +186,7 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     expect(() => parseSceneAnswer(two)).toThrow('more than one rotation handle');
   });
 
-  it('form 1.9 names a skin entry and its skeleton (§19.1): a ready entry has no matrix, a pending one keeps it', () => {
+  it('form 1.9 names a skin entry and its skeleton (§19.1): every skin entry keeps its matrix (F-127 item 6)', () => {
     const s = parseSceneAnswer(load('valid', 'camera-1.9-skin.json')).scene;
     expect(s.entries[0]?.skin).toEqual({
       skeletonId: 'el_01K7SKE1ET0N00000000000000',
@@ -194,14 +195,26 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       // The parser copies the skeleton's plane onto the ready entry: its deformed vertices are drawn through it.
       plane: s.skeletons?.[0]?.plane,
     });
-    expect(s.entries[0]?.matrix).toBeUndefined();
+    // The undeformed placement, drawn while the payload loads or after it failed (§19.2).
+    expect(s.entries[0]?.matrix).toEqual([1.2, 0, 0, -1.2, 400, 500]);
     expect(entryMatrix(s.entries[0] ?? {})).toEqual(s.skeletons?.[0]?.plane);
     expect(residentKey(s.entries[0] ?? { drawingId: '', outline: false })).toMatch(/#skin:el_/);
+    // The canvas model's choice wins: the drawing's own TTRD through the matrix.
+    const e = s.entries[0];
+    if (!e?.matrix) throw new Error('no entry');
+    const rigid = { ...e, drawn: { key: e.drawingId, matrix: e.matrix } };
+    expect(residentKey(rigid)).toBe(e.drawingId);
+    expect(entryMatrix(rigid)).toEqual(e.matrix);
     expect(s.skeletons?.[0]?.d).toHaveLength(2);
     const p = parseSceneAnswer(load('valid', 'camera-1.9-skin-pending.json')).scene;
     expect(p.entries[0]?.skin?.state).toBe('pending');
     expect(p.entries[0]?.matrix).toBeDefined();
+    expect(residentKey(p.entries[0] ?? { drawingId: '', outline: false })).toBe(p.entries[0]?.drawingId);
     expect(p.skeletons ?? null).toBeNull();
+    const big = parseSceneAnswer(load('valid', 'camera-1.9-skin-too-large.json')).scene;
+    expect(big.entries[0]?.skin?.state).toBe('tooLarge');
+    expect(entryMatrix(big.entries[0] ?? {})).toEqual(p.entries[0]?.matrix);
+    expect(residentKey(big.entries[0] ?? { drawingId: '', outline: false })).toBe(big.entries[0]?.drawingId);
   });
 
   it('form 1.9 reads the bone overlay (§19.6): each skeleton with its colour, bones, root marker and zones', () => {

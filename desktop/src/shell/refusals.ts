@@ -40,6 +40,11 @@ export const REFUSALS: ReadonlySet<string> = new Set([
   'anim.pegOnlyNoPeg',
   'command.notImplemented',
   'anim.valueOutOfRange',
+  // A refused bone gesture says why (C6.3 fix pass, ruling F-131 item 7): a Bone parent drop that would make a cycle
+  // (05 line 977), a skin edit while its weights are computed (F-93), a chained bone's root moved.
+  'anim.hierarchyCycle',
+  'anim.busyDeforming',
+  'anim.boneChained',
 ]);
 
 /** A refusal as the window receives it: an envelope's `error`, or a host error of the key dispatch. */

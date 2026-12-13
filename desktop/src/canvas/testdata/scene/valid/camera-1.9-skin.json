@@ -26,6 +26,14 @@
         "shade": false,
         "outline": false,
         "elementId": "el_01K742SG12CTMHXEB7TY99G4XV",
+        "matrix": [
+          1.2,
+          0.0,
+          0.0,
+          -1.2,
+          400.0,
+          500.0
+        ],
         "skin": {
           "skeletonId": "el_01K7SKE1ET0N00000000000000",
           "stamp": "0f1e2d3c4b5a6978",

@@ -88,7 +88,7 @@ fn a_click_with_any_bone_tool_selects_the_bone() {
         let sent = click(&h, body, &[]);
         assert_eq!(sent.len(), 1, "{tool}: {sent:?}");
         assert_eq!(sent[0]["commandId"], "edit.selection.set", "{tool}: {sent:?}");
-        assert_eq!(selection(&h), [arm.clone()], "{tool}: the click replaces the selection with the bone");
+        assert_eq!(selection(&h), std::slice::from_ref(&arm), "{tool}: the click replaces the selection with the bone");
         assert_eq!(steps(&h), before, "{tool}: a selection is no undo step");
         assert_eq!(ok(&h, "anim.hierarchy.get", json!({})), tree, "{tool}: nothing created");
         // The extend modifier toggles: Bob added back, then the Arm taken out.
@@ -100,11 +100,15 @@ fn a_click_with_any_bone_tool_selects_the_bone() {
         want.sort();
         assert_eq!(both, want, "{tool}: the extend modifier adds the bone");
         click(&h, tip, &["shift"]);
-        assert_eq!(selection(&h), [bob.clone()], "{tool}: the extend modifier on a selected bone removes it");
+        assert_eq!(
+            selection(&h),
+            std::slice::from_ref(&bob),
+            "{tool}: the extend modifier on a selected bone removes it"
+        );
         // Empty space: with the extend modifier nothing; without it, the selection cleared.
         let far = (5.0, 5.0);
         assert!(click(&h, far, &["shift"]).is_empty(), "{tool}: an extended click in empty space sends nothing");
-        assert_eq!(selection(&h), [bob.clone()], "{tool}");
+        assert_eq!(selection(&h), std::slice::from_ref(&bob), "{tool}");
         click(&h, far, &[]);
         assert!(selection(&h).is_empty(), "{tool}: a click in empty space clears the selection");
         assert_eq!(steps(&h), before, "{tool}: still no undo step");

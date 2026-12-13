@@ -1,5 +1,6 @@
-// A skin element's deformable geometry, TTSK 1.x (M6 C6.3b; `docs/canvas-format.md` §18, the single source this
-// decoder and Rust's `tt_render::skin` follow): the decoder, refusing a payload with the first rule S1-S10 (or TTRD's
+// A skin element's deformable geometry, TTSK 2.0 (M6 C6.3b; `docs/canvas-format.md` §18, the single source this
+// decoder and Rust's `tt_render::skin` follow; 2.0's sparse, bounded weights: ruling F-127): the decoder, refusing a
+// payload with the first rule S1-S12 (or TTRD's
 // V4-V9 for its colour table and records) it breaks, and the deformation the Camera view draws each skin entry with
 // (§19.1: each vertex p at `plane · Σ_i w_i · D_i · p`, or `plane · p` when every weight is zero; design note 13 §4).
 // The window deforms; it does not tessellate, sample curves or compute weights.
@@ -15,12 +16,14 @@ import {
 import type { Matrix } from './scene';
 
 export const SKIN_MAGIC = 'TTSK';
-export const SKIN_MAJOR = 1;
+export const SKIN_MAJOR = 2;
 export const SKIN_HEADER_LEN = 152;
 /** A gradient record's flags bit 0 (TTSK 1.1; 03 §7.5): the fill keeps its undeformed mapping (rigid). */
 export const RECORD_RIGID_FILL = 1;
+/** The most weights a payload lists (§18.6; rule S12): 2^23. */
+export const MAX_WEIGHTS = 8_388_608;
 
-export type SkinRule = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8' | 'S9' | 'S10';
+export type SkinRule = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8' | 'S9' | 'S10' | 'S11' | 'S12';
 
 /** A refusal naming the validation rule of §18.4. */
 export class SkinFormatError extends Error {
@@ -54,8 +57,11 @@ export interface DecodedSkin {
   records: DecodedRecord[];
   /** Each record's flags word (bit 0 of a gradient: the rigid fill). */
   recordFlags: number[];
-  /** `vertexCount × boneCount` weights, vertex by vertex, bone by bone. */
-  weights: Float32Array;
+  /** The weights, sparse (§18.3): vertex v lists bone `weightBone[k]` with `weightValue[k]` for k in
+   *  `weightStart[v]` … `weightStart[v + 1]`, bones increasing, every value in (0, 1]. */
+  weightStart: Uint32Array;
+  weightBone: Uint32Array;
+  weightValue: Float32Array;
   byteLength: number;
 }
 
@@ -83,7 +89,7 @@ export function decodeSkin(payload: ArrayBuffer | Uint8Array): DecodedSkin {
     );
   const headerLen = view.getUint16(8, true);
   if (headerLen !== SKIN_HEADER_LEN)
-    throw new SkinFormatError('S3', `header length ${headerLen}; 1.x headers are ${SKIN_HEADER_LEN} bytes`);
+    throw new SkinFormatError('S3', `header length ${headerLen}; 2.x headers are ${SKIN_HEADER_LEN} bytes`);
   // 4: the header in offset order.
   const quality = view.getUint8(10);
   if (quality > 3) throw new SkinFormatError('S8', `vector quality ${quality}`);
@@ -118,30 +124,45 @@ export function decodeSkin(payload: ArrayBuffer | Uint8Array): DecodedSkin {
   const held = body.records.reduce((n, r) => n + (r.kind === 'bitmap' ? 0 : r.vertexCount), 0);
   if (held !== vertexCount)
     throw new SkinFormatError('S4', `a vertex count of ${vertexCount}; the records hold ${held}`);
-  // 7: the weights.
-  const want = vertexCount * boneCount * 4;
-  if (len - body.end !== want)
-    throw new SkinFormatError(
-      'S5',
-      `${len - body.end} bytes of weights; ${vertexCount} × ${boneCount} need ${want}`,
-    );
-  const weights = new Float32Array(vertexCount * boneCount);
-  for (let i = 0; i < weights.length; i++) {
-    const w = view.getFloat32(body.end + i * 4, true);
-    if (!Number.isFinite(w) || w < 0 || w > 1) throw new SkinFormatError('S9', `weight ${i} is ${w}`);
-    weights[i] = w;
-  }
+  // 7: the weights, vertex by vertex: a count (S5 when the bytes end, S11 over the bone count, S12 when the running
+  // total passes the bound, checked before the pairs are read), then its (bone, weight) pairs (S11: a bone out of range
+  // or not above the one before; S9: a weight not in (0, 1]), summing to 1 (S6); no byte after the last vertex (S5).
+  const weightStart = new Uint32Array(vertexCount + 1);
+  const bonesOut: number[] = [];
+  const valuesOut: number[] = [];
+  let at = body.end;
   for (let v = 0; v < vertexCount; v++) {
+    weightStart[v] = bonesOut.length;
+    if (len - at < 4) throw new SkinFormatError('S5', `the weights end inside vertex ${v}'s count`);
+    const count = view.getUint32(at, true);
+    at += 4;
+    if (count > boneCount)
+      throw new SkinFormatError('S11', `vertex ${v} lists ${count} weights for ${boneCount} bones`);
+    const total = bonesOut.length + count;
+    if (total > MAX_WEIGHTS)
+      throw new SkinFormatError('S12', `${total} weights by vertex ${v}, over the bound of ${MAX_WEIGHTS}`);
+    if (len - at < count * 8) throw new SkinFormatError('S5', `the weights end inside vertex ${v}'s pairs`);
+    // The sum in f32, as the encoder's and Rust's decoder's.
     let sum = 0;
-    let any = false;
-    for (let b = 0; b < boneCount; b++) {
-      const w = weights[v * boneCount + b] ?? 0;
-      sum += w;
-      if (w !== 0) any = true;
+    let last = -1;
+    for (let k = 0; k < count; k++) {
+      const bone = view.getUint32(at + k * 8, true);
+      const w = view.getFloat32(at + k * 8 + 4, true);
+      if (bone >= boneCount || bone <= last)
+        throw new SkinFormatError('S11', `vertex ${v} lists bone ${bone} out of range or out of order`);
+      if (!Number.isFinite(w) || !(w > 0) || w > 1)
+        throw new SkinFormatError('S9', `vertex ${v} lists a weight of ${w}`);
+      last = bone;
+      sum = Math.fround(sum + w);
+      bonesOut.push(bone);
+      valuesOut.push(w);
     }
-    if (any && Math.abs(sum - 1) > 1e-5)
-      throw new SkinFormatError('S6', `vertex ${v}'s weights sum to ${sum}, neither 1 nor all zero`);
+    at += count * 8;
+    if (count > 0 && Math.abs(sum - 1) > 1e-5)
+      throw new SkinFormatError('S6', `vertex ${v}'s weights sum to ${sum}`);
   }
+  weightStart[vertexCount] = bonesOut.length;
+  if (at !== len) throw new SkinFormatError('S5', `${len - at} bytes after the last vertex's weights`);
   return {
     generation,
     rev,
@@ -156,7 +177,9 @@ export function decodeSkin(payload: ArrayBuffer | Uint8Array): DecodedSkin {
     slots: body.slots,
     records: body.records,
     recordFlags: body.recordFlags,
-    weights,
+    weightStart,
+    weightBone: Uint32Array.from(bonesOut),
+    weightValue: Float32Array.from(valuesOut),
     byteLength: len,
   };
 }
@@ -187,27 +210,13 @@ export function prepareSkin(skin: DecodedSkin): PreparedSkin {
       rest[at * 2 + 1] = dv.getFloat32(i * VERTEX_LEN + 4, true);
     }
   }
-  const start = new Uint32Array(n + 1);
-  const bones: number[] = [];
-  const weights: number[] = [];
-  for (let v = 0; v < n; v++) {
-    start[v] = bones.length;
-    for (let b = 0; b < nb; b++) {
-      const w = skin.weights[v * nb + b] ?? 0;
-      if (w !== 0) {
-        bones.push(b);
-        weights.push(w);
-      }
-    }
-  }
-  start[n] = bones.length;
   return {
     vertexCount: n,
     boneCount: nb,
     rest,
-    start,
-    bone: Uint32Array.from(bones),
-    weight: Float64Array.from(weights),
+    start: skin.weightStart,
+    bone: skin.weightBone,
+    weight: Float64Array.from(skin.weightValue),
   };
 }
 

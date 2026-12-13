@@ -97,6 +97,8 @@ describe('M0 diagnostics gating (C0.4)', () => {
       // M6 C6.2b (design note 10 §2): the animation window's kernel reads.
       'function_plot',
       'scene_path_preview',
+      // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
+      'scene_bone_preview',
       'record_dots',
       'motion_points',
     ]);

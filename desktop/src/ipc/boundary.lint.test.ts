@@ -51,6 +51,9 @@ const GLOBAL = ['__TAURI', '__'].join('');
 const INTERNALS = ['__TAURI', '_INTERNALS__'].join('');
 const DIRECT = `import { invoke } from '${TAURI}';\nexport const f = () => invoke('app_info');\n`;
 const T = 120_000;
+/** The whole committed tree is linted at once: the work grows with the tree (152 s on a macOS runner in run
+ * 49129521391, against 36-117 s for the whole file before), so it has its own limit. */
+const TREE = 300_000;
 
 const BYPASSES: Record<string, string> = {
   'static import': DIRECT,
@@ -267,7 +270,7 @@ describe('IPC boundary lint: accepted forms', () => {
       const hits = results.flatMap((r) => boundaryHits(r).map((id) => `${r.filePath}: ${id}`));
       expect(hits).toEqual([]);
     },
-    T,
+    TREE,
   );
 });
 

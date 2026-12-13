@@ -48,7 +48,7 @@ fn folded(h: &ExecutorHandle, colour: &str) -> (Vec<Value>, Vec<Value>, Img) {
             .to_owned();
     for b in [&arm, &hand] {
         ok(
-            &h,
+            h,
             "anim.bone.influence.set",
             json!({"boneId": b, "type": "elliptical", "lengthRadius": 1.6, "widthRadius": 1.6}),
         );

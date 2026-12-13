@@ -207,4 +207,16 @@ describe('the scene views’ refusals on the status line (C6.1b round 1: rulings
       ),
     ).toBe(`${commandLabel('anim.transform.set')}: The value is from -89 to 89.`);
   });
+
+  it('a refused bone gesture says why (C6.3 fix pass, ruling F-131 item 7; live A step 14)', () => {
+    for (const [code, message] of [
+      ['anim.hierarchyCycle', 'a bone cannot become a child of its own descendant'],
+      ['anim.busyDeforming', "the skin's weights are being computed; try again when they are"],
+      ['anim.boneChained', "a chained bone's root is its parent's tip"],
+    ] as const) {
+      expect(refusalLine({ code, message }, 'tool:boneParent'), code).toBe(
+        `${commandLabel('tool:boneParent')}: ${message}`,
+      );
+    }
+  });
 });

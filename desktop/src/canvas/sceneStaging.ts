@@ -153,7 +153,7 @@ export interface StagingSkeleton {
 }
 
 /** R27 (form 1.9, §19.6): `staging.bones`. */
-function bonesOf(v: unknown): StagingSkeleton[] {
+export function bonesOf(v: unknown): StagingSkeleton[] {
   if (v === undefined || v === null) return [];
   return arr(v, 'staging/bones').map((k, i) => {
     const at = `staging/bones/${String(i)}`;
@@ -391,7 +391,7 @@ const HANDLE_KINDS = new Set(['corner', 'side', 'skew']);
 const BONE_HANDLE_KINDS = new Set(['boneRoot', 'boneTip', 'zoneLength', 'zoneWidth', 'regionVertex']);
 
 /** R12, R20, R23: the furniture; `rotation` (form 1.8) admits the Record tool's rotation handle. */
-function furnitureOf(v: unknown, rotation = false, bones = false): StagingFurniture | null {
+export function furnitureOf(v: unknown, rotation = false, bones = false): StagingFurniture | null {
   if (v === null) return null;
   const o = rec(v, 'staging/furniture');
   // R20 (§14.1): `corners` (a Top or Side answer, plane units) or `box` (view pixels), never both; the scene's parse

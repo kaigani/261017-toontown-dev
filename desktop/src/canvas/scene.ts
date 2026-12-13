@@ -39,11 +39,16 @@ export interface SceneEntry {
   outline: boolean;
   /** Camera view: the element this occurrence draws (§11.3). */
   elementId?: string;
-  /** Camera view: drawing units → camera output pixels, the final renderer's plane matrix (§11.3); absent for a skin
-   *  entry in state `ready` (form 1.9, §19.1), drawn through its skeleton. */
+  /** Camera view: drawing units → camera output pixels, the final renderer's plane matrix (§11.3); a skin entry's too,
+   *  in every state (its undeformed placement, form 1.9 as amended by F-127 item 6, §19.1). */
   matrix?: Matrix;
   /** Form 1.9 (§19.1): the entry is drawn deformed from its TTSK payload. */
   skin?: SceneSkin;
+  /** The canvas model's choice for a ready skin entry (never on the wire; §19.2): the resident it draws and the matrix
+   *  it draws it through. The payload of the entry's stamp through the skeleton's plane; a payload of an earlier stamp
+   *  still held, with its own last matrices (F-130 item 1: never deformed by another stamp's D_i); or, while the payload
+   *  loads or after it failed, the drawing's TTRD through `matrix`, undeformed. */
+  drawn?: { key: string; matrix: Matrix };
 }
 
 /** A skin entry's payload key and state (form 1.9, §19.1). */
@@ -51,7 +56,7 @@ export interface SceneSkin {
   skeletonId: string;
   /** 16 lower-case hexadecimal digits. */
   stamp: string;
-  state: 'ready' | 'pending' | 'cancelled';
+  state: 'ready' | 'pending' | 'cancelled' | 'tooLarge';
   /** A ready entry's skeleton plane (the parser copies it from `skeletons`): its deformed vertices, the skeleton's
    *  drawing units, are drawn through it (§19.1). */
   plane?: Matrix;
@@ -544,23 +549,18 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       throw new TypeError(`entries/${String(i)}/role: ${role} is not a Camera view role`);
     const tint = o['tint'];
     const at = `entries/${String(i)}`;
-    // R4 (Camera view: every occurrence names its element and matrix, but a ready skin entry, R25) and R6 (Drawing
-    // view: no matrix).
+    // R4 (Camera view: every occurrence names its element and matrix, a skin entry's in every state, R25) and R6
+    // (Drawing view: no matrix).
     let occurrence: { elementId?: string; matrix?: Matrix; skin?: SceneSkin } = {};
     const skin = skinOf(o['skin'], at, camera, formMinor(sceneForm), skeletons);
     if (camera) {
       const id = str(o['elementId'], `${at}/elementId`);
       if (id === '') throw new TypeError(`${at}/elementId: empty`);
-      if (skin?.state === 'ready') {
-        if (o['matrix'] !== undefined) throw new TypeError(`${at}/matrix: a ready skin entry has no matrix`);
-        occurrence = { elementId: id, skin };
-      } else {
-        occurrence = {
-          elementId: id,
-          matrix: matrixOf(o['matrix'], `${at}/matrix`),
-          ...(skin ? { skin } : {}),
-        };
-      }
+      occurrence = {
+        elementId: id,
+        matrix: matrixOf(o['matrix'], `${at}/matrix`),
+        ...(skin ? { skin } : {}),
+      };
     } else if (o['matrix'] !== undefined) {
       throw new TypeError(`${at}/matrix: a Drawing view entry has no matrix`);
     }
@@ -684,7 +684,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
 
 /** R24 and R26: `skeletons`, present only in a Camera view answer of form 1.9 or later; each a non-empty, distinct
  *  `id`, an invertible `plane` and a non-empty `d` of matrices. */
-function skeletonsOf(v: unknown, camera: boolean, minor: number): SceneSkeleton[] | null {
+export function skeletonsOf(v: unknown, camera: boolean, minor: number): SceneSkeleton[] | null {
   if (v === undefined || v === null) return null;
   if (!camera || minor < 9)
     throw new TypeError('skeletons: only in a Camera view answer of form 1.9 or later');
@@ -734,7 +734,7 @@ function skinOf(
   if (!/^[0-9a-f]{16}$/.test(stamp))
     throw new TypeError(`${at}/skin/stamp: not 16 lower-case hexadecimal digits`);
   const state = str(o['state'], `${at}/skin/state`);
-  if (state !== 'ready' && state !== 'pending' && state !== 'cancelled')
+  if (state !== 'ready' && state !== 'pending' && state !== 'cancelled' && state !== 'tooLarge')
     throw new TypeError(`${at}/skin/state: unknown ${state}`);
   const k = (skeletons ?? []).find((x) => x.id === skeletonId);
   if (state === 'ready' && !k)
@@ -742,26 +742,47 @@ function skinOf(
   return { skeletonId, stamp, state, ...(state === 'ready' && k ? { plane: k.plane } : {}) };
 }
 
-/** The resident key of an entry: the drawing, and its outline-only form apart (02 §10.2); a ready skin entry's TTSK
- *  payload apart again, per element (§19.1: each skin element deforms its drawing by its own weights). */
-export function residentKey(e: Pick<SceneEntry, 'drawingId' | 'outline' | 'skin' | 'elementId'>): string {
-  if (e.outline) return `${e.drawingId}#outline`;
-  return e.skin?.state === 'ready' ? `${e.drawingId}#skin:${e.elementId ?? ''}` : e.drawingId;
+/** A skin entry's TTSK resident key: its drawing's, per element (§19.1: each skin element deforms its drawing by its
+ *  own weights). */
+export function skinKey(e: Pick<SceneEntry, 'drawingId' | 'elementId'>): string {
+  return `${e.drawingId}#skin:${e.elementId ?? ''}`;
 }
 
-/** The view's notice line for its skin entries (form 1.9, §19.2; F-93): "Deforming the skin…" while any is pending,
- *  "Skin deformation cancelled" while any is cancelled and none pending, else none. */
-export function skinNotice(scene: Pick<Scene, 'entries'> | null): string | null {
+/** The resident key an entry is drawn from: the canvas model's choice for a ready skin entry (`drawn`); else the
+ *  drawing, its outline-only form apart (02 §10.2), a ready skin entry's TTSK payload apart again ([`skinKey`]). */
+export function residentKey(
+  e: Pick<SceneEntry, 'drawingId' | 'outline' | 'skin' | 'elementId' | 'drawn'>,
+): string {
+  if (e.outline) return `${e.drawingId}#outline`;
+  if (e.drawn) return e.drawn.key;
+  return e.skin?.state === 'ready' ? skinKey(e) : e.drawingId;
+}
+
+export const NOTICE_PENDING = 'Deforming the skin…';
+export const NOTICE_TOO_LARGE = 'Skin too large to deform (over 8,388,608 bone weights): drawn undeformed';
+export const NOTICE_FAILED = 'Skin could not be loaded: drawn undeformed';
+export const NOTICE_CANCELLED = 'Skin deformation cancelled';
+
+/** The view's notice line for its skin entries (form 1.9, §19.2; F-93, F-127 item 3): the first that applies of a
+ *  pending entry, a too-large one, one whose payload failed to load (`failed`), a cancelled one; else none. */
+export function skinNotice(
+  scene: Pick<Scene, 'entries'> | null,
+  failed: (e: SceneEntry) => boolean = () => false,
+): string | null {
   if (!scene) return null;
-  let cancelled = false;
+  let rank = 4;
   for (const e of scene.entries) {
-    if (e.skin?.state === 'pending') return 'Deforming the skin…';
-    if (e.skin?.state === 'cancelled') cancelled = true;
+    const s = e.skin?.state;
+    if (s === 'pending') return NOTICE_PENDING;
+    if (s === 'tooLarge') rank = Math.min(rank, 1);
+    else if (s === 'ready' && failed(e)) rank = Math.min(rank, 2);
+    else if (s === 'cancelled') rank = Math.min(rank, 3);
   }
-  return cancelled ? 'Skin deformation cancelled' : null;
+  return [null, NOTICE_TOO_LARGE, NOTICE_FAILED, NOTICE_CANCELLED, null][rank] ?? null;
 }
 
 /** The matrix a Camera-view entry is drawn through (camera output pixels): its own, or a ready skin's skeleton plane. */
-export function entryMatrix(e: Pick<SceneEntry, 'matrix' | 'skin'>): Matrix | undefined {
-  return e.matrix ?? e.skin?.plane;
+export function entryMatrix(e: Pick<SceneEntry, 'matrix' | 'skin' | 'drawn'>): Matrix | undefined {
+  if (e.drawn) return e.drawn.matrix;
+  return e.skin?.state === 'ready' ? (e.skin.plane ?? e.matrix) : e.matrix;
 }

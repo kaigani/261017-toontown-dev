@@ -138,6 +138,9 @@ export interface EngineApi {
   functionPlot?(request: Record<string, unknown>): Promise<unknown>;
   /** The Motion tool's drag preview (`scene_path_preview`): the path through the dragged point. */
   scenePathPreview?(request: Record<string, unknown>): Promise<unknown>;
+  /** A bone tool's drag preview (`scene_bone_preview`; ruling F-131 item 1): the bone overlay, the furniture, the skins'
+   *  stamps and the skeletons' matrices as a release at the point would show them. */
+  sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
@@ -490,6 +493,9 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async scenePathPreview(request) {
       return decode(await invoke('scene_path_preview', { ...request, generation }));
+    },
+    async sceneBonePreview(request) {
+      return decode(await invoke('scene_bone_preview', { ...request, generation }));
     },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));

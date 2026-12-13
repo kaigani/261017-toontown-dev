@@ -1,5 +1,5 @@
 // @vitest-environment node
-// TTSK 1.x (`docs/canvas-format.md` §18.5; M6 C6.3b, design note 13 §4): the window's decoder against the golden corpus
+// TTSK 2.0 (`docs/canvas-format.md` §18.5; M6 C6.3b, design note 13 §4): the window's decoder against the golden corpus
 // the Rust encoder writes byte for byte (`cargo test -p tt-render --test c63_skin`): every valid file decodes to its
 // JSON, every corrupt one is refused with exactly its rule. Then "one state, one answer": the window's deformation of a
 // kernel payload with the scene answer's D_i equals the kernel's `anim.skeleton.deform.get` at the same rest points
@@ -57,7 +57,12 @@ function asJson(d: DecodedSkin): unknown {
           };
     }),
     recordFlags: d.recordFlags,
-    weights: Array.from(d.weights),
+    weights: Array.from({ length: d.vertexCount }, (_, v) => {
+      const out: [number, number][] = [];
+      for (let k = d.weightStart[v] ?? 0; k < (d.weightStart[v + 1] ?? 0); k++)
+        out.push([d.weightBone[k] ?? 0, d.weightValue[k] ?? 0]);
+      return out;
+    }),
   };
 }
 
@@ -68,7 +73,7 @@ describe('TTSK decoder against the golden corpus (§18.5)', () => {
 
   it('refuses every corrupt file with its rule, and decodes the valid ones', () => {
     const cells = json('corrupt.json') as { file: string; rule: SkinRule | null }[];
-    expect(new Set(cells.flatMap((c) => (c.rule ? [c.rule] : []))).size).toBe(10);
+    expect(new Set(cells.flatMap((c) => (c.rule ? [c.rule] : []))).size).toBe(12);
     for (const c of cells) {
       if (c.rule === null) {
         expect(() => decodeSkin(file(c.file)), c.file).not.toThrow();
@@ -112,10 +117,13 @@ describe('the deformation (05 §13.3 step 4; §19.1)', () => {
     ];
     const out = new Float32Array(s.vertexCount * 3);
     deformSkin(s, d, out);
-    const w = decodeSkin(file('vector.ttsk')).weights;
+    // Each vertex's weights by bone, read from the corpus's JSON (the encoder's input), not from the decoder.
+    const listed = (json('vector.json') as { weights: [number, number][][] }).weights;
+    expect(listed.length).toBe(s.vertexCount);
     for (let v = 0; v < s.vertexCount; v++) {
       const [x, y] = [s.rest[v * 2] ?? 0, s.rest[v * 2 + 1] ?? 0];
-      const [w0, w1] = [w[v * 2] ?? 0, w[v * 2 + 1] ?? 0];
+      const by = new Map(listed[v] ?? []);
+      const [w0, w1] = [by.get(0) ?? 0, by.get(1) ?? 0];
       const want = w0 + w1 === 0 ? [x, y] : [w0 * (x + 10) + w1 * 2 * x, w0 * y + w1 * y];
       expect(out[v * 3], `vertex ${v} x`).toBeCloseTo(want[0] ?? 0, 3);
       expect(out[v * 3 + 1], `vertex ${v} y`).toBeCloseTo(want[1] ?? 0, 3);

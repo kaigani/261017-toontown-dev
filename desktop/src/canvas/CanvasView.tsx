@@ -43,6 +43,7 @@ import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
 import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
+import { bonePreviewOf, isBoneGrab, withBonePreview, type BonePreview } from './bonePreview';
 import {
   isRecordPress,
   recordDotsOf,
@@ -230,6 +231,11 @@ export function CanvasView({
     // The Record tool's dots (design note 10 §6): one per frame the release would key, read with the samples so far.
     let recordOverlay: ViewTris | null = null;
     let recordAsk: LatestAsk<RecordSample[], unknown> | null = null;
+    // A bone tool's drag (design note 13 §11; ruling F-131 item 1): the bone overlay, its furniture and the held skins
+    // follow the pointer through `scene_bone_preview`, one read in flight, the newest point wins; dropped with the
+    // preview (Escape restores the answer's state; a release keeps it until the committed answer is drawn).
+    let bonePreview: BonePreview | null = null;
+    let boneAsk: LatestAsk<[number, number, string[]], unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
     // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
@@ -462,6 +468,13 @@ export function CanvasView({
       recordAsk = null;
       if (recordOverlay) viewVersion++;
       recordOverlay = null;
+      boneAsk?.stop();
+      boneAsk = null;
+      if (bonePreview) {
+        bonePreview = null;
+        model?.previewSkins(null);
+        viewVersion++;
+      }
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -859,7 +872,8 @@ export function CanvasView({
       model.frame();
       modelVersion.current = model.version;
       const scene = model.scene;
-      const nextNotice = skinNotice(scene);
+      const m = model;
+      const nextNotice = skinNotice(scene, (e) => m.skinLoadFailed(e));
       if (nextNotice !== noticeRef.current) {
         noticeRef.current = nextNotice;
         setNotice(nextNotice);
@@ -897,7 +911,11 @@ export function CanvasView({
           // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
           // the answer (Select and Transform keep M4's, the same handles).
           // A drag's preview moves the selection's overlay and the furniture; the paths and markers stay (M6 C6.1b).
-          const st = stagingTris(camera, sceneFamily && !['select', 'transform'].includes(sceneTool), true);
+          const st = stagingTris(
+            withBonePreview(camera, bonePreview),
+            sceneFamily && !['select', 'transform'].includes(sceneTool),
+            true,
+          );
           const moving = combine(c.selection, st.moving);
           const still = combine(c.frame, st.tris);
           selection = {
@@ -1304,6 +1322,9 @@ export function CanvasView({
       // No dots answer after the release moves the frame (the drawn dots stay until the commit is drawn).
       recordAsk?.stop();
       recordAsk = null;
+      // Nor a bone preview answer: the drawn preview stays until the committed answer is drawn.
+      boneAsk?.stop();
+      boneAsk = null;
       const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
       void order.commitThenEnd(request).then((env) => {
         // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
@@ -1591,6 +1612,28 @@ export function CanvasView({
         showMotion,
         clearMotion,
       );
+    /** A bone tool's drag preview for the press `pressed` (design note 13 §11): each answer replaces the drawn bones,
+     *  furniture and skin; a refused or malformed answer keeps the last good one (the release reports a refusal). */
+    const boneAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<[number, number, string[]], unknown>(
+        async ([x, y, modifiers]) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.sceneBonePreview) return null;
+          return engine.sceneBonePreview({ view: viewId, grabId, x, y, modifiers });
+        },
+        (a) => {
+          if (a === null) return;
+          let next: BonePreview;
+          try {
+            next = bonePreviewOf(a);
+          } catch {
+            return;
+          }
+          bonePreview = next;
+          model?.previewSkins(next);
+          viewVersion++;
+        },
+      );
     /** The Record tool's dots for the press `pressed`: each answer replaces the drawn dots; a refused or malformed answer
      *  draws none (the release still records or refuses on its own). */
     const recorder = (pressed: Promise<number | null>) =>
@@ -1743,6 +1786,26 @@ export function CanvasView({
         ) {
           motionAsk ??= motionAsker(scenePress);
           motionAsk.ask([s.x, s.y]);
+        }
+        // A bone drag previews in the Camera view (the bone tools act there only, 05 line 967).
+        if (
+          previewKind === 'scene' &&
+          model?.scene?.viewType === 'camera' &&
+          isBoneGrab(pressGrab) &&
+          engine.sceneBonePreview &&
+          scenePress
+        ) {
+          boneAsk ??= boneAsker(scenePress);
+          boneAsk.ask([
+            s.x,
+            s.y,
+            [
+              ...(e.shiftKey ? ['shift'] : []),
+              ...(e.altKey ? ['alt'] : []),
+              ...(e.ctrlKey ? ['ctrl'] : []),
+              ...(e.metaKey ? ['meta'] : []),
+            ],
+          ]);
         }
         // A recording acts in the Camera view only (the Top and Side views refuse it, 05 §14.4): no dots elsewhere.
         if (

@@ -31732,6 +31732,18 @@
       ]
     },
     {
+      "command": "anim.boneChained",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
+      "command": "anim.busyDeforming",
+      "files": [
+        "desktop/src/shell/refusals.ts"
+      ]
+    },
+    {
       "command": "anim.camera.create",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
@@ -31957,6 +31969,12 @@
       "command": "anim.hierarchy.select",
       "files": [
         "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "anim.hierarchyCycle",
+      "files": [
+        "desktop/src/shell/refusals.ts"
       ]
     },
     {
