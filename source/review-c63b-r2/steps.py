@@ -157,7 +157,7 @@ async def run(env):
    await s.shot(name+'-held');s.button(False);await asyncio.sleep(.5);await s.state(name+' dropped')
   await rowdrag('Arm');await rowdrag('Leg')
  elif n==23:
-  await c('anim.bone.pose.set',{'frame':12,'bones':[{'boneId':ids['Hand'],'rotation':60}]});await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.8);await s.shot('before')
+  await c('anim.bone.pose.set',{'frame':12,'bones':[{'boneId':ids['Hand'],'rotation':45}]});await c('view.zoom.set',{'viewId':'cameraView','zoom':.35});await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':False,'showRoot':False});await c('edit.selection.set',{'context':'staging','ids':[]});await asyncio.sleep(.8);await s.shot('before')
   rec('delete',await c('anim.bone.delete',{'boneIds':[ids['Hand']],'children':'reparent'}));ids.pop('Hand');start=time.monotonic()
   for k in range(5):await s.shot('after'+str(k));rec('captureTime'+str(k),time.monotonic()-start);await asyncio.sleep(.08)
  elif n==24:
