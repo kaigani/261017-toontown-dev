@@ -46,6 +46,7 @@ async def test(t, n):
         t.cdp = D.Cdp(D.CDP_PORT)
         js = t.cdp.js
         ratio = record('dpr', js('devicePixelRatio'))
+        record('windowDpi',D.u32.GetDpiForWindow(D.front()))
         record('ids', ids)
         def rect(ident):
             return js('document.querySelector('+json.dumps('[data-tt-id="'+ident+'"]')+').getBoundingClientRect().toJSON()')
