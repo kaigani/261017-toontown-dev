@@ -49,7 +49,8 @@ export function sceneDragPreview(
   if (isBoneGrab(g)) return NONE;
   // A recording (05 §14.3): a move of the box from inside follows the pointer; a scale or rotation handle's drag shows
   // its dots only.
-  if (isRecordPress(pressTool, g)) return g?.['kind'] === 'inside' ? { affine: move(), elements: null } : NONE;
+  if (isRecordPress(pressTool, g))
+    return g?.['kind'] === 'inside' ? { affine: move(), elements: null } : NONE;
   // An element arm turns its peg's children about the peg's pivot; a peg ghost moves its child (05 lines 373-374).
   const st = scene.staging ?? null;
   if (g && st && (g['kind'] === 'arm' || g['kind'] === 'ghost')) {
@@ -82,7 +83,16 @@ export function sceneDragPreview(
     const p1 = scene.overlays?.pivots.length === 1 ? scene.overlays.pivots[0] : undefined;
     const one = p1 ? apply(scene.camera.cameraToView, p1[0], p1[1]) : null;
     return {
-      affine: sceneToolPreview(acting, f.box, f.pivot, f.circle?.centre ?? null, press.p, now, press.constrain, one),
+      affine: sceneToolPreview(
+        acting,
+        f.box,
+        f.pivot,
+        f.circle?.centre ?? null,
+        press.p,
+        now,
+        press.constrain,
+        one,
+      ),
       elements: null,
     };
   }

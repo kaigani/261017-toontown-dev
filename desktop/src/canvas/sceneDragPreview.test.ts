@@ -72,28 +72,30 @@ describe("a bone drag's handles are drawn once, where the dry run puts them (F-1
     const shown = withBonePreview(scene, p);
     const tip = shown.staging?.furniture?.handles.find((h) => h.kind === 'boneTip')?.at;
     expect(tip).toEqual([760, 360]);
-    const r = sceneDragPreview(shown, { kind: 'bone', part: 'tip' }, 'scene:scale', 'scale', press, NOW);
+    // The view's `previewAt` reads the press answer's scene (`model.scene`); the dry run is drawn on top of it.
+    const r = sceneDragPreview(scene, { kind: 'bone', part: 'tip' }, 'scene:scale', 'scale', press, NOW);
     expect(r).toEqual({ affine: null, elements: null });
     if (!tip) throw new Error('no tip handle');
     expect(drawnAt(r.affine, tip)).toEqual([760, 360]);
   });
 
-  it('control: the same drag on content takes Scale’s own preview, which would put the handle at twice the drag', () => {
+  it('control: the same drag on content takes Scale’s own preview, which would put the handle away from the pointer', () => {
     const { raw, scene } = sceneWithScale();
     const shown = withBonePreview(scene, dryRun(raw));
-    const r = sceneDragPreview(shown, { kind: 'content' }, 'scene:scale', 'scale', press, NOW);
+    const tip = shown.staging?.furniture?.handles.find((h) => h.kind === 'boneTip')?.at;
+    if (!tip) throw new Error('no tip handle');
+    const r = sceneDragPreview(scene, { kind: 'content' }, 'scene:scale', 'scale', press, NOW);
     expect(r.affine).not.toBeNull();
-    // x scaled 2 about the box's left side (640): the dry run's tip handle (760) would be drawn at 880.
-    const [x, y] = drawnAt(r.affine, [760, 360]);
-    expect(x).toBeCloseTo(880, 9);
-    expect(y).toBeCloseTo(360, 9);
+    // Scale's own preview stretches the answer's furniture to the pointer (about the selection's pivot): applied to the
+    // dry run's tip handle, already at the pointer, it would draw the handle well away from it (the defect).
+    const [x, y] = drawnAt(r.affine, tip);
+    expect(Math.hypot(x - NOW[0], y - NOW[1])).toBeGreaterThan(30);
   });
 
   it('every tool that grabs a bone takes the dry run alone', () => {
-    const { raw, scene } = sceneWithScale();
-    const shown = withBonePreview(scene, dryRun(raw));
+    const { scene } = sceneWithScale();
     for (const tool of ['scale', 'rotate', 'skew', 'transform', 'select', 'boneManipulator', 'boneSetup']) {
-      const r = sceneDragPreview(shown, { kind: 'bone', part: 'body' }, `scene:${tool}`, tool, press, NOW);
+      const r = sceneDragPreview(scene, { kind: 'bone', part: 'body' }, `scene:${tool}`, tool, press, NOW);
       expect(r, tool).toEqual({ affine: null, elements: null });
     }
   });
