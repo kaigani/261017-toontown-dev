@@ -84,6 +84,15 @@ At the start: 13 entries owned by M6 (1 by C6.1, 12 by C6.2), 18 by later milest
 - **Owned by M11 C11.1, the small items (ruling F-124):** `anim.depth.move`'s precheck grows with the selection's size,
   about 12 ms per call at 10,000 selected; c41's steady availability pass is 64 ms against its 100 ms ceiling (C6.3b
   handoff §3).
+- **Owned by M11 C11.1, the small items (ruling F-134 item 4):** a skin's preparation (its rest tessellation, design
+  note 12 §12) cannot be interrupted, and it grows worse than linearly with a dense stroke. One pencil line of 4,800
+  points at the highest quality fills as one non-zero path of 811,180 vertices in 39.0 s on the performance cores and
+  63.4 s on the efficiency cores. A Cancel during it takes effect when it returns; the window says "Cancelling…" at
+  once (F-134 item 1).
+  - **The growth** (`c63b_preparation`, one bone): 600, 1,200, 2,400 and 4,800 points take 0.31, 0.69, 3.5 and
+    39.0 s. Each doubling costs 2.2, 5.1 and 11.1 times as long, about vertices^1.75.
+  - **The plan's receipt skin** (10,095 vertices, 30 bones) prepares and weighs in 13.6 to 21.2 ms.
+  - **The fix:** divide the fill, or make the tessellator cheaper for a dense outline (C6.3b handoff r2 §10).
 
 - **Owned by M9 (ruling F-94): the skeleton motion templates.** 05 §13.7: "The application SHOULD ship ready-made
   skeleton motion templates (library, section 08) for human and animal rigs in front, side and three-quarter views,
