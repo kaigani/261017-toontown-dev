@@ -3839,7 +3839,8 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
             mk = lambda p: cmd("anim.bone.create", {"skeletonId": bone_rig["sk"], **p})  # noqa: E731
             bone_rig["arm"] = (await mk({"root": {"x": -2, "y": 0}, "tip": {"x": 0, "y": 0}})).get("boneId")
             bone_rig["hand"] = (await mk({"parentBoneId": bone_rig["arm"], "tip": {"x": 2, "y": 0}})).get("boneId")
-            bone_rig["leg"] = (await mk({"root": {"x": 0, "y": -3}, "tip": {"x": 0, "y": -1.5}})).get("boneId")
+            # Leg inside the view (a field is 160 view pixels at the view's zoom; at (0, −3) it lay below the canvas).
+            bone_rig["leg"] = (await mk({"root": {"x": 0, "y": -1.3}, "tip": {"x": 0, "y": -0.5}})).get("boneId")
             if zone:
                 await cmd("anim.bone.influence.set", {"boneId": bone_rig["arm"], "type": "elliptical",
                                                       "lengthRadius": 1.5, "widthRadius": 0.7})
@@ -4025,6 +4026,48 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "disabled": None, "family": "scene", "osOnly": True,
                  "mcpReason": "a real arrow key in the focused scene view; an agent's commands act on a locked element "
                               "by id (D-80)"})
+
+    # M6 C6.3b (design note 13 §7; 05 §13.1, §13.5): the Animation menu's skeleton items, from the current bone (Hand,
+    # selected), each by the real menu. Copy Rest Pose: Hand posed at 40 degrees (frame 1) and 60 (frame 12) first.
+    async def hand_posed():
+        await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": bone_rig["hand"], "rotation": 40}]})
+        await cmd("anim.bone.pose.set", {"frame": 12, "bones": [{"boneId": bone_rig["hand"], "rotation": 60}]})
+        await cmd("app.context.set", {"elementId": bone_rig["hand"], "frame": 1})
+
+    async def hand_poses():
+        def rot(s_):
+            b_ = next((b for b in s_.get("bones") or [] if b.get("id") == bone_rig["hand"]), {})
+            return (b_.get("current") or {}).get("rotation"), (b_.get("rest") or {}).get("rotation")
+        f1, rest = rot(await cmd("anim.skeleton.get", {"skeletonId": bone_rig["sk"], "frame": 1}))
+        f12, _ = rot(await cmd("anim.skeleton.get", {"skeletonId": bone_rig["sk"], "frame": 12}))
+        sel = await cmd("edit.selection.get", {"context": "staging"})
+        return {"f1": f1, "f12": f12, "rest": rest, "selected": sorted(sel.get("ids") or []), "sk": bone_rig["sk"]}
+
+    near = lambda x, y: x is not None and y is not None and abs(x - y) < 1e-6  # noqa: E731
+    rows.append({"name": "Animation › Select Skeleton Root (from the current bone)",
+                 "spec": f"{spec_line('anim.skeleton.root.select')}; 05 §13.1; design note 13 §7",
+                 "action": ("menu", ["Animation", "Select Skeleton Root"]),
+                 "expect": ("anim.skeleton.root.select", {}), "label": None,
+                 "setup": scene_setup(rigged("boneManipulate")), "state": hand_poses,
+                 "effect": lambda b, a, k: b["selected"] != [a["sk"]] and a["selected"] == [a["sk"]],
+                 "after": rig_gone, "disabled": None, "family": "scene"})
+    rows.append({"name": "Animation › Copy Rest Pose to Current Frame",
+                 "spec": f"{spec_line('anim.skeleton.restPose.apply')}; 05 §13.5; design note 13 §7",
+                 "action": ("menu", ["Animation", "Copy Rest Pose to Current Frame"]),
+                 "expect": ("anim.skeleton.restPose.apply", {"scope": "frame"}),
+                 "undoOf": "anim.skeleton.restPose.apply",
+                 "setup": scene_setup(rigged("boneManipulate"), hand_posed), "state": hand_poses,
+                 "effect": lambda b, a, k: (near(b["f1"], 40) and near(a["f1"], a["rest"]) and near(a["f12"], 60)),
+                 "after": rig_gone, "disabled": None, "family": "scene"})
+    rows.append({"name": "Animation › Copy Rest Pose to All Keyframes",
+                 "spec": f"{spec_line('anim.skeleton.restPose.apply')}; 05 §13.5; design note 13 §7",
+                 "action": ("menu", ["Animation", "Copy Rest Pose to All Keyframes"]),
+                 "expect": ("anim.skeleton.restPose.apply", {"scope": "allKeyframes"}),
+                 "undoOf": "anim.skeleton.restPose.apply",
+                 "setup": scene_setup(rigged("boneManipulate"), hand_posed), "state": hand_poses,
+                 "effect": lambda b, a, k: (near(b["f12"], 60) and near(a["f1"], a["rest"])
+                                            and near(a["f12"], a["rest"])),
+                 "after": rig_gone, "disabled": None, "family": "scene"})
 
     # M6 C6.2b (05 §14.3; design note 10 §6): the Record tool chosen by a real click on the Animation tools palette, then
     # a real drag from inside Ann's box in the Camera view (a recording acts there only: the Top and Side views refuse
@@ -4948,6 +4991,17 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.extend(await timeline_rows(t, bob))
     # M5 C5.2b: the Exposure Sheet, the static light table panel and the Element page.
     rows.extend(await xsheet_rows(t, bob))
+
+    # The undo step each command makes, for the rows defined here that name it (`undoOf`; M6 C6.3b's bone tool and
+    # Animation menu rows): its label as the kernel declares it (`describe_command`'s `undoLabel`).
+    undo_labels: dict = {}
+    for r in rows:
+        command = r.pop("undoOf", None)
+        if command is not None:
+            if command not in undo_labels:
+                d = await e2e.call(t.s, "describe_command", {"id": command})
+                undo_labels[command] = (d.get("result") or d).get("undoLabel")
+            r["label"] = undo_labels[command]
 
     def in_share(r: dict) -> bool:
         """M5 ruling E-81, M6 ruling F-8: a row's family decides its job (a new sheet row lands in the sheet's job
@@ -6619,10 +6673,10 @@ async def xsheet_rows(t: Table, bob: str) -> list:
                                                      clicked_only("properties.bone.functionEditor")),
                  "expect": ("anim.functionEditor.open", {}),
                  "sentMatch": lambda sent, before: [(c.get("command"), c.get("params")) for c in sent] == [
-                     ("anim.functionEditor.open", {"nodeId": ctx["bone"], "channel": "bone.rotation"}),
+                     ("anim.functionEditor.open", {"nodeId": ctx["bone"], "channel": "rotation"}),
                      ("window.panel.set", {"panelId": "functionEditor", "visible": True})],
                  "label": None, "setup": bone_page(), "state": skeleton_state,
-                 "effect": lambda b, a, k: a["editor"] == [ctx["bone"], "bone.rotation"], "disabled": None,
+                 "effect": lambda b, a, k: a["editor"] == [ctx["bone"], "rotation"], "disabled": None,
                  "osOnly": True, "mcpReason": tab, "family": "scene"})
 
     on_sk = lambda prm: prm.get("skeletonId") == ctx["sk"]  # noqa: E731

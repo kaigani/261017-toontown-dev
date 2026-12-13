@@ -1,0 +1,607 @@
+[
+  {
+    "check": "D-39 Camera view context menu (scene tool) \u203a Select Skeleton Root: runs in the OS form only (the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone creator: a drag chains a new bone to the selected one: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.create",
+            "params": {
+              "skeletonId": "el_01K7JJN80057KJTMFP03YJ4RD5",
+              "parentBoneId": "el_01K7JJN800Q439V29ZX5XPS5ZD",
+              "tip": {
+                "x": 2.3749999999999996,
+                "y": 0.43750000000000006
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone creator with Alt (the new-chain modifier, SI-246): a freestanding bone at the press: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.create",
+            "params": {
+              "skeletonId": "el_01K7JJN8004N3PM0VWXBR05RRG",
+              "root": {
+                "x": 0.5,
+                "y": -0.5
+              },
+              "tip": {
+                "x": 0.875,
+                "y": -0.25
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone setup: the tip handle's drag sets the rest length and rotation: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1297; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.rest.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.rest.set",
+            "params": {
+              "boneId": "el_01K7JJN800265SQPSQCDHH3R01",
+              "rotation": 6.519801751656986,
+              "length": 2.201739369226067
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Set Bone Rest",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Set Bone Rest",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone manipulator: the body's drag keys the rotation at the current frame: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.pose.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.pose.set",
+            "params": {
+              "frame": 1,
+              "bones": [
+                {
+                  "boneId": "el_01K7JJN800KHJZRR12EDPHYQC6",
+                  "rotation": 14.596575525494181
+                }
+              ],
+              "rotationSpace": "skeleton"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Pose Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Pose Bones",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Natural movement (inverse): the tip's drag turns the chain: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.reach.apply",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.reach.apply",
+            "params": {
+              "boneId": "el_01K7JJN800G6H19ZQNQ2043SCY",
+              "frame": 1,
+              "mode": "ik",
+              "target": {
+                "x": 1.8124999999999993,
+                "y": 0.375
+              }
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Natural movement (forward): the body's drag turns the bone and its child: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.reach.apply",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.reach.apply",
+            "params": {
+              "boneId": "el_01K7JJN8004XX7JE6525FT9F5W",
+              "frame": 1,
+              "mode": "fk",
+              "rotationDelta": 11.768288932020646
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone influence: the zone's length handle's drag sets the length radius: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.influence.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.influence.set",
+            "params": {
+              "boneId": "el_01K7JJN800DW7MTGVHETFKC47P",
+              "lengthRadius": 1.6875
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Set Bone Influence",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Set Bone Influence",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone parent: a drag from Leg onto Arm chains Leg to Arm: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1301; 05 \u00a713.4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.bone.parent.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.parent.set",
+            "params": {
+              "boneId": "el_01K7JJN800BNBD0J7WRMBJFTYC",
+              "parentBoneId": "el_01K7JJN80084N5ZC4NC3F99MBK"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Re-parent Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Re-parent Bone",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a after an Alt drag with the Bone creator the next key reaches the view (Shift+R chooses Rotate; the menu bar stays asleep): runs in the OS form only (the native menu bar's wake on Alt's release is the operating system's, which only real keys reach)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone manipulator on a locked bone: the press grabs nothing (F-120): the window declares exactly the command, which changes the state and makes the spec's undo steps (04 line 72; 05 \u00a713.4; ruling F-120 items 1 and 4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a Bone setup on a locked bone: the press grabs nothing (F-120): the window declares exactly the command, which changes the state and makes the spec's undo steps (04 line 72; 05 \u00a713.4; ruling F-120 items 1 and 4; design note 13 \u00a78)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": null,
+        "sent": [],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Camera view \u203a the arrow nudge of a locked selected element does nothing (F-120): runs in the OS form only (a real arrow key in the focused scene view; an agent's commands act on a locked element by id (D-80))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Animation \u203a Select Skeleton Root (from the current bone): the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1293; 05 \u00a713.1; design note 13 \u00a77)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.skeleton.root.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.root.select",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Animation \u203a Copy Rest Pose to Current Frame: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 \u00a713.5; design note 13 \u00a77)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.restPose.apply",
+            "params": {
+              "scope": "frame"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Animation \u203a Copy Rest Pose to All Keyframes: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 \u00a713.5; design note 13 \u00a77)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "allKeyframes"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.restPose.apply",
+            "params": {
+              "scope": "allKeyframes"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "check": "D-39 Timeline row menu \u203a Select Skeleton Root: the window declares exactly the command, which changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1395; 04 lines 704-706; 09 line 85)",
+    "ok": true,
+    "detail": [
+      {
+        "expected": {
+          "command": "element.hierarchy.select",
+          "params": {
+            "relation": "skeletonRoot",
+            "elementId": "el_01K7JJN8005F5M56H3SXPQ56HB"
+          }
+        },
+        "sent": [
+          {
+            "command": "element.hierarchy.select",
+            "params": {
+              "relation": "skeletonRoot",
+              "elementId": "el_01K7JJN8005F5M56H3SXPQ56HB"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": []
+      }
+    ]
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Rotation (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Length (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page X (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Y (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Rotation under Bone setup (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Length radius (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Width radius (typed): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Zone type: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Clear (the zone's region): runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Bone page Function editor\u2026: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Show track: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Show root: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Show bones: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Show influence: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Deformation: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Vector quality: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Copy Rest Pose to Current Frame: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Properties \u203a Skeleton page Copy Rest Pose to All Keyframes: runs in the OS form only (the Element page is chosen by a tab, which only real input reaches)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "%TEMP%\\tt-d39-2ilc8aje\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "%TEMP%\\tt-d39-2ilc8aje\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  }
+]
