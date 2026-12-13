@@ -37097,7 +37097,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       warnings: {
-        description: "Objects not drawn and why (`render.colourMissing`, `render.textureMissing`, `render.bitmapMissing`).",
+        description: "Objects not drawn, or not drawn as authored, and why (`render.colourMissing`, `render.textureMissing`,\n`render.bitmapMissing`; `render.skinTooLarge`: a skin element drawn undeformed, its weights past the bound, with\n`weights` and `limit`).",
         type: "array",
         items: true,
       },
@@ -95451,7 +95451,7 @@ export interface draw_drawing_render_result {
   rev: number | bigint;
   /** SHA-256 of the premultiplied RGBA8 buffer (hex), for determinism checks. */
   pixelsSha256: string;
-  /** Objects not drawn and why (`render.colourMissing`, `render.textureMissing`, `render.bitmapMissing`). */
+  /** Objects not drawn, or not drawn as authored, and why (`render.colourMissing`, `render.textureMissing`, `render.bitmapMissing`; `render.skinTooLarge`: a skin element drawn undeformed, its weights past the bound, with `weights` and `limit`). */
   warnings: unknown[];
 }
 

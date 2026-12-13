@@ -154,7 +154,9 @@ pub(crate) struct RenderResult {
     pub(crate) rev: u64,
     /// SHA-256 of the premultiplied RGBA8 buffer (hex), for determinism checks.
     pub(crate) pixels_sha256: String,
-    /// Objects not drawn and why (`render.colourMissing`, `render.textureMissing`, `render.bitmapMissing`).
+    /// Objects not drawn, or not drawn as authored, and why (`render.colourMissing`, `render.textureMissing`,
+    /// `render.bitmapMissing`; `render.skinTooLarge`: a skin element drawn undeformed, its weights past the bound, with
+    /// `weights` and `limit`).
     pub(crate) warnings: Vec<Value>,
 }
 
