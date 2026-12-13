@@ -66,7 +66,6 @@ import { madeNodeCurrent, selectedMotionPoint, showPropertiesPage } from '../pan
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { boneToolUnavailable, pressIgnored, sceneCursor } from './sceneCursor';
-import { altGuard } from './altRelease';
 import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
@@ -1407,7 +1406,6 @@ export function CanvasView({
       });
     };
     const onDown = (e: PointerEvent) => {
-      altRelease.pointer(e);
       // V9 (answer 4; SI-142): a press in a view window that is not the active view activates it first (user origin,
       // UI state, no undo step); the same press is then the tool's press.
       if (activeView !== null && activeView !== viewId) {
@@ -1659,7 +1657,6 @@ export function CanvasView({
     };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
-      altRelease.pointer(e, collector.pressed);
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -1849,11 +1846,10 @@ export function CanvasView({
       // Only a pressed gesture loses anything to a lost capture: a Polyline between clicks holds no capture.
       if (collector.pressed) loseGesture();
     };
-    // Alt held through a gesture: its release is consumed, so the native menu bar stays asleep (F-113).
-    const altRelease = altGuard();
+    // Alt's key events are never prevented here (ruling F-138 item 3, design note 13 §2): Windows keeps the native menu
+    // bar asleep after Alt held through a pointer gesture, and a prevented release left the window's Alt state stale.
     // The alternate key's release restores the cursor over a side (design note 4 §2).
     const onAltUp = (e: KeyboardEvent) => {
-      altRelease.keyUp(e);
       const bt = boxTool();
       if (!bt || !hoverAt || collector.active || e.key !== 'Alt') return;
       const tb = model?.scene?.toolBox ?? null;
@@ -1867,7 +1863,6 @@ export function CanvasView({
       );
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.type === 'keydown') altRelease.keyDown(e);
       const bt = boxTool();
       if (bt && hoverAt && !collector.active && e.key === 'Alt') {
         const tb = model?.scene?.toolBox ?? null;
@@ -1946,8 +1941,6 @@ export function CanvasView({
     };
     // The window losing focus between a Polyline's clicks discards it (no capture is held between clicks).
     const onBlur = () => {
-      // Alt released outside the window is not seen: a later Alt is not this gesture's (F-130 item 4).
-      altRelease.disarm();
       if (collector.active && !collector.pressed) cancelGesture();
     };
     const onWheel = (e: WheelEvent) => {

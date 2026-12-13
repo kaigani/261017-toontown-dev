@@ -53,6 +53,29 @@ Its review is static and live (F-97). No GUI hold starts before its handoff.
     any code.
   - **Evidence:** the handoff says what a person sees after an Alt drag: no menu highlight, and the next key reaches
     the canvas. A D-39 key row checks it (an Alt drag, then a tool key, and the tool changes).
+  - **Round 2 (ruling F-138 item 3, C63B-R2L-02): the consumed release removed.** The live session found the first
+    Alt alone after an Alt drag waking no menu (the second did). A real-input probe on the release build
+    (`scripts/c63b-alt-menu.py`'s sequences; the menu read as `GetGUIThreadInfo`'s `GUI_INMENUMODE`, the page's key
+    events logged) found:
+    - The cause is the consumed release itself. WebView2 passes a key the page leaves alone to the host window, so the
+      window's default handling (the application's own UI thread) saw Alt's key-down and never its key-up. Its
+      Alt-alone state was left half done; the next Alt press cleared it instead of starting it, so that press woke
+      nothing. The same happens with no gesture at all: an Alt alone whose key-up the page prevents makes the next Alt
+      alone fail. Preventing Alt's key-down instead leaves no such state.
+    - The check that was to come first was never run, and it answers the original question: Windows itself keeps the
+      menu bar asleep after Alt held through a pointer gesture. A mouse button pressed or released while Alt is down
+      cancels the Alt-alone activation. This holds for an Alt drag and an Alt click with the Bone creator and the
+      Select tool, and for Alt pressed in the middle of a drag. In each case the release woke no menu and Shift+R
+      reached the view (the tool became Rotate). The consumed release only ever added the stale state.
+    - A mask key (an unassigned virtual key sent while Alt is held, AutoHotkey's method) also clears the state, but it
+      sends input on the person's behalf, and nothing needs it.
+    - **The change:** the guard is removed (`altRelease.ts` and its tests). The window holds no Alt state; Alt's key
+      events are never prevented by the canvas. F-130 item 4's disarming rules (blur, a fresh press, a move without
+      Alt, AltGr) go with it.
+    - **Evidence:** `scripts/c63b-alt-menu.py` on the final build, in the OS form only (only real keys reach the native
+      menu). It runs the live session's step 10 sequence: Alt alone wakes the menu; Escape; an Alt drag with the Bone
+      creator makes a freestanding bone and wakes no menu; Shift+R reaches the view; then Alt alone wakes the menu, the
+      first time and every time after. The D-39 Alt row stays as it is.
 
 ## 3. The overlay drawn (from the scene answer; no geometry of the window's own)
 

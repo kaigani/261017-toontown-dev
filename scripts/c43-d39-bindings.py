@@ -3993,6 +3993,73 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "mcpReason": "the native menu bar's wake on Alt's release is the operating system's, which only real "
                               "keys reach"})
 
+    # Ruling F-138 item 2 (C63B-R2L-01; 05 line 396: "Selecting a node in a view selects it in the Timeline and shows its
+    # properties"): with Hand current and selected, the Bone manipulator's click on Leg's body makes Leg the Timeline's
+    # selected row (drawn on screen) and the current element, and the person's click brings the Properties panel's
+    # Element page forward (an agent's played click asks for no page: the MCP form reads the kernel's facts).
+    async def view_click_ready():
+        await cmd("window.panel.set", {"panelId": "timeline", "visible": True})
+        await cmd("window.panel.set", {"panelId": "properties", "visible": True, "floating": False, "focus": True})
+        if getattr(t, "cdp", None) is None:
+            return
+        for _ in range(30):
+            r_ = t.rect("properties.page.toolOptions")
+            if r_ and not r_.get("hidden"):
+                break
+            await asyncio.sleep(0.2)
+        else:
+            raise RuntimeError("the Properties panel shows no page tabs")
+        t.click("properties.page.toolOptions")
+        # The skeleton's row expanded, so Leg's row is drawn.
+        for _ in range(12):
+            closed = t.cdp.js("[...document.querySelectorAll('[data-tt-id^=\"timeline.\"][aria-expanded=\"false\"]')]"
+                              ".map(e => e.dataset.ttId)")
+            if not closed:
+                break
+            t.click(closed[0])
+            await asyncio.sleep(0.3)
+        await asyncio.sleep(0.4)
+        await focus_view("cameraView")
+
+    async def leg_click():
+        b = body(await bone_at("leg"))
+        return [b, b]
+
+    async def view_click_state():
+        rows_ = sorted((await cmd("edit.selection.get", {"context": "timeline"})).get("ids") or [])
+        staging = sorted((await cmd("edit.selection.get", {"context": "staging"})).get("ids") or [])
+        current = ((await cmd("app.state.get", {})).get("element") or {}).get("id")
+        out = {"rows": rows_, "staging": staging, "current": current, "tool": (await cmd("anim.tool.get", {})).get("tool")}
+        if getattr(t, "cdp", None) is None:
+            return {**out, "rowDrawn": "n/a", "page": "n/a"}
+        leg = bone_rig.get("leg")
+        out["rowDrawn"] = t.cdp.js("(() => { const e = document.querySelector('[data-tt-id=\"timeline.row.' + %s + '\"]');"
+                                   " return e ? e.classList.contains('selected') : null; })()" % json.dumps(leg))
+        out["page"] = t.cdp.js("document.querySelector('[data-tt-id=\"properties.page.element\"]')"
+                               "?.getAttribute('aria-selected') ?? null")
+        return out
+
+    def view_click_sent(sent, before):
+        leg = bone_rig.get("leg")
+        return [(c.get("command"), c.get("params")) for c in sent] == [
+            ("element.select", {"elementIds": [leg], "mode": "replace"}),
+            ("element.current.set", {"elementId": leg}),
+            ("edit.selection.set", {"context": "staging", "ids": [leg], "mode": "replace"})]
+
+    def view_click_effect(b, a, k):
+        leg, hand = bone_rig.get("leg"), bone_rig.get("hand")
+        return (b["current"] == hand and b["rows"] != [leg] and a["rows"] == [leg] and a["staging"] == [leg]
+                and a["current"] == leg and a["rowDrawn"] in (True, "n/a")
+                and (a["page"] == "n/a" or (a["page"] == "true" and b["page"] != "true")))
+
+    rows.append({"name": "Camera view › a bone tool's click selects the bone in the Timeline, makes it current and "
+                         "shows its page (F-138 item 2)",
+                 "spec": f"{spec_line('element.current.set')}; 05 line 396; ruling F-138 item 2; design note 2 §6",
+                 "action": ("gesture", "cameraView", "boneManipulate", leg_click, []),
+                 "expect": ("element.select", {}), "sentMatch": view_click_sent, "label": None,
+                 "setup": scene_setup(rigged("boneManipulate"), view_click_ready), "state": view_click_state,
+                 "effect": view_click_effect, "after": rig_gone, "disabled": None, "family": "scene"})
+
     # Ruling F-120 (04 line 72: a locked element cannot be selected or edited in the scene views): a press on a locked
     # bone grabs nothing (the Bone manipulator on Hand's body; Bone setup on its tip), and the arrow nudge of a locked
     # selected node does nothing. The Properties fields and an agent's commands still act (c63a_locks).
