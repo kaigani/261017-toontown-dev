@@ -58,6 +58,7 @@ import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPag
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { boneToolUnavailable, sceneCursor } from './sceneCursor';
+import { altGuard } from './altRelease';
 import { rotateHandleOf } from './sceneStaging';
 import { activeViewOf } from './activeView';
 import { decodeDrawing } from './format';
@@ -1336,6 +1337,7 @@ export function CanvasView({
       });
     };
     const onDown = (e: PointerEvent) => {
+      altRelease.pointer(e);
       // V9 (answer 4; SI-142): a press in a view window that is not the active view activates it first (user origin,
       // UI state, no undo step); the same press is then the tool's press.
       if (activeView !== null && activeView !== viewId) {
@@ -1603,6 +1605,7 @@ export function CanvasView({
     };
     const onMove = (e: PointerEvent) => {
       reportPointer(e, false);
+      if (collector.pressed) altRelease.pointer(e);
       if (!collector.active) {
         const p = sample(e);
         hoverAt = [p.x, p.y];
@@ -1777,8 +1780,11 @@ export function CanvasView({
       // Only a pressed gesture loses anything to a lost capture: a Polyline between clicks holds no capture.
       if (collector.pressed) loseGesture();
     };
+    // Alt held through a gesture: its release is consumed, so the native menu bar stays asleep (F-113).
+    const altRelease = altGuard();
     // The alternate key's release restores the cursor over a side (design note 4 §2).
     const onAltUp = (e: KeyboardEvent) => {
+      altRelease.keyUp(e);
       const bt = boxTool();
       if (!bt || !hoverAt || collector.active || e.key !== 'Alt') return;
       const tb = model?.scene?.toolBox ?? null;
