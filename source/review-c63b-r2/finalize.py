@@ -4,6 +4,8 @@ R=Path(__file__).resolve().parents[2];P=Path(__file__).resolve().parent;E=R/'rev
 notes=json.loads((P/'notes.json').read_text())
 parts=['''# M6 C6.3b round 2 live review
 
+Counts: P1 0, P2 3, P3 0. All 24 steps DONE (findings count as exercised outcomes).
+
 Head tested: 2c6ec71d; product head 2139c6b0.
 The diagnostics frontend and release desktop were rebuilt once for this head.
 Release build passed in 4m19s; packages were already installed.
@@ -16,6 +18,7 @@ DPI 96, DPR 1, scaling 100 percent. Camera scale from overlay endpoints:
 Arm length 2 fields spans 160 pixels at zoom 0.5 (80 pixels/field).
 Raster frame crops and exports share the Camera's frame size and registration.
 Independent picture checks use the review's own geometry and pixel sampling.
+The long fixture was built through commands, saved, and loaded identically in later fresh launches.
 Evidence paths below: reviews/evidence/M6-C6.3b-r2-live/.
 Harness: source/review-c63b-r2/. No product, builder test, builder script or brief changed.
 
@@ -49,6 +52,8 @@ system, second rendering backend, bitmap transport, motion templates or budget
 measurement was added. Alt focus loss into another program was not driven.
 No stricter current-pose preservation after reparenting was inferred.
 Preparation cancellation latency is accepted; immediate acknowledgement is judged.
+The outline's filled-edge mismatch in finding 03 is distinct from the handoff's
+pencil-centre-line comparison; it uses the live brief's explicit filled-edge criterion.
 The translucent swatch alone was seeded in a review-owned saved package because
 the palette editing commands are not yet implemented; the rig and drawing were
 built through the agent interface. No builder raster script or mask was used.

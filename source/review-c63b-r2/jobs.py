@@ -1,9 +1,10 @@
-import asyncio, base64, json, math, time, sys
+import asyncio, ctypes, io, json, math, time, sys
+from PIL import ImageGrab
 
 async def run_jobs(s,rec,clickat,el,fields):
  c=s.c;n=s.n
  async def whole(label):
-  clip={'x':0,'y':0,'width':s.js('innerWidth'),'height':s.js('innerHeight'),'scale':1};raw=base64.b64decode(s.t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'])
+  r=s.D.wintypes.RECT();s.D.u32.GetWindowRect(s.D.front(),ctypes.byref(r));im=ImageGrab.grab(bbox=(r.left,r.top,r.right,r.bottom));buf=io.BytesIO();im.save(buf,format='PNG',optimize=True);raw=buf.getvalue()
   if len(raw)>=300000:raise RuntimeError('whole-window capture exceeds evidence bound')
   (s.OUT/f'step{n}-{label}.png').write_bytes(raw);s.out.setdefault('captures',[]).append(f'step{n}-{label}.png');return raw
  s.shot=whole
