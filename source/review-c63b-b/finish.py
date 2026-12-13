@@ -44,6 +44,50 @@ elif n==11:
  assert s['red']['history']['position']==s['before colour']['history']['position']+6
  assert s['undo']['history']['position']==s['red']['history']['position']-1
  text='Real swatch and native Hex #ff0000 draw red bones, read agrees.\n   Finding 01: six undo steps; after moving focus, one real Undo gives\n   #0FF000FF, not the original preference colour. step11.json and captures.'
+elif n==12:
+ assert not s['showBones']['rig']['showBones'];assert not s['showRoot']['rig']['showRoot'];assert s['showInfluence']['rig']['showInfluence']
+ text='Real Show bones off removes bones; restored before Show root off,\n   which removes the cross. Show influence on draws Arm ellipse with bones\n   visible and Arm elliptical. Captures inspected. step12.json.'
+elif n==13:
+ assert s['highest']['rig']['vectorQuality']=='highest';assert not s['off']['rig']['deformationEnabled'];assert s['on']['rig']['deformationEnabled']
+ text='At 12 real Highest choice reads highest; bar stays bent. Real\n   Deformation off draws straight; on draws bent again. Three captures\n   inspected. step13.json.'
+elif n==14:
+ assert q['nodeAfter']['static']['rotation']==30
+ assert s['rotated']['history']['position']==s['before transform']['history']['position']+1
+ assert s['undo']['history']['position']==s['before transform']['history']['position']
+ text='Typed skeleton static Rotation 30 turns bar and all bones together.\n   Node read agrees, history +1; real Undo restores. Captures inspected.\n   step14.json.'
+elif n in (15,16):
+ for b in s['copied']['rig']['bones']:
+  keys=s['copied']['keys'][b['name']]['keys'];frames=[k['frame'] for k in keys]
+  if n==15:assert 5 in frames
+  else:assert frames==[12,20]
+ assert s['copied']['history']['position']==s['before action']['history']['position']+1
+ assert s['undo']['keys']==s['before action']['keys']
+ text=('At 5 the real page action keys all bones to rest; Hand gets\n   rotation and bone.length only (no chained X/Y). History +1 and real\n   Undo restores keys. step15.json.' if n==15 else 'Real All Keyframes action gives every bone rest keys at exactly 12\n   and 20; Hand gets rotation and bone.length. History +1 and real Undo\n   restores original keys. step16.json.')
+elif n==17:
+ for name in ('Hand','Bob'):assert q['selection from '+name]['ids']==[q['ids']['sk']]
+ assert q['backgroundItemEnabled']==False
+ text='Real Animation > Select Skeleton Root selects Body from Hand and\n   from Bob. With Background current, the opened menu item is disabled.\n   Native menu closed before page reads. step17.json.'
+elif n==18:
+ b=bone('before delete','Hand');a=bone('deleted','Hand');assert a['parentBoneId'] is None
+ assert b['current']['rootWorld']==a['current']['rootWorld'];assert b['current']['tipWorld']==a['current']['tipWorld']
+ assert s['deleted']['history']['position']==s['before delete']['history']['position']+1
+ assert s['undo']['rig']==s['before delete']['rig']
+ text='Real Arm row menu Delete removes Arm, keeps Body/Bob, reparents\n   Hand as root at (-1,0), same 40-degree scene direction. One step; real\n   Undo restores rig. step18.json.'
+elif n==19:
+ b=bone('before drop','Leg')['current'];a=bone('dropped','Leg')['current'];assert bone('dropped','Leg')['parentBoneId']==q['ids']['Hand']
+ before=__import__('math').degrees(__import__('math').atan2(b['tipWorld']['y']-b['rootWorld']['y'],b['tipWorld']['x']-b['rootWorld']['x']))
+ after=__import__('math').degrees(__import__('math').atan2(a['tipWorld']['y']-a['rootWorld']['y'],a['tipWorld']['x']-a['rootWorld']['x']))
+ assert abs(before-after)<.1
+ assert s['dropped']['history']['position']==s['before drop']['history']['position']+1
+ assert s['undo']['rig']==s['before drop']['rig']
+ text=f'Real Leg-to-Hand row drag parents Leg to Hand; scene direction\n   remains {before:g} degrees. One step; real Undo restores rig. step19.json.'
+elif n==20:
+ assert q['ids']['Background'] in s['Background in skin']['rig']['skinIds']
+ assert q['ids']['Bob'] not in s['Bob out']['rig']['skinIds']
+ text='Real Background drop on skin-group row adds it; real Bob drop at\n   top level removes it. At 12 Bob bar draws straight. Skin read and\n   hierarchy agree. step20.json, step20-bar-out.png.'
+elif n==21:
+ row=next(r for r in q['rows']['rows'] if r['elementId']==q['ids']['sk']);assert row['collapsed'];assert row['childKeyframeFrames']==[12,20]
+ text='Real collapse click shows child-keyed marks on Body at 12 and 20;\n   none at unkeyed frame 5. Collapsed rows read confirms [12,20].\n   step21.json, step21-collapsed.png.'
 else:raise RuntimeError('author completion for step '+str(n))
 p=R/'reviews/M6-C6.3b-review-r1-live-b.md';body=p.read_text();body=body.replace('## Not covered',f'{n}. DONE - '+text+'\n\n## Not covered');p.write_text(body,encoding='utf-8',newline='\n')
 print(text)

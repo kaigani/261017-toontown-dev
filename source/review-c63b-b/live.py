@@ -149,6 +149,7 @@ async def test(t,n):
    await c('anim.bone.influence.set',{'boneId':ids['Arm'],'type':'elliptical','lengthRadius':1.5,'widthRadius':.7});await select('sk');await shot('before','cameraView.canvas')
    for f in ('showBones','showRoot','showInfluence'):
     click('properties.skeleton.'+f);await state(f);await shot(f,'cameraView.canvas')
+    if f=='showBones':click('properties.skeleton.showBones');await shot('bones-restored','cameraView.canvas')
   elif n==13:
    await frame(12);await select('sk');choose('properties.skeleton.vectorQuality','highest');await state('highest');await shot('highest','cameraView.canvas')
    for label in ('off','on'):
