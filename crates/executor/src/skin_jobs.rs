@@ -316,3 +316,39 @@ pub(crate) fn busy(job: &str, what: &str) -> tt_registry::CommandError {
     )
     .hint("wait for the job to end, or cancel it with job.cancel")
 }
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test")]
+
+    use super::*;
+    use tt_model::Id;
+    use tt_model::value::Timestamp;
+
+    fn drawing(n: u32) -> Arc<Drawing> {
+        let id = Id::parse(&format!("dr_01K7SK1NDRAW1NG0000000{n:04}")).unwrap();
+        Arc::new(Drawing::empty(id, format!("D{n}"), Timestamp::from_unix_ms(0)))
+    }
+
+    /// C63B-R1S-03 (ruling F-130 item 3; design note 13 §1.1: cancelled "until its key changes"): a skin's cancelled
+    /// mark stays with its live key however many other skins are marked after it (the queue of 16 dropped it at the
+    /// seventeenth), and goes when its key changes or its drawing is no longer held.
+    #[test]
+    fn a_cancelled_mark_stays_until_its_key_changes() {
+        let reg = SkinJobs::default();
+        let d = drawing(1);
+        reg.mark("el_a", &[1; 8], Arc::downgrade(&d), Mark::Cancelled);
+        let others: Vec<Arc<Drawing>> = (2..40).map(drawing).collect();
+        for (k, o) in others.iter().enumerate() {
+            reg.mark(&format!("el_{k}"), &[2; 8], Arc::downgrade(o), Mark::Cancelled);
+        }
+        assert_eq!(reg.mark_of("el_a", &[1; 8], &d), Some(Mark::Cancelled), "after 38 other marks");
+        assert_eq!(reg.mark_of("el_a", &[3; 8], &d), None, "another key of the element: not marked");
+        reg.mark("el_a", &[3; 8], Arc::downgrade(&d), Mark::TooLarge(9));
+        assert_eq!(reg.mark_of("el_a", &[1; 8], &d), None, "the key changed: the old mark is gone");
+        assert_eq!(reg.mark_of("el_a", &[3; 8], &d), Some(Mark::TooLarge(9)));
+        drop(others);
+        reg.mark("el_b", &[4; 8], Arc::downgrade(&d), Mark::Cancelled);
+        assert_eq!(reg.lock().marks.len(), 2, "marks of drawings no longer held are dropped");
+    }
+}

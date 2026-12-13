@@ -866,14 +866,21 @@ fn delete_with(
     replacing: bool,
 ) -> Result<Vec<String>, CommandError> {
     deletion_refusal(&cx.document()?.clone(), picked, descendants, replacing)?;
-    // A deleted bone's surviving chains go to its nearest surviving ancestor bone, keeping their rest place, as
-    // `anim.bone.delete` hands them up (ruling F-118 item 2): before the deletion reads the document.
-    if let Picked::Elements(keys) = picked
-        && !descendants
-    {
-        let ids: Vec<Id> = keys.iter().filter_map(|k| Id::parse(k).ok()).collect();
-        super::anim_bone::hand_up_chains(cx, &ids)?;
-    }
+    // A deleted skeleton takes its bones and rows, its skin moving out to its place, as `element.delete` does (ruling
+    // F-130 item 8). A deleted bone's surviving chains go to its nearest surviving ancestor bone, keeping their rest
+    // place, as `anim.bone.delete` hands them up (ruling F-118 item 2): before the deletion reads the document. A cut
+    // takes a skeleton's whole subtree, as it takes a peg's.
+    let extended;
+    let picked = match picked {
+        Picked::Elements(keys) if !descendants => {
+            let ids: Vec<Id> = keys.iter().filter_map(|k| Id::parse(k).ok()).collect();
+            let ids = super::anim_bone::with_skeleton_rows(cx, &ids, true)?;
+            super::anim_bone::hand_up_chains(cx, &ids)?;
+            extended = Picked::Elements(ids.iter().map(|i| i.as_str().to_owned()).collect());
+            &extended
+        }
+        _ => picked,
+    };
     let doc = cx.document()?.clone();
     match picked {
         Picked::Drawing(keys) => {
