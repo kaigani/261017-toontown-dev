@@ -1257,7 +1257,7 @@ fn split_at_grid(ring: &[P], cell: f64) -> Vec<P> {
         for x_axis in [true, false] {
             let (lo, hi) = if x_axis { (a.x, b.x) } else { (a.y, b.y) };
             let (min, max) = (lo.min(hi), lo.max(hi));
-            if !(max > min) {
+            if max.partial_cmp(&min) != Some(std::cmp::Ordering::Greater) {
                 continue;
             }
             let (k0, k1) = ((min / cell).floor() as i64 + 1, (max / cell).ceil() as i64 - 1);
