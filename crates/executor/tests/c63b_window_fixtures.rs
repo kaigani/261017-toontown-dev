@@ -18,7 +18,7 @@ use c33_support::*;
 use common::*;
 use serde_json::{Value, json};
 use std::path::PathBuf;
-use tt_executor::ExecutorHandle;
+use tt_executor::{ExecutorHandle, Origin};
 
 const DU_PER_FIELD: f64 = 100.0;
 
@@ -197,4 +197,64 @@ fn the_animation_menu_items_act_on_the_current_elements_skeleton() {
     let bob = ok(&h, "element.get", json!({"elementId": "scene:\"Intro\"/element:\"Bob\""}))["id"].clone();
     ok(&h, "app.context.set", json!({"elementId": bob, "frame": 1}));
     assert_eq!(err(&h, "anim.skeleton.restPose.apply", json!({})).code, "anim.notFound");
+}
+
+/// The Timeline's shown row of `id` (a collapsed row's descendants are not shown).
+fn shown_index(h: &ExecutorHandle, id: &str) -> usize {
+    let rows = ok(h, "timeline.rows.list", json!({}))["rows"].as_array().cloned().unwrap();
+    let mut hidden_under: Option<u64> = None;
+    rows.iter()
+        .filter(|r| {
+            let depth = r["depth"].as_u64().unwrap();
+            if hidden_under.is_some_and(|d| depth > d) {
+                return false;
+            }
+            hidden_under = (r["collapsed"] == true).then_some(depth);
+            true
+        })
+        .position(|r| r["elementId"] == id)
+        .unwrap_or_else(|| panic!("{id} is not a shown row"))
+}
+
+/// A row of the layers dragged onto the middle of row `to` (or below the last row), committed: the plan's first command.
+fn drag_row(h: &ExecutorHandle, id: &str, to: Option<&str>) -> Value {
+    ok(h, "element.select", json!({"elementIds": [id], "mode": "replace"}));
+    let layout = json!({"surface": "layers", "zoomLevel": 6, "firstFrame": 1, "scrollTop": 0, "platform": "windows"});
+    let y = |row: usize| row as f64 * 22.0 + 11.0;
+    let press = json!({"x": 40.0, "y": y(shown_index(h, id)), "modifiers": []});
+    let at = to.map_or(2000.0, |t| y(shown_index(h, t)));
+    let drop = json!({"x": 40.0, "y": at, "modifiers": []});
+    let out = h.timing_replay(Origin::User, layout, json!([press, drop]), true).unwrap();
+    out["plan"]["commands"][0].clone()
+}
+
+/// Design note 13 §6 (05 §13.1): the Timeline's drops into and out of a skeleton use its own commands: a bone onto the
+/// bone group (a root bone) or onto a bone (`anim.bone.parent.set`), an element into the skin group
+/// (`anim.skeleton.skin.add`), a skin element out of it (`anim.skeleton.skin.remove`); each commits.
+#[test]
+fn timeline_drops_into_and_out_of_a_skeleton_use_its_commands() {
+    let (h, sq, sk, a, b) = rig();
+    let got = ok(&h, "anim.skeleton.get", json!({"skeletonId": sk}));
+    let (bones, skin) =
+        (got["boneGroupId"].as_str().unwrap().to_owned(), got["skinGroupId"].as_str().unwrap().to_owned());
+    let parent = |id: &str| ok(&h, "element.get", json!({"elementId": id}))["parentId"].clone();
+    // The chained bone onto the bone group: a root bone.
+    assert_eq!(drag_row(&h, &b, Some(&bones)), json!(["anim.bone.parent.set", {"boneId": b, "parentBoneId": null}]));
+    assert_eq!(parent(&b), json!(bones));
+    // And back onto the first bone.
+    assert_eq!(drag_row(&h, &b, Some(&a)), json!(["anim.bone.parent.set", {"boneId": b, "parentBoneId": a}]));
+    assert_eq!(parent(&b), json!(a));
+    // A drawing into the skin group.
+    let bob = ok(&h, "element.get", json!({"elementId": "scene:\"Intro\"/element:\"Bob\""}))["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        drag_row(&h, &bob, Some(&skin)),
+        json!(["anim.skeleton.skin.add", {"skeletonId": sk, "elementIds": [bob]}])
+    );
+    assert_eq!(parent(&bob), json!(skin));
+    // The square out of it, below the last row (the root level).
+    assert_eq!(drag_row(&h, &sq, None), json!(["anim.skeleton.skin.remove", {"skeletonId": sk, "elementIds": [sq]}]));
+    assert_ne!(parent(&sq), json!(skin));
 }

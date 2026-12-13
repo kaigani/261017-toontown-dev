@@ -11,36 +11,6 @@
       "section": "05 §13.1 (deleting a skeleton)",
       "location": "the Timeline row menu and Element › Delete on a skeleton"
     },
-    "anim.skeleton.get": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.5, §13.6 (the bone and skeleton pages)",
-      "location": "the Properties panel's bone and skeleton pages"
-    },
-    "anim.skeleton.restPose.apply": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.2 (Rest Pose, line 936)",
-      "location": "the skeleton page and the Bone manipulator's menu"
-    },
-    "anim.skeleton.root.select": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.1 (Select Skeleton)",
-      "location": "the scene views' menu and the Timeline row menu"
-    },
-    "anim.skeleton.set": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.6 (the skeleton page)",
-      "location": "the Properties panel's skeleton page"
-    },
-    "anim.skeleton.skin.add": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.1 (the skin group)",
-      "location": "the Timeline: an element dragged onto the skin group"
-    },
-    "anim.skeleton.skin.remove": {
-      "owner": "M6 C6.3",
-      "section": "05 §13.1 (the skin group)",
-      "location": "the Timeline: an element dragged out of the skin group"
-    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",

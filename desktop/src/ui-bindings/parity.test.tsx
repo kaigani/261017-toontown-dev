@@ -1407,6 +1407,63 @@ async function surfaces(): Promise<Surface[]> {
   out.push(await settled('float:properties:camera', document.body));
   cleanup();
 
+  // The bone and skeleton pages (05 §13.5, §13.6; M6 C6.3b, design note 13 §5).
+  const BONE_ELEMENT = { start: 1, duration: 24, loops: 1, role: 'normal' };
+  const RIG = {
+    skeletonId: 'el_rig',
+    boneGroupId: 'el_bones',
+    skinGroupId: 'el_skin',
+    skinIds: [],
+    boneColour: null,
+    showTrack: false,
+    showRoot: true,
+    showBones: true,
+    showInfluence: false,
+    vectorQuality: 'medium',
+    deformationEnabled: true,
+    bones: [
+      {
+        id: 'el_arm',
+        name: 'Arm',
+        parentBoneId: null,
+        rest: { x: 0, y: 0, rotation: 0, length: 2 },
+        current: { x: 0, y: 0, rotation: 30, length: 2 },
+        influence: {
+          type: 'region',
+          lengthRadius: 0,
+          widthRadius: 0,
+          region: [
+            { x: 0, y: 0 },
+            { x: 1, y: 0 },
+            { x: 0, y: 1 },
+          ],
+        },
+      },
+    ],
+  };
+  for (const [current, elementType, surface, field] of [
+    ['el_arm', 'bone', 'float:properties:bone', 'properties.bone.rotation'],
+    ['el_rig', 'skeleton', 'float:properties:skeleton', 'properties.skeleton.vectorQuality'],
+  ] as const) {
+    const rig = host(true);
+    rig.handlers['cell.selection.get'] = () =>
+      ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 });
+    rig.handlers['element.get'] = () => ok({ ...BONE_ELEMENT, id: current, name: current, elementType });
+    rig.handlers['anim.skeleton.get'] = () => ok(RIG);
+    rig.handlers['anim.tool.get'] = () => ok({ tool: 'select' });
+    mount(rig, 'properties');
+    await screen.findByText('Draw on Top Layer');
+    mark(rig);
+    act(() => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Element' }));
+    });
+    await waitFor(() => {
+      if (!document.querySelector(`[data-tt-id="${field}"]`)) throw new Error(`no ${elementType} page yet`);
+    });
+    out.push(await settled(surface, document.body));
+    cleanup();
+  }
+
   const point = host(true);
   point.handlers['motion_points'] = () => ({
     points: [

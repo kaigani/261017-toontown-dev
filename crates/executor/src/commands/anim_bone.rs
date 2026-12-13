@@ -49,7 +49,7 @@ fn bone_id(cx: &Cx, r: &str) -> Result<Id, CommandError> {
 }
 
 /// A node's parent in its scene's tree.
-fn parent_of(doc: &Document, id: &Id) -> Option<Id> {
+pub(crate) fn parent_of(doc: &Document, id: &Id) -> Option<Id> {
     let scene = doc.scene_of(id).and_then(|s| doc.scene(s))?;
     h::parents(scene.tree()).get(id).cloned().flatten()
 }
@@ -75,7 +75,7 @@ pub(crate) fn parent_bone(doc: &Document, bone: &Id) -> Option<Id> {
 }
 
 /// The skeleton a bone belongs to: up through its parent bones to the bone group, then the group's skeleton.
-fn skeleton_of_bone(doc: &Document, bone: &Id) -> Option<Id> {
+pub(crate) fn skeleton_of_bone(doc: &Document, bone: &Id) -> Option<Id> {
     let mut at = parent_of(doc, bone)?;
     while doc.element(&at).is_some_and(|e| *e.element_type() == ElementType::Bone) {
         at = parent_of(doc, &at)?;

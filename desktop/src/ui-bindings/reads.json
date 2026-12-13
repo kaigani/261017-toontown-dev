@@ -919,6 +919,48 @@
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
       }
     },
+    "float:properties:bone": {
+      "description": "the Properties panel's bone page (05 §13.5; M6 C6.3b, design note 13 §5): the current element, its skeleton at the current frame, and the scene tool (Bone setup shows the rest values)",
+      "reads": {
+        "anim.skeleton.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "anim.tool.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
+      }
+    },
+    "float:properties:skeleton": {
+      "description": "the Properties panel's skeleton page (05 §13.6; M6 C6.3b, design note 13 §5): the peg page's reads (the skeleton is a peg), then its skeleton's fields at the current frame",
+      "reads": {
+        "anim.evaluate": ["desktop/src/panels/TransformFields.tsx"],
+        "anim.key.list": ["desktop/src/panels/ElementPage.tsx"],
+        "anim.skeleton.get": ["desktop/src/panels/SkeletonFields.tsx"],
+        "cell.selection.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "element.get": [
+          "desktop/src/panels/CellsPage.tsx",
+          "desktop/src/panels/ElementPage.tsx",
+          "desktop/src/timeline/TimelinePanel.tsx",
+          "desktop/src/xsheet/ExposureSheetPanel.tsx"
+        ],
+        "playback.state.get": ["desktop/src/panels/TransformFields.tsx"],
+        "prefs.get": ["desktop/src/panels/useDistanceUnits.ts"]
+      }
+    },
     "float:properties:camera": {
       "description": "the Properties panel's camera page (05 §12.3; M6 C6.2b, design note 10 §5): the current element and the camera at the current frame",
       "reads": {

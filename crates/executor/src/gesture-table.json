@@ -497,7 +497,10 @@
       "commands": [
         "element.order.set",
         "element.parent.set",
-        "element.parent.remove"
+        "element.parent.remove",
+        "anim.bone.parent.set",
+        "anim.skeleton.skin.add",
+        "anim.skeleton.skin.remove"
       ]
     },
     {

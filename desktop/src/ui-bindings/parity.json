@@ -99,6 +99,8 @@
     "float:functionEditor:path",
     "float:functionEditor:pivot",
     "float:properties:camera",
+    "float:properties:bone",
+    "float:properties:skeleton",
     "float:properties:motionPoint",
     "float:motionRecording"
   ],
@@ -1964,6 +1966,143 @@
       }
     },
     {
+      "id": "properties.bone.functionEditor",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_arm",
+        "channel": "bone.rotation"
+      }
+    },
+    {
+      "id": "properties.bone.influenceType",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ]
+    },
+    {
+      "id": "properties.bone.influenceType.elliptical",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "type": "elliptical"
+      }
+    },
+    {
+      "id": "properties.bone.influenceType.infinite",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "type": "infinite"
+      }
+    },
+    {
+      "id": "properties.bone.length",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "length": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.lengthRadius",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "lengthRadius": 0
+      }
+    },
+    {
+      "id": "properties.bone.regionClear",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "regionPath": []
+      }
+    },
+    {
+      "id": "properties.bone.rotation",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "rotation": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.widthRadius",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.influence.set"
+      ],
+      "params": {
+        "boneId": "el_arm",
+        "widthRadius": 0
+      }
+    },
+    {
+      "id": "properties.bone.x",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "x": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "properties.bone.y",
+      "surface": "float:properties:bone",
+      "commands": [
+        "anim.bone.pose.set"
+      ],
+      "params": {
+        "frame": 5,
+        "bones": [
+          {
+            "boneId": "el_arm",
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
       "id": "toolOptions.drawTopLayer",
       "surface": "float:properties:brush",
       "commands": [
@@ -3354,6 +3493,175 @@
       ],
       "params": {
         "enabled": true
+      }
+    },
+    {
+      "id": "properties.skeleton.boneColour",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ]
+    },
+    {
+      "id": "properties.skeleton.constantZ",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "frame": 5,
+        "enabled": true
+      }
+    },
+    {
+      "id": "properties.skeleton.deformationEnabled",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "deformationEnabled": false
+      }
+    },
+    {
+      "id": "properties.skeleton.loops",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.loop.set"
+      ],
+      "params": {
+        "nodeId": "el_rig"
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseAll",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "scope": "allKeyframes"
+      }
+    },
+    {
+      "id": "properties.skeleton.restPoseFrame",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.restPose.apply"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "scope": "frame",
+        "frame": 5
+      }
+    },
+    {
+      "id": "properties.skeleton.showBones",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showBones": false
+      }
+    },
+    {
+      "id": "properties.skeleton.showInfluence",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showInfluence": true
+      }
+    },
+    {
+      "id": "properties.skeleton.showRoot",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showRoot": false
+      }
+    },
+    {
+      "id": "properties.skeleton.showTrack",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "showTrack": true
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ]
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.high",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "high"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.highest",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "highest"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.low",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "low"
+      }
+    },
+    {
+      "id": "properties.skeleton.vectorQuality.medium",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.skeleton.set"
+      ],
+      "params": {
+        "skeletonId": "el_rig",
+        "vectorQuality": "medium"
+      }
+    },
+    {
+      "id": "properties.skeleton.velocity",
+      "surface": "float:properties:skeleton",
+      "commands": [
+        "anim.functionEditor.open"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "channel": "velocity"
       }
     },
     {
@@ -10671,6 +10979,36 @@
     },
     {
       "id": "properties.page.cells",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:bone",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
       "surface": "float:properties:brush",
       "reason": "navigate"
     },
@@ -11112,6 +11450,36 @@
     {
       "id": "properties.page.toolOptions",
       "surface": "float:properties:select",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.cells",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.drawing",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.element",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.motionPoint",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.pen",
+      "surface": "float:properties:skeleton",
+      "reason": "navigate"
+    },
+    {
+      "id": "properties.page.toolOptions",
+      "surface": "float:properties:skeleton",
       "reason": "navigate"
     },
     {
@@ -26342,7 +26710,10 @@
       "commands": [
         "element.order.set",
         "element.parent.set",
-        "element.parent.remove"
+        "element.parent.remove",
+        "anim.bone.parent.set",
+        "anim.skeleton.skin.add",
+        "anim.skeleton.skin.remove"
       ]
     },
     {
@@ -28164,6 +28535,26 @@
       "query": "workspace.list"
     },
     {
+      "surface": "float:properties:bone",
+      "query": "anim.skeleton.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "anim.tool.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:bone",
+      "query": "prefs.get"
+    },
+    {
       "surface": "float:properties:brush",
       "query": "agent.server.status"
     },
@@ -28814,6 +29205,38 @@
     {
       "surface": "float:properties:select",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.evaluate"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.key.list"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.node.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "anim.skeleton.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "cell.selection.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "element.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "playback.state.get"
+    },
+    {
+      "surface": "float:properties:skeleton",
+      "query": "prefs.get"
     },
     {
       "surface": "float:text",
