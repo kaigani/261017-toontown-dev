@@ -19,19 +19,20 @@ async def test(t,n):
    if e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
   await c('workspace.layout.set',{'layout':{'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'bottom':[{'tabs':['timeline'],'current':'timeline','size':330}],'right':[{'tabs':['properties'],'current':'properties','size':360}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}})
   await c('project.properties.set',{'frameRate':24})
-  for name,y in [('Bob',0),('Background',150)]:
-   ids[name]=(await c('element.create',{'type':'drawing','name':name}))['elementIds'][0]
-   await c('element.drawing.create',{'elementId':ids[name],'name':'1','exposeFrom':1,'exposeTo':48})
-   await c('draw.stroke.add',{'elementId':ids[name],'frame':1,'kind':'pencil','points':[{'x':-300+i*10,'y':y,'pressure':1} for i in range(61)],'fit':False,'thickness':26,'colourId':'palette:"Default"/swatch:"Colour 2"'})
-  ids['sk']=(await c('anim.skeleton.create',{'name':'Body','skinIds':[ids['Bob']]}))['skeletonId']
-  for name,root,tip in [('Arm',[-3,0],[-1,0]),('Hand',None,[1,0]),('Leg',[0,-1.3],[0,-.5])]:
-   p={'skeletonId':ids['sk'],'name':name,'tip':dict(zip(('x','y'),tip))}
-   if root:p['root']=dict(zip(('x','y'),root))
-   else:p['parentBoneId']=ids['Arm']
-   ids[name]=(await c('anim.bone.create',p))['boneId']
-  for name,f,v in [('Hand',12,40),('Leg',20,25)]:await c('anim.bone.pose.set',{'frame':f,'bones':[{'boneId':ids[name],'rotation':v}]})
-  await c('app.context.set',{'elementId':ids['Hand'],'frame':1})
-  await c('edit.selection.set',{'context':'staging','ids':[ids['Hand']]})
+  if not (n==22 or 231<=n<=235):
+   for name,y in [('Bob',0),('Background',150)]:
+    ids[name]=(await c('element.create',{'type':'drawing','name':name}))['elementIds'][0]
+    await c('element.drawing.create',{'elementId':ids[name],'name':'1','exposeFrom':1,'exposeTo':48})
+    await c('draw.stroke.add',{'elementId':ids[name],'frame':1,'kind':'pencil','points':[{'x':-300+i*10,'y':y,'pressure':1} for i in range(61)],'fit':False,'thickness':26,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+   ids['sk']=(await c('anim.skeleton.create',{'name':'Body','skinIds':[ids['Bob']]}))['skeletonId']
+   for name,root,tip in [('Arm',[-3,0],[-1,0]),('Hand',None,[1,0]),('Leg',[0,-1.3],[0,-.5])]:
+    p={'skeletonId':ids['sk'],'name':name,'tip':dict(zip(('x','y'),tip))}
+    if root:p['root']=dict(zip(('x','y'),root))
+    else:p['parentBoneId']=ids['Arm']
+    ids[name]=(await c('anim.bone.create',p))['boneId']
+   for name,f,v in [('Hand',12,40),('Leg',20,25)]:await c('anim.bone.pose.set',{'frame':f,'bones':[{'boneId':ids[name],'rotation':v}]})
+   await c('app.context.set',{'elementId':ids['Hand'],'frame':1})
+   await c('edit.selection.set',{'context':'staging','ids':[ids['Hand']]})
   await c('view.active.set',{'viewId':'cameraView'})
   await c('view.zoom.set',{'viewId':'cameraView','zoom':.35})
   await asyncio.sleep(1)
@@ -112,6 +113,10 @@ async def test(t,n):
     a=js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("timeline.")&&e.getAttribute("aria-expanded")==="false").map(e=>e.dataset.ttId)')
     if not a:break
     click(a[0])
+  if n==22 or 231<=n<=235:
+   from jobs import run
+   await run(t,n,out,rec,js,el,click,point,move,button,shot,canvas,old,D)
+   return
   click('properties.page.element');expand();await state('initial')
   if n==1:
    rig=out['checks'][0]['rig']
@@ -126,10 +131,12 @@ async def test(t,n):
    click('animationTools.select');await frame(30);await select('Hand');await state('before');typeval('properties.bone.rotation',25);await state('typed25');old.key(0x5a,0x11);await asyncio.sleep(.4);await state('undo');old.key(0x59,0x11);await frame(12);await state('frame12')
   elif n==5:
    await frame(12);await select('Hand');click('animationTools.boneSetup');await state('rest before');typeval('properties.bone.rotation',10);await state('rest after');click('animationTools.select');await state('select again')
-  elif n==6:
+  elif n in (6,60):
    await frame(30);await select('Hand');typeval('properties.bone.length',3);await state('length3')
    for v in ('0','0.005','word'):
     typeval('properties.bone.length',v);rec('refusal '+v,{'field':fields('properties.bone.length'),'text':js('document.body.innerText.slice(-1800)')});await state('after '+v)
+   if n==60:
+    typeval('properties.bone.length','0.0105');rec('boundaryText',js('document.body.innerText'));await state('valid boundary');await shot('boundary')
   elif n==7:
    await select('Hand');await state('before units');await c('prefs.set',{'values':{'staging.units.coordinate':'centimetres'}});await asyncio.sleep(.6);await state('centimetres');typeval('properties.bone.length','5.08');await state('typed centimetres')
   elif n==8:
@@ -177,7 +184,16 @@ async def test(t,n):
    click(row('sk')+'.collapsed');rec('rows',await c('timeline.rows.list',{}));rec('tracks',fields('timeline.tracks'));await shot('collapsed','timeline')
   elif n==24:
    await state('before detach');rec('detach',await c('anim.hierarchy.detach',{'nodeIds':[ids['Hand']]}));await state('detached');await shot('detached','cameraView.canvas')
-  elif n==25:rec('regression','pending')
+  elif n==25:
+   ids['Peg']=(await c('element.create',{'type':'peg','name':'Regression Peg'}))['elementIds'][0]
+   ids['Plain']=(await c('element.create',{'type':'drawing','name':'Plain'}))['elementIds'][0]
+   await c('element.drawing.create',{'elementId':ids['Plain'],'name':'1','exposeFrom':1,'exposeTo':48})
+   await c('draw.stroke.add',{'elementId':ids['Plain'],'frame':1,'kind':'pencil','points':[{'x':-30,'y':-130},{'x':30,'y':-130}],'thickness':12,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+   await asyncio.sleep(.5);await select('Peg');rec('pegFields',fields());rec('pegHistoryBefore',await c('edit.history.get',{'limit':1}));typeval('properties.peg.rotation',30);rec('pegAfter',await c('anim.node.get',{'nodeId':ids['Peg']}));rec('pegHistoryAfter',await c('edit.history.get',{'limit':1}));click(row('Peg')+'.label');old.key(0x5a,0x11);await asyncio.sleep(.3);rec('pegUndo',await c('anim.node.get',{'nodeId':ids['Peg']}))
+   drag(point(row('Plain')+'.label'),point(row('Peg')+'.label'));rec('plainAfterDrop',await c('element.get',{'elementId':ids['Plain']}));rec('rowsAfterDrop',await c('timeline.rows.list',{}))
+   await c('anim.path.set',{'nodeId':ids['Peg'],'points':[{'kind':'key','frame':1,'x':-.6,'y':0,'z':0},{'kind':'key','frame':6,'x':0,'y':.5,'z':0},{'kind':'key','frame':12,'x':.6,'y':0,'z':0}]})
+   await c('app.mode.set',{'mode':'staging'});await c('app.context.set',{'elementId':ids['Peg'],'frame':1});await c('edit.selection.set',{'context':'staging','ids':[ids['Peg']]});await c('edit.selection.set',{'context':'functionEditor','ids':[]});await c('anim.node.pathDisplay.set',{'nodeIds':[ids['Peg']],'visible':True});click('animationTools.motion');click('properties.page.toolOptions');await asyncio.sleep(.6)
+   rec('motionBefore',canvas());p=next(p for p in canvas()['motionPoints'] if p.get('nodeId')==ids['Peg'] and p.get('frame')==6);r=rect('cameraView.canvas');move(r['x']+p['at'][0],r['y']+p['at'][1]);button(True);button(False);await asyncio.sleep(.5);rec('motionSelection',await c('edit.selection.get',{'context':'functionEditor'}));rec('motionPage',js(el('properties.page.motionPoint')+'.getAttribute("aria-selected")'));rec('motionFields',fields());await shot('regression')
   await state('final')
  except Exception as e:
   rec('error',str(e));rec('trace',traceback.format_exc())
@@ -190,4 +206,12 @@ async def test(t,n):
   print('STEP',n,'ERROR',out.get('error'),flush=True)
 
 old.test=test
-if __name__=='__main__':asyncio.run(old.main(int(sys.argv[1])))
+if __name__=='__main__':
+ if int(sys.argv[1])==22 or 231<=int(sys.argv[1])<=235:
+  import subprocess
+  def job_launch(app,user,discovery):
+   log=open(discovery.with_suffix('.log'),'ab')
+   p=subprocess.Popen([app,'--user-dir',str(user),'--mcp-http','127.0.0.1:0','--mcp-discovery',str(discovery)],stdout=log,stderr=subprocess.STDOUT)
+   old.e.APP_PID['pid']=p.pid;return p
+  old.e.launch=job_launch
+ asyncio.run(old.main(int(sys.argv[1])))

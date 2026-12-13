@@ -92,6 +92,26 @@ elif n==20:
 elif n==21:
  row=next(r for r in q['rows']['rows'] if r['elementId']==q['ids']['sk']);assert row['collapsed'];assert row['childKeyframeFrames']==[12,20]
  text='Real collapse click shows child-keyed marks on Body at 12 and 20;\n   none at unkeyed frame 5. Collapsed rows read confirms [12,20].\n   step21.json, step21-collapsed.png.'
+elif n==22:
+ assert q['editDuringJob']['error']['code']=='anim.busyDeforming'
+ assert q['pendingUI']['notice'].startswith('Deforming the skin');assert q['pendingCanvas']['drawn']>0
+ assert q['cancelledUI']['notice']=='Skin deformation cancelled';assert q['cancelledCanvas']['drawn']>0
+ text='4800-point/600-bone Highest fixture: status, pending notice and line\n   drawn; drawing edit refuses anim.busyDeforming. Finding 02 clips Cancel;\n   focused Cancel + real Space cancels, line stays drawn. step22.json.'
+elif n==23:
+ assert len(q['runs'])==5;assert q['domOpened']==5;assert q['visibleOpened']==0
+ text='Five fresh launches: 5/5 jobs clicks open in DOM, 0/5 visibly open.\n   All clicks within 2s of first running indication. Finding 02: clipped\n   Cancel clicks hit canvas; focus + real Space cancels. step23.json, 231-235.'
+elif n==24:
+ a=bone('before detach','Hand')['current'];b=bone('detached','Hand')['current']
+ for k in ('rootWorld','tipWorld'):
+  assert sum((a[k][axis]-b[k][axis])**2 for axis in ('x','y'))**.5<.001
+ assert bone('detached','Hand')['parentBoneId'] is None
+ text='Generic anim.hierarchy.detach makes Hand a root at (-1,0), direction\n   40 degrees, unchanged to the read precision (below .001 field/.1 degree).\n   Camera draws it there. step24.json, step24-detached.png.'
+elif n==25:
+ assert q['pegAfter']['static']['rotation']==30;assert q['pegUndo']['static']['rotation']==0
+ assert q['pegHistoryAfter']['position']==q['pegHistoryBefore']['position']+1
+ assert next(r for r in q['rowsAfterDrop']['rows'] if r['elementId']==q['ids']['Plain'])['parentId']==q['ids']['Peg']
+ assert len(q['motionSelection']['ids'])==1;assert q['motionPage']=='true'
+ text='Peg fields present; real Rotation 30 gives one step, Undo restores.\n   Real Plain-row drop attaches to peg. Real Motion click selects frame-6\n   motion point and shows its page. step25.json, regression capture.'
 else:raise RuntimeError('author completion for step '+str(n))
 p=R/'reviews/M6-C6.3b-review-r1-live-b.md';body=p.read_text();status='NOT DONE' if n==19 else 'DONE';body=body.replace('## Not covered',f'{n}. {status} - '+text+'\n\n## Not covered');p.write_text(body,encoding='utf-8',newline='\n')
 print(text)
