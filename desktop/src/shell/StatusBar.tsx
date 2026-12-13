@@ -161,9 +161,21 @@ const JobsIndicator = memo(function JobsIndicator() {
   const agents = useSlice('agents') as AgentServerStatus | undefined;
   const [jobs, setJobs] = useState<readonly JobRow[]>([]);
   const [open, setOpen] = useState(false);
+  // The jobs whose Cancel the person pressed (ruling F-134 item 1): the row says so at once and its Cancel is disabled
+  // until the job ends or the cancel is refused. A job may see the request late (a skin's preparation is not divided,
+  // design note 12 §12), and a click must never meet seconds of nothing.
+  const [cancelling, setCancelling] = useState<ReadonlySet<string>>(() => new Set());
   const seen = useRef(new Set<string>());
   const area = useRef<HTMLSpanElement>(null);
+  const reread = useRef<() => void>(() => undefined);
   const running = jobs.filter(isRunning);
+  const forget = (id: string) => {
+    setCancelling((c) => {
+      const next = new Set(c);
+      next.delete(id);
+      return next;
+    });
+  };
   useEffect(() => {
     let stopped = false;
     let off: (() => void) | null = null;
@@ -175,6 +187,10 @@ const JobsIndicator = memo(function JobsIndicator() {
           const list = (Array.isArray(answer) ? answer : []) as JobRow[];
           if (stopped) return;
           setJobs(list);
+          setCancelling((c) => {
+            const live = [...c].filter((id) => list.some((j) => j.jobId === id && isRunning(j)));
+            return live.length === c.size ? c : new Set(live);
+          });
           // A running job of another session not seen before opens the window (01 §9.5: long operations show it).
           const fresh = list.filter((j) => isRunning(j) && !seen.current.has(j.jobId));
           for (const j of fresh) seen.current.add(j.jobId);
@@ -183,6 +199,7 @@ const JobsIndicator = memo(function JobsIndicator() {
         })
         .catch(() => undefined);
     };
+    reread.current = read;
     read();
     void engine
       .onEvent((e) => {
@@ -240,6 +257,7 @@ const JobsIndicator = memo(function JobsIndicator() {
             const title = (COMMAND_INDEX as Record<string, { label?: string } | undefined>)[j.commandId]
               ?.label;
             const percent = Math.round(Math.min(Math.max(j.progress, 0), 1) * 100);
+            const stopping = cancelling.has(j.jobId);
             return (
               <span
                 key={j.jobId}
@@ -251,7 +269,7 @@ const JobsIndicator = memo(function JobsIndicator() {
                   {title ?? j.commandId} ({who(j.session)})
                 </span>
                 <span className="jobs-step" data-tt-role="text" data-tt-id={`jobsWindow.step.${j.jobId}`}>
-                  {j.message || (j.state === 'queued' ? 'Waiting' : '')}
+                  {stopping ? 'Cancelling…' : j.message || (j.state === 'queued' ? 'Waiting' : '')}
                 </span>
                 <progress
                   max={100}
@@ -261,15 +279,26 @@ const JobsIndicator = memo(function JobsIndicator() {
                   data-tt-id={`jobsWindow.progress.${j.jobId}`}
                   data-tt-value={String(percent)}
                 />
-                {j.cancellable !== false && (
+                {(j.cancellable !== false || stopping) && (
                   <button
                     type="button"
+                    disabled={stopping}
                     data-tt-role="button"
                     data-tt-id={`jobsWindow.cancel.${j.jobId}`}
                     data-tt-command="job.cancel"
                     data-tt-params={JSON.stringify({ jobId: j.jobId })}
                     onClick={() => {
-                      void actions.run('job.cancel', { jobId: j.jobId });
+                      const id = j.jobId;
+                      setCancelling((c) => new Set(c).add(id));
+                      void actions.run('job.cancel', { jobId: id }).then(
+                        (env) => {
+                          if (env.status !== 'ok') forget(id);
+                          reread.current();
+                        },
+                        () => {
+                          forget(id);
+                        },
+                      );
                     }}
                   >
                     Cancel

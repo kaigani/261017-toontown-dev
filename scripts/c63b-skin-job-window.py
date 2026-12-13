@@ -93,8 +93,15 @@ class Os:
         h = d39.front()
         origin = d39.wintypes.POINT(0, 0)
         d39.u32.ClientToScreen(h, d39.ctypes.byref(origin))
-        d39.click_screen(origin.x + r["x"] * r["dpr"], origin.y + r["y"] * r["dpr"])
-        return {"ident": ident, "present": True, "reachable": True, "top": r["top"], "clicked": True}
+        # d39.click_screen's steps, with the press's moment kept (F-132 item 2 times the click, not the pauses).
+        d39.u32.SetCursorPos(int(origin.x + r["x"] * r["dpr"]), int(origin.y + r["y"] * r["dpr"]))
+        time.sleep(0.12)
+        pressed = time.monotonic()
+        d39.e6._send_button(True)
+        time.sleep(0.05)
+        d39.e6._send_button(False)
+        time.sleep(0.3)
+        return {"ident": ident, "present": True, "reachable": True, "top": r["top"], "clicked": True, "at": pressed}
 
     def capture(self, path: Path) -> dict:
         r = self.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
@@ -242,6 +249,36 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
                 seen.append([round(time.monotonic() - t0, 2), len(got)])
                 return got
 
+            async def usable() -> dict:
+                """Ruling F-134 item 2: what still works while the skin's job runs (its preparation, or the wait after a
+                Cancel): an agent's read, an edit and its undo, a frame change, playback, the Timeline's rows, the page
+                answering; each timed. A change to the skin's content is refused (`anim.busyDeforming`)."""
+                got: dict = {}
+
+                async def timed(name, n, p):
+                    t = time.monotonic()
+                    env = await e2e.run_cmd(s, n, p)
+                    got[name] = {"status": env.get("status"), "code": (env.get("error") or {}).get("code"),
+                                 "seconds": round(time.monotonic() - t, 3)}
+
+                await timed("agentRead", "element.list", {})
+                await timed("edit", "element.create", {"type": "drawing", "name": "Probe"})
+                await timed("undo", "edit.undo", {"steps": 1})
+                await timed("frameChange", "app.context.set", {"frame": 3})
+                await timed("frameBack", "app.context.set", {"frame": 2})
+                await timed("playbackStart", "playback.start", {})
+                await asyncio.sleep(0.5)
+                await timed("playbackStop", "playback.stop", {})
+                await timed("timelineRows", "timeline.rows.list", {"from": 1, "to": 4})
+                await timed("skinContent", "anim.bone.influence.set",
+                            {"boneId": bones[0], "type": "elliptical", "lengthRadius": 0.3, "widthRadius": 0.6})
+                t = time.monotonic()
+                page.dom("document.querySelectorAll('[data-tt-id]').length")
+                got["pageRead"] = {"status": "ok", "seconds": round(time.monotonic() - t, 3)}
+                got["ok"] = (all(v["status"] == "ok" and v["seconds"] < 2.0 for k, v in got.items() if k != "skinContent")
+                             and got["skinContent"]["code"] == "anim.busyDeforming")
+                return got
+
             async def open_and_cancel(run: int, wait_cancel: float) -> dict:
                 """Steps 2-3 for one job: the segment clicked by a real pointer within a second of its appearing, the
                 window's row read, Cancel hit-tested and clicked by a real pointer, the cancelled notice awaited."""
@@ -250,16 +287,30 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
                 t_seen = time.monotonic()
                 r["jobSeenAfterS"] = round(t_seen - t0, 2)
                 r["segment"] = page.pointer_click("status.jobs")
-                r["segmentClickAfterS"] = round(time.monotonic() - t_seen, 2)
+                pressed = r["segment"].pop("at", time.monotonic())
+                r["segmentClickAfterS"] = round(pressed - t_seen, 2)
                 rows = await until("the progress window's row", window_rows, 10)
+                r["windowRowAfterPressS"] = round(time.monotonic() - pressed, 2)
                 r["rows"] = rows
                 row = rows[0]
                 r["pendingNotice"] = notice(page)
                 r["pendingDrawn"] = drawn_dom(page)
                 if run == 1:
                     rec["pendingCapture"] = page.capture(out / "pending.png")
+                    r["usableWhilePreparing"] = await usable()
+                    r["stepBeforeCancel"] = (jobs_rows(page) or [{}])[0].get("step")
                 r["cancel"] = page.pointer_click(f"jobsWindow.cancel.{row['jobId']}")
-                t1 = time.monotonic()
+                t1 = r["cancel"].pop("at", time.monotonic())
+                # F-134 item 1: the click acknowledged at once (the step reads so and Cancel is disabled), read as soon
+                # as the click's own pause is over; a job that ended at once has left the window instead.
+                ack = page.dom("(() => { const id = %s;"
+                               " const s = document.querySelector('[data-tt-id=\"jobsWindow.step.' + id + '\"]');"
+                               " const b = document.querySelector('[data-tt-id=\"jobsWindow.cancel.' + id + '\"]');"
+                               " return s ? {step: s.textContent, disabled: !!b && b.disabled} : null; })()"
+                               % json.dumps(row["jobId"]))
+                r["acknowledged"] = {"afterS": round(time.monotonic() - t1, 2), "row": ack}
+                if run == 1:
+                    r["usableAfterCancel"] = await usable()
                 with contextlib.suppress(RuntimeError):
                     await until("the cancelled notice", lambda: asyncio.sleep(0, notice(page) == CANCELLED), wait_cancel)
                 r["cancelledAfterS"] = round(time.monotonic() - t1, 2)
@@ -287,6 +338,13 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
             check("after the cancel the view says so and still draws the skin rigidly",
                   notice(page) == CANCELLED and (n_cancel or 0) > 0, {"notice": notice(page), "drawn": n_cancel})
             check("the cancelled job leaves the progress window", first["leftWindow"], jobs_rows(page))
+            ack = first["acknowledged"]
+            check("F-134 item 1: within half a second of the press the step reads 'Cancelling…' and Cancel is disabled",
+                  ack["afterS"] <= 0.5 and ack["row"] == {"step": "Cancelling…", "disabled": True}, ack)
+            check("F-134 item 2: during the preparation and after the Cancel the application answers (each under 2 s); "
+                  "only the skin's content is refused (anim.busyDeforming)",
+                  first["usableWhilePreparing"]["ok"] and first["usableAfterCancel"]["ok"],
+                  {"preparing": first["usableWhilePreparing"], "afterCancel": first["usableAfterCancel"]})
 
             # 4. A pose change keeps the payload's key (canvas-format §19.2), so the skin stays cancelled; a rest change
             # is a new key: its job starts and ends with the skin deformed.
