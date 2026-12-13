@@ -27,6 +27,7 @@ import {
   visibleFrames,
   type ViewPosition,
 } from './geometry';
+import { rowDropRefused } from './rowDrop';
 import { TimelineGesture, type Preview } from './gesture';
 import { cellMenu, rowMenu, rulerMenu, type DialogItem, type TimelineMenu } from './menus';
 import {
@@ -695,6 +696,22 @@ export function TimelinePanel() {
   // Solo mode, a toggle (04 line 604): the reference names the selected rows (none: the kernel's default, the selected
   // rows, else the current element); the kernel completes `enabled` to the next state and says whether solo is on.
   const selectedKey = selectedRows.join('|');
+  // F-130 item 7: a row drag over a place where its drop does nothing (onto its own descendant, its own parent, or
+  // between rows inside what moves) shows the no-drop cursor; the kernel's rule, copied (`rowDrop.ts`).
+  const pressedRow = preview?.target.kind === 'row' ? preview.target['row'] : null;
+  const noDrop =
+    preview !== null &&
+    preview.dragged &&
+    preview.layout.surface === 'layers' &&
+    typeof pressedRow === 'number' &&
+    rowDropRefused(
+      shown,
+      pressedRow,
+      new Set(selectedRows),
+      preview.last.y + preview.layout.scrollTop,
+      LAYOUT.rowHeight,
+      LAYOUT.dropZoneBetween,
+    );
   const soloRefs = useMemo<readonly CommandRef[]>(
     () => [
       {
@@ -1003,6 +1020,7 @@ export function TimelinePanel() {
             role="list"
             data-tt-role="list"
             data-tt-id="timeline.layers"
+            data-tt-drop={noDrop ? 'none' : undefined}
             tabIndex={0}
             // Rename in place (04 §4.1; ruling E-50 item 1): a double click on a row. The list's pointer handler captures
             // the pointer at each press, so the browser sends the click and the double click to the list, not to the row
@@ -1030,6 +1048,7 @@ export function TimelinePanel() {
               position: 'relative',
               userSelect: 'none',
               WebkitUserSelect: 'none',
+              ...(noDrop ? { cursor: 'no-drop' } : {}),
             }}
             onScroll={(e) => {
               setScrollTop(e.currentTarget.scrollTop);
