@@ -1325,6 +1325,87 @@ impl ExecutorHandle {
         })?
     }
 
+    /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?}` answers
+    /// `{documentRev, bones, furniture, skins, skeletons}` ([`crate::canvas::bone_preview`]) as the Camera view would
+    /// show them after a release at `{x, y}`. The release's own commands run as one dry run and the answer is read from
+    /// its staged document, so the committed result equals the last preview; nothing is committed and no skin job
+    /// starts. A drag that would send nothing answers the view as it is. A press that is no bone drag refuses
+    /// `arg.invalid`; an unknown grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the commands' own refusals, `command.timeout`.
+    pub fn scene_bone_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> = match request.get("modifiers") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(m) => serde_json::from_value(m.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`modifiers`: {e}"),
+                    json!({ "pointer": "/modifiers" }),
+                )
+            })?,
+        };
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
+                CommandError::with_details(
+                    "gesture.targetChanged",
+                    "the gesture's press is no longer known (it was cancelled, newer presses replaced it, or the engine restarted)",
+                    json!({ "reason": "unknownGrab", "grabId": grab }),
+                )
+            })?;
+            let built = core
+                .with_lent_session(|cx| {
+                    crate::scene_gesture::bone_drag(cx, &press, crate::shell::Point { x, y }, mods)
+                })
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let Some(commands) = built else {
+                return Err(bad("the bone preview reads a bone tool's drag in the Camera view".into()));
+            };
+            if commands.is_empty() {
+                return core
+                    .with_lent_session(|cx| crate::canvas::bone_preview(cx, &view))
+                    .unwrap_or_else(|| Err(crate::cx::no_project()));
+            }
+            let mut steps = Vec::with_capacity(commands.len());
+            for (command, params) in commands {
+                let entry = core
+                    .registry()
+                    .get(&command)
+                    .copied()
+                    .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+                steps.push((entry, params));
+            }
+            let (first, id) = match steps.first() {
+                Some((e, _)) => (e.id().to_owned(), e.id()),
+                None => return Err(CommandError::internal("no step to preview")),
+            };
+            let env = core.run_staged(&crate::types::Origin::User, &first, id, "preview", true, |cx| {
+                for (entry, params) in steps {
+                    crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                }
+                crate::canvas::bone_preview(cx, &view)
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
     /// The motion point page's read (design note 10 §2, §4): `{pointIds?}` answers `{points}`, the selected motion
     /// points (the `functionEditor` context's, or `pointIds`) with their node, values and, for a keyframe, the node's
     /// rotation, scale and pivot at its frame. Nothing is changed.

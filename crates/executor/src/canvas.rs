@@ -360,6 +360,57 @@ fn skin_state(
     })
 }
 
+/// The bone drag preview's reading (design note 13 §11; ruling F-131 item 1), from the document as it stands (the
+/// staged one in the preview's dry run): the Camera view `view_id`'s bone overlay (`staging.bones`'s form, §19.6) and
+/// bone furniture (`staging.furniture`'s form), each skin entry's `{elementId, skeletonId, stamp}`, and each skinned
+/// skeleton's `{id, plane, d}` (§19.2). No skin state is asked, so no skin job starts: the window redraws a skin with
+/// these matrices only while its stamp is the payload's it holds.
+///
+/// # Errors
+/// `no.project`; `render.noCamera`; the evaluator's refusals.
+pub(crate) fn bone_preview(cx: &crate::cx::Cx, view_id: &str) -> Result<Value, CommandError> {
+    use crate::commands::render_list::{self, Overrides, Request};
+    let w = cx.ui().shell().view(view_id)?.clone();
+    let chain = crate::camera_view::chain(cx, &w)?;
+    let doc = cx.document()?;
+    let overrides = Overrides::default();
+    let req = Request {
+        scene: &chain.scene,
+        frame: chain.frame,
+        camera: None,
+        width: chain.width,
+        height: chain.height,
+        only: None,
+        overrides: &overrides,
+        never_wait: true,
+    };
+    let mut ev = crate::commands::anim_common::evaluator(doc, "previewing a bone drag");
+    let list = render_list::shared(cx, &req, &mut ev)?;
+    let mut skins = Vec::new();
+    let mut skeletons: Vec<SceneSkeleton> = Vec::new();
+    for en in &list.entries {
+        let (Some(s), Some(d)) = (&en.skin, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
+        skins.push(json!({
+            "elementId": en.id.as_str(),
+            "skeletonId": s.skeleton.as_str(),
+            "stamp": stamp_hex(&s.stamp(&en.id, d.id(), *d.rev())),
+        }));
+        if !skeletons.iter().any(|k| k.id == s.skeleton.as_str()) {
+            skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
+        }
+    }
+    let display = crate::commands::anim_display::display(cx);
+    let bones = crate::bone_gesture::overlay(cx, &chain, display.envelopes)?;
+    let furniture = crate::bone_gesture::furniture(cx, &chain)?;
+    Ok(json!({
+        "documentRev": doc.document_rev(),
+        "bones": bones,
+        "furniture": furniture,
+        "skins": skins,
+        "skeletons": skeletons,
+    }))
+}
+
 /// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
 pub(crate) fn stamp_hex(stamp: &[u8; 8]) -> String {
     stamp.iter().map(|b| format!("{b:02x}")).collect()
