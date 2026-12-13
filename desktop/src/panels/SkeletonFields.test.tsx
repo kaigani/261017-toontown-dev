@@ -79,7 +79,7 @@ async function page(current: string, tool = 'select'): Promise<ScriptedHost> {
     'app.state.get': () => ok(STATE),
     'cell.selection.get': () =>
       ok({ elementIds: [], from: 0, to: 0, rowsSelected: 0, currentElementId: current, currentFrame: 5 }),
-    'element.get': (p) => ok(ELEMENTS[String((p as { elementId: string }).elementId)]),
+    'element.get': (p) => ok(ELEMENTS[(p as { elementId: string }).elementId]),
     'anim.skeleton.get': () => ok(SKELETON),
     'anim.tool.get': () => ok({ tool }),
   });
