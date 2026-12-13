@@ -60,6 +60,9 @@ built through the agent interface. No builder raster script or mask was used.
 ''')
 text=''.join(parts);assert len(text.splitlines())<=400;assert text.isascii()
 (R/'reviews/M6-C6.3b-review-r2-live.md').write_text(text,encoding='utf-8',newline='\n')
+for p in E.glob('*-error.png'):
+ assert p.resolve().parent==E.resolve()
+ p.unlink() # Superseded harness-attempt captures; successful per-step evidence remains.
 for p in E.iterdir():
  assert p.stat().st_size<300000,(p.name,p.stat().st_size)
  if p.suffix in ('.json','.md','.txt'):

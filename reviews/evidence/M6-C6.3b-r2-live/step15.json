@@ -8,13 +8,13 @@
     "generation": 0,
     "drawings": [
      {
-      "id": "dr_01K7JJN800FNRX7EW3C4FX5VW3#skin:el_01K7JJN8003RZ7CG79VVJ5YWPT",
+      "id": "dr_01K7JJN800NTEVNV7R1MRBD5A7#skin:el_01K7JJN800C3JHDW71DNMME2QY",
       "rev": 5,
       "bucket": 0
      }
     ],
     "failures": [
-     "load dr_01K7JJN800FNRX7EW3C4FX5VW3#skin:el_01K7JJN8003RZ7CG79VVJ5YWPT: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN8003RZ7CG79VVJ5YWPT` is now at stamp 8f1c88b4a720e5fe\",\"details\":{\"elementId\":\"el_01K7JJN8003RZ7CG79VVJ5YWPT\",\"stamp\":\"8f1c88b4a720e5fe\"}}"
+     "load dr_01K7JJN800NTEVNV7R1MRBD5A7#skin:el_01K7JJN800C3JHDW71DNMME2QY: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN800C3JHDW71DNMME2QY` is now at stamp b379b07c438204a9\",\"details\":{\"elementId\":\"el_01K7JJN800C3JHDW71DNMME2QY\",\"stamp\":\"b379b07c438204a9\"}}"
     ],
     "gesture": null,
     "selection": {
@@ -44,8 +44,8 @@
     ],
     "bones": [
      {
-      "skeletonId": "el_01K7JJN800YDVV8RWTF6JCWZSJ",
-      "boneId": "el_01K7JJN800PJCVFNMYGSM4R601",
+      "skeletonId": "el_01K7JJN80091ZKCDJD0PEKKCFY",
+      "boneId": "el_01K7JJN800GG0JC1JAKZEF1Q2V",
       "root": [
        180.00000000000003,
        206.5
@@ -57,8 +57,8 @@
       "selected": false
      },
      {
-      "skeletonId": "el_01K7JJN800YDVV8RWTF6JCWZSJ",
-      "boneId": "el_01K7JJN800Q91G5ZVKW1K370SG",
+      "skeletonId": "el_01K7JJN80091ZKCDJD0PEKKCFY",
+      "boneId": "el_01K7JJN800MF2D0MD8C4M6AMA2",
       "root": [
        340,
        206.5
@@ -70,8 +70,8 @@
       "selected": true
      },
      {
-      "skeletonId": "el_01K7JJN800YDVV8RWTF6JCWZSJ",
-      "boneId": "el_01K7JJN800QP5Y0HVKMK6SBK81",
+      "skeletonId": "el_01K7JJN80091ZKCDJD0PEKKCFY",
+      "boneId": "el_01K7JJN8002SFNG3XPXBXR34NX",
       "root": [
        499.99999999999994,
        206.5
@@ -83,8 +83,8 @@
       "selected": false
      },
      {
-      "skeletonId": "el_01K7JJN800YDVV8RWTF6JCWZSJ",
-      "boneId": "el_01K7JJN800HFM9VCMEFV3JSMS8",
+      "skeletonId": "el_01K7JJN80091ZKCDJD0PEKKCFY",
+      "boneId": "el_01K7JJN800Z6MHED4N9Y21PA87",
       "root": [
        420,
        310.5
@@ -107,7 +107,7 @@
    "selection": {
     "context": "staging",
     "ids": [
-     "el_01K7JJN800Q91G5ZVKW1K370SG"
+     "el_01K7JJN800MF2D0MD8C4M6AMA2"
     ],
     "kinds": [
      "element"
@@ -120,9 +120,9 @@
       "stepId": "u-1",
       "label": "Delete Elements",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.026Z",
+      "time": "2026-12-13T21:43:17.093Z",
       "objectCount": 4
      },
      {
@@ -130,9 +130,9 @@
       "stepId": "u-2",
       "label": "New Elements",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.109Z",
+      "time": "2026-12-13T21:43:17.179Z",
       "objectCount": 4
      },
      {
@@ -140,9 +140,9 @@
       "stepId": "u-3",
       "label": "Create Drawing",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.158Z",
+      "time": "2026-12-13T21:43:17.229Z",
       "objectCount": 3
      },
      {
@@ -150,9 +150,9 @@
       "stepId": "u-4",
       "label": "Pencil Tool",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.233Z",
+      "time": "2026-12-13T21:43:17.311Z",
       "objectCount": 3
      },
      {
@@ -160,9 +160,9 @@
       "stepId": "u-5",
       "label": "Add Skeleton",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.284Z",
+      "time": "2026-12-13T21:43:17.356Z",
       "objectCount": 5
      },
      {
@@ -170,9 +170,9 @@
       "stepId": "u-6",
       "label": "Create Bone",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.371Z",
+      "time": "2026-12-13T21:43:17.461Z",
       "objectCount": 2
      },
      {
@@ -180,9 +180,9 @@
       "stepId": "u-7",
       "label": "Create Bone",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.416Z",
+      "time": "2026-12-13T21:43:17.509Z",
       "objectCount": 2
      },
      {
@@ -190,9 +190,9 @@
       "stepId": "u-8",
       "label": "Create Bone",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.451Z",
+      "time": "2026-12-13T21:43:17.542Z",
       "objectCount": 2
      },
      {
@@ -200,9 +200,9 @@
       "stepId": "u-9",
       "label": "Create Bone",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:50.479Z",
+      "time": "2026-12-13T21:43:17.571Z",
       "objectCount": 2
      },
      {
@@ -210,9 +210,9 @@
       "stepId": "u-10",
       "label": "Apply Rest Pose",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:51.963Z",
+      "time": "2026-12-13T21:43:19.099Z",
       "objectCount": 28
      },
      {
@@ -220,9 +220,9 @@
       "stepId": "u-11",
       "label": "New Elements",
       "source": "agent",
-      "agentSessionId": "s1-34c456",
+      "agentSessionId": "s1-d69e23",
       "agentName": "mcp",
-      "time": "2026-12-13T21:26:52.488Z",
+      "time": "2026-12-13T21:43:19.617Z",
       "objectCount": 4
      }
     ],
@@ -232,7 +232,7 @@
    },
    "app": {
     "project": {
-     "id": "pr_01M9RMT86MSKEW2AJ9P15JX4QF",
+     "id": "pr_01M9RNRC4FB2EMMR5ZHW0J7YPW",
      "name": "Live A",
      "path": null,
      "dirty": true,
@@ -240,13 +240,13 @@
      "readOnly": false
     },
     "scene": {
-     "id": "sc_01M9RMT86MSKEW2AJ9P15JX4VK",
+     "id": "sc_01M9RNRC4FB2EMMR5ZHW0J7YV0",
      "name": "Scene-1",
      "frameCount": 48
     },
     "frame": 12,
     "element": {
-     "id": "el_01K7JJN800NEP8ZJW435SD52AM",
+     "id": "el_01K7JJN8006QE6EP2DHTG7Y1MR",
      "name": "Background",
      "type": "drawing"
     },
@@ -262,7 +262,7 @@
     "selection": {
      "context": "timeline",
      "ids": [
-      "el_01K7JJN800NEP8ZJW435SD52AM"
+      "el_01K7JJN8006QE6EP2DHTG7Y1MR"
      ],
      "kinds": [
       "element"
@@ -279,14 +279,14 @@
     "modal": null,
     "agentSessions": [
      {
-      "sessionId": "s1-34c456",
+      "sessionId": "s1-d69e23",
       "name": "mcp",
       "acting": false
      }
     ],
     "fullScreen": false,
     "agent": {
-     "sessionId": "s1-34c456",
+     "sessionId": "s1-d69e23",
      "client": "mcp",
      "policy": "autonomous",
      "scopes": [
@@ -312,13 +312,13 @@
      }
     }
    },
-   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent acting: mcp (Get selection)",
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent: mcp",
    "rig": {
-    "skeletonId": "el_01K7JJN800YDVV8RWTF6JCWZSJ",
-    "boneGroupId": "el_01K7JJN8018HHVGMC9RRV4KDKT",
-    "skinGroupId": "el_01K7JJN802YP39CYH0EH8Z4D03",
+    "skeletonId": "el_01K7JJN80091ZKCDJD0PEKKCFY",
+    "boneGroupId": "el_01K7JJN801QRJ1H15WSJRQ5RTQ",
+    "skinGroupId": "el_01K7JJN802VRJG5ZH3ANPV4QPC",
     "skinIds": [
-     "el_01K7JJN8003RZ7CG79VVJ5YWPT"
+     "el_01K7JJN800C3JHDW71DNMME2QY"
     ],
     "boneColour": null,
     "showTrack": false,
@@ -329,7 +329,7 @@
     "deformationEnabled": true,
     "bones": [
      {
-      "id": "el_01K7JJN800PJCVFNMYGSM4R601",
+      "id": "el_01K7JJN800GG0JC1JAKZEF1Q2V",
       "name": "Arm",
       "parentBoneId": null,
       "rest": {
@@ -360,9 +360,9 @@
       }
      },
      {
-      "id": "el_01K7JJN800Q91G5ZVKW1K370SG",
+      "id": "el_01K7JJN800MF2D0MD8C4M6AMA2",
       "name": "Hand",
-      "parentBoneId": "el_01K7JJN800PJCVFNMYGSM4R601",
+      "parentBoneId": "el_01K7JJN800GG0JC1JAKZEF1Q2V",
       "rest": {
        "x": 0.0,
        "y": 0.0,
@@ -391,9 +391,9 @@
       }
      },
      {
-      "id": "el_01K7JJN800QP5Y0HVKMK6SBK81",
+      "id": "el_01K7JJN8002SFNG3XPXBXR34NX",
       "name": "Finger",
-      "parentBoneId": "el_01K7JJN800Q91G5ZVKW1K370SG",
+      "parentBoneId": "el_01K7JJN800MF2D0MD8C4M6AMA2",
       "rest": {
        "x": 0.0,
        "y": 0.0,
@@ -422,7 +422,7 @@
       }
      },
      {
-      "id": "el_01K7JJN800HFM9VCMEFV3JSMS8",
+      "id": "el_01K7JJN800Z6MHED4N9Y21PA87",
       "name": "Leg",
       "parentBoneId": null,
       "rest": {
@@ -570,17 +570,28 @@
     "kinds": []
    },
    "history": {
-    "entries": [],
-    "position": 0,
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-d69e23",
+      "agentName": "mcp",
+      "time": "2026-12-13T21:43:20.704Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 1,
     "cleanPosition": 0,
-    "total": 0
+    "total": 1
    },
    "app": {
     "project": {
      "id": "pr_01M9RMJQAZJED5VXMR262RK7BQ",
      "name": "Long skin",
      "path": "C:/Users/kaiga/work/review/m6-c63b-r1/source/review-c63b-r2/runtime/c52b-r1b-j76rsuln/LongFixture.animpkg",
-     "dirty": false,
+     "dirty": true,
      "globalLibraryDirty": false,
      "readOnly": false
     },
@@ -608,9 +619,13 @@
     "focusedPanel": "cameraView",
     "activeTool": null,
     "selection": {
-     "context": "staging",
-     "ids": [],
-     "kinds": []
+     "context": "timeline",
+     "ids": [
+      "el_01K7JJN800ES4EB0TDY5NANC5H"
+     ],
+     "kinds": [
+      "element"
+     ]
     },
     "workspace": {
      "name": "Default",
@@ -623,14 +638,14 @@
     "modal": null,
     "agentSessions": [
      {
-      "sessionId": "s1-34c456",
+      "sessionId": "s1-d69e23",
       "name": "mcp",
       "acting": false
      }
     ],
     "fullScreen": false,
     "agent": {
-     "sessionId": "s1-34c456",
+     "sessionId": "s1-d69e23",
      "client": "mcp",
      "policy": "autonomous",
      "scopes": [
@@ -656,7 +671,7 @@
      }
     }
    },
-   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nSkin deformation cancelled\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\n-\no\n.\nBody\n-\no\nBody-bones\no\nBone 1\no\nBone 2\no\nBone 3\no\nBone 4\no\nBone 5\no\nBone 6\no\nBone 7\no\nBone 8\no\nBone 9\no\nBone 10\no\nBone 11\no\nBone 12\no\nBone 13\no\nBone 14\no\nBone 15\no\nBone 16\no\nBone 17\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nSkin\nStart\n2\nDuration\n47\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 2\nAgent acting: mcp (Get the scene tool)",
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nSkin deformation cancelled\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nBody\n-\no\nBody-bones\no\nBone 1\no\nBone 2\no\nBone 3\no\nBone 4\no\nBone 5\no\nBone 6\no\nBone 7\no\nBone 8\no\nBone 9\no\nBone 10\no\nBone 11\no\nBone 12\no\nBone 13\no\nBone 14\no\nBone 15\no\nBone 16\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nSkin\nStart\n2\nDuration\n47\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 2\n1 selected\nAgent acting: mcp (Get the scene tool)",
    "rig": {
     "skeletonId": "el_01K7JJN800EMCT85F5ZT0NW81G",
     "boneGroupId": "el_01K7JJN8015RDDFZ4TF3XXYX79",
@@ -878,8 +893,8 @@
   "loadedFromReviewOwnedSave": true
  },
  "firstJob": {
-  "now": 6158.9000000059605,
-  "firstSeen": 6130.4000000059605,
+  "now": 6483.199999988079,
+  "firstSeen": 6464.799999982119,
   "disabled": false,
   "window": false,
   "notice": "Deforming the skin\u2026",
@@ -887,8 +902,8 @@
   "rows": []
  },
  "afterJobsClick": {
-  "now": 6594.4000000059605,
-  "firstSeen": 6130.4000000059605,
+  "now": 6909.699999988079,
+  "firstSeen": 6464.799999982119,
   "disabled": false,
   "window": true,
   "notice": "Deforming the skin\u2026",
@@ -897,7 +912,7 @@
     "id": "status.jobs",
     "tag": "BUTTON",
     "trusted": true,
-    "t": 6343.4000000059605
+    "t": 6659.5999999940395
    }
   ],
   "rows": [
@@ -915,8 +930,8 @@
  "cancelHit": "jobsWindow.cancel.job-3",
  "acknowledgement": {
   "ui": {
-   "now": 7000,
-   "firstSeen": 6130.4000000059605,
+   "now": 7295.0999999940395,
+   "firstSeen": 6464.799999982119,
    "disabled": false,
    "window": true,
    "notice": "Deforming the skin\u2026",
@@ -925,13 +940,13 @@
      "id": "status.jobs",
      "tag": "BUTTON",
      "trusted": true,
-     "t": 6343.4000000059605
+     "t": 6659.5999999940395
     },
     {
      "id": "jobsWindow.cancel.job-3",
      "tag": "BUTTON",
      "trusted": true,
-     "t": 6798.600000023842
+     "t": 7095
     }
    ],
    "rows": [
@@ -942,14 +957,14 @@
    ]
   },
   "cancelDisabled": true,
-  "pressToReadMs": 201.39999997615814,
-  "pressToCaptureUpperMs": 325.40269997832365
+  "pressToReadMs": 200.09999999403954,
+  "pressToCaptureUpperMs": 322.1699000054505
  },
- "ackCaptureSeconds": 0.12400270000216551,
- "finishedAfterSeconds": 39.28259389998857,
+ "ackCaptureSeconds": 0.12206990001141094,
+ "finishedAfterSeconds": 39.37437740000314,
  "finished": {
-  "now": 45378.5,
-  "firstSeen": 6130.4000000059605,
+  "now": 45741.79999998212,
+  "firstSeen": 6464.799999982119,
   "disabled": true,
   "window": false,
   "notice": "Skin deformation cancelled",
@@ -958,13 +973,13 @@
     "id": "status.jobs",
     "tag": "BUTTON",
     "trusted": true,
-    "t": 6343.4000000059605
+    "t": 6659.5999999940395
    },
    {
     "id": "jobsWindow.cancel.job-3",
     "tag": "BUTTON",
     "trusted": true,
-    "t": 6798.600000023842
+    "t": 7095
    }
   ],
   "rows": []
@@ -1015,5 +1030,5 @@
   "residentBytes": 32591032,
   "lastError": null
  },
- "agentResponsive": 607
+ "agentResponsive": 608
 }
