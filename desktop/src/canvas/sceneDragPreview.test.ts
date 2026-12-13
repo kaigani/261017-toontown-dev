@@ -97,7 +97,17 @@ describe("a bone drag's handles are drawn once, where the dry run puts them (F-1
   // preview applied over the dry run. A bone grab takes no affine, whatever the tool and the selection.
   it('every tool that grabs a bone takes the dry run alone', () => {
     const { scene } = sceneWithScale();
-    for (const tool of ['scale', 'rotate', 'skew', 'transform', 'select', 'boneManipulate', 'boneSetup', 'boneInverse', 'boneInfluence']) {
+    for (const tool of [
+      'scale',
+      'rotate',
+      'skew',
+      'transform',
+      'select',
+      'boneManipulate',
+      'boneSetup',
+      'boneInverse',
+      'boneInfluence',
+    ]) {
       const r = sceneDragPreview(scene, { kind: 'bone', part: 'body' }, `scene:${tool}`, tool, press, NOW);
       expect(r, tool).toEqual({ affine: null, elements: null });
     }
