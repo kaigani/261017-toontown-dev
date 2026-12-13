@@ -141,7 +141,8 @@ async def test(t, n):
             w,h,_=m.decode_png(vp)
             kp=base64.b64decode((await c('render.frame.run',{'frame':(await c('app.state.get',{}))['frame'],'width':w,'height':h,'output':'inline'}))['data'])
             (OUT/f'step{n}-{label}-export.png').write_bytes(kp)
-            record(label+'Comparison',m.compare(vp,kp))
+            from pixels import compare as compare_pixels
+            record(label+'Comparison',compare_pixels(vp,kp))
         await state('initial')
         if n==1:
             record('palette',js('[...document.querySelectorAll(\'[data-tt-id^="animationTools."]\')].map(e=>({id:e.dataset.ttId,title:e.title,text:e.textContent}))'))
@@ -236,7 +237,10 @@ async def test(t, n):
                 await c('anim.skeleton.set',{'skeletonId':ids['sk'],**values});await asyncio.sleep(.6);await state(label);await shot(label)
         elif n in (19,20):
             await c('anim.bone.pose.set',{'frame':12,'bones':[{'boneId':ids['Hand'],'rotation':90}]});await frame(12);await compare('bent')
-            if n==19:await frame(1);await compare('rest')
+            if n==19:
+                await frame(1);await compare('rest')
+                record('frame1BeforeExplicitRest',await c('anim.skeleton.get',{'skeletonId':ids['sk'],'frame':1}))
+                await c('anim.bone.pose.set',{'frame':1,'bones':[{'boneId':ids['Hand'],'rotation':0}]});await compare('explicit-rest')
             else:
                 await c('anim.skeleton.set',{'skeletonId':ids['sk'],'deformationEnabled':False});await compare('deformation-off');await c('anim.skeleton.set',{'skeletonId':ids['sk'],'deformationEnabled':True});await c('element.properties.set',{'elementId':ids['Bob'],'deformable':False});await compare('deformable-off');await c('element.properties.set',{'elementId':ids['Bob'],'deformable':True});await compare('restored')
         elif n==22:
