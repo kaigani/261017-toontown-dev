@@ -113,7 +113,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
         params: rest ? members : { frame, bones: [members] },
       },
       { commandId: 'anim.bone.influence.set', params: { boneId } },
-      { commandId: 'anim.functionEditor.open', params: { nodeId: boneId, channel: 'bone.rotation' } },
+      { commandId: 'anim.functionEditor.open', params: { nodeId: boneId, channel: 'rotation' } },
     ];
   }, [skeleton, rest, boneId, frame]);
   const availability = useAvailability(refs);
@@ -152,7 +152,7 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
       </div>
     );
   };
-  const editorParams = { nodeId: boneId, channel: 'bone.rotation' };
+  const editorParams = { nodeId: boneId, channel: 'rotation' };
   return (
     <>
       <p className="field" data-tt-role="text" data-tt-id={`${prefix}.mode`}>

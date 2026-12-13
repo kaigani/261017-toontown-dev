@@ -178,6 +178,24 @@ describe('the bone page (05 §13.5)', () => {
       expect(sent(h, 'anim.bone.influence.set')).toContainEqual({ boneId: 'el_arm', regionPath: [] });
     });
   });
+
+  // A bone's rotation channel is `rotation` (the kernel's listed channels: bone.x, bone.y, rotation, bone.length);
+  // `bone.rotation` was refused by the precheck, so the button stayed disabled (found by its D-39 row, C6.3b).
+  it('Function editor… opens the bone’s rotation channel and shows the editor', async () => {
+    const h = await page('el_arm');
+    const button = await waitFor(() => {
+      const b = el('properties.bone.functionEditor', HTMLButtonElement);
+      expect(b.disabled).toBe(false);
+      return b;
+    });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(sent(h, 'anim.functionEditor.open')).toContainEqual({ nodeId: 'el_arm', channel: 'rotation' });
+    });
+    await waitFor(() => {
+      expect(sent(h, 'window.panel.set')).toContainEqual({ panelId: 'functionEditor', visible: true });
+    });
+  });
 });
 
 describe('the skeleton page (05 §13.6)', () => {

@@ -1975,7 +1975,7 @@
       ],
       "params": {
         "nodeId": "el_arm",
-        "channel": "bone.rotation"
+        "channel": "rotation"
       }
     },
     {
@@ -32287,12 +32287,6 @@
       "command": "bone.length",
       "files": [
         "desktop/src/functionEditor/editor.ts"
-      ]
-    },
-    {
-      "command": "bone.rotation",
-      "files": [
-        "desktop/src/panels/SkeletonFields.tsx"
       ]
     },
     {
