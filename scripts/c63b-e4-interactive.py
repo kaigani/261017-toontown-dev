@@ -380,7 +380,9 @@ async def run(app: str, mode: str, out: Path) -> dict:
             n1 = await steps_n()
             check("a click on a bone with the manipulator selects it alone, with no undo step",
                   got == [tail] and n1 == n0, {"selection": got, "steps": [n0, n1]})
-            empty = sn((x0 + 24.0, y0 + 24.0))
+            # Empty space: 24 px inside the view's top-left corner (the camera frame may pass the view's edges, so its
+            # corner is not a point in the view), far from the skin and the bones at the centre.
+            empty = sn((24.0, 24.0))
             rec["clickEmptyInput"] = await inp.drag("boneManipulate", [empty, empty], [])
             for _ in range(20):
                 got = await selected()

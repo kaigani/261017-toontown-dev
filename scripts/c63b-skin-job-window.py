@@ -252,7 +252,7 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
             async def usable() -> dict:
                 """Ruling F-134 item 2: what still works while the skin's job runs (its preparation, or the wait after a
                 Cancel): an agent's read, an edit and its undo, a frame change, playback, the Timeline's rows, the page
-                answering; each timed. A change to the skin's content is refused (`anim.busyDeforming`)."""
+                answering; each timed. An edit of the skin's drawing is refused (`anim.busyDeforming`)."""
                 got: dict = {}
 
                 async def timed(name, n, p):
@@ -270,8 +270,10 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
                 await asyncio.sleep(0.5)
                 await timed("playbackStop", "playback.stop", {})
                 await timed("timelineRows", "timeline.rows.list", {"from": 1, "to": 4})
-                await timed("skinContent", "anim.bone.influence.set",
-                            {"boneId": bones[0], "type": "elliptical", "lengthRadius": 0.3, "widthRadius": 0.6})
+                # The skin's content: its drawing (a bone's change is a new key, and a new job, by design: step 5).
+                await timed("skinContent", "draw.stroke.add",
+                            {"elementId": el, "frame": 2, "kind": "pencil", "fit": False, "thickness": 8,
+                             "points": [{"x": 0, "y": 200}, {"x": 40, "y": 220}]})
                 t = time.monotonic()
                 page.dom("document.querySelectorAll('[data-tt-id]').length")
                 got["pageRead"] = {"status": "ok", "seconds": round(time.monotonic() - t, 3)}
@@ -342,7 +344,7 @@ async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe:
             check("F-134 item 1: within half a second of the press the step reads 'Cancelling…' and Cancel is disabled",
                   ack["afterS"] <= 0.5 and ack["row"] == {"step": "Cancelling…", "disabled": True}, ack)
             check("F-134 item 2: during the preparation and after the Cancel the application answers (each under 2 s); "
-                  "only the skin's content is refused (anim.busyDeforming)",
+                  "only an edit of the skin's drawing is refused (anim.busyDeforming)",
                   first["usableWhilePreparing"]["ok"] and first["usableAfterCancel"]["ok"],
                   {"preparing": first["usableWhilePreparing"], "afterCancel": first["usableAfterCancel"]})
 
