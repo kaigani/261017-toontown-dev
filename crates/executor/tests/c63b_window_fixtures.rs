@@ -16,7 +16,7 @@ mod common;
 
 use c33_support::*;
 use common::*;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::path::PathBuf;
 use tt_executor::ExecutorHandle;
 
@@ -68,8 +68,10 @@ fn pose_fixture(h: &ExecutorHandle, sk: &str, pos: &[[f32; 2]]) -> Value {
     let k = scene["skeletons"].as_array().unwrap().iter().find(|k| k["id"] == sk).unwrap().clone();
     let step = (pos.len() / 24).max(1);
     let picked: Vec<usize> = (0..pos.len()).step_by(step).collect();
-    let points: Vec<Value> =
-        picked.iter().map(|&i| json!({"x": f64::from(pos[i][0]) / DU_PER_FIELD, "y": f64::from(pos[i][1]) / DU_PER_FIELD})).collect();
+    let points: Vec<Value> = picked
+        .iter()
+        .map(|&i| json!({"x": f64::from(pos[i][0]) / DU_PER_FIELD, "y": f64::from(pos[i][1]) / DU_PER_FIELD}))
+        .collect();
     let got = ok(h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": 1, "points": points}));
     let out: Vec<Value> = picked
         .iter()
@@ -118,7 +120,11 @@ fn the_window_deformation_check_fixtures_are_the_kernels() {
     assert_eq!(stamp_of(&h, &sq), stamp, "a pose keeps the stamp");
     let bend = pose_fixture(&h, &sk, &pos);
     // The stretch: the bend undone, the first bone's length doubled.
-    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 0}, {"boneId": a, "length": 2}]}));
+    ok(
+        &h,
+        "anim.bone.pose.set",
+        json!({"frame": 1, "bones": [{"boneId": b, "rotation": 0}, {"boneId": a, "length": 2}]}),
+    );
     let stretch = pose_fixture(&h, &sk, &pos);
 
     let write = |name: &str, v: &Value| {
