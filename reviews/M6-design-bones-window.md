@@ -177,3 +177,44 @@ Its review is static and live (F-97). No GUI hold starts before its handoff.
 ## 10. Questions
 
 None that stop work. Spec issues are raised when met, from SI-248.
+
+## 11. The live redraw during a bone drag (C6.3 fix pass; ruling F-131 item 1, finding C63B-R1A-05)
+
+05 §13.4 has every bone tool act while the pointer moves: a bone follows the drag, its children follow its tip, and the
+skin follows its bones. C6.3b drew nothing between the press and the release. The fix uses the Motion tool's preview
+pattern (ruling F-62; design note 6 §2): the release's own commands run as a dry run, and the window draws from the
+staged document's reading. So the committed result equals the last preview.
+
+- **The host read `scene_bone_preview {view, grabId, x, y, modifiers}`** (`host.rs`, beside `scene_path_preview`;
+  a window read in `src-tauri`). The stored press and the point give the commands a release there would send
+  (`bone_gesture::commands`, as a drag). They run as one staged dry run; nothing is committed. The answer is read from
+  the staged document in scene form 1.9's own shapes (canvas-format §19.1, §19.6):
+  - `bones`: the Camera view's bone overlay (`staging.bones`'s form);
+  - `furniture`: the bone tools' furniture (`staging.furniture`'s form), so the handles follow the bone;
+  - `skins`: each skin entry's `{elementId, skeletonId, stamp}`;
+  - `skeletons`: each skinned skeleton's `{id, plane, d}` (the frame's D_i).
+
+  It starts no skin job: the render list is built from the staged document, and no skin state is asked
+  (`skin_jobs::ensure` is not called). A drag that sends nothing (a click, a release on the dragged bone itself, a
+  Top or Side view) answers the scene as it is. A refused dry run answers its error; the window keeps the last good
+  preview, and the release reports the refusal (item 7: on the status line).
+- **The skin.** Each skin entry is redrawn with the preview's D_i only while the preview's stamp for it equals the
+  stamp of the payload the window holds. Pose drags (the manipulator, natural movement, Scale on a bone) keep the
+  stamp, so the skin follows the pointer. A rest or influence drag (Bone setup, Bone influence, Bone parent, the
+  creator) changes the stamp: the entry stays as the last scene answer drew it, the held payload with its own matrices
+  (F-130 item 1's rule: a payload is never deformed with another stamp's matrices). The skin follows once the release's
+  scene answer brings the new payload.
+- **Coalescing.** The window's read gate (desktop async reads): one preview request in flight per view. A move while one
+  is waiting replaces the point it will send next, so only the newest point is asked. An answer for a press that is no
+  longer live is dropped.
+- **Escape** cancels the gesture as now (`scene_abort`). The window drops the preview and draws the last scene answer
+  again, with no kernel read.
+- **Rows** (both forms): mid-drag OS captures for the manipulator, the creator and one natural-movement tool. Each
+  shows the bone, its children and the skin at the pointer before the release.
+- **Cost.** Each move costs the dry run, the staged render list (no weights: the payload is the window's) and the
+  window's CPU deformation (`deformSkin`). Both are measured per move on the receipt's skin (10,095 vertices, 30 bones),
+  pinned both ways (F-39), on the receipt with the other C6.3b budgets.
+- **Tests (kernel):** the preview's overlay equals the scene answer read after the release at the same point, for each
+  bone tool. A pose drag keeps the stamp, and its D_i equal the committed answer's; a rest drag changes the stamp. A
+  preview starts no job and commits nothing (the history and the revision are unchanged). A refused dry run answers its
+  code.
