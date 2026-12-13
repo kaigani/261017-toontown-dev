@@ -72,6 +72,16 @@ lie on a rest skin's sides. An undeformed outline at the bend lies tens of pixel
 control (`undeformedControl`: the rest case's captures judged against the bend's export) and passes only if the control
 fails.
 
+The filled-shape outline case (ruling F-138 item 1; C63B-R2L-03), at each quality: the live review's drawing and rig, a
+bar 600 x 60 drawing units with a 2-unit line, filled, on a chain Arm, Hand, Finger along it and a free Leg below its
+middle, Hand turned 60 degrees. Captured as the outline case is, but judged against the kernel export's skin edge (its
+pixels more than 32 from the background in a channel, with a 4-neighbour outside them): every edge pixel lies within
+`tol` of an outline pixel and every outline pixel within `tol` of an edge pixel, with `tol = 2 + ceil(s * 1)`. Away from
+folds: a disc of 60 drawing units about Hand's root (the bend) is left out, and so are pixels within `tol` of the
+selection's marks. The scale and the joint's place are read from the rest pose's export (the bar is 602 units wide, its
+line included, centred on the element's origin). The reviewer's step 20 captures (a fill drawn whole, its long rest
+triangles cutting across the bend) fail this judgement by 26 pixels.
+
 Output: `raster-<backend>.json` (kind `toontown.c63b.skin-raster`) and each set of images.
 """
 
@@ -83,6 +93,7 @@ import base64
 import contextlib
 import importlib.util
 import json
+import math
 import os
 import struct
 import subprocess
@@ -104,6 +115,7 @@ COLOUR_TOLERANCE = 2
 OUTLINE_DIFF = 32
 OUTLINE_EDGE_SHARE = 0.9
 LINE_DU = 6
+BAR_LINE_DU = 2
 QUALITIES = ("medium", "highest")
 POSES = ("rest", "bend", "stretch")
 
@@ -335,6 +347,52 @@ def compare_outline(on_png: bytes, off_png: bytes, none_png: bytes, kernel_png: 
             "pass": bool(outline) and worst <= tol and share >= OUTLINE_EDGE_SHARE and 2 * len(line) >= len(line_all)}
 
 
+def compare_filled_outline(on_png: bytes, off_png: bytes, none_png: bytes, kernel_png: bytes,
+                           joints: list[tuple[float, float, float]], tol: int) -> dict:
+    """The filled-shape outline case (ruling F-138 item 1): the view's outline pixels (`on` against `off`) against the
+    kernel export's skin edge (the skin's pixels with a 4-neighbour outside it). Away from folds: pixels within
+    a disc (x, y, radius) of `joints` (the bending joints) and within `tol` of the selection's own marks (`off` against
+    `none`) are left out. Both ways: every kept edge pixel has an outline pixel within `tol`, and every kept outline
+    pixel an edge pixel within `tol` (an outline inside the fill, or a fill past the outline, fails)."""
+    aw, ah, arows = decode_png(on_png)
+    bw, bh, brows = decode_png(off_png)
+    nw, nh, nrows = decode_png(none_png)
+    kw, kh, krows = decode_png(kernel_png)
+    if not ((aw, ah) == (bw, bh) == (nw, nh) == (kw, kh)):
+        return {"error": f"sizes differ: on {aw} x {ah}, off {bw} x {bh}, none {nw} x {nh}, kernel {kw} x {kh}",
+                "pass": False}
+
+    def differ(a: list[bytes], b: list[bytes]) -> list[tuple[int, int]]:
+        return [(x, y) for y in range(1, kh - 1) for x in range(1, kw - 1)
+                if max(abs(a[y][4 * x + c] - b[y][4 * x + c]) for c in range(3)) > OUTLINE_DIFF]
+
+    far = 10 ** 6
+    outline = differ(arows, brows)
+    marks = differ(brows, nrows)
+    near_mark = distance_from(kw, kh, marks) if marks else [[far] * kw for _ in range(kh)]
+    # The skin: every pixel more than OUTLINE_DIFF from the background in a channel (`coverage`'s half-the-furthest
+    # threshold would leave a grey fill out beside a black line).
+    _, bg = coverage(kw, kh, krows)
+    km = [[max(abs(krows[y][4 * x + c] - bg[c]) for c in range(3)) > OUTLINE_DIFF for x in range(kw)] for y in range(kh)]
+    kd = edge_distance(km)
+    edge = [(x, y) for y in range(2, kh - 2) for x in range(2, kw - 2) if km[y][x] and kd[y][x] == 0]
+
+    def kept(x: int, y: int) -> bool:
+        return near_mark[y][x] > tol and all((x - cx) ** 2 + (y - cy) ** 2 > r * r for cx, cy, r in joints)
+
+    edge_kept = [q for q in edge if kept(*q)]
+    outline_kept = [q for q in outline if kept(*q)]
+    near_outline = distance_from(kw, kh, outline) if outline else [[far] * kw for _ in range(kh)]
+    near_edge = distance_from(kw, kh, edge) if edge else [[far] * kw for _ in range(kh)]
+    worst_edge = max((near_outline[y][x] for x, y in edge_kept), default=far)
+    worst_outline = max((near_edge[y][x] for x, y in outline_kept), default=far)
+    return {"outlinePixels": len(outline), "outlinePixelsJudged": len(outline_kept), "edgePixels": len(edge),
+            "edgePixelsJudged": len(edge_kept), "selectionMarkPixels": len(marks), "tolerancePx": tol,
+            "joints": [[round(v, 1) for v in j] for j in joints],
+            "worstEdgeFromOutlinePx": worst_edge, "worstOutlineFromEdgePx": worst_outline,
+            "pass": bool(edge_kept) and bool(outline_kept) and worst_edge <= tol and worst_outline <= tol}
+
+
 # ----- the run --------------------------------------------------------------------------------------------------------
 
 def summary(cdp) -> dict:
@@ -448,7 +506,7 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                     await asyncio.sleep(0.25)
                 return False
 
-            async def outline(cmd, cdp, el, name, kernel_png, px_per_du, out) -> dict:
+            async def outline(cmd, cdp, el, name, kernel_png, px_per_du, out, judge=None) -> dict:
                 """The outline case: captured with the deformed outline drawn, then without it, then with nothing
                 selected. Each case starts with no deformed outline resident (the previous case's was dropped when its
                 outline went off, canvas-format §19.7), so the first one resident is this pose's. The plain outline
@@ -472,6 +530,12 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                 (out / f"{name}-outline-on.png").write_bytes(on_png)
                 (out / f"{name}-outline-off.png").write_bytes(off_png)
                 (out / f"{name}-outline-none.png").write_bytes(none_png)
+                if judge is not None:
+                    r = judge(on_png, off_png, none_png, kernel_png)
+                    r["deformedOutlineResident"] = drawn
+                    r["outlineId"] = seen_outline["id"].split("@")[-1] if seen_outline["id"] else None
+                    r["pass"] = r["pass"] and drawn
+                    return r
                 r = compare_outline(on_png, off_png, none_png, kernel_png, px_per_du)
                 r["deformedOutlineResident"] = drawn
                 r["outlineId"] = seen_outline["id"].split("@")[-1] if seen_outline["id"] else None
@@ -485,6 +549,20 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                     r["undeformedControl"] = {k: c.get(k) for k in keep}
                     r["pass"] = r["pass"] and c.get("pass") is False
                 return r
+
+            async def skin_drawn() -> None:
+                """The skin drawn: no notice line (pending or cancelled), and the view's summary settled."""
+                last, still = None, 0
+                for _ in range(120):
+                    notice = cdp.js("document.querySelector('[data-tt-id=\"%s.skinNotice\"]')?.textContent ?? ''"
+                                    % VIEW)
+                    now = json.dumps(summary(cdp).get("drawings"))
+                    still = still + 1 if (now == last and not notice) else 0
+                    last = now
+                    if still >= 4:
+                        break
+                    await asyncio.sleep(0.25)
+                await asyncio.sleep(0.5)
 
             skins = [("vector", lambda: vector_skin(fixture["opaque"][0]))]
             skins.append(("bitmap", None))
@@ -513,18 +591,7 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                             await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": hand, "rotation": 130}]})
                         if pose == "stretch":
                             await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": arm, "length": 3}]})
-                        # The skin drawn: no notice line (pending or cancelled), and the view's summary settled.
-                        last, still = None, 0
-                        for _ in range(120):
-                            notice = cdp.js("document.querySelector('[data-tt-id=\"%s.skinNotice\"]')?.textContent ?? ''"
-                                            % VIEW)
-                            now = json.dumps(summary(cdp).get("drawings"))
-                            still = still + 1 if (now == last and not notice) else 0
-                            last = now
-                            if still >= 4:
-                                break
-                            await asyncio.sleep(0.25)
-                        await asyncio.sleep(0.5)
+                        await skin_drawn()
                         view_png, clip = capture_frame(cdp)
                         w, h, _ = decode_png(view_png)
                         kernel = await cmd("render.frame.run", {"frame": 1, "width": w, "height": h, "output": "inline"})
@@ -551,6 +618,70 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                             print(json.dumps(cases[-1]), flush=True)
                 await cmd("anim.skeleton.delete", {"skeletonId": sk, "keepSkin": True})
                 await cmd("element.visibility.set", {"elementIds": [el], "scope": "scene", "visible": False})
+            # The filled-shape outline case (ruling F-138 item 1; C63B-R2L-03): the live review's drawing and rig. A bar
+            # 600 x 60 drawing units (6 x 0.6 fields) with a 2-unit line, filled; Arm (-3, 0) -> (-1, 0), Hand to
+            # (1, 0), Finger to (3, 0), chained, and a free Leg (0, -1.3) -> (0, -0.5), all of unlimited influence; Hand
+            # turned 60 degrees. The outline is judged against the export's skin edge (`compare_filled_outline`), away
+            # from the bend at Hand's root.
+            bar = (await cmd("element.create", {"type": "drawing"})).get("elementIds")[0]
+            await cmd("element.drawing.create", {"elementId": bar, "name": "1", "exposeFrom": 1, "exposeTo": 24})
+            await cmd("app.context.set", {"elementId": bar, "frame": 1})
+            await cmd("draw.rectangle.add", {"from": {"x": -300, "y": -30}, "to": {"x": 300, "y": 30}, "layer": "new",
+                                             "thickness": BAR_LINE_DU})
+            await cmd("colour.paint.apply", {"points": [{"x": 0, "y": 0}], "colourId": fixture["opaque"][0],
+                                             "elementId": bar, "frame": 1})
+            await cmd("element.visibility.set", {"elementIds": [bar], "scope": "scene", "visible": True})
+            sk = (await cmd("anim.skeleton.create", {"skinIds": [bar]})).get("skeletonId")
+            parent = None
+            hand = None
+            for bone, root, tip in (("Arm", (-3, 0), (-1, 0)), ("Hand", None, (1, 0)), ("Finger", None, (3, 0)),
+                                    ("Leg", (0, -1.3), (0, -0.5))):
+                p = {"skeletonId": sk, "name": bone, "tip": {"x": tip[0], "y": tip[1]}}
+                if root is None:
+                    p["parentBoneId"] = parent
+                else:
+                    p["root"] = {"x": root[0], "y": root[1]}
+                parent = (await cmd("anim.bone.create", p)).get("boneId")
+                if bone == "Hand":
+                    hand = parent
+            await cmd("anim.skeleton.set", {"skeletonId": sk, "showBones": False, "showRoot": False,
+                                            "showTrack": False, "showInfluence": False})
+            await cmd("edit.selection.set", {"context": "staging", "ids": []})
+            await cmd("app.context.set", {"frame": 1})
+            # The scale and the joint's place from the rest export: the bar's extent is 602 units (its line included),
+            # centred on the element's origin; Hand's root lies 100 units left of it.
+            await cmd("anim.skeleton.restPose.apply", {"skeletonId": sk, "scope": "frame", "frame": 1})
+            await skin_drawn()
+            view_png, _ = capture_frame(cdp)
+            w, h, _ = decode_png(view_png)
+            rest = await cmd("render.frame.run", {"frame": 1, "width": w, "height": h, "output": "inline"})
+            rw, rh, rrows = decode_png(base64.b64decode(rest["data"]))
+            _, rbg = coverage(rw, rh, rrows)
+            xs = [x for y in range(rh) for x in range(rw)
+                  if max(abs(rrows[y][4 * x + c] - rbg[c]) for c in range(3)) > OUTLINE_DIFF]
+            ys = [y for y in range(rh) for x in range(rw)
+                  if max(abs(rrows[y][4 * x + c] - rbg[c]) for c in range(3)) > OUTLINE_DIFF]
+            bar_px_per_du = (max(xs) - min(xs) + 1) / (600 + BAR_LINE_DU)
+            centre = ((max(xs) + min(xs) + 1) / 2, (max(ys) + min(ys) + 1) / 2)
+            joint = (centre[0] - 100 * bar_px_per_du, centre[1], 60 * bar_px_per_du)
+            tol = TOLERANCE_PX + math.ceil(bar_px_per_du * BAR_LINE_DU / 2)
+            for quality in QUALITIES:
+                await cmd("anim.skeleton.set", {"skeletonId": sk, "vectorQuality": quality})
+                await cmd("anim.skeleton.restPose.apply", {"skeletonId": sk, "scope": "frame", "frame": 1})
+                await cmd("anim.bone.pose.set", {"frame": 1, "bones": [{"boneId": hand, "rotation": 60}]})
+                await skin_drawn()
+                view_png, clip = capture_frame(cdp)
+                w, h, _ = decode_png(view_png)
+                kernel = await cmd("render.frame.run", {"frame": 1, "width": w, "height": h, "output": "inline"})
+                kernel_png = base64.b64decode(kernel["data"])
+                name = f"{backend}-bar-{quality}-bend60"
+                (out / f"{name}-view.png").write_bytes(view_png)
+                (out / f"{name}-kernel.png").write_bytes(kernel_png)
+                r = await outline(cmd, cdp, bar, name, kernel_png, bar_px_per_du, out,
+                                  judge=lambda a, b, c, k: compare_filled_outline(a, b, c, k, [joint], tol))
+                cases.append({"backend": backend, "skin": "filled-outline", "quality": quality, "pose": "bend60",
+                              "clip": clip, "pxPerDu": round(bar_px_per_du, 4), **r})
+                print(json.dumps(cases[-1]), flush=True)
             backend_seen = summary(cdp).get("backend")
     finally:
         e2e.stop(proc)

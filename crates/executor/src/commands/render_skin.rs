@@ -488,20 +488,69 @@ impl SkinPlacement {
     }
 
     /// The skin's records (TTSK 1.0, `docs/canvas-format.md` §18.2) from its drawing's walk items (drawing units) and
-    /// their colour slots: fills as their sampled rings, strokes as their outline pieces (the stroke flag), bitmaps as one
-    /// grid mesh in their slot, all in the skeleton's rest space, each item tessellated on its own (painter order kept).
+    /// their colour slots: fills as their sampled rings cut by the skin's fill grid ([`Self::grid_cell`]), strokes as
+    /// their outline pieces (the stroke flag), bitmaps as one grid mesh in their slot, all in the skeleton's rest space,
+    /// each item tessellated on its own (painter order kept).
     pub(crate) fn records(&self, items: Vec<(Item, u16)>) -> Vec<tt_render::canvas::Record> {
+        let cell = self.grid_cell(items.iter().map(|(i, _)| i));
         let mut out = Vec::new();
         for (item, slot) in items {
-            self.item_records(item, slot, &Affine::IDENTITY, &mut out);
+            self.item_records(item, slot, &Affine::IDENTITY, cell, &mut out);
         }
         out
     }
 
-    fn item_records(&self, item: Item, slot: u16, acc: &Affine, out: &mut Vec<tt_render::canvas::Record>) {
+    /// The side of the skin's fill grid in its rest space (the skeleton's drawing units; ruling F-138 item 1, design
+    /// note 12 §13): the larger side of its fills' rest bounds over the quality's grid divisions, as a bitmap's grid
+    /// (05 §13.3 step 5); 0 when it has no vector fill. A fill is tessellated cell by cell, so no rest triangle is wider
+    /// than a cell: a triangle's sides stay straight under the deformation, and a long one would cut across a bend.
+    pub(crate) fn grid_cell<'a>(&self, items: impl IntoIterator<Item = &'a Item>) -> f64 {
+        let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+        for it in items {
+            self.fill_bounds(it, &Affine::IDENTITY, &mut b);
+        }
+        let side = (b[2] - b[0]).max(b[3] - b[1]);
+        if side.is_finite() && side > 0.0 { side / self.pose.divisions.max(1) as f64 } else { 0.0 }
+    }
+
+    /// Grows `b` (x0, y0, x1, y1) by the rest places of `item`'s vector fills' path points (control points included).
+    fn fill_bounds(&self, item: &Item, acc: &Affine, b: &mut [f64; 4]) {
+        match item {
+            Item::Layer { transform, items } => {
+                let inner = acc.then_after(&Affine(*transform));
+                for i in items {
+                    self.fill_bounds(i, &inner, b);
+                }
+            }
+            Item::Fill { paint: Paint::Image { repeat: false, .. }, .. } | Item::Stroke { .. } => {}
+            Item::Fill { path, .. } => {
+                let mut add = |x: f64, y: f64| {
+                    let q = self.rest_point(acc.apply(P::new(x, y)));
+                    if q.x.is_finite() && q.y.is_finite() {
+                        *b = [b[0].min(q.x), b[1].min(q.y), b[2].max(q.x), b[3].max(q.y)];
+                    }
+                };
+                for el in path {
+                    match *el {
+                        El::MoveTo(x, y) | El::LineTo(x, y) => add(x, y),
+                        El::CubicTo(x1, y1, x2, y2, x, y) => {
+                            add(x1, y1);
+                            add(x2, y2);
+                            add(x, y);
+                        }
+                        El::Close => {}
+                    }
+                }
+            }
+        }
+    }
+
+    fn item_records(&self, item: Item, slot: u16, acc: &Affine, cell: f64, out: &mut Vec<tt_render::canvas::Record>) {
         use tt_render::canvas::{CanvasItem, Record, VERTEX_STROKE, tessellate_with};
-        let mut tessellate = |item: Item, stroke: bool| {
-            for mut r in tessellate_with(&[CanvasItem { item, slot, bitmap: None }], 0, true) {
+        let mut tessellate = |items: Vec<Item>, stroke: bool| {
+            let items: Vec<CanvasItem> =
+                items.into_iter().map(|item| CanvasItem { item, slot, bitmap: None }).collect();
+            for mut r in tessellate_with(&items, 0, true) {
                 if stroke && let Record::Solid { vertices, .. } | Record::Gradient { vertices, .. } = &mut r {
                     for v in vertices {
                         v.flags |= VERTEX_STROKE;
@@ -514,7 +563,7 @@ impl SkinPlacement {
             Item::Layer { transform, items } => {
                 let inner = acc.then_after(&Affine(transform));
                 for i in items {
-                    self.item_records(i, slot, &inner, out);
+                    self.item_records(i, slot, &inner, cell, out);
                 }
             }
             Item::Fill { paint: Paint::Image { width, height, unit_to_pixel, repeat: false, .. }, .. } => {
@@ -530,9 +579,16 @@ impl SkinPlacement {
                         with_closing_samples(line, closed, n).into_iter().map(|p| self.rest_point(p)).collect()
                     })
                     .collect();
-                let path = rings_path(rings);
-                if !path.is_empty() {
-                    tessellate(Item::Fill { path, rule, paint: self.paint(paint, acc) }, false);
+                // Cut by the skin's grid (F-138 item 1): each cell tessellated on its own, as the geometry's are.
+                let paint = self.paint(paint, acc);
+                let cells: Vec<Item> = grid_cells(&rings, cell)
+                    .into_iter()
+                    .map(rings_path)
+                    .filter(|path| !path.is_empty())
+                    .map(|path| Item::Fill { path, rule, paint: paint.clone() })
+                    .collect();
+                if !cells.is_empty() {
+                    tessellate(cells, false);
                 }
             }
             Item::Stroke { path, width, paint } => {
@@ -540,7 +596,7 @@ impl SkinPlacement {
                 let path = rings_path(self.pieces(&path, w, acc, |p| self.rest_point(p)));
                 if !path.is_empty() {
                     tessellate(
-                        Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) },
+                        vec![Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) }],
                         true,
                     );
                 }
@@ -603,7 +659,9 @@ impl SkinPlacement {
         let n = self.pose.samples.max(1);
         let side = self.pose.divisions.saturating_add(1);
         let grid = side.saturating_mul(side);
-        items.iter().map(|(i, _)| count(i, n, grid)).fold(0, usize::saturating_add)
+        // A vector fill adds the skin's fill grid's points (F-138 item 1), once for the skin.
+        let fills = if self.grid_cell(items.iter().map(|(i, _)| i)) > 0.0 { grid } else { 0 };
+        items.iter().map(|(i, _)| count(i, n, grid)).fold(fills, usize::saturating_add)
     }
 
     /// The key of a skin's deformed outline (`docs/canvas-format.md` §19.7): its payload's stamp and the frame's D_i.
@@ -822,7 +880,8 @@ impl SkinPlacement {
             over: None,
             items: Vec::new(),
         };
-        self.geo_walk(items, &Affine::IDENTITY, &mut g, deformable);
+        let cell = self.grid_cell(items.iter());
+        self.geo_walk(items, &Affine::IDENTITY, &mut g, deformable, cell);
         g
     }
 
@@ -835,13 +894,15 @@ impl SkinPlacement {
         g.points.len() - 1
     }
 
-    /// A fill's rings triangulated in rest space, as point indices of `g` (a vertex the triangulation adds, where rings
-    /// cross, is added to `g`).
+    /// A fill's rings triangulated in rest space cell by cell of the skin's grid (`cell`, [`Self::grid_cell`]), as point
+    /// indices of `g`: a vertex the cut or the triangulation adds (a grid crossing or corner, where rings cross) is
+    /// added to `g` once, shared by the cells that meet there.
     fn rest_triangles(
         &self,
         g: &mut SkinGeometry,
         rings: &[(Vec<usize>, bool)],
         rule: tt_render::Rule,
+        cell: f64,
     ) -> Vec<[usize; 3]> {
         use tt_render::canvas::{CanvasItem, Record, tessellate_with};
         let du =
@@ -855,15 +916,25 @@ impl SkinPlacement {
             }
             polys.push(poly);
         }
-        let item = Item::Fill { path: rings_path(polys), rule, paint: Paint::Solid([0, 0, 0, 255]) };
+        let cells: Vec<CanvasItem> = grid_cells(&polys, cell)
+            .into_iter()
+            .map(rings_path)
+            .filter(|path| !path.is_empty())
+            .map(|path| CanvasItem {
+                item: Item::Fill { path, rule, paint: Paint::Solid([0, 0, 0, 255]) },
+                slot: 0,
+                bitmap: None,
+            })
+            .collect();
         let mut out = Vec::new();
-        for r in tessellate_with(&[CanvasItem { item, slot: 0, bitmap: None }], 0, true) {
+        for r in tessellate_with(&cells, 0, true) {
             let Record::Solid { vertices, indices } = r else { continue };
             let at: Vec<usize> = vertices
                 .iter()
-                .map(|v| match known.get(&(v.x.to_bits(), v.y.to_bits())) {
-                    Some(i) => *i,
-                    None => self.geo_add_rest(g, [f64::from(v.x) / DU_PER_FIELD, f64::from(v.y) / DU_PER_FIELD]),
+                .map(|v| {
+                    *known.entry((v.x.to_bits(), v.y.to_bits())).or_insert_with(|| {
+                        self.geo_add_rest(g, [f64::from(v.x) / DU_PER_FIELD, f64::from(v.y) / DU_PER_FIELD])
+                    })
                 })
                 .collect();
             for &[x, y, z] in indices.as_chunks::<3>().0 {
@@ -886,12 +957,14 @@ impl SkinPlacement {
         g.points.len() - 1
     }
 
-    fn geo_walk(&self, items: Vec<Item>, acc: &Affine, g: &mut SkinGeometry, deformable: &[bool]) {
+    fn geo_walk(&self, items: Vec<Item>, acc: &Affine, g: &mut SkinGeometry, deformable: &[bool], cell: f64) {
         let n = self.pose.samples.max(1);
         for (k, it) in items.into_iter().enumerate() {
             let follows = deformable.get(k).copied().unwrap_or(false);
             match it {
-                Item::Layer { transform, items } => self.geo_walk(items, &acc.then_after(&Affine(transform)), g, &[]),
+                Item::Layer { transform, items } => {
+                    self.geo_walk(items, &acc.then_after(&Affine(transform)), g, &[], cell);
+                }
                 Item::Fill { paint: Paint::Image { rgba, width, height, unit_to_pixel, repeat: false }, .. } => {
                     let unit = acc.then_after(&Affine(unit_to_pixel));
                     let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
@@ -909,7 +982,7 @@ impl SkinPlacement {
                     }
                     let paint = self.paint(paint, acc);
                     let mapped = matches!(paint, Paint::Linear { .. } | Paint::Radial { .. } | Paint::Image { .. });
-                    let tris = self.rest_triangles(g, &rings, rule);
+                    let tris = self.rest_triangles(g, &rings, rule, cell);
                     g.items.push(GeoItem::Fill { paint, tris, warp: follows && mapped });
                 }
                 Item::Stroke { path, width, paint } => {
@@ -988,28 +1061,61 @@ impl SkinPlacement {
 
     /// A deformable gradient or texture fill (03 §7.5: "the fill warps with the deformed geometry"): each rest-space
     /// triangle drawn at its deformed corners, its paint's unit square carried by the affine map that takes the rest
-    /// corners to the deformed ones. Shared edges grow as a bitmap grid's do ([`Self::mesh_items`]).
+    /// corners to the deformed ones. Triangles under the same map (to [`MAP_QUANTUM`]; a region one bone moves alone, or a
+    /// rigid move) are drawn as one path, each turned counter-clockwise, so they meet without a seam (F-138 item 1: the
+    /// fill grid cuts a fill into many triangles, and a translucent paint would darken every grown seam). Edges shared
+    /// by triangles of different maps grow as a bitmap grid's do ([`Self::mesh_items`]).
     fn warped(&self, g: &SkinGeometry, paint: &Paint, tris: &[[usize; 3]], pts: &[P], out: &mut Vec<Item>) {
         let du_per_px = 1.0 / self.to_pixel.det().abs().sqrt().max(1e-12);
         let grow = SEAM_PX * du_per_px;
-        let mut uses: std::collections::HashMap<(usize, usize), u32> = std::collections::HashMap::new();
-        for t in tris {
-            for e in 0..3 {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                *uses.entry((a.min(b), a.max(b))).or_insert(0) += 1;
-            }
-        }
         let rest = |i: usize| g.points.get(i).map(|q| [q[0] * DU_PER_FIELD, q[1] * DU_PER_FIELD]);
+        // Each triangle's deformed corners and map's group; each group's map (its first triangle's).
+        let mut placed: Vec<([usize; 3], [P; 3], usize)> = Vec::with_capacity(tris.len());
+        let mut groups: Vec<Affine> = Vec::new();
+        let mut keys: std::collections::HashMap<[i64; 6], usize> = std::collections::HashMap::new();
         for t in tris {
             let (Some(r0), Some(r1), Some(r2)) = (rest(t[0]), rest(t[1]), rest(t[2])) else { continue };
             let (Some(q0), Some(q1), Some(q2)) = (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) else { continue };
             let q = [*q0, *q1, *q2];
             let Some(m) = triangle_map([r0, r1, r2], q) else { continue };
-            let shared = [0, 1, 2].map(|e| {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                uses.get(&(a.min(b), a.max(b))).is_some_and(|n| *n > 1)
+            let key = map_key(&m);
+            let k = *keys.entry(key).or_insert_with(|| {
+                groups.push(m);
+                groups.len() - 1
             });
-            let p = grown(q, shared, grow);
+            placed.push((*t, q, k));
+        }
+        // An edge is a seam when triangles of two groups share it.
+        let mut edge_groups: std::collections::HashMap<(usize, usize), (usize, bool)> =
+            std::collections::HashMap::new();
+        for (t, _, k) in &placed {
+            for e in 0..3 {
+                let (a, b) = (t[e], t[(e + 1) % 3]);
+                edge_groups
+                    .entry((a.min(b), a.max(b)))
+                    .and_modify(|(first, mixed)| *mixed |= *first != *k)
+                    .or_insert((*k, false));
+            }
+        }
+        let mut rings: Vec<Vec<Vec<P>>> = vec![Vec::new(); groups.len()];
+        for (t, q, k) in &placed {
+            let seam = [0, 1, 2].map(|e| {
+                let (a, b) = (t[e], t[(e + 1) % 3]);
+                edge_groups.get(&(a.min(b), a.max(b))).is_some_and(|(_, mixed)| *mixed)
+            });
+            let mut ring = grown(*q, seam, grow).to_vec();
+            if tt_vector::geom::signed_area(&ring) < 0.0 {
+                ring.reverse();
+            }
+            if let Some(r) = rings.get_mut(*k) {
+                r.push(ring);
+            }
+        }
+        for (m, group) in groups.iter().zip(rings) {
+            let path = rings_path(group);
+            if path.is_empty() {
+                continue;
+            }
             let carried = |u: [f64; 6]| m.then_after(&Affine(u)).0;
             let paint = match paint {
                 Paint::Linear { stops, unit_to_pixel } => {
@@ -1027,16 +1133,7 @@ impl SkinPlacement {
                 },
                 Paint::Solid(c) => Paint::Solid(*c),
             };
-            out.push(Item::Fill {
-                path: vec![
-                    El::MoveTo(p[0].x, p[0].y),
-                    El::LineTo(p[1].x, p[1].y),
-                    El::LineTo(p[2].x, p[2].y),
-                    El::Close,
-                ],
-                rule: tt_render::Rule::NonZero,
-                paint,
-            });
+            out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint });
         }
     }
 
@@ -1094,6 +1191,134 @@ fn with_closing_samples(mut line: Vec<P>, closed: bool, n: usize) -> Vec<P> {
     line
 }
 
+/// The most cells a fill is cut into (a guard: the grid's divisions bound it to 65 × 65 for a fill inside the skin's
+/// bounds); past it the fill is tessellated whole.
+const MAX_GRID_CELLS: i64 = 1 << 14;
+
+/// A fill's rings (rest space) cut by the grid of side `cell` whose lines are the multiples of `cell` (F-138 item 1;
+/// design note 12 §13): for each cell the rings meet, their parts inside it, which the fill rule fills as the whole
+/// rings would there (clipping a ring to a convex region keeps its winding number at every point inside). The rings are
+/// first split where they cross a grid line, so the cells on either side of a line put their shared vertices at the
+/// same places, exactly. With no grid (`cell` 0) or past [`MAX_GRID_CELLS`], the rings whole, as one cell.
+fn grid_cells(rings: &[Vec<P>], cell: f64) -> Vec<Vec<Vec<P>>> {
+    let whole = || vec![rings.to_vec()];
+    if !(cell.is_finite() && cell > 0.0) {
+        return whole();
+    }
+    let split: Vec<Vec<P>> = rings.iter().map(|r| split_at_grid(r, cell)).collect();
+    let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+    for q in split.iter().flatten() {
+        b = [b[0].min(q.x), b[1].min(q.y), b[2].max(q.x), b[3].max(q.y)];
+    }
+    if !(b[0].is_finite() && b[1].is_finite() && b[2].is_finite() && b[3].is_finite()) {
+        return Vec::new();
+    }
+    let (i0, i1) = ((b[0] / cell).floor() as i64, (b[2] / cell).ceil() as i64);
+    let (j0, j1) = ((b[1] / cell).floor() as i64, (b[3] / cell).ceil() as i64);
+    if (i1 - i0).max(1).saturating_mul((j1 - j0).max(1)) > MAX_GRID_CELLS {
+        return whole();
+    }
+    let mut out = Vec::new();
+    for i in i0..i1.max(i0 + 1) {
+        let (x0, x1) = (i as f64 * cell, (i + 1) as f64 * cell);
+        let strip: Vec<Vec<P>> = split
+            .iter()
+            .map(|r| clip_half(&clip_half(r, true, x0, true), true, x1, false))
+            .filter(|r| r.len() >= 3)
+            .collect();
+        if strip.is_empty() {
+            continue;
+        }
+        for j in j0..j1.max(j0 + 1) {
+            let (y0, y1) = (j as f64 * cell, (j + 1) as f64 * cell);
+            let piece: Vec<Vec<P>> = strip
+                .iter()
+                .map(|r| clip_half(&clip_half(r, false, y0, true), false, y1, false))
+                .filter(|r| r.len() >= 3)
+                .collect();
+            if !piece.is_empty() {
+                out.push(piece);
+            }
+        }
+    }
+    out
+}
+
+/// A closed ring with a vertex added wherever an edge crosses a grid line (x or y a multiple of `cell`), the crossing
+/// on the line exactly.
+fn split_at_grid(ring: &[P], cell: f64) -> Vec<P> {
+    let mut out: Vec<P> = Vec::with_capacity(ring.len());
+    let n = ring.len();
+    let mut cuts: Vec<(f64, P)> = Vec::new();
+    for (k, &a) in ring.iter().enumerate() {
+        push_new(&mut out, a);
+        let Some(&b) = ring.get((k + 1) % n.max(1)) else { continue };
+        cuts.clear();
+        for x_axis in [true, false] {
+            let (lo, hi) = if x_axis { (a.x, b.x) } else { (a.y, b.y) };
+            let (min, max) = (lo.min(hi), lo.max(hi));
+            if !(max > min) {
+                continue;
+            }
+            let (k0, k1) = ((min / cell).floor() as i64 + 1, (max / cell).ceil() as i64 - 1);
+            if k1.saturating_sub(k0) > MAX_GRID_CELLS {
+                continue;
+            }
+            for m in k0..=k1 {
+                let v = m as f64 * cell;
+                if v <= min || v >= max {
+                    continue;
+                }
+                let t = (v - lo) / (hi - lo);
+                let q = if x_axis { P::new(v, a.y + t * (b.y - a.y)) } else { P::new(a.x + t * (b.x - a.x), v) };
+                cuts.push((t, q));
+            }
+        }
+        cuts.sort_by(|p, q| p.0.total_cmp(&q.0));
+        for &(_, q) in &cuts {
+            push_new(&mut out, q);
+        }
+    }
+    out
+}
+
+/// Sutherland-Hodgman against one side of the line x = `v` (`x_axis`) or y = `v`: keeps the part at or above `v`
+/// (`above`) or at or below it; a crossing is put on the line exactly.
+fn clip_half(ring: &[P], x_axis: bool, v: f64, above: bool) -> Vec<P> {
+    let c = |p: P| if x_axis { p.x } else { p.y };
+    let inside = |p: P| if above { c(p) >= v } else { c(p) <= v };
+    let cross = |s: P, e: P| {
+        let t = (v - c(s)) / (c(e) - c(s));
+        if x_axis { P::new(v, s.y + t * (e.y - s.y)) } else { P::new(s.x + t * (e.x - s.x), v) }
+    };
+    let mut out: Vec<P> = Vec::with_capacity(ring.len() + 4);
+    let Some(&last) = ring.last() else { return out };
+    let mut s = last;
+    for &e in ring {
+        match (inside(s), inside(e)) {
+            (true, true) => push_new(&mut out, e),
+            (false, true) => {
+                push_new(&mut out, cross(s, e));
+                push_new(&mut out, e);
+            }
+            (true, false) => push_new(&mut out, cross(s, e)),
+            (false, false) => {}
+        }
+        s = e;
+    }
+    if out.len() > 1 && out.first().zip(out.last()).is_some_and(|(a, b)| a.x == b.x && a.y == b.y) {
+        out.pop();
+    }
+    out
+}
+
+/// Pushes `q` unless it is the last point again.
+fn push_new(out: &mut Vec<P>, q: P) {
+    if out.last().is_none_or(|p| p.x != q.x || p.y != q.y) {
+        out.push(q);
+    }
+}
+
 /// Closed polygons as path elements.
 fn rings_path(rings: Vec<Vec<P>>) -> Vec<El> {
     let mut out = Vec::new();
@@ -1145,6 +1370,18 @@ fn grown(p: [P; 3], shared: [bool; 3], d: f64) -> [P; 3] {
 }
 
 /// The affine map taking the unit-space triangle `u` onto `p`, or `None` for a degenerate one.
+/// How finely two triangles' maps are told apart when a warped fill groups them ([`SkinPlacement::warped`]): 1e-6 of the
+/// linear part, 1e-3 drawing units (1e-5 field) of the translation.
+const MAP_QUANTUM: [f64; 2] = [1e-6, 1e-3];
+
+/// A map's group key: its coefficients rounded to [`MAP_QUANTUM`].
+fn map_key(m: &Affine) -> [i64; 6] {
+    let [a, b, c, d, e, f] = m.0;
+    let q = |v: f64, k: f64| (v / k).round() as i64;
+    let [l, t] = MAP_QUANTUM;
+    [q(a, l), q(b, l), q(c, l), q(d, l), q(e, t), q(f, t)]
+}
+
 fn triangle_map(u: [[f64; 2]; 3], p: [P; 3]) -> Option<Affine> {
     // Solve M · u_i = p_i: with U = [u1 − u0, u2 − u0] and Q = [p1 − p0, p2 − p0], the linear part is Q · U^-1.
     let (ux1, uy1, ux2, uy2) = (u[1][0] - u[0][0], u[1][1] - u[0][1], u[2][0] - u[0][0], u[2][1] - u[0][1]);

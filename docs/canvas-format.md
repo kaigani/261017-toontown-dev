@@ -679,8 +679,12 @@ The colour table follows at offset 152, then the records, then the weights.
 TTRD 1.0's mesh records (§4.1-§4.3: kinds 1 and 2) in painter order, with every coordinate in the skeleton's
 rest-space drawing units (y up). TTSK holds no bitmap reference (kind 3, refused under S7):
 
-- **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2).
-  A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
+- **Fills** are the drawing's fills, their rings sampled by the quality and triangulated in rest space (kind 1 or 2),
+  cell by cell of the skin's fill grid (C6.3b round 2, ruling F-138 item 1; design note M6-design-skinning §13): the
+  grid's lines are the multiples of its side, the larger side of the skin's fills' rest bounds over the quality's grid
+  divisions (8, 16, 32 or 64, the bitmap grid's), and no fill triangle is wider than a cell, so a triangle's straight
+  sides do not cut across a bend. A fill's triangles may span several records of its kind. The record layout is
+  unchanged. A gradient's matrix maps a rest-space point to unit space, so a gradient follows the skin.
 - **The rigid-fill flag (TTSK 1.1; 03 §7.5).** A gradient record's flags bit 0 (1) set: the fill's swatch has its
   *deformable* flag off, so "the fill keeps its undeformed mapping and the deformed shape moves over it". The window
   then applies the gradient's matrix to the deformed point (05 §13.3 step 4's p′, in the skeleton's drawing units,

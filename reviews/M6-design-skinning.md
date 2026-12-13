@@ -423,3 +423,52 @@ the tessellation are cheap"), and only then counted vertices × bones to choose 
 the first scene answer names the entry `pending` within a second's work where the inline tessellation took more than
 60 s, and the job ends with the payload deformed; a small skin is still `ready` in its first answer. The 600-bone
 window script's last step on the release build.
+
+## 13. The fill grid (C6.3b round 2; ruling F-138 item 1, C63B-R2L-03)
+
+**The finding.** The live review drew a bar 6 x 0.6 fields with a 2-unit line, filled, on a chain bent 60 degrees at
+Hand's root. The selected outline (§11) was bent, but the fill ran up to 15 pixels past it on the bend's inner side,
+in the window and in the export alike.
+
+**The cause.** The outline was right: it is the fill's ring and the line, sampled by the quality and deformed point by
+point. The fill was not. Since the fold fix (§6, §10), a fill is drawn as the union of its deformed rest triangles. Its
+rings were triangulated whole, and the triangulator (a sweep along y) joins a long horizontal bar's two ends with long
+thin triangles. A triangle's sides stay straight under the deformation, so at the bend those sides became chords
+across it, and the union covered the inside of the bend. The pose asked, the bones, the plane and the cached pose were
+all the same for the fill and the outline. The kernel's export and the window's payload share the triangulation, so
+both showed it.
+
+**The fix.** 05 line 956: "Vector drawings are discretised before deformation". A fill is now cut by a grid before it
+is triangulated, both for the export (`SkinPlacement::geometry`) and for the payload (`SkinPlacement::records`, §18.2):
+- The grid is the skin's, one for all its fills. Its side is the larger side of its fills' rest bounds (control points
+  included) over the quality's grid divisions, the bitmap grid's (05 §13.3 step 5: 8, 16, 32 or 64), and its lines
+  are the multiples of the side. Its points are bounded as a bitmap's grid is, (divisions + 1)^2 plus the crossings.
+- Each ring is first split where it crosses a grid line (the crossing put on the line exactly). Then for each cell it
+  meets, every ring is clipped to the cell (Sutherland-Hodgman, which keeps the winding number at every point of the
+  cell), and the cell's pieces are triangulated on their own under the fill's rule. Cells on either side of a line put
+  their shared vertices at the same places, and each vertex is added to the geometry once, so the cut adds no seam.
+- A fill past 2^14 cells (not reached inside the skin's own bounds) is triangulated whole, as before.
+
+**The warp.** A deformable gradient or texture (03 §7.5) is drawn triangle by triangle, each under the map its deformed
+corners fix, its shared edges grown by `SEAM_PX` (§10). With the grid, a fill has many more shared edges, and a
+translucent paint darkened every grown seam. Triangles under the same map (to 1e-6 of the linear part and 1e-3 units
+of the translation) are now drawn as one path under that map, each turned counter-clockwise, and only edges between two
+maps grow. A region one bone moves alone, or a rigid move, is drawn without a seam. Seams remain where the weights blend,
+the existing difference §10 states.
+
+**The held drag.** The review also saw the outline change at the release of a held Bone manipulator drag with the skin
+selected. Its captures show the skin, its outline and the selection box moved by the drag's own delta, (+10, -20), while
+held: the selection's move preview applied over the dry run. That is C63B-R2S-02's cause; F-137 item 2 removed it (a bone
+grab takes the dry run alone, `sceneDragPreview`).
+
+**Tests.**
+- `c63b_fill_grid.rs`: on the review's bar and rig, at medium, high and highest, points 4 pixels inside each long side
+  are the fill and points 4 pixels outside are paper, unless the densely deformed edge (an independent
+  `anim.skeleton.deform.get` every 0.02 field) has them inside it or within 3 pixels. The payload's fill triangles fit in
+  a cell. Both fail with the grid off.
+- `c63a_skin_render.rs`: the deformable gradient's warp, sampled along the stretched square, still matches the rest
+  render within 4 levels; it failed on the grid's seams before the grouping.
+- The raster row (`scripts/c63b-skin-raster.py`) gains the filled-shape outline case on the same bar, judged against the
+  export's skin edge away from the bend. The review's step 20 captures fail that judgement by 26 pixels.
+- The window's deformation check fixtures (`deform-check`) are regenerated from the new payload; the window still
+  deforms it as the kernel does.
