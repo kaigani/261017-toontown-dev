@@ -31,6 +31,10 @@ s += '''        # All launches have an explicit straight pose at frame 1.
     finally:
         try:button(False)
         except Exception:pass
+        for st in out['checks']:
+            rig=st.get('rig',{})
+            if len(rig.get('bones',[]))>20:
+                rig['boneCount']=len(rig['bones']);rig['bones']=rig['bones'][:3]+rig['bones'][-3:]
         (OUT/f'step{n}.json').write_text(json.dumps(out,indent=1,ensure_ascii=True)+'\\n',encoding='utf-8',newline='\\n')
         print('STEP',n,'ERROR',out.get('error'),flush=True)
 
