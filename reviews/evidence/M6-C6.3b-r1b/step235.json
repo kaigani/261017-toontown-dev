@@ -1,0 +1,818 @@
+{
+ "step": 235,
+ "checks": [],
+ "dpr": 1,
+ "dpi": 96,
+ "ids": {},
+ "fixture": {
+  "points": 4800,
+  "bones": 600,
+  "quality": "highest",
+  "skin": "el_01K7JJN800AK79Q5MACWJ3YT8K",
+  "skeleton": "el_01K7JJN800NDA4T0PXMNGA6EGQ"
+ },
+ "beforeClick": {
+  "now": 55670,
+  "firstSeen": 55621.59999999404,
+  "disabled": false,
+  "text": "1 job running",
+  "expanded": "false",
+  "window": false,
+  "notice": "Deforming the skin\u2026",
+  "rect": {
+   "x": 928.671875,
+   "y": 775,
+   "width": 89.34375,
+   "height": 22,
+   "top": 775,
+   "right": 1018.015625,
+   "bottom": 797,
+   "left": 928.671875
+  },
+  "events": []
+ },
+ "clickSeconds": 39.41884019999998,
+ "afterPointer": {
+  "now": 56068,
+  "firstSeen": 55621.59999999404,
+  "disabled": false,
+  "text": "1 job running",
+  "expanded": "true",
+  "window": true,
+  "notice": "Deforming the skin\u2026",
+  "rect": {
+   "x": 734.71875,
+   "y": 775,
+   "width": 89.34375,
+   "height": 22,
+   "top": 775,
+   "right": 824.0625,
+   "bottom": 797,
+   "left": 734.71875
+  },
+  "focus": "status.jobs",
+  "events": [
+   {
+    "type": "pointerdown",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55816.89999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerup",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.39999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "click",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.5,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   }
+  ]
+ },
+ "openedByPointer": true,
+ "secondsAfterPointer": 39.81768659999943,
+ "pendingCanvas": {
+  "backend": "webgl2",
+  "generation": 0,
+  "drawings": [
+   {
+    "id": "dr_01K7JJN80020CZ63WM8E1VGHN4",
+    "rev": 5,
+    "bucket": 0
+   }
+  ],
+  "failures": [
+   "scene: {\"code\":\"command.timeout\",\"message\":\"`canvas` did not answer within 30000 ms\",\"details\":{\"commandId\":\"canvas\",\"budgetMs\":30000}}"
+  ],
+  "gesture": null,
+  "selection": {
+   "objects": 0,
+   "handles": 0,
+   "points": 0,
+   "pivot": false
+  },
+  "viewType": "camera",
+  "overlay": false,
+  "camera": {
+   "frame": true,
+   "pivots": 0,
+   "boxes": 0,
+   "otherCameras": 0,
+   "handles": 0
+  },
+  "cameraFrame": [
+   [
+    304.00000000000006,
+    154.50000000000003
+   ],
+   [
+    976,
+    532.5
+   ]
+  ],
+  "drawn": 1,
+  "residentDrawings": 1,
+  "residentBytes": 53435992,
+  "lastError": null
+ },
+ "captures": [
+  "step235-pending.png",
+  "step235-cancelled.png"
+ ],
+ "pendingUI": {
+  "now": 56250.29999998212,
+  "firstSeen": 55621.59999999404,
+  "disabled": false,
+  "text": "1 job running",
+  "expanded": "true",
+  "window": true,
+  "notice": "Deforming the skin\u2026",
+  "rect": {
+   "x": 928.671875,
+   "y": 775,
+   "width": 89.34375,
+   "height": 22,
+   "top": 775,
+   "right": 1018.015625,
+   "bottom": 797,
+   "left": 928.671875
+  },
+  "focus": "status.jobs",
+  "events": [
+   {
+    "type": "pointerdown",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55816.89999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerup",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.39999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "click",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.5,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   }
+  ]
+ },
+ "cancelControls": [
+  "jobsWindow.cancel.job-1"
+ ],
+ "beforeCancel": {
+  "now": 56252.59999999404,
+  "firstSeen": 55621.59999999404,
+  "disabled": false,
+  "text": "1 job running",
+  "expanded": "true",
+  "window": true,
+  "notice": "Deforming the skin\u2026",
+  "rect": {
+   "x": 928.671875,
+   "y": 775,
+   "width": 89.34375,
+   "height": 22,
+   "top": 775,
+   "right": 1018.015625,
+   "bottom": 797,
+   "left": 928.671875
+  },
+  "focus": "status.jobs",
+  "events": [
+   {
+    "type": "pointerdown",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55816.89999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerup",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.39999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "click",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.5,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   }
+  ]
+ },
+ "cancelGeometry": {
+  "cancelRect": {
+   "x": 955.953125,
+   "y": 712,
+   "width": 53.0625,
+   "height": 22,
+   "top": 712,
+   "right": 1009.015625,
+   "bottom": 734,
+   "left": 955.953125
+  },
+  "hit": "CANVAS",
+  "windowRect": {
+   "x": 660.015625,
+   "y": 642,
+   "width": 358,
+   "height": 129,
+   "top": 642,
+   "right": 1018.015625,
+   "bottom": 771,
+   "left": 660.015625
+  },
+  "ancestors": [
+   {
+    "tag": "BUTTON",
+    "class": "",
+    "overflow": "visible",
+    "rect": {
+     "x": 955.953125,
+     "y": 712,
+     "width": 53.0625,
+     "height": 22,
+     "top": 712,
+     "right": 1009.015625,
+     "bottom": 734,
+     "left": 955.953125
+    }
+   },
+   {
+    "tag": "SPAN",
+    "class": "jobs-row",
+    "overflow": "visible",
+    "rect": {
+     "x": 669.015625,
+     "y": 673,
+     "width": 340,
+     "height": 61,
+     "top": 673,
+     "right": 1009.015625,
+     "bottom": 734,
+     "left": 669.015625
+    }
+   },
+   {
+    "tag": "SPAN",
+    "class": "jobs-window",
+    "overflow": "visible",
+    "rect": {
+     "x": 660.015625,
+     "y": 642,
+     "width": 358,
+     "height": 129,
+     "top": 642,
+     "right": 1018.015625,
+     "bottom": 771,
+     "left": 660.015625
+    }
+   },
+   {
+    "tag": "SPAN",
+    "class": "status-jobs-area",
+    "overflow": "visible",
+    "rect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "tag": "FOOTER",
+    "class": "status-bar",
+    "overflow": "hidden",
+    "rect": {
+     "x": 0,
+     "y": 771,
+     "width": 1280,
+     "height": 29,
+     "top": 771,
+     "right": 1280,
+     "bottom": 800,
+     "left": 0
+    }
+   },
+   {
+    "tag": "DIV",
+    "class": "app",
+    "overflow": "visible",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 1280,
+     "height": 800,
+     "top": 0,
+     "right": 1280,
+     "bottom": 800,
+     "left": 0
+    }
+   },
+   {
+    "tag": "DIV",
+    "class": "",
+    "overflow": "visible",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 1280,
+     "height": 800,
+     "top": 0,
+     "right": 1280,
+     "bottom": 800,
+     "left": 0
+    }
+   },
+   {
+    "tag": "BODY",
+    "class": "",
+    "overflow": "hidden",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 1280,
+     "height": 800,
+     "top": 0,
+     "right": 1280,
+     "bottom": 800,
+     "left": 0
+    }
+   },
+   {
+    "tag": "HTML",
+    "class": "",
+    "overflow": "hidden",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 1280,
+     "height": 800,
+     "top": 0,
+     "right": 1280,
+     "bottom": 800,
+     "left": 0
+    }
+   }
+  ]
+ },
+ "afterCancelPointer": {
+  "now": 56366.29999998212,
+  "firstSeen": 55621.59999999404,
+  "disabled": false,
+  "text": "1 job running",
+  "expanded": "true",
+  "window": true,
+  "notice": "Deforming the skin\u2026",
+  "rect": {
+   "x": 1085.890625,
+   "y": 775,
+   "width": 89.34375,
+   "height": 22,
+   "top": 775,
+   "right": 1175.234375,
+   "bottom": 797,
+   "left": 1085.890625
+  },
+  "focus": "status.jobs",
+  "events": [
+   {
+    "type": "pointerdown",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55816.89999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerup",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.39999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "click",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.5,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerdown",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56299.79999998212,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "type": "pointerup",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56300.89999997616,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "type": "click",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56301.09999999404,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   }
+  ]
+ },
+ "cancelFallback": "Builder path: focus the clipped Cancel, then physical Space; pointer cancellation did not reach the control",
+ "cancelSeconds": 40.27103439997882,
+ "cancelledUI": {
+  "now": 56533.69999998808,
+  "firstSeen": 55621.59999999404,
+  "disabled": true,
+  "text": "",
+  "expanded": "false",
+  "window": false,
+  "notice": "Skin deformation cancelled",
+  "rect": {
+   "x": 806.0625,
+   "y": 788,
+   "width": 18,
+   "height": 6,
+   "top": 788,
+   "right": 824.0625,
+   "bottom": 794,
+   "left": 806.0625
+  },
+  "events": [
+   {
+    "type": "pointerdown",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55816.89999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerup",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.39999997616,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "click",
+    "id": "status.jobs",
+    "tag": "BUTTON",
+    "x": 779,
+    "y": 786,
+    "trusted": true,
+    "time": 55817.5,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   },
+   {
+    "type": "pointerdown",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56299.79999998212,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "type": "pointerup",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56300.89999997616,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "type": "click",
+    "tag": "CANVAS",
+    "x": 982,
+    "y": 723,
+    "trusted": true,
+    "time": 56301.09999999404,
+    "jobsRect": {
+     "x": 928.671875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 1018.015625,
+     "bottom": 797,
+     "left": 928.671875
+    }
+   },
+   {
+    "type": "click",
+    "id": "jobsWindow.cancel.job-1",
+    "tag": "BUTTON",
+    "x": 0,
+    "y": 0,
+    "trusted": true,
+    "time": 56400.59999999404,
+    "jobsRect": {
+     "x": 734.71875,
+     "y": 775,
+     "width": 89.34375,
+     "height": 22,
+     "top": 775,
+     "right": 824.0625,
+     "bottom": 797,
+     "left": 734.71875
+    }
+   }
+  ]
+ },
+ "cancelledCanvas": {
+  "backend": "webgl2",
+  "generation": 0,
+  "drawings": [
+   {
+    "id": "dr_01K7JJN80020CZ63WM8E1VGHN4",
+    "rev": 5,
+    "bucket": 0
+   }
+  ],
+  "failures": [
+   "scene: {\"code\":\"command.timeout\",\"message\":\"`canvas` did not answer within 30000 ms\",\"details\":{\"commandId\":\"canvas\",\"budgetMs\":30000}}"
+  ],
+  "gesture": {
+   "status": "ok"
+  },
+  "selection": {
+   "objects": 0,
+   "handles": 0,
+   "points": 0,
+   "pivot": false
+  },
+  "viewType": "camera",
+  "overlay": false,
+  "camera": {
+   "frame": true,
+   "pivots": 0,
+   "boxes": 0,
+   "otherCameras": 0,
+   "handles": 0
+  },
+  "cameraFrame": [
+   [
+    304.00000000000006,
+    154.50000000000003
+   ],
+   [
+    976,
+    532.5
+   ]
+  ],
+  "drawn": 1,
+  "residentDrawings": 1,
+  "residentBytes": 53435992,
+  "lastError": null
+ },
+ "pageAnswered": "complete"
+}

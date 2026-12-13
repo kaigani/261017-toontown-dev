@@ -98,8 +98,8 @@ elif n==22:
  assert q['cancelledUI']['notice']=='Skin deformation cancelled';assert q['cancelledCanvas']['drawn']>0
  text='4800-point/600-bone Highest fixture: status, pending notice and line\n   drawn; drawing edit refuses anim.busyDeforming. Finding 02 clips Cancel;\n   focused Cancel + real Space cancels, line stays drawn. step22.json.'
 elif n==23:
- assert len(q['runs'])==5;assert q['domOpened']==5;assert q['visibleOpened']==0
- text='Five fresh launches: 5/5 jobs clicks open in DOM, 0/5 visibly open.\n   All clicks within 2s of first running indication. Finding 02: clipped\n   Cancel clicks hit canvas; focus + real Space cancels. step23.json, 231-235.'
+ assert len(q['runs'])==5;assert q['visibleOpened']==0
+ text=f'Five fresh launches: {q["domOpened"]}/5 first jobs clicks open in DOM, 0/5 visibly.\n   Clicks within 2s of first running indication; event targets explain misses.\n   Finding 02 clips Cancel; focus + Space cancels all. step23.json, 231-235.'
 elif n==24:
  a=bone('before detach','Hand')['current'];b=bone('detached','Hand')['current']
  for k in ('rootWorld','tipWorld'):

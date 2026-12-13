@@ -24,7 +24,7 @@ async def run(t,n,out,rec,js,el,click,point,move,button,shot,canvas,old,D):
  rec('fixture',{'points':4800,'bones':600,'quality':'highest','skin':skin,'skeleton':sk})
  def ui():
   return js('(()=>{let e='+el('status.jobs')+';let r=e?.getBoundingClientRect();return {now:performance.now(),firstSeen:window.reviewJobStarted,disabled:e?.disabled,text:e?.textContent,expanded:e?.getAttribute("aria-expanded"),window:!!'+el('jobsWindow')+',notice:'+el('cameraView.skinNotice')+'?.textContent,rect:r?.toJSON(),focus:document.activeElement?.dataset.ttId,events:window.reviewInput??[]}})()')
- js('window.reviewInput=[];for(let k of ["pointerdown","pointerup","click"]){document.addEventListener(k,e=>{window.reviewInput.push({type:k,id:e.target?.dataset?.ttId,tag:e.target?.tagName,x:e.clientX,y:e.clientY,trusted:e.isTrusted,time:performance.now()});},{capture:true,passive:true})}')
+ js('window.reviewInput=[];for(let k of ["pointerdown","pointerup","click"]){document.addEventListener(k,e=>{window.reviewInput.push({type:k,id:e.target?.dataset?.ttId,tag:e.target?.tagName,x:e.clientX,y:e.clientY,trusted:e.isTrusted,time:performance.now(),jobsRect:'+el('status.jobs')+'?.getBoundingClientRect().toJSON()});},{capture:true,passive:true})}')
  js('new MutationObserver(()=>{let e='+el('status.jobs')+';if(e&&!e.disabled&&window.reviewJobStarted===undefined)window.reviewJobStarted=performance.now()}).observe(document.body,{attributes:true,childList:true,subtree:true})')
  await c('app.context.set',{'elementId':skin,'frame':2});started=time.monotonic();pending=[];job=None
  try:
