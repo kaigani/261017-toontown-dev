@@ -984,7 +984,6 @@
  ],
  "cancelHit": "jobsWindow.cancel.job-3",
  "acknowledgement": {
-  "seconds": 8.999777492135763e-07,
   "ui": {
    "now": 7332.200000017881,
    "firstSeen": 6509.5,
@@ -1012,7 +1011,9 @@
     }
    ]
   },
-  "cancelDisabled": true
+  "cancelDisabled": true,
+  "pressToReadMs": 201.60000002384186,
+  "pressToCaptureUpperMs": 320.6469000086654
  },
  "ackCaptureSeconds": 0.11904689998482354,
  "frameKey": {

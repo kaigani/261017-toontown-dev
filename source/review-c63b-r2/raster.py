@@ -15,7 +15,7 @@ async def run_raster(s,rec):
   data['manifest.json']=(json.dumps(man,ensure_ascii=True)+'\n').encode()
   with zipfile.ZipFile(q,'w',zipfile.ZIP_DEFLATED) as z:
    for k,v in data.items():z.writestr(k,v)
-  await c('project.open',{'path':str(q),'onUnsaved':'discard'});rec('paletteSeed',{'swatch':sw['colourId'],'rgba':'#2050A080','source':'review-owned saved package palette only'})
+  await c('project.open',{'path':str(q),'onUnsaved':'discard'});fresh=s.D.Cdp(s.D.CDP_PORT);s.t.cdp.call=fresh.call;rec('paletteSeed',{'swatch':sw['colourId'],'rgba':'#2050A080','source':'review-owned saved package palette only'})
  drawing=await c('draw.drawing.get',{'elementId':ids['Bob'],'frame':1});rec('oldDrawingKeys',list(drawing))
  await c('draw.object.delete',{'elementId':ids['Bob'],'frame':1,'ids':[x['id'] for x in drawing['nodes']]})
  await c('app.context.set',{'elementId':ids['Bob'],'frame':12})
@@ -71,6 +71,6 @@ async def run_raster(s,rec):
   distances=[{'at':p,'distance':min((math.dist(p,q) for q in outline),default=9999)} for p in chosen];rec('outlinePixelCount',len(outline));rec('bentEdgeSamples',distances);rec('maxOutlineDistance',max((v['distance'] for v in distances),default=9999))
   await c('drawAid.selectionDisplay.set',{'outlineOnSelection':True});await c('anim.skeleton.set',{'skeletonId':ids['sk'],'showBones':True});await s.tool('boneManipulate');await s.select('Hand')
   # The outline belongs to selected Bob; select it alongside Hand before dragging.
-  await c('edit.selection.set',{'context':'staging','ids':[ids['Hand'],ids['Bob']]});await asyncio.sleep(.5);p=s.body('Hand')
+  await c('edit.selection.set',{'context':'staging','ids':[ids['Hand'],ids['Bob']]});await asyncio.sleep(.5);p=s.body('Hand');await s.shot('outline-before-held')
   async def mid():await asyncio.sleep(1.05);await s.shot('outline-held');rec('outlineHeldCanvas',s.canvas())
   await s.drag(p,[p[0]+10,p[1]-20],during=mid);await s.shot('outline-released')
