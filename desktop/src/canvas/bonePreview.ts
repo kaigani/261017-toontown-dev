@@ -19,6 +19,58 @@ export interface BonePreview {
   skeletons: SceneSkeleton[];
 }
 
+/** What a bone preview is asked at: the pointer's point and modifiers, and the stroke's view points since the press, so
+ *  the kernel tells a click from a drag by the release's own rule (ruling F-137 item 4; design note 13 §11). */
+export interface BoneAskAt {
+  x: number;
+  y: number;
+  modifiers: string[];
+  samples: [number, number][];
+}
+
+/** A move of a scene drag: the pointer's view point and the modifiers held. */
+export interface BoneMove {
+  x: number;
+  y: number;
+  modifiers: string[];
+}
+
+/**
+ * What feeds a bone drag's preview (design note 13 §11; ruling F-137 items 3 and 4): the newest move of the press, asked
+ * with the stroke's points so far whenever the press is known to be a bone drag (`ready`): at each move, and once when
+ * the press answers, so a move made before the press answered is previewed without another move (C63B-R2S-03).
+ */
+export class BoneFeed {
+  private last: BoneMove | null = null;
+
+  constructor(
+    private readonly ready: () => boolean,
+    private readonly points: () => readonly (readonly [number, number])[],
+    private readonly ask: (at: BoneAskAt) => void,
+  ) {}
+
+  /** A new press: no move yet. */
+  press(): void {
+    this.last = null;
+  }
+
+  /** A move: kept, and asked when the press is a bone drag. */
+  move(m: BoneMove): void {
+    this.last = m;
+    this.flush();
+  }
+
+  /** The press answered: the newest move, if any, is asked now. */
+  answered(): void {
+    this.flush();
+  }
+
+  private flush(): void {
+    if (this.last === null || !this.ready()) return;
+    this.ask({ ...this.last, samples: this.points().map(([x, y]) => [x, y]) });
+  }
+}
+
 const rec = (v: unknown, at: string): Record<string, unknown> => {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new TypeError(`${at}: not an object`);
   return v as Record<string, unknown>;

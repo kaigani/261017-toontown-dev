@@ -42,8 +42,15 @@ import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
-import { isMotionGrab, isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
-import { bonePreviewOf, isBoneGrab, withBonePreview, type BonePreview } from './bonePreview';
+import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
+import {
+  BoneFeed,
+  bonePreviewOf,
+  isBoneGrab,
+  withBonePreview,
+  type BoneAskAt,
+  type BonePreview,
+} from './bonePreview';
 import {
   isRecordPress,
   recordDotsOf,
@@ -74,7 +81,8 @@ import {
   type GestureView,
 } from './gestureLifecycle';
 import { gestureOrder } from './gestureOrder';
-import { drawingPreview, grabberPreview, scenePreview, sceneToolPreview, type Box } from './preview';
+import { drawingPreview, grabberPreview } from './preview';
+import { sceneDragPreview } from './sceneDragPreview';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
 import { skinNotice } from './scene';
@@ -235,7 +243,7 @@ export function CanvasView({
     // follow the pointer through `scene_bone_preview`, one read in flight, the newest point wins; dropped with the
     // preview (Escape restores the answer's state; a release keeps it until the committed answer is drawn).
     let bonePreview: BonePreview | null = null;
-    let boneAsk: LatestAsk<[number, number, string[]], unknown> | null = null;
+    let boneAsk: LatestAsk<BoneAskAt, unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
     // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
@@ -1456,7 +1464,8 @@ export function CanvasView({
         ];
         pressGrab = null;
         pressTool = null;
-        scenePress = engine
+        boneFeed.press();
+        const pressed: Promise<number | null> = engine
           .sceneGesture({ phase: 'press', view: viewId, x: s.x, y: s.y, modifiers })
           .then((a) => {
             // A refused press says why on the status line (rulings F-46 items 1 and 2, D-87): peg-only mode's ignored
@@ -1470,9 +1479,12 @@ export function CanvasView({
             pressTool = a.value['tool'];
             // F-90: a recording's press held holds back the key bindings until the release or a cancel.
             if (isRecordPress(pressTool, pressGrab) && collector.pressed) setRecordingHeld(true);
+            // F-137 item 3 (C63B-R2S-03): a move made before this answer is previewed now, without another move.
+            if (scenePress === pressed) boneFeed.answered();
             return typeof a.value['grabId'] === 'number' ? a.value['grabId'] : null;
           })
           .catch(() => null);
+        scenePress = pressed;
       }
       // Every scene tool previews its drag, in all three scene views (design note 4 §3.2; M6 C6.1b); a pan previews as the
       // Grabber in every view; the Zoom tool previews nothing (its click steps the zoom at the release).
@@ -1518,73 +1530,11 @@ export function CanvasView({
         return drawingPreview(b, scene.drawingPivot, d2v, press.p, now, press.constrain);
       }
       if (previewKind !== 'scene') return null;
-      // An element arm turns its peg's children about the peg's pivot; a peg ghost moves its child (05 lines 373-374).
-      previewElements = null;
-      const g = pressGrab;
-      // A Motion tool drag moves a motion point, the indicator or the path, never the elements: its preview is the
-      // path's (`motionAsk`), not the scene tools' element preview.
-      if (isMotionGrab(g)) return null;
-      // A recording (05 §14.3): a move of the box from inside follows the pointer; a scale or rotation handle's drag
-      // shows its dots only.
-      if (isRecordPress(pressTool, g)) {
-        return g?.['kind'] === 'inside' ? [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]] : null;
-      }
-      const st = scene.staging ?? null;
-      if (g && st && (g['kind'] === 'arm' || g['kind'] === 'ghost')) {
-        if (g['kind'] === 'ghost' && typeof g['childId'] === 'string') {
-          previewElements = new Set([g['childId']]);
-          return [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]];
-        }
-        const arm = st.arms.find((a) => a.pegId === g['pegId']);
-        if (!arm) return null;
-        const o = overlayToView(scene);
-        const centre = apply(o, arm.from[0], arm.from[1]);
-        previewElements = new Set(arm.elementIds);
-        return sceneToolPreview('rotate', [0, 0, 0, 0], centre, null, press.p, now, press.constrain);
-      }
-      // The Top and Side views: every tool's furniture is the box, a move from inside it (design note 2 §4).
-      if (scene.viewType === 'top' || scene.viewType === 'side') {
-        const f = scene.staging?.furniture ?? null;
-        if (!f) return null;
-        const [x0, y0, x1, y1] = f.box;
-        const inside = press.p[0] >= x0 && press.p[0] <= x1 && press.p[1] >= y0 && press.p[1] <= y1;
-        return inside ? [1, 0, 0, 1, now[0] - press.p[0], now[1] - press.p[1]] : null;
-      }
-      if (!scene.camera) return null;
-      // The Rotate, Skew and Scale tools: from the answer's furniture (M6 C6.1b).
-      const acting = press.tempSelect ? 'select' : sceneTool;
-      if (acting === 'rotate' || acting === 'skew' || acting === 'scale') {
-        const f = scene.staging?.furniture ?? null;
-        if (!f) return null;
-        const p1 = scene.overlays?.pivots.length === 1 ? scene.overlays.pivots[0] : undefined;
-        const one = p1 ? apply(scene.camera.cameraToView, p1[0], p1[1]) : null;
-        return sceneToolPreview(
-          acting,
-          f.box,
-          f.pivot,
-          f.circle?.centre ?? null,
-          press.p,
-          now,
-          press.constrain,
-          one,
-        );
-      }
-      if (!scene.overlays?.selectionUnion) return null;
-      const v = scene.camera.cameraToView;
-      const u = scene.overlays.selectionUnion;
-      const c = [apply(v, u[0], u[1]), apply(v, u[2], u[1]), apply(v, u[2], u[3]), apply(v, u[0], u[3])];
-      const xs = c.map((q) => q[0]);
-      const ys = c.map((q) => q[1]);
-      const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      // 05 §5.0 lines 393-394: the temporary-select modifier gives Select; the alternate modifier with Transform the
-      // Skew tool (SI-151).
-      const tool = press.tempSelect ? 'select' : sceneTool;
-      const skew = tool === 'transform' && press.alternate;
-      const p0 = scene.overlays.pivots[0];
-      const pivot = tool === 'transform' && p0 ? apply(v, p0[0], p0[1]) : null;
-      // One selected node: the preview turns, scales and skews about its pivot, as the commit does (SI-150).
-      const anchor = scene.overlays.pivots.length === 1 && p0 ? apply(v, p0[0], p0[1]) : null;
-      return scenePreview(box, pivot, press.p, now, press.constrain, skew, anchor);
+      // The scene tools' preview (`sceneDragPreview`): a Motion tool's or a bone's drag takes none (their previews are
+      // the dry runs', `motionAsk` and `boneAsk`); an arm's or a ghost's drag moves its elements.
+      const r = sceneDragPreview(scene, pressGrab, pressTool, sceneTool, press, now);
+      previewElements = r.elements;
+      return r.affine;
     };
     /** The Motion tool's path preview for the press `pressed` (its grab id): each answer replaces the drawn path; a
      *  refused or malformed answer draws none (the release still commits or refuses on its own). */
@@ -1618,11 +1568,11 @@ export function CanvasView({
     /** A bone tool's drag preview for the press `pressed` (design note 13 §11): each answer replaces the drawn bones,
      *  furniture and skin; a refused or malformed answer keeps the last good one (the release reports a refusal). */
     const boneAsker = (pressed: Promise<number | null>) =>
-      new LatestAsk<[number, number, string[]], unknown>(
-        async ([x, y, modifiers]) => {
+      new LatestAsk<BoneAskAt, unknown>(
+        async ({ x, y, modifiers, samples }) => {
           const grabId = await pressed;
           if (grabId === null || !engine.sceneBonePreview) return null;
-          return engine.sceneBonePreview({ view: viewId, grabId, x, y, modifiers });
+          return engine.sceneBonePreview({ view: viewId, grabId, x, y, modifiers, samples });
         },
         (a) => {
           if (a === null) return;
@@ -1637,6 +1587,23 @@ export function CanvasView({
           viewVersion++;
         },
       );
+    // The bone preview's feed (design note 13 §11; F-137 items 3 and 4): the newest move, asked with the stroke's points
+    // while the press is a bone grab in the Camera view with the button down: at each move, and when the press answers.
+    const boneFeed = new BoneFeed(
+      () =>
+        collector.pressed &&
+        previewKind === 'scene' &&
+        model?.scene?.viewType === 'camera' &&
+        isBoneGrab(pressGrab) &&
+        engine.sceneBonePreview !== undefined &&
+        scenePress !== null,
+      () => collector.points,
+      (at) => {
+        if (!scenePress) return;
+        boneAsk ??= boneAsker(scenePress);
+        boneAsk.ask(at);
+      },
+    );
     /** The Record tool's dots for the press `pressed`: each answer replaces the drawn dots; a refused or malformed answer
      *  draws none (the release still records or refuses on its own). */
     const recorder = (pressed: Promise<number | null>) =>
@@ -1790,25 +1757,20 @@ export function CanvasView({
           motionAsk ??= motionAsker(scenePress);
           motionAsk.ask([s.x, s.y]);
         }
-        // A bone drag previews in the Camera view (the bone tools act there only, 05 line 967).
-        if (
-          previewKind === 'scene' &&
-          model?.scene?.viewType === 'camera' &&
-          isBoneGrab(pressGrab) &&
-          engine.sceneBonePreview &&
-          scenePress
-        ) {
-          boneAsk ??= boneAsker(scenePress);
-          boneAsk.ask([
-            s.x,
-            s.y,
-            [
+        // A bone drag previews in the Camera view (the bone tools act there only, 05 line 967). The newest move is kept
+        // for a press not yet answered (F-137 item 3); the stroke's points go with each ask, so the kernel tells a click
+        // from a drag by the release's own rule (F-137 item 4; design note 13 §11).
+        if (previewKind === 'scene') {
+          boneFeed.move({
+            x: s.x,
+            y: s.y,
+            modifiers: [
               ...(e.shiftKey ? ['shift'] : []),
               ...(e.altKey ? ['alt'] : []),
               ...(e.ctrlKey ? ['ctrl'] : []),
               ...(e.metaKey ? ['meta'] : []),
             ],
-          ]);
+          });
         }
         // A recording acts in the Camera view only (the Top and Side views refuse it, 05 §14.4): no dots elsewhere.
         if (

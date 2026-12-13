@@ -303,3 +303,101 @@ fn the_preview_starts_no_skin_job() {
     scene(&h);
     assert_eq!(h.jobs().list(None, None).len(), jobs + 1, "the release's scene answer does (the check can see one)");
 }
+
+/// A real stroke through `pts` in the Camera view: a press at the first, moves, a release at the last.
+fn stroke(h: &ExecutorHandle, pts: &[V]) {
+    let n = pts.len() - 1;
+    let events: Vec<Value> = pts
+        .iter()
+        .enumerate()
+        .map(|(k, p)| {
+            let ty = if k == 0 {
+                "down"
+            } else if k == n {
+                "up"
+            } else {
+                "move"
+            };
+            json!({"type": ty, "x": p.0, "y": p.1, "modifiers": []})
+        })
+        .collect();
+    let env = h.pointer(Origin::User, json!({"view": "cameraView", "events": events}));
+    assert!(env.is_ok(), "{env:?}");
+}
+
+/// The preview at the stroke's last point, with the stroke's points as `samples`; the press aborted.
+fn preview_stroke(h: &ExecutorHandle, pts: &[V]) -> Value {
+    let a = pts[0];
+    let b = pts[pts.len() - 1];
+    let grab = h.scene_press(json!({"view": "cameraView", "x": a.0, "y": a.1})).unwrap()["grabId"].as_u64().unwrap();
+    let samples: Vec<Value> = pts.iter().map(|p| json!([p.0, p.1])).collect();
+    let out = h.scene_bone_preview(
+        json!({"view": "cameraView", "grabId": grab, "x": b.0, "y": b.1, "modifiers": [], "samples": samples}),
+    );
+    h.scene_abort(grab).unwrap();
+    out.unwrap()
+}
+
+/// Ruling F-137 item 4 (C63B-R2S-04; design note 13 §11): the preview takes the release's own click rule over the
+/// stroke so far. The manipulator's root handle on a root bone, released 2 view pixels from the press: a stroke that
+/// stays within the click distance previews nothing (the view as it is) and its release makes no step; a stroke that
+/// crossed the distance and came back is a drag in both, and the release shows exactly the preview.
+#[test]
+fn the_preview_tells_a_click_from_a_drag_by_the_release_s_rule() {
+    let (h, _, _, bone, _) = ready("boneManipulate", "bone");
+    let (root, _) = bone_view(&h, &bone);
+    let end = (root.0 + 2.0, root.1);
+    // Within the click distance all the way.
+    let click = [root, (root.0 + 1.0, root.1 + 1.0), (root.0 + 2.5, root.1), end];
+    let still = preview_stroke(&h, &click);
+    assert_eq!(still["bones"], scene(&h)["staging"]["bones"], "a click previews the view as it is");
+    let before = history(&h);
+    stroke(&h, &click);
+    assert_eq!(history(&h), before, "the release of a click makes no step");
+    assert_eq!(scene(&h)["staging"]["bones"], still["bones"], "and shows what the preview showed");
+    // Out past the click distance and back to the same end point.
+    let back = [root, (root.0 + 6.0, root.1), (root.0 + 12.0, root.1 + 4.0), end];
+    let moved = preview_stroke(&h, &back);
+    assert_ne!(moved["bones"], still["bones"], "a stroke that crossed the distance previews the drag");
+    let before = history(&h);
+    stroke(&h, &back);
+    assert_ne!(history(&h), before, "its release commits");
+    assert_eq!(scene(&h)["staging"]["bones"], moved["bones"], "the release shows the preview");
+    // Without `samples` the rule reads the press and the point alone: 2 pixels is a click.
+    let grab =
+        h.scene_press(json!({"view": "cameraView", "x": end.0, "y": end.1})).unwrap()["grabId"].as_u64().unwrap();
+    let alone =
+        h.scene_bone_preview(json!({"view": "cameraView", "grabId": grab, "x": end.0 + 2.0, "y": end.1})).unwrap();
+    h.scene_abort(grab).unwrap();
+    assert_eq!(alone["bones"], scene(&h)["staging"]["bones"]);
+}
+
+/// `samples` is checked as a release's events are: an array of `[x, y]` points, finite, within ±10,000,000 view pixels,
+/// at most 10,000.
+#[test]
+fn the_preview_s_samples_are_checked() {
+    let (h, _, _, bone, _) = ready("boneManipulate", "bone");
+    let (_, tip) = bone_view(&h, &bone);
+    let grab =
+        h.scene_press(json!({"view": "cameraView", "x": tip.0, "y": tip.1})).unwrap()["grabId"].as_u64().unwrap();
+    let ask = |samples: Value| {
+        h.scene_bone_preview(
+            json!({"view": "cameraView", "grabId": grab, "x": tip.0 + 30.0, "y": tip.1, "samples": samples}),
+        )
+    };
+    let e = ask(json!({"x": 1})).unwrap_err();
+    assert_eq!((e.code.as_str(), &e.details["pointer"]), ("arg.invalid", &json!("/samples")), "{e:?}");
+    let e = ask(json!([[1.0, 2.0], [1.0]])).unwrap_err();
+    assert_eq!((e.code.as_str(), &e.details["pointer"]), ("arg.invalid", &json!("/samples/1")), "{e:?}");
+    let e = ask(json!([[1.0, 2.0], [1.0, 2.0e7]])).unwrap_err();
+    assert_eq!(e.details["pointer"], "/samples/1", "{e:?}");
+    let many: Vec<Value> = (0..10_001).map(|_| json!([tip.0, tip.1])).collect();
+    let e = ask(Value::Array(many)).unwrap_err();
+    assert_eq!(
+        (e.details["limit"].as_str(), e.details["max"].as_u64()),
+        (Some("pointerEvents"), Some(10_000)),
+        "{e:?}"
+    );
+    assert!(ask(json!([[tip.0, tip.1], [tip.0 + 30.0, tip.1]])).is_ok());
+    h.scene_abort(grab).unwrap();
+}

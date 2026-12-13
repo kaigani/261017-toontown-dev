@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { bonePreviewOf, isBoneGrab, withBonePreview } from './bonePreview';
+import { BoneFeed, bonePreviewOf, isBoneGrab, withBonePreview, type BoneAskAt } from './bonePreview';
 import type { DecodedDrawing } from './format';
 import { CanvasModel, type CanvasHost, type ResidentSink } from './model';
 import { parseSceneAnswer } from './scene';
@@ -127,5 +127,71 @@ describe('the held skin during a bone drag (§19.2; F-130 item 1)', () => {
     // The preview ends: the answer's matrices again.
     model.previewSkins(null);
     expect(sink.deforms.at(-1)).toEqual(atAnswer);
+  });
+});
+
+// Ruling F-137 item 3 (C63B-R2S-03): a move made before the press answers is previewed when it answers, with no further
+// move; item 4: every ask carries the stroke's points so far (the kernel's click rule reads them).
+describe("the bone preview's feed", () => {
+  it('asks the newest move when the press answers as a bone drag, then at each move, never after the release', () => {
+    let ready = false;
+    const points: [number, number][] = [[100, 100]];
+    const asked: BoneAskAt[] = [];
+    const feed = new BoneFeed(
+      () => ready,
+      () => points,
+      (at) => asked.push(at),
+    );
+    feed.press();
+    // Two moves before the press answers: nothing can be asked yet.
+    points.push([104, 100]);
+    feed.move({ x: 104, y: 100, modifiers: [] });
+    points.push([110, 102]);
+    feed.move({ x: 110, y: 102, modifiers: ['shift'] });
+    expect(asked).toEqual([]);
+    // The press answers as a bone grab; the pointer rests: the newest move is asked at once, with the stroke so far.
+    ready = true;
+    feed.answered();
+    expect(asked).toEqual([
+      {
+        x: 110,
+        y: 102,
+        modifiers: ['shift'],
+        samples: [
+          [100, 100],
+          [104, 100],
+          [110, 102],
+        ],
+      },
+    ]);
+    // The samples are a copy: the collector's later points do not change what was asked.
+    points.push([120, 104]);
+    feed.move({ x: 120, y: 104, modifiers: [] });
+    expect(asked[0]?.samples).toHaveLength(3);
+    expect(asked[1]?.samples).toHaveLength(4);
+    // The release: nothing more.
+    ready = false;
+    feed.move({ x: 130, y: 104, modifiers: [] });
+    feed.answered();
+    expect(asked).toHaveLength(2);
+  });
+
+  it('a press that answers before any move asks nothing until the pointer moves; a new press forgets the old move', () => {
+    let ready = true;
+    const asked: BoneAskAt[] = [];
+    const feed = new BoneFeed(
+      () => ready,
+      () => [[0, 0]],
+      (at) => asked.push(at),
+    );
+    feed.press();
+    feed.answered();
+    expect(asked).toEqual([]);
+    ready = false;
+    feed.move({ x: 5, y: 5, modifiers: [] });
+    feed.press();
+    ready = true;
+    feed.answered();
+    expect(asked).toEqual([]);
   });
 });

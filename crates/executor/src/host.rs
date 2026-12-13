@@ -859,6 +859,53 @@ pub fn vouched(seq: Option<u64>, tree: &Value, kernel_floats: &[String]) -> Opti
 /// Whether a reported tree replaces the stored one (C41-R1-14): a sequence from the future (beyond the last broadcast
 /// event) is refused; an older one than the stored tree's does not replace it; a tree without a sequence is kept but
 /// never fresh.
+/// A bone preview's `samples` (design note 13 §11; ruling F-137 item 4): the stroke's view points since the press,
+/// `[[x, y], ...]`, each finite and within [`crate::gesture::MAX_COORD`], at most [`crate::gesture::MAX_EVENTS`] (a
+/// release's own bound). Absent or null: none.
+///
+/// # Errors
+/// `arg.invalid` naming the member.
+fn preview_samples(v: Option<&Value>) -> Result<Vec<crate::shell::Point>, CommandError> {
+    let bad = |pointer: String, m: String| {
+        CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": pointer }))
+    };
+    let list = match v {
+        None | Some(Value::Null) => return Ok(Vec::new()),
+        Some(Value::Array(a)) => a,
+        Some(_) => return Err(bad("/samples".into(), "`samples` must be an array of [x, y] points".into())),
+    };
+    if list.len() > crate::gesture::MAX_EVENTS {
+        return Err(CommandError::with_details(
+            tt_registry::codes::ARG_INVALID,
+            format!("`samples` has at most {} points", crate::gesture::MAX_EVENTS),
+            json!({ "pointer": "/samples", "limit": "pointerEvents", "max": crate::gesture::MAX_EVENTS, "actual": list.len() }),
+        ));
+    }
+    list.iter()
+        .enumerate()
+        .map(|(i, q)| {
+            let xy = q.as_array().and_then(|a| match a.as_slice() {
+                [x, y] => Some((x.as_f64()?, y.as_f64()?)),
+                _ => None,
+            });
+            match xy {
+                Some((x, y))
+                    if x.is_finite()
+                        && y.is_finite()
+                        && x.abs() <= crate::gesture::MAX_COORD
+                        && y.abs() <= crate::gesture::MAX_COORD =>
+                {
+                    Ok(crate::shell::Point { x, y })
+                }
+                _ => Err(bad(
+                    format!("/samples/{i}"),
+                    "a sample is [x, y], finite and within ±10,000,000 view pixels".into(),
+                )),
+            }
+        })
+        .collect()
+}
+
 fn accept_tree(stored: Option<&Rendered>, seq: Option<u64>, broadcast: u64) -> bool {
     match seq {
         Some(n) if n > broadcast => false,
@@ -1325,12 +1372,14 @@ impl ExecutorHandle {
         })?
     }
 
-    /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?}` answers
-    /// `{documentRev, bones, furniture, skins, skeletons}` ([`crate::canvas::bone_preview`]) as the Camera view would
-    /// show them after a release at `{x, y}`. The release's own commands run as one dry run and the answer is read from
-    /// its staged document, so the committed result equals the last preview; nothing is committed and no skin job
-    /// starts. A drag that would send nothing answers the view as it is. A press that is no bone drag refuses
-    /// `arg.invalid`; an unknown grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
+    /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?,
+    /// samples?}` answers `{documentRev, bones, furniture, skins, skeletons}` ([`crate::canvas::bone_preview`]) as the
+    /// Camera view would show them after a release at `{x, y}`. The release's own commands run as one dry run and the
+    /// answer is read from its staged document, so the committed result equals the last preview; nothing is committed
+    /// and no skin job starts. `samples` (`[[x, y], ...]`, at most [`crate::gesture::MAX_EVENTS`]) are the stroke's view
+    /// points since the press: the release's click rule reads them with the press and the point (ruling F-137 item 4),
+    /// and a click, like any drag that would send nothing, answers the view as it is. A press that is no bone drag
+    /// refuses `arg.invalid`; an unknown grab, `gesture.targetChanged` (`reason: "unknownGrab"`), as a release would.
     ///
     /// # Errors
     /// `arg.invalid`, `gesture.targetChanged`, the commands' own refusals, `command.timeout`.
@@ -1358,6 +1407,7 @@ impl ExecutorHandle {
                 )
             })?,
         };
+        let samples = preview_samples(request.get("samples"))?;
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
             let mods = crate::gesture::Mods::of(&mods);
             let press = core.session().and_then(|s| s.timeline.scene_grabs.get(&grab).cloned()).ok_or_else(|| {
@@ -1367,10 +1417,13 @@ impl ExecutorHandle {
                     json!({ "reason": "unknownGrab", "grabId": grab }),
                 )
             })?;
+            let to = crate::shell::Point { x, y };
+            // The release's click rule over the press, the stroke so far and the point (ruling F-137 item 4).
+            let is_click = crate::gesture::is_click_path(
+                std::iter::once(press.at).chain(samples.iter().copied()).chain(std::iter::once(to)),
+            );
             let built = core
-                .with_lent_session(|cx| {
-                    crate::scene_gesture::bone_drag(cx, &press, crate::shell::Point { x, y }, mods)
-                })
+                .with_lent_session(|cx| crate::scene_gesture::bone_drag(cx, &press, to, mods, is_click))
                 .unwrap_or_else(|| Err(crate::cx::no_project()))?;
             let Some(commands) = built else {
                 return Err(bad("the bone preview reads a bone tool's drag in the Camera view".into()));

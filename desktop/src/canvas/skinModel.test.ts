@@ -276,6 +276,48 @@ describe('a skin not (yet) held is drawn undeformed (§19.2; F-127 item 6, F-130
     expect(host.skins.map((s) => s.stamp)).toEqual(['0f1e2d3c4b5a6978', '6666666666666666']);
   });
 
+  // Ruling F-137 item 1 (C63B-R2S-01): the failure cases above, started with an older stamp's payload held and drawn.
+  // A failed replacement selects the undeformed fallback; the old deformation is not drawn under the notice.
+  it.each([
+    ['a refusal', (h: Host) => h.skins[1]?.reject('{"code":"canvas.tooLarge","message":"over the bound"}')],
+    ['a transport failure', (h: Host) => h.skins[1]?.reject(new Error('the connection dropped'))],
+    [
+      'a payload the decoder refuses',
+      (h: Host) => {
+        const broken = vector.slice();
+        broken[0] = 0x58;
+        h.skins[1]?.resolve(broken.buffer);
+      },
+    ],
+  ])('after %s of a new stamp, an older held payload is not drawn: undeformed, said so', async (_, fail) => {
+    const { host, sink, model, key } = await started('0f1e2d3c4b5a6978', D0);
+    host.skins[0]?.resolve(vector.slice().buffer);
+    await flush();
+    model.frame();
+    expect(residentKey(theEntry(model))).toBe(key);
+    // A rest edit: stamp T. While T loads, the held payload stays drawn as it was (F-130 item 1).
+    model.pushAnswer(answer(2, '7777777777777777', D1));
+    model.frame();
+    expect(residentKey(theEntry(model))).toBe(key);
+    expect(host.skins.map((s) => s.stamp)).toEqual(['0f1e2d3c4b5a6978', '7777777777777777']);
+    const deforms = sink.deforms.length;
+    fail(host);
+    await flush();
+    model.frame();
+    const e = theEntry(model);
+    expect(model.skinLoadFailed(e)).toBe(true);
+    expect(residentKey(e)).toBe(e.drawingId);
+    expect(entryMatrix(e)).toEqual(e.matrix);
+    expect(skinNotice(model.scene, (x) => model.skinLoadFailed(x))).toBe(NOTICE_FAILED);
+    expect(sink.deforms).toHaveLength(deforms);
+    // The next answer at T keeps the fallback and does not ask for T again.
+    model.pushAnswer(answer(3, '7777777777777777', D1));
+    model.frame();
+    model.frame();
+    expect(residentKey(theEntry(model))).toBe(theEntry(model).drawingId);
+    expect(host.skins).toHaveLength(2);
+  });
+
   it('an answer with fewer matrices than the payload has bones does not deform it (no identity)', async () => {
     const { host, sink, model, key } = await started('0f1e2d3c4b5a6978', D0);
     host.skins[0]?.resolve(vector.slice().buffer);

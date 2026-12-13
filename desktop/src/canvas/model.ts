@@ -533,7 +533,9 @@ export class CanvasModel {
    * Chooses what each ready skin entry of `s` is drawn from (§19.2; `SceneEntry.drawn`): its payload at its stamp
    * through the skeleton's plane when the answer gives a matrix for every bone; else a payload of an earlier stamp still
    * held, as it was last drawn (F-130 item 1: never deformed by another stamp's matrices, and a missing matrix never
-   * becomes the identity); else the drawing's TTRD through the entry's `matrix`, undeformed.
+   * becomes the identity); else the drawing's TTRD through the entry's `matrix`, undeformed. A stamp whose load failed
+   * takes the TTRD whatever is held (§19.2; ruling F-137 item 1, C63B-R2S-01): the notice says undeformed, and an
+   * earlier stamp's deformation is not drawn under it.
    */
   private assignDrawn(s: Scene): void {
     for (const e of s.entries) {
@@ -547,9 +549,10 @@ export class CanvasModel {
       const sk = s.skeletons?.find((x) => x.id === e.skin?.skeletonId);
       const rigid = e.matrix ? { key: e.drawingId, matrix: e.matrix } : undefined;
       const held = k?.plane;
+      const failed = this.skinFailed.get(key) === e.skin.stamp;
       if (k?.stamp === e.skin.stamp && sk && sk.d.length >= k.prep.boneCount)
         e.drawn = { key, matrix: sk.plane };
-      else if (held && k.stamp !== e.skin.stamp) e.drawn = { key, matrix: held };
+      else if (held && k.stamp !== e.skin.stamp && !failed) e.drawn = { key, matrix: held };
       else if (rigid) e.drawn = rigid;
     }
     if (this.index?.scene === s) this.index = null;

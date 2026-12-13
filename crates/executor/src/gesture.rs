@@ -237,12 +237,21 @@ impl Stroke {
         self.samples.last()
     }
 
-    /// Whether every sample stays within [`CLICK_SLOP_PX`] of the press.
+    /// Whether every sample stays within [`CLICK_SLOP_PX`] of the press ([`is_click_path`] over its view points).
     #[must_use]
     pub fn is_click(&self) -> bool {
-        let Some(a) = self.first() else { return true };
-        self.samples.iter().all(|s| (s.v.x - a.v.x).hypot(s.v.y - a.v.y) <= CLICK_SLOP_PX)
+        is_click_path(self.samples.iter().map(|s| s.v))
     }
+}
+
+/// The click rule (02 §13.3): whether every view point stays within [`CLICK_SLOP_PX`] of the first (the press). One rule
+/// for the release ([`Stroke::is_click`]) and the bone preview (design note 13 §11; ruling F-137 item 4), so a stroke
+/// that crossed the distance and came back is a drag in both. No point is a click.
+#[must_use]
+pub fn is_click_path(points: impl IntoIterator<Item = Point>) -> bool {
+    let mut points = points.into_iter();
+    let Some(a) = points.next() else { return true };
+    points.all(|p| (p.x - a.x).hypot(p.y - a.y) <= CLICK_SLOP_PX)
 }
 
 /// A gesture: one stroke for most tools, several clicks or click-drags for the Polyline (02 §13.3).

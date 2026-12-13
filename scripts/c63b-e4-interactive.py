@@ -255,12 +255,14 @@ async def run(app: str, mode: str, out: Path) -> dict:
             live: dict = {}
             rec["live"] = live
 
-            async def held(name: str, tool: str, pts: list, commit) -> None:
-                """Item 1's row: the drag held at its middle, the view captured before, then and after the commit."""
+            async def held(name: str, tool: str, pts: list, commit, at: int | None = None) -> None:
+                """Item 1's row: the drag held at point `at` (its middle by default), the view captured before, then
+                and after the commit."""
                 await asyncio.sleep(1.0)
                 before = inp.capture()
                 shots: dict = {}
-                rec[f"{name}Input"] = inp.held_drag(pts, len(pts) // 2, lambda: shots.update(mid=inp.capture()))
+                mid = len(pts) // 2 if at is None else at
+                rec[f"{name}Input"] = inp.held_drag(pts, mid, lambda: shots.update(mid=inp.capture()))
                 await commit()
                 await asyncio.sleep(1.5)
                 after = inp.capture()
@@ -406,6 +408,31 @@ async def run(app: str, mode: str, out: Path) -> dict:
                            lambda: committed(before_nm, posed, "the natural movement's drag"))
                 check("mid-drag, natural movement (inverse): the bones and the skin follow the pointer before the release",
                       live["natural"]["live"] and live["natural"]["skinFollows"], live["natural"])
+
+                # Ruling F-137 item 2: Scale on a bone, Lower's tip dragged outward along the bone by a quarter of its
+                # length and held at its last point. Mid-drag the handle and the bone are drawn where the release puts
+                # them (once transformed): the held view differs from the view before and matches the committed one.
+                # Drawn twice transformed, the handle would sit a further quarter out. (The skin is recorded, not
+                # required: Lower has no children, and a length alone need not move it.)
+                await cmd("anim.tool.set", {"tool": "scale"})
+                await cmd("edit.selection.set", {"context": "staging", "ids": [lower]})
+                await asyncio.sleep(0.8)
+                drawn = {}
+                for _ in range(40):
+                    drawn = {d["boneId"]: d for d in (await summary()).get("bones") or []}
+                    if drawn.get(lower, {}).get("selected"):
+                        break
+                    await asyncio.sleep(0.25)
+                root_v, tip_v = sn(tuple(drawn[lower]["root"])), sn(tuple(drawn[lower]["tip"]))
+                out_v = sn((tip_v[0] + (tip_v[0] - root_v[0]) * 0.25, tip_v[1] + (tip_v[1] - root_v[1]) * 0.25))
+                before_sc = await posed()
+                pts = line(tip_v, out_v)
+                await held("scale", "scale", pts + [pts[-1]],
+                           lambda: committed(before_sc, posed, "the Scale tool's drag on a bone"), at=len(pts))
+                sc = live["scale"]
+                sc["once"] = sc["midVsBefore"]["pixels"] > LIVE_PIXELS and sc["midVsAfter"]["pixels"] <= LIVE_PIXELS
+                check("mid-drag, Scale on a bone: the handle and the bone are drawn once transformed, where the"
+                      " release puts them", sc["once"], sc)
             hist = await cmd("edit.history.get", {"limit": 10})
             rec["steps"] = [(e.get("label"), e.get("source")) for e in (hist.get("entries") or [])][-6:]
     except Exception as ex:  # noqa: BLE001 - reported as a failure with its text

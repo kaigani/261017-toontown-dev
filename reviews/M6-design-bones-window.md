@@ -185,9 +185,14 @@ skin follows its bones. C6.3b drew nothing between the press and the release. Th
 pattern (ruling F-62; design note 6 §2): the release's own commands run as a dry run, and the window draws from the
 staged document's reading. So the committed result equals the last preview.
 
-- **The host read `scene_bone_preview {view, grabId, x, y, modifiers}`** (`host.rs`, beside `scene_path_preview`;
-  a window read in `src-tauri`). The stored press and the point give the commands a release there would send
-  (`bone_gesture::commands`, as a drag). They run as one staged dry run; nothing is committed. The answer is read from
+- **The host read `scene_bone_preview {view, grabId, x, y, modifiers, samples?}`** (`host.rs`, beside
+  `scene_path_preview`; a window read in `src-tauri`). The stored press and the point give the commands a release
+  there would send (`bone_gesture::commands`). **Click or drag** (ruling F-137 item 4, C63B-R2S-04): `samples` is the
+  stroke's view points since the press (at most 10,000, `gesture::MAX_EVENTS`), and the preview takes the release's
+  own rule, `gesture::is_click_path` over the press, the samples and the point, the one function `Stroke::is_click`
+  calls. A stroke that crossed the click distance and came back is a drag, as at the release; a stroke within it is a
+  click, which the preview answers as the scene is (the click's selection is the release's). Without `samples` the rule
+  reads the press and the point alone. They run as one staged dry run; nothing is committed. The answer is read from
   the staged document in scene form 1.9's own shapes (canvas-format §19.1, §19.6):
   - `bones`: the Camera view's bone overlay (`staging.bones`'s form);
   - `furniture`: the bone tools' furniture (`staging.furniture`'s form), so the handles follow the bone;
@@ -206,7 +211,17 @@ staged document's reading. So the committed result equals the last preview.
   scene answer brings the new payload.
 - **Coalescing.** The window's read gate (desktop async reads): one preview request in flight per view. A move while one
   is waiting replaces the point it will send next, so only the newest point is asked. An answer for a press that is no
-  longer live is dropped.
+  longer live is dropped. `LatestAsk` guarantees order and the stop (ruling F-137 item 5): with one read in flight an
+  answer is drawn before the next is sent, so no answer is drawn after a later one, and after `stop()` (the release,
+  Escape, a lost capture) no answer is drawn at all (`motionPreview.test.ts`: "positions asked while a read is in flight
+  collapse to the newest, sent when it answers", "after stop, nothing more is sent and a late answer is ignored").
+- **A move before the press answers** (ruling F-137 item 3, C63B-R2S-03). The scene press answers asynchronously; until
+  it does, the window does not know the grab is a bone's. Each move keeps the newest point and its modifiers; when the
+  press answers as a bone grab with the button still down, that point is asked at once, so a pointer resting after
+  such a move is previewed without another move.
+- **Furniture drawn once** (ruling F-137 item 2, C63B-R2S-02). The preview's furniture is already where the release
+  puts it. A bone grab therefore takes the dry run alone: no scene tool's own preview transform (Scale's box scale,
+  Rotate's turn) is applied on top of it, whatever tool grabbed the bone.
 - **Escape** cancels the gesture as now (`scene_abort`). The window drops the preview and draws the last scene answer
   again, with no kernel read.
 - **Rows** (both forms): mid-drag OS captures for the manipulator, the creator and one natural-movement tool. Each
