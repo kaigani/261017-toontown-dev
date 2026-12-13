@@ -105,7 +105,10 @@ async def measure(url, token, run, record: dict, seconds: float) -> None:
         points = [{"x": -300.0 + 600.0 * (i / (LINE - 1)), "y": 80.0 * math.sin(23.0 * i / (LINE - 1))}
                   for i in range(LINE)]
         await cmd("draw.stroke.add", {"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": False,
-                                      "thickness": 8})
+                                      "thickness": 8,
+                                      # Black, the default palette's second swatch: the first (a new project's current colour) is
+                                      # transparent, so the line would be drawn unseen.
+                                      "colourId": 'palette:"Default"/swatch:"Colour 2"'})
         sk = (await cmd("anim.skeleton.create", {"name": "Body", "skinIds": [el]}))["skeletonId"]
         bones = []
         for i in range(BONES):

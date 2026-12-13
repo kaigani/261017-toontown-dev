@@ -1,0 +1,103 @@
+{
+ "kind": "toontown.c63b.skin-job-window",
+ "line": 4800,
+ "bones": 600,
+ "vectorQuality": "highest",
+ "checks": [
+  {
+   "name": "the progress window lists the skin's job with its title, step, progress and Cancel",
+   "ok": true,
+   "detail": [
+    {
+     "jobId": "job-1",
+     "title": "canvas_skin (You)",
+     "step": "Deforming the skin",
+     "progress": "30",
+     "cancel": true
+    }
+   ]
+  },
+  {
+   "name": "while the weights are pending the view says so and draws the skin (never blank)",
+   "ok": true,
+   "detail": {
+    "notice": "Deforming the skin\u2026",
+    "drawn": 1
+   }
+  },
+  {
+   "name": "after the cancel the view says so and still draws the skin rigidly",
+   "ok": true,
+   "detail": {
+    "notice": "Skin deformation cancelled",
+    "drawn": 1
+   }
+  },
+  {
+   "name": "the cancelled job leaves the progress window",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a pose change keeps the cancelled key: the view still says the deformation was cancelled",
+   "ok": true,
+   "detail": {
+    "notice": "Skin deformation cancelled"
+   }
+  },
+  {
+   "name": "the run completed",
+   "ok": false,
+   "detail": "ExceptionGroup('unhandled errors in a TaskGroup', [ExceptionGroup('unhandled errors in a TaskGroup', [ConnectionAbortedError(10053, 'An established connection was aborted by the software in your host machine', None, 10053, None)])])"
+  }
+ ],
+ "jobSeenAfterS": 67.22,
+ "jobsSegmentRect": {
+  "x": 779.390625,
+  "y": 786,
+  "dpr": 1,
+  "disabled": false,
+  "reachable": true
+ },
+ "jobsSegment": "focus, then a real Space key",
+ "afterClick": [
+  [
+   67.87,
+   [
+    false,
+    "true",
+    true,
+    "1 job running"
+   ],
+   1
+  ]
+ ],
+ "jobsRows": [
+  {
+   "jobId": "job-1",
+   "title": "canvas_skin (You)",
+   "step": "Deforming the skin",
+   "progress": "30",
+   "cancel": true
+  }
+ ],
+ "pendingCapture": {
+  "file": "pending.png",
+  "size": [
+   861,
+   460
+  ]
+ },
+ "cancelClick": "focus, then a real Space key",
+ "cancelledAfterS": 0.0,
+ "cancelledCapture": {
+  "file": "cancelled.png",
+  "size": [
+   861,
+   460
+  ]
+ },
+ "readyAfterS": 2.64,
+ "drawnAfterReadyS": 61.33,
+ "pass": false
+}

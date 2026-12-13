@@ -1,0 +1,299 @@
+"""M6 C6.3b, ruling F-93 in the window (05 §13.3; design note 12 §5, design note 13 §4): a skin's weights job, its
+progress and a person's Cancel, and what the Camera view draws while the weights are pending and after the cancel.
+
+Usage: python scripts/c63b-skin-job-window.py <toontown binary> <out dir> [--line N] [--bones N] [--quality Q] [--probe]
+
+Windows workstation, OS form (real clicks found through the webview's debugging port). Over attached mode it builds a
+skin large enough that its weights pass a frame's work (a pencil line of N points on a drawing element in a skeleton of
+M freestanding bones with small elliptical zones at the highest vector quality, the C6.3a receipt's shape, larger: 4,800 points and 600 bones
+give a job of about 8 s on the workstation), posed at frame 2, the skin exposed from frame 2, all built
+at frame 1 (the view asks for no skin while building); then:
+
+1. Frame 2: the Camera view (the central view) asks for the skin (`canvas_skin`): the weights job starts. While it runs, the view's
+   notice line reads "Deforming the skin…" and the view draws the skin (its own drawing, rigidly: never blank); a
+   capture of the view is kept.
+2. The status bar's jobs segment, then the progress window's Cancel, pressed with real input: each focused, then a real
+   Space key (the D-39 table's path for a control it cannot point at). A real pointer click on the segment while the
+   job ran did not open the window in three runs (the handoff states it); the D-39 row "status bar › jobs" clicks it
+   for real outside a job's first seconds. The window lists the job with its title, step and progress.
+3. The view then reads "Skin deformation cancelled" and still draws the skin rigidly (a capture is kept).
+4. A pose change keeps the payload's key (canvas-format §19.2): the skin stays cancelled. A rest change (an agent's
+   `anim.bone.rest.set`) is a new key: its job starts and ends with no notice line and the skin drawn.
+
+The checks read the window's own tree (the notice line, the progress window's rows) and the Camera view's canvas
+summary (`drawn`). Output: `skin-job-window.json` (kind `toontown.c63b.skin-job-window`) and the captures.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import contextlib
+import importlib.util
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("d39", ROOT / "scripts" / "c43-d39-bindings.py")
+d39 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(d39)
+e2e = d39.e2e
+
+VIEW = "cameraView"
+PENDING = "Deforming the skin…"
+CANCELLED = "Skin deformation cancelled"
+
+
+class Os:
+    """Real clicks on the window's controls (the D-39 table's own click)."""
+
+    def __init__(self) -> None:
+        self.cdp = d39.Cdp(d39.CDP_PORT)
+
+    def click(self, ident: str) -> str:
+        return d39.Table.click(self, ident)
+
+    def press(self, ident: str) -> str:
+        """The control focused, then a real Space key (the D-39 table's path for a control it cannot point at)."""
+        d39.front()
+        self.cdp.js("document.querySelector('[data-tt-id=' + JSON.stringify(%s) + ']').focus()" % json.dumps(ident))
+        d39.key(0x20)
+        return "focus, then a real Space key"
+
+    def rect(self, ident: str):
+        return d39.Table.rect(self, ident)
+
+    def dom(self, expr: str):
+        return self.cdp.js(expr)
+
+    def capture(self, path: Path) -> dict:
+        r = self.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"%s.canvas\"]').getBoundingClientRect();"
+                        " return {x: b.x, y: b.y, width: b.width, height: b.height}; })()" % VIEW)
+        raw = self.cdp.call("Page.captureScreenshot", {"format": "png", "clip": {**r, "scale": 1}})["result"]["data"]
+        path.write_bytes(base64.b64decode(raw))
+        return {"file": path.name, "size": [round(r["width"]), round(r["height"])]}
+
+
+def jobs_rows(page: Os) -> list:
+    """The progress window's rows as the page shows them: title, step, progress value, whether Cancel is shown."""
+    return page.dom(
+        "(() => [...document.querySelectorAll('[data-tt-id^=\"jobsWindow.job.\"]')].map((r) => {"
+        " const id = r.dataset.ttId.slice('jobsWindow.job.'.length);"
+        " const q = (k) => document.querySelector('[data-tt-id=' + JSON.stringify('jobsWindow.' + k + '.' + id) + ']');"
+        " const p = q('progress');"
+        " return {jobId: id, title: q('title')?.textContent ?? null, step: q('step')?.textContent ?? null,"
+        " progress: p ? (p.getAttribute('value') ?? p.getAttribute('aria-valuenow') ?? p.textContent) : null,"
+        " cancel: !!q('cancel')}; }))()") or []
+
+
+def drawn_dom(page: Os):
+    """The Camera view's canvas summary's `drawn` (its `data-tt-value`)."""
+    raw = page.dom("document.querySelector('[data-tt-id=\"%s.canvas\"]')?.getAttribute('data-tt-value') ?? null" % VIEW)
+    try:
+        return json.loads(raw or "{}").get("drawn")
+    except ValueError:
+        return None
+
+
+def notice(page: Os):
+    return page.dom("document.querySelector('[data-tt-id=\"%s.skinNotice\"]')?.textContent ?? null" % VIEW)
+
+
+async def run(app: str, out: Path, line: int, bones_n: int, quality: str, probe: bool = False) -> dict:
+    work = Path(tempfile.mkdtemp(prefix="tt-c63b-skinjob-"))
+    user = work / "user"
+    (user / "Settings").mkdir(parents=True)
+    seed = {"agent.policy.defaults": {"policy": "autonomous", "maxJobs": 2, "maxBatchSteps": 1000,
+                                      "maxInlineImagePx": 2048, "maxInlineBytes": 52428800, "askInApp": True,
+                                      "letAgentMoveView": True, "highlightAgentChanges": True}}
+    (user / "Settings" / "preferences.json").write_text(json.dumps(
+        {"format": "toontown-settings", "kind": "preferences", "formatVersion": "1.0", "data": seed}), encoding="utf-8")
+    discovery = work / "discovery.json"
+    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = f"--remote-debugging-port={d39.CDP_PORT}"
+    os.environ["WEBVIEW2_USER_DATA_FOLDER"] = str(work / "webview2")
+    log = open(work / "app.log", "ab")
+    proc = subprocess.Popen([app, "--user-dir", str(user), "--mcp-http", "127.0.0.1:0", "--mcp-discovery", str(discovery)],
+                            stdout=log, stderr=subprocess.STDOUT)
+    e2e.APP_PID["pid"] = proc.pid
+    rec: dict = {"line": line, "bones": bones_n, "vectorQuality": quality, "checks": []}
+
+    def check(name, ok, detail=None):
+        rec["checks"].append({"name": name, "ok": bool(ok), "detail": detail})
+        print(("ok   " if ok else "FAIL ") + name, detail if not ok else "", flush=True)
+
+    try:
+        d = e2e.wait_discovery(discovery, proc)
+        async with contextlib.AsyncExitStack() as stack:
+            client = await stack.enter_async_context(e2e.httpx2.AsyncClient(
+                headers={"Authorization": f"Bearer {d['token']}"}, timeout=e2e.httpx2.Timeout(60.0, read=300.0)))
+            streams = await stack.enter_async_context(e2e.streamable_http_client(d["endpoint"], http_client=client))
+            s = await stack.enter_async_context(e2e.ClientSession(streams[0], streams[1]))
+            await s.initialize()
+
+            async def cmd(n, p):
+                env = await e2e.run_cmd(s, n, p)
+                if env.get("status") != "ok":
+                    raise RuntimeError(f"{n}: {json.dumps(env)[:600]}")
+                return env.get("result") if env.get("result") is not None else {}
+
+            async def until(what, test, seconds):
+                end = time.monotonic() + seconds
+                while time.monotonic() < end:
+                    got = await test()
+                    if got:
+                        return got
+                    await asyncio.sleep(0.1)
+                raise RuntimeError(f"timed out waiting for {what}")
+
+            await cmd("project.create", {"name": "SkinJob", "onUnsaved": "fail"})
+            # Built at frame 1, where the skin is not exposed: the view asks for no skin until frame 2.
+            await cmd("app.context.set", {"frame": 1})
+            el = (await cmd("element.create", {"type": "drawing", "name": "Skin"}))["elementIds"][0]
+            await cmd("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 2, "exposeTo": 24})
+            pts = [{"x": -300.0 + 600.0 * (i / (line - 1)), "y": 80.0 * math.sin(23.0 * i / (line - 1))}
+                   for i in range(line)]
+            await cmd("draw.stroke.add", {"elementId": el, "frame": 2, "kind": "pencil", "points": pts, "fit": False,
+                                          "thickness": 8,
+                                          # Black, the default palette's second swatch: the first (a new project's current colour) is
+                                          # transparent, so the line would be drawn unseen.
+                                          "colourId": 'palette:"Default"/swatch:"Colour 2"'})
+            sk = (await cmd("anim.skeleton.create", {"name": "Body", "skinIds": [el]}))["skeletonId"]
+            # The highest vector quality samples the line most finely (05 line 956): more points to weigh.
+            await cmd("anim.skeleton.set", {"skeletonId": sk, "vectorQuality": quality})
+            bones = []
+            for i in range(bones_n):
+                x = -3.0 + 6.0 * i / bones_n
+                bones.append((await cmd("anim.bone.create", {"skeletonId": sk, "root": {"x": x, "y": 0},
+                                                             "tip": {"x": x + max(5.4 / bones_n, 0.05), "y": 0}}))["boneId"])
+            # Small elliptical zones: each point is weighed against every bone (the job's work), but keeps a few
+            # non-zero weights, so the payload stays small (infinite zones gave every vertex 600 weights).
+            for b in bones:
+                await cmd("anim.bone.influence.set", {"boneId": b, "type": "elliptical", "lengthRadius": 0.3,
+                                                      "widthRadius": 0.6})
+            await cmd("anim.bone.pose.set", {"frame": 2, "bones": [
+                {"boneId": b, "rotation": round(20.0 * math.sin(0.4 * i), 3)} for i, b in enumerate(bones)]})
+            # The bones hidden (600 of them cover the skin in the captures), as the playback receipt does.
+            await cmd("anim.skeleton.set", {"skeletonId": sk, "showBones": False, "showRoot": False})
+            await cmd("edit.selection.set", {"context": "staging", "ids": []})
+            page = Os()
+
+            # 1. Frame 2: the view asks for the skin; the weights job starts. 2. The jobs segment (enabled while a job
+            # runs) is clicked at once, then the progress window's Cancel: the job lasts seconds, so the page is read
+            # through the debugging port between the real clicks, and the view's own summary (its `drawn`) from the DOM.
+            await cmd("view.active.set", {"viewId": VIEW})
+            await cmd("app.context.set", {"frame": 2})
+            t0 = time.monotonic()
+
+            async def segment_enabled():
+                return page.dom("(() => { const b = document.querySelector('[data-tt-id=\"status.jobs\"]');"
+                                " return !!b && !b.disabled; })()")
+
+            if probe:
+                with contextlib.suppress(RuntimeError):
+                    await until("a running job in the status bar", segment_enabled, 30)
+                await until("the job's end", lambda: asyncio.sleep(0, not page.dom(
+                    "!document.querySelector('[data-tt-id=\"status.jobs\"]')?.disabled")), 300)
+                rec["jobSeconds"] = round(time.monotonic() - t0, 2)
+                await asyncio.sleep(3.0)
+                rec["probeDrawn"] = drawn_dom(page)
+                rec["probeCapture"] = page.capture(out / "probe-end.png")
+                k = await cmd("render.frame.run", {"frame": 2, "width": 480, "height": 270, "output": "inline"})
+                (out / "probe-kernel.json").write_text(json.dumps(k)[:400] + "\n", encoding="utf-8")
+                img = k.get("image") or k.get("png") or k.get("data")
+                if isinstance(img, dict):
+                    img = img.get("data")
+                if isinstance(img, str):
+                    (out / "probe-kernel.png").write_bytes(base64.b64decode(img))
+                return rec
+            await until("a running job in the status bar", segment_enabled, 120)
+            rec["jobSeenAfterS"] = round(time.monotonic() - t0, 2)
+            rec["jobsSegmentRect"] = page.rect("status.jobs")
+            rec["jobsSegment"] = page.press("status.jobs")
+            seen = rec.setdefault("afterClick", [])
+
+            async def window_rows():
+                got = jobs_rows(page)
+                seen.append([round(time.monotonic() - t0, 2), page.dom(
+                    "(() => { const b = document.querySelector('[data-tt-id=\"status.jobs\"]');"
+                    " return [!!b && b.disabled, b?.getAttribute('aria-expanded') ?? null,"
+                    " !!document.querySelector('[data-tt-id=\"jobsWindow\"]'), b?.textContent ?? null]; })()"), len(got)])
+                return got
+
+            rows = await until("the progress window's row", window_rows, 10)
+            rec["jobsRows"] = rows
+            row = rows[0]
+            n_pending = drawn_dom(page)
+            pending_notice = notice(page)
+            rec["pendingCapture"] = page.capture(out / "pending.png")
+            rec["cancelClick"] = page.click(f"jobsWindow.cancel.{row['jobId']}")
+            t1 = time.monotonic()
+            check("the progress window lists the skin's job with its title, step, progress and Cancel",
+                  bool(row.get("title")) and row.get("progress") is not None and row.get("cancel"), rows)
+            check("while the weights are pending the view says so and draws the skin (never blank)",
+                  pending_notice == PENDING and (n_pending or 0) > 0, {"notice": pending_notice, "drawn": n_pending})
+            await until("the cancelled notice", lambda: asyncio.sleep(0, notice(page) == CANCELLED), 20)
+            rec["cancelledAfterS"] = round(time.monotonic() - t1, 2)
+            await asyncio.sleep(0.5)
+            n_cancel = drawn_dom(page)
+            rec["cancelledCapture"] = page.capture(out / "cancelled.png")
+            check("after the cancel the view says so and still draws the skin rigidly",
+                  notice(page) == CANCELLED and (n_cancel or 0) > 0, {"notice": notice(page), "drawn": n_cancel})
+            await asyncio.sleep(1.0)
+            check("the cancelled job leaves the progress window", not any(r["jobId"] == row["jobId"] for r in jobs_rows(page)),
+                  jobs_rows(page))
+
+            # 4. A pose change keeps the payload's key (canvas-format §19.2), so the skin stays cancelled; a rest change
+            # is a new key: its job starts and ends with the skin deformed.
+            await cmd("anim.bone.pose.set", {"frame": 2, "bones": [{"boneId": bones[0], "rotation": 35.0}]})
+            await asyncio.sleep(2.0)
+            check("a pose change keeps the cancelled key: the view still says the deformation was cancelled",
+                  notice(page) == CANCELLED, {"notice": notice(page)})
+            await cmd("anim.bone.rest.set", {"boneId": bones[0], "length": 0.2})
+            await until("the pending notice again", lambda: asyncio.sleep(0, notice(page) == PENDING), 120)
+            t2 = time.monotonic()
+            await until("the job's end", lambda: asyncio.sleep(0, notice(page) is None), 300)
+            rec["readyAfterS"] = round(time.monotonic() - t2, 2)
+            # The payload loaded and deformed by the window: the view's summary draws it (a wait for the state).
+            t3 = time.monotonic()
+            with contextlib.suppress(RuntimeError):
+                await until("the deformed skin drawn", lambda: asyncio.sleep(0, (drawn_dom(page) or 0) > 0), 120)
+            rec["drawnAfterReadyS"] = round(time.monotonic() - t3, 2)
+            n_ready = drawn_dom(page)
+            rec["readyCapture"] = page.capture(out / "ready.png")
+            check("a rest change starts the job again and it ends with no notice and the skin drawn",
+                  notice(page) is None and (n_ready or 0) > 0, {"drawn": n_ready})
+    except Exception as ex:  # noqa: BLE001 - reported as a failure with its text
+        check("the run completed", False, repr(ex))
+    finally:
+        e2e.stop(proc)
+    rec["pass"] = all(c["ok"] for c in rec["checks"]) and len(rec["checks"]) >= 6
+    return rec
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("app")
+    ap.add_argument("out")
+    ap.add_argument("--line", type=int, default=4800)
+    ap.add_argument("--bones", type=int, default=600)
+    ap.add_argument("--quality", default="highest", help="the skeleton's vector quality")
+    ap.add_argument("--probe", action="store_true", help="only time the job (no clicks): sizes a skin whose job lasts")
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rec = asyncio.run(run(a.app, out, a.line, a.bones, a.quality, a.probe))
+    (out / "skin-job-window.json").write_text(json.dumps({"kind": "toontown.c63b.skin-job-window", **rec}, indent=1),
+                                              encoding="utf-8")
+    print(json.dumps({"pass": rec.get("pass"), "jobSeconds": rec.get("jobSeconds")}))
+    return 0 if rec.get("pass") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
