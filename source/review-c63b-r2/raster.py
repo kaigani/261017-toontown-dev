@@ -6,16 +6,16 @@ async def run_raster(s,rec):
  # Seed only a review-owned palette value; all rig and geometry use commands.
  if n==19:
   p=s.t.work/'PaletteSeed.animpkg';q=s.t.work/'Translucent.animpkg';await c('project.saveAs',{'path':str(p),'onExists':'overwrite'});await c('project.close',{'onUnsaved':'discard'})
-  with zipfile.ZipFile(p) as z:data={i:z.read(i) for i in z.namelist()}
+  with zipfile.ZipFile(p) as z:infos=z.infolist();data={i:z.read(i) for i in z.namelist()}
   key=next(i for i in data if i.startswith('palettes/') and i.endswith('.json'));pal=json.loads(data[key]);sw=next(v for v in pal['swatches'] if v['name']=='Colour 4')
   for v in sw['values'].values():v['rgba']='#2050A080'
   data[key]=(json.dumps(pal,ensure_ascii=True)+'\n').encode();man=json.loads(data['manifest.json'])
   for e in man['entries']:
    if e['path']==key:e.update(size=len(data[key]),sha256=hashlib.sha256(data[key]).hexdigest())
   data['manifest.json']=(json.dumps(man,ensure_ascii=True)+'\n').encode()
-  with zipfile.ZipFile(q,'w',zipfile.ZIP_DEFLATED) as z:
-   for k,v in data.items():z.writestr(k,v)
-  await c('project.open',{'path':str(q),'onUnsaved':'discard'});fresh=s.D.Cdp(s.D.CDP_PORT);s.t.cdp.call=fresh.call;rec('paletteSeed',{'swatch':sw['colourId'],'rgba':'#2050A080','source':'review-owned saved package palette only'})
+  with zipfile.ZipFile(q,'w') as z:
+   for info in infos:z.writestr(info,data[info.filename])
+  rec('seedOpenResult',await c('project.open',{'path':str(q),'onUnsaved':'discard'}));fresh=s.D.Cdp(s.D.CDP_PORT);s.t.cdp.call=fresh.call;rec('paletteSeed',{'swatch':sw['colourId'],'rgba':'#2050A080','source':'review-owned saved package palette only'})
  drawing=await c('draw.drawing.get',{'elementId':ids['Bob'],'frame':1});rec('oldDrawingKeys',list(drawing))
  await c('draw.object.delete',{'elementId':ids['Bob'],'frame':1,'ids':[x['id'] for x in drawing['nodes']]})
  await c('app.context.set',{'elementId':ids['Bob'],'frame':12})

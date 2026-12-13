@@ -8,7 +8,7 @@ for n in sys.argv[1:]:
  if 'frameKey' in q:print('frames',q['frameKey']['before']['frame'],q['frameKey']['after']['frame'])
  for st in q.get('checks',[]):
   print('state',st['label'],'history',st['history']['position'],'bones',st.get('rig',{}).get('boneCount',len(st.get('rig',{}).get('bones',[]))))
- if q.get('error'):print(q.get('trace'))
+ if q.get('error'):print(q.get('trace'));print('diagnostic',q.get('diagnostic',{}).get('text'))
  if q.get('runs'):
   for r in q['runs']:
    a=r['afterJobsClick'];ev=a['events'][0];print('run',r['run'],'target',ev['id'],'seconds',(ev['t']-a['firstSeen'])/1000,'window',a['window'])
