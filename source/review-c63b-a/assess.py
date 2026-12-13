@@ -7,6 +7,7 @@ for k,v in q.items():
         print(k,v)
 for s in q['checks']:
     print(s['label'],'frame',s['app'].get('frame'),'history',s['history'].get('position'),'handles',[(h['kind'],h['at']) for h in s['canvas'].get('boneHandles',[])])
+    if n in (140,23):print('notice',json.dumps(s.get('text')), 'gesture',json.dumps(s['canvas'].get('lastGesture')))
     for b in s.get('rig',{}).get('bones',[]):
         print(b['name'],'parent',b.get('parentBoneId'),'rest',b['rest'],'current',b['current'],'zone',b['influence'])
     print('keys',{k:v['keys'] for k,v in s.get('keys',{}).items()})

@@ -93,7 +93,10 @@ async def test(t, n):
             if during:await during()
             button(False)
             if mod:hold(mod,False)
+            if n==140:
+                await asyncio.sleep(.05);record('releaseTextBeforeAgentReads',js('document.body.innerText'));await shot('cycle-message')
             await asyncio.sleep(.6)
+            if n==140:record('settledTextBeforeAgentReads',js('document.body.innerText'));record('settledCycleGesture',canvas().get('lastGesture'));await shot('cycle-message')
         def bone(name):
             return next(x for x in canvas()['bones'] if x['boneId']==ids[name])
         def body(name):
@@ -121,7 +124,7 @@ async def test(t, n):
             out['checks'].append(q);return q
         async def shot(label,frame=False):
             r=rect('cameraView.canvas');clip={'x':r['x'],'y':r['y'],'width':r['width'],'height':r['height'],'scale':1}
-            if label=='palette':clip={'x':0,'y':0,'width':js('innerWidth'),'height':js('innerHeight'),'scale':1}
+            if label in ('palette','cycle-message'):clip={'x':0,'y':0,'width':js('innerWidth'),'height':js('innerHeight'),'scale':1}
             if frame:
                 (x0,y0),(x1,y1)=canvas()['cameraFrame'];clip.update(x=r['x']+min(x0,x1),y=r['y']+min(y0,y1),width=abs(x1-x0),height=abs(y1-y0))
             data=base64.b64decode(t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data'])
