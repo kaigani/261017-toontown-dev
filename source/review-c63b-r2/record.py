@@ -13,7 +13,7 @@ if sys.argv[1]=='read':
   print('preview',json.dumps({k:v for k,v in st['canvas'].items() if 'preview' in k.lower() or k in ('boneHandles','boneZones')}))
  if q.get('error'):print(q.get('trace'),json.dumps(q.get('diagnostic'))[:1800])
 elif sys.argv[1]=='commit':
- n=sys.argv[2];text=' '.join(sys.argv[3:])
+ n=sys.argv[2];text=' '.join(sys.argv[3:]) if len(sys.argv)>3 else json.loads((Path(__file__).parent/'notes.json').read_text())[n]
  if not P.exists():
   P.write_text('''# M6 C6.3b round 2 live review
 
