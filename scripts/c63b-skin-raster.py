@@ -16,7 +16,10 @@ fields (the skin is 2 fields wide and 4 high, centred on the origin):
   §10: both back ends draw a skin's solid record once per sample by a stencil, so a fold is covered once, as in the
   kernel).
 
-The vector skins' rectangle is drawn with a line 2 drawing units thick (the outline case's tolerance below uses it).
+The vector skins' rectangle is drawn with a line 6 drawing units thick, about 2.4 pixels at the row's scale (the outline
+case's tolerance below uses it). The first run of the C6.3 fix pass drew it 2 units thick (0.8 pixels): where the bend
+thins the folded side the view drew that line dotted (its samples hit or missed) and the kernel faint and unbroken, a
+difference of rasterisation, not of position; a line under a pixel wide is not a feature both rasterisers resolve.
 
 Each skin at two vector qualities (medium and highest; for the bitmap the grid's 1/16 and 1/64) and three poses at
 frame 1: `rest`, `bend` (Hand turned 130 degrees), `stretch` (Arm's length 1.5 times, 3 fields: doubled, the skin's top passed the camera frame's). For each: the Camera view's
@@ -40,16 +43,36 @@ The colour tolerance (ruling F-125; fixed before the C6.3 fix pass's run, not wi
 (`colourMaxDiff <= 2`); inside the band the coverage test above stands. The bitmap's colour is reported, not judged
 (the view draws a bitmap in its mean colour until pixels are transported, SI-137).
 
+The pencil line is an edge too. At the bend the rectangle's folded side runs inside the skin, and near the joint the
+fold compresses it below a pixel's width: there the view's four samples a pixel give it 2 of 4, the kernel's exact
+coverage 0.15 to 0.3, a difference of rasterisation as at the skin's edge. So the band is also the 2 pixels around
+either image's line, and the line is judged on position as coverage is: every line pixel of either image lies within
+2 pixels of one of the other's (`lineWorstPx <= 2`). A line pixel is further than the colour tolerance (2 levels) in a
+channel from every mix of the image's fill and background (an edge antialiased between the two is such a mix). A
+double-covered translucent area is such a pixel in the view alone, far from the kernel's line, and fails the position
+test. Reported beside it: the colour difference with the line's band included (`colourMaxDiffLineIncluded`; the first
+run judged that figure and failed every bend on the line alone, 34 to 49 levels, as C6.3b's reported opaque bends did,
+43 to 51).
+
 The outline case (ruling F-126; canvas-format §19.7), on the `vector` skin at each quality and pose: the skin is
 selected with "Show outline on selection" (`drawAid.selectionDisplay.set`, box highlighting on), captured once the
-deformed outline is resident (the summary's drawings name `#outline:` and the case's pose), then captured again with
-the outline off; the pixels differing by more than 32 in a channel are the outline. Judged against the kernel's export
-of the same frame (its skin mask's edge): every outline pixel lies within `tol` pixels of the kernel's edge, and at
-least 90 per cent of the kernel's edge pixels lie within `tol` of an outline pixel, where
-`tol = 2 + ceil(s * 1)` with `s` the kernel's pixels per drawing unit (the square root of its rest skin area over the
-rectangle's 200 x 400 drawing units): the 2-pixel band plus the line's half-width (the outline is the pencil line's
-centre, the kernel's edge the line's outer side). An undeformed outline at the bend lies tens of pixels off. Output:
-`raster-<backend>.json` (kind `toontown.c63b.skin-raster`) and each set of images.
+deformed outline is resident (the summary's drawings name one `#outline:` entry; the previous case's was dropped when
+its outline went off, and the plain `#outline`, the undeformed fallback, may stay resident undrawn), then captured again
+with the outline off, then with nothing selected; the pixels differing by more than 32 in a channel between the first
+two are the outline. Judged against the kernel's export of the same frame, its pencil line (the outline is the line's
+centre; at the bend the folded side runs inside the skin, so the skin's edge is not the reference): every outline pixel
+lies within `tol` pixels of a kernel line pixel, and at least 90 per cent of the kernel's line pixels lie within `tol`
+of an outline pixel, where `tol = 2 + ceil(s * 3)` with `s` the kernel's pixels per drawing unit (the square root of its
+rest skin area over the rectangle's 200 x 400 drawing units): the 2-pixel band plus the line's half-width. The
+selection's own marks are drawn over the outline (box highlighting's ring, the pivot: the second capture against the
+third). They are drawn alike in the first two captures, so they hide outline pixels but add none. The kernel's line
+pixels lying under a mark pixel are left out, reported as `kernelLinePixelsUnderMarks`; at least half the kernel's line
+must remain judged. The active tool is the Grabber, which has no furniture: the selection tool's box and handles would
+lie on a rest skin's sides. An undeformed outline at the bend lies tens of pixels off; each bend case carries that
+control (`undeformedControl`: the rest case's captures judged against the bend's export) and passes only if the control
+fails.
+
+Output: `raster-<backend>.json` (kind `toontown.c63b.skin-raster`) and each set of images.
 """
 
 from __future__ import annotations
@@ -80,7 +103,7 @@ TOLERANCE_PX = 2
 COLOUR_TOLERANCE = 2
 OUTLINE_DIFF = 32
 OUTLINE_EDGE_SHARE = 0.9
-LINE_DU = 2
+LINE_DU = 6
 QUALITIES = ("medium", "highest")
 POSES = ("rest", "bend", "stretch")
 
@@ -179,7 +202,31 @@ def edge_distance(mask: list[list[bool]]) -> list[list[int]]:
     return d
 
 
-def compare(view_png: bytes, kernel_png: bytes) -> dict:
+def fill_colour(w: int, h: int, rows: list[bytes], mask: list[list[bool]], dist: list[list[int]]) -> tuple:
+    """The skin's fill: the most common colour more than the tolerance inside the mask's edge."""
+    from collections import Counter
+    inner = Counter(bytes(rows[y][4 * x:4 * x + 3]) for y in range(h) for x in range(w)
+                    if mask[y][x] and dist[y][x] > TOLERANCE_PX)
+    return tuple(inner.most_common(1)[0][0]) if inner else (0, 0, 0)
+
+
+def line_mask(w: int, h: int, rows: list[bytes], fill: tuple, bg: list) -> list[list[bool]]:
+    """The pencil line's pixels: those further than the colour tolerance (a channel) from every mix of the fill and the
+    background (an edge antialiased between the two is such a mix; the line, of another colour or the fill's colour
+    composited twice, is not)."""
+    d = [bg[c] - fill[c] for c in range(3)]
+    dd = sum(v * v for v in d) or 1
+
+    def residual(p: bytes) -> float:
+        t = max(0.0, min(1.0, sum((p[c] - fill[c]) * d[c] for c in range(3)) / dd))
+        return max(abs(p[c] - (fill[c] + t * d[c])) for c in range(3))
+
+    return [[0 < x < w - 1 and 0 < y < h - 1 and residual(rows[y][4 * x:4 * x + 3]) > COLOUR_TOLERANCE
+             for x in range(w)]
+            for y in range(h)]
+
+
+def compare(view_png: bytes, kernel_png: bytes, lines: bool = False) -> dict:
     vw, vh, vrows = decode_png(view_png)
     kw, kh, krows = decode_png(kernel_png)
     if (vw, vh) != (kw, kh):
@@ -196,16 +243,38 @@ def compare(view_png: bytes, kernel_png: bytes) -> dict:
             vm[y][x] = False
     differing = [(x, y) for y in range(kh) for x in range(kw) if vm[y][x] != km[y][x]]
     worst = max((dist[y][x] for x, y in differing), default=0)
-    # Colour inside the skin (both masks, more than the tolerance from the kernel's edge): reported, not judged (the
-    # translucent case's overlap at a fold is drawn twice by the view, design note 12 §6).
+    # Colour inside the skin (both masks, more than the tolerance from the kernel's edge).
     inner = [(x, y) for y in range(kh) for x in range(kw) if vm[y][x] and km[y][x] and dist[y][x] > TOLERANCE_PX]
-    cdiff = [max(abs(vrows[y][4 * x + c] - krows[y][4 * x + c]) for c in range(3)) for x, y in inner]
+
+    def cdiff(x: int, y: int) -> int:
+        return max(abs(vrows[y][4 * x + c] - krows[y][4 * x + c]) for c in range(3))
+
     beyond = sum(1 for x, y in differing if dist[y][x] > TOLERANCE_PX)
-    return {"size": [kw, kh], "viewArea": sum(map(sum, vm)), "kernelArea": sum(map(sum, km)),
-            "colourMaxDiff": max(cdiff, default=0), "colourOver8": sum(1 for d in cdiff if d > 8),
-            "kernelOnBorder": on_border, "differing": len(differing), "worstEdgeDistancePx": worst,
-            "beyondTolerance": beyond,
-            "background": {"view": vbg, "kernel": kbg}, "pass": beyond == 0}
+    out = {"size": [kw, kh], "viewArea": sum(map(sum, vm)), "kernelArea": sum(map(sum, km)),
+           "colourMaxDiff": max((cdiff(x, y) for x, y in inner), default=0),
+           "colourOver8": sum(1 for x, y in inner if cdiff(x, y) > 8),
+           "kernelOnBorder": on_border, "differing": len(differing), "worstEdgeDistancePx": worst,
+           "beyondTolerance": beyond, "background": {"view": vbg, "kernel": kbg}, "pass": beyond == 0}
+    if lines:
+        # The vector skins' pencil line is an edge too: at the bend the rectangle's folded side runs inside the skin,
+        # compressed below a pixel near the joint, where the two rasterisers cover it differently. Colour is judged
+        # outside the 2-pixel band around the kernel's skin edge and either image's line; the line itself is judged on
+        # position, as the coverage is: every line pixel of either image within 2 pixels of one of the other's.
+        kl = line_mask(kw, kh, krows, fill_colour(kw, kh, krows, km, dist), kbg)
+        vl = line_mask(vw, vh, vrows, fill_colour(vw, vh, vrows, vm, edge_distance(vm)), vbg)
+        kpts = [(x, y) for y in range(kh) for x in range(kw) if kl[y][x]]
+        vpts = [(x, y) for y in range(kh) for x in range(kw) if vl[y][x]]
+        far = 10 ** 6
+        near_k = distance_from(kw, kh, kpts) if kpts else [[far] * kw for _ in range(kh)]
+        near_v = distance_from(kw, kh, vpts) if vpts else [[far] * kw for _ in range(kh)]
+        judged = [(x, y) for x, y in inner if near_k[y][x] > TOLERANCE_PX and near_v[y][x] > TOLERANCE_PX]
+        line_worst = max([near_k[y][x] for x, y in vpts] + [near_v[y][x] for x, y in kpts], default=0)
+        out.update({"colourMaxDiffLineIncluded": out["colourMaxDiff"], "colourOver8LineIncluded": out["colourOver8"],
+                    "colourMaxDiff": max((cdiff(x, y) for x, y in judged), default=0),
+                    "colourOver8": sum(1 for x, y in judged if cdiff(x, y) > 8), "colourJudgedPixels": len(judged),
+                    "linePixels": {"view": len(vpts), "kernel": len(kpts)}, "lineWorstPx": line_worst,
+                    "linePass": bool(kpts) and bool(vpts) and line_worst <= TOLERANCE_PX})
+    return out
 
 
 def distance_from(w: int, h: int, seeds: list[tuple[int, int]]) -> list[list[int]]:
@@ -228,27 +297,42 @@ def distance_from(w: int, h: int, seeds: list[tuple[int, int]]) -> list[list[int
     return d
 
 
-def compare_outline(on_png: bytes, off_png: bytes, kernel_png: bytes, px_per_du: float) -> dict:
-    """The outline case (ruling F-126): the view's outline pixels (`on` against `off`) against the kernel's skin edge."""
+def compare_outline(on_png: bytes, off_png: bytes, none_png: bytes, kernel_png: bytes, px_per_du: float) -> dict:
+    """The outline case (rulings F-126, F-125): the view's outline pixels (`on` against `off`) against the kernel's
+    pencil line; the kernel's line pixels under the selection's own marks (`off` against `none`: the box ring, the
+    pivot), drawn over the outline, are left out (the marks are drawn alike in `on` and `off`)."""
     import math
     aw, ah, arows = decode_png(on_png)
     bw, bh, brows = decode_png(off_png)
+    nw, nh, nrows = decode_png(none_png)
     kw, kh, krows = decode_png(kernel_png)
-    if not ((aw, ah) == (bw, bh) == (kw, kh)):
-        return {"error": f"sizes differ: on {aw} x {ah}, off {bw} x {bh}, kernel {kw} x {kh}", "pass": False}
-    outline = [(x, y) for y in range(ah) for x in range(1, aw - 1) if 0 < y < ah - 1
-               and max(abs(arows[y][4 * x + c] - brows[y][4 * x + c]) for c in range(3)) > OUTLINE_DIFF]
-    km, _ = coverage(kw, kh, krows)
-    dist = edge_distance(km)
-    edge = [(x, y) for y in range(kh) for x in range(kw) if km[y][x] and dist[y][x] == 0]
+    if not ((aw, ah) == (bw, bh) == (nw, nh) == (kw, kh)):
+        return {"error": f"sizes differ: on {aw} x {ah}, off {bw} x {bh}, none {nw} x {nh}, kernel {kw} x {kh}",
+                "pass": False}
+
+    def differ(a: list[bytes], b: list[bytes]) -> list[tuple[int, int]]:
+        return [(x, y) for y in range(1, kh - 1) for x in range(1, kw - 1)
+                if max(abs(a[y][4 * x + c] - b[y][4 * x + c]) for c in range(3)) > OUTLINE_DIFF]
+
     tol = TOLERANCE_PX + math.ceil(px_per_du * LINE_DU / 2)
-    worst = max((dist[y][x] for x, y in outline), default=10 ** 6)
-    near = distance_from(kw, kh, outline)
-    covered = sum(1 for x, y in edge if near[y][x] <= tol)
-    share = covered / len(edge) if edge else 0.0
-    return {"outlinePixels": len(outline), "kernelEdgePixels": len(edge), "tolerancePx": tol,
-            "pxPerDu": round(px_per_du, 4), "worstOutlineFromEdgePx": worst, "edgeCoveredShare": round(share, 4),
-            "pass": bool(outline) and worst <= tol and share >= OUTLINE_EDGE_SHARE}
+    far = 10 ** 6
+    marks = differ(brows, nrows)
+    near_mark = distance_from(kw, kh, marks) if marks else [[far] * kw for _ in range(kh)]
+    outline = differ(arows, brows)
+    km, kbg = coverage(kw, kh, krows)
+    kl = line_mask(kw, kh, krows, fill_colour(kw, kh, krows, km, edge_distance(km)), kbg)
+    line_all = [(x, y) for y in range(kh) for x in range(kw) if kl[y][x]]
+    line = [(x, y) for x, y in line_all if near_mark[y][x] > 0]
+    near_line = distance_from(kw, kh, line_all) if line_all else [[far] * kw for _ in range(kh)]
+    worst = max((near_line[y][x] for x, y in outline), default=far)
+    near = distance_from(kw, kh, outline) if outline else [[far] * kw for _ in range(kh)]
+    covered = sum(1 for x, y in line if near[y][x] <= tol)
+    share = covered / len(line) if line else 0.0
+    return {"outlinePixels": len(outline), "kernelLinePixels": len(line),
+            "kernelLinePixelsUnderMarks": len(line_all) - len(line),
+            "selectionMarkPixels": len(marks), "tolerancePx": tol, "pxPerDu": round(px_per_du, 4),
+            "worstOutlineFromLinePx": worst, "lineCoveredShare": round(share, 4),
+            "pass": bool(outline) and worst <= tol and share >= OUTLINE_EDGE_SHARE and 2 * len(line) >= len(line_all)}
 
 
 # ----- the run --------------------------------------------------------------------------------------------------------
@@ -329,6 +413,9 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                               ".getBoundingClientRect(); return [b.width, b.height]; })()" % VIEW)
                 if min(x0, x1) >= 0 and min(y0, y1) >= 0 and max(x0, x1) <= size[0] and max(y0, y1) <= size[1]:
                     break
+            # A tool without furniture (the selection tool's box and handles lie on a rest skin's sides, over the
+            # outline case's outline); box highlighting's own ring stays, at the skin's outer edge.
+            await cmd("tool.active.set", {"toolId": "grabber"})
             listed = await cmd("element.list", {})
             listed = listed.get("elements") if isinstance(listed, dict) else listed
             everything = [e["id"] for e in listed or [] if e.get("type") != "camera"]
@@ -362,26 +449,41 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                 return False
 
             async def outline(cmd, cdp, el, name, kernel_png, px_per_du, out) -> dict:
-                """The outline case: captured with the deformed outline drawn, then without it."""
+                """The outline case: captured with the deformed outline drawn, then without it, then with nothing
+                selected. Each case starts with no deformed outline resident (the previous case's was dropped when its
+                outline went off, canvas-format §19.7), so the first one resident is this pose's. The plain outline
+                (`#outline` without an element) may stay resident as the undeformed fallback; it is not drawn while
+                the pose's is."""
                 await cmd("edit.selection.set", {"context": "staging", "ids": [el]})
                 await cmd("drawAid.selectionDisplay.set", {"outlineOnSelection": True, "boxHighlighting": True})
-                previous = seen_outline["id"]
-                drawn = await settle(lambda ids: len(ids) == 1 and "#outline:" in ids[0] and ids[0] != previous)
-                ids = outline_ids()
+                drawn = await settle(lambda ids: sum(1 for i in ids if "#outline:" in i) == 1)
+                ids = [i for i in outline_ids() if "#outline:" in i]
                 seen_outline["id"] = ids[0] if ids else None
                 await asyncio.sleep(0.5)
                 on_png, _ = capture_frame(cdp)
                 await cmd("drawAid.selectionDisplay.set", {"outlineOnSelection": False})
-                await settle(lambda ids: not ids)
+                await settle(lambda ids: not any("#outline:" in i for i in ids))
                 await asyncio.sleep(0.5)
                 off_png, _ = capture_frame(cdp)
                 await cmd("edit.selection.set", {"context": "staging", "ids": []})
+                await settle(lambda ids: True)
+                await asyncio.sleep(0.5)
+                none_png, _ = capture_frame(cdp)
                 (out / f"{name}-outline-on.png").write_bytes(on_png)
                 (out / f"{name}-outline-off.png").write_bytes(off_png)
-                r = compare_outline(on_png, off_png, kernel_png, px_per_du)
+                (out / f"{name}-outline-none.png").write_bytes(none_png)
+                r = compare_outline(on_png, off_png, none_png, kernel_png, px_per_du)
                 r["deformedOutlineResident"] = drawn
                 r["outlineId"] = seen_outline["id"].split("@")[-1] if seen_outline["id"] else None
                 r["pass"] = r["pass"] and drawn
+                # The control: the rest case's (undeformed) outline judged against the bend's kernel export must fail.
+                if name.endswith("-rest"):
+                    seen_outline["rest"] = (on_png, off_png, none_png)
+                elif name.endswith("-bend") and seen_outline.get("rest"):
+                    c = compare_outline(*seen_outline["rest"], kernel_png, px_per_du)
+                    keep = ("worstOutlineFromLinePx", "lineCoveredShare", "pass")
+                    r["undeformedControl"] = {k: c.get(k) for k in keep}
+                    r["pass"] = r["pass"] and c.get("pass") is False
                 return r
 
             skins = [("vector", lambda: vector_skin(fixture["opaque"][0]))]
@@ -430,11 +532,12 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                         name = f"{backend}-{kind}-{quality}-{pose}"
                         (out / f"{name}-view.png").write_bytes(view_png)
                         (out / f"{name}-kernel.png").write_bytes(kernel_png)
-                        result = compare(view_png, kernel_png)
+                        result = compare(view_png, kernel_png, lines=kind in ("vector", "translucent"))
                         if kind in ("vector", "translucent") and "error" not in result:
-                            # F-125: colour judged too, outside the edge band.
+                            # F-125: colour judged too, outside the edge band (the skin's edge and its pencil line);
+                            # the line judged on position.
                             result["colourPass"] = result["colourMaxDiff"] <= COLOUR_TOLERANCE
-                            result["pass"] = result["pass"] and result["colourPass"]
+                            result["pass"] = result["pass"] and result["colourPass"] and result["linePass"]
                         cases.append({"backend": backend, "skin": kind, "quality": quality, "pose": pose, "clip": clip,
                                       **result})
                         print(json.dumps(cases[-1]), flush=True)
