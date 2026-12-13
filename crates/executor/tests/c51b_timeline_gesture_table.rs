@@ -120,6 +120,23 @@ fn the_timeline_gesture_table_is_the_interpreters_both_ways() {
     ok(&sel, "cell.select", json!({"elementIds": [BOB], "from": 1, "to": 2}));
     add("tracks:moveCells", commands_of(&sel, "tracks", json!([at(bob, 1, 0.7, &[]), at(bob, 31, 0.7, &[])])));
 
+    // M6 C6.3b (design note 13 §6): the skeleton's drops. A skeleton with Bob in its skin, a bone Arm and a freestanding
+    // bone Leg: Leg onto Arm, Background onto the skin group, Bob below the last row (out of the skin).
+    let rig = fixture();
+    let sk = ok(&rig, "anim.skeleton.create", json!({"skinIds": [BOB]}));
+    let bone = |p: Value| ok(&rig, "anim.bone.create", p)["boneId"].as_str().unwrap().to_owned();
+    let arm = bone(json!({"skeletonId": sk["skeletonId"], "root": {"x": 0, "y": 0}, "tip": {"x": 1, "y": 0}}));
+    let leg = bone(json!({"skeletonId": sk["skeletonId"], "root": {"x": 0, "y": -2}, "tip": {"x": 0, "y": -1}}));
+    let index = |id: &str| visible(&rig).iter().position(|r| r["elementId"] == id).unwrap();
+    let background_id = visible(&rig)[row_of(&rig, "Background")]["elementId"].as_str().unwrap().to_owned();
+    let bob_id = ok(&rig, "element.get", json!({"elementId": BOB}))["id"].as_str().unwrap().to_owned();
+    let skin_group = sk["skinGroupId"].as_str().unwrap().to_owned();
+    for (moving, target) in [(&leg, Some(&arm)), (&background_id, Some(&skin_group)), (&bob_id, None)] {
+        ok(&rig, "element.select", json!({"elementIds": [moving], "mode": "replace"}));
+        let to = target.map_or(visible(&rig).len() + 1, |t| index(t));
+        add("layers:drag", commands_of(&rig, "layers", json!([at(index(moving), 1, 0.5, &[]), at(to, 1, 0.5, &[])])));
+    }
+
     let seen: BTreeSet<&str> = produced.keys().copied().collect();
     let listed_rows: BTreeSet<&str> = rows.keys().map(String::as_str).collect();
     assert_eq!(seen, listed_rows, "the battery covers the table's rows");

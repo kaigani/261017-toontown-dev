@@ -47,7 +47,10 @@ fn main() {
         replace("/nodes/0/width", json!(w)),
         replace("/nodes/0/height", json!(h)),
         replace("/nodes/0/transform", json!([s, 0, 0, -s, -100.0, 200.0])),
-        replace("/nodes/0/image", json!({ "entry": entry, "mediaType": "image/png", "size": png.len(), "sha256": sha })),
+        replace(
+            "/nodes/0/image",
+            json!({ "entry": entry, "mediaType": "image/png", "size": png.len(), "sha256": sha }),
+        ),
     ];
     let (doc, _) = doc.with_patched_entries(&[(EntryKey::Drawing(drawing.clone()), ops)]).unwrap();
     let mut blobs = Blobs::default();
