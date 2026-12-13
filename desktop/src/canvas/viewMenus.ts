@@ -162,6 +162,13 @@ export function sceneMenu(ids: readonly string[]): readonly MenuGroup[] {
           params: { relation },
         })),
         {
+          // 05 §13.1: the skeleton of the bone or skin element (design note 13 §7).
+          id: 'select.skeletonRoot',
+          label: 'Select Skeleton Root',
+          command: 'anim.skeleton.root.select',
+          params: ids.length === 1 ? { fromId: ids[0] } : {},
+        },
+        {
           id: 'attach',
           label: 'Attach to Next Object',
           command: 'anim.hierarchy.attach',

@@ -17,6 +17,8 @@
     "dialog:Change Duration",
     "dialog:Change Loops",
     "timelineContextMenu:row:drawing",
+    "timelineContextMenu:row:skeleton",
+    "timelineContextMenu:row:bone",
     "timelineContextMenu:cells",
     "dialog:Extend Children Exposure",
     "timelineContextMenu:ruler",
@@ -5398,6 +5400,33 @@
       }
     },
     {
+      "id": "timeline.row.el_bone.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_bone.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
       "id": "timeline.row.el_clip.collapsed",
       "surface": "main",
       "commands": [
@@ -5497,6 +5526,45 @@
       "params": {
         "elementIds": [
           "el_peg"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.collapsed",
+      "surface": "main",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.path",
+      "surface": "main",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.row.el_rig.visible",
+      "surface": "main",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
         ],
         "scope": "scene",
         "visible": false
@@ -7424,6 +7492,747 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_bone",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.bone.delete"
+      ],
+      "params": {
+        "boneIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_bone"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_bone"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:bone",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
       "surface": "timelineContextMenu:row:drawing",
       "commands": [
         "element.create"
@@ -8164,6 +8973,770 @@
       }
     },
     {
+      "id": "timeline.rowMenu.timeline.row.add.annotation",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "annotation",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.blur",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "blur",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.camera",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "camera",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.clipping",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "clipping",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.colourTransform",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "colourTransform",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.drawing",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "drawing",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.dropShadow",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "dropShadow",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.image",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "image",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.media",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "media",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleImpact",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleImpact",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.particleNature",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "particleNature",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.peg",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "peg",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.shake",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "shake",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.skeleton",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "skeleton",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.add.sound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.create"
+      ],
+      "params": {
+        "type": "sound",
+        "above": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addDefaultKey",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.key.add"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ],
+        "frame": 1
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.addParentPeg",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parentPeg.create"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.back",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "back",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.backward",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "backward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.forward",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "forward",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.arrange.front",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.order.move"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "to": "front",
+        "order": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.attachNext",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parent.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "parentId": "el_bone"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.backgroundColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeDuration",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeLoops",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.changeStart",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.timing.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.clone",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.clone"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.collapse",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.collapsed.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "collapsed": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.constantZ",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.path.lockDepth.set"
+      ],
+      "params": {
+        "nodeId": "el_rig",
+        "frame": 1,
+        "enabled": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.copy",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.cut",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.defaultColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "marker": "",
+        "background": ""
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.delete",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.skeleton.delete"
+      ],
+      "params": {
+        "skeletonId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.detach",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.parent.remove"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.duplicate",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.duplicate"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.editSound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "sound.editor.open"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAllParameters",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideAnnotations",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": false,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.hideOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": false,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importArtwork",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importImage",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.file.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importMovie",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "import.movie.run"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importSound",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "sound.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lock",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "locked": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.lockOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "locked": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.markerColour",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.colour.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.note",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.note.set"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.paste",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "timeline"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pathDisplay",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.node.pathDisplay.set"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.pegReset",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.reset.apply"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.removeKeys",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "anim.key.remove"
+      ],
+      "params": {
+        "nodeIds": [
+          "el_rig"
+        ],
+        "all": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.rename",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.rename"
+      ],
+      "params": {
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.children",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "children",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.firstChild",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "firstChild",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.nextSibling",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "nextSibling",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.parent",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "parent",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.previousSibling",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "previousSibling",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.hierarchy.select"
+      ],
+      "params": {
+        "relation": "skeletonRoot",
+        "elementId": "el_rig"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAllParameters",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "timeline.effectParameterRows.set"
+      ],
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showAnnotations",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "scope": "scene",
+        "visible": true,
+        "apply": "all",
+        "types": [
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showHide",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": false
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.showOthers",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.visibility.set"
+      ],
+      "params": {
+        "elementIds": [
+          "el_rig"
+        ],
+        "scope": "scene",
+        "visible": true,
+        "apply": "others"
+      }
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.unlockAll",
+      "surface": "timelineContextMenu:row:skeleton",
+      "commands": [
+        "element.lock.set"
+      ],
+      "params": {
+        "locked": false,
+        "apply": "all"
+      }
+    },
+    {
       "id": "timeline.rulerMenu.timeline.ruler.currentFrame",
       "surface": "timelineContextMenu:ruler",
       "commands": [
@@ -8728,6 +10301,14 @@
       "params": {
         "relation": "prevSibling"
       }
+    },
+    {
+      "id": "cameraView.sceneMenu.select.skeletonRoot",
+      "surface": "viewContextMenu:scene",
+      "commands": [
+        "anim.skeleton.root.select"
+      ],
+      "params": {}
     },
     {
       "id": "cameraView.sceneMenu.selectAll",
@@ -23554,12 +25135,32 @@
     },
     {
       "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:bone",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:bone",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
       "surface": "timelineContextMenu:row:drawing",
       "reason": "placeholder"
     },
     {
       "id": "timeline.rowMenu.timeline.row.waveforms",
       "surface": "timelineContextMenu:row:drawing",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.importVectorize",
+      "surface": "timelineContextMenu:row:skeleton",
+      "reason": "placeholder"
+    },
+    {
+      "id": "timeline.rowMenu.timeline.row.waveforms",
+      "surface": "timelineContextMenu:row:skeleton",
       "reason": "placeholder"
     },
     {
@@ -30107,6 +31708,12 @@
       ]
     },
     {
+      "command": "anim.bone.delete",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "anim.bone.influence.set",
       "files": [
         "desktop/src/panels/SkeletonFields.tsx"
@@ -30476,6 +32083,12 @@
       ]
     },
     {
+      "command": "anim.skeleton.delete",
+      "files": [
+        "desktop/src/timeline/menus.ts"
+      ]
+    },
+    {
       "command": "anim.skeleton.get",
       "files": [
         "desktop/src/panels/SkeletonFields.tsx"
@@ -30485,6 +32098,12 @@
       "command": "anim.skeleton.restPose.apply",
       "files": [
         "desktop/src/panels/SkeletonFields.tsx"
+      ]
+    },
+    {
+      "command": "anim.skeleton.root.select",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {
@@ -33018,6 +34637,12 @@
       "command": "render.inlineTooLarge",
       "files": [
         "desktop/src-tauri/src/attached.rs"
+      ]
+    },
+    {
+      "command": "select.skeletonRoot",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {

@@ -115,6 +115,36 @@ describe('the Timeline context menus', () => {
     expect(del(rowMenu(r, [r], ['el_a']))?.params).toEqual({ elementIds: ['el_peg'] });
   });
 
+  it('delete bones and a skeleton with their own commands (design note 13 §7)', () => {
+    const del = (m: TimelineMenu) =>
+      m.groups.flatMap((g) => g.items).find((i) => i.id === 'timeline.row.delete');
+    const rig = row('skeleton', { elementId: 'rig' });
+    const a = row('bone', { elementId: 'a', depth: 1, parentId: 'rig' });
+    const b = row('bone', { elementId: 'b', depth: 2, parentId: 'a' });
+    const d = row('drawing', { elementId: 'd' });
+    const rows = [rig, a, b, d];
+    expect(del(rowMenu(a, rows, ['a', 'b']))).toMatchObject({
+      command: 'anim.bone.delete',
+      params: { boneIds: ['a', 'b'] },
+    });
+    expect(del(rowMenu(a, rows, []))).toMatchObject({
+      command: 'anim.bone.delete',
+      params: { boneIds: ['a'] },
+    });
+    expect(del(rowMenu(rig, rows, []))).toMatchObject({
+      command: 'anim.skeleton.delete',
+      params: { skeletonId: 'rig' },
+    });
+    expect(del(rowMenu(a, rows, ['a', 'd']))).toMatchObject({
+      command: 'element.delete',
+      params: { elementIds: ['a', 'd'] },
+    });
+    expect(del(rowMenu(rig, rows, ['rig', 'd']))).toMatchObject({
+      command: 'element.delete',
+      params: { elementIds: ['rig', 'd'] },
+    });
+  });
+
   it('offer Attach to Next Object only when the next row can be a parent', () => {
     const a = row('drawing', { elementId: 'a' });
     const peg = row('peg', { elementId: 'p' });

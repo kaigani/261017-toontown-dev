@@ -75,6 +75,25 @@ const EFFECT_TYPES = new Set([
 ]);
 
 /** The row context (04 line 704): the clicked row `row`, the rows the Timeline shows `rows`, the selected rows. */
+/**
+ * Delete on rows (design note 13 §7; 05 §13.1): bones alone delete with `anim.bone.delete` (their child chains
+ * re-parented), a skeleton alone with `anim.skeleton.delete` (its skin moved out to its level); anything else with
+ * `element.delete`.
+ */
+function deleteRows(
+  row: TimelineRow,
+  rows: readonly TimelineRow[],
+  targets: readonly string[],
+): { command: string; params: Record<string, unknown> } {
+  const typeOf = (id: string) =>
+    id === row.elementId ? row.type : rows.find((r) => r.elementId === id)?.type;
+  if (targets.every((t) => typeOf(t) === 'bone'))
+    return { command: 'anim.bone.delete', params: { boneIds: [...targets] } };
+  if (targets.length === 1 && row.type === 'skeleton')
+    return { command: 'anim.skeleton.delete', params: { skeletonId: row.elementId } };
+  return { command: 'element.delete', params: { elementIds: [...targets] } };
+}
+
 export function rowMenu(
   row: TimelineRow,
   rows: readonly TimelineRow[],
@@ -141,7 +160,7 @@ export function rowMenu(
         { id: 'timeline.row.cut', label: 'Cut', command: 'edit.cut', params: { context: 'timeline' } },
         { id: 'timeline.row.copy', label: 'Copy', command: 'edit.copy', params: { context: 'timeline' } },
         { id: 'timeline.row.paste', label: 'Paste', command: 'edit.paste', params: { context: 'timeline' } },
-        { id: 'timeline.row.delete', label: 'Delete', command: 'element.delete', params: ids },
+        { id: 'timeline.row.delete', label: 'Delete', ...deleteRows(row, rows, targets) },
       ],
     },
     {

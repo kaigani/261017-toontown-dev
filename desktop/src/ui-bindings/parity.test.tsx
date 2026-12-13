@@ -240,6 +240,8 @@ const TIMELINE_ROWS = (() => {
       row({ elementId: 'el_grp', name: 'Group', type: 'peg', collapsed: true, childKeyframeFrames: [5] }),
       row({ elementId: 'el_arm', name: 'Arm', type: 'drawing', depth: 1, parentId: 'el_grp' }),
       row({ elementId: 'el_clip', name: 'Clip', type: 'clipping', locked: true }),
+      row({ elementId: 'el_rig', name: 'Rig', type: 'skeleton' }),
+      row({ elementId: 'el_bone', name: 'Bone 1', type: 'bone', depth: 1, parentId: 'el_rig' }),
     ],
   };
 })();
@@ -439,6 +441,16 @@ async function surfaces(): Promise<Surface[]> {
       },
       [],
     ],
+    ...(['skeleton:el_rig', 'bone:el_bone'] as const).map((k): [string, string, () => void, string[]] => [
+      `row:${k.split(':')[0]}`,
+      'timeline.rowMenu',
+      () => {
+        const r = document.querySelector(`[data-tt-id="timeline.row.${k.split(':')[1]}"]`);
+        if (!r) throw new Error('no Timeline row rendered');
+        fireEvent.contextMenu(r, { clientX: 40, clientY: 300 });
+      },
+      [],
+    ]),
     [
       'cells',
       'timeline.cellMenu',

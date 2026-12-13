@@ -154,6 +154,7 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
       'Select First Child',
       'Select Previous Sibling',
       'Select Next Sibling',
+      'Select Skeleton Root',
       'Attach to Next Object',
       'Detach from Parent',
       'Previous Motion Point',
