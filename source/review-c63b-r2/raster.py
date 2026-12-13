@@ -47,7 +47,7 @@ async def run_raster(s,rec):
        if inside((x+.5,y+.5),*pp):counts[(x,y)]=counts.get((x,y),0)+1
   def solid(p):
    x,y=p
-   return 2<x<w-2 and 2<y<h-2 and all(ki.getpixel((x+dx,y+dy))[3]>120 for dx,dy in ((0,0),(2,0),(-2,0),(0,2),(0,-2)))
+   return 2<x<w-2 and 2<y<h-2 and all(ki.getpixel((x+dx,y+dy))[3]>120 and min(ki.getpixel((x+dx,y+dy))[:3])<230 for dx,dy in ((0,0),(2,0),(-2,0),(0,2),(0,-2)))
   overlap=[p for p,v in counts.items() if v>=2 and solid(p)];single=[p for p,v in counts.items() if v==1 and solid(p)]
   rec('overlapCandidates',len(overlap));rec('singleCandidates',len(single))
   if len(overlap)<10:raise RuntimeError('fewer than ten interior overlap pixels established from mapped geometry')
@@ -65,7 +65,7 @@ async def run_raster(s,rec):
   # empty pixels. Choose ten spaced points on the upper bent boundary, away from joint.
   edge=[]
   for x in range(w//2+8,w-5):
-   ys=[y for y in range(3,h-3) if ki.getpixel((x,y))[3]>200]
+   ys=[y for y in range(3,h-3) if ki.getpixel((x,y))[3]>200 and min(ki.getpixel((x,y))[:3])<100]
    if ys:edge.append((x,min(ys)))
   chosen=[edge[round(i*(len(edge)-1)/9)] for i in range(10)] if len(edge)>=10 else []
   distances=[{'at':p,'distance':min((math.dist(p,q) for q in outline),default=9999)} for p in chosen];rec('outlinePixelCount',len(outline));rec('bentEdgeSamples',distances);rec('maxOutlineDistance',max((v['distance'] for v in distances),default=9999))
