@@ -75,6 +75,10 @@ async def run(env):
   b=s.bone('Arm');scale=math.dist(b['root'],b['tip'])/2;rec('ellipseExpectedPixels',{'scale':scale,'width':3*scale,'height':1.4*scale})
   a=s.handle('zoneLength');await rawdrag(a,[a[0]+30,a[1]],'influence')
  elif n==9:
+  async def topshot(label):
+   r=s.rect('topView.canvas');clip={k:r[k] for k in ('x','y','width','height')};clip['scale']=1
+   raw=base64.b64decode(s.t.cdp.call('Page.captureScreenshot',{'format':'png','clip':clip})['result']['data']);(s.OUT/f'step9-{label}.png').write_bytes(raw);s.out.setdefault('captures',[]).append(f'step9-{label}.png');return raw
+  s.shot=topshot
   layout={'fullScreen':{'centralPanel':'cameraView','corners':'sides','docks':{},'floating':[],'toolPalettes':[],'mainToolbar':{'visible':False,'items':[]}},'centralPanel':'cameraView','corners':'sides','docks':{'right':[{'tabs':['topView'],'current':'topView','size':450}]},'floating':[],'toolPalettes':[{'id':'animationTools','visible':True,'floating':False}],'mainToolbar':{'visible':True,'items':[]}}
   await c('workspace.layout.set',{'layout':layout});await c('edit.selection.set',{'context':'staging','ids':[ids['Bob']]});await s.tool('boneCreate');await asyncio.sleep(.5)
   q=s.canvas('topView');rec('topBefore',q);r=s.rect('topView.canvas');a=[r['width']/2,r['height']/2]
