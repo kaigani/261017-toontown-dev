@@ -75,6 +75,7 @@ import { gestureOrder } from './gestureOrder';
 import { drawingPreview, grabberPreview, scenePreview, sceneToolPreview, type Box } from './preview';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
+import { skinNotice } from './scene';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
 import { useActions } from '../shell/actionsApi';
@@ -181,6 +182,9 @@ export function CanvasView({
   const openMenu = useRef(setMenu);
   // The Text tool's editor (design note 5 §4): the session's caret place in this view, set from the frame loop.
   const [editor, setEditor] = useState<{ session: EditorSession; focused: boolean } | null>(null);
+  // Form 1.9 (§19.2; F-93): the notice line of the view's skin entries, pending or cancelled.
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeRef = useRef<string | null>(null);
   const setEditorRef = useRef(setEditor);
   const editorKey = useRef('');
   // The frame loop's metrics and model version, for the editor's keystroke-to-glyph measure (design note 5 §8).
@@ -851,6 +855,11 @@ export function CanvasView({
       model.frame();
       modelVersion.current = model.version;
       const scene = model.scene;
+      const nextNotice = skinNotice(scene);
+      if (nextNotice !== noticeRef.current) {
+        noticeRef.current = nextNotice;
+        setNotice(nextNotice);
+      }
       playAgent();
       // The committed state is drawn (or the commit was refused): the overlay and preview give way to it (preview
       // note §4).
@@ -1969,6 +1978,11 @@ export function CanvasView({
       data-tt-id={`${viewId}.canvas`}
     >
       <canvas ref={canvasRef} className="view-canvas-surface" />
+      {notice && (
+        <div className="view-canvas-notice" role="status" data-tt-id={`${viewId}.skinNotice`}>
+          {notice}
+        </div>
+      )}
       <TextEditor
         session={editor?.session ?? null}
         focused={editor?.focused ?? false}

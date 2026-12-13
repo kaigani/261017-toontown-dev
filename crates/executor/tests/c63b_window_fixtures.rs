@@ -1,0 +1,142 @@
+//! M6 C6.3b (design note 13 §4, "one state, one answer"): the fixtures the window's Vitest deformation check reads
+//! (`desktop/src/canvas/testdata/skin/deform-check/`). A painted square of half-side 100 du (±1 field) at the origin,
+//! skinned to two chained bones, (−1, 0) → (0, 0) → (1, 0), each elliptical. Two poses at frame 1: a sharp bend (the
+//! second bone turned 130°) and a stretched bone (the first bone's length 1 → 2). For each: the payload `canvas_skin`
+//! answers (the same at both poses: a pose keeps the stamp), the scene answer's D_i for the skeleton, and
+//! `anim.skeleton.deform.get` at a spread of the payload's vertices (fields). `skin.test.ts` deforms the payload's
+//! vertices with the D_i and compares them with the kernel's points.
+//!
+//! The fixtures hold generated ids, so the check here is semantic: the committed payload's geometry and weights, the
+//! D_i and the points equal what the kernel answers now. Recording: `TT_UPDATE_GOLDEN=1 cargo test -p tt-executor
+//! --test c63b_window_fixtures`.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs, reason = "test")]
+
+mod c33_support;
+mod common;
+
+use c33_support::*;
+use common::*;
+use serde_json::{json, Value};
+use std::path::PathBuf;
+use tt_executor::ExecutorHandle;
+
+const DU_PER_FIELD: f64 = 100.0;
+
+fn dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../desktop/src/canvas/testdata/skin/deform-check")
+}
+
+/// The square skinned to two chained elliptical bones: (handle, square, skeleton, first bone, second bone).
+fn rig() -> (ExecutorHandle, String, String, String, String) {
+    let h = fixture();
+    clear(&h);
+    let (c, _) = solids(&h, 1)[0].clone();
+    let sq = square(&h, "Square", 100.0, &c);
+    let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [sq]}))["skeletonId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let a = ok(&h, "anim.bone.create", json!({"skeletonId": sk, "root": {"x": -1, "y": 0}, "tip": {"x": 0, "y": 0}}))
+        ["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let b = ok(&h, "anim.bone.create", json!({"skeletonId": sk, "parentBoneId": a, "tip": {"x": 1, "y": 0}}))["boneId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for bone in [&a, &b] {
+        ok(
+            &h,
+            "anim.bone.influence.set",
+            json!({"boneId": bone, "type": "elliptical", "lengthRadius": 1.5, "widthRadius": 1.5}),
+        );
+    }
+    ok(&h, "app.context.set", json!({"frame": 1}));
+    (h, sq, sk, a, b)
+}
+
+fn stamp_of(h: &ExecutorHandle, element: &str) -> String {
+    let e = h.canvas_skin("cameraView", element, "0000000000000000", 0).unwrap_err();
+    assert_eq!(e.code, "canvas.stale", "{e:?}");
+    e.details["stamp"].as_str().unwrap().to_owned()
+}
+
+/// The scene answer's D_i for `sk`, and `deform.get` at a spread of `pos` (vertex index, fields).
+fn pose_fixture(h: &ExecutorHandle, sk: &str, pos: &[[f32; 2]]) -> Value {
+    let scene = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let k = scene["skeletons"].as_array().unwrap().iter().find(|k| k["id"] == sk).unwrap().clone();
+    let step = (pos.len() / 24).max(1);
+    let picked: Vec<usize> = (0..pos.len()).step_by(step).collect();
+    let points: Vec<Value> =
+        picked.iter().map(|&i| json!({"x": f64::from(pos[i][0]) / DU_PER_FIELD, "y": f64::from(pos[i][1]) / DU_PER_FIELD})).collect();
+    let got = ok(h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": 1, "points": points}));
+    let out: Vec<Value> = picked
+        .iter()
+        .zip(got["points"].as_array().unwrap())
+        .map(|(&i, p)| json!({"vertex": i, "x": p["x"], "y": p["y"]}))
+        .collect();
+    json!({ "duPerField": DU_PER_FIELD, "d": k["d"], "points": out })
+}
+
+fn close(a: &Value, b: &Value, path: &str) {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            assert!((x - y).abs() <= 1e-9 * (1.0 + x.abs()), "{path}: {x} against {y}");
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            assert_eq!(x.len(), y.len(), "{path}: lengths");
+            for (i, (p, q)) in x.iter().zip(y).enumerate() {
+                close(p, q, &format!("{path}/{i}"));
+            }
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            assert_eq!(x.keys().collect::<Vec<_>>(), y.keys().collect::<Vec<_>>(), "{path}: keys");
+            for (k, p) in x {
+                close(p, &y[k], &format!("{path}/{k}"));
+            }
+        }
+        _ => assert_eq!(a, b, "{path}"),
+    }
+}
+
+/// Design note 13 §4: the fixtures of the window's deformation check, at a bend ≥ 120° and a stretched bone.
+#[test]
+fn the_window_deformation_check_fixtures_are_the_kernels() {
+    let (h, sq, sk, a, b) = rig();
+    let stamp = stamp_of(&h, &sq);
+    let bytes = h.canvas_skin("cameraView", &sq, &stamp, 0).unwrap();
+    let skin = tt_render::skin::decode_skin(&bytes).unwrap();
+    assert_eq!(skin.bone_count, 2);
+    let pos = tt_render::skin::positions(&skin.records);
+    // Both bones reach the square, so the weights vary across it (a bend folds it).
+    assert!(skin.weights.chunks(2).any(|w| w[0] > 0.2 && w[1] > 0.2), "a vertex shared by both bones");
+
+    // The bend: the second bone turned 130° from the first (≥ 120°, F-92's row).
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 130}]}));
+    assert_eq!(stamp_of(&h, &sq), stamp, "a pose keeps the stamp");
+    let bend = pose_fixture(&h, &sk, &pos);
+    // The stretch: the bend undone, the first bone's length doubled.
+    ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 0}, {"boneId": a, "length": 2}]}));
+    let stretch = pose_fixture(&h, &sk, &pos);
+
+    let write = |name: &str, v: &Value| {
+        std::fs::write(dir().join(name), format!("{}\n", serde_json::to_string_pretty(v).unwrap())).unwrap();
+    };
+    if std::env::var("TT_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
+        std::fs::create_dir_all(dir()).unwrap();
+        std::fs::write(dir().join("payload.ttsk"), &bytes).unwrap();
+        write("bend.json", &bend);
+        write("stretch.json", &stretch);
+        return;
+    }
+    // The committed payload holds the same geometry and weights (its ids and stamp are another run's).
+    let committed = tt_render::skin::decode_skin(&std::fs::read(dir().join("payload.ttsk")).unwrap()).unwrap();
+    assert_eq!(tt_render::skin::positions(&committed.records), pos, "rest positions");
+    assert_eq!(committed.weights, skin.weights, "weights");
+    for (name, now) in [("bend.json", &bend), ("stretch.json", &stretch)] {
+        let was: Value = serde_json::from_str(&std::fs::read_to_string(dir().join(name)).unwrap()).unwrap();
+        close(&was, now, name);
+    }
+}

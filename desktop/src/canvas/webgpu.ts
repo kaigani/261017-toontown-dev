@@ -6,7 +6,7 @@ import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from '
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
-import { residentKey, type SceneEntry } from './scene';
+import { entryMatrix, residentKey, type SceneEntry } from './scene';
 import { drawingToClip, SHADE_OPACITY } from './webgl2';
 
 /** WebGPU's API, when the page has one. */
@@ -28,6 +28,8 @@ struct Draw {
   stopPos: array<vec4f, 4>,
   stopCol: array<vec4f, 16>,
   map: array<vec4f, 3>,
+  // x: a gradient's unit map reads the rest point (1) or the deformed one (0: a skin's rigid fill, TTSK 1.1; 03 §7.5).
+  flags: vec4u,
 };
 @group(0) @binding(0) var<uniform> u: Draw;
 @group(1) @binding(0) var slots: texture_2d<f32>;
@@ -48,12 +50,13 @@ fn mapPos(p: vec2f) -> vec2f {
   }
   return p;
 }
-@vertex fn vs(@location(0) p: vec2f, @location(1) slot: vec2u) -> VOut {
+// q: where the vertex is drawn (design note 13 §4): a skin's deformed position, else p itself (the same buffer).
+@vertex fn vs(@location(0) p: vec2f, @location(1) slot: vec2u, @location(2) q: vec2f) -> VOut {
   var o: VOut;
-  let c = mat3x3f(u.d2c0.xyz, u.d2c1.xyz, u.d2c2.xyz) * vec3f(mapPos(p), 1.0);
+  let c = mat3x3f(u.d2c0.xyz, u.d2c1.xyz, u.d2c2.xyz) * vec3f(mapPos(q), 1.0);
   o.pos = vec4f(c.xy, 0.0, 1.0);
   o.col = textureLoad(slots, vec2i(i32(slot.x), 0), 0);
-  o.dpos = p;
+  o.dpos = select(q, p, u.flags.x == 1u);
   return o;
 }
 fn stopPos(i: u32) -> f32 { return u.stopPos[i / 4u][i % 4u]; }
@@ -131,10 +134,16 @@ interface GpuMesh {
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
+  /** Where it is drawn: a skin's deformed vertices (its buffer and byte offset), else null (its own vertices). */
+  def: { buf: GPUBuffer; offset: number } | null;
+  /** 0 for a skin's rigid gradient, else 1. */
+  gradRest: number;
 }
 
 interface GpuDrawing {
   meshes: GpuMesh[];
+  /** A skin's deformed vertices, written by `deform`; null for TTRD. */
+  def: GPUBuffer | null;
   slots: GPUTexture;
   slotGroup: GPUBindGroup;
   slotIds: string[];
@@ -271,6 +280,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
               { shaderLocation: 1, offset: 8, format: 'uint16x2' },
             ],
           },
+          { arrayStride: VERTEX_LEN, attributes: [{ shaderLocation: 2, offset: 0, format: 'float32x2' }] },
         ],
       },
       fragment: { module: meshModule, entryPoint: 'fs', targets: [{ format, blend: premul }] },
@@ -417,6 +427,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       m.ibo.destroy();
     }
     d.slots.destroy();
+    d.def?.destroy();
     drawings.delete(id);
   };
   const upload = (id: string, dd: DecodedDrawing) => {
@@ -443,8 +454,25 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
       stopPos: new Float32Array(16),
       stopCol: new Float32Array(64),
       stopCount: 0,
+      def: null,
+      gradRest: 1,
     };
-    for (const r of dd.records) {
+    // A skin (design note 13 §4): one buffer of its deformed vertices, at rest until the first `deform`.
+    const defAt: number[] = [];
+    let def: GPUBuffer | null = null;
+    if (dd.skin) {
+      const rest = new Uint8Array(dd.skin.vertexCount * VERTEX_LEN);
+      let at = 0;
+      for (const r of dd.records) {
+        defAt.push(at);
+        if (r.kind === 'bitmap') continue;
+        rest.set(r.vertices, at);
+        at += r.vertices.byteLength;
+      }
+      def = buffer(rest, GPUBufferUsage.VERTEX);
+      bytes += rest.byteLength;
+    }
+    for (const [i, r] of dd.records.entries()) {
       if (r.kind === 'bitmap') {
         const v = new DataView(new ArrayBuffer(4 * VERTEX_LEN));
         for (let i = 0; i < 4; i++) {
@@ -466,10 +494,11 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
         vbo: buffer(r.vertices, GPUBufferUsage.VERTEX),
         ibo: buffer(r.indices, GPUBufferUsage.INDEX),
         count: r.indices.length,
+        def: def ? { buf: def, offset: defAt[i] ?? 0 } : null,
       };
       bytes += r.vertices.byteLength + r.indices.byteLength;
       if (r.kind === 'solid') {
-        meshes.push({ ...base, ...none });
+        meshes.push({ ...none, ...base });
       } else {
         const stopPos = new Float32Array(16);
         const stopCol = new Float32Array(64);
@@ -490,11 +519,13 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           stopPos,
           stopCol,
           stopCount: k,
+          gradRest: dd.skin?.rigid[i] ? 0 : 1,
         });
       }
     }
     const d: GpuDrawing = {
       meshes,
+      def,
       slots,
       slotGroup,
       slotIds: dd.slots.map((s) => s.id),
@@ -511,6 +542,10 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
     kind: 'webgpu',
     upload,
     drop,
+    deform(id, positions) {
+      const d = drawings.get(id);
+      if (d?.def) device.queue.writeBuffer(d.def, 0, positions);
+    },
     setColours(next) {
       colours = next;
       for (const d of drawings.values()) applyColours(d);
@@ -700,9 +735,11 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
             f.set(m.stopPos, 32);
             f.set(m.stopCol, 48);
             if (map) f.set(map, 112);
+            new Uint32Array(f.buffer, f.byteOffset + 124 * 4, 1).set([m.gradRest]);
           });
           pass.setBindGroup(0, uniformGroup, [u]);
           pass.setVertexBuffer(0, m.vbo);
+          pass.setVertexBuffer(1, m.def?.buf ?? m.vbo, m.def?.offset ?? 0);
           pass.setIndexBuffer(m.ibo, 'uint32');
           pass.drawIndexed(m.count);
         }
@@ -731,7 +768,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           const rest = split?.drawingId === e.drawingId && !e.outline ? drawings.get(split.rest) : undefined;
           const moving = split && rest ? drawings.get(split.selection) : undefined;
           // The entry's own mapping: a Camera-view occurrence's, else the Drawing view's.
-          const base = e.matrix
+          const base = entryMatrix(e)
             ? entryToView(e, input.cameraToView, input.drawingToView, null)
             : input.drawingToView;
           if (split && rest && moving) {
@@ -764,7 +801,7 @@ export async function createWebGPU(canvas: HTMLCanvasElement): Promise<Renderer>
           if (!d) return;
           counters.drawn++;
           // A Camera-view occurrence through its own matrix (camera-view note §6); a Drawing-view entry through d2c.
-          const m = e.matrix
+          const m = entryMatrix(e)
             ? drawingToClip(
                 entryToView(e, input.cameraToView, input.drawingToView, input.preview),
                 input.width,

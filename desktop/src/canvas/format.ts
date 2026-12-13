@@ -78,6 +78,9 @@ export interface DecodedDrawing {
   records: DecodedRecord[];
   /** Payload bytes (the resident-memory account of design note 1 §5). */
   byteLength: number;
+  /** A skin's rest-space drawing (TTSK, `skin.ts`): its vertex count and each record's rigid-fill bit (§18.2). The back
+   *  end draws its vertices where `deform` puts them. Absent for a TTRD drawing. */
+  skin?: { vertexCount: number; rigid: boolean[] };
 }
 
 const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -171,6 +174,31 @@ export function decodeDrawing(payload: ArrayBuffer | Uint8Array): DecodedDrawing
     r.f32('bounds'),
     r.f32('bounds'),
   ];
+  const body = decodeBody(bytes, r, slotCount, recordCount);
+  if (r.at !== len) throw new FormatError('V5', `${len - r.at} bytes after the last record`);
+  return {
+    generation,
+    rev,
+    drawingUlid,
+    bucket,
+    flags,
+    bounds,
+    slots: body.slots,
+    records: body.records,
+    byteLength: len,
+  };
+}
+
+/** The colour table and the records (§3, §4) under §8 steps 6 and 7, read from `r` on (TTRD, and TTSK §18.2). Each
+ *  record's flags word comes back in `recordFlags`. */
+function decodeBody(
+  bytes: Uint8Array,
+  r: Reader,
+  slotCount: number,
+  recordCount: number,
+): { slots: Slot[]; records: DecodedRecord[]; recordFlags: number[] } {
+  const view = r.view;
+  const len = r.end;
   const slots: Slot[] = [];
   for (let i = 0; i < slotCount; i++) {
     const idLen = r.u16('colour id length');
@@ -187,10 +215,11 @@ export function decodeDrawing(payload: ArrayBuffer | Uint8Array): DecodedDrawing
     return s;
   };
   const records: DecodedRecord[] = [];
+  const recordFlags: number[] = [];
   for (let n = 0; n < recordCount; n++) {
     const start = r.at;
     const kind = r.u16('record kind');
-    r.u16('record flags');
+    recordFlags.push(r.u16('record flags'));
     const recLen = r.u32('record length');
     if (recLen < 8 || start + recLen > len)
       throw new FormatError('V5', `record ${n} of ${recLen} bytes overruns the payload`);
@@ -257,8 +286,21 @@ export function decodeDrawing(payload: ArrayBuffer | Uint8Array): DecodedDrawing
     }
     r.at = start + recLen;
   }
-  if (r.at !== len) throw new FormatError('V5', `${len - r.at} bytes after the last record`);
-  return { generation, rev, drawingUlid, bucket, flags, bounds, slots, records, byteLength: len };
+  return { slots, records, recordFlags };
+}
+
+/** TTSK's reading of its colour table and records (§18.2, §18.4 step 5): from byte `at` of `bytes` to its end, under
+ *  TTRD's rules, refused as TTRD's V4-V9. Returns where the records end. */
+export function decodeRecords(
+  bytes: Uint8Array,
+  at: number,
+  slotCount: number,
+  recordCount: number,
+): { slots: Slot[]; records: DecodedRecord[]; recordFlags: number[]; end: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const r = new Reader(view, at, bytes.byteLength, 'V5');
+  const body = decodeBody(bytes, r, slotCount, recordCount);
+  return { ...body, end: r.at };
 }
 
 /** One vertex of a mesh: `[x, y, slot, flags]`. */

@@ -134,6 +134,8 @@ export class OrthoOverlayBuilder {
       arms: 0,
       handles: 0,
       circle: false,
+      // The bone overlay is the Camera view's (§19.6): none in Top and Side.
+      bones: 0,
     };
     /** An item of the still part, hashed by its plane-unit content. */
     const still = (key: string, hash: number, draw: (pen: Pen) => void): void => {

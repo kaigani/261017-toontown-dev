@@ -52,6 +52,9 @@ export interface SceneSkin {
   /** 16 lower-case hexadecimal digits. */
   stamp: string;
   state: 'ready' | 'pending' | 'cancelled';
+  /** A ready entry's skeleton plane (the parser copies it from `skeletons`): its deformed vertices, the skeleton's
+   *  drawing units, are drawn through it (§19.1). */
+  plane?: Matrix;
 }
 
 /** A skeleton with a ready skin entry (form 1.9, §19.1). */
@@ -733,12 +736,32 @@ function skinOf(
   const state = str(o['state'], `${at}/skin/state`);
   if (state !== 'ready' && state !== 'pending' && state !== 'cancelled')
     throw new TypeError(`${at}/skin/state: unknown ${state}`);
-  if (state === 'ready' && !(skeletons ?? []).some((k) => k.id === skeletonId))
+  const k = (skeletons ?? []).find((x) => x.id === skeletonId);
+  if (state === 'ready' && !k)
     throw new TypeError(`${at}/skin/skeletonId: a ready skin's skeleton is not in skeletons`);
-  return { skeletonId, stamp, state };
+  return { skeletonId, stamp, state, ...(state === 'ready' && k ? { plane: k.plane } : {}) };
 }
 
-/** The resident key of an entry: the drawing, and its outline-only form apart (02 §10.2). */
-export function residentKey(e: Pick<SceneEntry, 'drawingId' | 'outline'>): string {
-  return e.outline ? `${e.drawingId}#outline` : e.drawingId;
+/** The resident key of an entry: the drawing, and its outline-only form apart (02 §10.2); a ready skin entry's TTSK
+ *  payload apart again, per element (§19.1: each skin element deforms its drawing by its own weights). */
+export function residentKey(e: Pick<SceneEntry, 'drawingId' | 'outline' | 'skin' | 'elementId'>): string {
+  if (e.outline) return `${e.drawingId}#outline`;
+  return e.skin?.state === 'ready' ? `${e.drawingId}#skin:${e.elementId ?? ''}` : e.drawingId;
+}
+
+/** The view's notice line for its skin entries (form 1.9, §19.2; F-93): "Deforming the skin…" while any is pending,
+ *  "Skin deformation cancelled" while any is cancelled and none pending, else none. */
+export function skinNotice(scene: Pick<Scene, 'entries'> | null): string | null {
+  if (!scene) return null;
+  let cancelled = false;
+  for (const e of scene.entries) {
+    if (e.skin?.state === 'pending') return 'Deforming the skin…';
+    if (e.skin?.state === 'cancelled') cancelled = true;
+  }
+  return cancelled ? 'Skin deformation cancelled' : null;
+}
+
+/** The matrix a Camera-view entry is drawn through (camera output pixels): its own, or a ready skin's skeleton plane. */
+export function entryMatrix(e: Pick<SceneEntry, 'matrix' | 'skin'>): Matrix | undefined {
+  return e.matrix ?? e.skin?.plane;
 }

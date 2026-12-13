@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { parseWireJson } from '../ipc/wireJson';
-import { assembleSceneAnswer, heldOf, knownOf, parseSceneAnswer } from './scene';
+import { assembleSceneAnswer, entryMatrix, heldOf, knownOf, parseSceneAnswer, residentKey } from './scene';
 
 const here = fileURLToPath(new URL('./', import.meta.url));
 const dir = (sub: string) => `${here}testdata/scene/${sub}/`;
@@ -191,8 +191,12 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
       skeletonId: 'el_01K7SKE1ET0N00000000000000',
       stamp: '0f1e2d3c4b5a6978',
       state: 'ready',
+      // The parser copies the skeleton's plane onto the ready entry: its deformed vertices are drawn through it.
+      plane: s.skeletons?.[0]?.plane,
     });
     expect(s.entries[0]?.matrix).toBeUndefined();
+    expect(entryMatrix(s.entries[0] ?? {})).toEqual(s.skeletons?.[0]?.plane);
+    expect(residentKey(s.entries[0] ?? { drawingId: '', outline: false })).toMatch(/#skin:el_/);
     expect(s.skeletons?.[0]?.d).toHaveLength(2);
     const p = parseSceneAnswer(load('valid', 'camera-1.9-skin-pending.json')).scene;
     expect(p.entries[0]?.skin?.state).toBe('pending');

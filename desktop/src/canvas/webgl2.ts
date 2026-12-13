@@ -11,12 +11,17 @@ import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
 import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
-import { residentKey, type SceneEntry } from './scene';
+import { entryMatrix, residentKey, type SceneEntry } from './scene';
 
 const MESH_VS = `#version 300 es
 layout(location = 0) in vec2 a_pos;
 layout(location = 1) in uint a_slot;
+// Where the vertex is drawn (design note 13 §4): a skin's deformed position, else a_pos itself (the same buffer).
+layout(location = 2) in vec2 a_def;
 uniform mat3 u_d2c;
+// A gradient's unit map reads the rest point (1: a TTRD mesh, or a skin's deformable fill) or the deformed one (0: a
+// skin's rigid fill, TTSK 1.1's bit; 03 §7.5).
+uniform int u_gradRest;
 uniform sampler2D u_slots;
 uniform int u_mapKind;
 uniform vec4 u_map[3];
@@ -39,10 +44,10 @@ vec2 mapPos(vec2 p) {
 flat out vec4 v_col;
 out vec2 v_dpos;
 void main() {
-  vec3 c = u_d2c * vec3(mapPos(a_pos), 1.0);
+  vec3 c = u_d2c * vec3(mapPos(a_def), 1.0);
   gl_Position = vec4(c.xy, 0.0, 1.0);
   v_col = texelFetch(u_slots, ivec2(int(a_slot), 0), 0);
-  v_dpos = a_pos;
+  v_dpos = u_gradRest == 1 ? a_pos : a_def;
 }`;
 
 const MESH_FS = `#version 300 es
@@ -140,10 +145,14 @@ interface GpuMesh {
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
+  /** 0 for a skin's rigid gradient (its unit map reads the deformed point), else 1. */
+  gradRest: number;
 }
 
 interface GpuDrawing {
   meshes: GpuMesh[];
+  /** A skin's deformed vertices (12-byte stride, every record's in turn), written by `deform`; null for TTRD. */
+  def: WebGLBuffer | null;
   slots: WebGLTexture;
   slotIds: string[];
   slotKinds: string[];
@@ -279,6 +288,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     tint: u(meshProg, 'u_tint'),
     mapKind: u(meshProg, 'u_mapKind'),
     map: u(meshProg, 'u_map'),
+    gradRest: u(meshProg, 'u_gradRest'),
   };
   const vu = { size: u(viewProg, 'u_size'), m: u(viewProg, 'u_m') };
   const anchorProg = program(gl, ANCHOR_VS, VIEW_FS);
@@ -374,7 +384,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     vertices: Uint8Array,
     indices: Uint32Array,
     count: number,
-  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount'> => {
+    def: { buf: WebGLBuffer; offset: number } | null = null,
+  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'gradRest'> => {
     const vao = gl.createVertexArray();
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
@@ -385,6 +396,10 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, VERTEX_LEN, 0);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_SHORT, VERTEX_LEN, 8);
+    // Where it is drawn: a skin's deformed vertices, else its own positions again.
+    if (def) gl.bindBuffer(gl.ARRAY_BUFFER, def.buf);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, VERTEX_LEN, def ? def.offset : 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -399,6 +414,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       for (const b of m.buffers) gl.deleteBuffer(b);
     }
     gl.deleteTexture(d.slots);
+    if (d.def) gl.deleteBuffer(d.def);
     drawings.delete(id);
   };
 
@@ -417,11 +433,29 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       stopPos: new Float32Array(16),
       stopCol: new Float32Array(64),
       stopCount: 0,
+      gradRest: 1,
     };
-    for (const r of dd.records) {
+    // A skin (design note 13 §4): one buffer of its deformed vertices, at rest until the first `deform`.
+    const def = dd.skin ? gl.createBuffer() : null;
+    const defAt: number[] = [];
+    if (def && dd.skin) {
+      const rest = new Uint8Array(dd.skin.vertexCount * VERTEX_LEN);
+      let at = 0;
+      for (const r of dd.records) {
+        defAt.push(at);
+        if (r.kind === 'bitmap') continue;
+        rest.set(r.vertices, at);
+        at += r.vertices.byteLength;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, def);
+      gl.bufferData(gl.ARRAY_BUFFER, rest, gl.DYNAMIC_DRAW);
+      bytes += rest.byteLength;
+    }
+    const defOf = (i: number) => (def ? { buf: def, offset: defAt[i] ?? 0 } : null);
+    for (const [i, r] of dd.records.entries()) {
       if (r.kind === 'solid') {
         if (r.indices.length === 0) continue;
-        meshes.push({ ...meshOf(r.vertices, r.indices, r.indices.length), ...none });
+        meshes.push({ ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)), ...none });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else if (r.kind === 'gradient') {
         if (r.indices.length === 0) continue;
@@ -438,12 +472,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           );
         }
         meshes.push({
-          ...meshOf(r.vertices, r.indices, r.indices.length),
+          ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
           mode: r.radial ? 2 : 1,
           d2u: r.drawingToUnit,
           stopPos,
           stopCol,
           stopCount: n,
+          gradRest: dd.skin?.rigid[i] ? 0 : 1,
         });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else {
@@ -460,6 +495,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     }
     const d: GpuDrawing = {
       meshes,
+      def,
       slots,
       slotIds: dd.slots.map((s) => s.id),
       slotKinds: dd.slots.map((s) => s.kind),
@@ -536,6 +572,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     );
     for (const m of d.meshes) {
       gl.uniform1i(mu.mode, m.mode);
+      gl.uniform1i(mu.gradRest, m.gradRest);
       if (m.d2u) gl.uniformMatrix3fv(mu.d2u, false, mat3(m.d2u));
       gl.uniform1i(mu.stopCount, m.stopCount);
       gl.uniform1fv(mu.stopPos, m.stopPos);
@@ -550,6 +587,12 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     kind: 'webgl2',
     upload,
     drop,
+    deform(id, positions) {
+      const d = drawings.get(id);
+      if (!d?.def) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, d.def);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
+    },
     setColours(next) {
       colours = next;
       for (const d of drawings.values()) applyColours(d);
@@ -609,7 +652,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           const rest = split?.drawingId === e.drawingId && !e.outline ? drawings.get(split.rest) : undefined;
           const moving = split && rest ? drawings.get(split.selection) : undefined;
           // The entry's own mapping: a Camera-view occurrence's, else the Drawing view's.
-          const base = e.matrix
+          const base = entryMatrix(e)
             ? entryToView(e, input.cameraToView, input.drawingToView, null)
             : input.drawingToView;
           if (split && rest && moving) {
@@ -642,7 +685,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           if (!d) return;
           counters.drawn++;
           // A Camera-view occurrence through its own matrix (camera-view note §6); a Drawing-view entry through d2c.
-          const m = e.matrix
+          const m = entryMatrix(e)
             ? drawingToClip(
                 entryToView(e, input.cameraToView, input.drawingToView, input.preview),
                 input.width,

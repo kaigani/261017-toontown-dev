@@ -1,0 +1,280 @@
+// A skin element's deformable geometry, TTSK 1.x (M6 C6.3b; `docs/canvas-format.md` §18, the single source this
+// decoder and Rust's `tt_render::skin` follow): the decoder, refusing a payload with the first rule S1-S10 (or TTRD's
+// V4-V9 for its colour table and records) it breaks, and the deformation the Camera view draws each skin entry with
+// (§19.1: each vertex p at `plane · Σ_i w_i · D_i · p`, or `plane · p` when every weight is zero; design note 13 §4).
+// The window deforms; it does not tessellate, sample curves or compute weights.
+
+import {
+  decodeRecords,
+  VERTEX_LEN,
+  type DecodedDrawing,
+  type DecodedRecord,
+  type Mesh,
+  type Slot,
+} from './format';
+import type { Matrix } from './scene';
+
+export const SKIN_MAGIC = 'TTSK';
+export const SKIN_MAJOR = 1;
+export const SKIN_HEADER_LEN = 152;
+/** A gradient record's flags bit 0 (TTSK 1.1; 03 §7.5): the fill keeps its undeformed mapping (rigid). */
+export const RECORD_RIGID_FILL = 1;
+
+export type SkinRule = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8' | 'S9' | 'S10';
+
+/** A refusal naming the validation rule of §18.4. */
+export class SkinFormatError extends Error {
+  readonly rule: SkinRule;
+  constructor(rule: SkinRule, message: string) {
+    super(`${rule}: ${message}`);
+    this.rule = rule;
+    this.name = 'SkinFormatError';
+  }
+}
+
+export interface DecodedSkin {
+  generation: bigint;
+  rev: bigint;
+  /** The skin drawing's 26-character ULID. */
+  drawingUlid: string;
+  /** The skin element's ULID (its id is `el_` + this). */
+  elementUlid: string;
+  /** The skeleton's ULID. */
+  skeletonUlid: string;
+  /** 0 low, 1 medium, 2 high, 3 highest (05 §13.6). */
+  quality: number;
+  /** The payload's key as 16 lower-case hexadecimal digits, byte 144 first (the scene answer's `skin.stamp`). */
+  stamp: string;
+  boneCount: number;
+  vertexCount: number;
+  /** Min x, min y, max x, max y, rest-space skeleton drawing units. */
+  bounds: [number, number, number, number];
+  slots: Slot[];
+  /** Kinds 1 and 2 only (S7), every coordinate in the skeleton's rest-space drawing units. */
+  records: DecodedRecord[];
+  /** Each record's flags word (bit 0 of a gradient: the rigid fill). */
+  recordFlags: number[];
+  /** `vertexCount × boneCount` weights, vertex by vertex, bone by bone. */
+  weights: Float32Array;
+  byteLength: number;
+}
+
+const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+const utf8 = new TextDecoder('utf-8');
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+
+/** Decodes and validates one TTSK payload (§18.4's order); throws [`SkinFormatError`], or TTRD's `FormatError` (V4-V9)
+ *  for its colour table and records. */
+export function decodeSkin(payload: ArrayBuffer | Uint8Array): DecodedSkin {
+  const bytes = payload instanceof Uint8Array ? payload : new Uint8Array(payload);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const len = bytes.byteLength;
+  // 1-3: the magic, the major version, the header's length.
+  if (len < 4 || utf8.decode(bytes.subarray(0, 4)) !== SKIN_MAGIC)
+    throw new SkinFormatError('S1', 'not a TTSK payload (magic)');
+  if (len < 8) throw new SkinFormatError('S3', `a payload of ${len} bytes is shorter than the header`);
+  const major = view.getUint16(4, true);
+  if (major !== SKIN_MAJOR)
+    throw new SkinFormatError('S2', `major version ${major}; this decoder reads ${SKIN_MAJOR}`);
+  if (len < SKIN_HEADER_LEN)
+    throw new SkinFormatError(
+      'S3',
+      `a payload of ${len} bytes is shorter than the ${SKIN_HEADER_LEN}-byte header`,
+    );
+  const headerLen = view.getUint16(8, true);
+  if (headerLen !== SKIN_HEADER_LEN)
+    throw new SkinFormatError('S3', `header length ${headerLen}; 1.x headers are ${SKIN_HEADER_LEN} bytes`);
+  // 4: the header in offset order.
+  const quality = view.getUint8(10);
+  if (quality > 3) throw new SkinFormatError('S8', `vector quality ${quality}`);
+  const slotCount = view.getUint32(12, true);
+  const generation = view.getBigUint64(16, true);
+  const rev = view.getBigUint64(24, true);
+  const id = (at: number, what: string) => {
+    const s = utf8.decode(bytes.subarray(at, at + 26));
+    if (!ULID.test(s))
+      throw new SkinFormatError('S10', `the ${what} id is not 26 Crockford base-32 characters`);
+    return s;
+  };
+  const drawingUlid = id(32, 'drawing');
+  const recordCount = view.getUint32(60, true);
+  const boneCount = view.getUint32(64, true);
+  if (boneCount === 0) throw new SkinFormatError('S4', 'a bone count of 0');
+  const vertexCount = view.getUint32(68, true);
+  const bounds: [number, number, number, number] = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    const v = view.getFloat32(72 + i * 4, true);
+    if (!Number.isFinite(v)) throw new SkinFormatError('S9', 'a bounds value is not finite');
+    bounds[i] = v;
+  }
+  const elementUlid = id(88, 'element');
+  const skeletonUlid = id(116, 'skeleton');
+  const stamp = hex(bytes.subarray(144, 152));
+  // 5: the colour table and the records, under TTRD's rules; then no bitmap reference.
+  const body = decodeRecords(bytes, SKIN_HEADER_LEN, slotCount, recordCount);
+  if (body.records.some((r) => r.kind === 'bitmap'))
+    throw new SkinFormatError('S7', 'a bitmap reference (kind 3), which TTSK does not hold');
+  // 6: the vertex count.
+  const held = body.records.reduce((n, r) => n + (r.kind === 'bitmap' ? 0 : r.vertexCount), 0);
+  if (held !== vertexCount)
+    throw new SkinFormatError('S4', `a vertex count of ${vertexCount}; the records hold ${held}`);
+  // 7: the weights.
+  const want = vertexCount * boneCount * 4;
+  if (len - body.end !== want)
+    throw new SkinFormatError(
+      'S5',
+      `${len - body.end} bytes of weights; ${vertexCount} × ${boneCount} need ${want}`,
+    );
+  const weights = new Float32Array(vertexCount * boneCount);
+  for (let i = 0; i < weights.length; i++) {
+    const w = view.getFloat32(body.end + i * 4, true);
+    if (!Number.isFinite(w) || w < 0 || w > 1) throw new SkinFormatError('S9', `weight ${i} is ${w}`);
+    weights[i] = w;
+  }
+  for (let v = 0; v < vertexCount; v++) {
+    let sum = 0;
+    let any = false;
+    for (let b = 0; b < boneCount; b++) {
+      const w = weights[v * boneCount + b] ?? 0;
+      sum += w;
+      if (w !== 0) any = true;
+    }
+    if (any && Math.abs(sum - 1) > 1e-5)
+      throw new SkinFormatError('S6', `vertex ${v}'s weights sum to ${sum}, neither 1 nor all zero`);
+  }
+  return {
+    generation,
+    rev,
+    drawingUlid,
+    elementUlid,
+    skeletonUlid,
+    quality,
+    stamp,
+    boneCount,
+    vertexCount,
+    bounds,
+    slots: body.slots,
+    records: body.records,
+    recordFlags: body.recordFlags,
+    weights,
+    byteLength: len,
+  };
+}
+
+/** A decoded skin ready to deform every frame: its rest positions and each vertex's non-zero weights (sparse). */
+export interface PreparedSkin {
+  readonly vertexCount: number;
+  readonly boneCount: number;
+  /** `2 × vertexCount`: x, y at rest. */
+  readonly rest: Float64Array;
+  /** Vertex v's weights are `bone[k]`, `weight[k]` for k in `start[v]` … `start[v + 1]`. */
+  readonly start: Uint32Array;
+  readonly bone: Uint32Array;
+  readonly weight: Float64Array;
+}
+
+/** Prepares `skin` for `deformSkin`. */
+export function prepareSkin(skin: DecodedSkin): PreparedSkin {
+  const n = skin.vertexCount;
+  const nb = skin.boneCount;
+  const rest = new Float64Array(n * 2);
+  let at = 0;
+  for (const r of skin.records) {
+    if (r.kind === 'bitmap') continue;
+    const dv = new DataView(r.vertices.buffer, r.vertices.byteOffset, r.vertices.byteLength);
+    for (let i = 0; i < r.vertexCount; i++, at++) {
+      rest[at * 2] = dv.getFloat32(i * VERTEX_LEN, true);
+      rest[at * 2 + 1] = dv.getFloat32(i * VERTEX_LEN + 4, true);
+    }
+  }
+  const start = new Uint32Array(n + 1);
+  const bones: number[] = [];
+  const weights: number[] = [];
+  for (let v = 0; v < n; v++) {
+    start[v] = bones.length;
+    for (let b = 0; b < nb; b++) {
+      const w = skin.weights[v * nb + b] ?? 0;
+      if (w !== 0) {
+        bones.push(b);
+        weights.push(w);
+      }
+    }
+  }
+  start[n] = bones.length;
+  return {
+    vertexCount: n,
+    boneCount: nb,
+    rest,
+    start,
+    bone: Uint32Array.from(bones),
+    weight: Float64Array.from(weights),
+  };
+}
+
+/**
+ * 05 §13.3 step 4: each vertex p at `Σ_i w_i · D_i · p` (p itself when every weight is zero), the skeleton's drawing
+ * units, before its plane. Written to `out` as 12-byte vertices (x, y as f32 and 4 bytes unused: the back ends read it
+ * with the TTRD vertex stride), `3 × vertexCount` floats. Bones beyond `d`'s length (a payload older than the answer's
+ * bone list) are taken as the identity.
+ */
+export function deformSkin(s: PreparedSkin, d: readonly Matrix[], out: Float32Array | Float64Array): void {
+  const { rest, start, bone, weight } = s;
+  for (let v = 0; v < s.vertexCount; v++) {
+    const x = rest[v * 2] ?? 0;
+    const y = rest[v * 2 + 1] ?? 0;
+    const k0 = start[v] ?? 0;
+    const k1 = start[v + 1] ?? 0;
+    let ox = x;
+    let oy = y;
+    if (k1 > k0) {
+      ox = 0;
+      oy = 0;
+      for (let k = k0; k < k1; k++) {
+        const w = weight[k] ?? 0;
+        const m = d[bone[k] ?? 0];
+        if (m) {
+          ox += w * (m[0] * x + m[2] * y + m[4]);
+          oy += w * (m[1] * x + m[3] * y + m[5]);
+        } else {
+          ox += w * x;
+          oy += w * y;
+        }
+      }
+    }
+    out[v * 3] = ox;
+    out[v * 3 + 1] = oy;
+    out[v * 3 + 2] = 0;
+  }
+}
+
+/** The rest-space drawing a back end holds for a skin (its records as TTRD's), with each record's rigid-fill bit. */
+export function skinDrawing(skin: DecodedSkin): DecodedDrawing {
+  return {
+    generation: skin.generation,
+    rev: skin.rev,
+    drawingUlid: skin.drawingUlid,
+    bucket: 0,
+    flags: 0,
+    bounds: skin.bounds,
+    slots: skin.slots,
+    records: skin.records,
+    byteLength: skin.byteLength,
+    skin: {
+      vertexCount: skin.vertexCount,
+      rigid: skin.recordFlags.map(
+        (f, i) => skin.records[i]?.kind === 'gradient' && (f & RECORD_RIGID_FILL) !== 0,
+      ),
+    },
+  };
+}
+
+/** The mesh records' vertex offsets in a skin's vertex order (`deformSkin`'s output), record by record. */
+export function recordVertexOffsets(records: readonly DecodedRecord[]): number[] {
+  const out: number[] = [];
+  let at = 0;
+  for (const r of records) {
+    out.push(at);
+    if (r.kind !== 'bitmap') at += (r as Mesh).vertexCount;
+  }
+  return out;
+}

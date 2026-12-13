@@ -72,10 +72,15 @@ Its review is static and live (F-97). No GUI hold starts before its handoff.
   `canvas_skin` and keeps it while the stamp is unchanged (§19's loading rule), as it keeps TTRD per drawing revision.
   A refused load (`canvas.stale`) asks for the scene again.
 - **Drawing.** Each vertex p is drawn at Σ w_i · D_i · p (05 §13.3 step 4, with the frame's D_i from `skeletons`),
-  then the skeleton's plane:
-  - **WebGL:** in the vertex shader. The weights are an attribute; for many bones they go in a texture, since an
-    attribute holds four.
-  - **2D:** per vertex before drawing.
+  then the skeleton's plane.
+  - **As built (C6.3b; built on the proposal, not a stop, F-69):** the sum is computed on the CPU (`canvas/skin.ts`
+    `deformSkin`, each vertex's non-zero weights kept sparse) once per scene answer, and written to a second vertex
+    stream that both back ends (WebGPU and WebGL2; there is no 2D back end) draw from. The vertex shader draws the
+    stream's point and hands the gradient map the rest point or the deformed one (the rigid-fill bit).
+  - **Why not the shader:** a weight texture per skin, and the same code twice (GLSL and WGSL), for a sum the CPU does
+    in well under a millisecond at the corpus sizes; one function serves both back ends and the Vitest check below, so
+    the check tests the code that draws. The skinned-playback budget (plan §12) measures it; if it misses, the sum
+    moves to the shader.
 - **Gradients:** the rigid-fill bit of TTSK 1.1 (03 §7.5) picks the point the unit map takes: the rest-space point
   (bit clear) or the deformed one (bit set).
 - **Pending and cancelled:** the entry's own TTRD, drawn rigidly with its `matrix`, and the notice line ("Deforming the
