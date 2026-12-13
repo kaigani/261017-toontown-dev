@@ -15,6 +15,16 @@ use tt_model::entities::drawing::Drawing;
 /// 10,000-point, 30-bone skin is 300,000 and goes to a job).
 pub(crate) const INLINE_WORK: usize = 60_000;
 
+/// The tessellation's estimated sampled points up to which a skin's records are built on the calling thread; past it,
+/// in its job (design note 12 §12: a dense line at the highest quality took more than a minute).
+pub(crate) const INLINE_SAMPLES: usize = 4_000;
+
+/// A skin's records before its job: built (kept, or small enough to build here), or walked only (built in the job).
+enum Prep {
+    Built(crate::canvas::SkinParts),
+    Walked(crate::canvas::SkinWalk),
+}
+
 /// Finished payloads kept, by stamp (the window loads each once).
 const KEPT: usize = 16;
 
@@ -220,20 +230,27 @@ pub(crate) fn ensure(
         Some(Mark::Cancelled) => registry.clear_mark(element),
         None => {}
     }
-    // The walk and the tessellation here (kept across a rest change); the weights inline within about a frame's work,
-    // else as a cancellable job, during which the skin's content is refused (`anim.busyDeforming`).
+    // The walk here; the tessellation here when small, else in the job (design note 12 §12); the records kept across a
+    // rest change. The weights inline within about a frame's work, else in the cancellable job, during which the skin's
+    // content is refused (`anim.busyDeforming`).
     let key = src.placement.parts_key(&src.element, &src.canvas.drawing, *drawing.rev());
-    let parts = match registry.parts(&key, &drawing) {
-        Some(kept) => kept.with_bones(src.placement.bone_count()),
+    let prep = match registry.parts(&key, &drawing) {
+        Some(kept) => Prep::Built(kept.with_bones(src.placement.bone_count())),
         None => {
-            let built = crate::canvas::skin_parts(src)?;
-            registry.keep_parts(key, &drawing, Arc::new(built.clone()));
-            built
+            let walk = crate::canvas::skin_walk(src)?;
+            if walk.estimate(src) <= INLINE_SAMPLES {
+                let built = walk.tessellate(src);
+                registry.keep_parts(key, &drawing, Arc::new(built.clone()));
+                Prep::Built(built)
+            } else {
+                Prep::Walked(walk)
+            }
         }
     };
-    if parts.work() <= INLINE_WORK {
-        return Ok(State::Inline(parts));
-    }
+    let prep = match prep {
+        Prep::Built(parts) if parts.work() <= INLINE_WORK => return Ok(State::Inline(parts)),
+        other => other,
+    };
     let skeleton = src.placement.skeleton.as_str().to_owned();
     if !registry.start(src.stamp, &skeleton, src.canvas.drawing.as_str()) {
         return Ok(State::Pending(None));
@@ -243,6 +260,17 @@ pub(crate) fn ensure(
     let built_from = Arc::downgrade(&drawing);
     let src = src.clone();
     let job = jobs.submit("canvas_skin", "host", move |progress| {
+        let parts = match prep {
+            Prep::Built(parts) => parts,
+            Prep::Walked(walk) => {
+                progress.report(0.0, "Preparing the skin");
+                let built = walk.tessellate(&src);
+                if let Some(d) = built_from.upgrade() {
+                    reg.keep_parts(key, &d, Arc::new(built.clone()));
+                }
+                built
+            }
+        };
         let positions = parts.positions();
         let chunk = 4096;
         let element = src.element.as_str().to_owned();

@@ -589,6 +589,24 @@ impl SkinPlacement {
     }
 
     /// The bones of the pose.
+    /// About how many points the rest tessellation samples (design note 12 §12): each path element times the quality's
+    /// samples, a stroke's twice (its two sides), a bitmap's grid. Decides whether a skin's records are built on the
+    /// calling thread or in its job.
+    pub(crate) fn sample_estimate(&self, items: &[(Item, u16)]) -> usize {
+        fn count(item: &Item, n: usize, grid: usize) -> usize {
+            match item {
+                Item::Layer { items, .. } => items.iter().map(|i| count(i, n, grid)).fold(0, usize::saturating_add),
+                Item::Fill { paint: Paint::Image { repeat: false, .. }, .. } => grid,
+                Item::Fill { path, .. } => path.len().saturating_mul(n),
+                Item::Stroke { path, .. } => path.len().saturating_mul(n).saturating_mul(2),
+            }
+        }
+        let n = self.pose.samples.max(1);
+        let side = self.pose.divisions.saturating_add(1);
+        let grid = side.saturating_mul(side);
+        items.iter().map(|(i, _)| count(i, n, grid)).fold(0, usize::saturating_add)
+    }
+
     pub(crate) fn bone_count(&self) -> usize {
         self.pose.bones.len()
     }

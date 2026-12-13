@@ -346,3 +346,34 @@ the handoff says by how much and no budget is claimed for it.
   `anim.skeleton.deform.get`'s answer for the same rest points (within 1e-4 drawing units).
 - An outline case in the raster row, if its comparison can be made on the outline form. The row's other cases use
   the full form.
+
+## 12. The preparation inside the job (C6.3 fix pass; ruling F-132's question)
+
+**What the 600-bone fixture's "about 40 seconds" was.** The rest-space tessellation, on the calling thread, before any
+job existed. §5's estimate built a payload's records on the calling thread, the scene answer's included ("the walk and
+the tessellation are cheap"), and only then counted vertices × bones to choose inline or a job.
+- Measured on the window script's fixture (a pencil line of 4,800 points, thickness 8, at the highest quality; debug
+  build): the walk 3 ms; the tessellation 1.7 s at medium and past the 60 s command budget at the highest. The first
+  scene answer timed out (`command.timeout`); in the release build it took about 40 s, the "transient canvas request
+  timeout" of live B.
+- The cause is the stroke's outline at the highest quality: 32 samples per segment and per round join, all filled as
+  one non-zero path. The shared tessellator grows faster than its vertices when one line gets denser (§5).
+
+**Chosen: the tessellation moves into the job when it is not small (F-93).**
+- The calling thread (the scene answer, `canvas_skin`) keeps only the walk. It estimates the tessellation's sampled
+  points from the walked paths: each path element times the quality's samples, a stroke's twice (its two sides), a
+  bitmap's grid.
+- Up to 4,000 estimated points, the records are built inline as before, and the weights inline or in a job by §5's
+  rule (vertices × bones against 60,000).
+- Past it, the job is started at once and builds the records first, with the progress step "Preparing the skin",
+  then the weights ("Deforming the skin"). The records are kept by their own key as before (§5), so a rest change
+  after it computes only the weights again.
+- A cancel during the preparation is seen when the tessellation returns (it is not divided); the skin is marked
+  cancelled as for a cancel during the weights.
+- No canvas request waits for a tessellation past the bound: the scene answer says `pending`, and the view draws the
+  skin undeformed with its notice line (§5).
+
+**Tests.** `c63b_skin_prepare.rs`: on a dense line at the highest quality (the window fixture's line under one bone),
+the first scene answer names the entry `pending` within a second's work where the inline tessellation took more than
+60 s, and the job ends with the payload deformed; a small skin is still `ready` in its first answer. The 600-bone
+window script's last step on the release build.

@@ -272,18 +272,44 @@ impl SkinParts {
     }
 }
 
-/// The records of a skin source: the drawing's walk in the skeleton's rest space, tessellated.
+/// A skin source's walk, before its tessellation: the drawing's items with their colour slots. The walk is cheap; the
+/// tessellation is not always (design note 12 §12), so the two are apart.
+#[derive(Debug)]
+pub(crate) struct SkinWalk {
+    items: Vec<(Item, u16)>,
+    slots: Vec<Slot>,
+    rev: u64,
+}
+
+impl SkinWalk {
+    /// About how many points the tessellation samples (design note 12 §12).
+    pub(crate) fn estimate(&self, src: &SkinSource) -> usize {
+        src.placement.sample_estimate(&self.items)
+    }
+
+    /// The records: the walk in the skeleton's rest space, tessellated (the costly part).
+    pub(crate) fn tessellate(self, src: &SkinSource) -> SkinParts {
+        SkinParts {
+            records: src.placement.records(self.items),
+            slots: self.slots,
+            rev: self.rev,
+            bones: src.placement.bone_count(),
+        }
+    }
+}
+
+/// The walk of a skin source's drawing.
 ///
 /// # Errors
 /// `ref.notFound` for a drawing not in the snapshot; the walk's refusals.
-pub(crate) fn skin_parts(src: &SkinSource) -> Result<SkinParts, CommandError> {
+pub(crate) fn skin_walk(src: &SkinSource) -> Result<SkinWalk, CommandError> {
     let c = &src.canvas;
     let d = c.doc.drawing(&c.drawing).ok_or_else(|| not_found(c.drawing.as_str()))?;
     let never = || false;
     let sources = Sources { cache: &c.cache, blobs: c.blobs.as_ref(), selection: None, stop: &never };
     let (items, tags, _) = canvas_items(&sources, &c.doc, d, None, None)?;
     let (items, slots) = slotted(items, tags);
-    Ok(SkinParts { records: src.placement.records(items), slots, rev: *d.rev(), bones: src.placement.bone_count() })
+    Ok(SkinWalk { items, slots, rev: *d.rev() })
 }
 
 /// The payload of a skin source's parts with their weights, encoded.
