@@ -4,6 +4,10 @@
 //   point → select it (its properties are shown, §9.4)") asks for the Motion point page.
 // - Select Current Camera (05 line 480: the camera selected in the views and the Timeline, its properties shown) makes
 //   the camera the current element and asks for the Element page, where the current camera's fields are (05 §12.3).
+// - A person's click on a node in a view (05 line 396: "Selecting a node in a view selects it in the Timeline and shows
+//   its properties"; ruling F-138 item 2) makes the node current (the kernel's `scene_gesture::view_selection`) and asks
+//   for the Element page, as Select Current Camera does. A rubber band selects without making a node current and asks
+//   for nothing.
 // A visible Properties panel shows the page asked for. Any other selection, and every agent's selection (only the
 // kernel's events reach the window), asks for nothing: the panel keeps the page the person chose.
 
@@ -24,5 +28,14 @@ export function selectedMotionPoint(result: unknown): boolean {
   return (
     Array.isArray(commands) &&
     commands.some((c) => (c as { commandId?: unknown } | null)?.commandId === 'anim.path.point.select')
+  );
+}
+
+/** Whether a gesture commit's answer made a node current (a view's click selecting it, F-138 item 2). */
+export function madeNodeCurrent(result: unknown): boolean {
+  const commands = (result as { commands?: unknown } | null)?.commands;
+  return (
+    Array.isArray(commands) &&
+    commands.some((c) => (c as { commandId?: unknown } | null)?.commandId === 'element.current.set')
   );
 }

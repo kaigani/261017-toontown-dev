@@ -28153,6 +28153,8 @@
       "view": "camera",
       "tool": "scene:select",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28162,6 +28164,8 @@
       "view": "camera",
       "tool": "scene:transform",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28171,6 +28175,8 @@
       "view": "camera",
       "tool": "scene:skew",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28180,6 +28186,8 @@
       "view": "camera",
       "tool": "scene:rotate",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28189,6 +28197,8 @@
       "view": "camera",
       "tool": "scene:scale",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set",
@@ -28199,6 +28209,8 @@
       "view": "camera",
       "tool": "scene:motion",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set",
@@ -28211,6 +28223,8 @@
       "view": "camera",
       "tool": "scene:record",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.record.run",
         "timeline.currentFrame.set"
@@ -28359,6 +28373,8 @@
       "view": "top",
       "tool": "scene:select",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28368,6 +28384,8 @@
       "view": "top",
       "tool": "scene:transform",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28377,6 +28395,8 @@
       "view": "top",
       "tool": "scene:skew",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28386,6 +28406,8 @@
       "view": "top",
       "tool": "scene:rotate",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28395,6 +28417,8 @@
       "view": "top",
       "tool": "scene:scale",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28404,6 +28428,8 @@
       "view": "top",
       "tool": "scene:motion",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set",
@@ -28425,6 +28451,7 @@
       "view": "side",
       "tool": "scene:select",
       "commands": [
+        "element.select",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28434,6 +28461,7 @@
       "view": "side",
       "tool": "scene:transform",
       "commands": [
+        "element.select",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28443,6 +28471,7 @@
       "view": "side",
       "tool": "scene:skew",
       "commands": [
+        "element.select",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28452,6 +28481,7 @@
       "view": "side",
       "tool": "scene:rotate",
       "commands": [
+        "element.select",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28461,6 +28491,7 @@
       "view": "side",
       "tool": "scene:scale",
       "commands": [
+        "element.select",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set"
@@ -28470,6 +28501,8 @@
       "view": "side",
       "tool": "scene:motion",
       "commands": [
+        "element.select",
+        "element.current.set",
         "edit.selection.set",
         "anim.transform.set",
         "timeline.currentFrame.set",
@@ -33218,6 +33251,12 @@
       "command": "element.created",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "element.current.set",
+      "files": [
+        "desktop/src/panels/propertiesPage.ts"
       ]
     },
     {

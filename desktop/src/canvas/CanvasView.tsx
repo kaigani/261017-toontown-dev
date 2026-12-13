@@ -62,7 +62,7 @@ import {
   type RecordSample,
 } from './recordDots';
 import { setRecordingHeld } from './recordingHold';
-import { selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
+import { madeNodeCurrent, selectedMotionPoint, showPropertiesPage } from '../panels/propertiesPage';
 import { PATH_PREVIEW_EVENT } from '../panels/MotionPointPage';
 import { sceneFrameParts } from './sceneParts';
 import { boneToolUnavailable, pressIgnored, sceneCursor } from './sceneCursor';
@@ -1351,6 +1351,9 @@ export function CanvasView({
         if (env.status === 'error') messagesRef.current?.refused(env.error, `tool:${tool}`);
         // The person's click selected a motion point: its page comes forward (F-101 item 2).
         else if (selectedMotionPoint(env.result)) showPropertiesPage('motionPoint');
+        // The person's click selected a node in the view: it is current in the Timeline, its page comes forward (05
+        // line 396, F-138 item 2).
+        else if (madeNodeCurrent(env.result)) showPropertiesPage('element');
         // The overlay stays until the committed drawing is drawn (C43B-R2S-02: no deadline after a step), briefly when
         // nothing changed, and not at all after a refusal; an answer for a gesture that is no longer current (a later
         // press, another generation, a closed window) clears nothing.

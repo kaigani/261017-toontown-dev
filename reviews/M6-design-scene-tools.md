@@ -179,6 +179,20 @@ segments' pick (`inspect::ortho_hits_in`).
 | Escape, engine restart | — | nothing | — |
 | lost capture | — | nothing; the release's comparison, `gesture.targetChanged` on the status line when a target changed (F-45 item 1) | — |
 
+**The selection sync (C6.3b round 2, ruling F-138 item 2, C63B-R2L-01).** §1 lists "selection sync" and 05 line 396
+says "Selecting a node in a view selects it in the Timeline and shows its properties"; until round 2 the clicks and the
+rubber band above sent the staging selection alone, so the Timeline's rows and the current element stayed on the
+previous element (the live session found it with a bone tool; the scene tools had the same gap). One function,
+`scene_gesture::view_selection`, now ends every selecting gesture of a view (the scene tools' click and rubber band and
+the bone tools' click): it resolves the selection the gesture leaves (the pick combined with the staging selection by
+replace, add or toggle) and sends, as the Timeline's own row click does, `element.select {elementIds: that selection,
+mode: replace}`, then `element.current.set` with the clicked node when the click leaves it selected (the Properties
+panel's Element page shows the current element), and last `edit.selection.set {context: "staging", ids: that
+selection, mode: replace}`. `element.select` mirrors the Timeline's rows into the staging selection, so the gesture's
+own add or toggle would apply twice: the last command replaces with the resolved selection (an empty click sends
+`element.select {elementIds: []}` and the same empty replace). None of the three is an undo step. An agent's
+`edit.selection.set` stays the staging selection alone (no sync), as before.
+
 `target` is `static` for Select and `key` with `frame` = the current frame for the keyframing tools (Transform, Rotate,
 Skew, Scale); a keyframing drag sends only the channels it changes (05 line 399).
 

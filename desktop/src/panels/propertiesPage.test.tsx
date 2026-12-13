@@ -8,7 +8,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
 import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
-import { PROPERTIES_PAGE_EVENT, selectedMotionPoint, showPropertiesPage } from './propertiesPage';
+import {
+  madeNodeCurrent,
+  PROPERTIES_PAGE_EVENT,
+  selectedMotionPoint,
+  showPropertiesPage,
+} from './propertiesPage';
 
 afterEach(cleanup);
 
@@ -127,5 +132,15 @@ describe('a motion point selected by the person shows its page (F-101)', () => {
     );
     expect(selectedMotionPoint({ commands: [{ commandId: 'anim.path.point.set', params: {} }] })).toBe(false);
     expect(selectedMotionPoint(null)).toBe(false);
+  });
+
+  it("F-138 item 2: the commit answer's commands tell a view click that made its node current", () => {
+    const click = ['element.select', 'element.current.set', 'edit.selection.set'];
+    const band = ['element.select', 'edit.selection.set'];
+    const answer = (ids: string[]) => ({ commands: ids.map((commandId) => ({ commandId, params: {} })) });
+    expect(madeNodeCurrent(answer(click))).toBe(true);
+    expect(madeNodeCurrent(answer(band))).toBe(false);
+    expect(madeNodeCurrent(answer(['anim.transform.set']))).toBe(false);
+    expect(madeNodeCurrent(null)).toBe(false);
   });
 });

@@ -1156,7 +1156,47 @@ pub(crate) fn all_commands(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>,
     if extend && ids.is_empty() {
         return Ok(Vec::new());
     }
-    Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
+    let clicked = if is_click { ids.first().cloned() } else { None };
+    Ok(view_selection(cx, ids, mode, clicked.as_deref()))
+}
+
+/// A person's selection in a view (05 line 396: "Selecting a node in a view selects it in the Timeline and shows its
+/// properties"; ruling F-138 item 2, C63B-R2L-01): the selection `ids` combined by `mode` (`replace`, `add` or
+/// `toggle`) with the staging selection leaves, selected in the Timeline as the Timeline's own row click selects them
+/// (`element.select`, replacing), then, for a click that leaves its node selected, that node made current
+/// (`element.current.set`), whose fields the Properties panel's Element page shows, and last that selection as the
+/// staging selection (`edit.selection.set`, replacing). The scene tools' click and rubber
+/// band and the bone tools' click select through it; an agent's `edit.selection.set` stays the staging selection alone.
+pub(crate) fn view_selection(cx: &Cx, ids: Vec<String>, mode: &str, clicked: Option<&str>) -> Vec<(String, Value)> {
+    let mut after = cx.app().selection_of(crate::commands::common::EditContext::Staging.as_str());
+    match mode {
+        "add" => {
+            for i in &ids {
+                if !after.contains(i) {
+                    after.push(i.clone());
+                }
+            }
+        }
+        "toggle" => {
+            for i in &ids {
+                match after.iter().position(|s| s == i) {
+                    Some(k) => {
+                        after.remove(k);
+                    }
+                    None => after.push(i.clone()),
+                }
+            }
+        }
+        _ => after.clone_from(&ids),
+    }
+    let mut out = vec![("element.select".to_owned(), json!({ "elementIds": after, "mode": "replace" }))];
+    if let Some(c) = clicked.filter(|c| after.iter().any(|a| a == c)) {
+        out.push(("element.current.set".to_owned(), json!({ "elementId": c })));
+    }
+    // Last, as before the sync: the staging selection the click leaves. `element.select` mirrors the Timeline's rows
+    // into it, so the click's own `add` or `toggle` would apply twice; the resolved selection replaces instead.
+    out.push(("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": after, "mode": "replace" })));
+    out
 }
 
 /// A command and its parameters, as a gesture sends it.

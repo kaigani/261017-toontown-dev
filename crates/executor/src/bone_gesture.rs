@@ -419,7 +419,9 @@ pub(crate) struct BoneDrag {
 /// content (05 line 397): the staging selection replaced by it, or with the extend modifier the bone toggled in it. The
 /// bone is the one the press grabbed, else the pickable bone whose tip, then body, is under the press (the Bone
 /// creator's click, or a natural-movement press a locked bone refused: selecting edits nothing). A click in empty space
-/// clears the staging selection, or with the extend modifier changes nothing. A selection is no undo step.
+/// clears the staging selection, or with the extend modifier changes nothing. A selection is no undo step. Through
+/// [`crate::scene_gesture::view_selection`]: the Timeline's rows follow, and a selected bone is made current (its
+/// properties shown; F-138 item 2).
 ///
 /// # Errors
 /// The overlay's refusals.
@@ -445,7 +447,9 @@ fn click(cx: &Cx, chain: &Chain, grab: &BoneGrab, p0: Point, mods: Mods) -> Resu
         return Ok(Vec::new());
     }
     let mode = if mods.constrain { "toggle" } else { "replace" };
-    Ok(vec![("edit.selection.set".to_owned(), json!({ "context": "staging", "ids": ids, "mode": mode }))])
+    // F-138 item 2 (05 line 396): selected in the Timeline too and made current, as the scene tools' click.
+    let clicked = ids.first().cloned();
+    Ok(crate::scene_gesture::view_selection(cx, ids, mode, clicked.as_deref()))
 }
 
 /// The release command(s) of a bone tool's drag; a click selects ([`click`]).

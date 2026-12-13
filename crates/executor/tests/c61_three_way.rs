@@ -295,7 +295,9 @@ fn every_scene_tool_row_agrees_three_ways_with_the_replay_applied() {
         );
         // (3) The direct command on a third fixture.
         let c = fresh(&row);
-        if window.len() > 1 {
+        // A click's selection is several commands and no undo step (F-138 item 2: the staging selection, the Timeline's
+        // rows, the current element): replayed one by one below.
+        if window.len() > 1 && window[0]["envelope"]["undo"].is_object() {
             // Several commands are one undo step (a move of nodes under different parents, C61A-R1S-02): their direct
             // equivalent is one atomic batch, and the gesture's commands answer with that one step.
             let steps: Vec<Value> =
