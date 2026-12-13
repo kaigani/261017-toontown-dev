@@ -12,8 +12,11 @@ fields (the skin is 2 fields wide and 4 high, centred on the origin):
 
 - `vector`: a drawing whose rectangle is painted with the opaque colour;
 - `bitmap`: the fixture's image element;
-- `translucent`: the rectangle painted with the translucent colour (design note 12 §6: overlaps at a fold are drawn
-  twice by the window and once by the kernel, so this case's difference is reported with its figure).
+- `translucent`: the rectangle painted with the translucent colour (the C6.3 fix pass, ruling F-125, design note 12
+  §10: both back ends draw a skin's solid record once per sample by a stencil, so a fold is covered once, as in the
+  kernel).
+
+The vector skins' rectangle is drawn with a line 2 drawing units thick (the outline case's tolerance below uses it).
 
 Each skin at two vector qualities (medium and highest; for the bitmap the grid's 1/16 and 1/64) and three poses at
 frame 1: `rest`, `bend` (Hand turned 130 degrees), `stretch` (Arm's length 1.5 times, 3 fields: doubled, the skin's top passed the camera frame's). For each: the Camera view's
@@ -30,9 +33,23 @@ largest distance of one from the kernel's edge, and the skin's area in each. The
 view's camera-frame outline (not skin): they are left out of the view's mask while the kernel has no skin there,
 reported as `kernelOnBorder`. Before the capture the view is zoomed (1, 1/2 or 1/4, the pan reset) so that the whole
 camera frame lies inside it. Also reported, not judged: inside both masks (more than the tolerance from the kernel's
-edge) the largest channel difference (`colourMaxDiff`) and the pixels differing by more than 8 (`colourOver8`): the
-translucent case's overlap at a fold. Output: `raster.json` (kind
-`toontown.c63b.skin-raster`) and each pair of images.
+edge) the largest channel difference (`colourMaxDiff`) and the pixels differing by more than 8 (`colourOver8`).
+
+The colour tolerance (ruling F-125; fixed before the C6.3 fix pass's run, not widened): for the `vector` and
+`translucent` skins, at most 2 levels (0-255) per channel at every pixel of both masks outside the 2-pixel edge band
+(`colourMaxDiff <= 2`); inside the band the coverage test above stands. The bitmap's colour is reported, not judged
+(the view draws a bitmap in its mean colour until pixels are transported, SI-137).
+
+The outline case (ruling F-126; canvas-format §19.7), on the `vector` skin at each quality and pose: the skin is
+selected with "Show outline on selection" (`drawAid.selectionDisplay.set`, box highlighting on), captured once the
+deformed outline is resident (the summary's drawings name `#outline:` and the case's pose), then captured again with
+the outline off; the pixels differing by more than 32 in a channel are the outline. Judged against the kernel's export
+of the same frame (its skin mask's edge): every outline pixel lies within `tol` pixels of the kernel's edge, and at
+least 90 per cent of the kernel's edge pixels lie within `tol` of an outline pixel, where
+`tol = 2 + ceil(s * 1)` with `s` the kernel's pixels per drawing unit (the square root of its rest skin area over the
+rectangle's 200 x 400 drawing units): the 2-pixel band plus the line's half-width (the outline is the pencil line's
+centre, the kernel's edge the line's outer side). An undeformed outline at the bend lies tens of pixels off. Output:
+`raster-<backend>.json` (kind `toontown.c63b.skin-raster`) and each set of images.
 """
 
 from __future__ import annotations
@@ -60,6 +77,10 @@ e2e = d39.e2e
 
 VIEW = "cameraView"
 TOLERANCE_PX = 2
+COLOUR_TOLERANCE = 2
+OUTLINE_DIFF = 32
+OUTLINE_EDGE_SHARE = 0.9
+LINE_DU = 2
 QUALITIES = ("medium", "highest")
 POSES = ("rest", "bend", "stretch")
 
@@ -187,6 +208,49 @@ def compare(view_png: bytes, kernel_png: bytes) -> dict:
             "background": {"view": vbg, "kernel": kbg}, "pass": beyond == 0}
 
 
+def distance_from(w: int, h: int, seeds: list[tuple[int, int]]) -> list[list[int]]:
+    """Chebyshev distance of each pixel from the nearest seed."""
+    from collections import deque
+    inf = 10 ** 6
+    d = [[inf] * w for _ in range(h)]
+    q: deque = deque()
+    for x, y in seeds:
+        d[y][x] = 0
+        q.append((x, y))
+    while q:
+        x, y = q.popleft()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and d[ny][nx] > d[y][x] + 1:
+                    d[ny][nx] = d[y][x] + 1
+                    q.append((nx, ny))
+    return d
+
+
+def compare_outline(on_png: bytes, off_png: bytes, kernel_png: bytes, px_per_du: float) -> dict:
+    """The outline case (ruling F-126): the view's outline pixels (`on` against `off`) against the kernel's skin edge."""
+    import math
+    aw, ah, arows = decode_png(on_png)
+    bw, bh, brows = decode_png(off_png)
+    kw, kh, krows = decode_png(kernel_png)
+    if not ((aw, ah) == (bw, bh) == (kw, kh)):
+        return {"error": f"sizes differ: on {aw} x {ah}, off {bw} x {bh}, kernel {kw} x {kh}", "pass": False}
+    outline = [(x, y) for y in range(ah) for x in range(1, aw - 1) if 0 < y < ah - 1
+               and max(abs(arows[y][4 * x + c] - brows[y][4 * x + c]) for c in range(3)) > OUTLINE_DIFF]
+    km, _ = coverage(kw, kh, krows)
+    dist = edge_distance(km)
+    edge = [(x, y) for y in range(kh) for x in range(kw) if km[y][x] and dist[y][x] == 0]
+    tol = TOLERANCE_PX + math.ceil(px_per_du * LINE_DU / 2)
+    worst = max((dist[y][x] for x, y in outline), default=10 ** 6)
+    near = distance_from(kw, kh, outline)
+    covered = sum(1 for x, y in edge if near[y][x] <= tol)
+    share = covered / len(edge) if edge else 0.0
+    return {"outlinePixels": len(outline), "kernelEdgePixels": len(edge), "tolerancePx": tol,
+            "pxPerDu": round(px_per_du, 4), "worstOutlineFromEdgePx": worst, "edgeCoveredShare": round(share, 4),
+            "pass": bool(outline) and worst <= tol and share >= OUTLINE_EDGE_SHARE}
+
+
 # ----- the run --------------------------------------------------------------------------------------------------------
 
 def summary(cdp) -> dict:
@@ -275,10 +339,50 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                 await cmd("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 24})
                 await cmd("app.context.set", {"elementId": el, "frame": 1})
                 await cmd("draw.rectangle.add", {"from": {"x": -100, "y": -200}, "to": {"x": 100, "y": 200},
-                                                 "layer": "new"})
+                                                 "layer": "new", "thickness": LINE_DU})
                 await cmd("colour.paint.apply", {"points": [{"x": 0, "y": 0}], "colourId": colour,
                                                  "elementId": el, "frame": 1})
                 return el
+
+            seen_outline: dict = {"id": None}
+
+            def outline_ids() -> list:
+                return [x["id"] for x in summary(cdp).get("drawings") or [] if "#outline" in x["id"]]
+
+            async def settle(ready) -> bool:
+                """Waits (up to 30 s) until `ready(ids)` holds for four polls in a row with the drawings unchanged."""
+                last, still = None, 0
+                for _ in range(120):
+                    now = json.dumps(summary(cdp).get("drawings"))
+                    still = still + 1 if (now == last and ready(outline_ids())) else 0
+                    last = now
+                    if still >= 4:
+                        return True
+                    await asyncio.sleep(0.25)
+                return False
+
+            async def outline(cmd, cdp, el, name, kernel_png, px_per_du, out) -> dict:
+                """The outline case: captured with the deformed outline drawn, then without it."""
+                await cmd("edit.selection.set", {"context": "staging", "ids": [el]})
+                await cmd("drawAid.selectionDisplay.set", {"outlineOnSelection": True, "boxHighlighting": True})
+                previous = seen_outline["id"]
+                drawn = await settle(lambda ids: len(ids) == 1 and "#outline:" in ids[0] and ids[0] != previous)
+                ids = outline_ids()
+                seen_outline["id"] = ids[0] if ids else None
+                await asyncio.sleep(0.5)
+                on_png, _ = capture_frame(cdp)
+                await cmd("drawAid.selectionDisplay.set", {"outlineOnSelection": False})
+                await settle(lambda ids: not ids)
+                await asyncio.sleep(0.5)
+                off_png, _ = capture_frame(cdp)
+                await cmd("edit.selection.set", {"context": "staging", "ids": []})
+                (out / f"{name}-outline-on.png").write_bytes(on_png)
+                (out / f"{name}-outline-off.png").write_bytes(off_png)
+                r = compare_outline(on_png, off_png, kernel_png, px_per_du)
+                r["deformedOutlineResident"] = drawn
+                r["outlineId"] = seen_outline["id"].split("@")[-1] if seen_outline["id"] else None
+                r["pass"] = r["pass"] and drawn
+                return r
 
             skins = [("vector", lambda: vector_skin(fixture["opaque"][0]))]
             skins.append(("bitmap", None))
@@ -327,9 +431,21 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                         (out / f"{name}-view.png").write_bytes(view_png)
                         (out / f"{name}-kernel.png").write_bytes(kernel_png)
                         result = compare(view_png, kernel_png)
+                        if kind in ("vector", "translucent") and "error" not in result:
+                            # F-125: colour judged too, outside the edge band.
+                            result["colourPass"] = result["colourMaxDiff"] <= COLOUR_TOLERANCE
+                            result["pass"] = result["pass"] and result["colourPass"]
                         cases.append({"backend": backend, "skin": kind, "quality": quality, "pose": pose, "clip": clip,
                                       **result})
                         print(json.dumps(cases[-1]), flush=True)
+                        if kind == "vector" and "error" not in result:
+                            if pose == "rest":
+                                rest_area = result["kernelArea"]
+                            px_per_du = (rest_area / (200 * 400)) ** 0.5
+                            outline_case = await outline(cmd, cdp, el, name, kernel_png, px_per_du, out)
+                            cases.append({"backend": backend, "skin": "outline", "quality": quality, "pose": pose,
+                                          **outline_case})
+                            print(json.dumps(cases[-1]), flush=True)
                 await cmd("anim.skeleton.delete", {"skeletonId": sk, "keepSkin": True})
                 await cmd("element.visibility.set", {"elementIds": [el], "scope": "scene", "visible": False})
             backend_seen = summary(cdp).get("backend")
@@ -353,7 +469,8 @@ def main() -> int:
     rec = asyncio.run(run(a.app, a.project, fixture, out, a.backend))
     rec = {"kind": "toontown.c63b.skin-raster", "tolerancePx": TOLERANCE_PX, "when": time.strftime("%Y-%m-%dT%H:%M:%S"),
            **rec}
-    rec["pass"] = all(c.get("pass") for c in rec["cases"] if c["skin"] != "translucent")
+    rec["colourTolerance"] = COLOUR_TOLERANCE
+    rec["pass"] = bool(rec["cases"]) and all(c.get("pass") for c in rec["cases"])
     (out / f"raster-{a.backend}.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: rec[k] for k in ("backend", "backendSeen", "pass")}))
     return 0 if rec["pass"] else 1

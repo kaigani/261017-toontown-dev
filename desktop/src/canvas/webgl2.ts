@@ -147,6 +147,9 @@ interface GpuMesh {
   stopCount: number;
   /** 0 for a skin's rigid gradient (its unit map reads the deformed point), else 1. */
   gradRest: number;
+  /** A skin's solid record or rigid gradient (design note 12 §10; ruling F-125): drawn once per sample, its union, by a
+   *  stencil test, so a fold of a translucent paint does not darken. */
+  once: boolean;
 }
 
 interface GpuDrawing {
@@ -163,6 +166,9 @@ interface GpuDrawing {
 class Target {
   fb: WebGLFramebuffer;
   rb: WebGLRenderbuffer | null = null;
+  /** The stencil of the framebuffer drawn into (a target that draws skins), and the last record number written. */
+  private stencilRb: WebGLRenderbuffer | null = null;
+  private ref = 255;
   resolveFb: WebGLFramebuffer;
   tex: WebGLTexture;
   w = 0;
@@ -171,6 +177,7 @@ class Target {
   constructor(
     private readonly gl: WebGL2RenderingContext,
     public samples: number,
+    private readonly stencil = false,
   ) {
     const fb = gl.createFramebuffer();
     const resolveFb = gl.createFramebuffer();
@@ -201,6 +208,48 @@ class Target {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, this.rb);
     }
+    if (this.stencil) {
+      // The stencil has the colour's sample count, on the framebuffer drawn into (F-125).
+      if (this.stencilRb) gl.deleteRenderbuffer(this.stencilRb);
+      this.stencilRb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, this.stencilRb);
+      if (this.samples > 0)
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, gl.DEPTH24_STENCIL8, w, h);
+      else gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.resolveFb);
+      gl.framebufferRenderbuffer(
+        gl.FRAMEBUFFER,
+        gl.DEPTH_STENCIL_ATTACHMENT,
+        gl.RENDERBUFFER,
+        this.samples > 0 ? null : this.stencilRb,
+      );
+      if (this.samples > 0) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
+        gl.framebufferRenderbuffer(
+          gl.FRAMEBUFFER,
+          gl.DEPTH_STENCIL_ATTACHMENT,
+          gl.RENDERBUFFER,
+          this.stencilRb,
+        );
+      }
+      this.ref = 255;
+    }
+  }
+  /**
+   * The next record number (1-255) for a record drawn once per sample into this target, which is bound: the stencil
+   * test "not equal r", operation "replace with r" (design note 12 §10). A number is never reused without a clear: the
+   * stencil is cleared when the numbers wrap, so an earlier record's samples never stop a later one.
+   */
+  nextRef(): number {
+    if (this.ref >= 255) {
+      const gl = this.gl;
+      gl.stencilMask(0xff);
+      gl.clearStencil(0);
+      gl.clear(gl.STENCIL_BUFFER_BIT);
+      this.ref = 0;
+    }
+    this.ref++;
+    return this.ref;
   }
   /** The framebuffer to draw into. */
   drawFb(): WebGLFramebuffer {
@@ -214,7 +263,7 @@ class Target {
     gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
   bytes(): number {
-    return this.w * this.h * 4 * (1 + this.samples);
+    return this.w * this.h * 4 * (1 + this.samples + (this.stencil ? Math.max(1, this.samples) : 0));
   }
   sizedSamples(): number {
     return this.sized;
@@ -225,6 +274,7 @@ class Target {
     gl.deleteFramebuffer(this.resolveFb);
     gl.deleteTexture(this.tex);
     if (this.rb) gl.deleteRenderbuffer(this.rb);
+    if (this.stencilRb) gl.deleteRenderbuffer(this.stencilRb);
   }
 }
 
@@ -327,8 +377,9 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     return { vao, vbo, uploaded: null as AnchorTris | null };
   })();
   const emptyVao = gl.createVertexArray();
-  const scene = new Target(gl, samples);
-  const group = new Target(gl, samples);
+  // The targets drawings are drawn into carry a stencil (a skin's records are drawn once per sample, F-125).
+  const scene = new Target(gl, samples, true);
+  const group = new Target(gl, samples, true);
   // The tool overlay's own target (display.smoothToolOverlays), composited over the static layers.
   const overlayTarget = new Target(gl, maxSamples);
   // The preference's samples for the overlay; a scene view's answer decides its own (F-45 item 4).
@@ -385,7 +436,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     indices: Uint32Array,
     count: number,
     def: { buf: WebGLBuffer; offset: number } | null = null,
-  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'gradRest'> => {
+  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'gradRest' | 'once'> => {
     const vao = gl.createVertexArray();
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
@@ -434,6 +485,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       stopCol: new Float32Array(64),
       stopCount: 0,
       gradRest: 1,
+      once: false,
     };
     // A skin (design note 13 §4): one buffer of its deformed vertices, at rest until the first `deform`.
     const def = dd.skin ? gl.createBuffer() : null;
@@ -455,7 +507,11 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     for (const [i, r] of dd.records.entries()) {
       if (r.kind === 'solid') {
         if (r.indices.length === 0) continue;
-        meshes.push({ ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)), ...none });
+        meshes.push({
+          ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
+          ...none,
+          once: def !== null,
+        });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else if (r.kind === 'gradient') {
         if (r.indices.length === 0) continue;
@@ -479,6 +535,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           stopCol,
           stopCount: n,
           gradRest: dd.skin?.rigid[i] ? 0 : 1,
+          once: dd.skin?.rigid[i] === true,
         });
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else {
@@ -555,6 +612,8 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     tint: SceneEntry['tint'],
     mapKind = 0,
     map: Float32Array | null = null,
+    /** The bound target, for a skin's records drawn once per sample (F-125); null: no stencil. */
+    target: Target | null = null,
   ) => {
     gl.useProgram(meshProg);
     gl.uniformMatrix3fv(mu.d2c, false, d2c);
@@ -570,7 +629,21 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       tint ? tint[2] / 255 : 0,
       tint ? 1 : 0,
     );
+    const stencil = target !== null && d.meshes.some((m) => m.once);
+    if (stencil) {
+      gl.enable(gl.STENCIL_TEST);
+      gl.stencilMask(0xff);
+    }
     for (const m of d.meshes) {
+      if (stencil) {
+        if (m.once) {
+          gl.stencilFunc(gl.NOTEQUAL, target.nextRef(), 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+        } else {
+          gl.stencilFunc(gl.ALWAYS, 0, 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        }
+      }
       gl.uniform1i(mu.mode, m.mode);
       gl.uniform1i(mu.gradRest, m.gradRest);
       if (m.d2u) gl.uniformMatrix3fv(mu.d2u, false, mat3(m.d2u));
@@ -580,6 +653,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
     }
+    if (stencil) gl.disable(gl.STENCIL_TEST);
     gl.bindVertexArray(null);
   };
 
@@ -695,7 +769,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
           const alpha = Math.max(0, Math.min(1, e.opacity)) * (e.shade ? SHADE_OPACITY : 1);
           if (alpha >= 1) {
             flushGroup();
-            drawMeshes(d, m, e.tint);
+            drawMeshes(d, m, e.tint, 0, null, d.def ? scene : null);
             return;
           }
           if (groupAlpha !== alpha) {
@@ -705,7 +779,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
             gl.clear(gl.COLOR_BUFFER_BIT);
             groupAlpha = alpha;
           }
-          drawMeshes(d, m, e.tint);
+          drawMeshes(d, m, e.tint, 0, null, d.def ? group : null);
         },
         endStatic() {
           flushGroup();

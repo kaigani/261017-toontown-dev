@@ -312,6 +312,25 @@ is an existing difference; it is stated in the handoff with its figure from the 
 - The tolerance is written into the row's script before the run, and the handoff gives the figure (F-125 expects
   about 0).
 
+**As built.**
+- **Which records.** Each back end's mesh marks a skin's solid record and its rigid gradient `once`; deformable
+  gradients are not marked.
+- **Where the stencil lives.** The scene and group targets (the ones drawings are drawn into) carry a stencil with
+  the colour's sample count:
+  - WebGL2: a `DEPTH24_STENCIL8` renderbuffer on the framebuffer drawn into;
+  - WebGPU: a `stencil8` texture.
+- **The record number.** Each target keeps its last record number. When the numbers pass 255 the stencil is cleared,
+  so a number is never reused without a clear.
+- **WebGL2.** `drawMeshes` sets the test per record in the same pass.
+- **WebGPU.**
+  - A pass's depth-stencil attachment must match every pipeline drawn in it. So a skin drawing is drawn in a pass of
+    its own, with the target's stencil and two mesh pipelines (`meshOnce`: not-equal, replace; `meshAny`: always,
+    keep), and the plain pass then resumes.
+  - That is two pass breaks per skin drawing, and none for any other drawing. The frame cost is measured by the
+    receipt's retake (F-128).
+- **The raster row** (`scripts/c63b-skin-raster.py`) judges the vector and translucent skins on colour,
+  `colourMaxDiff <= 2` outside the 2-pixel band, and gains F-126's outline case. Both rules are in its docstring.
+
 ## 11. The outline-only form (C6.3 fix pass; ruling F-126)
 
 **What happens now.** The Camera view's outline-only form (02 §10.2) loads a skin entry's TTRD outline payload
