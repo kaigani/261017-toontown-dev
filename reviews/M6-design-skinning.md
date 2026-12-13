@@ -221,25 +221,37 @@ message size limit) is found after the GUI hold (F-129) and stated in the handof
 **The format** (`docs/canvas-format.md` §18, TTSK 2.0; §19).
 - **Sparse weights.** Each vertex lists its non-zero `f32` weights as (bone index, weight) pairs: exact, no threshold
   (F-127 item 1).
-- **The bound.** At most 2,097,152 weights in all (§18.6).
+- **The bound.** At most 8,388,608 weights in all (§18.6).
   - The kernel stops at the vertex that would pass it, and builds no payload.
   - The scene answer names that key `tooLarge`, so the window never asks for it.
   - `canvas_skin` refuses it with `canvas.tooLarge {elementId, stamp, weights, limit}`.
-  - The notice line says "Skin too large to deform (over 2,097,152 bone weights): drawn undeformed".
+  - The notice line says "Skin too large to deform (over 8,388,608 bone weights): drawn undeformed".
 - **Every skin entry carries `matrix`** (form 1.9, amended), so the window can draw any entry undeformed. It does so
   when its payload is refused or fails to decode, with the notice "Skin could not be loaded: drawn undeformed", and
   does not ask for that stamp again (F-127 item 6).
 
-**The figure.** 2^21 pairs:
-- 16 MiB of payload weights, decoded in the window into one `Uint32Array` and one `Float32Array` of that length (16 MiB);
-- in the kernel's geometry, 24 MiB (`u32` + `f64`).
+**The figure.** 2^23 pairs:
+- 64 MiB of payload weights, decoded in the window into one `Uint32Array` and one `Float32Array` of that length
+  (64 MiB);
+- in the kernel's geometry, 96 MiB (a `u32` and an `f64` per pair, in two arrays);
+- the kernel's per-point cache (used by hit tests and single points) is bounded apart, at 2^20 pairs per signature
+  (16 MiB; four signatures), as it already was at 2^20 points.
+
+2^21, then 2^22, were written first. C6.3a's own job test passed both: a 1,200-point pencil line under 60 bones with
+infinite zones (a new bone's) stopped at 2,097,180 and then 4,194,360 pairs, and that skin drew before. Its stroke
+is a union of round-joined outline pieces, triangulated: 80,080 vertices, 4,804,800 pairs. Infinite zones list every
+bone at every vertex, so the bound has to leave room for that rig: it is 57% of 2^23. A sparse pair takes 8 bytes against a
+dense weight's 4, so with infinite zones the payload is twice 1.x's; it is bounded, which 1.x was not.
+
+The window's side of the figure (that it loads a payload at the bound and stays responsive) is measured after the
+GUI hold. If it does not, the bound is lowered and the handoff says to what and why.
 
 C6.3b's 600-bone line with small elliptical zones lists a few weights per vertex: well under the bound, so the
 restarted job should end and the skin be drawn deformed (F-127 item 5, shown after the hold). A skin with infinite
-zones lists every bone at every vertex: 600 bones pass the bound at about 3,500 vertices.
+zones lists every bone at every vertex: 600 bones pass the bound at about 14,000 vertices.
 
 **The kernel's renders over the bound** draw the skin undeformed through the element's placement, with the warning
-`skin.tooLarge` (not silently, §5). Their bound is counted over their own points (fills' rings and strokes' outline
+`render.skinTooLarge` (not silently, §5). Their bound is counted over their own points (fills' rings and strokes' outline
 pieces), which are not the payload's vertices. Near the bound the two can therefore disagree, as they already do
 while a job is pending or cancelled; the notice line says which the view shows.
 

@@ -641,7 +641,7 @@ header, in the coordinates (the skeleton's drawing units in the rest pose, not t
 section that follows the records.
 
 **TTSK 2.0 (C6.3 fix pass; ruling F-127).** The weights section lists each vertex's non-zero weights only (§18.3), and
-a skin has at most 2,097,152 of them (§18.6). 1.x held every vertex's `B` weights, `N × B × 4` bytes: a 600-bone skin
+a skin has at most 8,388,608 of them (§18.6). 1.x held every vertex's `B` weights, `N × B × 4` bytes: a 600-bone skin
 of some tens of thousands of vertices was hundreds of megabytes, and the window did not survive loading it. F-127 named
 the change 1.2; §7 makes a change of layout a new major version, so it is 2.0 (built on that rule, not a stop: the
 payload is never stored, only sent by the kernel to its own window, so no 1.x payload outlives a build). A 2.0 reader
@@ -731,7 +731,7 @@ A reader validates the whole payload and refuses it with the first rule it break
 7. The weights, vertex by vertex, each vertex's checks in this order:
    - the bytes end inside the vertex's count or pairs: **S5**;
    - a count above `B`: **S11**;
-   - the counts read so far sum to more than 2,097,152 (§18.6): **S12**, before the vertex's pairs are read, so a
+   - the counts read so far sum to more than 8,388,608 (§18.6): **S12**, before the vertex's pairs are read, so a
      reader never holds more than the bound;
    - a bone index of `B` or more, or not above the vertex's previous one: **S11**;
    - a weight not finite, 0 or less, or above 1: **S9**;
@@ -752,21 +752,23 @@ A reader validates the whole payload and refuses it with the first rule it break
 | S9 | a non-finite float, or a listed weight that is not above 0 and at most 1 |
 | S10 | an id that is not 26 Crockford base-32 characters |
 | S11 | a vertex's count above `B`, or a bone index out of range, repeated or out of order (2.0) |
-| S12 | more than 2,097,152 weights in all (§18.6; 2.0) |
+| S12 | more than 8,388,608 weights in all (§18.6; 2.0) |
 
 ### 18.5 Golden corpus
 
 `desktop/src/canvas/testdata/skin/`: one valid payload for a vector skin (with a gradient record carrying the
 rigid-fill bit, and vertices listing one, two and no weights) and one for a bitmap skin, each with the JSON it decodes
 to (`recordFlags` beside the records; `weights` as each vertex's pairs), and one corrupt payload per rule S1-S12
-(`corrupt.json`; S12's is a header and counts only, not 16 MiB of pairs). `cargo test -p tt-render --test c63_skin`
+(`corrupt.json`; S12's is a header and counts only, not 64 MiB of pairs). `cargo test -p tt-render --test c63_skin`
 encodes the valid ones byte for byte and refuses the corrupt ones; `desktop/src/canvas/skin.test.ts` decodes the same
 files.
 
 ### 18.6 The size bound (ruling F-127)
 
-A skin's payload holds at most **2,097,152** (2^21) non-zero weights in all. So its weights section is at most
-16 MiB plus 4 bytes per vertex; the records are as large as the drawing's own TTRD payload at that quality.
+A skin's payload holds at most **8,388,608** (2^23) non-zero weights in all. So its weights section is at most
+64 MiB plus 4 bytes per vertex; the records are as large as the drawing's own TTRD payload at that quality. (A
+1,200-point pencil line under 60 bones with infinite zones, a new bone's, lists 4,804,800 over 80,080 vertices: 57% of
+the bound. Infinite zones list every bone at every vertex.)
 
 - **The kernel computes the weights vertex by vertex and stops** when the next vertex would take the total past the
   bound. It does not build the payload: the key is **too large**. That holds until the key changes (a pose keeps it,
@@ -774,7 +776,7 @@ A skin's payload holds at most **2,097,152** (2^21) non-zero weights in all. So 
   smaller influence zones change the key.
 - **The kernel's own renders** (`render.frame.run`, the export, hit testing) hold each point's non-zero weights the
   same way, under the same bound over their own points. A skin over it is drawn undeformed in those renders, with the
-  warning `skin.tooLarge` (design note 12 §9).
+  warning `render.skinTooLarge` (design note 12 §9).
 - **No table of `N × B` weights is held anywhere,** in the kernel or the window: a vertex's `B` weights are computed
   and dropped before the next vertex's.
 
@@ -810,7 +812,7 @@ entry had none): the element's undeformed placement, as an ordinary entry's.
   on (F-127 item 6).
 - **The notice line.** The first that applies, over every skin entry:
   1. one is `pending`: "Deforming the skin…";
-  2. one is `tooLarge`: "Skin too large to deform (over 2,097,152 bone weights): drawn undeformed";
+  2. one is `tooLarge`: "Skin too large to deform (over 8,388,608 bone weights): drawn undeformed";
   3. one failed to load: "Skin could not be loaded: drawn undeformed";
   4. one is `cancelled`: "Skin deformation cancelled".
 
