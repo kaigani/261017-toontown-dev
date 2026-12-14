@@ -257,12 +257,17 @@ fn case04_and_05_adjacent_bone_counts_at_bound() {
     resize(&mut bs, high);
     assert!(warned(&render(&h).3));
     println!("export adjacent boundary: {low} bones deformed, {high} bones refused");
-    let memory = std::process::Command::new("powershell.exe")
-        .args(["-NoProfile", "-Command", &format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id())])
-        .output()
-        .unwrap();
-    let peak = String::from_utf8(memory.stdout).unwrap().trim().parse::<u64>().unwrap();
-    assert!(peak < 2_000_000_000);
-    println!("vertices {n}, under bones {under}, weights {total}, peak bytes {peak}, elapsed {:?}", start.elapsed());
+    // Ruling F-143: the peak memory read and its bound run on Windows only, where they were measured (a workstation
+    // check); on other systems the case runs every other assertion.
+    if cfg!(windows) {
+        let memory = std::process::Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", &format!("(Get-Process -Id {}).PeakWorkingSet64", std::process::id())])
+            .output()
+            .unwrap();
+        let peak = String::from_utf8(memory.stdout).unwrap().trim().parse::<u64>().unwrap();
+        assert!(peak < 2_000_000_000);
+        println!("peak bytes {peak}");
+    }
+    println!("vertices {n}, under bones {under}, weights {total}, elapsed {:?}", start.elapsed());
     assert!(start.elapsed().as_secs_f64() < 120.0);
 }
