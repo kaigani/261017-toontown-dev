@@ -37,7 +37,7 @@ async def run(env):
    count=round(math.dist(a,b)/.02)
    p.extend({'x':a[0]+(b[0]-a[0])*j/count,'y':a[1]+(b[1]-a[1])*j/count} for j in range(count))
   ans=await c('anim.skeleton.deform.get',{'skeletonId':ids['sk'],'frame':12,'points':p})
-  return ans['points']
+  return [{'x':p['x'],'y':p['y']} for p in ans['points']]
  def pixels(raw):
   a=np.array(Image.open(io.BytesIO(raw)).convert('RGBA')).astype(float)
   return np.rint(a[:,:,:3]*a[:,:,3:]/255+255*(1-a[:,:,3:]/255)).astype(np.int16)

@@ -1,7 +1,12 @@
-import json,subprocess
+import hashlib,json,subprocess
 from pathlib import Path
 R=Path(__file__).resolve().parents[2];E=R/'reviews/evidence/M6-C6.3b-r3-live';P=R/'reviews/M6-C6.3b-review-r3-live.md'
 notes=json.loads((Path(__file__).parent/'notes.json').read_text())
+for p in E.glob('*-boundary.json'):
+ q=json.loads(p.read_text());q['points']=[{'x':v['x'],'y':v['y']} for v in q['points']];p.write_text(json.dumps(q,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+app=R/'target/release/toontown.exe'
+receipt={'headTested':'382ae7a0','productCode':'153af04d','frontend':'passed','release':'passed','releaseDuration':'4m49s','applicationSha256':hashlib.file_digest(app.open('rb'),'sha256').hexdigest(),'applicationBytes':app.stat().st_size,'scalingPercent':100,'dpi':96,'dpr':1}
+(E/'build-summary.json').write_text(json.dumps(receipt,indent=1)+'\n',encoding='utf-8',newline='\n')
 text='''# M6 C6.3b round 3 live review
 
 Counts: P1 0, P2 2, P3 0. Steps 1-10 and 12 DONE; step 11 NOT DONE.
@@ -104,4 +109,20 @@ are judged directly, rather than treating base handle coordinates as the preview
 '''
 assert len(text.splitlines())<=300
 P.write_text(text,encoding='utf-8',newline='\n')
+paths=subprocess.check_output(['git.exe','diff','--name-only','382ae7a0'],cwd=R,text=True).splitlines()
+allowed=('source/review-c63b-r3/','reviews/evidence/M6-C6.3b-r3-live/')
+assert all(p=='reviews/M6-C6.3b-review-r3-live.md' or p.startswith(allowed) for p in paths)
+for folder in (R/'source/review-c63b-r3',E):
+ for p in folder.iterdir():
+  if p.is_dir() or p.suffix not in ('.py','.md','.json','.sh') or p.name=='.gitignore':continue
+  data=p.read_bytes();assert not data.startswith(b'\xef\xbb\xbf'),p
+  assert b'\r' not in data,p
+  if p.suffix=='.json':
+   def inspect(v):
+    if isinstance(v,dict):
+     assert not any(k.lower() in ('token','authorization','password','secret') for k in v),p
+     for child in v.values():inspect(child)
+    elif isinstance(v,list):
+     for child in v:inspect(child)
+   inspect(json.loads(data))
 print('report lines',len(text.splitlines()))
