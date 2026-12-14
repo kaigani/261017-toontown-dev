@@ -3168,6 +3168,29 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** should chaining a bone remove its position keys in the same undo step instead, or refuse while it has
   them?
 
+## SI-249 — A skin's vector paths sampled at the fill grid's crossings as well as by the quality (M6 C6.3b round 2, ruling F-140; interim)
+
+- **Sections:** 05 line 956 (step 5: "Vector drawings are discretised before deformation; samples per Bézier segment
+  by the skeleton's *vector quality*: low 4, medium 8 (default), high 16, highest 32. Bitmap images are triangulated on
+  a regular grid whose cell size is 1/8, 1/16, 1/32 or 1/64 of the image's larger side").
+- **Problem:** step 5 fixes a vector path's samples per segment by the quality. A fill built from those samples alone
+  cannot be both free of holes at a fold and inside its deformed ring: triangulated whole, its long rest triangles
+  become chords across a bend (C63B-R2L-03); cut finely enough to follow the bend, it gains vertices that are not
+  samples, and its edge leaves the polygon through the samples.
+- **Interim decision (ruling F-140):** a skin with a vector fill takes the bitmap grid's lines as sample points too.
+  One grid per skin: its side is the larger side of its fills' rest bounds over 8, 16, 32 or 64 by the quality, the
+  bitmap grid's divisions. A fill is cut by the grid before it is triangulated; every path of the skin (a fill's ring,
+  a stroke's centre line, the outline's ring) is sampled at the quality's samples plus the points where its rest image
+  crosses a grid line, so the fill's edge, the line and the outline pass through the same deformed points. A skin with
+  no vector fill has no grid and is sampled by the quality alone. The result can differ from the samples-only polygon
+  where the deformation bends the edge between two samples: on the review's rig (a 600 x 60 bar on a chain bent 60
+  degrees, with a free bone below its middle), by up to 10.75 units at medium. Design note 12 §13; tests
+  `c63b_fill_grid`, `c63a_fixes`, and the two reviewer expectations ruling F-141 extended (`c63a_r2_skin` case 12,
+  `c63b_r2_surfaces` case 09b).
+- **Question:** should 05 §13.3 step 5 say that a vector skin's paths are also sampled at its grid's crossings (and
+  name the grid), or should a vector fill stay on the quality's samples alone, accepting either chords across a bend or
+  a fill that leaves its deformed ring?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row

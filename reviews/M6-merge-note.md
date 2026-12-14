@@ -180,7 +180,7 @@ The work deferred by ruling, by owner:
 ## 4. The open spec issues for the user (SI-092 first, then those M6 raised, SI-225 onward)
 
 Each is built on its interim decision; the user's answer changes the item named. Full text: `plan/spec-issues.md`.
-SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised after SI-248.
+SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised after SI-249.
 
 | SI | Interim decision | Question for the user |
 |---|---|---|
@@ -205,9 +205,10 @@ SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised
 | SI-243 | Add Default Keyframe is 05's Add keyframe (`anim.key.add` at the row's or the clicked frame) | or the channels' default values? |
 | SI-244 | Cut Special in the scene: the window sends `anim.channel.cut`; an agent's `edit.cutSpecial` in the staging context refuses, naming it; the user's origin unchanged, so the behaviour differs by origin (rulings F-88, F-100, interim) | should `edit.cutSpecial` take channels there, or refuse? |
 | SI-245 | several motion points are selected with the Motion tool by a click with the extend modifier (Shift), adding or removing a point of the same path; a point of another path starts a new selection (ruling F-107 item 1, interim) | which gesture selects several motion points (05 lines 457, 702 ask for them and name none)? |
-| SI-246 | the Bone creator's new-chain modifier is the alternate modifier (Alt / Option), as SI-237's add-key modifier; on Windows the window keeps Alt's release from waking the menu bar after a drag (rulings F-69, F-113; interim) | which key is the new-chain modifier? |
+| SI-246 | the Bone creator's new-chain modifier is the alternate modifier (Alt / Option), as SI-237's add-key modifier; on Windows the menu bar stays asleep after Alt held through a drag, as Windows itself keeps it (rulings F-69, F-113, F-138 item 3; interim) | which key is the new-chain modifier? |
 | SI-247 | the Bone creator's active skeleton is that of the first selected (else the current) skeleton, bone or skin element (ruling F-113; interim) | is that what 05 line 971 means by "no skeleton is active"? |
 | SI-248 | a root bone's position keys are kept and ignored when it is chained, acting again if it is unparented; every writer refuses to change them (ruling F-116 item 2; interim) | should chaining remove them in the same step, or refuse while it has them? |
+| SI-249 | a skin with a vector fill takes the bitmap grid's lines as sample points too: its fills are cut by one grid per skin (the larger side of the fills' rest bounds over 8, 16, 32 or 64), and its fills' rings, strokes' centre lines and the outline pass through the quality's samples plus the grid crossings; up to 10.75 units from the samples-only polygon at medium on the review's rig (ruling F-140; interim) | should 05 §13.3 step 5 name the grid's crossings as samples of a vector skin, or keep a fill on the quality's samples alone? |
 
 ## 5. Other questions for the user (not spec issues)
 
