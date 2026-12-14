@@ -420,19 +420,28 @@ pub(crate) fn prepare(path: &Path) -> Result<Prepared, CommandError> {
 /// One prepared file: its number, its path and the preparation's outcome.
 type PreparedEntry = (u64, PathBuf, Result<Prepared, CommandError>);
 
-/// Palette files prepared on the caller's thread before the import reaches the document thread (ruling G-11), each
-/// taken by the import's handler; a handler that finds none prepares the file itself (a batch, a dry run).
+/// Palette files prepared on the caller's thread before the import reaches the document thread (ruling G-11). Each
+/// belongs to the call that prepared it, by number: the document thread names the running call's number
+/// ([`PreparedImports::select`]) and its handler takes that entry only, never another call's preparation of the same
+/// path (ruling G-13 item 4). A handler that finds none prepares the file itself, on the document thread, with the same
+/// result (a batch step, a dry run, an evicted entry). Nothing in an entry depends on the document: every check that
+/// does runs in the handler, against the document as it is then.
 #[derive(Debug, Default)]
 pub struct PreparedImports {
     entries: std::sync::Mutex<Vec<PreparedEntry>>,
     next: std::sync::atomic::AtomicU64,
+    /// The number of the call the document thread is running now, if it prepared a file.
+    running: std::sync::Mutex<Option<u64>>,
 }
 
-/// Most prepared files kept at once: one per caller importing now.
-const PREPARED_KEPT: usize = 8;
+/// Most prepared files kept at once: one per caller importing now. A ninth evicts the oldest; the evicted call's handler
+/// then prepares its file on the document thread (the same result, the document held for the preparation), so an import
+/// is never refused for this bound (ruling G-13 item 4).
+pub(crate) const PREPARED_KEPT: usize = 8;
 
 impl PreparedImports {
-    /// Keeps a prepared file; answers its number, which [`PreparedImports::discard`] takes when the call returns.
+    /// Keeps a prepared file; answers its number, which the call's request carries to the document thread and which
+    /// [`PreparedImports::discard`] takes when the call returns.
     pub(crate) fn put(&self, path: PathBuf, prepared: Result<Prepared, CommandError>) -> u64 {
         let id = self.next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -443,16 +452,30 @@ impl PreparedImports {
         id
     }
 
-    /// The oldest prepared file of `path`, taken.
+    /// The document thread is about to run the call numbered `id` (`None`: a call that prepared nothing, a batch), or
+    /// has run it (`None` again).
+    pub(crate) fn select(&self, id: Option<u64>) {
+        *self.running.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = id;
+    }
+
+    /// The running call's own prepared file of `path`, taken; `None` when it prepared none, or its entry was evicted.
     fn take(&self, path: &Path) -> Option<Result<Prepared, CommandError>> {
+        let id = (*self.running.lock().unwrap_or_else(std::sync::PoisonError::into_inner))?;
         let mut all = self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let at = all.iter().position(|(_, p, _)| p == path)?;
+        let at = all.iter().position(|(i, p, _)| *i == id && p == path)?;
         Some(all.remove(at).2)
     }
 
     /// Drops a prepared file its import did not take (the call was refused before its handler ran).
     pub(crate) fn discard(&self, id: u64) {
         self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|(i, _, _)| *i != id);
+    }
+
+    /// How many prepared files are kept now.
+    #[cfg(any(test, feature = "test-hooks"))]
+    #[must_use]
+    pub fn held(&self) -> usize {
+        self.entries.lock().unwrap_or_else(std::sync::PoisonError::into_inner).len()
     }
 }
 
@@ -722,4 +745,65 @@ fn merge(changes: Vec<(EntryKey, Vec<tt_model::change::PatchOp>)>) -> Vec<(Entry
         out.entry(k).or_default().extend(ops);
     }
     out.into_iter().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file(n: usize) -> Result<Prepared, CommandError> {
+        let palettes = (0..n).map(|_| PaletteIn { id: None, name: None, styles: Vec::new(), swatches: Vec::new() });
+        Ok(Prepared { palettes: palettes.collect(), textures: BTreeMap::new() })
+    }
+
+    fn count(p: Option<Result<Prepared, CommandError>>) -> Option<usize> {
+        p.map(|r| r.map(|x| x.palettes.len()).unwrap_or(usize::MAX))
+    }
+
+    /// Ruling G-13 item 4: a call takes the file it prepared, never another call's preparation of the same path, and a
+    /// call that prepared nothing (a batch step, a dry run) takes none.
+    #[test]
+    fn a_call_takes_only_the_file_it_prepared() {
+        let kept = PreparedImports::default();
+        let path = PathBuf::from("/p/main.animpal");
+        // Two calls of the same path, prepared with different contents (the file changed between them).
+        let first = kept.put(path.clone(), file(1));
+        let second = kept.put(path.clone(), file(2));
+        // The second reaches the document thread first: it takes its own file, not the older one.
+        kept.select(Some(second));
+        assert_eq!(count(kept.take(&path)), Some(2));
+        assert_eq!(count(kept.take(&path)), None, "taken once");
+        kept.select(None);
+        // A call that prepared nothing takes nothing, though a file of its path is kept.
+        assert_eq!(count(kept.take(&path)), None);
+        kept.select(Some(first));
+        assert_eq!(count(kept.take(Path::new("/p/other.animpal"))), None, "its own number, another path: none");
+        assert_eq!(count(kept.take(&path)), Some(1));
+        kept.select(None);
+        assert_eq!(kept.held(), 0);
+        // A call refused before its handler ran discards its own file and no other.
+        let a = kept.put(path.clone(), file(1));
+        let b = kept.put(path.clone(), file(3));
+        kept.discard(a);
+        assert_eq!(kept.held(), 1);
+        kept.select(Some(b));
+        assert_eq!(count(kept.take(&path)), Some(3));
+    }
+
+    /// Ruling G-13 item 4: at most PREPARED_KEPT files are kept; one more evicts the oldest, whose call then finds none
+    /// (its handler prepares the file on the document thread); no call is refused for the bound.
+    #[test]
+    fn a_ninth_prepared_file_evicts_the_oldest() {
+        let kept = PreparedImports::default();
+        let ids: Vec<u64> =
+            (0..=PREPARED_KEPT).map(|i| kept.put(PathBuf::from(format!("/p/{i}.animpal")), file(i))).collect();
+        assert_eq!(kept.held(), PREPARED_KEPT, "at the bound, one past it evicted one");
+        kept.select(ids.first().copied());
+        assert_eq!(count(kept.take(Path::new("/p/0.animpal"))), None, "the oldest was evicted");
+        for (i, id) in ids.iter().enumerate().skip(1) {
+            kept.select(Some(*id));
+            assert_eq!(count(kept.take(&PathBuf::from(format!("/p/{i}.animpal")))), Some(i), "kept: {i}");
+        }
+        assert_eq!(kept.held(), 0);
+    }
 }

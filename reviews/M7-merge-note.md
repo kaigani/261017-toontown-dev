@@ -15,10 +15,16 @@ Each row names the test, the run and commit, the cause, and the fix. No failure 
 | `c24_oracle_routes::break_apart_leaves_the_line_layer_to_the_oracle_and_makes_one_group_per_glyph` (`check properties (windows-latest)`) | 49349960212 (`f2d4da3a`, a test-only commit) | The runner's first font scan took longer than one call's 20 s wait (E-43). `draw.text.add` answered `command.timeout` (`fontsLoading`). The reviewer's twin of this test failed the same way in M5 (merge note M5, E-79). | This builder test now waits up to 300 s for the font list before its property runs, as the C1.3 job helpers do. The reviewer's twin is unchanged. |
 | `c71_gesture` (`check properties (macos-latest)`, compile) and `c71_palette_file` (`lint (macos-latest)`, clippy) | 49365202531 (`9e33c6bf`) | The binary named its modules through an inline module, `#[path = "../c71/gesture/formula.rs"]` inside `mod c71a_edit_texture`, which resolves from the folder `tests/c71a_edit_texture/`. That folder does not exist. Windows resolves `../` lexically; macOS needs the folder. `c71_palette_file` had the same form; the macOS lint job's clippy stopped on it. | Both binaries name a `mod.rs` (`tests/c71/gesture/mod.rs`, `tests/c71/file/mod.rs`) that declares the modules. Lesson: never name a path through an inline module's folder. |
 
+## Known limits
+
+| Limit | Ruling | Figures |
+|---|---|---|
+| A palette import's document part holds the document: a query from the window or an agent waits for it (its file's read, parse, checks and texture work do not: G-11, built). | G-13 item 3; SI-256 open for the user | about 430 ms at 10,000 swatches; about 3 s at the 65,536 bound (release, median of five, `c71a_file::measure`) |
+
 ## Items for M11
 
 | Item | Ruling | Fixture or measure |
 |---|---|---|
 | `colour.usage.list`'s first call over a large project (157 ms on the performance cores, 262 ms on the efficiency cores) | G-12 | `examples/c71_budgets.rs`, the usage scene (1,000 drawings, 10,000 painted zones) |
-| A bulk palette-add fast path in the model, under the commit oracle's rules, to shorten the import's document part (about 430 ms at 10,000 swatches) | G-11, Q6 (B) unless ruled in | `c71a_file::measure` |
+| A bulk palette-add fast path in the model, under the commit oracle's rules, to shorten the import's document part: at 10,000 swatches 77 ms of staging, 230 ms in the model's general patch path and about 120 ms of commit; about 3 s at the 65,536 bound. Not built in M7. | G-13 item 2 (Q6 (B)) | `c71a_file::measure` |
 | Render in bands, pixel-identical, to lift the 768 MiB offscreen bound | G-10, condition 4 | C7.2a's nesting table |

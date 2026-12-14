@@ -3266,6 +3266,9 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Question:** make them jobs in spec A, or keep them as actions with this window form?
 - **Ruled (G-11):** atomic actions; the document-free work must not hold the document (Q6 asks what it takes);
   both go to the user's spec A list as `job`.
+- **Ruled (G-13):** the document-free work is prepared on the caller's thread (built); the document part's wait (about
+  430 ms at 10,000 swatches, about 3 s at the 65,536 bound) is accepted for M7 as a known limit, and its fast path is
+  M11's. This issue stays open for the user: spec A's kind for both commands.
 
 ## SI-257 — Depth sorting against compositing effect scopes (M7 C7.2a design note 3; interim)
 

@@ -165,7 +165,8 @@ pub fn registry() -> Result<&'static Registry, AssemblyError> {
 }
 
 enum Request {
-    Invoke(Invocation, Sender<(Envelope, bool)>),
+    /// A call, with the number of the palette file it prepared on the caller's thread (ruling G-11, G-13 item 4).
+    Invoke(Invocation, Option<u64>, Sender<(Envelope, bool)>),
     Batch(BatchRequest, Origin, Sender<Envelope>),
     Open(Box<Document>, OpenOptions, Origin, Sender<Envelope>),
     WaitBegin(Invocation, Sender<run::WaitStart>),
@@ -329,6 +330,15 @@ const STOPPED_HINT: &str = concat!(
 
 /// The `details.reason` of a call answered by an engine whose document thread has ended (ruling E-29).
 pub const ENGINE_STOPPED: &str = "engineStopped";
+
+#[cfg(feature = "test-hooks")]
+impl ExecutorHandle {
+    /// The palette files prepared and kept now (ruling G-13 item 4): none once every import has returned.
+    #[must_use]
+    pub fn prepared_imports_held(&self) -> usize {
+        self.imports.held()
+    }
+}
 
 impl ExecutorHandle {
     /// Starts the document thread.
@@ -737,9 +747,9 @@ impl ExecutorHandle {
         // thread, so the document thread answers other calls meanwhile; its handler takes the result.
         let prepared = self.prepare_import(&inv);
         let called = match probe {
-            None => self.call(&what, |r| Request::Invoke(inv, r)),
-            Some(_) if query => self.call_with(&what, |r| Request::Invoke(inv, r), cancelled, Link::Notify),
-            Some(c) => self.call_until(&what, |r| Request::Invoke(inv, r), c),
+            None => self.call(&what, |r| Request::Invoke(inv, prepared, r)),
+            Some(_) if query => self.call_with(&what, |r| Request::Invoke(inv, prepared, r), cancelled, Link::Notify),
+            Some(c) => self.call_until(&what, |r| Request::Invoke(inv, prepared, r), c),
         };
         if let Some(id) = prepared {
             self.imports.discard(id);
@@ -1322,9 +1332,16 @@ fn document_thread(
         // raises the host-only notice once, stops serving (every later call answers `stopped()`, which names the way
         // out) and writes no snapshot of that session.
         let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match req {
-            Request::Invoke(inv, reply) => {
+            Request::Invoke(inv, prepared, reply) => {
                 host::acting(subscribers, &inv.origin, &inv.command, true);
+                // Ruling G-13 item 4: the handler takes the file this call prepared, never another call's.
+                if let Some(s) = core.session() {
+                    s.imports.select(prepared);
+                }
                 let env = core.invoke(&inv);
+                if let Some(s) = core.session() {
+                    s.imports.select(None);
+                }
                 let cached = core.take_served_from_cache();
                 flush(&mut core);
                 host::acting(subscribers, &inv.origin, &inv.command, false);
