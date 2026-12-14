@@ -1180,6 +1180,9 @@ fn break_apart_leaves_the_line_layer_to_the_oracle_and_makes_one_group_per_glyph
     // the line layer is exactly the oracle's (partition, IDs, fills unchanged), and each glyph layer has as many
     // zones as its letter has counters (`H`, `I`, `L`, `T`: none; `O`: one), bounded by that glyph's brush stroke.
     let words = ["HI", "LOT", "TIL", "OH"];
+    // The runner's first font scan can outlast one call's 20 s wait (E-43; run 49349960212, M7 merge note): this test is
+    // about the route, so it waits for the list first, generously.
+    let _ = tt_vector::fonts::ready_within(std::time::Duration::from_secs(300));
     property(b"toontown-m2-c24-oracle-route-brk", (arrangement_strategy(), 0usize..4), |h, (list, which)| {
         let Some((d, layer, old)) = setup(h, list)? else { return Ok(()) };
         let word = words[*which];

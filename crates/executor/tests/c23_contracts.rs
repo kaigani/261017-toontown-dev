@@ -131,9 +131,6 @@ fn cases() -> Vec<(&'static str, Value)> {
             "colour.recolour.apply",
             json!({ "fromColourId": colours[4], "toColourId": colours[0], "scope": "drawing", "drawingIds": [D1], "respectProtected": false }),
         ),
-        // M7 C7.1a: Delete Colour recolouring its uses (Ink, in D1 only) in the same step; locked drawings are skipped
-        // and reported as Replace Colour skips them.
-        ("colour.swatch.delete", json!({ "colourId": colours[4], "replaceWith": colours[0] })),
     ]
 }
 
@@ -179,10 +176,10 @@ const BEFORE_C23: &[&str] = &[
     "draw.textFormat.set",
 ];
 
-/// M7 C7.1's palette mutations change palettes, styles, scene style maps and a project flag, not drawings: their
-/// common contract is `c71_colour`'s `c71a_contract` (dry run, stale revision, rollback, one revision, undo and redo,
-/// save and reopen), whose list this equals. `colour.swatch.delete` recolours drawings with `replaceWith` and has a case
-/// here.
+/// M7 C7.1's palette mutations change palettes, styles, scene style maps and a project flag: their common contract is
+/// `c71_colour`'s `c71a_contract` (dry run, stale revision, rollback, one revision, undo and redo, save and reopen),
+/// whose list this equals. `colour.swatch.delete` with `replaceWith` also recolours drawings through Replace Colour's
+/// handler, whose case is here; its locked-drawing skip is `c71a_swatches`'.
 const PALETTE_MUTATIONS: &[&str] = &[
     "colour.autoColourUpdate.set",
     "colour.palette.create",
@@ -197,6 +194,7 @@ const PALETTE_MUTATIONS: &[&str] = &[
     "colour.style.rename",
     "colour.style.select",
     "colour.swatch.create",
+    "colour.swatch.delete",
     "colour.swatch.move",
     "colour.swatch.set",
     "colour.swatchNames.set",
@@ -319,14 +317,7 @@ fn every_new_mutation_keeps_the_common_contract() {
         let _ = std::fs::remove_dir_all(&dir);
         // Locked drawings are refused (lock and rename act on locked drawings, SI-069; Replace Colour and
         // Reposition All skip and report them).
-        if ![
-            "colour.recolour.apply",
-            "colour.swatch.delete",
-            "draw.lock.set",
-            "draw.drawing.rename",
-            "draw.repositionAll.apply",
-        ]
-        .contains(&cmd)
+        if !["colour.recolour.apply", "draw.lock.set", "draw.drawing.rename", "draw.repositionAll.apply"].contains(&cmd)
         {
             let h3 = fixture();
             for (pc, pp) in prelude(cmd, &colours) {

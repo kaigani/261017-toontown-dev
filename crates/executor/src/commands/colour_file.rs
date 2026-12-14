@@ -407,6 +407,11 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
         palettes.retain(|x| x.name.as_ref().is_some_and(|n| names.contains(n)));
     }
     let doc = cx.document()?.clone();
+    // Skipped palettes are left out before their textures are read, so they list no missing texture.
+    if p.on_id_conflict == OnIdConflict::Skip {
+        palettes
+            .retain(|x| x.id.as_deref().and_then(|g| Id::parse(g).ok()).is_none_or(|id| doc.palette(&id).is_none()));
+    }
     // Every id in use in the project, by kind.
     let mut used: BTreeSet<String> = BTreeSet::new();
     for pal in doc.palettes() {
@@ -521,15 +526,17 @@ pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<Impo
         new_names.used.extend(pal.swatches.iter().filter_map(|s| s.name.clone()));
         let mut first_colour = None;
         for s in &pal.swatches {
+            // Every colour id of the file that is not kept is listed: all of a copy's, and each one in use elsewhere.
             let id = if copy {
                 m::new_id(cx, ObjectType::Swatch)?
             } else {
-                let id = keep_or_new(cx, s.colour_id.as_deref(), &free, ObjectType::Swatch)?;
-                if s.colour_id.as_deref().is_some_and(|c| c != id.as_str()) {
-                    result.re_identified.push(s.colour_id.clone().unwrap_or_default());
-                }
-                id
+                keep_or_new(cx, s.colour_id.as_deref(), &free, ObjectType::Swatch)?
             };
+            if let Some(c) = &s.colour_id
+                && c != id.as_str()
+            {
+                result.re_identified.push(c.clone());
+            }
             used.insert(id.as_str().to_owned());
             let mut values: IndexMap<Id, SwatchValue> = IndexMap::new();
             for (k, v) in &s.values {

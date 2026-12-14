@@ -3471,7 +3471,13 @@
             "to": "Main 2"
           }
         ],
-        "reIdentified": [],
+        "reIdentified": [
+          "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "col_01K742SG06BQ08FCT1TT8DF8MA",
+          "col_01K742SG07AYM2NGPE2YJQJJHV",
+          "col_01K742SG081DHX1EPGV9BJQAQH",
+          "col_01K742SG09H7QE4RRR6XSYYS88"
+        ],
         "missingTextures": [
           "textures/fabric-day.png",
           "textures/fabric-night.png"

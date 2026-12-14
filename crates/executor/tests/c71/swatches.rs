@@ -148,6 +148,25 @@ fn delete_with_and_without_replacement() {
 }
 
 #[test]
+fn delete_with_replacement_skips_a_locked_drawing_and_leaves_its_uses_orphaned() {
+    let h = fixture();
+    let ink = colour_id(&h, &sw("Ink"));
+    let uses = ok(&h, "colour.usage.list", json!({ "colourId": ink }))["uses"].clone();
+    let drawing = uses[0]["drawingId"].as_str().unwrap().to_owned();
+    ok(&h, "draw.lock.set", json!({ "drawingId": drawing, "locked": true }));
+    let before = ok(&h, "draw.drawing.get", json!({ "drawingId": drawing }));
+    let r = ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Ink"), "replaceWith": sw("Skin") }));
+    assert_eq!(r["replaced"], 0, "{r}");
+    assert!(r["orphanedReferences"].as_u64().unwrap() > 0, "{r}");
+    assert_eq!(
+        ok(&h, "draw.drawing.get", json!({ "drawingId": drawing })),
+        before,
+        "a locked drawing is not recoloured"
+    );
+    assert!(ok(&h, "colour.missing.list", json!({})).to_string().contains(&ink), "its uses are orphaned");
+}
+
+#[test]
 fn move_is_bounded_not_clamped() {
     let h = fixture();
     let r = ok(&h, "colour.swatch.move", json!({ "colourId": sw("Ink"), "index": 0 }));

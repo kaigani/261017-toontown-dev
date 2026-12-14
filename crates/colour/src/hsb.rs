@@ -77,7 +77,7 @@ pub fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
 }
 
 /// A real channel value rounded to the nearest integer (ties away from zero) and clamped to 0–255. The value is
-/// first snapped to a multiple of 10⁻⁶, so a value whose exact form is a tie is not decided by floating-point error:
+/// first snapped to a multiple of 1e-6, so a value whose exact form is a tie is not decided by floating-point error:
 /// grey 128 at brightness −50 is exactly 0.5 and gives 1, whichever way the last bit of `0.49999…` fell.
 #[must_use]
 pub fn channel(v: f64) -> u8 {

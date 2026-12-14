@@ -77,6 +77,7 @@ pub const PALETTE_MUTATIONS: &[&str] = &[
     "colour.style.rename",
     "colour.style.select",
     "colour.swatch.create",
+    "colour.swatch.delete",
     "colour.swatch.move",
     "colour.swatch.set",
     "colour.swatchNames.set",

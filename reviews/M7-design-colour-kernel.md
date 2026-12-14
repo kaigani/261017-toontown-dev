@@ -379,9 +379,12 @@ and, for a bound, `limit`, `maximum` and `actual`:
   canvas back ends. Design note 3 states that cache's bound and eviction, and G-7 (a): a texture past the device's
   largest texture side (read from the device) is drawn downscaled in the view, with the tolerance stated in its
   row; the final renderer uses the full image.
-- **A test** renders five 4,096-square textures with the bound lowered through the test hook
-  (`hooks::set_held_texture_bound`): at exactly the five textures' bytes the picture equals the unbounded render, and
-  one byte less refuses with `limit.exceeded` and nothing drawn.
+- **A test** (`c71_palette_file::c71a_file::textures`) lowers the bound through the test hook
+  (`hooks::set_held_texture_bound`) instead of decoding 4,096-square textures, because the rule is the same at any
+  size. D1's Ink (a line and a text) and Skin are replaced by two 32 x 32 textures, so one texture is used twice and is
+  counted once. At exactly the two textures' bytes the picture equals the unbounded render. One byte less refuses with
+  `limit.exceeded` (`limit`, `held` 4,096, `next` 4,096) and draws nothing. A control shows that the textures are in
+  the picture. (As built; not a stop, F-69.)
 
 ## 7. Enablement and prechecks
 
