@@ -3201,6 +3201,46 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   Should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone
   first moves? **Interim:** as built (dates from C6.3a). Design note 12 §13, known limits.
 
+## SI-250 — One current colour or three (M7 C7.1 plan §11; interim, not a stop)
+
+- **Sections:** 03 line 206 (a swatch click makes it "the **current colour** for brush, pencil, line, rectangle,
+  ellipse, polyline, text and the paint tools"); line 216 (§2.4: "exactly one current colour ID per open project").
+- **Problem:** the M7 brief's interface conventions speak of three current colours (line, pencil, fill) with a link
+  toggle, built in M4. 03 has one current colour, and M2/M4 built one (`colour.current.set`, the session's current
+  colour, persisted as `currentColourId`); no link toggle exists in the code or in spec A.
+- **Interim decision (built on the proposal, ruling F-69):** one current colour, as 03 and the code have it. The Colour
+  panel and the colour editor read and set that one state; there is no second copy.
+- **Question:** is a three-colour model with a link toggle wanted? If so it needs spec A commands (or new parameters
+  on `colour.current.set` / `colour.current.get`) that the user would add.
+
+## SI-251 — Sizes 03 leaves unbounded (M7 C7.1 plan §7; interim)
+
+- **Sections:** 03 line 90 (a gradient has "2 … n stops"); line 407 ("There is no maximum number of swatches per
+  palette"); §5.2 and §6.6 (texture images, no stated size); §3.6 and §12 (imports).
+- **Problem:** the standing rule F-127 asks every size an argument can drive to have a stated bound and a refusal
+  with a code. 03 states none of these.
+- **Interim decision:**
+  - gradient stops: 2 to 256 per value;
+  - texture images: the bitmap import limits already in force (16,384 pixels a side, 64 megapixels, 256 MB a file);
+  - at most 65,536 swatches carried by one `colour.palette.set` or one imported palette;
+  - at most 1,024 palettes in one import.
+  Each is refused with `colour.invalidValue`, and its details name the limit, the maximum and the actual value. A
+  palette can still grow past 65,536 swatches one `colour.swatch.create` at a time, so 03 line 407 holds.
+- **Question:** should 03 state these bounds, or others?
+
+## SI-252 — `colour.editor.close {commit}` and the editor's pending edit (M7 C7.1 plan §4; interim)
+
+- **Sections:** 03 §6.3 (the live edit is committed as one "Edit Colour" step when the editor re-targets or closes);
+  §6.5 ("agents do not drive the editor"); §16.3 (`colour.editor.close` "committing or discarding the pending edit",
+  `commit: bool = true`).
+- **Problem:** an agent can close the editor and choose to commit or discard, so the pending edit must be state the
+  kernel can reach; yet the agent cannot change the pending value itself.
+- **Interim decision:** the kernel keeps the editor's target and its pending value as window state (not document
+  state, no undo). The window reports the pending value while the person drags. `colour.editor.close` commits it with
+  one `colour.swatch.set` ("Edit Colour") or discards it, by whichever client it is sent. Design note
+  `reviews/M7-design-colour-kernel.md`.
+- **Question:** none unless the user wants agents unable to commit a person's pending edit.
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
