@@ -1,0 +1,40 @@
+[
+  {
+    "check": "the Camera view draws the skin with its metrics",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-33 control: 300 frames of the webview's cadence on the start screen",
+    "ok": true,
+    "detail": {
+      "n": 300,
+      "p50": 16.7,
+      "p95": 16.9,
+      "max": 17.3
+    }
+  },
+  {
+    "check": "playback: at least 100 frames measured",
+    "ok": true,
+    "detail": 300
+  },
+  {
+    "check": "playback: every measured frame was drawn while playing (the intervals span less than the play time)",
+    "ok": true,
+    "detail": {
+      "intervalsMs": 5000.0,
+      "playedMs": 15079.6
+    }
+  },
+  {
+    "check": "playback: work per frame p95 <= 8.0 ms (plan \u00a712)",
+    "ok": true,
+    "detail": 2.1
+  },
+  {
+    "check": "playback: at most 1% of intervals over twice the control's median",
+    "ok": true,
+    "detail": 0.0
+  }
+]

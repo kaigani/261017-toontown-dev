@@ -1,0 +1,361 @@
+{
+  "kind": "toontown.c63b.alt-menu",
+  "when": "2026-12-13T14:51:16",
+  "checks": [
+    {
+      "name": "1. Alt alone wakes the menu bar (the baseline)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "2. the Bone creator's drag makes the skeleton's first bone",
+      "ok": true,
+      "detail": [
+        {
+          "id": "el_01K7JJN803NQRS6GZYPW0FQBT0",
+          "name": "Bone 1",
+          "parentBoneId": null,
+          "rest": {
+            "x": -0.003125,
+            "y": -0.2875,
+            "rotation": 64.94902218355712,
+            "length": 0.6347058866120591
+          },
+          "current": {
+            "x": -0.003125,
+            "y": -0.2875,
+            "rotation": 64.94902218355712,
+            "length": 0.6347058866120591,
+            "rootWorld": {
+              "x": -0.003125,
+              "y": -0.2875
+            },
+            "tipWorld": {
+              "x": 0.26562500000000006,
+              "y": 0.2875
+            }
+          },
+          "influence": {
+            "type": "infinite",
+            "lengthRadius": 0.4760294149590443,
+            "widthRadius": 0.22214706031422066,
+            "region": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. the Alt drag makes a freestanding bone",
+      "ok": true,
+      "detail": [
+        {
+          "id": "el_01K7JJN803NQRS6GZYPW0FQBT0",
+          "name": "Bone 1",
+          "parentBoneId": null,
+          "rest": {
+            "x": -0.003125,
+            "y": -0.2875,
+            "rotation": 64.94902218355712,
+            "length": 0.6347058866120591
+          },
+          "current": {
+            "x": -0.003125,
+            "y": -0.2875,
+            "rotation": 64.94902218355712,
+            "length": 0.6347058866120591,
+            "rootWorld": {
+              "x": -0.003125,
+              "y": -0.2875
+            },
+            "tipWorld": {
+              "x": 0.26562500000000006,
+              "y": 0.2875
+            }
+          },
+          "influence": {
+            "type": "infinite",
+            "lengthRadius": 0.4760294149590443,
+            "widthRadius": 0.22214706031422066,
+            "region": null
+          }
+        },
+        {
+          "id": "el_01K7JJN800Q47KKA1TPDB994E5",
+          "name": "Bone 2",
+          "parentBoneId": null,
+          "rest": {
+            "x": -1.078125,
+            "y": -0.2875,
+            "rotation": 121.93068210371783,
+            "length": 0.5081369156044461
+          },
+          "current": {
+            "x": -1.078125,
+            "y": -0.2875,
+            "rotation": 121.93068210371783,
+            "length": 0.5081369156044461,
+            "rootWorld": {
+              "x": -1.078125,
+              "y": -0.2875
+            },
+            "tipWorld": {
+              "x": -1.346875,
+              "y": 0.14374999999999993
+            }
+          },
+          "influence": {
+            "type": "infinite",
+            "lengthRadius": 0.3811026867033346,
+            "widthRadius": 0.17784792046155612,
+            "region": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. after the Alt drag the menu bar stays asleep",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "4. Alt alone #1 after the Alt drag wakes the menu bar",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "4. Alt alone #2 after the Alt drag wakes the menu bar",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "4. Alt alone #3 after the Alt drag wakes the menu bar",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "5. after a second Alt drag the menu bar stays asleep and Shift+R reaches the view (Rotate)",
+      "ok": true,
+      "detail": {
+        "asleep": true,
+        "tool": "rotate"
+      }
+    },
+    {
+      "name": "every Alt key-up reaches the page unprevented",
+      "ok": true,
+      "detail": [
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step": "focus",
+      "menuAwake": false,
+      "keys": []
+    },
+    {
+      "step": "Alt alone",
+      "menuAwake": true,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Escape",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "plain drag",
+      "menuAwake": false,
+      "keys": []
+    },
+    {
+      "step": "Alt drag",
+      "menuAwake": false,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "Alt alone #1",
+      "menuAwake": true,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Escape",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "Alt alone #2",
+      "menuAwake": true,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Escape",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "Alt alone #3",
+      "menuAwake": true,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Escape",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "second Alt drag",
+      "menuAwake": false,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Alt",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    },
+    {
+      "step": "Shift+R",
+      "menuAwake": false,
+      "keys": [
+        {
+          "type": "keydown",
+          "key": "Shift",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keydown",
+          "key": "R",
+          "repeat": false,
+          "prevented": true
+        },
+        {
+          "type": "keyup",
+          "key": "R",
+          "repeat": false,
+          "prevented": false
+        },
+        {
+          "type": "keyup",
+          "key": "Shift",
+          "repeat": false,
+          "prevented": false
+        }
+      ]
+    }
+  ],
+  "pass": true
+}

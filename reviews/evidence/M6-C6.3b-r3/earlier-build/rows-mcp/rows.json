@@ -1,0 +1,4385 @@
+[
+  {
+    "name": "Camera view context menu (scene tool) \u203a Bone Envelopes",
+    "spec": "spec/05_scene_planning.md:1226; 05 \u00a73.2 lines 326-328; design note 4 \u00a73.5",
+    "ok": true,
+    "notRun": "the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself"
+  },
+  {
+    "name": "Camera view context menu (scene tool) \u203a Select Skeleton Root",
+    "spec": "spec/05_scene_planning.md:1293; 05 \u00a713.1; design note 13 \u00a77",
+    "ok": true,
+    "notRun": "the item's reference is completed by the menu the person opens (the scene view's selection, or a toggle's next state, O-10); an agent names the targets or the state in the command itself"
+  },
+  {
+    "name": "Camera view \u203a Bone creator: a drag chains a new bone to the selected one",
+    "spec": "spec/05_scene_planning.md:1295; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneCreate",
+      "<function build_and_run.<locals>.created_chained at 0x0000022EB3FD6D40>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.23
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.42
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.create",
+            "params": {
+              "skeletonId": "el_01K7JJN8005JN2T86KY8BFZ276",
+              "parentBoneId": "el_01K7JJN800PEC5JETAQY995QN7",
+              "tip": {
+                "x": 2.3749999999999996,
+                "y": 0.43750000000000006
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneCreate",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 744.9999999999999,
+              "y": 191.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 751.2499999999999,
+              "y": 186.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 757.4999999999999,
+              "y": 181.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 763.7499999999999,
+              "y": 176.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 769.9999999999999,
+              "y": 171.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 776.2499999999999,
+              "y": 166.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 782.4999999999999,
+              "y": 161.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 788.7499999999999,
+              "y": 156.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 794.9999999999999,
+              "y": 151.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneCreate"
+              }
+            },
+            {
+              "commandId": "anim.bone.create",
+              "params": {
+                "skeletonId": "el_01K7JJN8005JN2T86KY8BFZ276",
+                "parentBoneId": "el_01K7JJN800PEC5JETAQY995QN7",
+                "tip": {
+                  "x": 2.3749999999999996,
+                  "y": 0.43750000000000006
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800ES3TX1KAZTT2HQ0J\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800ES3TX1KAZTT2HQ0J\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800KNPWDCQRWR10JBYS\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800KNPWDCQRWR10JBYS\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800PEC5JETAQY995QN7\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800PEC5JETAQY995QN7\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800KNPWDCQRWR10JBYS\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800KNPWDCQRWR10JBYS": null,
+            "el_01K7JJN800PEC5JETAQY995QN7": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "el_01K7JJN800ES3TX1KAZTT2HQ0J": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800PEC5JETAQY995QN7",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneCreate"
+        },
+        "after": {
+          "count": 4,
+          "bones": "{\"el_01K7JJN8008GTH78ZZ4XZW2Y3J\": {\"current\": {\"length\": 0.5762215285808052, \"rootWorld\": {\"x\": 2.0, \"y\": 0.0}, \"rotation\": 49.39870535499558, \"tipWorld\": {\"x\": 2.3749999999999996, \"y\": 0.4375000000000001}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8008GTH78ZZ4XZW2Y3J\", \"influence\": {\"lengthRadius\": 0.4321661464356039, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.2016775350032818}, \"name\": \"Bone 4\", \"parentBoneId\": \"el_01K7JJN800PEC5JETAQY995QN7\", \"rest\": {\"length\": 0.5762215285808052, \"rotation\": 49.39870535499558, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800ES3TX1KAZTT2HQ0J\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800ES3TX1KAZTT2HQ0J\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800KNPWDCQRWR10JBYS\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800KNPWDCQRWR10JBYS\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800PEC5JETAQY995QN7\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800PEC5JETAQY995QN7\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800KNPWDCQRWR10JBYS\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800KNPWDCQRWR10JBYS": null,
+            "el_01K7JJN800PEC5JETAQY995QN7": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "el_01K7JJN8008GTH78ZZ4XZW2Y3J": "el_01K7JJN800PEC5JETAQY995QN7",
+            "el_01K7JJN800ES3TX1KAZTT2HQ0J": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800PEC5JETAQY995QN7",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800KNPWDCQRWR10JBYS",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneCreate"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone creator with Alt (the new-chain modifier, SI-246): a freestanding bone at the press",
+    "spec": "spec/05_scene_planning.md:1295; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneCreate",
+      "<function build_and_run.<locals>.created_free at 0x0000022EB3FD6DE0>",
+      [
+        "alt"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.71
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.48
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.create",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.create",
+            "params": {
+              "skeletonId": "el_01K7JJN800FMP8BTVZZQQRY8FH",
+              "root": {
+                "x": 0.5,
+                "y": -0.5
+              },
+              "tip": {
+                "x": 0.875,
+                "y": -0.25
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneCreate",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 495,
+              "y": 301.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 502.5,
+              "y": 296.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 510,
+              "y": 291.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 517.5,
+              "y": 286.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 525,
+              "y": 281.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 532.5,
+              "y": 276.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 540,
+              "y": 271.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "move",
+              "x": 547.5,
+              "y": 266.5,
+              "modifiers": [
+                "alt"
+              ]
+            },
+            {
+              "type": "up",
+              "x": 555,
+              "y": 261.5,
+              "modifiers": [
+                "alt"
+              ]
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneCreate"
+              }
+            },
+            {
+              "commandId": "anim.bone.create",
+              "params": {
+                "skeletonId": "el_01K7JJN800FMP8BTVZZQQRY8FH",
+                "root": {
+                  "x": 0.5,
+                  "y": -0.5
+                },
+                "tip": {
+                  "x": 0.875,
+                  "y": -0.25
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Create Bone",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800CZ0QWD5CM65E1V7G\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800CZ0QWD5CM65E1V7G\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800P38BH20V3SJMBWV5\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800P38BH20V3SJMBWV5\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800S14J84Y29N55PKQQ\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800S14J84Y29N55PKQQ\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800CZ0QWD5CM65E1V7G\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800CZ0QWD5CM65E1V7G": null,
+            "el_01K7JJN800S14J84Y29N55PKQQ": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "el_01K7JJN800P38BH20V3SJMBWV5": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800S14J84Y29N55PKQQ",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneCreate"
+        },
+        "after": {
+          "count": 4,
+          "bones": "{\"el_01K7JJN800CZ0QWD5CM65E1V7G\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800CZ0QWD5CM65E1V7G\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800GM2JKH8517N3HD7B\": {\"current\": {\"length\": 0.45069390943299864, \"rootWorld\": {\"x\": 0.5, \"y\": -0.5}, \"rotation\": 33.690067525979785, \"tipWorld\": {\"x\": 0.875, \"y\": -0.25000000000000006}, \"x\": 0.5, \"y\": -0.5}, \"id\": \"el_01K7JJN800GM2JKH8517N3HD7B\", \"influence\": {\"lengthRadius\": 0.33802043207474897, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.15774286830154952}, \"name\": \"Bone 4\", \"parentBoneId\": null, \"rest\": {\"length\": 0.45069390943299864, \"rotation\": 33.690067525979785, \"x\": 0.5, \"y\": -0.5}}, \"el_01K7JJN800P38BH20V3SJMBWV5\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800P38BH20V3SJMBWV5\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800S14J84Y29N55PKQQ\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800S14J84Y29N55PKQQ\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800CZ0QWD5CM65E1V7G\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800CZ0QWD5CM65E1V7G": null,
+            "el_01K7JJN800S14J84Y29N55PKQQ": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "el_01K7JJN800P38BH20V3SJMBWV5": null,
+            "el_01K7JJN800GM2JKH8517N3HD7B": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800S14J84Y29N55PKQQ",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800CZ0QWD5CM65E1V7G",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneCreate"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone setup: the tip handle's drag sets the rest length and rotation",
+    "spec": "spec/05_scene_planning.md:1297; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneSetup",
+      "<function build_and_run.<locals>.setup_tip at 0x0000022EB3FD6E80>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.6
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.49
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.rest.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.rest.set",
+            "params": {
+              "boneId": "el_01K7JJN8009NHVTQWTDHR2SX6B",
+              "rotation": 6.519801751656986,
+              "length": 2.201739369226067
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneSetup",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 735,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 738.75,
+              "y": 216.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 742.5,
+              "y": 211.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 746.25,
+              "y": 206.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 750,
+              "y": 201.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 753.75,
+              "y": 196.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 757.5,
+              "y": 191.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 761.25,
+              "y": 186.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 765,
+              "y": 181.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneSetup"
+              }
+            },
+            {
+              "commandId": "anim.bone.rest.set",
+              "params": {
+                "boneId": "el_01K7JJN8009NHVTQWTDHR2SX6B",
+                "rotation": 6.519801751656986,
+                "length": 2.201739369226067
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Set Bone Rest",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Set Bone Rest",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8009NHVTQWTDHR2SX6B\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8009NHVTQWTDHR2SX6B\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800HBGRHHT5DQK574AR\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800HBGRHHT5DQK574AR\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800HBGRHHT5DQK574AR\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800JMTY18XCZ39GZSZH\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800JMTY18XCZ39GZSZH\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN800HBGRHHT5DQK574AR": null,
+            "el_01K7JJN8009NHVTQWTDHR2SX6B": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "el_01K7JJN800JMTY18XCZ39GZSZH": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8009NHVTQWTDHR2SX6B",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneSetup"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8009NHVTQWTDHR2SX6B\": {\"current\": {\"length\": 2.201739369226067, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 6.519801751656986, \"tipWorld\": {\"x\": 2.1875, \"y\": 0.24999999999999997}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8009NHVTQWTDHR2SX6B\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800HBGRHHT5DQK574AR\", \"rest\": {\"length\": 2.201739369226067, \"rotation\": 6.519801751656986, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800HBGRHHT5DQK574AR\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800HBGRHHT5DQK574AR\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800JMTY18XCZ39GZSZH\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800JMTY18XCZ39GZSZH\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN800HBGRHHT5DQK574AR": null,
+            "el_01K7JJN8009NHVTQWTDHR2SX6B": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "el_01K7JJN800JMTY18XCZ39GZSZH": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8009NHVTQWTDHR2SX6B",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 6.519801751656986,
+              "length": 2.201739369226067
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 6.519801751656986,
+              "length": 2.201739369226067,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.1875,
+                "y": 0.24999999999999997
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800HBGRHHT5DQK574AR",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneSetup"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone manipulator: the body's drag keys the rotation at the current frame",
+    "spec": "spec/05_scene_planning.md:1298; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneManipulate",
+      "<function build_and_run.<locals>.manipulate_body at 0x0000022EB3FD6F20>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.72
+      ],
+      [
+        "0.stateBefore",
+        0.02
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.45
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.pose.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.pose.set",
+            "params": {
+              "frame": 1,
+              "bones": [
+                {
+                  "boneId": "el_01K7JJN800WR66T7MXDEJ2TKSA",
+                  "rotation": 14.596575525494181
+                }
+              ],
+              "rotationSpace": "skeleton"
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneManipulate",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 606.9999999999999,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 215.25,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 209,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 202.75,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 196.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 190.25,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 177.75,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 606.9999999999999,
+              "y": 171.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneManipulate"
+              }
+            },
+            {
+              "commandId": "anim.bone.pose.set",
+              "params": {
+                "frame": 1,
+                "bones": [
+                  {
+                    "boneId": "el_01K7JJN800WR66T7MXDEJ2TKSA",
+                    "rotation": 14.596575525494181
+                  }
+                ],
+                "rotationSpace": "skeleton"
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Pose Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Pose Bones",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800AVNA5BWH6HSZ073Z\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800AVNA5BWH6HSZ073Z\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800RPQJ3NZGW79HDKC3\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800RPQJ3NZGW79HDKC3\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800WR66T7MXDEJ2TKSA\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800WR66T7MXDEJ2TKSA\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800RPQJ3NZGW79HDKC3\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800RPQJ3NZGW79HDKC3": null,
+            "el_01K7JJN800WR66T7MXDEJ2TKSA": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "el_01K7JJN800AVNA5BWH6HSZ073Z": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800WR66T7MXDEJ2TKSA",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneManipulate"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800AVNA5BWH6HSZ073Z\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800AVNA5BWH6HSZ073Z\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800RPQJ3NZGW79HDKC3\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800RPQJ3NZGW79HDKC3\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800WR66T7MXDEJ2TKSA\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 14.596575525494181, \"tipWorld\": {\"x\": 1.9354484690489353, \"y\": 0.5040230388148271}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800WR66T7MXDEJ2TKSA\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800RPQJ3NZGW79HDKC3\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800RPQJ3NZGW79HDKC3": null,
+            "el_01K7JJN800WR66T7MXDEJ2TKSA": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "el_01K7JJN800AVNA5BWH6HSZ073Z": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800WR66T7MXDEJ2TKSA",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 14.596575525494181,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 1.9354484690489353,
+                "y": 0.5040230388148271
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800RPQJ3NZGW79HDKC3",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneManipulate"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Natural movement (inverse): the tip's drag turns the chain",
+    "spec": "spec/05_scene_planning.md:1299; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneInverse",
+      "<function build_and_run.<locals>.inverse_tip at 0x0000022EB3FD6FC0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.6
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.51
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.reach.apply",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.reach.apply",
+            "params": {
+              "boneId": "el_01K7JJN8000Y8MZ4Y9ZZAYDV15",
+              "frame": 1,
+              "mode": "ik",
+              "target": {
+                "x": 1.8124999999999993,
+                "y": 0.375
+              }
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneInverse",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 734.9999999999999,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 731.2499999999999,
+              "y": 214,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 727.4999999999999,
+              "y": 206.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 723.7499999999999,
+              "y": 199,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 719.9999999999999,
+              "y": 191.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 716.2499999999999,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 712.4999999999999,
+              "y": 176.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 708.7499999999999,
+              "y": 169,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 704.9999999999999,
+              "y": 161.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneInverse"
+              }
+            },
+            {
+              "commandId": "anim.bone.reach.apply",
+              "params": {
+                "boneId": "el_01K7JJN8000Y8MZ4Y9ZZAYDV15",
+                "frame": 1,
+                "mode": "ik",
+                "target": {
+                  "x": 1.8124999999999993,
+                  "y": 0.375
+                }
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8000Y8MZ4Y9ZZAYDV15\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8000Y8MZ4Y9ZZAYDV15\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800PX6Y7YE53K5R6WMT\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN8004VFCRB0ZSHE1V6HX\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN8004VFCRB0ZSHE1V6HX\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800PX6Y7YE53K5R6WMT\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800PX6Y7YE53K5R6WMT\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800PX6Y7YE53K5R6WMT": null,
+            "el_01K7JJN8000Y8MZ4Y9ZZAYDV15": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "el_01K7JJN8004VFCRB0ZSHE1V6HX": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8000Y8MZ4Y9ZZAYDV15",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneInverse"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8000Y8MZ4Y9ZZAYDV15\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -0.008761647156708463, \"y\": -0.1870021982917173}, \"rotation\": 21.965271389599426, \"tipWorld\": {\"x\": 1.9078813448789558, \"y\": 0.38438177162743936}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8000Y8MZ4Y9ZZAYDV15\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800PX6Y7YE53K5R6WMT\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN8004VFCRB0ZSHE1V6HX\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN8004VFCRB0ZSHE1V6HX\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800PX6Y7YE53K5R6WMT\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": -5.365055104672867, \"tipWorld\": {\"x\": -0.008761647156708463, \"y\": -0.1870021982917173}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800PX6Y7YE53K5R6WMT\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800PX6Y7YE53K5R6WMT": null,
+            "el_01K7JJN8000Y8MZ4Y9ZZAYDV15": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "el_01K7JJN8004VFCRB0ZSHE1V6HX": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8000Y8MZ4Y9ZZAYDV15",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 21.965271389599426,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -0.008761647156708463,
+                "y": -0.1870021982917173
+              },
+              "tipWorld": {
+                "x": 1.9078813448789558,
+                "y": 0.38438177162743936
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800PX6Y7YE53K5R6WMT",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": -5.365055104672867,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": -0.008761647156708463,
+                "y": -0.1870021982917173
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneInverse"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Natural movement (forward): the body's drag turns the bone and its child",
+    "spec": "spec/05_scene_planning.md:1299; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneForward",
+      "<function build_and_run.<locals>.forward_body at 0x0000022EB3FD7060>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.7
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.47
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.reach.apply",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.reach.apply",
+            "params": {
+              "boneId": "el_01K7JJN800Y1EPA21MQN68R33E",
+              "frame": 1,
+              "mode": "fk",
+              "rotationDelta": 11.768288932020646
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneForward",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999985,
+            0,
+            0,
+            -1.5999999999999999,
+            95,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 287,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 216.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 211.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 206.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 201.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 196.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 191.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 287,
+              "y": 186.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 287,
+              "y": 181.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneForward"
+              }
+            },
+            {
+              "commandId": "anim.bone.reach.apply",
+              "params": {
+                "boneId": "el_01K7JJN800Y1EPA21MQN68R33E",
+                "frame": 1,
+                "mode": "fk",
+                "rotationDelta": 11.768288932020646
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Move Bones",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800AWCFEBZFRV9R9S7C\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800AWCFEBZFRV9R9S7C\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800SBPG7WF7KBKTRJYK\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800SBPG7WF7KBKTRJYK\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800Y1EPA21MQN68R33E\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800Y1EPA21MQN68R33E\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800Y1EPA21MQN68R33E\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800Y1EPA21MQN68R33E": null,
+            "el_01K7JJN800SBPG7WF7KBKTRJYK": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "el_01K7JJN800AWCFEBZFRV9R9S7C": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800SBPG7WF7KBKTRJYK",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneForward"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800AWCFEBZFRV9R9S7C\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800AWCFEBZFRV9R9S7C\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800SBPG7WF7KBKTRJYK\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -0.042039160524790065, \"y\": 0.4079085082240021}, \"rotation\": -5.884144466010323, \"tipWorld\": {\"x\": 1.9474232893533698, \"y\": 0.6129430431804097}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800SBPG7WF7KBKTRJYK\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800Y1EPA21MQN68R33E\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800Y1EPA21MQN68R33E\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 11.768288932020646, \"tipWorld\": {\"x\": -0.042039160524790065, \"y\": 0.4079085082240021}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800Y1EPA21MQN68R33E\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800Y1EPA21MQN68R33E": null,
+            "el_01K7JJN800SBPG7WF7KBKTRJYK": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "el_01K7JJN800AWCFEBZFRV9R9S7C": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800SBPG7WF7KBKTRJYK",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": -5.884144466010323,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -0.042039160524790065,
+                "y": 0.4079085082240021
+              },
+              "tipWorld": {
+                "x": 1.9474232893533698,
+                "y": 0.6129430431804097
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800Y1EPA21MQN68R33E",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 11.768288932020646,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": -0.042039160524790065,
+                "y": 0.4079085082240021
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneForward"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone influence: the zone's length handle's drag sets the length radius",
+    "spec": "spec/05_scene_planning.md:1300; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneInfluence",
+      "<function build_and_run.<locals>.zone_length at 0x0000022EB3FD7100>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.83
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.56
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.influence.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.influence.set",
+            "params": {
+              "boneId": "el_01K7JJN800R7BR2J391N1JET54",
+              "lengthRadius": 1.6875
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneInfluence",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999985,
+            0,
+            0,
+            -1.5999999999999999,
+            95,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 495,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 498.75,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 502.5,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 506.25,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 510,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 513.75,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 517.5,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 521.25,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 525,
+              "y": 221.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneInfluence"
+              }
+            },
+            {
+              "commandId": "anim.bone.influence.set",
+              "params": {
+                "boneId": "el_01K7JJN800R7BR2J391N1JET54",
+                "lengthRadius": 1.6875
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Set Bone Influence",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Set Bone Influence",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800468R5YW5V2YWEM6X\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800468R5YW5V2YWEM6X\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN8007MA7RQQCV3KXJB13\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8007MA7RQQCV3KXJB13\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800R7BR2J391N1JET54\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800R7BR2J391N1JET54\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800R7BR2J391N1JET54\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"elliptical\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800R7BR2J391N1JET54": null,
+            "el_01K7JJN8007MA7RQQCV3KXJB13": "el_01K7JJN800R7BR2J391N1JET54",
+            "el_01K7JJN800468R5YW5V2YWEM6X": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8007MA7RQQCV3KXJB13",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800R7BR2J391N1JET54",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800R7BR2J391N1JET54",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "elliptical",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneInfluence"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800468R5YW5V2YWEM6X\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800468R5YW5V2YWEM6X\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN8007MA7RQQCV3KXJB13\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8007MA7RQQCV3KXJB13\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800R7BR2J391N1JET54\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800R7BR2J391N1JET54\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800R7BR2J391N1JET54\", \"influence\": {\"lengthRadius\": 1.6875, \"region\": null, \"type\": \"elliptical\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800R7BR2J391N1JET54": null,
+            "el_01K7JJN8007MA7RQQCV3KXJB13": "el_01K7JJN800R7BR2J391N1JET54",
+            "el_01K7JJN800468R5YW5V2YWEM6X": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8007MA7RQQCV3KXJB13",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800R7BR2J391N1JET54",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800R7BR2J391N1JET54",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "elliptical",
+              "lengthRadius": 1.6875,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneInfluence"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone parent: a drag from Leg onto Arm chains Leg to Arm",
+    "spec": "spec/05_scene_planning.md:1301; 05 \u00a713.4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneParent",
+      "<function build_and_run.<locals>.parent_drag at 0x0000022EB3FD71A0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.72
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.48
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "anim.bone.parent.set",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.bone.parent.set",
+            "params": {
+              "boneId": "el_01K7JJN800TCST6MKHQ2W5HZQ0",
+              "parentBoneId": "el_01K7JJN800KTGP6TB744B23HZ7"
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneParent",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 415,
+              "y": 365.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 395,
+              "y": 347.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 375,
+              "y": 329.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 355,
+              "y": 311.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 335,
+              "y": 293.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 315,
+              "y": 275.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 295,
+              "y": 257.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 275,
+              "y": 239.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 255,
+              "y": 221.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneParent"
+              }
+            },
+            {
+              "commandId": "anim.bone.parent.set",
+              "params": {
+                "boneId": "el_01K7JJN800TCST6MKHQ2W5HZQ0",
+                "parentBoneId": "el_01K7JJN800KTGP6TB744B23HZ7"
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [
+          [
+            "Re-parent Bone",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Re-parent Bone",
+            "agent"
+          ]
+        ],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8001DHJA2PR2JNPFKH4\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8001DHJA2PR2JNPFKH4\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800KTGP6TB744B23HZ7\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800KTGP6TB744B23HZ7\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800KTGP6TB744B23HZ7\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800TCST6MKHQ2W5HZQ0\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800TCST6MKHQ2W5HZQ0\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN800KTGP6TB744B23HZ7": null,
+            "el_01K7JJN8001DHJA2PR2JNPFKH4": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "el_01K7JJN800TCST6MKHQ2W5HZQ0": null
+          },
+          "hand": {
+            "id": "el_01K7JJN8001DHJA2PR2JNPFKH4",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneParent"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN8001DHJA2PR2JNPFKH4\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN8001DHJA2PR2JNPFKH4\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800KTGP6TB744B23HZ7\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800KTGP6TB744B23HZ7\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800KTGP6TB744B23HZ7\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800TCST6MKHQ2W5HZQ0\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.8}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800TCST6MKHQ2W5HZQ0\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": \"el_01K7JJN800KTGP6TB744B23HZ7\", \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN800KTGP6TB744B23HZ7": null,
+            "el_01K7JJN8001DHJA2PR2JNPFKH4": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "el_01K7JJN800TCST6MKHQ2W5HZQ0": "el_01K7JJN800KTGP6TB744B23HZ7"
+          },
+          "hand": {
+            "id": "el_01K7JJN8001DHJA2PR2JNPFKH4",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800KTGP6TB744B23HZ7",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneParent"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a after an Alt drag with the Bone creator the next key reaches the view (Shift+R chooses Rotate; the menu bar stays asleep)",
+    "spec": "spec/05_scene_planning.md:1217; 05 \u00a713.4 (the new-chain modifier); rulings F-113, SI-246; design note 13 \u00a72",
+    "ok": true,
+    "notRun": "the native menu bar's wake on Alt's release is the operating system's, which only real keys reach"
+  },
+  {
+    "name": "Camera view \u203a a bone tool's click selects the bone in the Timeline, makes it current and shows its page (F-138 item 2)",
+    "spec": "spec/04_timeline_xsheet.md:1396; 05 line 396; ruling F-138 item 2; design note 2 \u00a76",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneManipulate",
+      "<function build_and_run.<locals>.leg_click at 0x0000022EB3D48AE0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.78
+      ],
+      [
+        "0.stateBefore",
+        0.08
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.55
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.04
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": {
+          "command": "element.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "element.select",
+            "params": {
+              "elementIds": [
+                "el_01K7JJN800WX2EM4YQSFBTE3QV"
+              ],
+              "mode": "replace"
+            }
+          },
+          {
+            "command": "element.current.set",
+            "params": {
+              "elementId": "el_01K7JJN800WX2EM4YQSFBTE3QV"
+            }
+          },
+          {
+            "command": "edit.selection.set",
+            "params": {
+              "context": "staging",
+              "ids": [
+                "el_01K7JJN800WX2EM4YQSFBTE3QV"
+              ],
+              "mode": "replace"
+            }
+          }
+        ],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneManipulate",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 415,
+              "y": 365.5,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 415,
+              "y": 365.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 2,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneManipulate"
+              }
+            },
+            {
+              "commandId": "element.select",
+              "params": {
+                "elementIds": [
+                  "el_01K7JJN800WX2EM4YQSFBTE3QV"
+                ],
+                "mode": "replace"
+              }
+            },
+            {
+              "commandId": "element.current.set",
+              "params": {
+                "elementId": "el_01K7JJN800WX2EM4YQSFBTE3QV"
+              }
+            },
+            {
+              "commandId": "edit.selection.set",
+              "params": {
+                "context": "staging",
+                "ids": [
+                  "el_01K7JJN800WX2EM4YQSFBTE3QV"
+                ],
+                "mode": "replace"
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "rows": [
+            "el_01K7JJN800Y6VJX64E8AWZQWH8"
+          ],
+          "staging": [
+            "el_01K7JJN800HZPYYCABNJ44425X"
+          ],
+          "current": "el_01K7JJN800HZPYYCABNJ44425X",
+          "tool": "boneManipulate",
+          "rowDrawn": "n/a",
+          "page": "n/a"
+        },
+        "after": {
+          "rows": [
+            "el_01K7JJN800WX2EM4YQSFBTE3QV"
+          ],
+          "staging": [
+            "el_01K7JJN800WX2EM4YQSFBTE3QV"
+          ],
+          "current": "el_01K7JJN800WX2EM4YQSFBTE3QV",
+          "tool": "boneManipulate",
+          "rowDrawn": "n/a",
+          "page": "n/a"
+        },
+        "match": true,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone manipulator on a locked bone: the press grabs nothing (F-120)",
+    "spec": "04 line 72; 05 \u00a713.4; ruling F-120 items 1 and 4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneManipulate",
+      "<function build_and_run.<locals>.manipulate_body at 0x0000022EB3FD6F20>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.95
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.45
+      ],
+      [
+        "0.observed",
+        0.8
+      ],
+      [
+        "0.stateAfter",
+        0.03
+      ],
+      [
+        "0.steps",
+        0.02
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": null,
+        "sent": [],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneManipulate",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 606.9999999999999,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 215.25,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 209,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 202.75,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 196.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 190.25,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 606.9999999999999,
+              "y": 177.75,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 606.9999999999999,
+              "y": 171.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneManipulate"
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800H7EW7D9PRQ7T0QHF\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800H7EW7D9PRQ7T0QHF\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800TTP5WT9ZPS1QX2WJ\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800TTP5WT9ZPS1QX2WJ\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800ZTE193X6AT65KE1F\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800ZTE193X6AT65KE1F\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800ZTE193X6AT65KE1F\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800ZTE193X6AT65KE1F": null,
+            "el_01K7JJN800TTP5WT9ZPS1QX2WJ": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "el_01K7JJN800H7EW7D9PRQ7T0QHF": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800TTP5WT9ZPS1QX2WJ",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneManipulate"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800H7EW7D9PRQ7T0QHF\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800H7EW7D9PRQ7T0QHF\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}, \"el_01K7JJN800TTP5WT9ZPS1QX2WJ\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800TTP5WT9ZPS1QX2WJ\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN800ZTE193X6AT65KE1F\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN800ZTE193X6AT65KE1F\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800ZTE193X6AT65KE1F\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}}",
+          "parents": {
+            "el_01K7JJN800ZTE193X6AT65KE1F": null,
+            "el_01K7JJN800TTP5WT9ZPS1QX2WJ": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "el_01K7JJN800H7EW7D9PRQ7T0QHF": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800TTP5WT9ZPS1QX2WJ",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN800ZTE193X6AT65KE1F",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneManipulate"
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a Bone setup on a locked bone: the press grabs nothing (F-120)",
+    "spec": "04 line 72; 05 \u00a713.4; ruling F-120 items 1 and 4; design note 13 \u00a78",
+    "action": [
+      "gesture",
+      "cameraView",
+      "boneSetup",
+      "<function build_and_run.<locals>.inverse_tip at 0x0000022EB3FD6FC0>",
+      []
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.85
+      ],
+      [
+        "0.stateBefore",
+        0.01
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.49
+      ],
+      [
+        "0.observed",
+        0.81
+      ],
+      [
+        "0.stateAfter",
+        0.01
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "an agent's pointer gesture played by the window (ok)",
+        "expected": null,
+        "sent": [],
+        "gesture": {
+          "origin": "agent",
+          "tool": "boneSetup",
+          "view": "cameraView",
+          "pointerType": "mouse",
+          "drawingToView": [
+            1.5999999999999999,
+            0,
+            0,
+            -1.5999999999999999,
+            415,
+            221.5
+          ],
+          "events": [
+            {
+              "type": "down",
+              "x": 734.9999999999999,
+              "y": 221.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 731.2499999999999,
+              "y": 214,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 727.4999999999999,
+              "y": 206.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 723.7499999999999,
+              "y": 199,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 719.9999999999999,
+              "y": 191.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 716.2499999999999,
+              "y": 184,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 712.4999999999999,
+              "y": 176.5,
+              "modifiers": []
+            },
+            {
+              "type": "move",
+              "x": 708.7499999999999,
+              "y": 169,
+              "modifiers": []
+            },
+            {
+              "type": "up",
+              "x": 704.9999999999999,
+              "y": 161.5,
+              "modifiers": []
+            }
+          ],
+          "eventCount": 9,
+          "status": "ok",
+          "code": null,
+          "commands": [
+            {
+              "commandId": "anim.tool.set",
+              "params": {
+                "tool": "boneSetup"
+              }
+            }
+          ]
+        },
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800653JW897QMSE3MKM\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800653JW897QMSE3MKM\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN80065SS1GY4TQMKQ6V6\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN80065SS1GY4TQMKQ6V6\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN80065SS1GY4TQMKQ6V6\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800Z481DA6DQY7ZWKPK\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800Z481DA6DQY7ZWKPK\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN80065SS1GY4TQMKQ6V6": null,
+            "el_01K7JJN800653JW897QMSE3MKM": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "el_01K7JJN800Z481DA6DQY7ZWKPK": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800653JW897QMSE3MKM",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneSetup"
+        },
+        "after": {
+          "count": 3,
+          "bones": "{\"el_01K7JJN800653JW897QMSE3MKM\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": 0.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 2.0, \"y\": 0.0}, \"x\": 0.0, \"y\": 0.0}, \"id\": \"el_01K7JJN800653JW897QMSE3MKM\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 2\", \"parentBoneId\": \"el_01K7JJN80065SS1GY4TQMKQ6V6\", \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": 0.0, \"y\": 0.0}}, \"el_01K7JJN80065SS1GY4TQMKQ6V6\": {\"current\": {\"length\": 2.0, \"rootWorld\": {\"x\": -2.0, \"y\": 0.0}, \"rotation\": 0.0, \"tipWorld\": {\"x\": 0.0, \"y\": 0.0}, \"x\": -2.0, \"y\": 0.0}, \"id\": \"el_01K7JJN80065SS1GY4TQMKQ6V6\", \"influence\": {\"lengthRadius\": 1.5, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.7}, \"name\": \"Bone 1\", \"parentBoneId\": null, \"rest\": {\"length\": 2.0, \"rotation\": 0.0, \"x\": -2.0, \"y\": 0.0}}, \"el_01K7JJN800Z481DA6DQY7ZWKPK\": {\"current\": {\"length\": 0.8, \"rootWorld\": {\"x\": 0.0, \"y\": -1.3}, \"rotation\": 90.0, \"tipWorld\": {\"x\": 0.0, \"y\": -0.5}, \"x\": 0.0, \"y\": -1.3}, \"id\": \"el_01K7JJN800Z481DA6DQY7ZWKPK\", \"influence\": {\"lengthRadius\": 0.6000000000000001, \"region\": null, \"type\": \"infinite\", \"widthRadius\": 0.27999999999999997}, \"name\": \"Bone 3\", \"parentBoneId\": null, \"rest\": {\"length\": 0.8, \"rotation\": 90.0, \"x\": 0.0, \"y\": -1.3}}}",
+          "parents": {
+            "el_01K7JJN80065SS1GY4TQMKQ6V6": null,
+            "el_01K7JJN800653JW897QMSE3MKM": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "el_01K7JJN800Z481DA6DQY7ZWKPK": null
+          },
+          "hand": {
+            "id": "el_01K7JJN800653JW897QMSE3MKM",
+            "name": "Bone 2",
+            "parentBoneId": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "rest": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": 0.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 2.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "arm": {
+            "id": "el_01K7JJN80065SS1GY4TQMKQ6V6",
+            "name": "Bone 1",
+            "parentBoneId": null,
+            "rest": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0
+            },
+            "current": {
+              "x": -2.0,
+              "y": 0.0,
+              "rotation": 0.0,
+              "length": 2.0,
+              "rootWorld": {
+                "x": -2.0,
+                "y": 0.0
+              },
+              "tipWorld": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "influence": {
+              "type": "infinite",
+              "lengthRadius": 1.5,
+              "widthRadius": 0.7,
+              "region": null
+            }
+          },
+          "tool": "boneSetup"
+        },
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Camera view \u203a the arrow nudge of a locked selected element does nothing (F-120)",
+    "spec": "04 line 72; 05 line 350; ruling F-120 item 3; design note 13 \u00a78",
+    "ok": true,
+    "notRun": "a real arrow key in the focused scene view; an agent's commands act on a locked element by id (D-80)"
+  },
+  {
+    "name": "Animation \u203a Select Skeleton Root (from the current bone)",
+    "spec": "spec/05_scene_planning.md:1293; 05 \u00a713.1; design note 13 \u00a77",
+    "action": [
+      "menu",
+      [
+        "Animation",
+        "Select Skeleton Root"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.67
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.19
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.skeleton.root.select",
+          "params": {}
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.root.select",
+            "params": {}
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "f1": 0.0,
+          "f12": 0.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN8002JYA8XHS0S6NJY80"
+          ],
+          "sk": "el_01K7JJN800PCXRRVJN04D25NR7"
+        },
+        "after": {
+          "f1": 0.0,
+          "f12": 0.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN800PCXRRVJN04D25NR7"
+          ],
+          "sk": "el_01K7JJN800PCXRRVJN04D25NR7"
+        },
+        "declared": {
+          "command": "anim.skeleton.root.select",
+          "params": {}
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Animation \u203a Copy Rest Pose to Current Frame",
+    "spec": "spec/05_scene_planning.md:1292; 05 \u00a713.5; design note 13 \u00a77",
+    "action": [
+      "menu",
+      [
+        "Animation",
+        "Copy Rest Pose to Current Frame"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.91
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.17
+      ],
+      [
+        "0.observed",
+        0.82
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.02
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "frame"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.restPose.apply",
+            "params": {
+              "scope": "frame"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "before": {
+          "f1": 40.0,
+          "f12": 60.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN800SFQCPHRMDZT0M6SD"
+          ],
+          "sk": "el_01K7JJN8006R7M9YGZ6GN1XEQ1"
+        },
+        "after": {
+          "f1": 0.0,
+          "f12": 60.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN800SFQCPHRMDZT0M6SD"
+          ],
+          "sk": "el_01K7JJN8006R7M9YGZ6GN1XEQ1"
+        },
+        "declared": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "frame"
+          }
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Animation \u203a Copy Rest Pose to All Keyframes",
+    "spec": "spec/05_scene_planning.md:1292; 05 \u00a713.5; design note 13 \u00a77",
+    "action": [
+      "menu",
+      [
+        "Animation",
+        "Copy Rest Pose to All Keyframes"
+      ]
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.95
+      ],
+      [
+        "0.stateBefore",
+        0.03
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.16
+      ],
+      [
+        "0.observed",
+        0.83
+      ],
+      [
+        "0.stateAfter",
+        0.02
+      ],
+      [
+        "0.steps",
+        0.01
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "allKeyframes"
+          }
+        },
+        "sent": [
+          {
+            "command": "anim.skeleton.restPose.apply",
+            "params": {
+              "scope": "allKeyframes"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "Apply Rest Pose",
+            "agent"
+          ]
+        ],
+        "before": {
+          "f1": 40.0,
+          "f12": 60.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN800QHP426J9VGER7FHV"
+          ],
+          "sk": "el_01K7JJN800NK34HVYGZEEKKH32"
+        },
+        "after": {
+          "f1": 0.0,
+          "f12": 0.0,
+          "rest": 0.0,
+          "selected": [
+            "el_01K7JJN800QHP426J9VGER7FHV"
+          ],
+          "sk": "el_01K7JJN800NK34HVYGZEEKKH32"
+        },
+        "declared": {
+          "command": "anim.skeleton.restPose.apply",
+          "params": {
+            "scope": "allKeyframes"
+          }
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline row menu \u203a Add Skeleton",
+    "spec": "spec/04_timeline_xsheet.md:1381; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.row.el_01K7JJN800RZVNSG9J7YDYGAT1",
+      "timeline.rowMenu.timeline.row.add.skeleton",
+      null
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        1.97
+      ],
+      [
+        "0.stateBefore",
+        0.08
+      ],
+      [
+        "0.position",
+        0.01
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.51
+      ],
+      [
+        "0.observed",
+        0.84
+      ],
+      [
+        "0.stateAfter",
+        0.11
+      ],
+      [
+        "0.steps",
+        0.02
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "element.create",
+          "params": {
+            "type": "skeleton",
+            "above": "el_01K7JJN800RZVNSG9J7YDYGAT1"
+          }
+        },
+        "sent": [
+          {
+            "command": "element.create",
+            "params": {
+              "type": "skeleton",
+              "above": "el_01K7JJN800RZVNSG9J7YDYGAT1"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [
+          [
+            "New Elements",
+            "agent"
+          ]
+        ],
+        "expectedSteps": [
+          [
+            "New Elements",
+            "agent"
+          ]
+        ],
+        "before": {
+          "els": [
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800RZVNSG9J7YDYGAT1",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800XQM302P5J6QY6N5N",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M9RSWFG9T85YX6M4J47T212C",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN800RZVNSG9J7YDYGAT1"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 3,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800RZVNSG9J7YDYGAT1\", \"elementType\": \"drawing\", \"exposures\": [{\"drawing\": \"1\", \"drawingId\": \"dr_01K7JJN800Z5FRN89TRZJWZRNG\", \"from\": 1, \"to\": 12}], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 127, \"sceneId\": \"sc_01M9RSWFG9T85YX6M4J47T212A\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN800RZVNSG9J7YDYGAT1": [],
+            "el_01K7JJN800XQM302P5J6QY6N5N": [],
+            "el_01M9RSWFG9T85YX6M4J47T212C": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "after": {
+          "els": [
+            {
+              "type": "skeleton",
+              "id": "el_01K7JJN8006Q23EWYP5MRXWAG5",
+              "name": "Skeleton",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN801KBFP4AYA4D68BGSN",
+              "name": "Skeleton-bones",
+              "parentId": "el_01K7JJN8006Q23EWYP5MRXWAG5",
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN802BCW2VVSPRVP4Q2QP",
+              "name": "Skeleton-skin",
+              "parentId": "el_01K7JJN8006Q23EWYP5MRXWAG5",
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800RZVNSG9J7YDYGAT1",
+              "name": "TlA",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800XQM302P5J6QY6N5N",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 4,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M9RSWFG9T85YX6M4J47T212C",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 5,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8006Q23EWYP5MRXWAG5"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 6,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "{\"columns\": [{\"elementId\": \"el_01K7JJN800RZVNSG9J7YDYGAT1\", \"elementType\": \"drawing\", \"exposures\": [{\"drawing\": \"1\", \"drawingId\": \"dr_01K7JJN800Z5FRN89TRZJWZRNG\", \"from\": 1, \"to\": 12}], \"name\": \"TlA\", \"visible\": true}], \"from\": 1, \"rev\": 128, \"sceneId\": \"sc_01M9RSWFG9T85YX6M4J47T212A\", \"sceneLength\": 24, \"to\": 24}",
+          "keys": {
+            "el_01K7JJN8006Q23EWYP5MRXWAG5": [],
+            "el_01K7JJN801KBFP4AYA4D68BGSN": [],
+            "el_01K7JJN802BCW2VVSPRVP4Q2QP": [],
+            "el_01K7JJN800RZVNSG9J7YDYGAT1": [],
+            "el_01K7JJN800XQM302P5J6QY6N5N": [],
+            "el_01M9RSWFG9T85YX6M4J47T212C": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "declared": {
+          "command": "element.create",
+          "params": {
+            "type": "skeleton",
+            "above": "el_01K7JJN800RZVNSG9J7YDYGAT1"
+          }
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Timeline row menu \u203a Select Skeleton Root",
+    "spec": "spec/04_timeline_xsheet.md:1395; 04 lines 704-706; 09 line 85",
+    "action": [
+      "context",
+      "timeline.row.el_01K7JJN8000XV7PQFB02NH8RHG",
+      "timeline.rowMenu.timeline.row.select.skeletonRoot",
+      null
+    ],
+    "phases": [
+      [
+        "settleDialogs",
+        0.0
+      ],
+      [
+        "setup",
+        2.07
+      ],
+      [
+        "0.stateBefore",
+        0.1
+      ],
+      [
+        "0.position",
+        0.02
+      ],
+      [
+        "0.mark",
+        0.01
+      ],
+      [
+        "0.do",
+        0.65
+      ],
+      [
+        "0.observed",
+        0.83
+      ],
+      [
+        "0.stateAfter",
+        0.09
+      ],
+      [
+        "0.steps",
+        0.02
+      ]
+    ],
+    "clicks": [
+      {
+        "input": "the declared reference through run_command (ok)",
+        "expected": {
+          "command": "element.hierarchy.select",
+          "params": {
+            "relation": "skeletonRoot",
+            "elementId": "el_01K7JJN8000XV7PQFB02NH8RHG"
+          }
+        },
+        "sent": [
+          {
+            "command": "element.hierarchy.select",
+            "params": {
+              "relation": "skeletonRoot",
+              "elementId": "el_01K7JJN8000XV7PQFB02NH8RHG"
+            }
+          }
+        ],
+        "effect": true,
+        "steps": [],
+        "expectedSteps": [],
+        "before": {
+          "els": [
+            {
+              "type": "skeleton",
+              "id": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "name": "TlS",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN801SS1YT2AMHJQHMW7P",
+              "name": "TlS-bones",
+              "parentId": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN802PN79F5HA39CA9SAW",
+              "name": "TlS-skin",
+              "parentId": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800XQM302P5J6QY6N5N",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M9RSWFG9T85YX6M4J47T212C",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 4,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8000XV7PQFB02NH8RHG"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 5,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "",
+          "keys": {
+            "el_01K7JJN8000XV7PQFB02NH8RHG": [],
+            "el_01K7JJN801SS1YT2AMHJQHMW7P": [],
+            "el_01K7JJN802PN79F5HA39CA9SAW": [],
+            "el_01K7JJN800XQM302P5J6QY6N5N": [],
+            "el_01M9RSWFG9T85YX6M4J47T212C": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "after": {
+          "els": [
+            {
+              "type": "skeleton",
+              "id": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "name": "TlS",
+              "parentId": null,
+              "timelineIndex": 0,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN801SS1YT2AMHJQHMW7P",
+              "name": "TlS-bones",
+              "parentId": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "timelineIndex": 1,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "effectParameter",
+              "id": "el_01K7JJN802PN79F5HA39CA9SAW",
+              "name": "TlS-skin",
+              "parentId": "el_01K7JJN8000XV7PQFB02NH8RHG",
+              "timelineIndex": 2,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "drawing",
+              "id": "el_01K7JJN800XQM302P5J6QY6N5N",
+              "name": "Bob",
+              "parentId": null,
+              "timelineIndex": 3,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            },
+            {
+              "type": "camera",
+              "id": "el_01M9RSWFG9T85YX6M4J47T212C",
+              "name": "Camera",
+              "parentId": null,
+              "timelineIndex": 4,
+              "visibleInScene": true,
+              "locked": false,
+              "collapsed": false,
+              "markerColour": null,
+              "backgroundColour": null,
+              "annotation": false
+            }
+          ],
+          "sel": [
+            "el_01K7JJN8000XV7PQFB02NH8RHG"
+          ],
+          "clip": "{}",
+          "range": {
+            "mode": "auto",
+            "start": 1,
+            "end": 24
+          },
+          "rows": 5,
+          "zoom": 6,
+          "first": 1,
+          "playing": false,
+          "frame": 1,
+          "cells": "",
+          "keys": {
+            "el_01K7JJN8000XV7PQFB02NH8RHG": [],
+            "el_01K7JJN801SS1YT2AMHJQHMW7P": [],
+            "el_01K7JJN802PN79F5HA39CA9SAW": [],
+            "el_01K7JJN800XQM302P5J6QY6N5N": [],
+            "el_01M9RSWFG9T85YX6M4J47T212C": []
+          },
+          "path": "",
+          "velocity": ""
+        },
+        "declared": {
+          "command": "element.hierarchy.select",
+          "params": {
+            "relation": "skeletonRoot",
+            "elementId": "el_01K7JJN8000XV7PQFB02NH8RHG"
+          }
+        },
+        "shown": null,
+        "shownAfter": null,
+        "ok": true
+      }
+    ],
+    "ok": true,
+    "disabledTarget": null
+  },
+  {
+    "name": "Properties \u203a Bone page Rotation (typed)",
+    "spec": "spec/05_scene_planning.md:1298; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Length (typed)",
+    "spec": "spec/05_scene_planning.md:1298; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page X (typed)",
+    "spec": "spec/05_scene_planning.md:1298; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Y (typed)",
+    "spec": "spec/05_scene_planning.md:1298; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Rotation under Bone setup (typed)",
+    "spec": "spec/05_scene_planning.md:1297; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Length radius (typed)",
+    "spec": "spec/05_scene_planning.md:1300; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Width radius (typed)",
+    "spec": "spec/05_scene_planning.md:1300; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Zone type",
+    "spec": "spec/05_scene_planning.md:1300; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Clear (the zone's region)",
+    "spec": "spec/05_scene_planning.md:1300; 05 \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Bone page Function editor\u2026",
+    "spec": "spec/05_scene_planning.md:1273; 05 \u00a710.3, \u00a713.5; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Show track",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Show root",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Show bones",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Show influence",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Deformation",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Vector quality",
+    "spec": "spec/05_scene_planning.md:1289; 05 \u00a713.3 item 5, \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Copy Rest Pose to Current Frame",
+    "spec": "spec/05_scene_planning.md:1292; 05 \u00a713.2, \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "Properties \u203a Skeleton page Copy Rest Pose to All Keyframes",
+    "spec": "spec/05_scene_planning.md:1292; 05 \u00a713.2, \u00a713.6; design note 13 \u00a75",
+    "ok": true,
+    "notRun": "the Element page is chosen by a tab, which only real input reaches"
+  },
+  {
+    "name": "status bar \u203a jobs",
+    "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+    "runningPerKernel": [
+      1
+    ],
+    "runningAfterWait": 0,
+    "jobId": "job-2",
+    "shownWhileRunning": [
+      "1 job running"
+    ],
+    "afterEnd": "",
+    "ok": true
+  },
+  {
+    "name": "File \u203a Open Recent \u203a an entry's full path",
+    "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+    "form": "mcp",
+    "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-q2o2qh1w\\D39-recent.animpkg",
+    "node": {
+      "id": "dyn:recent:0",
+      "label": "D39",
+      "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-q2o2qh1w\\D39-recent.animpkg"
+    },
+    "ok": true
+  },
+  {
+    "name": "View \u203a a highlighted item's description",
+    "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+    "form": "mcp",
+    "statusItem": {
+      "label": "Status Bar",
+      "commandId": "ui.statusBar.set"
+    },
+    "effectsItem": {
+      "label": "Effects in Views",
+      "commandId": "fx.allEffects.set",
+      "enabled": false,
+      "reason": "arrives with M7 C7.2"
+    },
+    "expected": [
+      "Status Bar",
+      "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+    ],
+    "kernelQuiet": "",
+    "ok": true
+  }
+]

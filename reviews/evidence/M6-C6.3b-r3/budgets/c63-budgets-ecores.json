@@ -1,0 +1,118 @@
+{
+  "tool": "c63_budgets",
+  "cores": "ecores",
+  "profile": "release",
+  "skin": {
+    "bones": 30,
+    "linePoints": 480,
+    "payloadVertices": 10095
+  },
+  "smallSkin": {
+    "bones": 30,
+    "linePoints": 24,
+    "payloadVertices": 1040
+  },
+  "weightsPayload": {
+    "samples": 30,
+    "p50Ms": 9.7897,
+    "p95Ms": 11.2344,
+    "maxMs": 14.3384,
+    "boundP95Ms": 100.0,
+    "withinBound": true
+  },
+  "weightsPayloadSmall": {
+    "samples": 30,
+    "p50Ms": 0.9104,
+    "p95Ms": 1.2604,
+    "maxMs": 1.3051,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "weightsRatioLargeToSmall": {
+    "value": 8.913360837829261,
+    "bound": 15.0,
+    "withinBound": true
+  },
+  "deformGet10k": {
+    "samples": 30,
+    "p50Ms": 272.15749999999997,
+    "p95Ms": 279.27610000000004,
+    "maxMs": 283.9524,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "deformGet1k": {
+    "samples": 30,
+    "p50Ms": 16.9301,
+    "p95Ms": 20.8542,
+    "maxMs": 24.8871,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "deformGetRatio10kTo1k": {
+    "value": 13.391839533523227,
+    "reference": "no bound: the answer names 30 weights a point"
+  },
+  "deformationPerFrame": {
+    "samples": 30,
+    "p50Ms": 2.6357999999999997,
+    "p95Ms": 2.7189,
+    "maxMs": 2.7222999999999997,
+    "boundP95Ms": 4.0,
+    "withinBound": true
+  },
+  "smallFrameSkinned": {
+    "samples": 30,
+    "p50Ms": 3.7569,
+    "p95Ms": 4.0462,
+    "maxMs": 4.1073,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "smallFrameUndeformed": {
+    "samples": 30,
+    "p50Ms": 1.1211,
+    "p95Ms": 1.3239,
+    "maxMs": 1.4579,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "ikPreview10Bones": {
+    "samples": 30,
+    "p50Ms": 1.6325,
+    "p95Ms": 1.8619,
+    "maxMs": 2.0004,
+    "boundP95Ms": 16.0,
+    "withinBound": true
+  },
+  "bonePreviewPerMoveReceiptSkin": {
+    "samples": 30,
+    "p50Ms": 1.6298000000000001,
+    "p95Ms": 1.9002,
+    "maxMs": 2.4762999999999997,
+    "boundP95Ms": 16.0,
+    "withinBound": true
+  },
+  "skinnedRender1080": {
+    "samples": 30,
+    "p50Ms": 49.7871,
+    "p95Ms": 50.7455,
+    "maxMs": 51.070699999999995,
+    "boundP95Ms": 100.0,
+    "withinBound": true
+  },
+  "unskinnedRender1080": {
+    "samples": 30,
+    "p50Ms": 44.7366,
+    "p95Ms": 46.2056,
+    "maxMs": 46.2682,
+    "boundP95Ms": null,
+    "withinBound": true
+  },
+  "renderRatio": {
+    "value": 1.0982543241511853,
+    "bound": 3.0,
+    "withinBound": true
+  },
+  "origin": "User"
+}
