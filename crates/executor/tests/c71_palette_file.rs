@@ -18,6 +18,8 @@ mod c71a_file {
 
     #[path = "../c71/file/hostile.rs"]
     mod hostile;
+    #[path = "../c71/file/measure.rs"]
+    mod measure;
     #[path = "../c71/file/policy.rs"]
     mod policy;
     #[path = "../c71/file/refusals.rs"]

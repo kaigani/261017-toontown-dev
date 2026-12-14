@@ -3249,6 +3249,22 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
 - **Withdrawn on checking.** The premise was wrong: `tt-io`'s bounded decoder already reads a flattened PSD (its
   composite image; M2 C2.4), so texture intake accepts every format 03 §5.2 item 1 lists.
 
+## SI-256 — The palette file commands are actions, and their work passes 100 ms (M7 C7.1a; interim)
+
+- **Sections:** spec A rows `colour.palette.import` and `colour.palette.export` (kind `action`); 03 §3.6, §3.7, §12;
+  ruling F-134 (work that can pass 100 ms on the plan's largest fixture is a job, with progress and a Cancel).
+- **Measured** (release build, workstation, unpinned, median of five; `c71_palette_file::c71a_file::measure`): importing
+  a 10,000-swatch palette (ruling G-6's figure) takes 506 ms and exporting it 139 ms; the 65,536-swatch bound takes
+  3.6 s and 0.9 s; one 4,096-square texture takes 531 ms to import (its decode and re-encode) and 5 ms to export.
+- **Problem:** both pass 100 ms, but spec A declares them actions. A job is a different kind with a different result
+  (`{jobId}`), and only the user edits spec A (D-57).
+- **Interim decision (not a stop):** both stay actions, atomic as now: nothing is staged until the whole file is read
+  and checked, so a refusal leaves nothing. The window's Import and Export dialogs stay open while the call runs,
+  with an indeterminate progress line and no Cancel. A dialog cannot be dismissed while its submission is pending
+  (E-53). Proposed for the user's spec A list: both as `job`. The import's texture work goes to M11 C11.1's
+  performance list.
+- **Question:** make them jobs in spec A, or keep them as actions with this window form?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -3292,3 +3308,4 @@ Ruling D-57 as above: none is built.
 |---|---|---|
 | `colour.editor.get` \| query \| The colour editor's state and pending edit \| — \| `{open: bool, colourId?, styleId?, pending: value\|null}` \| n/a | an agent can close the editor and commit or discard a person's pending edit (`colour.editor.close {commit}`) but cannot see what it would commit (ruling G-5; M7 design note 1 §4.8) | the pending value lives in the window and is committed by it; an agent sees the result only after the commit (`colour.swatch.changed`) |
 | `colour.swatchNames.get` \| query \| Whether swatch names are shown \| — \| `{visible}` \| n/a | 03 §16.1 item 1 asks every piece of the palette view's state to be readable; `colour.swatchNames.set` has no read (SI-254) | the state is kept in the persisted window state and the window reads it as design note 3 settles; an agent cannot read it |
+| `colour.palette.import` and `colour.palette.export` as kind `job` (parameters unchanged; result `{jobId}`, the record's result as today's) | a palette file of G-6's 10,000 swatches takes 506 ms to import, and the 65,536 bound takes 3.6 s; one 4,096-square texture takes 531 ms (SI-256). F-134 asks for a job with a Cancel | atomic actions; the dialog shows an indeterminate progress with no Cancel |

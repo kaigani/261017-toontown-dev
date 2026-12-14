@@ -442,7 +442,7 @@ c41 availability matrix gains the C7.1 rows:
 | | `editor` | G-5 condition 1 in the kernel. The window commands' state. Their `shell.*` notices, none reaching an MCP client. |
 | | `prechecks` | Enablement equals handler over the §7 states. |
 | | `missing_render` | §8: the recovery copy, then grey, in the final renderer and in the canvas table; the two agree. |
-| `c71_palette_file` | `round_trip`, `policy`, `refusals`, `hostile`, `textures`, `jobs` | Export → import byte-stable and id-keeping. Each id policy. Bare JSON. Every refusal of §6 and G-9 with nothing imported. Texture intake of each format at the bound and one past it. The decoded-texture bound of §6.1. Cancel of a job leaves nothing. |
+| `c71_palette_file` | `round_trip`, `policy`, `refusals`, `hostile`, `textures`, `measure` | Export → import byte-stable and id-keeping. Each id policy. Bare JSON. Every refusal of §6 and G-9 with nothing imported. Texture intake of each format at the bound and one past it. The decoded-texture bound of §6.1. `measure` (ignored; by hand on a release build) gives the durations of SI-256: the commands stay actions under spec A until Q4 is ruled, so there is no job to cancel yet. |
 | `c71_gesture` | (design note 2) | The Edit Texture tool's three-way, kernel side. |
 | `c71_argument_sweep` | — | Every C7.1 command in the sweep's form. |
 
