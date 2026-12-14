@@ -2,6 +2,7 @@ import json,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from scipy.ndimage import binary_fill_holes
 R=Path(__file__).resolve().parents[2];E=R/'reviews/evidence/M6-C6.3b-r3-live'
 def get(n):return json.loads((E/f'step{n}.json').read_text())
 def diff(a,b):
@@ -20,6 +21,12 @@ if (E/'step8.json').exists():
 if (E/'step9.json').exists():out['fastHeldReleased']=diff('step9-fast-held.png','step9-fast-released.png')
 if (E/'step12.json').exists():
  q=get(12);out['escapeBeforeRestored']=diff('step12-escape-before.png','step12-escape-escaped.png');out['saveReopen']=diff('step12-saved-camera.png','step12-reopened-camera.png');out['mixedDeleteRestores']=q['beforeDelete']==q['undoRestored']
+ out['creatorChangedWhileHeld']=diff('step12-creator-before.png','step12-creator-held.png');out['inverseChangedWhileHeld']=diff('step12-inverse-before.png','step12-inverse-held.png')
+ out['playback']=[]
+ for k in range(4):
+  a=np.array(Image.open(E/f'step12-playing{k}.png').convert('RGB'));cf=q['playing'+str(k)]['cameraFrame'];a=a[round(cf[0][1])+2:round(cf[1][1])-2,round(cf[0][0])+2:round(cf[1][0])-2];ink=np.max(a,axis=2)<240;filled=binary_fill_holes(ink);paper=np.min(a,axis=2)>=250;grey=np.max(abs(a.astype(int)-147),axis=2)<=2
+  out['playback'].append({'capture':k,'greyPixels':int(grey.sum()),'enclosedPaperPixels':int((filled&paper).sum())})
+ out['cancel']={'firstJob':q.get('firstJob'),'cancelHit':q.get('cancelHit'),'acknowledgement':q.get('acknowledgement'),'finished':q.get('finished')}
 out['evidenceFiles']=len(list(E.glob('*')));out['oversized']=[{'name':p.name,'bytes':p.stat().st_size} for p in E.glob('*') if p.stat().st_size>=300000]
 for p in E.glob('*.json'):
  if p.name=='audit.json':continue

@@ -30,7 +30,8 @@
    900,
    306
   ],
-  "heldHandle": [
+  "heldCaptureEqualsRelease": true,
+  "baseSceneHandleDuringHold": [
    {
     "kind": "boneTip",
     "index": 0,
@@ -49,12 +50,117 @@
      306
     ]
    }
-  ]
+  ],
+  "note": "The canvas summary describes the base scene during a held preview. The held image shows the preview handle at the pointer and equals the released image."
  },
  "fastHeldReleased": {
   "changedPixels": 0,
   "max": 0
  },
- "evidenceFiles": 50,
+ "escapeBeforeRestored": {
+  "changedPixels": 0,
+  "max": 0
+ },
+ "saveReopen": {
+  "changedPixels": 0,
+  "max": 0
+ },
+ "mixedDeleteRestores": true,
+ "creatorChangedWhileHeld": {
+  "changedPixels": 1146,
+  "max": 223
+ },
+ "inverseChangedWhileHeld": {
+  "changedPixels": 20572,
+  "max": 255
+ },
+ "playback": [
+  {
+   "capture": 0,
+   "greyPixels": 21465,
+   "enclosedPaperPixels": 0
+  },
+  {
+   "capture": 1,
+   "greyPixels": 21628,
+   "enclosedPaperPixels": 0
+  },
+  {
+   "capture": 2,
+   "greyPixels": 21169,
+   "enclosedPaperPixels": 0
+  },
+  {
+   "capture": 3,
+   "greyPixels": 21169,
+   "enclosedPaperPixels": 0
+  }
+ ],
+ "cancel": {
+  "firstJob": {
+   "now": 117655.29999998212,
+   "firstSeen": 117625.19999998808,
+   "disabled": false,
+   "window": false,
+   "notice": "Deforming the skin\u2026",
+   "events": [],
+   "rows": []
+  },
+  "cancelHit": "jobsWindow.cancel.job-5",
+  "acknowledgement": {
+   "seconds": 3.00002284348011e-07,
+   "ui": {
+    "now": 118338,
+    "firstSeen": 117625.19999998808,
+    "disabled": false,
+    "window": true,
+    "notice": "Deforming the skin\u2026",
+    "events": [
+     {
+      "id": "status.jobs",
+      "tag": "BUTTON",
+      "trusted": true,
+      "t": 117848.5
+     },
+     {
+      "id": "jobsWindow.cancel.job-5",
+      "tag": "BUTTON",
+      "trusted": true,
+      "t": 118337
+     }
+    ],
+    "rows": [
+     {
+      "id": "jobsWindow.step.job-5",
+      "text": "Cancelling\u2026"
+     }
+    ]
+   },
+   "cancelDisabled": true
+  },
+  "finished": {
+   "now": 159038,
+   "firstSeen": 117625.19999998808,
+   "disabled": true,
+   "window": false,
+   "notice": "Skin deformation cancelled",
+   "events": [
+    {
+     "id": "status.jobs",
+     "tag": "BUTTON",
+     "trusted": true,
+     "t": 117848.5
+    },
+    {
+     "id": "jobsWindow.cancel.job-5",
+     "tag": "BUTTON",
+     "trusted": true,
+     "t": 118337
+    }
+   ],
+   "rows": []
+  }
+ },
+ "evidenceFiles": 77,
  "oversized": []
 }
