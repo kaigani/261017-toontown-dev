@@ -1,0 +1,200 @@
+// The Colour panel (03 §2; M7 design note 3 §3): the palette and style selectors, the swatch commands, the swatch
+// list and the panel's context menu. Every control sends a registered command through the one entry point and shows
+// the kernel's answer, read again on the kernel's events (an agent's change, an undo, a tint or an import shows here
+// too). Every control is disabled, never hidden, when its command is unavailable, with the kernel's reason as its tip.
+import { useMemo, useState } from 'react';
+
+import { useActions } from '../shell/actionsApi';
+import type { CommandRef } from '../shell/availability';
+import { ContextMenu } from '../shell/ContextMenu';
+import { menuAt, type MenuAt } from '../shell/contextMenuModel';
+import { optionRef, runChosen } from '../shell/listControl';
+import { enabledIn, useAvailability } from '../shell/useAvailability';
+import { useStoreValue } from '../state/context';
+import { useRenderProbe } from '../state/renderProbe';
+import type { StoreState } from '../state/store';
+import type { AppState } from '../state/types';
+import { colourMenu } from './colourMenu';
+import { chipBackground, type Swatch } from './colourModel';
+import { SwatchList } from './SwatchList';
+import { useColourPanel } from './useColourPanel';
+
+/** Objects are selected in the drawing (03 §2.3: a click on a swatch then recolours them). */
+const objectsSelected = (s: StoreState): boolean => {
+  const sel = (s.slices.appState as AppState | null | undefined)?.selection;
+  return sel?.context === 'drawing' && sel.ids.length > 0;
+};
+
+export function ColourPanel() {
+  useRenderProbe('ColourPanel');
+  const actions = useActions();
+  const { palettes, palette, current, sceneStyles } = useColourPanel();
+  const selected = useStoreValue(objectsSelected);
+  const [menu, setMenu] = useState<MenuAt | null>(null);
+  const visible = useMemo(() => palettes?.palettes.filter((p) => !p.hidden) ?? [], [palettes]);
+  const paletteId = palette?.id ?? null;
+  const styleId = (paletteId && sceneStyles?.[paletteId]) ?? current?.styleId ?? null;
+  const colourId = current?.paletteId === paletteId ? current.colourId : null;
+
+  const refs = useMemo(() => {
+    const p = paletteId ? { paletteId } : {};
+    const r = {
+      addColour: { commandId: 'colour.swatch.create', params: { ...p, kind: 'solid' } },
+      addTexture: { commandId: 'colour.swatch.create', params: { ...p, kind: 'texture' } },
+      edit: { commandId: 'colour.editor.open', params: colourId ? { colourId } : {} },
+      del: { commandId: 'colour.swatch.delete', params: colourId ? { colourId } : {} },
+      names: { commandId: 'colour.swatchNames.set', params: {} },
+    } satisfies Record<string, CommandRef>;
+    return { ...r, list: Object.values(r) };
+  }, [paletteId, colourId]);
+  const availability = useAvailability(refs.list);
+  const namesShown = availability(refs.names)?.checked !== false;
+
+  /** The parameters a control sends: the kernel's completed ones (a toggle's next state), else its own. */
+  const sent = (ref: CommandRef): Record<string, unknown> => {
+    const p = availability(ref)?.params;
+    return typeof p === 'object' && p !== null ? (p as Record<string, unknown>) : { ...ref.params };
+  };
+  const button = (
+    key: 'addColour' | 'addTexture' | 'edit' | 'del' | 'names',
+    id: string,
+    label: string,
+    perform = false,
+  ) => {
+    const ref = refs[key];
+    const a = availability(ref);
+    return (
+      <button
+        type="button"
+        disabled={!enabledIn(a)}
+        title={a?.reason ?? label}
+        aria-pressed={key === 'names' ? namesShown : undefined}
+        data-tt-role="button"
+        data-tt-id={id}
+        data-tt-command={ref.commandId}
+        data-tt-params={JSON.stringify(sent(ref))}
+        onClick={() => {
+          // The flows that collect a value first (a texture's file) go through `perform`; the rest run as they are.
+          void (perform
+            ? actions.perform(ref.commandId, { ...ref.params })
+            : actions.run(ref.commandId, sent(ref)));
+        }}
+      >
+        {label}
+      </button>
+    );
+  };
+
+  const choose = (s: Swatch) => {
+    void actions.run('colour.current.set', { colourId: s.colourId }).then((env) => {
+      // Two commands (03 §16.1 item 9): the current colour (not undoable), then the recolour of the selection (one step).
+      if (env.status === 'ok' && selected)
+        void actions.run('colour.selection.apply', { colourId: s.colourId });
+    });
+  };
+
+  return (
+    <div
+      className="colour-panel"
+      data-tt-role="panel"
+      data-tt-id="colour"
+      data-tt-label="Colour"
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setMenu(menuAt(e));
+      }}
+    >
+      {!palettes && <p className="empty">No project is open.</p>}
+      <div className="colour-header">
+        <select
+          aria-label="Palette"
+          value={paletteId ?? ''}
+          disabled={visible.length === 0}
+          data-tt-role="list"
+          data-tt-id="colour.palette"
+          data-tt-command="colour.palette.select"
+          onChange={runChosen(actions)}
+        >
+          {visible.map((p) => (
+            <option
+              key={p.id}
+              value={p.id}
+              {...optionRef('colour.palette', p.id, p.name, 'colour.palette.select', { paletteId: p.id })}
+            >
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Style"
+          value={styleId ?? ''}
+          disabled={!palette || palette.styles.length === 0}
+          data-tt-role="list"
+          data-tt-id="colour.style"
+          data-tt-command="colour.style.select"
+          onChange={runChosen(actions)}
+        >
+          {(palette?.styles ?? []).map((s) => (
+            <option
+              key={s.id}
+              value={s.id}
+              {...optionRef('colour.style', s.id, s.name, 'colour.style.select', {
+                paletteId: palette?.id,
+                styleId: s.id,
+              })}
+            >
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="colour-menu-button"
+          aria-label="Colour menu"
+          title="Colour menu"
+          data-tt-role="button"
+          data-tt-id="colour.menuButton"
+          data-tt-gui-only="disclose"
+          onClick={(e) => {
+            setMenu(menuAt(e));
+          }}
+        >
+          ⋯
+        </button>
+      </div>
+      <div className="colour-buttons">
+        {button('addColour', 'colour.addColour', 'Add Colour')}
+        {button('addTexture', 'colour.addTexture', 'Add Texture…', true)}
+        {button('edit', 'colour.editColour', 'Edit Colour…')}
+        {button('del', 'colour.deleteColour', 'Delete Colour')}
+        {button('names', 'colour.showNames', namesShown ? 'Hide Names' : 'Show Names')}
+      </div>
+      {palette && styleId && (
+        <SwatchList
+          swatches={palette.swatches}
+          currentId={colourId}
+          namesShown={namesShown}
+          background={(s) => chipBackground(s, styleId)}
+          onChoose={choose}
+          onEdit={(s) => {
+            void actions.run('colour.editor.open', { colourId: s.colourId });
+          }}
+          onMove={(s, index) => {
+            void actions.run('colour.swatch.move', { colourId: s.colourId, index });
+          }}
+        />
+      )}
+      {menu && (
+        <ContextMenu
+          id="colour.contextMenu"
+          label="Colour"
+          at={menu}
+          groups={colourMenu(palette, styleId, colourId)}
+          onClose={() => {
+            setMenu(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}

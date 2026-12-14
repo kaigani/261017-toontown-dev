@@ -100,6 +100,22 @@ fn show_names_completes_to_its_next_state_and_is_checked_when_shown() {
     assert_eq!(facts(json!({ "visible": false })).params["visible"], false);
 }
 
+/// The Colour view menu's Auto Colour Update (03 §11.3) is a toggle of the same reader: checked when the project's flag
+/// is on, completing to the other state; the change is the command's own undo step.
+#[test]
+fn auto_colour_update_completes_to_its_next_state_and_is_checked_when_on() {
+    let h = fixture();
+    let facts =
+        || h.availability(vec![("colour.autoColourUpdate.set".to_owned(), Default::default())]).unwrap().remove(0);
+    let off = facts();
+    assert_eq!(off.checked, Some(false));
+    assert_eq!(off.params["enabled"], true);
+    ok(&h, "colour.autoColourUpdate.set", json!({ "enabled": true }));
+    let on = facts();
+    assert_eq!(on.checked, Some(true));
+    assert_eq!(on.params["enabled"], false);
+}
+
 #[test]
 fn a_failed_call_leaves_the_editor_as_it_was() {
     let h = fixture();

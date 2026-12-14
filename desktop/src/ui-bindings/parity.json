@@ -4710,6 +4710,64 @@
       }
     },
     {
+      "id": "colour.addColour",
+      "surface": "main",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "surface": "main",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "kind": "texture"
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "surface": "main",
+      "commands": [
+        "colour.swatch.delete"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.editColour",
+      "surface": "main",
+      "commands": [
+        "colour.editor.open"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.palette",
+      "surface": "main",
+      "commands": [
+        "colour.palette.select"
+      ]
+    },
+    {
+      "id": "colour.showNames",
+      "surface": "main",
+      "commands": [
+        "colour.swatchNames.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.style",
+      "surface": "main",
+      "commands": [
+        "colour.style.select"
+      ]
+    },
+    {
       "id": "drawingTools.brush",
       "surface": "main",
       "commands": [
@@ -13100,6 +13158,11 @@
     },
     {
       "id": "agent.toggle",
+      "surface": "main",
+      "reason": "disclose"
+    },
+    {
+      "id": "colour.menuButton",
       "surface": "main",
       "reason": "disclose"
     },
@@ -28855,8 +28918,24 @@
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
+      "command": "colour.current.set",
+      "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
+      "command": "colour.editor.open",
+      "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
       "command": "colour.gapClosing.get",
       "file": "desktop/src/panels/ToolOptionsPage.tsx"
+    },
+    {
+      "command": "colour.selection.apply",
+      "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
+      "command": "colour.swatch.move",
+      "file": "desktop/src/colour/ColourPanel.tsx"
     },
     {
       "command": "doc.loadReport.get",
@@ -31050,7 +31129,19 @@
     },
     {
       "surface": "loadReport",
+      "query": "colour.current.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "colour.gapClosing.get"
+    },
+    {
+      "surface": "loadReport",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "loadReport",
+      "query": "colour.sceneStyles.get"
     },
     {
       "surface": "loadReport",
@@ -31158,7 +31249,19 @@
     },
     {
       "surface": "main",
+      "query": "colour.current.get"
+    },
+    {
+      "surface": "main",
       "query": "colour.gapClosing.get"
+    },
+    {
+      "surface": "main",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "main",
+      "query": "colour.sceneStyles.get"
     },
     {
       "surface": "main",
@@ -31318,7 +31421,19 @@
     },
     {
       "surface": "startScreen",
+      "query": "colour.current.get"
+    },
+    {
+      "surface": "startScreen",
       "query": "colour.gapClosing.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "startScreen",
+      "query": "colour.sceneStyles.get"
     },
     {
       "surface": "startScreen",
@@ -32273,6 +32388,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/colour/colourModel.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -32572,9 +32688,67 @@
       ]
     },
     {
+      "command": "colour.addColour",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.addTexture",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.autoColourUpdate.set",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.contextMenu",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
       "command": "colour.current.changed",
       "files": [
-        "desktop/src/canvas/CanvasView.tsx"
+        "desktop/src/canvas/CanvasView.tsx",
+        "desktop/src/colour/colourModel.ts",
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "colour.current.get",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
+      ]
+    },
+    {
+      "command": "colour.current.set",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/SwatchList.tsx"
+      ]
+    },
+    {
+      "command": "colour.deleteColour",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.editColour",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.editor.open",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
@@ -32587,6 +32761,324 @@
       "command": "colour.gapClosing.set",
       "files": [
         "desktop/src/panels/ToolOptionsPage.tsx"
+      ]
+    },
+    {
+      "command": "colour.menu.addColour",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.addTexture",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.autoUpdate",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.deleteColour",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.deletePalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.deleteStyle",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.duplicatePalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.duplicateStyle",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.editColour",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.exportPalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.importPalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.missing",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.newPalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.recover",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.renamePalette",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.renameStyle",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.replaceUses",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.showNames",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.tintBlend",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menu.tintOffset",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.menuButton",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.missing.list",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.palette.changed",
+      "files": [
+        "desktop/src/colour/colourModel.ts",
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.create",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.delete",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.duplicate",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.export",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.get",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.import",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.list",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.rename",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.palette.select",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.recolour.apply",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.recovery.run",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.sceneStyle.changed",
+      "files": [
+        "desktop/src/colour/colourModel.ts"
+      ]
+    },
+    {
+      "command": "colour.sceneStyles.get",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
+      ]
+    },
+    {
+      "command": "colour.selection.apply",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.showNames",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.style",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.style.changed",
+      "files": [
+        "desktop/src/colour/colourModel.ts",
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "colour.style.delete",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.style.duplicate",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.style.rename",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.style.select",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.swatch.changed",
+      "files": [
+        "desktop/src/colour/colourModel.ts",
+        "desktop/src/state/store.ts"
+      ]
+    },
+    {
+      "command": "colour.swatch.create",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.swatch.delete",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.swatch.move",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.swatches",
+      "files": [
+        "desktop/src/colour/SwatchList.tsx"
+      ]
+    },
+    {
+      "command": "colour.swatchNames.set",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.tintDialog.open",
+      "files": [
+        "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
@@ -34396,6 +34888,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/colour/colourModel.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/DrawingInspectorPage.tsx",
@@ -34469,6 +34962,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/colour/colourModel.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",
         "desktop/src/panels/CellsPage.tsx",
@@ -34732,6 +35226,12 @@
       "files": [
         "desktop/src-tauri/src/shell.rs",
         "desktop/src/prefs/AgentAccessPage.tsx"
+      ]
+    },
+    {
+      "command": "shell.colourNames",
+      "files": [
+        "desktop/src/state/store.ts"
       ]
     },
     {

@@ -46,6 +46,13 @@ export const AVAILABILITY_EVENTS: ReadonlySet<string> = new Set([
   // The system font list read or still being read (ruling E-43): a precheck that answered `fontsLoading` is asked again
   // (C5.1b round 1 observation; a control disabled while the fonts loaded stayed disabled until another refresh).
   'shell.fontsLoading',
+  // The Colour view's Show / Hide Names and Auto Colour Update (M7 design note 3 §2): their check marks and completed
+  // states; the current colour, which the colour controls' prechecks read.
+  'shell.colourNames',
+  'colour.current.changed',
+  'colour.swatch.changed',
+  'colour.palette.changed',
+  'colour.style.changed',
 ]);
 
 /** Which slices an engine event makes stale (01 §12.3 events). */

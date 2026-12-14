@@ -412,6 +412,8 @@ fn toggle_fill(
         // The Colour view's Show / Hide Names (03 §2.2; M7 design note 3 §2, SI-254): shown when hidden, hidden when
         // shown; the check mark is the names' state, which an attached agent reads in the same availability answer.
         "colour.swatchNames.set" => ("visible", !s.colour_ui.names_visible),
+        // The Colour view menu's Auto Colour Update (03 §11.3): the project's flag, on when off.
+        "colour.autoColourUpdate.set" => ("enabled", !*s.project.as_ref()?.doc.project().auto_colour_update()),
         // The Timeline toolbar's solo mode, a toggle (04 line 604; M5 C5.1b): on when off, off when on.
         "element.solo.set" => ("enabled", s.timeline.solo.is_none()),
         // The Timeline contexts' toggles (04 line 708; M5 ruling E-49): one effect's parameter rows, the sound

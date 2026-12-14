@@ -20,6 +20,8 @@ export interface AppState {
   readonly startScreenVisible: boolean;
   readonly modal: { readonly kind: string; readonly title: string } | null;
   readonly fullScreen?: boolean;
+  /** The selection (01 §12.3): its context (`drawing`, `staging`, ...) and the selected ids. */
+  readonly selection?: { readonly context: string; readonly ids: readonly string[] };
 }
 
 export interface TabGroup {
