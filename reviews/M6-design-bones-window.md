@@ -256,3 +256,62 @@ staged document's reading. So the committed result equals the last preview.
   bone tool. A pose drag keeps the stamp, and its D_i equal the committed answer's; a rest drag changes the stamp. A
   preview starts no job and commits nothing (the history and the revision are unchanged). A refused dry run answers its
   code.
+
+## 12. The selection's outline and box during a bone drag (C6.3b round 3; ruling F-145 item 1, C63B-R3L-02)
+
+The live session held a Bone manipulator drag of Hand with the skin Bob selected (box highlighting and Show outline on
+selection on). The fill and the bones followed the pointer; Bob's outline and box stayed at the rest pose until the
+release, 5,672 pixels between the held and the released pictures. 05 line 400 has the views update live during a drag,
+and F-126 has the outline form follow the deformation. §11 previewed the bones, the furniture and the skin's D_i, and
+nothing else:
+- the box is the scene answer's `overlays.selectionBoxes` (the selected entries' `pixel_box`, a skin's from its
+  deformed rest bounds);
+- the deformed outline is a TTRD the kernel builds for the outline entry's `pose` (canvas-format §19.7), and
+  `canvas_load` refuses any pose but the committed document's.
+
+**The rule.** While a bone drag's preview is drawn, a selected skin's outline and its box are drawn at the preview's
+pose, so the held picture equals the released one.
+
+- **The box: answered by the dry run.** The preview's answer gains `selectionBoxes` and `selectionUnion`, read from
+  the staged render list by the same function the scene answer's overlays use (`canvas::selection_boxes`), so the held
+  box is the one the release's answer draws. The window draws the overlay from the scene with the preview's bones,
+  furniture and these two members in place (`withBonePreview`). The window does not bound the previewed outline
+  itself: the outline arrives a load later than the answer, and a box from it would lag the bones.
+- **The outline: its pose answered, its payload loaded at that pose.**
+  - The preview's answer gains `outlines: [{elementId, pose}]`: each selected skin entry's outline key computed in
+    the staged document, as the scene answer computes `skinOutline.pose`. It is given only with box highlighting and
+    Show outline on selection both on.
+  - The kernel keeps, per element, the staged skin placements of the last eight previewed poses (in the session; a
+    placement is the skeleton's plane, its pose's D_i behind an `Arc`, and the colours' key).
+  - `canvas_load {…, elementId, pose}` (`canvas_skin_outline`) answers a pose kept so, when the element's stamp is
+    still the kept one: the same drawing walk deformed by the kept placement. Any other pose is still `canvas.stale`.
+    The drawing and the stamp are those of the committed document, which a pose drag does not change. A rest or
+    influence drag changes the stamp, so its outline, like its fill (§11), keeps its last drawing until the release.
+  - At the release the committed pose is the last previewed one, bit for bit (the same commands on the same document),
+    so the released answer names the pose already loaded, and the picture does not change.
+- **The window.**
+  - While a preview lasts, each outline entry of an element the preview names takes the preview's pose (the model
+    keeps the answer's pose to restore at the preview's end, Escape included).
+  - The model's usual machinery loads it: one outline load in flight per element, so a continuous drag asks only the
+    newest pose when the previous load returns. A load of a pose the preview has moved past is drawn as the held
+    outline until the newer one arrives, as a skin keeps its last vertices (§19.2).
+  - A preview pose refused as stale (the kernel keeps eight) asks no new scene answer.
+  - A scene answer arriving during the preview is drawn with the preview applied again: the skins' D_i and the outline
+    poses, where before the skins briefly took the answer's matrices.
+  - What is drawn is never dropped: the dropping of outlines no entry shows keeps every entry's drawn resident and the
+    answer's poses kept for the restore.
+- **Not affected.** The Motion tool's and the scene tools' drag previews (`sceneDragPreview`), and every view with no
+  bone preview. `withBonePreview` with no preview is the scene itself.
+- **Tests.**
+  - Kernel (`c63b_bone_preview`): for the manipulator and natural movement, the preview's `selectionBoxes`,
+    `selectionUnion` and `outlines` equal the scene answer's after the release at the same point. The outline payload
+    loaded at the preview's pose before the release equals, byte for byte, the one loaded at the committed pose after it.
+    A pose not previewed stays `canvas.stale`.
+  - Window: the model's preview pose, its load, the held outline while a newer pose loads, no scene re-ask, and the
+    restore (`skinOutline.test.ts`); `withBonePreview`'s boxes and union (`bonePreview.test.ts`).
+  - E4's OS form, new rows:
+    - the skin selected with its outline and box shown, a held Bone manipulator drag, then the release without moving
+      the pointer: 0 pixels between the held and the released Camera view;
+    - the same with a natural movement (inverse movement) drag.
+    The Bone creator's drag cannot move a skin at a held equal to its release: a new bone changes the skin's weights
+    (its stamp), so the skin is re-weighted after the release by design (§11).

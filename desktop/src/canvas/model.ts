@@ -214,6 +214,11 @@ export class CanvasModel {
   private readonly outlineRefused = new Set<string>();
   private readonly outlineFailed = new Set<string>();
   private readonly outlineHeld = new Map<string, string>();
+  /** A bone drag's preview while it lasts (design note 13 §11, §12): applied again to a scene answer that arrives
+   *  meanwhile. `null` when no preview is drawn. */
+  private preview: SkinPreview | null = null;
+  /** The outline entries a preview gave its pose (design note 13 §12), with the answer's pose to restore at its end. */
+  private readonly outlineFrom = new Map<SceneEntry, string>();
   /** The last applied scene, as text: an identical answer changes nothing (no redraw, no reload). */
   /** The last composition's text (null: not written yet, `sceneComposition` holds it), its small members' text, and the
    *  composition itself. */
@@ -490,8 +495,16 @@ export class CanvasModel {
       this.requestLoad(key, e.drawingId, e.outline, this.bucketIn(scene, key));
       n++;
     }
-    // An outline entry of a ready skin: its deformed outline at its pose (§19.7), the undeformed one meanwhile.
-    if (pose !== null && e.skinOutline && !this.loading.has(pose) && this.wantedIn(scene, pose)) {
+    // An outline entry of a ready skin: its deformed outline at its pose (§19.7), the undeformed one meanwhile. One
+    // outline load in flight per element: during a bone drag the newest pose is asked when the last load returns
+    // (design note 13 §12).
+    if (
+      pose !== null &&
+      e.skinOutline &&
+      !this.loading.has(pose) &&
+      !this.outlineLoading(e) &&
+      this.wantedIn(scene, pose)
+    ) {
       this.requestLoad(pose, e.drawingId, true, this.bucketIn(scene, pose), {
         elementId: e.elementId ?? '',
         pose: e.skinOutline.pose,
@@ -504,6 +517,13 @@ export class CanvasModel {
       n++;
     }
     return n;
+  }
+
+  /** Whether a deformed outline of entry `e`'s drawing and element is loading, at any pose. */
+  private outlineLoading(e: SceneEntry): boolean {
+    const base = `${outlineBase(e)}@`;
+    for (const k of this.loading.keys()) if (k.startsWith(base)) return true;
+    return false;
   }
 
   /** Whether `key` is entry `e`'s TTSK resident key (a ready skin entry drawn deformed). */
@@ -567,7 +587,7 @@ export class CanvasModel {
     delete e.drawn;
     const pose = skinOutlineKey(e);
     if (pose === null || !e.skinOutline || this.outlineFailed.has(pose)) return;
-    const base = `${e.drawingId}#outline:${e.elementId ?? ''}`;
+    const base = outlineBase(e);
     if (this.resident.has(pose)) {
       e.drawn = { key: pose, matrix: e.skinOutline.plane };
       this.outlineHeld.set(base, pose);
@@ -584,6 +604,10 @@ export class CanvasModel {
       kept.add(residentKey(e));
       const pose = skinOutlineKey(e);
       if (pose !== null) kept.add(pose);
+      // What is drawn (a held pose while a newer one loads), and the answer's pose a preview will restore.
+      if (e.drawn) kept.add(e.drawn.key);
+      const from = this.outlineFrom.get(e);
+      if (from !== undefined) kept.add(`${outlineBase(e)}@${from}`);
     }
     for (const id of [...this.resident.keys()]) {
       if (id.includes('#outline:') && !kept.has(id)) {
@@ -612,14 +636,16 @@ export class CanvasModel {
    * drag); otherwise it keeps its vertices (a rest or zone drag: never another stamp's matrices, F-130 item 1). `null`
    * deforms them by the scene answer's again (Escape, or the drag ended). Whether any skin changed.
    */
-  previewSkins(p: { stamps: Map<string, string>; skeletons: readonly SceneSkeleton[] } | null): boolean {
+  previewSkins(p: SkinPreview | null): boolean {
+    this.preview = p;
     const s = this.scene;
-    if (!s || this.skins.size === 0) return false;
+    if (!s) return false;
     if (!p) {
-      this.deformSkins();
-      return true;
+      const restored = this.restoreOutlines(s);
+      if (this.skins.size > 0) this.deformSkins();
+      return restored || this.skins.size > 0;
     }
-    let changed = false;
+    let changed = this.previewOutlines(s, p);
     for (const [key, k] of this.skins) {
       const e = s.entries.find((x) => x.drawn?.key === key && x.skin?.stamp === k.stamp);
       const sk = p.skeletons.find((x) => x.id === k.skeletonId);
@@ -628,6 +654,57 @@ export class CanvasModel {
       deformSkin(k.prep, sk.d, k.out);
       this.sink.deform?.(key, k.out);
       changed = true;
+    }
+    return changed;
+  }
+
+  /**
+   * A preview's outline poses (design note 13 §12; ruling F-145 item 1): each outline entry of a ready skin the preview
+   * names, at an unchanged stamp (a pose drag), takes the preview's pose, the answer's kept for the restore; the usual
+   * loading then asks the outline at it. A rest drag's new stamp leaves the outline as the answer drew it, as the fill.
+   * Whether any entry changed.
+   */
+  private previewOutlines(s: Scene, p: SkinPreview): boolean {
+    let changed = false;
+    for (const e of s.entries) {
+      if (!e.outline || !e.skinOutline || !e.elementId) continue;
+      const pose = p.outlines?.get(e.elementId);
+      const id = e.elementId;
+      const stamp = s.entries.find((x) => !x.outline && x.elementId === id && x.skin)?.skin?.stamp;
+      if (
+        pose === undefined ||
+        pose === e.skinOutline.pose ||
+        stamp === undefined ||
+        p.stamps.get(id) !== stamp
+      )
+        continue;
+      if (!this.outlineFrom.has(e)) this.outlineFrom.set(e, e.skinOutline.pose);
+      e.skinOutline = { ...e.skinOutline, pose };
+      changed = true;
+    }
+    if (changed) {
+      this.index = null;
+      this.assignDrawn(s);
+      this.version++;
+    }
+    return changed;
+  }
+
+  /** The preview's end: each outline entry it changed takes the answer's pose again (still resident: never dropped
+   *  while kept here). Whether any entry changed. */
+  private restoreOutlines(s: Scene): boolean {
+    let changed = false;
+    for (const [e, pose] of this.outlineFrom) {
+      if (e.skinOutline && s.entries.includes(e)) {
+        e.skinOutline = { ...e.skinOutline, pose };
+        changed = true;
+      }
+    }
+    this.outlineFrom.clear();
+    if (changed) {
+      this.index = null;
+      this.assignDrawn(s);
+      this.version++;
     }
     return changed;
   }
@@ -740,6 +817,9 @@ export class CanvasModel {
         this.scene = scene;
         this.deformSkins();
         this.assignDrawn(scene);
+        // A bone drag's preview drawn meanwhile is drawn over the new answer too (design note 13 §12).
+        this.outlineFrom.clear();
+        if (this.preview) this.previewSkins(this.preview);
         const shown = new Set(scene.entries.map(residentKey));
         for (const id of [...this.resident.keys()]) {
           if (!shown.has(id)) {
@@ -762,15 +842,21 @@ export class CanvasModel {
           if (item.key.includes('#outline:')) this.outlineFailedAt(item.key);
           return;
         }
-        const entry = this.scene?.entries.find(
-          (x) => residentKey(x) === item.key || skinOutlineKey(x) === item.key,
-        );
+        // A deformed outline at a pose its entry has moved past (a bone drag's preview, design note 13 §12) is kept
+        // for its entry: drawn as the held pose until the newer one arrives.
+        const isOutline = item.key.includes('#outline:');
+        const entry =
+          this.scene?.entries.find((x) => residentKey(x) === item.key || skinOutlineKey(x) === item.key) ??
+          (isOutline
+            ? this.scene?.entries.find((x) => x.skinOutline && item.key.startsWith(`${outlineBase(x)}@`))
+            : undefined);
+        const bucketKey = isOutline && entry ? (skinOutlineKey(entry) ?? item.key) : item.key;
         const stale =
           !entry ||
           ((d.flags & 1) === 1) !== item.outline ||
           d.generation !== this.generation ||
           d.rev !== entry.rev ||
-          item.bucket !== this.bucketIn(this.scene, item.key) ||
+          item.bucket !== this.bucketIn(this.scene, bucketKey) ||
           `${DRAWING_PREFIX}${d.drawingUlid}` !== item.drawingId;
         if (stale) {
           // Never shown at another revision (T1) or generation (T6); asked for again when still wanted.
@@ -789,7 +875,8 @@ export class CanvasModel {
           paletteBound,
           bytes: d.byteLength,
         });
-        if (this.scene && item.key.includes('#outline:')) {
+        if (this.scene && isOutline) {
+          if (item.key !== skinOutlineKey(entry)) this.outlineHeld.set(outlineBase(entry), item.key);
           this.assignDrawn(this.scene);
           this.dropOutlinesNotShown(this.scene);
         }
@@ -868,9 +955,11 @@ export class CanvasModel {
         if (item.skinOutline !== undefined) {
           // A pose no longer the element's: the scene is asked again (§19.7). Any other refusal or a transport failure:
           // the pose failed, drawn undeformed and not asked again.
+          // A pose a bone drag's preview asked (one the kernel no longer keeps) asks no new answer: the preview's newer
+          // pose is asked next (design note 13 §12).
           if (/\bcanvas\.stale\b/.test(refusalText(item.error))) {
             this.outlineRefused.add(item.skinOutline);
-            this.markDirty();
+            if (!this.preview) this.markDirty();
           } else this.outlineFailedAt(item.skinOutline);
         }
         if (item.what === 'scene') this.sceneInFlight = false;
@@ -930,4 +1019,17 @@ export class CanvasModel {
     for (const r of this.resident.values()) n += r.bytes;
     return n;
   }
+}
+
+/** A bone drag's preview as the canvas model draws it (design note 13 §11, §12): each skin element's stamp, each skinned
+ *  skeleton's plane and D_i, and each selected skin's outline pose. */
+export interface SkinPreview {
+  stamps: Map<string, string>;
+  skeletons: readonly SceneSkeleton[];
+  outlines?: Map<string, string>;
+}
+
+/** An outline entry's deformed-outline keys' common part: its drawing and element (`skinOutlineKey` adds `@pose`). */
+function outlineBase(e: Pick<SceneEntry, 'drawingId' | 'elementId'>): string {
+  return `${e.drawingId}#outline:${e.elementId ?? ''}`;
 }

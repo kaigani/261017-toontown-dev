@@ -36,6 +36,13 @@ The C6.3 fix pass's rows (ruling F-131 items 1 and 2):
 - **Click-select, both forms** (item 2): with the manipulator, a click on Tail's body selects Tail alone, and a click in
   empty space clears the selection; neither adds an undo step.
 
+Round 3's rows (ruling F-145 item 1, C63B-R3L-02; design note 13 §12), OS form: with box highlighting and Show outline
+on selection on, Lower and the skin Body selected together, a manipulator body drag of Lower and a natural movement
+(inverse) drag of Lower's tip are each held at their last point and then released without moving the pointer. The held
+and the released Camera view are equal: 0 pixels differ in any channel (the fill, the bones, Body's outline and its
+box). (The Bone creator's drag is not among them: a new bone changes the skin's weights, so the skin is weighed again
+after its release by design; design note 13 §11.)
+
 Output: `e4-interactive-<mode>.json` (kind `toontown.c63b.e4-interactive`) and, in the OS form, the captures.
 """
 
@@ -79,6 +86,15 @@ raster_spec.loader.exec_module(raster)
 LIVE_PIXELS = 50
 LIVE_DIFF = 32
 SKIN_PIXELS = 30
+
+
+def exact(a: bytes, b: bytes) -> int:
+    """Pixels that differ in any channel at all (-1 when the sizes differ)."""
+    aw, ah, ar = raster.decode_png(a)
+    bw, bh, br = raster.decode_png(b)
+    if (aw, ah) != (bw, bh):
+        return -1
+    return sum(1 for y in range(ah) for x in range(4 * aw) if x % 4 != 3 and ar[y][x] != br[y][x])
 
 
 def differ(a: bytes, b: bytes) -> dict:
@@ -433,6 +449,41 @@ async def run(app: str, mode: str, out: Path) -> dict:
                 sc["once"] = sc["midVsBefore"]["pixels"] > LIVE_PIXELS and sc["midVsAfter"]["pixels"] <= LIVE_PIXELS
                 check("mid-drag, Scale on a bone: the handle and the bone are drawn once transformed, where the"
                       " release puts them", sc["once"], sc)
+
+                # Round 3 (ruling F-145 item 1): the skin selected with its outline and box shown; a pose drag held at
+                # its last point equals its release, outline and box included.
+                await cmd("drawAid.selectionDisplay.set", {"outlineOnSelection": True, "boxHighlighting": True})
+                for name, tool, grab in (("outlineManipulator", "boneManipulate", "body"),
+                                         ("outlineNatural", "boneInverse", "tip")):
+                    await cmd("anim.tool.set", {"tool": tool})
+                    await cmd("edit.selection.set", {"context": "staging", "ids": [lower, body]})
+                    await asyncio.sleep(0.8)
+                    drawn = {}
+                    for _ in range(40):
+                        drawn = {d["boneId"]: d for d in (await summary()).get("bones") or []}
+                        if drawn.get(lower, {}).get("selected"):
+                            break
+                        await asyncio.sleep(0.25)
+                    root_v, tip_v = sn(tuple(drawn[lower]["root"])), sn(tuple(drawn[lower]["tip"]))
+                    if grab == "body":
+                        a_ = sn(((root_v[0] + tip_v[0]) / 2, (root_v[1] + tip_v[1]) / 2))
+                        rad = math.radians(-20.0)
+                        dx, dy = a_[0] - root_v[0], -(a_[1] - root_v[1])
+                        b_ = sn((root_v[0] + dx * math.cos(rad) - dy * math.sin(rad),
+                                 root_v[1] - (dx * math.sin(rad) + dy * math.cos(rad))))
+                    else:
+                        a_, b_ = tip_v, sn((tip_v[0] + 30.0, tip_v[1] + 24.0))
+                    before_o = await posed()
+                    pts = line(a_, b_)
+                    await held(name, tool, pts + [pts[-1]],
+                               lambda: committed(before_o, posed, f"the {name} drag"), at=len(pts))
+                    shots = {k: (out / f"live-{name}-{k}.png").read_bytes() for k in ("before", "mid", "after")}
+                    o = live[name]
+                    o["heldVsReleasedExact"] = exact(shots["mid"], shots["after"])
+                    o["selection"] = await selected()
+                    check(f"held equals released with the skin's outline and box shown ({tool}): 0 pixels differ",
+                          o["heldVsReleasedExact"] == 0 and o["midVsBefore"]["pixels"] > LIVE_PIXELS
+                          and set(o["selection"]) == {lower, body}, o)
             hist = await cmd("edit.history.get", {"limit": 10})
             rec["steps"] = [(e.get("label"), e.get("source")) for e in (hist.get("entries") or [])][-6:]
     except Exception as ex:  # noqa: BLE001 - reported as a failure with its text

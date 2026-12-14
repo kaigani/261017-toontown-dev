@@ -2,11 +2,14 @@
 // release's own commands as a dry run and answers, from the staged document, the Camera view's bone overlay and bone
 // furniture (`staging.bones` and `staging.furniture`'s forms, §19.6), each skin element's stamp, and each skinned
 // skeleton's plane and D_i (`skeletons`' form, §19.1). The view draws the overlay and furniture from it while the drag
-// lasts; the canvas model redraws a held skin with its matrices only while the skin's stamp is the payload's.
+// lasts; the canvas model redraws a held skin with its matrices only while the skin's stamp is the payload's. Design
+// note 13 §12 (ruling F-145 item 1, C63B-R3L-02): the selection's boxes and union, and each selected skin's outline
+// pose, are answered too, so a selected skin's box and outline follow the drag as its fill does.
 
 import type { Scene, SceneSkeleton } from './scene';
-import { skeletonsOf } from './scene';
+import { orderedBox, skeletonsOf } from './scene';
 import { bonesOf, furnitureOf, type StagingFurniture, type StagingSkeleton } from './sceneStaging';
+import type { Box } from './selection';
 
 export interface BonePreview {
   /** The bone overlay after a release at the point. */
@@ -17,6 +20,13 @@ export interface BonePreview {
   stamps: Map<string, string>;
   /** Each skinned skeleton's plane and D_i after it. */
   skeletons: SceneSkeleton[];
+  /** The selected elements' boxes after it (`overlays.selectionBoxes`' form), or `null` when the answer has none. */
+  selectionBoxes: Box[] | null;
+  /** Their union after it (`overlays.selectionUnion`), `null` when there is none. */
+  selectionUnion: Box | null;
+  /** Each selected skin's outline pose after it (§19.7's `skinOutline.pose`), by element id: given while its outline is
+   *  shown (box highlighting and Show outline on selection). */
+  outlines: Map<string, string>;
 }
 
 /** What a bone preview is asked at: the pointer's point and modifiers, and the stroke's view points since the press, so
@@ -92,11 +102,31 @@ export function bonePreviewOf(v: unknown): BonePreview {
       throw new TypeError(`skins/${String(i)}/stamp: not 16 lower-case hexadecimal digits`);
     stamps.set(id, stamp);
   });
+  const outlines = new Map<string, string>();
+  const os = o['outlines'] ?? [];
+  if (!Array.isArray(os)) throw new TypeError('outlines: not an array');
+  os.forEach((s, i) => {
+    const x = rec(s, `outlines/${String(i)}`);
+    const id = x['elementId'];
+    const pose = x['pose'];
+    if (typeof id !== 'string' || id === '')
+      throw new TypeError(`outlines/${String(i)}/elementId: not an id`);
+    if (typeof pose !== 'string' || !/^[0-9a-f]{16}$/.test(pose))
+      throw new TypeError(`outlines/${String(i)}/pose: not 16 lower-case hexadecimal digits`);
+    outlines.set(id, pose);
+  });
+  const boxes = o['selectionBoxes'];
+  if (boxes !== undefined && !Array.isArray(boxes)) throw new TypeError('selectionBoxes: not an array');
+  const union = o['selectionUnion'];
   return {
     bones: bonesOf(o['bones']),
     furniture: o['furniture'] === undefined ? null : furnitureOf(o['furniture'], false, true),
     stamps,
     skeletons: skeletonsOf(o['skeletons'] ?? [], true, 9) ?? [],
+    selectionBoxes:
+      boxes === undefined ? null : boxes.map((b, i) => orderedBox(b, `selectionBoxes/${String(i)}`)),
+    selectionUnion: union == null ? null : orderedBox(union, 'selectionUnion'),
+    outlines,
   };
 }
 
@@ -106,9 +136,17 @@ export function isBoneGrab(g: Record<string, unknown> | null): boolean {
 }
 
 /** `scene` with the preview's bone overlay and furniture in place of the answer's (the answer's furniture kept when the
- *  preview has none). */
+ *  preview has none), and the preview's selection boxes and union in place of the overlays' when it gives them (design
+ *  note 13 §12). No preview: `scene` itself. */
 export function withBonePreview(scene: Scene, p: BonePreview | null): Scene {
   const st = scene.staging;
   if (!p || !st) return scene;
-  return { ...scene, staging: { ...st, bones: p.bones, furniture: p.furniture ?? st.furniture } };
+  const o = scene.overlays;
+  return {
+    ...scene,
+    staging: { ...st, bones: p.bones, furniture: p.furniture ?? st.furniture },
+    ...(o && p.selectionBoxes
+      ? { overlays: { ...o, selectionBoxes: p.selectionBoxes, selectionUnion: p.selectionUnion } }
+      : {}),
+  };
 }

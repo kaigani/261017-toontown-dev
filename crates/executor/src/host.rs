@@ -1373,7 +1373,8 @@ impl ExecutorHandle {
     }
 
     /// A bone tool's drag preview (design note 13 §11; ruling F-131 item 1): `{view, grabId, x, y, modifiers?,
-    /// samples?}` answers `{documentRev, bones, furniture, skins, skeletons}` ([`crate::canvas::bone_preview`]) as the
+    /// samples?}` answers `{documentRev, bones, furniture, skins, skeletons, selectionBoxes, selectionUnion, outlines}`
+    /// ([`crate::canvas::bone_preview_kept`]; the last three design note 13 §12) as the
     /// Camera view would show them after a release at `{x, y}`. The release's own commands run as one dry run and the
     /// answer is read from its staged document, so the committed result equals the last preview; nothing is committed
     /// and no skin job starts. `samples` (`[[x, y], ...]`, at most [`crate::gesture::MAX_EVENTS`]) are the stroke's view
@@ -1446,15 +1447,31 @@ impl ExecutorHandle {
                 Some((e, _)) => (e.id().to_owned(), e.id()),
                 None => return Err(CommandError::internal("no step to preview")),
             };
+            let mut kept = Vec::new();
             let env = core.run_staged(&crate::types::Origin::User, &first, id, "preview", true, |cx| {
                 for (entry, params) in steps {
                     crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
                 }
-                crate::canvas::bone_preview(cx, &view)
+                let (answer, outlines) = crate::canvas::bone_preview_kept(cx, &view)?;
+                kept = outlines;
+                Ok(answer)
             });
             match env.error {
                 Some(e) => Err(e),
-                None => Ok(env.result.unwrap_or(Value::Null)),
+                None => {
+                    // The previewed outline poses, for the window's loads at them (design note 13 §12).
+                    if let Some(s) = core.session_mut() {
+                        for k in kept {
+                            let poses = s.outline_previews.entry(k.element.clone()).or_default();
+                            poses.retain(|p| p.pose != k.pose);
+                            poses.push_back(k);
+                            while poses.len() > crate::canvas::OUTLINE_PREVIEWS {
+                                poses.pop_front();
+                            }
+                        }
+                    }
+                    Ok(env.result.unwrap_or(Value::Null))
+                }
             }
         })?
     }

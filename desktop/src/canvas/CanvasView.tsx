@@ -914,12 +914,15 @@ export function CanvasView({
         orthoAsked = '';
         const ortho = scene?.viewType === 'top' || scene?.viewType === 'side' ? scene : null;
         if (camera) {
-          const c = cameraOverlay(camera, size.width, size.height, sceneFamily ? sceneTool : null);
+          // A bone drag's preview: its bones, furniture and selection boxes in place of the answer's (design note 13
+          // §11, §12); the answer itself otherwise.
+          const previewed = withBonePreview(camera, bonePreview);
+          const c = cameraOverlay(previewed, size.width, size.height, sceneFamily ? sceneTool : null);
           // M6 C6.1 (design note 4 §3.2): the staging overlays over M4's; the furniture of Rotate, Skew and Scale from
           // the answer (Select and Transform keep M4's, the same handles).
           // A drag's preview moves the selection's overlay and the furniture; the paths and markers stay (M6 C6.1b).
           const st = stagingTris(
-            withBonePreview(camera, bonePreview),
+            previewed,
             sceneFamily && !['select', 'transform'].includes(sceneTool),
             true,
           );

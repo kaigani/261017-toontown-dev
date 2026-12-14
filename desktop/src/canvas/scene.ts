@@ -290,7 +290,8 @@ function matrixOf(v: unknown, where: string): Matrix {
   throw new TypeError(`${where}: not a matrix`);
 }
 
-function orderedBox(v: unknown, where: string): Box {
+/** A box `[x0, y0, x1, y1]` with its minimum first (the overlays' boxes). */
+export function orderedBox(v: unknown, where: string): Box {
   const b = box(v, where);
   if (!(b[0] <= b[2] && b[1] <= b[3])) throw new TypeError(`${where}: min above max`);
   return b;

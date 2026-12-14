@@ -171,6 +171,9 @@ fn every_session_field_is_classified_against_the_rollback() {
         // never committed, so no committed revision reads it.
         thumbs: _,
         selection_checked: _,
+        // Written only by `scene_bone_preview` after its dry run, outside any call; keyed by element and pose, and read
+        // only while the element's stamp is the kept one, so a kept entry is never read for another skin or pose.
+        outline_previews: _,
     } = Session::default();
 }
 

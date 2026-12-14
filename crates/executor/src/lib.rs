@@ -1053,7 +1053,8 @@ impl ExecutorHandle {
     }
 
     /// A skin element's deformed outline (`docs/canvas-format.md` §19.7; ruling F-126): the TTRD outline payload at
-    /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`.
+    /// `bucket` in the skeleton's drawing units, when the element's outline key is still `pose`, or `pose` is one a bone
+    /// drag's preview kept for it at its current stamp (design note 13 §12; ruling F-145 item 1).
     ///
     /// # Errors
     /// `canvas.stale` (`details.pose`: the current key) when the pose moved on; `ref.notFound` for an element the view
@@ -1067,12 +1068,24 @@ impl ExecutorHandle {
         generation: u64,
     ) -> Result<Vec<u8>, CommandError> {
         let (view, element) = (view_id.to_owned(), element_id.to_owned());
-        let src = self.call("canvas", |r| {
+        let wanted = pose.to_owned();
+        let (mut src, previewed) = self.call("canvas", |r| {
             Request::Run(Box::new(move |core| {
-                let _ = r.send(core.skin_source(&view, &element));
+                let previewed = core
+                    .session()
+                    .and_then(|s| s.outline_previews.get(&element))
+                    .and_then(|ps| ps.iter().find(|p| p.pose == wanted))
+                    .cloned();
+                let _ = r.send(core.skin_source(&view, &element).map(|src| (src, previewed)));
             }))
         })??;
         let current = canvas::stamp_hex(&src.placement.pose_key(&src.stamp));
+        if current != pose
+            && let Some(p) = previewed.filter(|p| p.stamp == src.stamp)
+        {
+            src.placement = p.placement;
+            return canvas::skin_outline_payload(&src, generation, bucket.clamp(-8, 8));
+        }
         if current != pose {
             return Err(CommandError::with_details(
                 "canvas.stale",

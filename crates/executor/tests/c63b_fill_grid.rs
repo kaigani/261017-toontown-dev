@@ -495,3 +495,96 @@ fn the_gradient_warp_s_seams_where_weights_blend() {
         assert!(seam.0 <= base.0 + 2, "{quality}: a seam of {seam:?} levels (rest {base:?})");
     }
 }
+
+/// Ruling F-145 item 2 (C63B-R3L-01): the expected edge of a gridded skin's fill is the polygon through its deformed
+/// rest samples (05 line 956: each side sampled by the quality) and the rest ring's crossings of the fill grid's lines
+/// (ruling F-140), not the exactly deformed curve. On the review's bar and rig at frame 12, at each quality:
+/// - **the edge is that polygon**: every polygon point (in rest units) is a vertex of the payload's fill, and every fill
+///   vertex on the bar's ring is a polygon point;
+/// - **the sampling's own gap**, reported: the largest distance from the densely deformed ring (every 0.02 field) to the
+///   deformed polygon, in fields and in pixels at 80 pixels a field (the live session's zoom 1).
+#[test]
+fn the_fill_s_edge_is_the_sampled_polygon_and_its_gap_to_the_dense_curve() {
+    let corners = [[-300.0, -30.0], [300.0, -30.0], [300.0, 30.0], [-300.0, 30.0]];
+    let mut figures = Vec::new();
+    for (quality, samples, divisions) in [("low", 4, 8), ("medium", 8, 16), ("high", 16, 32), ("highest", 32, 64)] {
+        let h = fixture();
+        let (el, sk) = bar(&h, quality);
+        let cell = 600.0 / f64::from(divisions);
+        // The rest polygon: each side's samples at t = k / n, with the side's crossings of the grid's lines between.
+        let mut rest: Vec<[f64; 2]> = Vec::new();
+        for (i, a) in corners.iter().enumerate() {
+            let b: [f64; 2] = corners[(i + 1) % 4];
+            let mut ts: Vec<f64> = (0..samples).map(|k| f64::from(k) / f64::from(samples)).collect();
+            for axis in 0..2 {
+                if (b[axis] - a[axis]).abs() < 1e-12 {
+                    continue;
+                }
+                let (lo, hi) = (a[axis].min(b[axis]), a[axis].max(b[axis]));
+                let mut m = (lo / cell).ceil();
+                while m * cell <= hi {
+                    let t = (m * cell - a[axis]) / (b[axis] - a[axis]);
+                    if t > 1e-9 && t < 1.0 - 1e-9 {
+                        ts.push(t);
+                    }
+                    m += 1.0;
+                }
+            }
+            ts.sort_by(f64::total_cmp);
+            ts.dedup_by(|x, y| (*x - *y).abs() < 1e-9);
+            rest.extend(ts.iter().map(|t| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
+        }
+        // The edge is that polygon: the payload's fill vertices (rest units) against it.
+        let err = h.canvas_skin("cameraView", &el, "0000000000000000", 0).unwrap_err();
+        let stamp = err.details["stamp"].as_str().unwrap().to_owned();
+        let p = tt_render::skin::decode_skin(&h.canvas_skin("cameraView", &el, &stamp, 0).unwrap()).unwrap();
+        let mut fill: Vec<[f64; 2]> = Vec::new();
+        for r in &p.records {
+            if let tt_render::canvas::Record::Solid { vertices, .. } = r
+                && vertices.iter().all(|v| v.flags & tt_render::canvas::VERTEX_STROKE == 0)
+            {
+                fill.extend(vertices.iter().map(|v| [f64::from(v.x), f64::from(v.y)]));
+            }
+        }
+        let near = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) < 1e-3;
+        let missing: Vec<_> = rest.iter().filter(|q| !fill.iter().any(|v| near(**q, *v))).collect();
+        assert!(missing.is_empty(), "{quality}: polygon points not in the fill: {missing:?}");
+        let on_ring = |v: [f64; 2]| (v[0].abs() - 300.0).abs() < 1e-6 || (v[1].abs() - 30.0).abs() < 1e-6;
+        let extra: Vec<_> = fill.iter().filter(|v| on_ring(**v) && !rest.iter().any(|q| near(**v, *q))).collect();
+        assert!(extra.is_empty(), "{quality}: fill vertices on the ring off the polygon: {extra:?}");
+        // The gap: the dense ring (every 2 units) deformed, against the deformed polygon, in fields.
+        let mut dense: Vec<[f64; 2]> = Vec::new();
+        for (i, a) in corners.iter().enumerate() {
+            let b: [f64; 2] = corners[(i + 1) % 4];
+            let n = ((b[0] - a[0]).abs().max((b[1] - a[1]).abs()) / 2.0).round() as u32;
+            dense.extend(
+                (0..n)
+                    .map(|k| f64::from(k) / f64::from(n))
+                    .map(|t| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]),
+            );
+        }
+        let fields = |pts: &[[f64; 2]]| -> Vec<[f64; 2]> {
+            let points: Vec<Value> = pts.iter().map(|q| json!({"x": q[0] / 100.0, "y": q[1] / 100.0})).collect();
+            ok(&h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": 12, "points": points}))["points"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|q| [q["x"].as_f64().unwrap(), q["y"].as_f64().unwrap()])
+                .collect()
+        };
+        let polygon = fields(&rest);
+        let curve = fields(&dense);
+        let (mut gap, mut at) = (0.0f64, [0.0, 0.0]);
+        for (q, r) in curve.iter().zip(&dense) {
+            let d = distance(&polygon, *q);
+            if d > gap {
+                (gap, at) = (d, *r);
+            }
+        }
+        figures.push(json!({
+            "quality": quality, "polygonPoints": rest.len(), "gapFields": gap, "gapPixelsAt80": gap * 80.0,
+            "worstRestPointUnits": at,
+        }));
+    }
+    println!("{}", serde_json::to_string_pretty(&figures).unwrap());
+}

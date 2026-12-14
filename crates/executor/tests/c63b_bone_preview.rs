@@ -401,3 +401,64 @@ fn the_preview_s_samples_are_checked() {
     assert!(ask(json!([[tip.0, tip.1], [tip.0 + 30.0, tip.1]])).is_ok());
     h.scene_abort(grab).unwrap();
 }
+
+/// Ruling F-145 item 1 (C63B-R3L-02; design note 13 §12): with the skin selected and its outline and box shown, a pose
+/// drag's preview answers the selection's boxes and union and the skin's outline pose as the scene answer after the
+/// release at the same point gives them, and the outline loaded at the previewed pose before the release is, byte for
+/// byte, the one loaded at the committed pose after it. A pose no preview kept stays `canvas.stale`.
+#[test]
+fn the_preview_s_outline_and_box_are_the_release_s() {
+    for (tool, sel, at, off) in
+        [("boneManipulate", "bone", "body", (0.0, 40.0)), ("boneInverse", "child", "childTip", (-30.0, -40.0))]
+    {
+        let (h, sq, _, bone, child) = ready(tool, sel);
+        let picked = if sel == "child" { &child } else { &bone };
+        ok(&h, "drawAid.selectionDisplay.set", json!({"outlineOnSelection": true, "boxHighlighting": true}));
+        ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [picked, &sq]}));
+        let (root, tip) = bone_view(&h, &bone);
+        let (_, ctip) = bone_view(&h, &child);
+        let a = if at == "body" { ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0) } else { ctip };
+        let b = (a.0 + off.0, a.1 + off.1);
+        let rest = scene(&h);
+        let outline = |sc: &Value| {
+            sc["entries"].as_array().unwrap().iter().find(|e| e["elementId"] == sq && e["outline"] == true).cloned()
+        };
+        let rest_pose = outline(&rest).unwrap_or_else(|| panic!("{tool}: an outline entry"))["skinOutline"]["pose"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{tool}: the skin is ready"))
+            .to_owned();
+        let p = preview(&h, a, b).unwrap();
+        let o = p["outlines"].as_array().unwrap();
+        assert_eq!(o.len(), 1, "{tool}: {o:?}");
+        assert_eq!(o[0]["elementId"], sq);
+        let pose = o[0]["pose"].as_str().unwrap().to_owned();
+        assert_ne!(pose, rest_pose, "{tool}: the preview's pose is the drag's");
+        assert_ne!(p["selectionBoxes"], rest["overlays"]["selectionBoxes"], "{tool}: the box moved with the skin");
+        // The outline at the previewed pose, loaded before the release (the committed pose is still the rest's).
+        let held = h.canvas_skin_outline("cameraView", &sq, &pose, 0, 0).unwrap();
+        let e = h.canvas_skin_outline("cameraView", &sq, "0123456789abcdef", 0, 0).unwrap_err();
+        assert_eq!((e.code.as_str(), e.details["pose"].as_str()), ("canvas.stale", Some(rest_pose.as_str())));
+        drag(&h, a, b);
+        let sc = scene(&h);
+        assert_eq!(p["selectionBoxes"], sc["overlays"]["selectionBoxes"], "{tool}: the boxes are the release's");
+        assert_eq!(p["selectionUnion"], sc["overlays"]["selectionUnion"], "{tool}: the union is the release's");
+        let committed = outline(&sc).unwrap_or_else(|| panic!("{tool}: still outlined after the release"));
+        assert_eq!(committed["skinOutline"]["pose"], pose, "{tool}: the release's pose is the preview's");
+        let released = h.canvas_skin_outline("cameraView", &sq, &pose, 0, 0).unwrap();
+        assert_eq!(held, released, "{tool}: the held outline is the released one");
+    }
+}
+
+/// Without the outline shown (Show outline on selection off) the preview names no outline pose; the boxes are still
+/// answered.
+#[test]
+fn no_outline_pose_without_the_outline_shown() {
+    let (h, sq, _, bone, _) = ready("boneManipulate", "bone");
+    ok(&h, "drawAid.selectionDisplay.set", json!({"outlineOnSelection": false, "boxHighlighting": true}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [&bone, &sq]}));
+    let (root, tip) = bone_view(&h, &bone);
+    let a = ((root.0 + tip.0) / 2.0, (root.1 + tip.1) / 2.0);
+    let p = preview(&h, a, (a.0, a.1 + 40.0)).unwrap();
+    assert_eq!(p["outlines"], json!([]));
+    assert_eq!(p["selectionBoxes"].as_array().unwrap().len(), 1, "{p}");
+}

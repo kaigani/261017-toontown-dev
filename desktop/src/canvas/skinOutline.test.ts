@@ -210,3 +210,85 @@ describe("a skin's outline entry (§19.7; F-126)", () => {
     expect(entryMatrix(e)).toEqual(MATRIX);
   });
 });
+
+describe("a bone drag's preview of the outline (design note 13 §12; ruling F-145 item 1)", () => {
+  const STAMP = String((SKIN['skin'] as Record<string, unknown>)['stamp']);
+  const P3 = '1111222233334444';
+  const preview = (pose: string, stamp = STAMP) => ({
+    stamps: new Map([[ELEMENT, stamp]]),
+    skeletons: [],
+    outlines: new Map([[ELEMENT, pose]]),
+  });
+  const loaded = async (m: { host: Host; model: CanvasModel }, pose: string) => {
+    m.host.pose(pose).resolve(outlinePayload());
+    await flush();
+    m.model.frame();
+  };
+
+  it('loads the previewed pose, one load at a time, draws the newest arrived, and restores the answer at the end', async () => {
+    const m = await started(P1);
+    await loaded(m, P1);
+    const scenes = m.host.scenes.length;
+    // The preview's pose: asked with the element; the answer's pose drawn until it arrives.
+    m.model.previewSkins(preview(P2));
+    m.model.frame();
+    expect(m.host.pose(P2).skin).toEqual({ elementId: ELEMENT, pose: P2 });
+    expect(residentKey(outlineEntry(m.model))).toBe(key(P1));
+    // The drag moves on while P2 loads: P3 waits for it.
+    m.model.previewSkins(preview(P3));
+    m.model.frame();
+    expect(m.host.outlines()).not.toContain(P3);
+    // P2 arrives, past already: drawn (the newest arrived), and P3 asked now.
+    await loaded(m, P2);
+    let e = outlineEntry(m.model);
+    expect(residentKey(e)).toBe(key(P2));
+    expect(entryMatrix(e)).toEqual(PLANE);
+    expect(m.host.outlines()).toContain(P3);
+    // P3 refused as stale (a pose the kernel no longer keeps): no new scene is asked during the preview.
+    m.host.pose(P3).reject('canvas.stale: the pose moved on');
+    await flush();
+    m.model.frame();
+    expect(m.host.scenes.length).toBe(scenes);
+    // The preview ends (Escape): the answer's pose, still resident, is drawn again at once.
+    m.model.previewSkins(null);
+    m.model.frame();
+    e = outlineEntry(m.model);
+    expect(e.skinOutline?.pose).toBe(P1);
+    expect(residentKey(e)).toBe(key(P1));
+    expect(m.sink.drops).not.toContain(key(P1));
+  });
+
+  it("the release's answer at the previewed pose draws the outline already loaded, asking nothing", async () => {
+    const m = await started(P1);
+    await loaded(m, P1);
+    m.model.previewSkins(preview(P2));
+    m.model.frame();
+    await loaded(m, P2);
+    expect(residentKey(outlineEntry(m.model))).toBe(key(P2));
+    const asked = m.host.outlines().length;
+    m.model.previewSkins(null);
+    await next(m, 2, P2);
+    expect(residentKey(outlineEntry(m.model))).toBe(key(P2));
+    expect(m.host.outlines().length).toBe(asked);
+  });
+
+  it('a scene answer during the preview is drawn with the preview applied again', async () => {
+    const m = await started(P1);
+    await loaded(m, P1);
+    m.model.previewSkins(preview(P2));
+    m.model.frame();
+    await next(m, 2, P1);
+    expect(outlineEntry(m.model).skinOutline?.pose).toBe(P2);
+    m.model.previewSkins(null);
+    expect(outlineEntry(m.model).skinOutline?.pose).toBe(P1);
+  });
+
+  it("a rest drag's new stamp leaves the outline as the answer drew it", async () => {
+    const m = await started(P1);
+    await loaded(m, P1);
+    m.model.previewSkins(preview(P2, 'ffffffffffffffff'));
+    m.model.frame();
+    expect(m.host.outlines()).not.toContain(P2);
+    expect(outlineEntry(m.model).skinOutline?.pose).toBe(P1);
+  });
+});

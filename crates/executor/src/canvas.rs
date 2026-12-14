@@ -435,6 +435,52 @@ fn skin_state(
 /// # Errors
 /// `no.project`; `render.noCamera`; the evaluator's refusals.
 pub(crate) fn bone_preview(cx: &crate::cx::Cx, view_id: &str) -> Result<Value, CommandError> {
+    bone_preview_kept(cx, view_id).map(|(v, _)| v)
+}
+
+/// A skin's outline placement kept for a previewed pose (design note 13 §12; ruling F-145 item 1): the staged document's
+/// placement of `element` at outline key `pose`, valid while the element's stamp is still `stamp`.
+#[derive(Debug, Clone)]
+pub(crate) struct OutlinePreview {
+    /// The skin element.
+    pub element: String,
+    /// The outline key (§19.7), 16 lower-case hexadecimal digits.
+    pub pose: String,
+    /// The skin's stamp when it was previewed.
+    pub stamp: [u8; 8],
+    /// The staged placement: the skeleton's plane and the previewed pose's D_i.
+    pub placement: crate::commands::render_skin::SkinPlacement,
+}
+
+/// The poses a session keeps per element for the window's outline loads during a bone drag (design note 13 §12).
+pub(crate) const OUTLINE_PREVIEWS: usize = 8;
+
+/// The selected elements' boxes in output pixels and their union, in selection order (the scene answer's
+/// `overlays.selectionBoxes` and `selectionUnion`; a bone drag's preview answers them by this same reading, design note
+/// 13 §12).
+pub(crate) fn selection_boxes(
+    list: &crate::commands::render_list::RenderList,
+    selected: &[Id],
+) -> (Vec<[f64; 4]>, Option<[f64; 4]>) {
+    let boxes: Vec<[f64; 4]> = selected
+        .iter()
+        .filter_map(|id| list.entries.iter().find(|en| &en.id == id))
+        .filter_map(|en| en.pixel_box.map(|b| [b.min_x, b.min_y, b.max_x, b.max_y]))
+        .collect();
+    let union = boxes.iter().copied().reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])]);
+    (boxes, union)
+}
+
+/// [`bone_preview`]'s answer, with `selectionBoxes`, `selectionUnion` and `outlines` (design note 13 §12), and the
+/// selected skins' outline placements for the session to keep: each selected skin entry's outline key at the document's
+/// pose, given while box highlighting and Show outline on selection are both on.
+///
+/// # Errors
+/// As [`bone_preview`].
+pub(crate) fn bone_preview_kept(
+    cx: &crate::cx::Cx,
+    view_id: &str,
+) -> Result<(Value, Vec<OutlinePreview>), CommandError> {
     use crate::commands::render_list::{self, Overrides, Request};
     let w = cx.ui().shell().view(view_id)?.clone();
     let chain = crate::camera_view::chain(cx, &w)?;
@@ -465,16 +511,39 @@ pub(crate) fn bone_preview(cx: &crate::cx::Cx, view_id: &str) -> Result<Value, C
             skeletons.push(SceneSkeleton { id: s.skeleton.as_str().to_owned(), plane: s.to_pixel.0, d: s.d_du() });
         }
     }
+    let selected: Vec<Id> = cx.app().selection_list("staging").iter().filter_map(|k| Id::parse(k).ok()).collect();
+    let (boxes, union) = selection_boxes(&list, &selected);
+    let shown = crate::commands::anim_display::selection_display(cx);
+    let mut kept = Vec::new();
+    if shown.box_highlighting && shown.outline_on_selection {
+        for en in list.entries.iter().filter(|en| selected.contains(&en.id)) {
+            let (Some(s), Some(d)) = (&en.skin, en.drawing.as_ref().and_then(|d| doc.drawing(d))) else { continue };
+            let stamp = s.stamp(&en.id, d.id(), *d.rev());
+            kept.push(OutlinePreview {
+                element: en.id.as_str().to_owned(),
+                pose: stamp_hex(&s.pose_key(&stamp)),
+                stamp,
+                placement: s.clone(),
+            });
+        }
+    }
+    let outlines: Vec<Value> = kept.iter().map(|k| json!({ "elementId": k.element, "pose": k.pose })).collect();
     let display = crate::commands::anim_display::display(cx);
     let bones = crate::bone_gesture::overlay(cx, &chain, display.envelopes)?;
     let furniture = crate::bone_gesture::furniture(cx, &chain)?;
-    Ok(json!({
-        "documentRev": doc.document_rev(),
-        "bones": bones,
-        "furniture": furniture,
-        "skins": skins,
-        "skeletons": skeletons,
-    }))
+    Ok((
+        json!({
+            "documentRev": doc.document_rev(),
+            "bones": bones,
+            "furniture": furniture,
+            "skins": skins,
+            "skeletons": skeletons,
+            "selectionBoxes": boxes,
+            "selectionUnion": union,
+            "outlines": outlines,
+        }),
+        kept,
+    ))
 }
 
 /// A stamp as the scene answer writes it: 16 lower-case hexadecimal digits, the first byte first (§18.1).
@@ -1414,14 +1483,11 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         out.skeletons = Some(std::mem::take(&mut skeletons));
     }
     // The overlays: the selected elements' boxes and pivots, and the selected non-current cameras' frames.
-    let mut boxes = Vec::new();
+    let (boxes, union) = selection_boxes(&list, &selected);
     let mut pivots = Vec::new();
     let mut cameras = Vec::new();
     for id in &selected {
         if let Some(en) = list.entries.iter().find(|en| &en.id == id) {
-            if let Some(b) = en.pixel_box {
-                boxes.push([b.min_x, b.min_y, b.max_x, b.max_y]);
-            }
             let pivot = doc
                 .element(id)
                 .and_then(|e| e.transform().as_ref().and_then(|t| t.rotation_pivot.as_ref()).map(|p| (p.x, p.y)))
@@ -1442,7 +1508,6 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
             }
         }
     }
-    let union = boxes.iter().copied().reduce(|u, b| [u[0].min(b[0]), u[1].min(b[1]), u[2].max(b[2]), u[3].max(b[3])]);
     out.overlays = Some(SceneOverlays {
         camera_frame: [0.0, 0.0, f64::from(chain.width), f64::from(chain.height)],
         pivots,

@@ -58,6 +58,33 @@ describe('the bone preview answer', () => {
     expect(isBoneGrab({ kind: 'content' })).toBe(false);
     expect(isBoneGrab(null)).toBe(false);
   });
+
+  it("reads the selection's boxes and union and the outline poses, and draws the boxes in place of the answer's (design note 13 §12)", () => {
+    const a = {
+      ...previewAnswer('0f1e2d3c4b5a6978', [[1, 0, 0, 1, 0, 0]]),
+      selectionBoxes: [[100, 120, 300, 260]],
+      selectionUnion: [100, 120, 300, 260],
+      outlines: [{ elementId: ELEMENT, pose: '7a6b5c4d3e2f1a0b' }],
+    };
+    const p = bonePreviewOf(a);
+    expect(p.selectionBoxes).toEqual([[100, 120, 300, 260]]);
+    expect(p.selectionUnion).toEqual([100, 120, 300, 260]);
+    expect(p.outlines.get(ELEMENT)).toBe('7a6b5c4d3e2f1a0b');
+    const scene = parseSceneAnswer(load('camera-1.9-bones.json')).scene;
+    const shown = withBonePreview(scene, p);
+    expect(shown.overlays?.selectionBoxes).toEqual([[100, 120, 300, 260]]);
+    expect(shown.overlays?.selectionUnion).toEqual([100, 120, 300, 260]);
+    expect(shown.overlays?.pivots).toEqual(scene.overlays?.pivots);
+    // An answer without them (an older host) keeps the answer's boxes; malformed ones are refused by name.
+    const bare = bonePreviewOf(previewAnswer('0f1e2d3c4b5a6978', [[1, 0, 0, 1, 0, 0]]));
+    expect(bare.selectionBoxes).toBeNull();
+    expect(bare.outlines.size).toBe(0);
+    expect(withBonePreview(scene, bare).overlays).toBe(scene.overlays);
+    expect(() => bonePreviewOf({ ...a, selectionBoxes: [[300, 120, 100, 260]] })).toThrow('selectionBoxes/0');
+    expect(() => bonePreviewOf({ ...a, outlines: [{ elementId: ELEMENT, pose: 'P' }] })).toThrow(
+      'outlines/0/pose',
+    );
+  });
 });
 
 class Host implements CanvasHost {
