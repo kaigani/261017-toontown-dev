@@ -363,6 +363,7 @@ impl SkinPlacement {
                 .map(|i| match i {
                     Item::Fill { path, .. } | Item::Stroke { path, .. } => path.len(),
                     Item::Layer { items, .. } => points(items),
+                    Item::Mosaic { clip, tiles } => clip.len() + points(tiles),
                 })
                 .sum()
         }
@@ -566,6 +567,11 @@ impl SkinPlacement {
                     self.fill_bounds(i, &inner, b);
                 }
             }
+            Item::Mosaic { tiles, .. } => {
+                for i in tiles {
+                    self.fill_bounds(i, acc, b);
+                }
+            }
             Item::Fill { paint: Paint::Image { repeat: false, .. }, .. } | Item::Stroke { .. } => {}
             Item::Fill { path, .. } => {
                 let mut add = |x: f64, y: f64| {
@@ -595,9 +601,15 @@ impl SkinPlacement {
             let items: Vec<CanvasItem> =
                 items.into_iter().map(|item| CanvasItem { item, slot, bitmap: None }).collect();
             for mut r in tessellate_with(&items, 0, true) {
-                if stroke && let Record::Solid { vertices, .. } | Record::Gradient { vertices, .. } = &mut r {
-                    for v in vertices {
-                        v.flags |= VERTEX_STROKE;
+                if let Record::Solid { vertices, indices } | Record::Gradient { vertices, indices, .. } = &mut r {
+                    if stroke {
+                        for v in vertices.iter_mut() {
+                            v.flags |= VERTEX_STROKE;
+                        }
+                    } else {
+                        // A fill's cells share their corners and crossings (put at the same places exactly): one
+                        // vertex each, as the export's geometry has (design note 12 §13).
+                        share_equal_vertices(vertices, indices);
                     }
                 }
                 out.push(r);
@@ -608,6 +620,11 @@ impl SkinPlacement {
                 let inner = acc.then_after(&Affine(transform));
                 for i in items {
                     self.item_records(i, slot, &inner, cell, out);
+                }
+            }
+            Item::Mosaic { tiles, .. } => {
+                for i in tiles {
+                    self.item_records(i, slot, acc, cell, out);
                 }
             }
             Item::Fill { paint: Paint::Image { width, height, unit_to_pixel, repeat: false, .. }, .. } => {
@@ -689,12 +706,14 @@ impl SkinPlacement {
     }
 
     /// About how many points the rest tessellation samples (design note 12 §12): each path element times the quality's
-    /// samples, a stroke's twice (its two sides), a bitmap's grid. Decides whether a skin's records are built on the
-    /// calling thread or in its job.
+    /// samples, a stroke's twice (its two sides), a bitmap's grid. With [`Self::cell_estimate`], decides whether a
+    /// skin's records are built on the calling thread or in its job.
     pub(crate) fn sample_estimate(&self, items: &[(Item, u16)]) -> usize {
         fn count(item: &Item, n: usize, grid: usize) -> usize {
             match item {
-                Item::Layer { items, .. } => items.iter().map(|i| count(i, n, grid)).fold(0, usize::saturating_add),
+                Item::Layer { items, .. } | Item::Mosaic { tiles: items, .. } => {
+                    items.iter().map(|i| count(i, n, grid)).fold(0, usize::saturating_add)
+                }
                 Item::Fill { paint: Paint::Image { repeat: false, .. }, .. } => grid,
                 Item::Fill { path, .. } => path.len().saturating_mul(n),
                 Item::Stroke { path, .. } => path.len().saturating_mul(n).saturating_mul(2),
@@ -703,9 +722,39 @@ impl SkinPlacement {
         let n = self.pose.samples.max(1);
         let side = self.pose.divisions.saturating_add(1);
         let grid = side.saturating_mul(side);
-        // A vector fill adds the skin's fill grid's points (F-138 item 1), once for the skin.
-        let fills = if self.grid_cell(items.iter().map(|(i, _)| i)) > 0.0 { grid } else { 0 };
-        items.iter().map(|(i, _)| count(i, n, grid)).fold(fills, usize::saturating_add)
+        items.iter().map(|(i, _)| count(i, n, grid)).fold(0, usize::saturating_add)
+    }
+
+    /// About how many grid cells the skin's vector fills are cut into (design note 12 §13): for each fill, the cells its
+    /// rest bounds cover. Each cell is tessellated on its own, so this grows linearly, unlike a dense path's samples.
+    pub(crate) fn cell_estimate(&self, items: &[(Item, u16)]) -> usize {
+        let cell = self.grid_cell(items.iter().map(|(i, _)| i));
+        if !(cell.is_finite() && cell > 0.0) {
+            return 0;
+        }
+        items.iter().map(|(i, _)| self.fill_cells(i, &Affine::IDENTITY, cell)).fold(0, usize::saturating_add)
+    }
+
+    fn fill_cells(&self, item: &Item, acc: &Affine, cell: f64) -> usize {
+        match item {
+            Item::Layer { transform, items } => {
+                let inner = acc.then_after(&Affine(*transform));
+                items.iter().map(|i| self.fill_cells(i, &inner, cell)).fold(0, usize::saturating_add)
+            }
+            Item::Mosaic { tiles, .. } => {
+                tiles.iter().map(|i| self.fill_cells(i, acc, cell)).fold(0, usize::saturating_add)
+            }
+            Item::Fill { paint: Paint::Image { repeat: false, .. }, .. } | Item::Stroke { .. } => 0,
+            Item::Fill { .. } => {
+                let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+                self.fill_bounds(item, acc, &mut b);
+                let span = |lo: f64, hi: f64| {
+                    let k = (hi / cell).ceil() - (lo / cell).floor();
+                    if k.is_finite() && k >= 1.0 { (k.min(MAX_GRID_CELLS as f64)) as usize } else { 1 }
+                };
+                span(b[0], b[2]).saturating_mul(span(b[1], b[3])).min(MAX_GRID_CELLS as usize)
+            }
+        }
     }
 
     /// The key of a skin's deformed outline (`docs/canvas-format.md` §19.7): its payload's stamp and the frame's D_i.
@@ -740,6 +789,11 @@ impl SkinPlacement {
                 let inner = acc.then_after(&Affine(transform));
                 for i in items {
                     self.outline_item(i, slot, &inner, width, cell, out);
+                }
+            }
+            Item::Mosaic { tiles, .. } => {
+                for i in tiles {
+                    self.outline_item(i, slot, acc, width, cell, out);
                 }
             }
             Item::Fill { rule: tt_render::Rule::EvenOdd, .. } => {}
@@ -1011,6 +1065,7 @@ impl SkinPlacement {
                 Item::Layer { transform, items } => {
                     self.geo_walk(items, &acc.then_after(&Affine(transform)), g, &[], cell);
                 }
+                Item::Mosaic { tiles, .. } => self.geo_walk(tiles, acc, g, &[], cell),
                 Item::Fill { paint: Paint::Image { rgba, width, height, unit_to_pixel, repeat: false }, .. } => {
                     let unit = acc.then_after(&Affine(unit_to_pixel));
                     let (w, h) = (f64::from(width.max(1)), f64::from(height.max(1)));
@@ -1108,9 +1163,11 @@ impl SkinPlacement {
     /// A deformable gradient or texture fill (03 §7.5: "the fill warps with the deformed geometry"): each rest-space
     /// triangle drawn at its deformed corners, its paint's unit square carried by the affine map that takes the rest
     /// corners to the deformed ones. Triangles under the same map (to [`MAP_QUANTUM`]; a region one bone moves alone, or a
-    /// rigid move) are drawn as one path, each turned counter-clockwise, so they meet without a seam (F-138 item 1: the
-    /// fill grid cuts a fill into many triangles, and a translucent paint would darken every grown seam). Edges shared
-    /// by triangles of different maps grow as a bitmap grid's do ([`Self::mesh_items`]).
+    /// rigid move) are drawn as one path, each turned counter-clockwise. The groups are the tiles of one
+    /// [`Item::Mosaic`] (F-140 item 2): every triangle's edges grow by `SEAM_PX` output pixels, so no antialiased edge
+    /// between two maps leaves a gap, and each tile replaces what the earlier ones drew where it covers, so the grown
+    /// overlaps are not drawn twice (a translucent paint drew every grown seam darker, a lattice once the fill grid cut
+    /// the fill into many triangles); the mosaic is composited once through the union of the ungrown triangles.
     fn warped(&self, g: &SkinGeometry, paint: &Paint, tris: &[[usize; 3]], pts: &[P], out: &mut Vec<Item>) {
         let du_per_px = 1.0 / self.to_pixel.det().abs().sqrt().max(1e-12);
         let grow = SEAM_PX * du_per_px;
@@ -1131,25 +1188,15 @@ impl SkinPlacement {
             });
             placed.push((*t, q, k));
         }
-        // An edge is a seam when triangles of two groups share it.
-        let mut edge_groups: std::collections::HashMap<(usize, usize), (usize, bool)> =
-            std::collections::HashMap::new();
-        for (t, _, k) in &placed {
-            for e in 0..3 {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                edge_groups
-                    .entry((a.min(b), a.max(b)))
-                    .and_modify(|(first, mixed)| *mixed |= *first != *k)
-                    .or_insert((*k, false));
-            }
-        }
         let mut rings: Vec<Vec<Vec<P>>> = vec![Vec::new(); groups.len()];
-        for (t, q, k) in &placed {
-            let seam = [0, 1, 2].map(|e| {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                edge_groups.get(&(a.min(b), a.max(b))).is_some_and(|(_, mixed)| *mixed)
-            });
-            let mut ring = grown(*q, seam, grow).to_vec();
+        let mut union: Vec<Vec<P>> = Vec::with_capacity(placed.len());
+        for (_, q, k) in &placed {
+            let mut exact = q.to_vec();
+            if tt_vector::geom::signed_area(&exact) < 0.0 {
+                exact.reverse();
+            }
+            union.push(exact);
+            let mut ring = grown(*q, [true; 3], grow).to_vec();
             if tt_vector::geom::signed_area(&ring) < 0.0 {
                 ring.reverse();
             }
@@ -1157,6 +1204,7 @@ impl SkinPlacement {
                 r.push(ring);
             }
         }
+        let mut tiles = Vec::with_capacity(groups.len());
         for (m, group) in groups.iter().zip(rings) {
             let path = rings_path(group);
             if path.is_empty() {
@@ -1179,7 +1227,11 @@ impl SkinPlacement {
                 },
                 Paint::Solid(c) => Paint::Solid(*c),
             };
-            out.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint });
+            tiles.push(Item::Fill { path, rule: tt_render::Rule::NonZero, paint });
+        }
+        let clip = rings_path(union);
+        if !clip.is_empty() && !tiles.is_empty() {
+            out.push(Item::Mosaic { clip, tiles });
         }
     }
 
@@ -1235,6 +1287,30 @@ fn with_closing_samples(mut line: Vec<P>, closed: bool, n: usize) -> Vec<P> {
         }
     }
     line
+}
+
+/// Merges a record's vertices at the same place (bit for bit, -0 as 0) with the same slot and flags into the first of
+/// them, renumbering the indices; the vertices keep their first-seen order.
+fn share_equal_vertices(vertices: &mut Vec<tt_render::canvas::Vertex>, indices: &mut [u32]) {
+    let mut first: std::collections::HashMap<(u32, u32, u16, u16), u32> =
+        std::collections::HashMap::with_capacity(vertices.len());
+    let mut kept: Vec<tt_render::canvas::Vertex> = Vec::with_capacity(vertices.len());
+    let mut map: Vec<u32> = Vec::with_capacity(vertices.len());
+    for v in vertices.iter() {
+        let key = ((v.x + 0.0).to_bits(), (v.y + 0.0).to_bits(), v.slot, v.flags);
+        let next = u32::try_from(kept.len()).unwrap_or(u32::MAX);
+        let at = *first.entry(key).or_insert_with(|| {
+            kept.push(*v);
+            next
+        });
+        map.push(at);
+    }
+    for i in indices.iter_mut() {
+        if let Some(&m) = usize::try_from(*i).ok().and_then(|k| map.get(k)) {
+            *i = m;
+        }
+    }
+    *vertices = kept;
 }
 
 /// The most cells a fill is cut into (a guard: the grid's divisions bound it to 65 × 65 for a fill inside the skin's

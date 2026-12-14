@@ -461,6 +461,12 @@ pub fn tessellate_with(items: &[CanvasItem], bucket: i16, joins: bool) -> Vec<Re
                     stack.push((mm, ci, it));
                 }
             }
+            // A mosaic (a skin's warped fill in an export) is not sent to the window; its tiles, if it were.
+            Item::Mosaic { tiles, .. } => {
+                for it in tiles.iter().rev() {
+                    stack.push((m, ci, it));
+                }
+            }
             Item::Fill { path, rule, paint } => {
                 // Curves are flattened in the item's own coordinates, to the tolerance that maps to `tol` here.
                 let Some(local) = local_tolerance(&m, tol) else { continue };

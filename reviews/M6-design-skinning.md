@@ -448,6 +448,28 @@ is triangulated, both for the export (`SkinPlacement::geometry`) and for the pay
   cell), and the cell's pieces are triangulated on their own under the fill's rule. Cells on either side of a line put
   their shared vertices at the same places, and each vertex is added to the geometry once, so the cut adds no seam.
 - A fill past 2^14 cells (not reached inside the skin's own bounds) is triangulated whole, as before.
+- In the payload's records, the cells share their corners and crossings: a fill's record keeps one vertex per place
+  (bit for bit), as the export's geometry does, so the window weighs and deforms each place once. Before (the first
+  push of the grid), each cell kept its own: a 150-unit square at the highest quality had 16,384 fill vertices; now
+  4,225, the grid's 65 x 65.
+- The preparation's estimate (§12) counts the grid apart from the paths' samples: the cells each vector fill's rest
+  bounds cover, against 8,192 (`INLINE_CELLS`), since each cell is tessellated on its own and the cost grows linearly.
+  Counted as samples against §12's 4,000 (a bound set for one dense stroke's superlinear tessellation), every filled
+  skin at the highest quality (65 x 65 grid points) went to a job; the square's whole payload takes 14 ms inline on a
+  release build.
+
+**No seams (ruling F-140 item 2).** The cells never show:
+- The export draws a skin's fill as the union of its deformed triangles, one path under the fill's rule, so no edge
+  between two cells is drawn on its own, and the window draws a solid record as one mesh of shared vertices (by a
+  stencil for a translucent fill, §10). An opaque fill has no paper pixel along any grid line, and a translucent one
+  one colour across them, away from folds (at a fold §10's single coverage holds).
+- The gradient warp (below): where the weights blend every triangle has its own map. Its first form grew the edges
+  between two maps by `SEAM_PX` and drew the triangles over each other, so a translucent paint was drawn twice on
+  every grown seam: on a Glow square bent between two blending bones, a lattice over the whole bend, 21 levels at
+  medium. It is now one mosaic (`tt_render::Item::Mosaic`): every triangle grown, each group replacing what the earlier
+  ones drew where it covers (the renderer's copy compose, which mixes by coverage at an antialiased edge), and the
+  whole composited once through the union of the ungrown triangles, whose edge is the only antialiased one. The worst
+  figure is now the rest render's own, 1 level (the tests below).
 
 **The line and the outline on the grid (the raster row's first run on the final build).** The grid gave a fill's edge
 vertices where it crosses a grid line, and the line and the outline (§11) did not have them: they deformed the path's
@@ -466,9 +488,9 @@ per segment by the quality alone); interim: built so.
 **The warp.** A deformable gradient or texture (03 §7.5) is drawn triangle by triangle, each under the map its deformed
 corners fix, its shared edges grown by `SEAM_PX` (§10). With the grid, a fill has many more shared edges, and a
 translucent paint darkened every grown seam. Triangles under the same map (to 1e-6 of the linear part and 1e-3 units
-of the translation) are now drawn as one path under that map, each turned counter-clockwise, and only edges between two
-maps grow. A region one bone moves alone, or a rigid move, is drawn without a seam. Seams remain where the weights blend,
-the existing difference §10 states.
+of the translation) are now drawn as one path under that map, each turned counter-clockwise. A region one bone moves
+alone, or a rigid move, is drawn without a seam. Where the weights blend, the groups are the tiles of one mosaic (no
+seams, above).
 
 **The held drag.** The review also saw the outline change at the release of a held Bone manipulator drag with the skin
 selected. Its captures show the skin, its outline and the selection box moved by the drag's own delta, (+10, -20), while
@@ -489,5 +511,13 @@ grab takes the dry run alone, `sceneDragPreview`).
   runs over the drawing's own blue-grey line, 20 to 30 levels apart). With the rule, both back ends pass at medium and
   highest within 2 pixels; without it, medium fails by 13.
 - `c63b_fill_grid.rs`: the outline's ring passes through every grid crossing of the fill's edge.
+- `c63b_fill_grid.rs` (F-140 item 2): on the bar, at rest and bent, at medium and highest, opaque and translucent,
+  every pixel the deformed grid lines pass through more than 3 pixels inside the edge has the fill's colour within 1
+  level, as the cells' centres do. The gradient warp's seams where weights blend: the largest difference of a pixel from
+  its four neighbours' mean inside a Glow square bent 30 degrees between two blending bones, against the rest render's
+  own (the figure is in the handoff). The payload keeps each fill vertex once.
+- The raster row (F-140 item 2): every judged pixel of the `vector` and `translucent` cases (inside the skin, outside
+  the edge and line bands) has its image's fill colour within the colour tolerance, in the view and in the export, at
+  rest, bent and stretched (`seams`).
 - The window's deformation check fixtures (`deform-check`) are regenerated from the new payload; the window still
   deforms it as the kernel does.

@@ -67,7 +67,7 @@ fn slot_of(paint: &Paint) -> (SlotKind, [u8; 4]) {
 fn paint_of(item: &Item) -> Option<&Paint> {
     match item {
         Item::Fill { paint, .. } | Item::Stroke { paint, .. } => Some(paint),
-        Item::Layer { .. } => None,
+        Item::Layer { .. } | Item::Mosaic { .. } => None,
     }
 }
 
@@ -164,6 +164,14 @@ fn outline_of(item: Item, bucket: i16) -> Option<Item> {
         Item::Layer { transform, items } => {
             Some(Item::Layer { transform, items: items.into_iter().filter_map(|i| outline_of(i, bucket)).collect() })
         }
+        // A mosaic (a skin's warped fill, made at render time) is outlined by its union's outline.
+        Item::Mosaic { clip, tiles } => tiles
+            .into_iter()
+            .find_map(|t| match t {
+                Item::Fill { paint, .. } => Some(paint),
+                _ => None,
+            })
+            .map(|paint| Item::Stroke { path: clip, width, paint }),
     }
 }
 
@@ -285,6 +293,11 @@ impl SkinWalk {
     /// About how many points the tessellation samples (design note 12 §12).
     pub(crate) fn estimate(&self, src: &SkinSource) -> usize {
         src.placement.sample_estimate(&self.items)
+    }
+
+    /// The fill grid's estimated cells (design note 12 §13).
+    pub(crate) fn cells(&self, src: &SkinSource) -> usize {
+        src.placement.cell_estimate(&self.items)
     }
 
     /// The records: the walk in the skeleton's rest space, tessellated (the costly part).

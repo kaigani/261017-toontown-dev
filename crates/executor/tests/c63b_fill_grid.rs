@@ -183,7 +183,8 @@ fn a_bent_bar_s_fill_stays_inside_its_deformed_edge() {
 
 /// The window's payload (TTSK records, the skeleton's rest space in drawing units): no fill triangle is wider than a cell
 /// of the skin's fill grid (its fills' larger rest side over the quality's divisions: 600 / 16 = 37.5 units at medium),
-/// so the window deforms the same cut as the export.
+/// so the window deforms the same cut as the export; and the cells share their vertices (one per place in a record, as
+/// the export's geometry has), so the window deforms each place once.
 #[test]
 fn the_payload_s_fill_triangles_fit_in_a_grid_cell() {
     let h = fixture();
@@ -199,6 +200,11 @@ fn the_payload_s_fill_triangles_fit_in_a_grid_cell() {
             if vertices.iter().any(|v| v.flags & tt_render::canvas::VERTEX_STROKE != 0) {
                 continue;
             }
+            // The cells share their corners and crossings: each place is one vertex of the record.
+            let mut places: Vec<(u32, u32)> = vertices.iter().map(|v| (v.x.to_bits(), v.y.to_bits())).collect();
+            places.sort_unstable();
+            places.dedup();
+            assert_eq!(places.len(), vertices.len(), "each fill vertex once");
             for t in indices.chunks(3) {
                 let q: Vec<[f64; 2]> =
                     t.iter().map(|i| &vertices[*i as usize]).map(|v| [f64::from(v.x), f64::from(v.y)]).collect();
@@ -266,4 +272,226 @@ fn the_outline_passes_through_the_fill_s_grid_crossings() {
         missing.len(),
         crossings.len()
     );
+}
+
+/// Rest points (fields) deformed at `frame`, in output pixels (scale 0.25).
+fn deformed_at(h: &ExecutorHandle, sk: &str, frame: u32, rest: &[[f64; 2]]) -> Vec<[f64; 2]> {
+    let points: Vec<Value> = rest.iter().map(|p| json!({"x": p[0], "y": p[1]})).collect();
+    ok(h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": frame, "points": points}))["points"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|q| [240.0 + 40.0 * q["x"].as_f64().unwrap(), 135.0 - 40.0 * q["y"].as_f64().unwrap()])
+        .collect()
+}
+
+/// The bar of [`bar`] with its fill colour replaced by a translucent one (`#2050A080`), reopened in a new engine (no
+/// M6 command changes a palette).
+fn translucent_bar(quality: &str) -> (ExecutorHandle, String, String) {
+    let h = fixture();
+    let (el, sk) = bar(&h, quality);
+    let doc = h.snapshot().unwrap().unwrap();
+    let pal = doc.palettes().find(|p| p.name() == "Default").unwrap();
+    let index = pal.swatches().iter().position(|s| s.name() == "Colour 14").unwrap();
+    let ops = pal
+        .styles()
+        .iter()
+        .map(|s| tt_model::change::PatchOp {
+            op: "replace",
+            from: None,
+            path: format!("/swatches/{index}/values/{}/rgba", s.id()),
+            range: None,
+            value: Some(json!("#2050A080")),
+            old_value: None,
+            elided: false,
+        })
+        .collect();
+    let (doc, _) = doc.with_patched_entries(&[(tt_model::document::EntryKey::Palette(pal.id().clone()), ops)]).unwrap();
+    let out =
+        tt_executor::ExecutorHandle::spawn(tt_executor::ExecutorConfig { budget: std::time::Duration::from_secs(60) })
+            .unwrap();
+    assert!(out.open_document(doc, None, false).is_ok());
+    (out, el, sk)
+}
+
+/// F-140 item 2: the fill grid's cells never show. On the review's bar, at rest (frame 1) and bent (frame 12), at medium
+/// and highest, opaque and translucent (`#2050A080` over the paper): every pixel the bar's deformed grid lines pass
+/// through (each line's rest points inside the bar every 0.005 field, deformed by `anim.skeleton.deform.get`), more
+/// than 3 pixels from the bar's deformed edge, has the fill's own colour within 1 level, and so do the pixels at the
+/// cells' centres. An opaque fill so has no paper pixel along any grid line, and a translucent one one colour across
+/// them (the rig has no fold: its Jacobian is positive everywhere, design note 12 §13). The export draws a skin's fill
+/// as the union of its deformed triangles, one path, so no edge between two cells is drawn on its own.
+#[test]
+fn no_grid_line_shows_in_an_opaque_or_a_translucent_fill() {
+    for (translucent, quality) in [(false, "medium"), (false, "highest"), (true, "medium"), (true, "highest")] {
+        let (h, sk) = if translucent {
+            let (h, _, sk) = translucent_bar(quality);
+            (h, sk)
+        } else {
+            let h = fixture();
+            let (_, sk) = bar(&h, quality);
+            (h, sk)
+        };
+        ok(&h, "anim.skeleton.restPose.apply", json!({"skeletonId": sk, "scope": "frame", "frame": 1}));
+        let cell: f64 = 6.0 / if quality == "medium" { 16.0 } else { 64.0 };
+        // The grid's lines through the bar's inside (fields): x = k cell across it, y = k cell along it.
+        let mut on_lines: Vec<[f64; 2]> = Vec::new();
+        let mut k = (-3.0 / cell).ceil() as i32;
+        while f64::from(k) * cell < 3.0 {
+            let x = f64::from(k) * cell;
+            if x > -2.9 && x < 2.9 {
+                on_lines.extend((0..=80).map(|i| [x, -0.2 + 0.005 * f64::from(i)]));
+            }
+            k += 1;
+        }
+        let mut k = (-0.3 / cell).ceil() as i32;
+        while f64::from(k) * cell < 0.3 {
+            let y = f64::from(k) * cell;
+            if y > -0.2 && y < 0.2 {
+                on_lines.extend((0..=1160).map(|i| [-2.9 + 0.005 * f64::from(i), y]));
+            }
+            k += 1;
+        }
+        let centres: Vec<[f64; 2]> = (-8..8)
+            .flat_map(|i| [-1, 0].map(move |j| [(f64::from(i) + 0.5) * cell, (f64::from(j) + 0.5) * cell]))
+            .filter(|p| p[0].abs() < 2.9 && p[1].abs() < 0.2)
+            .collect();
+        let ring_rest: Vec<[f64; 2]> = (0..300)
+            .map(|i| [-3.0 + 0.02 * f64::from(i), -0.3])
+            .chain((0..30).map(|i| [3.0, -0.3 + 0.02 * f64::from(i)]))
+            .chain((0..300).map(|i| [3.0 - 0.02 * f64::from(i), 0.3]))
+            .chain((0..30).map(|i| [-3.0, 0.3 - 0.02 * f64::from(i)]))
+            .collect();
+        for frame in [1u32, 12] {
+            let img = render(&h, json!({ "frame": frame, "scale": 0.25 }));
+            let ring = deformed_at(&h, &sk, frame, &ring_rest);
+            let reference = {
+                let c = deformed_at(&h, &sk, frame, &[[-2.46, 0.04]])[0];
+                img.at(c[0] as u32, c[1] as u32)
+            };
+            assert!(
+                closer_to(reference, if translucent { [144, 167, 207, 255] } else { [146, 146, 146, 255] }, PAPER),
+                "{quality} frame {frame}: the fill {reference:?}"
+            );
+            let mut pixels = std::collections::BTreeSet::new();
+            for (kind, rest) in [("line", &on_lines), ("centre", &centres)] {
+                for p in deformed_at(&h, &sk, frame, rest) {
+                    if distance(&ring, p) > 3.0 {
+                        pixels.insert((kind, p[0].floor() as u32, p[1].floor() as u32));
+                    }
+                }
+            }
+            let off: Vec<_> = pixels
+                .iter()
+                .map(|&(kind, x, y)| (kind, x, y, img.at(x, y)))
+                .filter(|(_, _, _, px)| (0..3).any(|c| (i32::from(px[c]) - i32::from(reference[c])).abs() > 1))
+                .collect();
+            let lines = pixels.iter().filter(|p| p.0 == "line").count();
+            assert!(lines > 200, "{quality} frame {frame}: {lines} grid-line pixels judged");
+            assert!(
+                off.is_empty(),
+                "translucent {translucent}, {quality}, frame {frame}: {} of {} pixels off the fill {reference:?}: {:?}",
+                off.len(),
+                pixels.len(),
+                &off[..off.len().min(12)]
+            );
+        }
+    }
+}
+
+/// F-140 item 2, the gradient warp's seams where weights blend (design note 12 §10, §13): a deformable gradient is drawn
+/// triangle by triangle under each one's own map, every edge grown by `SEAM_PX`; where the weights blend, every triangle
+/// has a map of its own. The fixture's Glow (a radial gradient, deformable, translucent) on a square 2 x 2 fields, two
+/// chained bones (0, -1) -> (0, 0) -> (0, 1) of elliptical zones 1.6 fields, the upper turned 30 degrees (no fold), at
+/// medium and highest. A seam is a pixel that differs from its four neighbours' mean (the gradient itself is smooth:
+/// its rest render's largest such difference inside the square is the baseline, 1 level). The worst figure, inside the
+/// square more than 3 pixels from its edge, is printed and bounded at 2 levels above the baseline. With the grown
+/// overlaps drawn over each other (before the mosaic, `Item::Mosaic`) it was 21 levels at medium, a lattice over the
+/// whole bend.
+#[test]
+fn the_gradient_warp_s_seams_where_weights_blend() {
+    for quality in ["medium", "highest"] {
+        let h = fixture();
+        clear(&h);
+        let doc = h.snapshot().unwrap().unwrap();
+        let glow = doc
+            .palettes()
+            .flat_map(|p| p.swatches().iter())
+            .find(|s| s.name() == "Glow")
+            .unwrap()
+            .colour_id()
+            .as_str()
+            .to_owned();
+        let sq = square(&h, "Square", 100.0, &glow);
+        let sk = ok(&h, "anim.skeleton.create", json!({"name": "Body", "skinIds": [sq]}))["skeletonId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let a = ok(
+            &h,
+            "anim.bone.create",
+            json!({"skeletonId": sk, "root": {"x": 0, "y": -1}, "tip": {"x": 0, "y": 0}}),
+        )["boneId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let b =
+            ok(&h, "anim.bone.create", json!({"skeletonId": sk, "parentBoneId": a, "tip": {"x": 0, "y": 1}}))["boneId"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+        for bone in [&a, &b] {
+            ok(
+                &h,
+                "anim.bone.influence.set",
+                json!({"boneId": bone, "type": "elliptical", "lengthRadius": 1.6, "widthRadius": 1.6}),
+            );
+        }
+        ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "vectorQuality": quality}));
+        ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "deformationEnabled": false}));
+        let rest = render(&h, json!({ "frame": 1, "scale": 0.25 }));
+        ok(&h, "anim.skeleton.set", json!({"skeletonId": sk, "deformationEnabled": true}));
+        ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": b, "rotation": 30}]}));
+        let bent = render(&h, json!({ "frame": 1, "scale": 0.25 }));
+        let ring_rest: Vec<[f64; 2]> = (0..100)
+            .map(|i| [-1.0 + 0.02 * f64::from(i), -1.0])
+            .chain((0..100).map(|i| [1.0, -1.0 + 0.02 * f64::from(i)]))
+            .chain((0..100).map(|i| [1.0 - 0.02 * f64::from(i), 1.0]))
+            .chain((0..100).map(|i| [-1.0, 1.0 - 0.02 * f64::from(i)]))
+            .collect();
+        let points: Vec<Value> = ring_rest.iter().map(|p| json!({"x": p[0], "y": p[1]})).collect();
+        let ring: Vec<[f64; 2]> =
+            ok(&h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": 1, "points": points}))["points"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|q| [240.0 + 40.0 * q["x"].as_f64().unwrap(), 135.0 - 40.0 * q["y"].as_f64().unwrap()])
+                .collect();
+        let rest_ring: Vec<[f64; 2]> = ring_rest.iter().map(|p| [240.0 + 40.0 * p[0], 135.0 - 40.0 * p[1]]).collect();
+        let worst = |img: &Img, ring: &[[f64; 2]]| {
+            let mut most = (0i32, 0u32, 0u32);
+            for y in 1..img.h - 1 {
+                for x in 1..img.w - 1 {
+                    let p = [f64::from(x) + 0.5, f64::from(y) + 0.5];
+                    if winding(ring, p) == 0 || distance(ring, p) <= 3.0 {
+                        continue;
+                    }
+                    let n = [img.at(x - 1, y), img.at(x + 1, y), img.at(x, y - 1), img.at(x, y + 1)];
+                    let c = img.at(x, y);
+                    for k in 0..3 {
+                        let mean = n.iter().map(|q| i32::from(q[k])).sum::<i32>();
+                        let d = (4 * i32::from(c[k]) - mean).abs() / 4;
+                        if d > most.0 {
+                            most = (d, x, y);
+                        }
+                    }
+                }
+            }
+            most
+        };
+        let base = worst(&rest, &rest_ring);
+        let seam = worst(&bent, &ring);
+        println!("{quality}: the rest render's largest difference from the neighbours {base:?}; bent {seam:?}");
+        assert!(seam.0 <= base.0 + 2, "{quality}: a seam of {seam:?} levels (rest {base:?})");
+    }
 }

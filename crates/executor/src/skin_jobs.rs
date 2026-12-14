@@ -19,6 +19,12 @@ pub(crate) const INLINE_WORK: usize = 60_000;
 /// in its job (design note 12 §12: a dense line at the highest quality took more than a minute).
 pub(crate) const INLINE_SAMPLES: usize = 4_000;
 
+/// The fill grid's estimated cells up to which a skin's records are built on the calling thread (design note 12 §13):
+/// each cell is tessellated on its own, so the cost grows with the cells. 8,192 is twice one fill's whole grid at the
+/// highest quality (64 x 64); a filled square's whole payload on that grid (4,096 cells, 3 bones) took 14 ms on a
+/// release build.
+pub(crate) const INLINE_CELLS: usize = 8_192;
+
 /// A skin's records before its job: built (kept, or small enough to build here), or walked only (built in the job).
 enum Prep {
     Built(crate::canvas::SkinParts),
@@ -238,7 +244,7 @@ pub(crate) fn ensure(
         Some(kept) => Prep::Built(kept.with_bones(src.placement.bone_count())),
         None => {
             let walk = crate::canvas::skin_walk(src)?;
-            if walk.estimate(src) <= INLINE_SAMPLES {
+            if walk.estimate(src) <= INLINE_SAMPLES && walk.cells(src) <= INLINE_CELLS {
                 let built = walk.tessellate(src);
                 registry.keep_parts(key, &drawing, Arc::new(built.clone()));
                 Prep::Built(built)
