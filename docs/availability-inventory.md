@@ -489,7 +489,10 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.select` | `cell.noTarget` | parameter | the elements and frames the caller names select no cell |  |
 | `cell.select` | `cell.notApplicable` | parameter | an element the caller names has no cells |  |
 | `cell.select` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
+| `colour.current.get` | `colour.notFound` | unreachable | a project always has a visible palette with a style: the last visible palette and a palette's only style are never deleted |  |
 | `colour.current.set` | `colour.notFound` | parameter | the colour the caller names is in no palette |  |
+| `colour.editor.open` | `colour.notFound` | precheck | no colour given and the current palette is empty (or a colour the caller names does not exist) | untestable: the sweep has no state with an empty palette; c71_colour::prechecks builds it and checks the precheck and the handler agree |
+| `colour.editor.open` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
 | `colour.fillMapping.get` | `colour.notMappable` | parameter | the object the caller names has no texture mapping |  |
 | `colour.fillMapping.get` | `colour.staleZoneId` | parameter | a zone ID the caller names no longer exists |  |
 | `colour.fillMapping.get` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing · pass: drawing |
@@ -557,6 +560,45 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.paintUnpainted.apply` | `anim.valueOutOfRange` | parameter | only for points the caller gives in scene space or a Camera view's pixels: a singular or out-of-range transform on the way (the evaluator's refusal) |  |
 | `colour.paintUnpainted.apply` | `render.noCamera` | parameter | only when the caller names a Camera view: its scene has no camera to look through (SI-147) |  |
 | `colour.paintUnpainted.apply` | `render.noScene` | parameter | only when the caller names a Camera view: the project has no scene |  |
+| `colour.palette.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.palette.create` | `colour.imageLoadFailed` | parameter | a texture image the caller names (or the file holds) cannot be read or decoded |  |
+| `colour.palette.create` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.palette.create` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.palette.create` | `colour.nameExists` | parameter | the name the caller gives is used by another palette, or by another style of the palette |  |
+| `colour.palette.delete` | `colour.lastPalette` | precheck | the palette is the last visible one | refuse: no-drawing {"paletteId": "palette:#1", "confirm": true} · pass: drawing {"paletteId": "palette:#1", "confirm": true} |
+| `colour.palette.delete` | `colour.needsConfirmation` | parameter | the caller does not pass confirm: true (the structured needs_confirmation answer, 03 §16.1 item 2) |  |
+| `colour.palette.delete` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.delete` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.palette.duplicate` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.palette.duplicate` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.palette.duplicate` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.palette.duplicate` | `colour.nameExists` | parameter | the name the caller gives is used by another palette, or by another style of the palette |  |
+| `colour.palette.duplicate` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.duplicate` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.palette.export` | `colour.fileExists` | parameter | the file the caller names exists and overwrite is false |  |
+| `colour.palette.export` | `colour.invalidPath` | parameter | the path the caller gives is empty or not a file in an existing folder |  |
+| `colour.palette.export` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.export` | `colour.nothingToExport` | parameter | the caller names no palette |  |
+| `colour.palette.export` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.palette.export` | `colour.writeFailed` | execution | the file system refuses the write |  |
+| `colour.palette.get` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.palette.get` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.import` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.palette.import` | `colour.imageLoadFailed` | parameter | a texture image the caller names (or the file holds) cannot be read or decoded |  |
+| `colour.palette.import` | `colour.invalidFile` | parameter | the file the caller names is not a palette file, or is malformed or hostile (ruling G-9) |  |
+| `colour.palette.import` | `colour.invalidPath` | parameter | the path the caller gives is empty or not a file in an existing folder |  |
+| `colour.palette.import` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.palette.import` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.palette.import` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.import` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.palette.import` | `colour.unsupportedVersion` | parameter | the file the caller names has a newer format version |  |
+| `colour.palette.rename` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.palette.rename` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.palette.rename` | `colour.nameExists` | parameter | the name the caller gives is used by another palette, or by another style of the palette |  |
+| `colour.palette.rename` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.rename` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.palette.select` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.palette.select` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
 | `colour.pick` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `colour.pick` | `drawing.noTarget` | precheck | no current drawing | refuse: no-drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} · pass: drawing {"point": {"x": 0, "y": 0}, "space": "drawing"} |
 | `colour.pick` | `drawing.notVectorElement` | parameter | the element the caller names is not a drawing or annotation element |  |
@@ -569,6 +611,8 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.recolour.apply` | `colour.protected` | parameter | the colour the caller names is protected |  |
 | `colour.recolour.apply` | `scene.noTarget` | precheck | no current scene | untestable: a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |
 | `colour.recovery.run` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
+| `colour.sceneStyles.get` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.sceneStyles.get` | `render.noScene` | unreachable | a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |  |
 | `colour.selection.apply` | `colour.noCurrentColour` | precheck | the project has no colour to paint with | untestable: no implemented command removes palette colours, and a project is created with the default palette |
 | `colour.selection.apply` | `colour.notFound` | parameter | a colour the caller names is not in any palette |  |
 | `colour.selection.apply` | `colour.protected` | parameter | the colour the caller names is protected |  |
@@ -580,6 +624,58 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `colour.selection.apply` | `drawing.nothingToDo` | precheck | nothing selected in the drawing | refuse: drawing · pass: drawing-selected |
 | `colour.selection.apply` | `drawing.objectNotFound` | parameter | an object ID the caller names is not in the drawing (selections are repaired to existing objects) |  |
 | `colour.selection.apply` | `drawing.staleRevision` | parameter | the caller's `expectRev` is older than the drawing |  |
+| `colour.style.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.style.delete` | `colour.lastStyle` | precheck | the palette's only style | refuse: no-drawing {"paletteId": "palette:#1", "styleId": "palette:#1/style:#1"} · pass: drawing {"paletteId": "palette:#1", "styleId": "palette:#1/style:#1"} |
+| `colour.style.delete` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.style.delete` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.style.duplicate` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.style.duplicate` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.style.duplicate` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.style.duplicate` | `colour.nameExists` | parameter | the name the caller gives is used by another palette, or by another style of the palette |  |
+| `colour.style.duplicate` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.style.duplicate` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.style.duplicate` | `render.noScene` | unreachable | a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |  |
+| `colour.style.list` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.style.rename` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.style.rename` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.style.rename` | `colour.nameExists` | parameter | the name the caller gives is used by another palette, or by another style of the palette |  |
+| `colour.style.rename` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.style.rename` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.style.select` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.style.select` | `render.noScene` | unreachable | a project always has a current scene: it is created with one, and no implemented command deletes a scene or clears the current one |  |
+| `colour.swatch.create` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.swatch.create` | `colour.imageLoadFailed` | parameter | a texture image the caller names (or the file holds) cannot be read or decoded |  |
+| `colour.swatch.create` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.swatch.create` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.swatch.create` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.create` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.swatch.delete` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.swatch.delete` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.delete` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.swatch.delete` | `colour.protected` | unreachable | colour.swatch.delete takes the refusal: a protected colour keeps its uses, which stay orphaned (SI-061) |  |
+| `colour.swatch.delete` | `scene.noTarget` | unreachable | the replacement's scope is the project, never a scene |  |
+| `colour.swatch.get` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.swatch.get` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.list` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.move` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.swatch.move` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.move` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.swatch.set` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.swatch.set` | `colour.imageLoadFailed` | parameter | a texture image the caller names (or the file holds) cannot be read or decoded |  |
+| `colour.swatch.set` | `colour.invalidValue` | parameter | a value the caller gives does not suit the swatch kind or passes its bound (SI-251) |  |
+| `colour.swatch.set` | `colour.kindChangeNotAllowed` | parameter | the caller asks a texture swatch to become a colour, or the reverse |  |
+| `colour.swatch.set` | `colour.nameEmpty` | parameter | the name the caller gives is empty after trimming |  |
+| `colour.swatch.set` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.swatch.set` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.tintBlend.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.tintBlend.apply` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.tintBlend.apply` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.tintDialog.open` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.tintDialog.open` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.tintOffset.apply` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
+| `colour.tintOffset.apply` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
+| `colour.tintOffset.apply` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
+| `colour.usage.list` | `colour.notFound` | parameter | a palette, style or colour the caller names does not exist |  |
 | `doc.asset.embed` | `arg.invalid` | parameter | a parameter value or combination is invalid |  |
 | `doc.asset.export` | `doc.blobTooLarge` | parameter | the file the caller names is too large |  |
 | `doc.asset.export` | `ref.notFound` | parameter | an object the caller names does not exist |  |

@@ -78,9 +78,9 @@ pub(crate) fn values_schema(g: &mut SchemaGenerator) -> Schema {
     let v = value_schema(g);
     json_schema!({
         "type": "object",
-        "description": "A value per style id (03 §16.3 SwatchSpec `values`).",
-        "additionalProperties": v,
-        "maxProperties": 1024
+        "description": "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so \
+                        there are at most as many as its styles (1,024).",
+        "additionalProperties": v
     })
 }
 
@@ -859,7 +859,13 @@ pub(crate) fn colour_swatch_delete(cx: &mut Cx, p: SwatchDeleteParams) -> Result
             return Err(m::bad("/replaceWith", "a colour cannot replace itself", json!({})));
         }
         let params = super::colour_edit::RecolourParams::replace(colour.as_str(), to.as_str());
-        super::colour_edit::colour_recolour_apply(cx, params)?;
+        match super::colour_edit::colour_recolour_apply(cx, params) {
+            // A protected colour keeps its uses (SI-061): they stay orphaned, and the swatch is still deleted.
+            Err(e) if e.code == "colour.protected" => {}
+            other => {
+                other?;
+            }
+        }
         // What recolouring left (locked drawings, SI-061 protection) stays orphaned.
         let after = usage_counts(cx, &cx.document()?.clone())?.get(colour.as_str()).copied().unwrap_or(0);
         replaced = before.saturating_sub(after);

@@ -210,6 +210,8 @@ struct Rollback {
     agents: crate::agents::AgentHub,
     /// Timeline/Exposure Sheet view state (solo, category colours, light tables; C31-R1-02).
     timeline: crate::commands::timing::TimelineState,
+    /// The colour editor, tint dialog and swatch names (M7 C7.1).
+    colour_ui: crate::commands::colour_ui::ColourUi,
     events: usize,
 }
 
@@ -237,6 +239,7 @@ impl Rollback {
                 serving: s.agents.serving.clone(),
             },
             timeline: s.timeline.clone(),
+            colour_ui: s.colour_ui.clone(),
             events: s.events.len(),
         }
     }
@@ -244,6 +247,7 @@ impl Rollback {
     fn apply(self, s: &mut Session) {
         s.app = self.app;
         s.timeline = self.timeline;
+        s.colour_ui = self.colour_ui;
         s.ui = self.ui;
         s.clipboard = self.clipboard;
         s.edit_options = self.edit_options;

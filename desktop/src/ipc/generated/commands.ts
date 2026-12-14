@@ -2585,7 +2585,7 @@ export const COMMAND_INDEX = {
   },
   "colour.autoColourUpdate.set": {
     kind: "toggle",
-    label: "Project flag: template colours overwrite existing swatch values",
+    label: "Auto Colour Update",
     summary: "Project flag: template colours overwrite existing swatch values",
     params: "colour.autoColourUpdate.set.params",
     result: "colour.autoColourUpdate.set.result",
@@ -2594,7 +2594,6 @@ export const COMMAND_INDEX = {
         enabled: true,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.current.changed": {
     kind: "event",
@@ -2609,14 +2608,13 @@ export const COMMAND_INDEX = {
   },
   "colour.current.get": {
     kind: "query",
-    label: "Current palette, swatch and style",
+    label: "Get the current colour",
     summary: "Current palette, swatch and style",
     params: "colour.current.get.params",
     result: "colour.current.get.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
   },
   "colour.current.set": {
     kind: "ui",
@@ -2632,25 +2630,29 @@ export const COMMAND_INDEX = {
   },
   "colour.editor.close": {
     kind: "ui",
-    label: "Close the editor, committing or discarding the pending edit",
+    label: "Close the colour editor",
     summary: "Close the editor, committing or discarding the pending edit",
     params: "colour.editor.close.params",
     result: "colour.editor.close.result",
     examples: [
       {},
+      {
+        commit: false,
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.editor.open": {
     kind: "ui",
-    label: "Open the colour editor / texture properties for a swatch",
+    label: "Edit Colour…",
     summary: "Open the colour editor / texture properties for a swatch",
     params: "colour.editor.open.params",
     result: "colour.editor.open.result",
     examples: [
       {},
+      {
+        colourId: "palette:\"Main\"/swatch:\"Skin\"",
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.fillMapping.get": {
     kind: "query",
@@ -2803,14 +2805,13 @@ export const COMMAND_INDEX = {
   },
   "colour.palette.changed": {
     kind: "event",
-    label: "Palette created, deleted, renamed, reordered, imported or edited",
+    label: "Palette changed",
     summary: "Palette created, deleted, renamed, reordered, imported or edited",
     params: "colour.palette.changed.params",
     result: "colour.palette.changed.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
     event: true,
   },
   "colour.palette.create": {
@@ -2820,9 +2821,36 @@ export const COMMAND_INDEX = {
     params: "colour.palette.create.params",
     result: "colour.palette.create.result",
     examples: [
-      {},
+      {
+        name: "Props",
+      },
+      {
+        name: "Sky",
+        styles: [
+          "Day",
+          "Night",
+        ],
+        swatches: [
+          {
+            name: "Blue",
+            values: {
+              Day: {
+                rgba: "#3080FFFF",
+              },
+              Night: {
+                rgba: "#102040FF",
+              },
+            },
+          },
+          {
+            name: "Cloud",
+            value: {
+              rgba: "#FFFFFFFF",
+            },
+          },
+        ],
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.delete": {
     kind: "action",
@@ -2832,10 +2860,10 @@ export const COMMAND_INDEX = {
     result: "colour.palette.delete.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Effects\"",
+        confirm: true,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.duplicate": {
     kind: "action",
@@ -2845,37 +2873,38 @@ export const COMMAND_INDEX = {
     result: "colour.palette.duplicate.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Main\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.export": {
     kind: "action",
-    label: "Write palettes to an `.animpal` file",
+    label: "Export Palette",
     summary: "Write palettes to an `.animpal` file",
     params: "colour.palette.export.params",
     result: "colour.palette.export.result",
     examples: [
       {
-        paletteIds: [],
-        path: "review/example.out",
+        paletteIds: [
+          "palette:\"Main\"",
+        ],
+        path: "/tmp/main.animpal",
+        overwrite: true,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.get": {
     kind: "query",
-    label: "Full palette as JSON",
+    label: "Get a palette",
     summary: "Full palette as JSON (§12.3)",
     params: "colour.palette.get.params",
     result: "colour.palette.get.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Main\"",
+        includeUsage: true,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.import": {
     kind: "action",
@@ -2885,21 +2914,19 @@ export const COMMAND_INDEX = {
     result: "colour.palette.import.result",
     examples: [
       {
-        path: "review/example.out",
+        path: "/tmp/main.animpal",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.list": {
     kind: "query",
-    label: "List palettes in order",
+    label: "List palettes",
     summary: "List palettes in order",
     params: "colour.palette.list.params",
     result: "colour.palette.list.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.rename": {
     kind: "action",
@@ -2909,38 +2936,53 @@ export const COMMAND_INDEX = {
     result: "colour.palette.rename.result",
     examples: [
       {
-        paletteId: "scene:#1",
-        name: "example",
+        paletteId: "palette:\"Effects\"",
+        name: "FX",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.select": {
     kind: "ui",
-    label: "Make a palette current",
+    label: "Select a palette",
     summary: "Make a palette current (selects its first swatch)",
     params: "colour.palette.select.params",
     result: "colour.palette.select.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Effects\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.palette.set": {
     kind: "action",
-    label: "Replace or merge a palette's styles and swatches from a palette JSON object",
+    label: "Edit Palette",
     summary: "Replace or merge a palette's styles and swatches from a palette JSON object",
     params: "colour.palette.set.params",
     result: "colour.palette.set.result",
     examples: [
       {
-        paletteId: "scene:#1",
-        palette: {},
+        paletteId: "palette:\"Effects\"",
+        palette: {
+          styles: [
+            {
+              id: "sty_01K742SG0BHZ6HZ10GCCZF61NC",
+              name: "Default",
+            },
+          ],
+          swatches: [
+            {
+              name: "Spark",
+              kind: "solid",
+              values: {
+                sty_01K742SG0BHZ6HZ10GCCZF61NC: {
+                  rgba: "#FFE000FF",
+                },
+              },
+            },
+          ],
+        },
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.pick": {
     kind: "query",
@@ -3002,26 +3044,24 @@ export const COMMAND_INDEX = {
   },
   "colour.sceneStyle.changed": {
     kind: "event",
-    label: "A scene's style selection changed",
+    label: "Scene style changed",
     summary: "A scene's style selection changed",
     params: "colour.sceneStyle.changed.params",
     result: "colour.sceneStyle.changed.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
     event: true,
   },
   "colour.sceneStyles.get": {
     kind: "query",
-    label: "Style selected for every palette in a scene",
+    label: "Get a scene's styles",
     summary: "Style selected for every palette in a scene",
     params: "colour.sceneStyles.get.params",
     result: "colour.sceneStyles.get.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
   },
   "colour.selection.apply": {
     kind: "action",
@@ -3049,14 +3089,13 @@ export const COMMAND_INDEX = {
   },
   "colour.style.changed": {
     kind: "event",
-    label: "Style created, renamed, deleted or tinted",
+    label: "Style changed",
     summary: "Style created, renamed, deleted or tinted",
     params: "colour.style.changed.params",
     result: "colour.style.changed.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
     event: true,
   },
   "colour.style.delete": {
@@ -3067,11 +3106,10 @@ export const COMMAND_INDEX = {
     result: "colour.style.delete.result",
     examples: [
       {
-        paletteId: "scene:#1",
-        styleId: "scene:#1",
+        paletteId: "palette:\"Main\"",
+        styleId: "palette:\"Main\"/style:\"Night\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.style.duplicate": {
     kind: "action",
@@ -3081,23 +3119,22 @@ export const COMMAND_INDEX = {
     result: "colour.style.duplicate.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Main\"",
+        name: "Dusk",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.style.list": {
     kind: "query",
-    label: "List a palette's styles and which scenes use each",
+    label: "List styles",
     summary: "List a palette's styles and which scenes use each",
     params: "colour.style.list.params",
     result: "colour.style.list.result",
     examples: [
       {
-        paletteId: "scene:#1",
+        paletteId: "palette:\"Main\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.style.rename": {
     kind: "action",
@@ -3107,12 +3144,11 @@ export const COMMAND_INDEX = {
     result: "colour.style.rename.result",
     examples: [
       {
-        paletteId: "scene:#1",
-        styleId: "scene:#1",
-        name: "example",
+        paletteId: "palette:\"Main\"",
+        styleId: "palette:\"Main\"/style:\"Night\"",
+        name: "Evening",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.style.select": {
     kind: "action",
@@ -3122,34 +3158,53 @@ export const COMMAND_INDEX = {
     result: "colour.style.select.result",
     examples: [
       {
-        paletteId: "scene:#1",
-        styleId: "scene:#1",
+        paletteId: "palette:\"Main\"",
+        styleId: "palette:\"Main\"/style:\"Night\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.changed": {
     kind: "event",
-    label: "Swatch created, edited, moved or deleted",
+    label: "Swatch changed",
     summary: "Swatch created, edited, moved or deleted",
     params: "colour.swatch.changed.params",
     result: "colour.swatch.changed.result",
     examples: [
       {},
     ],
-    milestone: "M7 C7.1",
     event: true,
   },
   "colour.swatch.create": {
     kind: "action",
-    label: "Add a colour or texture swatch",
+    label: "Add Colour",
     summary: "Add a colour or texture swatch (\"Add Colour\" / \"Add Texture\")",
     params: "colour.swatch.create.params",
     result: "colour.swatch.create.result",
     examples: [
-      {},
+      {
+        name: "Orange",
+        value: {
+          rgba: "#FF8000FF",
+        },
+      },
+      {
+        paletteId: "palette:\"Main\"",
+        kind: "linearGradient",
+        value: {
+          stops: [
+            {
+              position: 0,
+              rgba: "#000000FF",
+            },
+            {
+              position: 1,
+              rgba: "#FFFFFFFF",
+            },
+          ],
+        },
+        makeCurrent: false,
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.delete": {
     kind: "action",
@@ -3159,34 +3214,42 @@ export const COMMAND_INDEX = {
     result: "colour.swatch.delete.result",
     examples: [
       {
-        colourId: "scene:#1",
+        colourId: "palette:\"Main\"/swatch:\"Glow\"",
+      },
+      {
+        colourId: "palette:\"Main\"/swatch:\"Ink\"",
+        replaceWith: "palette:\"Main\"/swatch:\"Skin\"",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.get": {
     kind: "query",
-    label: "One swatch, all styles, plus value resolved for a scene",
+    label: "Get a swatch",
     summary: "One swatch, all styles, plus value resolved for a scene",
     params: "colour.swatch.get.params",
     result: "colour.swatch.get.result",
     examples: [
       {
-        colourId: "scene:#1",
+        colourId: "palette:\"Main\"/swatch:\"Sky\"",
+        thumbnail: true,
+        thumbnailSize: 32,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.list": {
     kind: "query",
-    label: "List swatches of a palette with values for a style",
+    label: "List swatches",
     summary: "List swatches of a palette with values for a style",
     params: "colour.swatch.list.params",
     result: "colour.swatch.list.result",
     examples: [
       {},
+      {
+        paletteId: "palette:\"Main\"",
+        styleId: "palette:\"Main\"/style:\"Night\"",
+        kind: "linearGradient",
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.move": {
     kind: "action",
@@ -3196,11 +3259,10 @@ export const COMMAND_INDEX = {
     result: "colour.swatch.move.result",
     examples: [
       {
-        colourId: "scene:#1",
-        index: 1,
+        colourId: "palette:\"Main\"/swatch:\"Ink\"",
+        index: 0,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatch.set": {
     kind: "action",
@@ -3210,23 +3272,27 @@ export const COMMAND_INDEX = {
     result: "colour.swatch.set.result",
     examples: [
       {
-        colourId: "scene:#1",
+        colourId: "palette:\"Main\"/swatch:\"Skin\"",
+        rgba: "#FFE0C8FF",
+      },
+      {
+        colourId: "palette:\"Main\"/swatch:\"Ink\"",
+        kind: "radialGradient",
+        styleId: "all",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.swatchNames.set": {
     kind: "toggle",
-    label: "Show or hide swatch names in the palette view",
+    label: "Show Colour Names",
     summary: "Show or hide swatch names in the palette view",
     params: "colour.swatchNames.set.params",
     result: "colour.swatchNames.set.result",
     examples: [
       {
-        visible: true,
+        visible: false,
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.tintBlend.apply": {
     kind: "action",
@@ -3235,13 +3301,16 @@ export const COMMAND_INDEX = {
     params: "colour.tintBlend.apply.params",
     result: "colour.tintBlend.apply.result",
     examples: [
-      {},
+      {
+        paletteId: "palette:\"Main\"",
+        colour: "#102060FF",
+        blending: 25,
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.tintDialog.open": {
     kind: "ui",
-    label: "Open the tint offset or tint blend UI for a style",
+    label: "Tint…",
     summary: "Open the tint offset or tint blend UI for a style",
     params: "colour.tintDialog.open.params",
     result: "colour.tintDialog.open.result",
@@ -3250,7 +3319,6 @@ export const COMMAND_INDEX = {
         mode: "offset",
       },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.tintOffset.apply": {
     kind: "action",
@@ -3259,20 +3327,35 @@ export const COMMAND_INDEX = {
     params: "colour.tintOffset.apply.params",
     result: "colour.tintOffset.apply.result",
     examples: [
-      {},
+      {
+        paletteId: "palette:\"Main\"",
+        red: -40,
+        green: -40,
+        blue: -40,
+      },
+      {
+        paletteId: "palette:\"Main\"",
+        styleId: "palette:\"Main\"/style:\"Night\"",
+        mode: "hsb",
+        hue: 30,
+        dryRun: true,
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "colour.usage.list": {
     kind: "query",
-    label: "Where colours are used",
+    label: "List colour uses",
     summary: "Where colours are used (by swatch or palette)",
     params: "colour.usage.list.params",
     result: "colour.usage.list.result",
     examples: [
       {},
+      {
+        paletteId: "palette:\"Main\"",
+        scope: "scene",
+        includeObjectIds: true,
+      },
     ],
-    milestone: "M7 C7.1",
   },
   "doc.asset.embed": {
     kind: "action",
@@ -26369,32 +26452,34 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "colour.autoColourUpdate.set.params": {
-    title: "colour.autoColourUpdate.set parameters",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    additionalProperties: false,
-    "x-spec": "`enabled: bool`",
   },
   "colour.autoColourUpdate.set.result": {
-    title: "colour.autoColourUpdate.set result",
+    title: "EnabledParams",
+    description: "`{enabled}`.",
     type: "object",
     properties: {
       enabled: {
+        description: "On or off.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "enabled",
     ],
-    "x-spec": "`{enabled}`",
-    additionalProperties: false,
   },
   "colour.current.changed.params": {
     title: "NoParams",
@@ -26412,57 +26497,162 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
         type: "string",
       },
       colourId: {
-        description: "The current colour.",
-        type: "string",
+        description: "The current colour (`null` when the current palette is empty, 03 §2.4; M7 design note 1 §3).",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "paletteId",
-      "colourId",
     ],
   },
   "colour.current.get.params": {
-    title: "colour.current.get parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    "x-spec": "—",
   },
   "colour.current.get.result": {
-    title: "colour.current.get result",
+    title: "CurrentGetResult",
+    description: "`{paletteId, colourId, styleId, swatch}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The current palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       colourId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The current colour (`null` when the current palette is empty, 03 §2.4).",
+        type: [
+          "string",
+          "null",
+        ],
       },
       styleId: {
+        description: "The current scene's style of the palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       swatch: {
-        type: "string",
-        maxLength: 65536,
+        description: "The current swatch (03 §12.3), or `null`.",
+        anyOf: [
+          {
+            type: "object",
+            properties: {
+              colourId: {
+                type: "string",
+              },
+              name: {
+                type: "string",
+              },
+              kind: {
+                enum: [
+                  "solid",
+                  "linearGradient",
+                  "radialGradient",
+                  "texture",
+                ],
+              },
+              deformable: {
+                type: "boolean",
+              },
+              values: {
+                description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
+                type: "object",
+                additionalProperties: {
+                  description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+                  oneOf: [
+                    {
+                      type: "object",
+                      properties: {
+                        rgba: {
+                          type: "string",
+                          pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                        },
+                      },
+                      required: [
+                        "rgba",
+                      ],
+                    },
+                    {
+                      type: "object",
+                      properties: {
+                        stops: {
+                          type: "array",
+                          minItems: 2,
+                          maxItems: 100000,
+                          items: {
+                            type: "object",
+                            properties: {
+                              position: {
+                                type: "number",
+                                minimum: 0,
+                                maximum: 1,
+                              },
+                              rgba: {
+                                type: "string",
+                                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                              },
+                            },
+                            required: [
+                              "position",
+                              "rgba",
+                            ],
+                          },
+                        },
+                      },
+                      required: [
+                        "stops",
+                      ],
+                    },
+                    {
+                      type: "object",
+                      properties: {
+                        image: {
+                          type: "string",
+                          minLength: 1,
+                          maxLength: 1024,
+                        },
+                        tile: {
+                          type: "boolean",
+                        },
+                        width: {
+                          type: "integer",
+                          minimum: 1,
+                        },
+                        height: {
+                          type: "integer",
+                          minimum: 1,
+                        },
+                      },
+                      required: [
+                        "image",
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+            required: [
+              "colourId",
+              "name",
+              "kind",
+              "deformable",
+              "values",
+            ],
+          },
+          {
+            type: "null",
+          },
+        ],
       },
     },
     required: [
       "paletteId",
-      "colourId",
       "styleId",
       "swatch",
     ],
-    "x-spec": "`{paletteId, colourId, styleId, swatch}`",
-    additionalProperties: false,
   },
   "colour.current.set.params": {
     title: "CurrentSetParams",
@@ -26499,44 +26689,43 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "colour.editor.close.params": {
-    title: "colour.editor.close parameters",
+    title: "EditorCloseParams",
+    description: "`colour.editor.close` parameters.",
     type: "object",
     properties: {
       commit: {
+        description: "Commit the pending edit (else drop it).",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`commit: bool = true`",
   },
   "colour.editor.close.result": {
-    title: "colour.editor.close result",
+    title: "Empty",
+    description: "An empty result object.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
   },
   "colour.editor.open.params": {
-    title: "colour.editor.open parameters",
+    title: "EditorOpenParams",
+    description: "`colour.editor.open` parameters.",
     type: "object",
     properties: {
       colourId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The swatch to edit (default: the current colour).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`colourId?: id`",
   },
   "colour.editor.open.result": {
-    title: "colour.editor.open result",
+    title: "Empty",
+    description: "An empty result object.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
   },
   "colour.fillMapping.get.params": {
     title: "FillMappingGetParams",
@@ -28241,115 +28430,278 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "colour.palette.changed.params": {
-    title: "colour.palette.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "colour.palette.changed.result": {
-    title: "colour.palette.changed result",
+    title: "PaletteChanged",
+    description: "`colour.palette.changed` payload.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       change: {
+        description: "`created`, `deleted`, `renamed`, `imported` or `edited`.",
         type: "string",
-        enum: [
-          "created",
-          "deleted",
-          "renamed",
-          "imported",
-          "edited",
-        ],
       },
     },
     required: [
       "paletteId",
       "change",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{paletteId, change: enum \"created\"|\"deleted\"|\"renamed\"|\"imported\"|\"edited\"}`",
-    additionalProperties: false,
+  },
+  "colour.palette.create.Preset": {
+    description: "The palettes `colour.palette.create` starts from.",
+    oneOf: [
+      {
+        description: "One black swatch, or the swatches given.",
+        type: "string",
+        const: "blank",
+      },
+      {
+        description: "The default palette of 03 §1.8.",
+        type: "string",
+        const: "default",
+      },
+    ],
   },
   "colour.palette.create.params": {
-    title: "colour.palette.create parameters",
+    title: "PaletteCreateParams",
+    description: "`colour.palette.create` parameters.",
     type: "object",
     properties: {
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name (default `Palette N`).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       preset: {
-        type: "string",
-        enum: [
-          "blank",
-          "default",
-        ],
-        default: "blank",
+        description: "Starting content.",
+        $ref: "#/$defs/colour.palette.create.Preset",
       },
       styles: {
-        type: "array",
+        description: "Style names in order (default `[\"Default\"]`).",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
+        minItems: 1,
+        maxItems: 1024,
+        default: null,
       },
       swatches: {
+        description: "Swatches (03 §16.3 SwatchSpec).",
         type: "array",
+        maxItems: 65536,
         items: {
           type: "object",
-          properties: {},
-          additionalProperties: false,
-          "x-placeholder": true,
-          description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-          "x-specIssue": "SI-025",
+          properties: {
+            name: {
+              type: "string",
+            },
+            kind: {
+              enum: [
+                "solid",
+                "linearGradient",
+                "radialGradient",
+                "texture",
+              ],
+            },
+            deformable: {
+              type: "boolean",
+            },
+            value: {
+              description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "rgba",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    stops: {
+                      type: "array",
+                      minItems: 2,
+                      maxItems: 100000,
+                      items: {
+                        type: "object",
+                        properties: {
+                          position: {
+                            type: "number",
+                            minimum: 0,
+                            maximum: 1,
+                          },
+                          rgba: {
+                            type: "string",
+                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                          },
+                        },
+                        required: [
+                          "position",
+                          "rgba",
+                        ],
+                      },
+                    },
+                  },
+                  required: [
+                    "stops",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    image: {
+                      type: "string",
+                      minLength: 1,
+                      maxLength: 1024,
+                    },
+                    tile: {
+                      type: "boolean",
+                    },
+                    width: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                    height: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                  },
+                  required: [
+                    "image",
+                  ],
+                },
+              ],
+            },
+            values: {
+              description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
+              type: "object",
+              additionalProperties: {
+                description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+                oneOf: [
+                  {
+                    type: "object",
+                    properties: {
+                      rgba: {
+                        type: "string",
+                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                      },
+                    },
+                    required: [
+                      "rgba",
+                    ],
+                  },
+                  {
+                    type: "object",
+                    properties: {
+                      stops: {
+                        type: "array",
+                        minItems: 2,
+                        maxItems: 100000,
+                        items: {
+                          type: "object",
+                          properties: {
+                            position: {
+                              type: "number",
+                              minimum: 0,
+                              maximum: 1,
+                            },
+                            rgba: {
+                              type: "string",
+                              pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                            },
+                          },
+                          required: [
+                            "position",
+                            "rgba",
+                          ],
+                        },
+                      },
+                    },
+                    required: [
+                      "stops",
+                    ],
+                  },
+                  {
+                    type: "object",
+                    properties: {
+                      image: {
+                        type: "string",
+                        minLength: 1,
+                        maxLength: 1024,
+                      },
+                      tile: {
+                        type: "boolean",
+                      },
+                      width: {
+                        type: "integer",
+                        minimum: 1,
+                      },
+                      height: {
+                        type: "integer",
+                        minimum: 1,
+                      },
+                    },
+                    required: [
+                      "image",
+                    ],
+                  },
+                ],
+              },
+            },
+          },
         },
-        maxItems: 100000,
+        default: null,
       },
       makeCurrent: {
+        description: "Make it the current palette.",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`name?: string; preset: enum \"blank\"|\"default\" = \"blank\"; styles?: [string]; swatches?: [object]; makeCurrent: bool = true`",
   },
   "colour.palette.create.result": {
-    title: "colour.palette.create result",
+    title: "PaletteCreated",
+    description: "`{paletteId, styleIds, colourIds}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The new palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleIds: {
+        description: "Its styles in order.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       colourIds: {
+        description: "Its swatches in order.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -28357,142 +28709,144 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "styleIds",
       "colourIds",
     ],
-    "x-spec": "`{paletteId, styleIds[], colourIds[]}`",
-    additionalProperties: false,
   },
   "colour.palette.delete.params": {
-    title: "colour.palette.delete parameters",
+    title: "PaletteDeleteParams",
+    description: "`colour.palette.delete` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       confirm: {
+        description: "Delete it and all its styles (without it the call answers `needs_confirmation`).",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; confirm: bool = false`",
   },
   "colour.palette.delete.result": {
-    title: "colour.palette.delete result",
+    title: "PaletteDeleted",
+    description: "`{deleted, orphanedReferences}`.",
     type: "object",
     properties: {
       deleted: {
+        description: "Deleted.",
         type: "boolean",
       },
       orphanedReferences: {
+        description: "Uses left pointing at its colours (drawn from their recovery copy, else grey).",
         type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
     },
     required: [
       "deleted",
       "orphanedReferences",
     ],
-    "x-spec": "`{deleted: bool, orphanedReferences: int}` or `needs_confirmation {usageCount}`",
-    additionalProperties: false,
   },
   "colour.palette.duplicate.params": {
-    title: "colour.palette.duplicate parameters",
+    title: "PaletteDuplicateParams",
+    description: "`colour.palette.duplicate` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name of the copy (default: the source's, made unique).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; name?: string`",
   },
   "colour.palette.duplicate.result": {
-    title: "colour.palette.duplicate result",
+    title: "PaletteDuplicated",
+    description: "`{paletteId, idMap}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The copy.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       idMap: {
+        description: "Old id → new id.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-025",
+        additionalProperties: {
+          type: "string",
+        },
       },
     },
     required: [
       "paletteId",
       "idMap",
     ],
-    "x-spec": "`{paletteId, idMap: object}`",
-    additionalProperties: false,
   },
   "colour.palette.export.params": {
-    title: "colour.palette.export parameters",
+    title: "ExportParams",
+    description: "`colour.palette.export` parameters.",
     type: "object",
     properties: {
       paletteIds: {
+        description: "The palettes, in the order written.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
+        maxItems: 1024,
       },
       path: {
+        description: "The file (`.animpal` is added when the name has no extension).",
         type: "string",
         minLength: 1,
         maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
       overwrite: {
+        description: "Replace an existing file.",
         type: "boolean",
         default: false,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteIds",
       "path",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteIds: [id]; path: path; overwrite: bool = false`",
   },
   "colour.palette.export.result": {
-    title: "colour.palette.export result",
+    title: "ExportResult",
+    description: "`{path, paletteCount, textureCount}`.",
     type: "object",
     properties: {
       path: {
+        description: "The file written.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
       },
       paletteCount: {
-        type: "number",
+        description: "Palettes written.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       textureCount: {
-        type: "number",
+        description: "Texture images written.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -28500,112 +28854,80 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "paletteCount",
       "textureCount",
     ],
-    "x-spec": "`{path, paletteCount, textureCount}`",
-    additionalProperties: false,
   },
   "colour.palette.get.params": {
-    title: "colour.palette.get parameters",
+    title: "PaletteGetParams",
+    description: "`colour.palette.get` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       includeUsage: {
+        description: "Add `usageCount` to each swatch.",
         type: "boolean",
         default: false,
       },
       thumbnails: {
+        description: "Add a base64 PNG `thumbnail` to each swatch.",
         type: "boolean",
         default: false,
       },
       thumbnailSize: {
+        description: "Thumbnail side in pixels.",
         type: "integer",
+        default: 32,
         minimum: 8,
         maximum: 256,
-        default: 32,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; includeUsage: bool = false; thumbnails: bool = false; thumbnailSize: int = 32 (8..256)`",
   },
-  "colour.palette.get.spec.PaletteObject": {
+  "colour.palette.get.result": {
+    title: "PaletteObject",
+    description: "The palette object.",
     type: "object",
-    additionalProperties: false,
-    required: [
-      "id",
-      "name",
-      "styles",
-      "swatches",
-    ],
-    "x-specSection": "03",
     properties: {
       id: {
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
         type: "string",
-        maxLength: 65536,
       },
       styles: {
         type: "array",
-        minItems: 1,
-        maxItems: 100000,
         items: {
           type: "object",
           properties: {
             id: {
               type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
             },
             name: {
               type: "string",
-              maxLength: 65536,
             },
           },
           required: [
             "id",
             "name",
           ],
-          additionalProperties: false,
         },
       },
       swatches: {
         type: "array",
-        maxItems: 100000,
         items: {
           type: "object",
-          additionalProperties: false,
-          required: [
-            "colourId",
-            "name",
-            "kind",
-            "deformable",
-            "values",
-          ],
           properties: {
             colourId: {
               type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
             },
             name: {
               type: "string",
-              maxLength: 65536,
             },
             kind: {
-              type: "string",
               enum: [
                 "solid",
                 "linearGradient",
@@ -28617,23 +28939,22 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
               type: "boolean",
             },
             values: {
+              description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
               type: "object",
-              properties: {},
               additionalProperties: {
-                anyOf: [
+                description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+                oneOf: [
                   {
                     type: "object",
                     properties: {
                       rgba: {
                         type: "string",
-                        pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-                        description: "#RRGGBB or #RRGGBBAA",
+                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
                       },
                     },
                     required: [
                       "rgba",
                     ],
-                    additionalProperties: false,
                   },
                   {
                     type: "object",
@@ -28641,7 +28962,7 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
                       stops: {
                         type: "array",
                         minItems: 2,
-                        maxItems: 256,
+                        maxItems: 100000,
                         items: {
                           type: "object",
                           properties: {
@@ -28652,22 +28973,19 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
                             },
                             rgba: {
                               type: "string",
-                              pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-                              description: "#RRGGBB or #RRGGBBAA",
+                              pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
                             },
                           },
                           required: [
                             "position",
                             "rgba",
                           ],
-                          additionalProperties: false,
                         },
                       },
                     },
                     required: [
                       "stops",
                     ],
-                    additionalProperties: false,
                   },
                   {
                     type: "object",
@@ -28675,135 +28993,152 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
                       image: {
                         type: "string",
                         minLength: 1,
-                        maxLength: 4096,
-                        description: "file-system path (11 §6.2)",
+                        maxLength: 1024,
                       },
                       tile: {
                         type: "boolean",
                       },
                       width: {
                         type: "integer",
+                        minimum: 1,
                       },
                       height: {
                         type: "integer",
+                        minimum: 1,
                       },
                     },
                     required: [
                       "image",
-                      "tile",
                     ],
-                    additionalProperties: false,
                   },
                 ],
               },
-              propertyNames: {
-                minLength: 1,
-                maxLength: 4096,
-              },
-            },
-            usageCount: {
-              type: "integer",
-              minimum: 0,
-            },
-            thumbnail: {
-              type: "string",
-              description: "base64 PNG",
-            },
-          },
-        },
-      },
-    },
-  },
-  "colour.palette.get.result": {
-    $ref: "#/$defs/colour.palette.get.spec.PaletteObject",
-    title: "colour.palette.get result",
-    "x-spec": "Palette object (+ `usageCount` and base64 PNG `thumbnail` per swatch when requested)",
-  },
-  "colour.palette.import.params": {
-    title: "colour.palette.import parameters",
-    type: "object",
-    properties: {
-      path: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "file-system path (11 §6.2)",
-      },
-      onIdConflict: {
-        type: "string",
-        enum: [
-          "copy",
-          "replace",
-          "skip",
-        ],
-        default: "copy",
-      },
-      paletteNames: {
-        type: "array",
-        items: {
-          type: "string",
-          maxLength: 65536,
-        },
-        maxItems: 100000,
-      },
-    },
-    required: [
-      "path",
-    ],
-    additionalProperties: false,
-    "x-spec": "`path: path; onIdConflict: enum \"copy\"|\"replace\"|\"skip\" = \"copy\"; paletteNames?: [string]`",
-  },
-  "colour.palette.import.result": {
-    title: "colour.palette.import result",
-    type: "object",
-    properties: {
-      paletteIds: {
-        type: "array",
-        items: {
-          type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        maxItems: 100000,
-      },
-      renamed: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            from: {
-              type: "number",
-            },
-            to: {
-              type: "number",
             },
           },
           required: [
-            "from",
-            "to",
+            "colourId",
+            "name",
+            "kind",
+            "deformable",
+            "values",
           ],
-          additionalProperties: false,
         },
-        maxItems: 100000,
+      },
+      hidden: {
+        type: "boolean",
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "styles",
+      "swatches",
+      "hidden",
+    ],
+  },
+  "colour.palette.import.OnIdConflict": {
+    description: "What happens to a palette whose id the project already has (03 §3.6 item 4).",
+    oneOf: [
+      {
+        description: "Import it as a copy with new ids.",
+        type: "string",
+        const: "copy",
+      },
+      {
+        description: "Replace the project's palette in place.",
+        type: "string",
+        const: "replace",
+      },
+      {
+        description: "Leave it out.",
+        type: "string",
+        const: "skip",
+      },
+    ],
+  },
+  "colour.palette.import.params": {
+    title: "ImportParams",
+    description: "`colour.palette.import` parameters.",
+    type: "object",
+    properties: {
+      path: {
+        description: "The palette file (archive or bare JSON).",
+        type: "string",
+        minLength: 1,
+        maxLength: 4096,
+      },
+      onIdConflict: {
+        description: "Id conflict policy.",
+        $ref: "#/$defs/colour.palette.import.OnIdConflict",
+      },
+      paletteNames: {
+        description: "Only the palettes of these names.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+        maxItems: 1024,
+        default: null,
+      },
+    },
+    additionalProperties: false,
+    required: [
+      "path",
+    ],
+  },
+  "colour.palette.import.Renamed": {
+    description: "A palette renamed on import.",
+    type: "object",
+    properties: {
+      from: {
+        description: "The name in the file.",
+        type: "string",
+      },
+      to: {
+        description: "The name given.",
+        type: "string",
+      },
+    },
+    required: [
+      "from",
+      "to",
+    ],
+  },
+  "colour.palette.import.result": {
+    title: "ImportResult",
+    description: "`{paletteIds, renamed, reIdentified, missingTextures}`.",
+    type: "object",
+    properties: {
+      paletteIds: {
+        description: "The palettes imported, in file order.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      renamed: {
+        description: "Palettes renamed to stay unique.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/colour.palette.import.Renamed",
+        },
       },
       reIdentified: {
+        description: "Colour ids of the file given new ids.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       missingTextures: {
+        description: "Texture paths the file names but lacks (each drawn with the placeholder).",
         type: "array",
         items: {
           type: "string",
-          maxLength: 65536,
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -28812,254 +29147,379 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "reIdentified",
       "missingTextures",
     ],
-    "x-spec": "`{paletteIds[], renamed: [{from, to}], reIdentified: [id], missingTextures: [string]}`",
-    additionalProperties: false,
   },
   "colour.palette.list.params": {
-    title: "colour.palette.list parameters",
+    title: "PaletteListParams",
+    description: "`colour.palette.list` parameters.",
     type: "object",
     properties: {
       includeHidden: {
+        description: "Also list hidden internal palettes (03 §1.2).",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`includeHidden: bool = false`",
+  },
+  "colour.palette.list.ListedPalette": {
+    description: "One listed palette.",
+    type: "object",
+    properties: {
+      id: {
+        description: "Palette id.",
+        type: "string",
+      },
+      name: {
+        description: "Name.",
+        type: "string",
+      },
+      hidden: {
+        description: "Hidden internal palette.",
+        type: "boolean",
+      },
+      styles: {
+        description: "Styles in order.",
+        type: "array",
+        items: {
+          $ref: "#/$defs/colour.palette.list.StyleRef",
+        },
+      },
+      swatchCount: {
+        description: "Number of swatches.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "hidden",
+      "styles",
+      "swatchCount",
+    ],
+  },
+  "colour.palette.list.StyleRef": {
+    description: "A style's id and name.",
+    type: "object",
+    properties: {
+      id: {
+        description: "Style id.",
+        type: "string",
+      },
+      name: {
+        description: "Name.",
+        type: "string",
+      },
+    },
+    required: [
+      "id",
+      "name",
+    ],
   },
   "colour.palette.list.result": {
-    title: "colour.palette.list result",
+    title: "PaletteListResult",
+    description: "`{palettes, currentPaletteId}`.",
     type: "object",
     properties: {
       palettes: {
+        description: "Palettes in list order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            hidden: {
-              type: "boolean",
-            },
-            styles: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  id: {
-                    type: "string",
-                    minLength: 1,
-                    maxLength: 4096,
-                    description: "object ID or path reference (10 §3)",
-                  },
-                  name: {
-                    type: "string",
-                    maxLength: 65536,
-                  },
-                },
-                required: [
-                  "id",
-                  "name",
-                ],
-                additionalProperties: false,
-              },
-              maxItems: 100000,
-            },
-            swatchCount: {
-              type: "number",
-            },
-          },
-          required: [
-            "id",
-            "name",
-            "hidden",
-            "styles",
-            "swatchCount",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.palette.list.ListedPalette",
         },
-        maxItems: 100000,
       },
       currentPaletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The current palette (`null` when no palette is visible).",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "palettes",
-      "currentPaletteId",
     ],
-    "x-spec": "`{palettes: [{id, name, hidden, styles: [{id, name}], swatchCount}], currentPaletteId}`",
-    additionalProperties: false,
   },
   "colour.palette.rename.params": {
-    title: "colour.palette.rename parameters",
+    title: "PaletteRenameParams",
+    description: "`colour.palette.rename` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "The new name.",
         type: "string",
-        maxLength: 65536,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
       "name",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; name: string`",
   },
   "colour.palette.rename.result": {
-    title: "colour.palette.rename result",
+    title: "PaletteRenamed",
+    description: "`{paletteId, name}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "Its name.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
       "paletteId",
       "name",
     ],
-    "x-spec": "`{paletteId, name}`",
-    additionalProperties: false,
   },
   "colour.palette.select.params": {
-    title: "colour.palette.select parameters",
+    title: "PaletteSelectParams",
+    description: "`colour.palette.select` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id`",
   },
   "colour.palette.select.result": {
-    title: "colour.palette.select result",
+    title: "PaletteSelected",
+    description: "`{paletteId, currentColourId}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The current palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       currentColourId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Its first swatch, now current (`null` for an empty palette).",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
       "paletteId",
-      "currentColourId",
     ],
-    "x-spec": "`{paletteId, currentColourId}`",
-    additionalProperties: false,
+  },
+  "colour.palette.set.SetMode": {
+    description: "How `colour.palette.set` combines the object with the palette.",
+    oneOf: [
+      {
+        description: "Update and add; keep what the object does not name.",
+        type: "string",
+        const: "merge",
+      },
+      {
+        description: "Also remove styles and swatches the object does not name.",
+        type: "string",
+        const: "replace",
+      },
+    ],
   },
   "colour.palette.set.params": {
-    title: "colour.palette.set parameters",
+    title: "PaletteSetParams",
+    description: "`colour.palette.set` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       palette: {
+        description: "A palette object (03 §12.3); its `id`, when given, is the palette's.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-025",
+        properties: {
+          id: {
+            type: "string",
+          },
+          name: {
+            type: "string",
+          },
+          styles: {
+            type: "array",
+            minItems: 1,
+            maxItems: 1024,
+            items: {
+              type: "object",
+              properties: {
+                id: {
+                  type: "string",
+                },
+                name: {
+                  type: "string",
+                },
+              },
+              required: [
+                "name",
+              ],
+            },
+          },
+          swatches: {
+            type: "array",
+            maxItems: 65536,
+            items: {
+              type: "object",
+              properties: {
+                colourId: {
+                  type: "string",
+                },
+                name: {
+                  type: "string",
+                },
+                kind: {
+                  enum: [
+                    "solid",
+                    "linearGradient",
+                    "radialGradient",
+                    "texture",
+                  ],
+                },
+                deformable: {
+                  type: "boolean",
+                },
+                values: {
+                  description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
+                  type: "object",
+                  additionalProperties: {
+                    description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+                    oneOf: [
+                      {
+                        type: "object",
+                        properties: {
+                          rgba: {
+                            type: "string",
+                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                          },
+                        },
+                        required: [
+                          "rgba",
+                        ],
+                      },
+                      {
+                        type: "object",
+                        properties: {
+                          stops: {
+                            type: "array",
+                            minItems: 2,
+                            maxItems: 100000,
+                            items: {
+                              type: "object",
+                              properties: {
+                                position: {
+                                  type: "number",
+                                  minimum: 0,
+                                  maximum: 1,
+                                },
+                                rgba: {
+                                  type: "string",
+                                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                                },
+                              },
+                              required: [
+                                "position",
+                                "rgba",
+                              ],
+                            },
+                          },
+                        },
+                        required: [
+                          "stops",
+                        ],
+                      },
+                      {
+                        type: "object",
+                        properties: {
+                          image: {
+                            type: "string",
+                            minLength: 1,
+                            maxLength: 1024,
+                          },
+                          tile: {
+                            type: "boolean",
+                          },
+                          width: {
+                            type: "integer",
+                            minimum: 1,
+                          },
+                          height: {
+                            type: "integer",
+                            minimum: 1,
+                          },
+                        },
+                        required: [
+                          "image",
+                        ],
+                      },
+                    ],
+                  },
+                },
+              },
+              required: [
+                "kind",
+                "values",
+              ],
+            },
+          },
+        },
+        required: [
+          "styles",
+        ],
       },
       mode: {
-        type: "string",
-        enum: [
-          "merge",
-          "replace",
-        ],
-        default: "merge",
+        description: "Merge or replace.",
+        $ref: "#/$defs/colour.palette.set.SetMode",
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
       "palette",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; palette: object; mode: enum \"merge\"|\"replace\" = \"merge\"`",
   },
   "colour.palette.set.result": {
-    title: "colour.palette.set result",
+    title: "PaletteSetResult",
+    description: "`{paletteId, created, updated, removed}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       created: {
+        description: "Styles and swatches created.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       updated: {
+        description: "Styles and swatches updated.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
       removed: {
+        description: "Styles and swatches removed.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -29068,8 +29528,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "updated",
       "removed",
     ],
-    "x-spec": "`{paletteId, created: [id], updated: [id], removed: [id]}`",
-    additionalProperties: false,
   },
   "colour.pick.Point": {
     description: "A point `{x, y}` in drawing units.",
@@ -29586,34 +30044,27 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "colour.sceneStyle.changed.params": {
-    title: "colour.sceneStyle.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "colour.sceneStyle.changed.result": {
-    title: "colour.sceneStyle.changed result",
+    title: "SceneStyleChanged",
+    description: "`colour.sceneStyle.changed` payload.",
     type: "object",
     properties: {
       sceneId: {
+        description: "The scene.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style now selected.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
@@ -29621,47 +30072,37 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "paletteId",
       "styleId",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{sceneId, paletteId, styleId}`",
-    additionalProperties: false,
   },
   "colour.sceneStyles.get.params": {
-    title: "colour.sceneStyles.get parameters",
+    title: "SceneStylesParams",
+    description: "`colour.sceneStyles.get` parameters.",
     type: "object",
     properties: {
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
     additionalProperties: false,
-    "x-spec": "`sceneId?: id`",
   },
   "colour.sceneStyles.get.result": {
-    title: "colour.sceneStyles.get result",
+    title: "SceneStylesResult",
+    description: "`{sceneId, styles}`.",
     type: "object",
     properties: {
       sceneId: {
+        description: "The scene.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styles: {
+        description: "Palette id → style id, in palette order.",
         type: "object",
-        description: "(paletteId → styleId)",
         additionalProperties: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
-        },
-        properties: {},
-        propertyNames: {
-          minLength: 1,
-          maxLength: 4096,
         },
       },
     },
@@ -29669,8 +30110,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "sceneId",
       "styles",
     ],
-    "x-spec": "`{sceneId, styles: object}` (paletteId → styleId)",
-    additionalProperties: false,
   },
   "colour.selection.apply.params": {
     title: "SelectionApplyParams",
@@ -29763,32 +30202,27 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
     ],
   },
   "colour.style.changed.params": {
-    title: "colour.style.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "colour.style.changed.result": {
-    title: "colour.style.changed result",
+    title: "StyleChanged",
+    description: "`colour.style.changed` payload.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       change: {
+        description: "`created`, `renamed`, `deleted` or `tinted`.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
@@ -29796,289 +30230,268 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "styleId",
       "change",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{paletteId, styleId, change}`",
-    additionalProperties: false,
   },
   "colour.style.delete.params": {
-    title: "colour.style.delete parameters",
+    title: "StyleDeleteParams",
+    description: "`colour.style.delete` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       replacementStyleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The style scenes that used it take (default: the first remaining).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
       "styleId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; styleId: id; replacementStyleId?: id`",
   },
   "colour.style.delete.result": {
-    title: "colour.style.delete result",
+    title: "StyleDeleted",
+    description: "`{reassignedSceneIds}`.",
     type: "object",
     properties: {
       reassignedSceneIds: {
+        description: "Scenes now on the replacement style.",
         type: "array",
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "reassignedSceneIds",
     ],
-    "x-spec": "`{reassignedSceneIds[]}`",
-    additionalProperties: false,
   },
   "colour.style.duplicate.params": {
-    title: "colour.style.duplicate parameters",
+    title: "StyleDuplicateParams",
+    description: "`colour.style.duplicate` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The source style (default: the current scene's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name of the copy (default `Style N`).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       selectForScene: {
+        description: "Select the copy for the scene.",
         type: "boolean",
         default: true,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "That scene (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; styleId?: id; name?: string; selectForScene: bool = true; sceneId?: id`",
   },
   "colour.style.duplicate.result": {
-    title: "colour.style.duplicate result",
+    title: "StyleNamed",
+    description: "`{styleId, name}`.",
     type: "object",
     properties: {
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "Its name.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
       "styleId",
       "name",
     ],
-    "x-spec": "`{styleId, name}`",
-    additionalProperties: false,
   },
   "colour.style.list.params": {
-    title: "colour.style.list parameters",
+    title: "StyleListParams",
+    description: "`{paletteId}`.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id`",
+  },
+  "colour.style.list.ListedStyle": {
+    description: "One listed style.",
+    type: "object",
+    properties: {
+      id: {
+        description: "Style id.",
+        type: "string",
+      },
+      name: {
+        description: "Name.",
+        type: "string",
+      },
+      index: {
+        description: "Index in the palette.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      sceneIds: {
+        description: "Scenes whose map selects it, in scene order.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "id",
+      "name",
+      "index",
+      "sceneIds",
+    ],
   },
   "colour.style.list.result": {
-    title: "colour.style.list result",
+    title: "StyleListResult",
+    description: "`{styles}`.",
     type: "object",
     properties: {
       styles: {
+        description: "Styles in order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            id: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            index: {
-              type: "number",
-            },
-            sceneIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "id",
-            "name",
-            "index",
-            "sceneIds",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.style.list.ListedStyle",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "styles",
     ],
-    "x-spec": "`{styles: [{id, name, index, sceneIds[]}]}`",
-    additionalProperties: false,
   },
   "colour.style.rename.params": {
-    title: "colour.style.rename parameters",
+    title: "StyleRenameParams",
+    description: "`colour.style.rename` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "The new name.",
         type: "string",
-        maxLength: 65536,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
       "styleId",
       "name",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; styleId: id; name: string`",
   },
   "colour.style.rename.result": {
-    title: "colour.style.rename result",
+    title: "StyleNamed",
+    description: "`{styleId, name}`.",
     type: "object",
     properties: {
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       name: {
+        description: "Its name.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
       "styleId",
       "name",
     ],
-    "x-spec": "`{styleId, name}`",
-    additionalProperties: false,
   },
   "colour.style.select.params": {
-    title: "colour.style.select parameters",
+    title: "StyleSelectParams",
+    description: "`colour.style.select` parameters.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "paletteId",
       "styleId",
     ],
-    additionalProperties: false,
-    "x-spec": "`paletteId: id; styleId: id; sceneId?: id`",
   },
   "colour.style.select.result": {
-    title: "colour.style.select result",
+    title: "StyleSelected",
+    description: "`{sceneId, paletteId, styleId}`.",
     type: "object",
     properties: {
       sceneId: {
+        description: "The scene.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style now selected.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
     },
     required: [
@@ -30086,42 +30499,36 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "paletteId",
       "styleId",
     ],
-    "x-spec": "`{sceneId, paletteId, styleId}`",
-    additionalProperties: false,
   },
   "colour.swatch.changed.params": {
-    title: "colour.swatch.changed parameters",
+    title: "NoParams",
+    description: "No parameters.",
     type: "object",
-    properties: {},
     additionalProperties: false,
-    description: "Events take no parameters; subscribe to them (11 §9).",
-    "x-spec": "—",
   },
   "colour.swatch.changed.result": {
-    title: "colour.swatch.changed result",
+    title: "SwatchChanged",
+    description: "`colour.swatch.changed` payload.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The one style whose value changed, when only one did.",
+        type: [
+          "string",
+          "null",
+        ],
       },
       change: {
+        description: "`created`, `edited`, `moved` or `deleted`.",
         type: "string",
-        maxLength: 65536,
       },
     },
     required: [
@@ -30129,89 +30536,260 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "colourId",
       "change",
     ],
-    description: "Event payload (delivered to subscribers).",
-    "x-spec": "`{paletteId, colourId, styleId?, change}`",
-    additionalProperties: false,
+  },
+  "colour.swatch.create.KindParam": {
+    description: "The kinds of 03 §1.4 as a parameter.",
+    oneOf: [
+      {
+        description: "One colour per style.",
+        type: "string",
+        const: "solid",
+      },
+      {
+        description: "A linear gradient.",
+        type: "string",
+        const: "linearGradient",
+      },
+      {
+        description: "A radial gradient.",
+        type: "string",
+        const: "radialGradient",
+      },
+      {
+        description: "A bitmap texture.",
+        type: "string",
+        const: "texture",
+      },
+    ],
   },
   "colour.swatch.create.params": {
-    title: "colour.swatch.create parameters",
+    title: "SwatchCreateParams",
+    description: "`colour.swatch.create` parameters (03 §16.3 SwatchSpec plus placement).",
     type: "object",
     properties: {
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The palette (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "Name (default `New N`, or `Texture` for a texture).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       kind: {
-        type: "string",
-        enum: [
-          "solid",
-          "linearGradient",
-          "radialGradient",
-          "texture",
-        ],
+        description: "Kind.",
+        $ref: "#/$defs/colour.swatch.create.KindParam",
         default: "solid",
       },
       value: {
-        type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-025",
+        description: "One value for every style.",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+        default: null,
       },
       values: {
+        description: "A value per style id.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-025",
+        additionalProperties: {
+          description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+          oneOf: [
+            {
+              type: "object",
+              properties: {
+                rgba: {
+                  type: "string",
+                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                },
+              },
+              required: [
+                "rgba",
+              ],
+            },
+            {
+              type: "object",
+              properties: {
+                stops: {
+                  type: "array",
+                  minItems: 2,
+                  maxItems: 100000,
+                  items: {
+                    type: "object",
+                    properties: {
+                      position: {
+                        type: "number",
+                        minimum: 0,
+                        maximum: 1,
+                      },
+                      rgba: {
+                        type: "string",
+                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                      },
+                    },
+                    required: [
+                      "position",
+                      "rgba",
+                    ],
+                  },
+                },
+              },
+              required: [
+                "stops",
+              ],
+            },
+            {
+              type: "object",
+              properties: {
+                image: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 1024,
+                },
+                tile: {
+                  type: "boolean",
+                },
+                width: {
+                  type: "integer",
+                  minimum: 1,
+                },
+                height: {
+                  type: "integer",
+                  minimum: 1,
+                },
+              },
+              required: [
+                "image",
+              ],
+            },
+          ],
+        },
+        default: null,
       },
       copyFrom: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Copy kind, values and the deformable flag from this colour.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       deformable: {
-        type: "boolean",
-        default: false,
+        description: "Gradient or texture follows bone deformation.",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       index: {
-        type: "integer",
+        description: "Index in the palette (default: after the current swatch, else at the end).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
+        default: null,
       },
       makeCurrent: {
+        description: "Make it the current colour.",
         type: "boolean",
         default: true,
       },
     },
     additionalProperties: false,
-    "x-spec": "`paletteId?: id; name?: string; kind: enum \"solid\"|\"linearGradient\"|\"radialGradient\"|\"texture\" = \"solid\"; value?: object; values?: object; copyFrom?: id; deformable: bool = false; index?: int; makeCurrent: bool = true`",
   },
   "colour.swatch.create.result": {
-    title: "colour.swatch.create result",
+    title: "SwatchCreated",
+    description: "`{colourId, paletteId, index}`.",
     type: "object",
     properties: {
       colourId: {
+        description: "The new colour id.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       paletteId: {
+        description: "Its palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Its index.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
@@ -30219,114 +30797,305 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "paletteId",
       "index",
     ],
-    "x-spec": "`{colourId, paletteId, index}`",
-    additionalProperties: false,
   },
   "colour.swatch.delete.params": {
-    title: "colour.swatch.delete parameters",
+    title: "SwatchDeleteParams",
+    description: "`colour.swatch.delete` parameters.",
     type: "object",
     properties: {
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       replaceWith: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Recolour every use to this colour in the same step (03 §5.4, §9.3).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "colourId",
     ],
-    additionalProperties: false,
-    "x-spec": "`colourId: id; replaceWith?: id`",
   },
   "colour.swatch.delete.result": {
-    title: "colour.swatch.delete result",
+    title: "SwatchDeleted",
+    description: "`{orphanedReferences, replaced}`.",
     type: "object",
     properties: {
       orphanedReferences: {
+        description: "Uses left referring to the deleted colour (drawn from their recovery copy, else grey).",
         type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
       replaced: {
+        description: "Uses recoloured to `replaceWith`.",
         type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
     },
     required: [
       "orphanedReferences",
       "replaced",
     ],
-    "x-spec": "`{orphanedReferences: int, replaced: int}`",
-    additionalProperties: false,
   },
   "colour.swatch.get.params": {
-    title: "colour.swatch.get parameters",
+    title: "SwatchGetParams",
+    description: "`colour.swatch.get` parameters.",
     type: "object",
     properties: {
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene whose style resolves the value (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       thumbnail: {
+        description: "Add a PNG thumbnail.",
         type: "boolean",
         default: false,
       },
       thumbnailSize: {
+        description: "Thumbnail side in pixels.",
         type: "integer",
+        default: 64,
         minimum: 8,
         maximum: 512,
-        default: 64,
       },
     },
+    additionalProperties: false,
     required: [
       "colourId",
     ],
-    additionalProperties: false,
-    "x-spec": "`colourId: id; sceneId?: id; thumbnail: bool = false; thumbnailSize: int = 64 (8..512)`",
   },
   "colour.swatch.get.result": {
-    title: "colour.swatch.get result",
+    title: "SwatchGetResult",
+    description: "`colour.swatch.get` result.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Index in the palette.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
       swatch: {
-        type: "string",
-        maxLength: 65536,
+        description: "The swatch with every style (03 §12.3).",
+        type: "object",
+        properties: {
+          colourId: {
+            type: "string",
+          },
+          name: {
+            type: "string",
+          },
+          kind: {
+            enum: [
+              "solid",
+              "linearGradient",
+              "radialGradient",
+              "texture",
+            ],
+          },
+          deformable: {
+            type: "boolean",
+          },
+          values: {
+            description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
+            type: "object",
+            additionalProperties: {
+              description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "rgba",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    stops: {
+                      type: "array",
+                      minItems: 2,
+                      maxItems: 100000,
+                      items: {
+                        type: "object",
+                        properties: {
+                          position: {
+                            type: "number",
+                            minimum: 0,
+                            maximum: 1,
+                          },
+                          rgba: {
+                            type: "string",
+                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                          },
+                        },
+                        required: [
+                          "position",
+                          "rgba",
+                        ],
+                      },
+                    },
+                  },
+                  required: [
+                    "stops",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    image: {
+                      type: "string",
+                      minLength: 1,
+                      maxLength: 1024,
+                    },
+                    tile: {
+                      type: "boolean",
+                    },
+                    width: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                    height: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                  },
+                  required: [
+                    "image",
+                  ],
+                },
+              ],
+            },
+          },
+        },
+        required: [
+          "colourId",
+          "name",
+          "kind",
+          "deformable",
+          "values",
+        ],
       },
       resolved: {
-        type: "string",
-        maxLength: 65536,
-        description: "any JSON value of the property's type",
+        description: "The value for the scene's style.",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
       },
       width: {
-        type: "number",
+        description: "Texture width.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
       },
       height: {
-        type: "number",
+        description: "Texture height.",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 2147483647,
+        minimum: 0,
       },
       thumbnail: {
-        type: "boolean",
-        default: false,
+        description: "Base64 PNG of the resolved value over the checker (with `thumbnail`).",
+        type: [
+          "string",
+          "null",
+        ],
       },
     },
     required: [
@@ -30335,112 +31104,217 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "swatch",
       "resolved",
     ],
-    "x-spec": "`{paletteId, index, swatch (§12.3), resolved: value, width?, height?, thumbnail?}`",
-    additionalProperties: false,
+  },
+  "colour.swatch.list.KindParam": {
+    description: "The kinds of 03 §1.4 as a parameter.",
+    oneOf: [
+      {
+        description: "One colour per style.",
+        type: "string",
+        const: "solid",
+      },
+      {
+        description: "A linear gradient.",
+        type: "string",
+        const: "linearGradient",
+      },
+      {
+        description: "A radial gradient.",
+        type: "string",
+        const: "radialGradient",
+      },
+      {
+        description: "A bitmap texture.",
+        type: "string",
+        const: "texture",
+      },
+    ],
   },
   "colour.swatch.list.params": {
-    title: "colour.swatch.list parameters",
+    title: "SwatchListParams",
+    description: "`colour.swatch.list` parameters.",
     type: "object",
     properties: {
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The palette (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The style (default: the scene's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene whose style is used (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       kind: {
-        type: "string",
-        enum: [
-          "solid",
-          "linearGradient",
-          "radialGradient",
-          "texture",
+        description: "Only swatches of this kind.",
+        anyOf: [
+          {
+            $ref: "#/$defs/colour.swatch.list.KindParam",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       includeUsage: {
+        description: "Count each swatch's uses.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`paletteId?: id; styleId?: id; sceneId?: id; kind?: enum \"solid\"|\"linearGradient\"|\"radialGradient\"|\"texture\"; includeUsage: bool = false`",
+  },
+  "colour.swatch.list.ListedSwatch": {
+    description: "One listed swatch.",
+    type: "object",
+    properties: {
+      colourId: {
+        description: "Colour id.",
+        type: "string",
+      },
+      name: {
+        description: "Name.",
+        type: "string",
+      },
+      kind: {
+        description: "Kind.",
+        $ref: "#/$defs/colour.swatch.list.KindParam",
+      },
+      index: {
+        description: "Index in the palette.",
+        type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
+      },
+      deformable: {
+        description: "Deformable flag.",
+        type: "boolean",
+      },
+      value: {
+        description: "Value in the style (03 §12.3); a texture's carries `width` and `height`.",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+      },
+      usageCount: {
+        description: "Uses (with `includeUsage`).",
+        type: [
+          "integer",
+          "null",
+        ],
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+    },
+    required: [
+      "colourId",
+      "name",
+      "kind",
+      "index",
+      "deformable",
+      "value",
+    ],
   },
   "colour.swatch.list.result": {
-    title: "colour.swatch.list result",
+    title: "SwatchListResult",
+    description: "`colour.swatch.list` result.",
     type: "object",
     properties: {
       paletteId: {
+        description: "The palette.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
+        description: "The style the values are of.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       swatches: {
+        description: "The swatches in palette order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            colourId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            name: {
-              type: "string",
-              maxLength: 65536,
-            },
-            kind: {
-              type: "string",
-            },
-            index: {
-              type: "integer",
-            },
-            deformable: {
-              type: "boolean",
-              default: false,
-            },
-            value: {
-              type: "object",
-              properties: {},
-              additionalProperties: false,
-              "x-placeholder": true,
-              description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-              "x-specIssue": "SI-025",
-            },
-            usageCount: {
-              type: "number",
-            },
-          },
-          required: [
-            "colourId",
-            "name",
-            "kind",
-            "index",
-            "deformable",
-            "value",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.swatch.list.ListedSwatch",
         },
-        maxItems: 100000,
       },
     },
     required: [
@@ -30448,579 +31322,1155 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "styleId",
       "swatches",
     ],
-    "x-spec": "`{paletteId, styleId, swatches: [{colourId, name, kind, index, deformable, value, usageCount?}]}`",
-    additionalProperties: false,
   },
   "colour.swatch.move.params": {
-    title: "colour.swatch.move parameters",
+    title: "SwatchMoveParams",
+    description: "`colour.swatch.move` parameters.",
     type: "object",
     properties: {
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "The new index, 0-based, within the palette.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
+    additionalProperties: false,
     required: [
       "colourId",
       "index",
     ],
-    additionalProperties: false,
-    "x-spec": "`colourId: id; index: int`",
   },
   "colour.swatch.move.result": {
-    title: "colour.swatch.move result",
+    title: "SwatchMoved",
+    description: "`{colourId, index}`.",
     type: "object",
     properties: {
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       index: {
+        description: "Its index.",
         type: "integer",
+        maximum: 2147483647,
+        minimum: 0,
       },
     },
     required: [
       "colourId",
       "index",
     ],
-    "x-spec": "`{colourId, index}`",
-    additionalProperties: false,
+  },
+  "colour.swatch.set.KindParam": {
+    description: "The kinds of 03 §1.4 as a parameter.",
+    oneOf: [
+      {
+        description: "One colour per style.",
+        type: "string",
+        const: "solid",
+      },
+      {
+        description: "A linear gradient.",
+        type: "string",
+        const: "linearGradient",
+      },
+      {
+        description: "A radial gradient.",
+        type: "string",
+        const: "radialGradient",
+      },
+      {
+        description: "A bitmap texture.",
+        type: "string",
+        const: "texture",
+      },
+    ],
+  },
+  "colour.swatch.set.Colour": {
+    description: "sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input).",
+    type: "string",
+    pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
   },
   "colour.swatch.set.params": {
-    title: "colour.swatch.set parameters",
+    title: "SwatchSetParams",
+    description: "`colour.swatch.set` parameters (03 §16.3).",
     type: "object",
     properties: {
       colourId: {
+        description: "The colour.",
         type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3) or \"all\"",
+        description: "The style to edit, or `\"all\"` (default: the current scene's style).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       name: {
-        type: "string",
-        maxLength: 65536,
+        description: "New name (every style).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       kind: {
-        type: "string",
-        enum: [
-          "solid",
-          "linearGradient",
-          "radialGradient",
+        description: "New kind (every style): solid and the two gradients convert into each other; a texture never converts.",
+        anyOf: [
+          {
+            $ref: "#/$defs/colour.swatch.set.KindParam",
+          },
+          {
+            type: "null",
+          },
         ],
+        default: null,
       },
       rgba: {
-        type: "string",
-        pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-        description: "#RRGGBB or #RRGGBBAA",
+        description: "Solid colour of the target style(s).",
+        anyOf: [
+          {
+            $ref: "#/$defs/colour.swatch.set.Colour",
+          },
+          {
+            type: "null",
+          },
+        ],
+        default: null,
       },
       stops: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            position: {
-              type: "number",
-            },
-            rgba: {
-              type: "string",
-              pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-              description: "#RRGGBB or #RRGGBBAA",
-            },
-          },
-          required: [
-            "position",
-            "rgba",
-          ],
-          additionalProperties: false,
-        },
+        description: "Gradient stops of the target style(s).",
+        type: [
+          "array",
+          "null",
+        ],
+        items: true,
         maxItems: 100000,
+        default: null,
       },
       image: {
-        type: "string",
+        description: "Texture image of the target style(s): a file path to import.",
+        type: [
+          "string",
+          "null",
+        ],
         minLength: 1,
         maxLength: 4096,
-        description: "file-system path (11 §6.2)",
+        default: null,
       },
       tile: {
-        type: "boolean",
+        description: "Texture tile flag of the target style(s).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       deformable: {
-        type: "boolean",
+        description: "Deformable flag (every style).",
+        type: [
+          "boolean",
+          "null",
+        ],
+        default: null,
       },
       values: {
+        description: "A value per style id.",
         type: "object",
-        properties: {},
-        additionalProperties: false,
-        "x-placeholder": true,
-        description: "shape not defined by the owning section (spec issue); only {} is accepted until it is",
-        "x-specIssue": "SI-025",
+        additionalProperties: {
+          description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+          oneOf: [
+            {
+              type: "object",
+              properties: {
+                rgba: {
+                  type: "string",
+                  pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                },
+              },
+              required: [
+                "rgba",
+              ],
+            },
+            {
+              type: "object",
+              properties: {
+                stops: {
+                  type: "array",
+                  minItems: 2,
+                  maxItems: 100000,
+                  items: {
+                    type: "object",
+                    properties: {
+                      position: {
+                        type: "number",
+                        minimum: 0,
+                        maximum: 1,
+                      },
+                      rgba: {
+                        type: "string",
+                        pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                      },
+                    },
+                    required: [
+                      "position",
+                      "rgba",
+                    ],
+                  },
+                },
+              },
+              required: [
+                "stops",
+              ],
+            },
+            {
+              type: "object",
+              properties: {
+                image: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 1024,
+                },
+                tile: {
+                  type: "boolean",
+                },
+                width: {
+                  type: "integer",
+                  minimum: 1,
+                },
+                height: {
+                  type: "integer",
+                  minimum: 1,
+                },
+              },
+              required: [
+                "image",
+              ],
+            },
+          ],
+        },
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "colourId",
     ],
-    additionalProperties: false,
-    "x-spec": "`colourId: id; styleId?: id|\"all\"; name?: string; kind?: enum \"solid\"|\"linearGradient\"|\"radialGradient\"; rgba?: colour; stops?: [{position: number, rgba: colour}]; image?: path; tile?: bool; deformable?: bool; values?: object`",
   },
   "colour.swatch.set.result": {
-    title: "colour.swatch.set result",
+    title: "SwatchSetResult",
+    description: "`{swatch}`.",
     type: "object",
     properties: {
       swatch: {
-        type: "string",
-        maxLength: 65536,
+        description: "The swatch after the edit (03 §12.3).",
+        type: "object",
+        properties: {
+          colourId: {
+            type: "string",
+          },
+          name: {
+            type: "string",
+          },
+          kind: {
+            enum: [
+              "solid",
+              "linearGradient",
+              "radialGradient",
+              "texture",
+            ],
+          },
+          deformable: {
+            type: "boolean",
+          },
+          values: {
+            description: "A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024).",
+            type: "object",
+            additionalProperties: {
+              description: "A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}.",
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "rgba",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    stops: {
+                      type: "array",
+                      minItems: 2,
+                      maxItems: 100000,
+                      items: {
+                        type: "object",
+                        properties: {
+                          position: {
+                            type: "number",
+                            minimum: 0,
+                            maximum: 1,
+                          },
+                          rgba: {
+                            type: "string",
+                            pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                          },
+                        },
+                        required: [
+                          "position",
+                          "rgba",
+                        ],
+                      },
+                    },
+                  },
+                  required: [
+                    "stops",
+                  ],
+                },
+                {
+                  type: "object",
+                  properties: {
+                    image: {
+                      type: "string",
+                      minLength: 1,
+                      maxLength: 1024,
+                    },
+                    tile: {
+                      type: "boolean",
+                    },
+                    width: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                    height: {
+                      type: "integer",
+                      minimum: 1,
+                    },
+                  },
+                  required: [
+                    "image",
+                  ],
+                },
+              ],
+            },
+          },
+        },
+        required: [
+          "colourId",
+          "name",
+          "kind",
+          "deformable",
+          "values",
+        ],
       },
     },
     required: [
       "swatch",
     ],
-    "x-spec": "`{swatch}`",
-    additionalProperties: false,
   },
   "colour.swatchNames.set.params": {
-    title: "colour.swatchNames.set parameters",
+    title: "VisibleParams",
+    description: "`{visible}`.",
     type: "object",
     properties: {
       visible: {
+        description: "Show the names (list mode) or chips only.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "visible",
     ],
-    additionalProperties: false,
-    "x-spec": "`visible: bool`",
   },
   "colour.swatchNames.set.result": {
-    title: "colour.swatchNames.set result",
+    title: "VisibleParams",
+    description: "`{visible}`.",
     type: "object",
     properties: {
       visible: {
+        description: "Show the names (list mode) or chips only.",
         type: "boolean",
       },
     },
+    additionalProperties: false,
     required: [
       "visible",
     ],
-    "x-spec": "`{visible}`",
-    additionalProperties: false,
+  },
+  "colour.tintBlend.apply.Colour": {
+    description: "sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input).",
+    type: "string",
+    pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
   },
   "colour.tintBlend.apply.params": {
-    title: "colour.tintBlend.apply parameters",
+    title: "BlendParams",
+    description: "`colour.tintBlend.apply` parameters (03 §16.3).",
     type: "object",
     properties: {
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The palette (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The style (default: the current scene's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       colour: {
-        type: "string",
-        pattern: "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
-        description: "#RRGGBB or #RRGGBBAA Default: #000000FF.",
+        description: "The colour blended in.",
+        $ref: "#/$defs/colour.tintBlend.apply.Colour",
+        default: "#000000FF",
       },
       blending: {
+        description: "How much of it, 0 to 100.",
         type: "number",
+        default: 50,
         minimum: 0,
         maximum: 100,
-        default: 50,
       },
       dryRun: {
+        description: "Answer the changes without making them.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`paletteId?: id; styleId?: id; colour: colour = #000000FF; blending: number = 50 (0..100); dryRun: bool = false`",
+  },
+  "colour.tintBlend.apply.Changed": {
+    description: "One changed swatch.",
+    type: "object",
+    properties: {
+      colourId: {
+        description: "The colour.",
+        type: "string",
+      },
+      before: {
+        description: "Its value in the style before (03 §12.3).",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+      },
+      after: {
+        description: "After.",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+      },
+    },
+    required: [
+      "colourId",
+      "before",
+      "after",
+    ],
   },
   "colour.tintBlend.apply.result": {
-    title: "colour.tintBlend.apply result",
+    title: "TintResult",
+    description: "`{changed}`.",
     type: "object",
     properties: {
       changed: {
+        description: "The swatches whose value changes, in palette order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            colourId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            before: {
-              type: "string",
-              maxLength: 65536,
-            },
-            after: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          required: [
-            "colourId",
-            "before",
-            "after",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.tintBlend.apply.Changed",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "changed",
     ],
-    "x-spec": "`{changed: [{colourId, before, after}]}`",
-    additionalProperties: false,
+  },
+  "colour.tintDialog.open.TintMode": {
+    description: "Which tint dialog.",
+    oneOf: [
+      {
+        description: "Tint Offset (03 §4.5).",
+        type: "string",
+        const: "offset",
+      },
+      {
+        description: "Tint Blend (03 §4.6).",
+        type: "string",
+        const: "blend",
+      },
+    ],
   },
   "colour.tintDialog.open.params": {
-    title: "colour.tintDialog.open parameters",
+    title: "TintDialogParams",
+    description: "`colour.tintDialog.open` parameters.",
     type: "object",
     properties: {
       mode: {
-        type: "string",
-        enum: [
-          "offset",
-          "blend",
-        ],
+        description: "Which dialog.",
+        $ref: "#/$defs/colour.tintDialog.open.TintMode",
       },
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The palette (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The style (default: the current scene's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
     },
+    additionalProperties: false,
     required: [
       "mode",
     ],
-    additionalProperties: false,
-    "x-spec": "`mode: enum \"offset\"|\"blend\"; paletteId?: id; styleId?: id`",
   },
   "colour.tintDialog.open.result": {
-    title: "colour.tintDialog.open result",
+    title: "Empty",
+    description: "An empty result object.",
     type: "object",
-    properties: {},
-    additionalProperties: false,
-    "x-spec": "`{}`",
+  },
+  "colour.tintOffset.apply.ModeParam": {
+    description: "Tint Offset's mode.",
+    oneOf: [
+      {
+        description: "Red, green and blue.",
+        type: "string",
+        const: "rgb",
+      },
+      {
+        description: "Hue, saturation and brightness.",
+        type: "string",
+        const: "hsb",
+      },
+    ],
   },
   "colour.tintOffset.apply.params": {
-    title: "colour.tintOffset.apply parameters",
+    title: "OffsetParams",
+    description: "`colour.tintOffset.apply` parameters (03 §16.3).",
     type: "object",
     properties: {
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The palette (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       styleId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The style (default: the current scene's).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       mode: {
-        type: "string",
-        enum: [
-          "rgb",
-          "hsb",
-        ],
-        default: "rgb",
+        description: "Which offsets apply.",
+        $ref: "#/$defs/colour.tintOffset.apply.ModeParam",
       },
       red: {
+        description: "Red offset.",
         type: "integer",
         minimum: -255,
         maximum: 255,
         default: 0,
       },
       green: {
+        description: "Green offset.",
         type: "integer",
         minimum: -255,
         maximum: 255,
         default: 0,
       },
       blue: {
+        description: "Blue offset.",
         type: "integer",
         minimum: -255,
         maximum: 255,
         default: 0,
       },
       hue: {
+        description: "Hue offset in degrees.",
         type: "number",
+        default: 0,
         minimum: -360,
         maximum: 360,
-        default: 0,
       },
       saturation: {
+        description: "Saturation offset in percentage points.",
         type: "number",
+        default: 0,
         minimum: -100,
         maximum: 100,
-        default: 0,
       },
       brightness: {
+        description: "Brightness offset in percentage points.",
         type: "number",
+        default: 0,
         minimum: -100,
         maximum: 100,
-        default: 0,
       },
       alpha: {
+        description: "Alpha offset.",
         type: "integer",
         minimum: -255,
         maximum: 255,
         default: 0,
       },
       blending: {
+        description: "Share of the offsets applied, 0 to 100.",
         type: "number",
+        default: 100,
         minimum: 0,
         maximum: 100,
-        default: 100,
       },
       dryRun: {
+        description: "Answer the changes without making them.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`paletteId?: id; styleId?: id; mode: enum \"rgb\"|\"hsb\" = \"rgb\"; red: int = 0 (-255..255); green: int = 0 (-255..255); blue: int = 0 (-255..255); hue: number = 0 (-360..360); saturation: number = 0 (-100..100); brightness: number = 0 (-100..100); alpha: int = 0 (-255..255); blending: number = 100 (0..100); dryRun: bool = false`",
+  },
+  "colour.tintOffset.apply.Changed": {
+    description: "One changed swatch.",
+    type: "object",
+    properties: {
+      colourId: {
+        description: "The colour.",
+        type: "string",
+      },
+      before: {
+        description: "Its value in the style before (03 §12.3).",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+      },
+      after: {
+        description: "After.",
+        oneOf: [
+          {
+            type: "object",
+            properties: {
+              rgba: {
+                type: "string",
+                pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              },
+            },
+            required: [
+              "rgba",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              stops: {
+                type: "array",
+                minItems: 2,
+                maxItems: 100000,
+                items: {
+                  type: "object",
+                  properties: {
+                    position: {
+                      type: "number",
+                      minimum: 0,
+                      maximum: 1,
+                    },
+                    rgba: {
+                      type: "string",
+                      pattern: "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+                    },
+                  },
+                  required: [
+                    "position",
+                    "rgba",
+                  ],
+                },
+              },
+            },
+            required: [
+              "stops",
+            ],
+          },
+          {
+            type: "object",
+            properties: {
+              image: {
+                type: "string",
+                minLength: 1,
+                maxLength: 1024,
+              },
+              tile: {
+                type: "boolean",
+              },
+              width: {
+                type: "integer",
+                minimum: 1,
+              },
+              height: {
+                type: "integer",
+                minimum: 1,
+              },
+            },
+            required: [
+              "image",
+            ],
+          },
+        ],
+      },
+    },
+    required: [
+      "colourId",
+      "before",
+      "after",
+    ],
   },
   "colour.tintOffset.apply.result": {
-    title: "colour.tintOffset.apply result",
+    title: "TintResult",
+    description: "`{changed}`.",
     type: "object",
     properties: {
       changed: {
+        description: "The swatches whose value changes, in palette order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            colourId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            before: {
-              type: "string",
-              maxLength: 65536,
-            },
-            after: {
-              type: "string",
-              maxLength: 65536,
-            },
-          },
-          required: [
-            "colourId",
-            "before",
-            "after",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.tintOffset.apply.Changed",
         },
-        maxItems: 100000,
       },
     },
     required: [
       "changed",
     ],
-    "x-spec": "`{changed: [{colourId, before, after}]}`",
-    additionalProperties: false,
+  },
+  "colour.usage.list.Scope": {
+    description: "Scope of colour queries (03 §16.3).",
+    oneOf: [
+      {
+        description: "Every drawing of the project.",
+        type: "string",
+        const: "project",
+      },
+      {
+        description: "Drawings of the elements of a scene.",
+        type: "string",
+        const: "scene",
+      },
+      {
+        description: "Drawings of given elements.",
+        type: "string",
+        const: "element",
+      },
+      {
+        description: "Given drawings.",
+        type: "string",
+        const: "drawing",
+      },
+    ],
   },
   "colour.usage.list.params": {
-    title: "colour.usage.list parameters",
+    title: "UsageParams",
+    description: "`colour.usage.list` parameters (03 §16.3).",
     type: "object",
     properties: {
       colourId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Only this colour.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       paletteId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "Only this palette's colours.",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       scope: {
-        type: "string",
-        enum: [
-          "project",
-          "scene",
-          "element",
-          "drawing",
-        ],
-        default: "project",
+        description: "Scope.",
+        $ref: "#/$defs/colour.usage.list.Scope",
       },
       sceneId: {
-        type: "string",
-        minLength: 1,
-        maxLength: 4096,
-        description: "object ID or path reference (10 §3)",
+        description: "The scene of `scene` scope (default: current).",
+        type: [
+          "string",
+          "null",
+        ],
+        default: null,
       },
       elementIds: {
-        type: "array",
+        description: "The elements of `element` scope.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
+        default: null,
       },
       drawingIds: {
-        type: "array",
+        description: "The drawings of `drawing` scope.",
+        type: [
+          "array",
+          "null",
+        ],
         items: {
           type: "string",
-          minLength: 1,
-          maxLength: 4096,
-          description: "object ID or path reference (10 §3)",
         },
         maxItems: 100000,
+        default: null,
       },
       includePens: {
+        description: "List the pens that use the colours.",
         type: "boolean",
         default: true,
       },
       includeObjectIds: {
+        description: "List the object ids of every use.",
         type: "boolean",
         default: false,
       },
     },
     additionalProperties: false,
-    "x-spec": "`colourId?: id; paletteId?: id; scope: enum \"project\"|\"scene\"|\"element\"|\"drawing\" = \"project\"; sceneId?: id; elementIds?: [id]; drawingIds?: [id]; includePens: bool = true; includeObjectIds: bool = false`",
+  },
+  "colour.usage.list.Use": {
+    description: "One colour's uses in one drawing.",
+    type: "object",
+    properties: {
+      colourId: {
+        description: "The colour.",
+        type: "string",
+      },
+      elementId: {
+        description: "The element whose drawing bank holds the drawing (`null` for a drawing no element shows).",
+        type: [
+          "string",
+          "null",
+        ],
+      },
+      drawingId: {
+        description: "The drawing.",
+        type: "string",
+      },
+      sceneIds: {
+        description: "Scenes containing that element.",
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      zones: {
+        description: "Painted zones.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+      lines: {
+        description: "Pencil lines.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+      brushStrokes: {
+        description: "Brush strokes.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+      texts: {
+        description: "Text objects.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
+      },
+      objectIds: {
+        description: "The objects (with `includeObjectIds`): zone ids, stroke ids and text node ids.",
+        type: [
+          "array",
+          "null",
+        ],
+        items: {
+          type: "string",
+        },
+      },
+    },
+    required: [
+      "colourId",
+      "drawingId",
+      "sceneIds",
+      "zones",
+      "lines",
+      "brushStrokes",
+      "texts",
+    ],
+  },
+  "colour.usage.list.PenUse": {
+    description: "A pen bound to a colour.",
+    type: "object",
+    properties: {
+      penId: {
+        description: "The pen.",
+        type: "string",
+      },
+      colourId: {
+        description: "Its colour.",
+        type: "string",
+      },
+    },
+    required: [
+      "penId",
+      "colourId",
+    ],
   },
   "colour.usage.list.result": {
-    title: "colour.usage.list result",
+    title: "UsageResult",
+    description: "`{uses, pens, total}`.",
     type: "object",
     properties: {
       uses: {
+        description: "Uses per drawing and colour, in drawing order then colour id order.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            colourId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            elementId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            drawingId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            sceneIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-            zones: {
-              type: "boolean",
-            },
-            lines: {
-              type: "boolean",
-            },
-            brushStrokes: {
-              type: "boolean",
-            },
-            texts: {
-              type: "array",
-              items: {
-                type: "string",
-                maxLength: 65536,
-              },
-              maxItems: 100000,
-            },
-            objectIds: {
-              type: "array",
-              items: {
-                type: "string",
-                minLength: 1,
-                maxLength: 4096,
-                description: "object ID or path reference (10 §3)",
-              },
-              maxItems: 100000,
-            },
-          },
-          required: [
-            "colourId",
-            "elementId",
-            "drawingId",
-            "sceneIds",
-            "zones",
-            "lines",
-            "brushStrokes",
-            "texts",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.usage.list.Use",
         },
-        maxItems: 100000,
       },
       pens: {
+        description: "Pens bound to the colours.",
         type: "array",
         items: {
-          type: "object",
-          properties: {
-            penId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-            colourId: {
-              type: "string",
-              minLength: 1,
-              maxLength: 4096,
-              description: "object ID or path reference (10 §3)",
-            },
-          },
-          required: [
-            "penId",
-            "colourId",
-          ],
-          additionalProperties: false,
+          $ref: "#/$defs/colour.usage.list.PenUse",
         },
-        maxItems: 100000,
       },
       total: {
-        type: "number",
+        description: "Every use counted: zones, lines, brush strokes and texts, and pens when listed.",
+        type: "integer",
+        maximum: 18446744073709551615n,
+        minimum: 0,
       },
     },
     required: [
@@ -31028,8 +32478,6 @@ export const COMMAND_DEFS: Readonly<Record<string, Schema>> = {
       "pens",
       "total",
     ],
-    "x-spec": "`{uses: [{colourId, elementId, drawingId, sceneIds[], zones, lines, brushStrokes, texts, objectIds?}], pens: [{penId, colourId}], total}`",
-    additionalProperties: false,
   },
   "doc.asset.embed.params": {
     title: "AssetEmbedParams",
@@ -92422,11 +93870,15 @@ export interface checkpoint_restore_result {
   documentRev: number | bigint;
 }
 
+/** `{enabled}`. */
 export interface colour_autoColourUpdate_set_params {
+  /** On or off. */
   enabled: boolean;
 }
 
+/** `{enabled}`. */
 export interface colour_autoColourUpdate_set_result {
+  /** On or off. */
   enabled: boolean;
 }
 
@@ -92437,20 +93889,42 @@ export type colour_current_changed_params = Record<string, unknown>;
 export interface colour_current_changed_result {
   /** The current palette. */
   paletteId: string;
-  /** The current colour. */
-  colourId: string;
+  /** The current colour (`null` when the current palette is empty, 03 §2.4; M7 design note 1 §3). */
+  colourId?: string | null;
 }
 
+/** No parameters. */
 export type colour_current_get_params = Record<string, unknown>;
 
+/** `{paletteId, colourId, styleId, swatch}`. */
 export interface colour_current_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The current palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
-  colourId: string;
-  /** object ID or path reference (10 §3) */
+  /** The current colour (`null` when the current palette is empty, 03 §2.4). */
+  colourId?: string | null;
+  /** The current scene's style of the palette. */
   styleId: string;
-  swatch: string;
+  /** The current swatch (03 §12.3), or `null`. */
+  swatch: {
+    colourId: string;
+    name: string;
+    kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+    deformable: boolean;
+    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+    values: Record<string, {
+      rgba: string;
+    } | {
+      stops: ({
+        position: number;
+        rgba: string;
+      })[];
+    } | {
+      image: string;
+      tile?: boolean;
+      width?: number | bigint;
+      height?: number | bigint;
+    }>;
+  } | null;
 }
 
 /** `colour.current.set` parameters. */
@@ -92467,17 +93941,22 @@ export interface colour_current_set_result {
   colourId: string;
 }
 
+/** `colour.editor.close` parameters. */
 export interface colour_editor_close_params {
+  /** Commit the pending edit (else drop it). */
   commit?: boolean;
 }
 
+/** An empty result object. */
 export type colour_editor_close_result = Record<string, unknown>;
 
+/** `colour.editor.open` parameters. */
 export interface colour_editor_open_params {
-  /** object ID or path reference (10 §3) */
-  colourId?: string;
+  /** The swatch to edit (default: the current colour). */
+  colourId?: string | null;
 }
 
+/** An empty result object. */
 export type colour_editor_open_result = Record<string, unknown>;
 
 /** `colour.fillMapping.get` parameters. */
@@ -92983,191 +94462,319 @@ export interface colour_paintUnpainted_apply_result {
   rev: number | bigint;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type colour_palette_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `colour.palette.changed` payload. */
 export interface colour_palette_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  change: 'created' | 'deleted' | 'renamed' | 'imported' | 'edited';
+  /** `created`, `deleted`, `renamed`, `imported` or `edited`. */
+  change: string;
 }
 
+/** The palettes `colour.palette.create` starts from. */
+export type colour_palette_create_Preset = 'blank' | 'default';
+
+/** `colour.palette.create` parameters. */
 export interface colour_palette_create_params {
-  name?: string;
-  preset?: 'blank' | 'default';
-  styles?: string[];
-  swatches?: (Record<string, unknown>)[];
-  makeCurrent?: boolean;
-}
-
-export interface colour_palette_create_result {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  styleIds: string[];
-  colourIds: string[];
-}
-
-export interface colour_palette_delete_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  confirm?: boolean;
-}
-
-export interface colour_palette_delete_result {
-  deleted: boolean;
-  orphanedReferences: number | bigint;
-}
-
-export interface colour_palette_duplicate_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  name?: string;
-}
-
-export interface colour_palette_duplicate_result {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  idMap: Record<string, unknown>;
-}
-
-export interface colour_palette_export_params {
-  paletteIds: string[];
-  /** file-system path (11 §6.2) */
-  path: string;
-  overwrite?: boolean;
-}
-
-export interface colour_palette_export_result {
-  /** file-system path (11 §6.2) */
-  path: string;
-  paletteCount: number;
-  textureCount: number;
-}
-
-export interface colour_palette_get_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  includeUsage?: boolean;
-  thumbnails?: boolean;
-  thumbnailSize?: number;
-}
-
-export interface colour_palette_get_spec_PaletteObject {
-  /** object ID or path reference (10 §3) */
-  id: string;
-  name: string;
-  styles: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-  })[];
-  swatches: ({
-    /** object ID or path reference (10 §3) */
-    colourId: string;
-    name: string;
-    kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
-    deformable: boolean;
-    values: Record<string, {
-      /** #RRGGBB or #RRGGBBAA */
+  /** Name (default `Palette N`). */
+  name?: string | null;
+  /** Starting content. */
+  preset?: colour_palette_create_Preset;
+  /** Style names in order (default `["Default"]`). */
+  styles?: string[] | null;
+  /** Swatches (03 §16.3 SwatchSpec). */
+  swatches?: ({
+    name?: string;
+    kind?: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+    deformable?: boolean;
+    /** A swatch value (03 §12.3): {rgba}, {stops} or {image, tile}. */
+    value?: {
       rgba: string;
     } | {
       stops: ({
         position: number;
-        /** #RRGGBB or #RRGGBBAA */
         rgba: string;
       })[];
     } | {
-      /** file-system path (11 §6.2) */
       image: string;
-      tile: boolean;
+      tile?: boolean;
+      width?: number | bigint;
+      height?: number | bigint;
+    };
+    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+    values?: Record<string, {
+      rgba: string;
+    } | {
+      stops: ({
+        position: number;
+        rgba: string;
+      })[];
+    } | {
+      image: string;
+      tile?: boolean;
       width?: number | bigint;
       height?: number | bigint;
     }>;
-    usageCount?: number | bigint;
-    /** base64 PNG */
-    thumbnail?: string;
   })[];
+  /** Make it the current palette. */
+  makeCurrent?: boolean;
 }
 
-export type colour_palette_get_result = colour_palette_get_spec_PaletteObject;
-
-export interface colour_palette_import_params {
-  /** file-system path (11 §6.2) */
-  path: string;
-  onIdConflict?: 'copy' | 'replace' | 'skip';
-  paletteNames?: string[];
+/** `{paletteId, styleIds, colourIds}`. */
+export interface colour_palette_create_result {
+  /** The new palette. */
+  paletteId: string;
+  /** Its styles in order. */
+  styleIds: string[];
+  /** Its swatches in order. */
+  colourIds: string[];
 }
 
-export interface colour_palette_import_result {
+/** `colour.palette.delete` parameters. */
+export interface colour_palette_delete_params {
+  /** The palette. */
+  paletteId: string;
+  /** Delete it and all its styles (without it the call answers `needs_confirmation`). */
+  confirm?: boolean;
+}
+
+/** `{deleted, orphanedReferences}`. */
+export interface colour_palette_delete_result {
+  /** Deleted. */
+  deleted: boolean;
+  /** Uses left pointing at its colours (drawn from their recovery copy, else grey). */
+  orphanedReferences: number | bigint;
+}
+
+/** `colour.palette.duplicate` parameters. */
+export interface colour_palette_duplicate_params {
+  /** The palette. */
+  paletteId: string;
+  /** Name of the copy (default: the source's, made unique). */
+  name?: string | null;
+}
+
+/** `{paletteId, idMap}`. */
+export interface colour_palette_duplicate_result {
+  /** The copy. */
+  paletteId: string;
+  /** Old id → new id. */
+  idMap: Record<string, string>;
+}
+
+/** `colour.palette.export` parameters. */
+export interface colour_palette_export_params {
+  /** The palettes, in the order written. */
   paletteIds: string[];
-  renamed: ({
-    from: number;
-    to: number;
+  /** The file (`.animpal` is added when the name has no extension). */
+  path: string;
+  /** Replace an existing file. */
+  overwrite?: boolean;
+}
+
+/** `{path, paletteCount, textureCount}`. */
+export interface colour_palette_export_result {
+  /** The file written. */
+  path: string;
+  /** Palettes written. */
+  paletteCount: number;
+  /** Texture images written. */
+  textureCount: number;
+}
+
+/** `colour.palette.get` parameters. */
+export interface colour_palette_get_params {
+  /** The palette. */
+  paletteId: string;
+  /** Add `usageCount` to each swatch. */
+  includeUsage?: boolean;
+  /** Add a base64 PNG `thumbnail` to each swatch. */
+  thumbnails?: boolean;
+  /** Thumbnail side in pixels. */
+  thumbnailSize?: number;
+}
+
+/** The palette object. */
+export interface colour_palette_get_result {
+  id: string;
+  name: string;
+  styles: ({
+    id: string;
+    name: string;
   })[];
+  swatches: ({
+    colourId: string;
+    name: string;
+    kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+    deformable: boolean;
+    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+    values: Record<string, {
+      rgba: string;
+    } | {
+      stops: ({
+        position: number;
+        rgba: string;
+      })[];
+    } | {
+      image: string;
+      tile?: boolean;
+      width?: number | bigint;
+      height?: number | bigint;
+    }>;
+  })[];
+  hidden: boolean;
+}
+
+/** What happens to a palette whose id the project already has (03 §3.6 item 4). */
+export type colour_palette_import_OnIdConflict = 'copy' | 'replace' | 'skip';
+
+/** `colour.palette.import` parameters. */
+export interface colour_palette_import_params {
+  /** The palette file (archive or bare JSON). */
+  path: string;
+  /** Id conflict policy. */
+  onIdConflict?: colour_palette_import_OnIdConflict;
+  /** Only the palettes of these names. */
+  paletteNames?: string[] | null;
+}
+
+/** A palette renamed on import. */
+export interface colour_palette_import_Renamed {
+  /** The name in the file. */
+  from: string;
+  /** The name given. */
+  to: string;
+}
+
+/** `{paletteIds, renamed, reIdentified, missingTextures}`. */
+export interface colour_palette_import_result {
+  /** The palettes imported, in file order. */
+  paletteIds: string[];
+  /** Palettes renamed to stay unique. */
+  renamed: colour_palette_import_Renamed[];
+  /** Colour ids of the file given new ids. */
   reIdentified: string[];
+  /** Texture paths the file names but lacks (each drawn with the placeholder). */
   missingTextures: string[];
 }
 
+/** `colour.palette.list` parameters. */
 export interface colour_palette_list_params {
+  /** Also list hidden internal palettes (03 §1.2). */
   includeHidden?: boolean;
 }
 
+/** One listed palette. */
+export interface colour_palette_list_ListedPalette {
+  /** Palette id. */
+  id: string;
+  /** Name. */
+  name: string;
+  /** Hidden internal palette. */
+  hidden: boolean;
+  /** Styles in order. */
+  styles: colour_palette_list_StyleRef[];
+  /** Number of swatches. */
+  swatchCount: number;
+}
+
+/** A style's id and name. */
+export interface colour_palette_list_StyleRef {
+  /** Style id. */
+  id: string;
+  /** Name. */
+  name: string;
+}
+
+/** `{palettes, currentPaletteId}`. */
 export interface colour_palette_list_result {
-  palettes: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-    hidden: boolean;
+  /** Palettes in list order. */
+  palettes: colour_palette_list_ListedPalette[];
+  /** The current palette (`null` when no palette is visible). */
+  currentPaletteId?: string | null;
+}
+
+/** `colour.palette.rename` parameters. */
+export interface colour_palette_rename_params {
+  /** The palette. */
+  paletteId: string;
+  /** The new name. */
+  name: string;
+}
+
+/** `{paletteId, name}`. */
+export interface colour_palette_rename_result {
+  /** The palette. */
+  paletteId: string;
+  /** Its name. */
+  name: string;
+}
+
+/** `colour.palette.select` parameters. */
+export interface colour_palette_select_params {
+  /** The palette. */
+  paletteId: string;
+}
+
+/** `{paletteId, currentColourId}`. */
+export interface colour_palette_select_result {
+  /** The current palette. */
+  paletteId: string;
+  /** Its first swatch, now current (`null` for an empty palette). */
+  currentColourId?: string | null;
+}
+
+/** How `colour.palette.set` combines the object with the palette. */
+export type colour_palette_set_SetMode = 'merge' | 'replace';
+
+/** `colour.palette.set` parameters. */
+export interface colour_palette_set_params {
+  /** The palette. */
+  paletteId: string;
+  /** A palette object (03 §12.3); its `id`, when given, is the palette's. */
+  palette: {
+    id?: string;
+    name?: string;
     styles: ({
-      /** object ID or path reference (10 §3) */
-      id: string;
+      id?: string;
       name: string;
     })[];
-    swatchCount: number;
-  })[];
-  /** object ID or path reference (10 §3) */
-  currentPaletteId: string;
+    swatches?: ({
+      colourId?: string;
+      name?: string;
+      kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+      deformable?: boolean;
+      /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+      values: Record<string, {
+        rgba: string;
+      } | {
+        stops: ({
+          position: number;
+          rgba: string;
+        })[];
+      } | {
+        image: string;
+        tile?: boolean;
+        width?: number | bigint;
+        height?: number | bigint;
+      }>;
+    })[];
+  };
+  /** Merge or replace. */
+  mode?: colour_palette_set_SetMode;
 }
 
-export interface colour_palette_rename_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  name: string;
-}
-
-export interface colour_palette_rename_result {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  name: string;
-}
-
-export interface colour_palette_select_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-}
-
-export interface colour_palette_select_result {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  /** object ID or path reference (10 §3) */
-  currentColourId: string;
-}
-
-export interface colour_palette_set_params {
-  /** object ID or path reference (10 §3) */
-  paletteId: string;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  palette: Record<string, unknown>;
-  mode?: 'merge' | 'replace';
-}
-
+/** `{paletteId, created, updated, removed}`. */
 export interface colour_palette_set_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
+  /** Styles and swatches created. */
   created: string[];
+  /** Styles and swatches updated. */
   updated: string[];
+  /** Styles and swatches removed. */
   removed: string[];
 }
 
@@ -93325,28 +94932,30 @@ export interface colour_recovery_run_result {
   createdPaletteIds: string[];
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type colour_sceneStyle_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `colour.sceneStyle.changed` payload. */
 export interface colour_sceneStyle_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The scene. */
   sceneId: string;
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style now selected. */
   styleId: string;
 }
 
+/** `colour.sceneStyles.get` parameters. */
 export interface colour_sceneStyles_get_params {
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** The scene (default: current). */
+  sceneId?: string | null;
 }
 
+/** `{sceneId, styles}`. */
 export interface colour_sceneStyles_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The scene. */
   sceneId: string;
-  /** (paletteId → styleId) */
+  /** Palette id → style id, in palette order. */
   styles: Record<string, string>;
 }
 
@@ -93380,333 +94989,627 @@ export interface colour_selection_apply_result {
   rev: number | bigint;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type colour_style_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `colour.style.changed` payload. */
 export interface colour_style_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
+  /** `created`, `renamed`, `deleted` or `tinted`. */
   change: string;
 }
 
+/** `colour.style.delete` parameters. */
 export interface colour_style_delete_params {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
-  /** object ID or path reference (10 §3) */
-  replacementStyleId?: string;
+  /** The style scenes that used it take (default: the first remaining). */
+  replacementStyleId?: string | null;
 }
 
+/** `{reassignedSceneIds}`. */
 export interface colour_style_delete_result {
+  /** Scenes now on the replacement style. */
   reassignedSceneIds: string[];
 }
 
+/** `colour.style.duplicate` parameters. */
 export interface colour_style_duplicate_params {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
-  name?: string;
+  /** The source style (default: the current scene's). */
+  styleId?: string | null;
+  /** Name of the copy (default `Style N`). */
+  name?: string | null;
+  /** Select the copy for the scene. */
   selectForScene?: boolean;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** That scene (default: current). */
+  sceneId?: string | null;
 }
 
+/** `{styleId, name}`. */
 export interface colour_style_duplicate_result {
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
+  /** Its name. */
   name: string;
 }
 
+/** `{paletteId}`. */
 export interface colour_style_list_params {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
 }
 
+/** One listed style. */
+export interface colour_style_list_ListedStyle {
+  /** Style id. */
+  id: string;
+  /** Name. */
+  name: string;
+  /** Index in the palette. */
+  index: number;
+  /** Scenes whose map selects it, in scene order. */
+  sceneIds: string[];
+}
+
+/** `{styles}`. */
 export interface colour_style_list_result {
-  styles: ({
-    /** object ID or path reference (10 §3) */
-    id: string;
-    name: string;
-    index: number;
-    sceneIds: string[];
-  })[];
+  /** Styles in order. */
+  styles: colour_style_list_ListedStyle[];
 }
 
+/** `colour.style.rename` parameters. */
 export interface colour_style_rename_params {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
+  /** The new name. */
   name: string;
 }
 
+/** `{styleId, name}`. */
 export interface colour_style_rename_result {
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
+  /** Its name. */
   name: string;
 }
 
+/** `colour.style.select` parameters. */
 export interface colour_style_select_params {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style. */
   styleId: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** The scene (default: current). */
+  sceneId?: string | null;
 }
 
+/** `{sceneId, paletteId, styleId}`. */
 export interface colour_style_select_result {
-  /** object ID or path reference (10 §3) */
+  /** The scene. */
   sceneId: string;
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style now selected. */
   styleId: string;
 }
 
-/** Events take no parameters; subscribe to them (11 §9). */
+/** No parameters. */
 export type colour_swatch_changed_params = Record<string, unknown>;
 
-/** Event payload (delivered to subscribers). */
+/** `colour.swatch.changed` payload. */
 export interface colour_swatch_changed_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The colour. */
   colourId: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
+  /** The one style whose value changed, when only one did. */
+  styleId?: string | null;
+  /** `created`, `edited`, `moved` or `deleted`. */
   change: string;
 }
 
+/** The kinds of 03 §1.4 as a parameter. */
+export type colour_swatch_create_KindParam = 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+
+/** `colour.swatch.create` parameters (03 §16.3 SwatchSpec plus placement). */
 export interface colour_swatch_create_params {
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  name?: string;
-  kind?: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  value?: Record<string, unknown>;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  values?: Record<string, unknown>;
-  /** object ID or path reference (10 §3) */
-  copyFrom?: string;
-  deformable?: boolean;
-  index?: number | bigint;
+  /** The palette (default: current). */
+  paletteId?: string | null;
+  /** Name (default `New N`, or `Texture` for a texture). */
+  name?: string | null;
+  /** Kind. */
+  kind?: colour_swatch_create_KindParam;
+  /** One value for every style. */
+  value?: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+  /** A value per style id. */
+  values?: Record<string, {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  }>;
+  /** Copy kind, values and the deformable flag from this colour. */
+  copyFrom?: string | null;
+  /** Gradient or texture follows bone deformation. */
+  deformable?: boolean | null;
+  /** Index in the palette (default: after the current swatch, else at the end). */
+  index?: number | null;
+  /** Make it the current colour. */
   makeCurrent?: boolean;
 }
 
+/** `{colourId, paletteId, index}`. */
 export interface colour_swatch_create_result {
-  /** object ID or path reference (10 §3) */
+  /** The new colour id. */
   colourId: string;
-  /** object ID or path reference (10 §3) */
+  /** Its palette. */
   paletteId: string;
-  index: number | bigint;
+  /** Its index. */
+  index: number;
 }
 
+/** `colour.swatch.delete` parameters. */
 export interface colour_swatch_delete_params {
-  /** object ID or path reference (10 §3) */
+  /** The colour. */
   colourId: string;
-  /** object ID or path reference (10 §3) */
-  replaceWith?: string;
+  /** Recolour every use to this colour in the same step (03 §5.4, §9.3). */
+  replaceWith?: string | null;
 }
 
+/** `{orphanedReferences, replaced}`. */
 export interface colour_swatch_delete_result {
+  /** Uses left referring to the deleted colour (drawn from their recovery copy, else grey). */
   orphanedReferences: number | bigint;
+  /** Uses recoloured to `replaceWith`. */
   replaced: number | bigint;
 }
 
+/** `colour.swatch.get` parameters. */
 export interface colour_swatch_get_params {
-  /** object ID or path reference (10 §3) */
+  /** The colour. */
   colourId: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
+  /** The scene whose style resolves the value (default: current). */
+  sceneId?: string | null;
+  /** Add a PNG thumbnail. */
   thumbnail?: boolean;
+  /** Thumbnail side in pixels. */
   thumbnailSize?: number;
 }
 
+/** `colour.swatch.get` result. */
 export interface colour_swatch_get_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  index: number | bigint;
-  swatch: string;
-  /** any JSON value of the property's type */
-  resolved: string;
-  width?: number;
-  height?: number;
-  thumbnail?: boolean;
+  /** Index in the palette. */
+  index: number;
+  /** The swatch with every style (03 §12.3). */
+  swatch: {
+    colourId: string;
+    name: string;
+    kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+    deformable: boolean;
+    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+    values: Record<string, {
+      rgba: string;
+    } | {
+      stops: ({
+        position: number;
+        rgba: string;
+      })[];
+    } | {
+      image: string;
+      tile?: boolean;
+      width?: number | bigint;
+      height?: number | bigint;
+    }>;
+  };
+  /** The value for the scene's style. */
+  resolved: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+  /** Texture width. */
+  width?: number | null;
+  /** Texture height. */
+  height?: number | null;
+  /** Base64 PNG of the resolved value over the checker (with `thumbnail`). */
+  thumbnail?: string | null;
 }
 
+/** The kinds of 03 §1.4 as a parameter. */
+export type colour_swatch_list_KindParam = 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+
+/** `colour.swatch.list` parameters. */
 export interface colour_swatch_list_params {
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  kind?: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+  /** The palette (default: current). */
+  paletteId?: string | null;
+  /** The style (default: the scene's). */
+  styleId?: string | null;
+  /** The scene whose style is used (default: current). */
+  sceneId?: string | null;
+  /** Only swatches of this kind. */
+  kind?: colour_swatch_list_KindParam | null;
+  /** Count each swatch's uses. */
   includeUsage?: boolean;
 }
 
+/** One listed swatch. */
+export interface colour_swatch_list_ListedSwatch {
+  /** Colour id. */
+  colourId: string;
+  /** Name. */
+  name: string;
+  /** Kind. */
+  kind: colour_swatch_list_KindParam;
+  /** Index in the palette. */
+  index: number;
+  /** Deformable flag. */
+  deformable: boolean;
+  /** Value in the style (03 §12.3); a texture's carries `width` and `height`. */
+  value: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+  /** Uses (with `includeUsage`). */
+  usageCount?: number | bigint | null;
+}
+
+/** `colour.swatch.list` result. */
 export interface colour_swatch_list_result {
-  /** object ID or path reference (10 §3) */
+  /** The palette. */
   paletteId: string;
-  /** object ID or path reference (10 §3) */
+  /** The style the values are of. */
   styleId: string;
-  swatches: ({
-    /** object ID or path reference (10 §3) */
+  /** The swatches in palette order. */
+  swatches: colour_swatch_list_ListedSwatch[];
+}
+
+/** `colour.swatch.move` parameters. */
+export interface colour_swatch_move_params {
+  /** The colour. */
+  colourId: string;
+  /** The new index, 0-based, within the palette. */
+  index: number;
+}
+
+/** `{colourId, index}`. */
+export interface colour_swatch_move_result {
+  /** The colour. */
+  colourId: string;
+  /** Its index. */
+  index: number;
+}
+
+/** The kinds of 03 §1.4 as a parameter. */
+export type colour_swatch_set_KindParam = 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
+
+/** sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input). */
+export type colour_swatch_set_Colour = string;
+
+/** `colour.swatch.set` parameters (03 §16.3). */
+export interface colour_swatch_set_params {
+  /** The colour. */
+  colourId: string;
+  /** The style to edit, or `"all"` (default: the current scene's style). */
+  styleId?: string | null;
+  /** New name (every style). */
+  name?: string | null;
+  /** New kind (every style): solid and the two gradients convert into each other; a texture never converts. */
+  kind?: colour_swatch_set_KindParam | null;
+  /** Solid colour of the target style(s). */
+  rgba?: colour_swatch_set_Colour | null;
+  /** Gradient stops of the target style(s). */
+  stops?: unknown[] | null;
+  /** Texture image of the target style(s): a file path to import. */
+  image?: string | null;
+  /** Texture tile flag of the target style(s). */
+  tile?: boolean | null;
+  /** Deformable flag (every style). */
+  deformable?: boolean | null;
+  /** A value per style id. */
+  values?: Record<string, {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  }>;
+}
+
+/** `{swatch}`. */
+export interface colour_swatch_set_result {
+  /** The swatch after the edit (03 §12.3). */
+  swatch: {
     colourId: string;
     name: string;
-    kind: string;
-    index: number | bigint;
+    kind: 'solid' | 'linearGradient' | 'radialGradient' | 'texture';
     deformable: boolean;
-    /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-    value: Record<string, unknown>;
-    usageCount?: number;
-  })[];
+    /** A value per style id (03 §16.3 SwatchSpec `values`). Every key names a style of the palette, so there are at most as many as its styles (1,024). */
+    values: Record<string, {
+      rgba: string;
+    } | {
+      stops: ({
+        position: number;
+        rgba: string;
+      })[];
+    } | {
+      image: string;
+      tile?: boolean;
+      width?: number | bigint;
+      height?: number | bigint;
+    }>;
+  };
 }
 
-export interface colour_swatch_move_params {
-  /** object ID or path reference (10 §3) */
-  colourId: string;
-  index: number | bigint;
-}
-
-export interface colour_swatch_move_result {
-  /** object ID or path reference (10 §3) */
-  colourId: string;
-  index: number | bigint;
-}
-
-export interface colour_swatch_set_params {
-  /** object ID or path reference (10 §3) */
-  colourId: string;
-  /** object ID or path reference (10 §3) or "all" */
-  styleId?: string;
-  name?: string;
-  kind?: 'solid' | 'linearGradient' | 'radialGradient';
-  /** #RRGGBB or #RRGGBBAA */
-  rgba?: string;
-  stops?: ({
-    position: number;
-    /** #RRGGBB or #RRGGBBAA */
-    rgba: string;
-  })[];
-  /** file-system path (11 §6.2) */
-  image?: string;
-  tile?: boolean;
-  deformable?: boolean;
-  /** shape not defined by the owning section (spec issue); only {} is accepted until it is */
-  values?: Record<string, unknown>;
-}
-
-export interface colour_swatch_set_result {
-  swatch: string;
-}
-
+/** `{visible}`. */
 export interface colour_swatchNames_set_params {
+  /** Show the names (list mode) or chips only. */
   visible: boolean;
 }
 
+/** `{visible}`. */
 export interface colour_swatchNames_set_result {
+  /** Show the names (list mode) or chips only. */
   visible: boolean;
 }
 
+/** sRGB colour with straight alpha, #RRGGBBAA (written upper case; #RRGGBB accepted on input). */
+export type colour_tintBlend_apply_Colour = string;
+
+/** `colour.tintBlend.apply` parameters (03 §16.3). */
 export interface colour_tintBlend_apply_params {
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
-  /** #RRGGBB or #RRGGBBAA Default: #000000FF. */
-  colour?: string;
+  /** The palette (default: current). */
+  paletteId?: string | null;
+  /** The style (default: the current scene's). */
+  styleId?: string | null;
+  /** The colour blended in. */
+  colour?: colour_tintBlend_apply_Colour;
+  /** How much of it, 0 to 100. */
   blending?: number;
+  /** Answer the changes without making them. */
   dryRun?: boolean;
 }
 
+/** One changed swatch. */
+export interface colour_tintBlend_apply_Changed {
+  /** The colour. */
+  colourId: string;
+  /** Its value in the style before (03 §12.3). */
+  before: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+  /** After. */
+  after: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+}
+
+/** `{changed}`. */
 export interface colour_tintBlend_apply_result {
-  changed: ({
-    /** object ID or path reference (10 §3) */
-    colourId: string;
-    before: string;
-    after: string;
-  })[];
+  /** The swatches whose value changes, in palette order. */
+  changed: colour_tintBlend_apply_Changed[];
 }
 
+/** Which tint dialog. */
+export type colour_tintDialog_open_TintMode = 'offset' | 'blend';
+
+/** `colour.tintDialog.open` parameters. */
 export interface colour_tintDialog_open_params {
-  mode: 'offset' | 'blend';
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
+  /** Which dialog. */
+  mode: colour_tintDialog_open_TintMode;
+  /** The palette (default: current). */
+  paletteId?: string | null;
+  /** The style (default: the current scene's). */
+  styleId?: string | null;
 }
 
+/** An empty result object. */
 export type colour_tintDialog_open_result = Record<string, unknown>;
 
+/** Tint Offset's mode. */
+export type colour_tintOffset_apply_ModeParam = 'rgb' | 'hsb';
+
+/** `colour.tintOffset.apply` parameters (03 §16.3). */
 export interface colour_tintOffset_apply_params {
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  /** object ID or path reference (10 §3) */
-  styleId?: string;
-  mode?: 'rgb' | 'hsb';
+  /** The palette (default: current). */
+  paletteId?: string | null;
+  /** The style (default: the current scene's). */
+  styleId?: string | null;
+  /** Which offsets apply. */
+  mode?: colour_tintOffset_apply_ModeParam;
+  /** Red offset. */
   red?: number;
+  /** Green offset. */
   green?: number;
+  /** Blue offset. */
   blue?: number;
+  /** Hue offset in degrees. */
   hue?: number;
+  /** Saturation offset in percentage points. */
   saturation?: number;
+  /** Brightness offset in percentage points. */
   brightness?: number;
+  /** Alpha offset. */
   alpha?: number;
+  /** Share of the offsets applied, 0 to 100. */
   blending?: number;
+  /** Answer the changes without making them. */
   dryRun?: boolean;
 }
 
-export interface colour_tintOffset_apply_result {
-  changed: ({
-    /** object ID or path reference (10 §3) */
-    colourId: string;
-    before: string;
-    after: string;
-  })[];
+/** One changed swatch. */
+export interface colour_tintOffset_apply_Changed {
+  /** The colour. */
+  colourId: string;
+  /** Its value in the style before (03 §12.3). */
+  before: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
+  /** After. */
+  after: {
+    rgba: string;
+  } | {
+    stops: ({
+      position: number;
+      rgba: string;
+    })[];
+  } | {
+    image: string;
+    tile?: boolean;
+    width?: number | bigint;
+    height?: number | bigint;
+  };
 }
 
+/** `{changed}`. */
+export interface colour_tintOffset_apply_result {
+  /** The swatches whose value changes, in palette order. */
+  changed: colour_tintOffset_apply_Changed[];
+}
+
+/** Scope of colour queries (03 §16.3). */
+export type colour_usage_list_Scope = 'project' | 'scene' | 'element' | 'drawing';
+
+/** `colour.usage.list` parameters (03 §16.3). */
 export interface colour_usage_list_params {
-  /** object ID or path reference (10 §3) */
-  colourId?: string;
-  /** object ID or path reference (10 §3) */
-  paletteId?: string;
-  scope?: 'project' | 'scene' | 'element' | 'drawing';
-  /** object ID or path reference (10 §3) */
-  sceneId?: string;
-  elementIds?: string[];
-  drawingIds?: string[];
+  /** Only this colour. */
+  colourId?: string | null;
+  /** Only this palette's colours. */
+  paletteId?: string | null;
+  /** Scope. */
+  scope?: colour_usage_list_Scope;
+  /** The scene of `scene` scope (default: current). */
+  sceneId?: string | null;
+  /** The elements of `element` scope. */
+  elementIds?: string[] | null;
+  /** The drawings of `drawing` scope. */
+  drawingIds?: string[] | null;
+  /** List the pens that use the colours. */
   includePens?: boolean;
+  /** List the object ids of every use. */
   includeObjectIds?: boolean;
 }
 
+/** One colour's uses in one drawing. */
+export interface colour_usage_list_Use {
+  /** The colour. */
+  colourId: string;
+  /** The element whose drawing bank holds the drawing (`null` for a drawing no element shows). */
+  elementId?: string | null;
+  /** The drawing. */
+  drawingId: string;
+  /** Scenes containing that element. */
+  sceneIds: string[];
+  /** Painted zones. */
+  zones: number | bigint;
+  /** Pencil lines. */
+  lines: number | bigint;
+  /** Brush strokes. */
+  brushStrokes: number | bigint;
+  /** Text objects. */
+  texts: number | bigint;
+  /** The objects (with `includeObjectIds`): zone ids, stroke ids and text node ids. */
+  objectIds?: string[] | null;
+}
+
+/** A pen bound to a colour. */
+export interface colour_usage_list_PenUse {
+  /** The pen. */
+  penId: string;
+  /** Its colour. */
+  colourId: string;
+}
+
+/** `{uses, pens, total}`. */
 export interface colour_usage_list_result {
-  uses: ({
-    /** object ID or path reference (10 §3) */
-    colourId: string;
-    /** object ID or path reference (10 §3) */
-    elementId: string;
-    /** object ID or path reference (10 §3) */
-    drawingId: string;
-    sceneIds: string[];
-    zones: boolean;
-    lines: boolean;
-    brushStrokes: boolean;
-    texts: string[];
-    objectIds?: string[];
-  })[];
-  pens: ({
-    /** object ID or path reference (10 §3) */
-    penId: string;
-    /** object ID or path reference (10 §3) */
-    colourId: string;
-  })[];
-  total: number;
+  /** Uses per drawing and colour, in drawing order then colour id order. */
+  uses: colour_usage_list_Use[];
+  /** Pens bound to the colours. */
+  pens: colour_usage_list_PenUse[];
+  /** Every use counted: zones, lines, brush strokes and texts, and pens when listed. */
+  total: number | bigint;
 }
 
 /** `doc.asset.embed` parameters. */

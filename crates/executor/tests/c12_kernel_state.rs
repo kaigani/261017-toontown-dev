@@ -259,6 +259,9 @@ fn with_files(id: &str) -> bool {
         "keymap.import",
         "workspace.export",
         "workspace.import",
+        // M7 C7.1: the palette file examples write and read `/tmp/main.animpal`.
+        "colour.palette.export",
+        "colour.palette.import",
     ]
     .iter()
     .any(|p| id.starts_with(p))
@@ -339,6 +342,11 @@ fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
         let file = json!({ "format": "toontown-keymap", "formatVersion": "1.0", "baseSet": "default",
             "bindings": [{ "commandId": "project.save", "keys": "F2", "context": "global" }] });
         std::fs::write(dir.join("keymap.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+    }
+    // M7 C7.1: the palette file the import example reads, written by the export command.
+    if id == "colour.palette.import" {
+        let path = dir.join("main.animpal");
+        ok(&h, "colour.palette.export", json!({ "paletteIds": ["palette:\"Main\""], "path": path.to_string_lossy() }));
     }
     if id == "workspace.import" {
         let layout = ok(&h, "workspace.get", json!({ "name": "Drawing" }));
@@ -581,6 +589,7 @@ fn every_generated_declaration_answers_with_its_owner() {
     }
     println!("generated declarations: {n}");
     // A floor against an empty table: the count falls as checkpoints implement declared commands (599 after M2 C2.4
-    // implemented `draw.vectorize.*`, 498 after M3 C3.2 implemented its `anim.*`, 383 after M5 C5.1a).
-    assert!(n > 300, "{n}");
+    // implemented `draw.vectorize.*`, 498 after M3 C3.2 implemented its `anim.*`, 383 after M5 C5.1a, 280 after
+    // M7 C7.1a).
+    assert!(n > 200, "{n}");
 }

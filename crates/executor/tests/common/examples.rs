@@ -46,6 +46,9 @@ pub fn with_files(id: &str) -> bool {
         "keymap.import",
         "workspace.export",
         "workspace.import",
+        // M7 C7.1: the palette file examples write and read `/tmp/main.animpal`.
+        "colour.palette.export",
+        "colour.palette.import",
     ]
     .iter()
     .any(|p| id.starts_with(p))
@@ -126,6 +129,11 @@ pub fn prepared_with_files(id: &str, dir: &std::path::Path) -> ExecutorHandle {
         let file = json!({ "format": "toontown-keymap", "formatVersion": "1.0", "baseSet": "default",
             "bindings": [{ "commandId": "project.save", "keys": "F2", "context": "global" }] });
         std::fs::write(dir.join("keymap.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+    }
+    // M7 C7.1: the palette file the import example reads, written by the export command.
+    if id == "colour.palette.import" {
+        let path = dir.join("main.animpal");
+        ok(&h, "colour.palette.export", json!({ "paletteIds": ["palette:\"Main\""], "path": path.to_string_lossy() }));
     }
     if id == "workspace.import" {
         let layout = ok(&h, "workspace.get", json!({ "name": "Drawing" }));

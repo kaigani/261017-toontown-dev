@@ -76,8 +76,22 @@ pub(crate) struct EditorOpenParams {
     colour_id: Option<String>,
 }
 
+/// The current colour as the editor's default target: none when the current palette is empty (03 §2.5 "a swatch is
+/// selected"; one function for the precheck and the handler).
+///
+/// # Errors
+/// `colour.notFound`.
+pub(crate) fn current_target(cx: &Cx) -> Result<(Id, usize, Id), CommandError> {
+    let doc = cx.document()?;
+    match crate::app::current_colour_of(cx.app(), doc) {
+        (Some(pal), Some((c, i))) => Ok((pal, i, c)),
+        _ => Err(m::not_found("colour", "@current", "/colourId").hint("the current palette is empty: add a colour")),
+    }
+}
+
 #[command(
     id = "colour.editor.open",
+    precheck = crate::prechecks::colour_editor_open,
     kind = ui,
     label = "Edit Colour…",
     scopes = [ui],
@@ -89,13 +103,7 @@ pub(crate) struct EditorOpenParams {
 pub(crate) fn colour_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Empty, CommandError> {
     let (pid, _, colour) = match &p.colour_id {
         Some(c) => colour_ref(cx, c, "/colourId")?,
-        None => {
-            let doc = cx.document()?;
-            match crate::app::current_colour_of(cx.app(), doc) {
-                (Some(pal), Some((c, i))) => (pal, i, c),
-                _ => return Err(m::not_found("colour", "@current", "/colourId")),
-            }
-        }
+        None => current_target(cx)?,
     };
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/colourId")?;

@@ -1,6 +1,26 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
+    "colour.autoColourUpdate.set": {
+      "owner": "M7 C7.1",
+      "section": "03 §1.2 (Palette list), §11.3 (Library templates and update colours)",
+      "location": "Colour panel menu: Auto Colour Update"
+    },
+    "colour.current.get": {
+      "owner": "M7 C7.1",
+      "section": "03 §2.4 (Current colour semantics)",
+      "location": "Colour panel: the selected swatch"
+    },
+    "colour.editor.close": {
+      "owner": "M7 C7.1",
+      "section": "03 §6.3 (Live editing and undo)",
+      "location": "the colour editor's close button"
+    },
+    "colour.editor.open": {
+      "owner": "M7 C7.1",
+      "section": "03 §6.1 (Purpose)",
+      "location": "Colour panel: Edit Colour and a swatch's double-click"
+    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
@@ -16,6 +36,51 @@
       "section": "03 §16.3 (Command table)",
       "location": "Colour palette view: missing colours"
     },
+    "colour.palette.create": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.1 (New Palette)",
+      "location": "Colour panel menu: New Palette"
+    },
+    "colour.palette.delete": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.4 (Delete Palette)",
+      "location": "Colour panel menu: Delete Palette, after its confirmation"
+    },
+    "colour.palette.duplicate": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.2 (Duplicate Palette)",
+      "location": "Colour panel menu: Duplicate Palette"
+    },
+    "colour.palette.export": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.7 (Export Palette)",
+      "location": "Colour panel menu: Export Palette"
+    },
+    "colour.palette.get": {
+      "owner": "M7 C7.1",
+      "section": "03 §2.3 (Swatch list behaviour)",
+      "location": "Colour panel: the swatch list and its thumbnails"
+    },
+    "colour.palette.import": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.6 (Import Palette)",
+      "location": "Colour panel menu: Import Palette"
+    },
+    "colour.palette.list": {
+      "owner": "M7 C7.1",
+      "section": "03 §2.2 (Contents)",
+      "location": "Colour panel: the palette selector"
+    },
+    "colour.palette.rename": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.3 (Rename Palette)",
+      "location": "Colour panel menu: Rename Palette"
+    },
+    "colour.palette.select": {
+      "owner": "M7 C7.1",
+      "section": "03 §3.5 (Select current palette)",
+      "location": "Colour panel: the palette selector"
+    },
     "colour.recolour.apply": {
       "owner": "M7 C7.1",
       "section": "03 §16.3 (Command table)",
@@ -26,10 +91,95 @@
       "section": "03 §16.3 (Command table)",
       "location": "Colour palette view: Recover Colours"
     },
+    "colour.sceneStyles.get": {
+      "owner": "M7 C7.1",
+      "section": "03 §1.5 (Palette styles and the per-scene style map)",
+      "location": "Colour panel: the style selector shows the current scene's style"
+    },
     "colour.selection.apply": {
       "owner": "M7 C7.1",
       "section": "03 §2.4 (the colour view: applying a swatch)",
       "location": "the Colour view"
+    },
+    "colour.style.delete": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.4 (Delete Style)",
+      "location": "Colour panel: the style selector's Delete Style"
+    },
+    "colour.style.duplicate": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.2 (Duplicate Style)",
+      "location": "Colour panel: the style selector's Duplicate Style"
+    },
+    "colour.style.list": {
+      "owner": "M7 C7.1",
+      "section": "03 §2.2 (Contents)",
+      "location": "Colour panel: the style selector"
+    },
+    "colour.style.rename": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.3 (Rename Style)",
+      "location": "Colour panel: the style selector's Rename Style"
+    },
+    "colour.style.select": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.1 (Select style for the current scene)",
+      "location": "Colour panel: the style selector"
+    },
+    "colour.swatch.create": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.1 (Add Colour), §5.2 (Add Texture)",
+      "location": "Colour panel: Add Colour and Add Texture"
+    },
+    "colour.swatch.delete": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.4 (Delete Colour)",
+      "location": "Colour panel: Delete Colour"
+    },
+    "colour.swatch.get": {
+      "owner": "M7 C7.1",
+      "section": "03 §6.2 (Controls), §6.6 (Texture properties)",
+      "location": "the colour editor and the texture properties"
+    },
+    "colour.swatch.list": {
+      "owner": "M7 C7.1",
+      "section": "03 §2.3 (Swatch list behaviour)",
+      "location": "Colour panel: the swatch list"
+    },
+    "colour.swatch.move": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.5 (Move swatch)",
+      "location": "Colour panel: drag a swatch within the list"
+    },
+    "colour.swatch.set": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.3 (Edit Colour), §6.3 (Live editing and undo)",
+      "location": "the colour editor and the texture properties"
+    },
+    "colour.swatchNames.set": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.6 (Show/Hide Colour Names)",
+      "location": "Colour panel: Show/Hide Colour Names"
+    },
+    "colour.tintBlend.apply": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.6 (Tint Blend)",
+      "location": "the Tint Blend dialog's OK"
+    },
+    "colour.tintDialog.open": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.5 (Tint Offset), §4.6 (Tint Blend)",
+      "location": "Colour panel menu: Tint Offset and Tint Blend"
+    },
+    "colour.tintOffset.apply": {
+      "owner": "M7 C7.1",
+      "section": "03 §4.5 (Tint Offset)",
+      "location": "the Tint Offset dialog's OK"
+    },
+    "colour.usage.list": {
+      "owner": "M7 C7.1",
+      "section": "03 §5.4 (Delete Colour)",
+      "location": "Colour panel: a swatch's usage tooltip and Delete Colour's count"
     },
     "doc.asset.embed": {
       "owner": "M8 C8.3",

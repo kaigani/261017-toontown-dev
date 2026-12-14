@@ -2959,6 +2959,42 @@
       "varies": []
     }
   ],
+  "colour.autoColourUpdate.set": [
+    {
+      "title": "Let pasted templates overwrite swatch values",
+      "result": {
+        "enabled": true
+      },
+      "varies": []
+    }
+  ],
+  "colour.current.get": [
+    {
+      "title": "The current palette, colour and style",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatch": {
+          "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Skin",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "rgba": "#F2D3B4FF"
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "rgba": "#8C7A8AFF"
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
   "colour.current.set": [
     {
       "title": "Make the first palette's second swatch current",
@@ -2966,6 +3002,30 @@
         "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
         "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA"
       },
+      "varies": []
+    }
+  ],
+  "colour.editor.close": [
+    {
+      "title": "Close the editor, keeping the edit",
+      "result": {},
+      "varies": []
+    },
+    {
+      "title": "Close the editor, dropping the edit",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "colour.editor.open": [
+    {
+      "title": "Open the editor on the current colour",
+      "result": {},
+      "varies": []
+    },
+    {
+      "title": "Open the editor on Skin",
+      "result": {},
       "varies": []
     }
   ],
@@ -3170,6 +3230,329 @@
       "varies": []
     }
   ],
+  "colour.palette.create": [
+    {
+      "title": "Add a blank palette",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "styleIds": [
+          "sty_01K7JJN801N0AE1Z0RRCTVH07Z"
+        ],
+        "colourIds": [
+          "col_01K7JJN8023FJ8358KMGS10XYV"
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Add a palette with two styles and two swatches",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "styleIds": [
+          "sty_01K7JJN801N0AE1Z0RRCTVH07Z",
+          "sty_01K7JJN8023FJ8358KMGS10XYV"
+        ],
+        "colourIds": [
+          "col_01K7JJN803WXFN4379NATC3KT1",
+          "col_01K7JJN804FRNW3BHK5CAYE8V5"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.delete": [
+    {
+      "title": "Delete the Effects palette",
+      "result": {
+        "deleted": true,
+        "orphanedReferences": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.duplicate": [
+    {
+      "title": "Duplicate Main",
+      "result": {
+        "paletteId": "pal_01K7JJN800RXHD55052GG3NDRM",
+        "idMap": {
+          "pal_01K742SG02PPWW6K8BZY81A0M0": "pal_01K7JJN800RXHD55052GG3NDRM",
+          "sty_01K742SG037JJRBSXV1W92F1BN": "sty_01K7JJN801N0AE1Z0RRCTVH07Z",
+          "sty_01K742SG047PMCPGTWHST62SWP": "sty_01K7JJN8023FJ8358KMGS10XYV",
+          "col_01K742SG059XGSNZ6M9MACZ2ZY": "col_01K7JJN803WXFN4379NATC3KT1",
+          "col_01K742SG06BQ08FCT1TT8DF8MA": "col_01K7JJN804FRNW3BHK5CAYE8V5",
+          "col_01K742SG07AYM2NGPE2YJQJJHV": "col_01K7JJN805MQM5FRFJBVZJXSRD",
+          "col_01K742SG081DHX1EPGV9BJQAQH": "col_01K7JJN806RRWXPJBK1E91HMNC",
+          "col_01K742SG09H7QE4RRR6XSYYS88": "col_01K7JJN80765PGSX3B8WR1ZB1R"
+        }
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.export": [
+    {
+      "title": "Write Main to a palette file",
+      "result": {
+        "path": "/tmp/main.animpal",
+        "paletteCount": 1,
+        "textureCount": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.get": [
+    {
+      "title": "The Main palette with usage counts",
+      "result": {
+        "id": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "type": "palette",
+        "rev": 1,
+        "name": "Main",
+        "styles": [
+          {
+            "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+            "type": "paletteStyle",
+            "rev": 1,
+            "name": "Day"
+          },
+          {
+            "id": "sty_01K742SG047PMCPGTWHST62SWP",
+            "type": "paletteStyle",
+            "rev": 1,
+            "name": "Night"
+          }
+        ],
+        "swatches": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Skin",
+            "kind": "solid",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "rgba": "#F2D3B4FF"
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "rgba": "#8C7A8AFF"
+              }
+            },
+            "usageCount": 1
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Sky",
+            "kind": "linearGradient",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#70C8F0FF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#FFFFFFFF"
+                  }
+                ]
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#10084AFF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#300448FF"
+                  }
+                ]
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Glow",
+            "kind": "radialGradient",
+            "deformable": true,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#FFFFFFFF"
+                  },
+                  {
+                    "position": 0.5,
+                    "rgba": "#FFF0A0C0"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#FFF0A000"
+                  }
+                ]
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "stops": [
+                  {
+                    "position": 0.0,
+                    "rgba": "#A0A0FFFF"
+                  },
+                  {
+                    "position": 1.0,
+                    "rgba": "#2020A000"
+                  }
+                ]
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG081DHX1EPGV9BJQAQH",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Fabric",
+            "kind": "texture",
+            "deformable": true,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "image": "textures/fabric-day.png",
+                "tile": true,
+                "width": 64,
+                "height": 64
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "image": "textures/fabric-night.png",
+                "tile": false
+              }
+            },
+            "usageCount": 0
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "type": "swatch",
+            "rev": 1,
+            "name": "Ink",
+            "kind": "solid",
+            "deformable": false,
+            "values": {
+              "sty_01K742SG037JJRBSXV1W92F1BN": {
+                "rgba": "#000000FF"
+              },
+              "sty_01K742SG047PMCPGTWHST62SWP": {
+                "rgba": "#101010FF"
+              }
+            },
+            "usageCount": 2
+          }
+        ],
+        "hidden": false
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.import": [
+    {
+      "title": "Import a palette file as copies",
+      "result": {
+        "paletteIds": [
+          "pal_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "renamed": [
+          {
+            "from": "Main",
+            "to": "Main 2"
+          }
+        ],
+        "reIdentified": [],
+        "missingTextures": [
+          "textures/fabric-day.png",
+          "textures/fabric-night.png"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.list": [
+    {
+      "title": "The project's palettes",
+      "result": {
+        "palettes": [
+          {
+            "id": "pal_01K742SG02PPWW6K8BZY81A0M0",
+            "name": "Main",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+                "name": "Day"
+              },
+              {
+                "id": "sty_01K742SG047PMCPGTWHST62SWP",
+                "name": "Night"
+              }
+            ],
+            "swatchCount": 5
+          },
+          {
+            "id": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+            "name": "Effects",
+            "hidden": false,
+            "styles": [
+              {
+                "id": "sty_01K742SG0BHZ6HZ10GCCZF61NC",
+                "name": "Default"
+              }
+            ],
+            "swatchCount": 1
+          }
+        ],
+        "currentPaletteId": "pal_01K742SG02PPWW6K8BZY81A0M0"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.rename": [
+    {
+      "title": "Rename Effects to FX",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "name": "FX"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.select": [
+    {
+      "title": "Make Effects the current palette",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "currentColourId": "col_01K742SG0CQ6FGRGT0FQ0QFDQQ"
+      },
+      "varies": []
+    }
+  ],
+  "colour.palette.set": [
+    {
+      "title": "Add a swatch to Effects by merging a palette object",
+      "result": {
+        "paletteId": "pal_01K742SG0AGX319NWQ7HE2MH4W",
+        "created": [
+          "col_01K7JJN800RXHD55052GG3NDRM"
+        ],
+        "updated": [],
+        "removed": []
+      },
+      "varies": []
+    }
+  ],
   "colour.pick": [
     {
       "title": "The colour under a point of a drawing",
@@ -3233,6 +3616,19 @@
       "varies": []
     }
   ],
+  "colour.sceneStyles.get": [
+    {
+      "title": "The current scene's style of every palette",
+      "result": {
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "styles": {
+          "pal_01K742SG02PPWW6K8BZY81A0M0": "sty_01K742SG047PMCPGTWHST62SWP",
+          "pal_01K742SG0AGX319NWQ7HE2MH4W": "sty_01K742SG0BHZ6HZ10GCCZF61NC"
+        }
+      },
+      "varies": []
+    }
+  ],
   "colour.selection.apply": [
     {
       "title": "Recolour the pencil line and the caption with the current colour",
@@ -3254,6 +3650,691 @@
         ],
         "skipped": [],
         "rev": 5
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.delete": [
+    {
+      "title": "Delete Main's Night style",
+      "result": {
+        "reassignedSceneIds": [
+          "sc_01K742SG0YSRA1305J7887BDVZ"
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.duplicate": [
+    {
+      "title": "Copy Main's current style as Dusk",
+      "result": {
+        "styleId": "sty_01K7JJN800RXHD55052GG3NDRM",
+        "name": "Dusk"
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.list": [
+    {
+      "title": "Main's styles and the scenes using each",
+      "result": {
+        "styles": [
+          {
+            "id": "sty_01K742SG037JJRBSXV1W92F1BN",
+            "name": "Day",
+            "index": 0,
+            "sceneIds": [
+              "sc_01K742SG2M2H2H02X6D97DG7DN"
+            ]
+          },
+          {
+            "id": "sty_01K742SG047PMCPGTWHST62SWP",
+            "name": "Night",
+            "index": 1,
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ]
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.rename": [
+    {
+      "title": "Rename Main's Night style to Evening",
+      "result": {
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "name": "Evening"
+      },
+      "varies": []
+    }
+  ],
+  "colour.style.select": [
+    {
+      "title": "Show the current scene in Main's Night style",
+      "result": {
+        "sceneId": "sc_01K742SG0YSRA1305J7887BDVZ",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP"
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.create": [
+    {
+      "title": "Add an orange swatch to the current palette",
+      "result": {
+        "colourId": "col_01K7JJN800RXHD55052GG3NDRM",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1
+      },
+      "varies": []
+    },
+    {
+      "title": "Add a two-stop linear gradient to Main",
+      "result": {
+        "colourId": "col_01K7JJN800RXHD55052GG3NDRM",
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.delete": [
+    {
+      "title": "Delete the Glow swatch",
+      "result": {
+        "orphanedReferences": 0,
+        "replaced": 0
+      },
+      "varies": []
+    },
+    {
+      "title": "Delete Ink, recolouring its uses to Skin",
+      "result": {
+        "orphanedReferences": 0,
+        "replaced": 2
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.get": [
+    {
+      "title": "The Sky swatch with a thumbnail",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "index": 1,
+        "swatch": {
+          "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Sky",
+          "kind": "linearGradient",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#70C8F0FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#FFFFFFFF"
+                }
+              ]
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          }
+        },
+        "resolved": {
+          "stops": [
+            {
+              "position": 0.0,
+              "rgba": "#10084AFF"
+            },
+            {
+              "position": 1.0,
+              "rgba": "#300448FF"
+            }
+          ]
+        },
+        "thumbnail": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARUlEQVR4nO3OsQnAMBADQCWkSJm5sv8+b3BhXLlx4eYeBA9CcM/3/nUlGanp76ms+2Rnf+fwAQAAAAAAAAAAAAAAAAAANEGMB72Z7qsmAAAAAElFTkSuQmCC"
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.list": [
+    {
+      "title": "The current palette's swatches",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatches": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "name": "Skin",
+            "kind": "solid",
+            "index": 0,
+            "deformable": false,
+            "value": {
+              "rgba": "#8C7A8AFF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "name": "Sky",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "name": "Glow",
+            "kind": "radialGradient",
+            "index": 2,
+            "deformable": true,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG081DHX1EPGV9BJQAQH",
+            "name": "Fabric",
+            "kind": "texture",
+            "index": 3,
+            "deformable": true,
+            "value": {
+              "image": "textures/fabric-night.png",
+              "tile": false
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "name": "Ink",
+            "kind": "solid",
+            "index": 4,
+            "deformable": false,
+            "value": {
+              "rgba": "#101010FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "The Main palette's linear gradients in its Night style",
+      "result": {
+        "paletteId": "pal_01K742SG02PPWW6K8BZY81A0M0",
+        "styleId": "sty_01K742SG047PMCPGTWHST62SWP",
+        "swatches": [
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "name": "Sky",
+            "kind": "linearGradient",
+            "index": 1,
+            "deformable": false,
+            "value": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.move": [
+    {
+      "title": "Move Ink to the front of Main",
+      "result": {
+        "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+        "index": 0
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatch.set": [
+    {
+      "title": "Make Skin lighter in the current style",
+      "result": {
+        "swatch": {
+          "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Skin",
+          "kind": "solid",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "rgba": "#F2D3B4FF"
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "rgba": "#FFE0C8FF"
+            }
+          }
+        }
+      },
+      "varies": []
+    },
+    {
+      "title": "Turn Ink into a radial gradient in every style",
+      "result": {
+        "swatch": {
+          "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+          "type": "swatch",
+          "rev": 1,
+          "name": "Ink",
+          "kind": "radialGradient",
+          "deformable": false,
+          "values": {
+            "sty_01K742SG037JJRBSXV1W92F1BN": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#000000FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#000000FF"
+                }
+              ]
+            },
+            "sty_01K742SG047PMCPGTWHST62SWP": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#101010FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#101010FF"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "varies": []
+    }
+  ],
+  "colour.swatchNames.set": [
+    {
+      "title": "Show swatch chips only",
+      "result": {
+        "visible": false
+      },
+      "varies": []
+    }
+  ],
+  "colour.tintBlend.apply": [
+    {
+      "title": "Blend a quarter of dark blue into Main's current style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#6D6480FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#100E50FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#280B4EFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#7C80D7FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#1C209040"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "before": {
+              "rgba": "#101010FF"
+            },
+            "after": {
+              "rgba": "#101424FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.tintDialog.open": [
+    {
+      "title": "Open Tint Offset on the current style",
+      "result": {},
+      "varies": []
+    }
+  ],
+  "colour.tintOffset.apply": [
+    {
+      "title": "Darken Main's current style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#645262FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#000022FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#080020FF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#7878D7FF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#00007800"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "before": {
+              "rgba": "#101010FF"
+            },
+            "after": {
+              "rgba": "#000000FF"
+            }
+          }
+        ]
+      },
+      "varies": []
+    },
+    {
+      "title": "Preview a hue shift of Main's Night style",
+      "result": {
+        "changed": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "before": {
+              "rgba": "#8C7A8AFF"
+            },
+            "after": {
+              "rgba": "#8C7A81FF"
+            }
+          },
+          {
+            "colourId": "col_01K742SG06BQ08FCT1TT8DF8MA",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#10084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#300448FF"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#31084AFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#48043EFF"
+                }
+              ]
+            }
+          },
+          {
+            "colourId": "col_01K742SG07AYM2NGPE2YJQJJHV",
+            "before": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#A0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#2020A000"
+                }
+              ]
+            },
+            "after": {
+              "stops": [
+                {
+                  "position": 0.0,
+                  "rgba": "#D0A0FFFF"
+                },
+                {
+                  "position": 1.0,
+                  "rgba": "#6020A000"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "varies": []
+    }
+  ],
+  "colour.usage.list": [
+    {
+      "title": "Where the project uses every colour",
+      "result": {
+        "uses": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 0,
+            "brushStrokes": 1,
+            "texts": 0
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 1,
+            "brushStrokes": 0,
+            "texts": 1
+          }
+        ],
+        "pens": [
+          {
+            "penId": "pen_01K742SG0ESMKZYV37X0CGJXWA",
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88"
+          }
+        ],
+        "total": 4
+      },
+      "varies": []
+    },
+    {
+      "title": "Where the current scene uses the Main palette",
+      "result": {
+        "uses": [
+          {
+            "colourId": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 0,
+            "brushStrokes": 1,
+            "texts": 0,
+            "objectIds": [
+              "st_01K742SG0QD1F2HFZSX8R4V7WP"
+            ]
+          },
+          {
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88",
+            "elementId": "el_01K742SG11W3SGB8Q1H50W74VB",
+            "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+            "sceneIds": [
+              "sc_01K742SG0YSRA1305J7887BDVZ"
+            ],
+            "zones": 0,
+            "lines": 1,
+            "brushStrokes": 0,
+            "texts": 1,
+            "objectIds": [
+              "st_01K742SG0R61SYK9GG0HGYVNBT",
+              "nd_01K742SG0WFAQJFKAZKV4CD56C"
+            ]
+          }
+        ],
+        "pens": [
+          {
+            "penId": "pen_01K742SG0ESMKZYV37X0CGJXWA",
+            "colourId": "col_01K742SG09H7QE4RRR6XSYYS88"
+          }
+        ],
+        "total": 4
       },
       "varies": []
     }

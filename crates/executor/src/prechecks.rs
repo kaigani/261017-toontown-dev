@@ -97,6 +97,32 @@ pub(crate) fn colour_recolour_apply(cx: &Cx, v: &Value) -> Result<(), CommandErr
     Ok(())
 }
 
+/// `colour.palette.delete`: the last visible palette (03 §2.5 "More than one visible palette exists"). A palette the
+/// caller names that does not exist is the handler's parameter refusal.
+pub(crate) fn colour_palette_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Some(r) = v.get("paletteId").and_then(Value::as_str) else { return Ok(()) };
+    let Ok(pid) = crate::commands::colour_model::palette_ref(cx, r, "/paletteId") else { return Ok(()) };
+    crate::commands::colour_palette::last_palette(cx.document()?, &pid)
+}
+
+/// `colour.editor.open` without a colour: the current palette has no swatch (03 §2.5).
+pub(crate) fn colour_editor_open(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    if has(v, "colourId") {
+        return Ok(());
+    }
+    crate::commands::colour_ui::current_target(cx).map(|_| ())
+}
+
+/// `colour.style.delete`: a palette's only style (03 §2.5).
+pub(crate) fn colour_style_delete(cx: &Cx, v: &Value) -> Result<(), CommandError> {
+    let Some(r) = v.get("paletteId").and_then(Value::as_str) else { return Ok(()) };
+    let Ok(pid) = crate::commands::colour_model::palette_ref(cx, r, "/paletteId") else { return Ok(()) };
+    match cx.document()?.palette(&pid) {
+        Some(pal) => crate::commands::colour_palette::last_style(pal),
+        None => Ok(()),
+    }
+}
+
 /// `xsheet.exposures.set`: without columns or `sceneId`, the current scene.
 pub(crate) fn xsheet_exposures_set(cx: &Cx, v: &Value) -> Result<(), CommandError> {
     if v.get("columns").and_then(Value::as_array).is_none_or(Vec::is_empty) && !has(v, "sceneId") {

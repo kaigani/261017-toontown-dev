@@ -25,9 +25,21 @@ use crate::cx::Cx;
 
 type Changes = Vec<(EntryKey, Vec<PatchOp>)>;
 
-/// The schema of a palette object (03 §12.3).
+/// The schema of a palette object (03 §12.3) as a parameter: a swatch's `colourId`, `name` and `deformable` may be
+/// left out (a new swatch, the default name, not deformable).
 fn palette_schema(g: &mut SchemaGenerator) -> Schema {
-    let s = swatch_schema(g);
+    let values = sw::values_schema(g);
+    let s = json_schema!({
+        "type": "object",
+        "required": ["kind", "values"],
+        "properties": {
+            "colourId": { "type": "string" },
+            "name": { "type": "string" },
+            "kind": { "enum": ["solid", "linearGradient", "radialGradient", "texture"] },
+            "deformable": { "type": "boolean" },
+            "values": values
+        }
+    });
     json_schema!({
         "type": "object",
         "description": "A palette object (03 §12.3): styles in order and swatches with one value per style.",
@@ -45,7 +57,20 @@ fn palette_schema(g: &mut SchemaGenerator) -> Schema {
 
 /// The schema of a palette object as an answer, with the optional per-swatch additions.
 fn palette_answer_schema(g: &mut SchemaGenerator) -> Schema {
-    palette_schema(g)
+    let s = swatch_schema(g);
+    json_schema!({
+        "type": "object",
+        "required": ["id", "name", "styles", "swatches", "hidden"],
+        "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "styles": { "type": "array", "items": {
+                "type": "object", "required": ["id", "name"],
+                "properties": { "id": { "type": "string" }, "name": { "type": "string" } } } },
+            "swatches": { "type": "array", "items": s },
+            "hidden": { "type": "boolean" }
+        }
+    })
 }
 
 /// The schema of a SwatchSpec list (03 §16.3).
@@ -109,7 +134,7 @@ fn palette_name(doc: &Document, given: Option<&str>, except: Option<&Id>) -> Res
     match given {
         Some(n) => {
             let n = m::name(n, ObjectType::Palette, "/name")?;
-            if used.iter().any(|u| *u == n) {
+            if used.contains(&n) {
                 return Err(m::name_exists("palette", &n, "/name"));
             }
             Ok(n)
@@ -123,7 +148,7 @@ fn style_name(p: &Palette, given: Option<&str>, except: Option<&Id>) -> Result<S
     match given {
         Some(n) => {
             let n = m::name(n, ObjectType::PaletteStyle, "/name")?;
-            if used.iter().any(|u| *u == n) {
+            if used.contains(&n) {
                 return Err(m::name_exists("style", &n, "/name"));
             }
             Ok(n)
@@ -370,13 +395,11 @@ pub(crate) struct PaletteCreated {
     colour_ids: Vec<String>,
 }
 
+/// A SwatchSpec read: its kind, name, `deformable` and a value per style.
+type SpecValues = (SwatchKind, Option<String>, bool, IndexMap<Id, SwatchValue>);
+
 /// One SwatchSpec against new styles `(id, name)`: values keyed by style name or id, `value` for every style.
-fn spec_values(
-    cx: &mut Cx,
-    v: &Value,
-    pointer: &str,
-    styles: &[(Id, String)],
-) -> Result<(SwatchKind, Option<String>, bool, IndexMap<Id, SwatchValue>), CommandError> {
+fn spec_values(cx: &mut Cx, v: &Value, pointer: &str, styles: &[(Id, String)]) -> Result<SpecValues, CommandError> {
     let Some(o) = v.as_object() else {
         return Err(m::bad(pointer, "a swatch spec is an object", json!({})));
     };
@@ -962,6 +985,37 @@ pub(crate) fn colour_palette_rename(cx: &mut Cx, p: PaletteRenameParams) -> Resu
 
 // ----- colour.palette.delete ----------------------------------------------------------------------------------------
 
+/// 03 §3.4: the last visible palette is not deleted (one function for the precheck and the handler).
+///
+/// # Errors
+/// `colour.lastPalette`.
+pub(crate) fn last_palette(doc: &Document, pid: &Id) -> Result<(), CommandError> {
+    let visible = doc.palettes().filter(|x| !*x.hidden()).count();
+    if visible <= 1 && doc.palette(pid).is_some_and(|x| !*x.hidden()) {
+        return Err(err(
+            "colour.lastPalette",
+            "the last visible palette cannot be deleted",
+            json!({ "pointer": "/paletteId", "paletteId": pid.as_str() }),
+        ));
+    }
+    Ok(())
+}
+
+/// 03 §4.4: a palette's only style is not deleted (one function for the precheck and the handler).
+///
+/// # Errors
+/// `colour.lastStyle`.
+pub(crate) fn last_style(pal: &Palette) -> Result<(), CommandError> {
+    if pal.styles().len() <= 1 {
+        return Err(err(
+            "colour.lastStyle",
+            "a palette's only style cannot be deleted",
+            json!({ "pointer": "/styleId", "paletteId": pal.id().as_str() }),
+        ));
+    }
+    Ok(())
+}
+
 /// `colour.palette.delete` parameters.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -985,6 +1039,7 @@ pub(crate) struct PaletteDeleted {
 
 #[command(
     id = "colour.palette.delete",
+    precheck = crate::prechecks::colour_palette_delete,
     kind = action,
     label = "Remove Palette",
     scopes = [edit],
@@ -997,13 +1052,7 @@ pub(crate) fn colour_palette_delete(cx: &mut Cx, p: PaletteDeleteParams) -> Resu
     let pid = palette_ref(cx, &p.palette_id, "/paletteId")?;
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/paletteId")?;
-    if doc.palettes().filter(|x| !*x.hidden()).count() <= 1 {
-        return Err(err(
-            "colour.lastPalette",
-            "the last visible palette cannot be deleted",
-            json!({ "pointer": "/paletteId", "paletteId": pid.as_str() }),
-        ));
-    }
+    last_palette(&doc, &pid)?;
     let usage = sw::usage_counts(cx, &doc)?;
     let count: u64 = pal.swatches().iter().map(|s| usage.get(s.colour_id().as_str()).copied().unwrap_or(0)).sum();
     if !p.confirm {
@@ -1295,6 +1344,7 @@ pub(crate) struct StyleDeleted {
 
 #[command(
     id = "colour.style.delete",
+    precheck = crate::prechecks::colour_style_delete,
     kind = action,
     label = "Delete Style",
     scopes = [edit],
@@ -1308,13 +1358,7 @@ pub(crate) fn colour_style_delete(cx: &mut Cx, p: StyleDeleteParams) -> Result<S
     let doc = cx.document()?.clone();
     let pal = editable(&doc, &pid, "/paletteId")?;
     let sid = m::style_ref(cx, pal, &p.style_id, "/styleId")?;
-    if pal.styles().len() <= 1 {
-        return Err(err(
-            "colour.lastStyle",
-            "a palette's only style cannot be deleted",
-            json!({ "pointer": "/styleId", "styleId": sid.as_str() }),
-        ));
-    }
+    last_style(pal)?;
     let to = match &p.replacement_style_id {
         Some(r) => {
             let t = m::style_ref(cx, pal, r, "/replacementStyleId")?;

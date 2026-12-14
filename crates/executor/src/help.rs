@@ -213,6 +213,31 @@ pub(crate) const MESSAGES: &[(&str, &str)] = &[
     ),
     ("command.timeout", "The command did not answer in time and was cancelled unless it had already committed."),
     ("project.mediaMissing", "Some media referenced by the project are missing; placeholders are shown."),
+    ("colour.nameEmpty", "A palette, style or colour needs a name that is not empty."),
+    ("colour.nameExists", "Another palette (or another style of this palette) has that name; choose another."),
+    ("colour.lastPalette", "The last visible palette cannot be deleted; add another palette first."),
+    ("colour.lastStyle", "A palette's only style cannot be deleted; duplicate it first."),
+    ("colour.paletteHidden", "That palette is an internal one and cannot be changed."),
+    (
+        "colour.invalidValue",
+        "The colour value does not suit the swatch's kind or passes a bound; details name the field.",
+    ),
+    (
+        "colour.kindChangeNotAllowed",
+        "A texture swatch stays a texture and a colour cannot become a texture; add a new swatch.",
+    ),
+    ("colour.imageLoadFailed", "The texture image cannot be read or decoded; details give the reason."),
+    ("colour.textureMissing", "A texture the palette file names is missing; a grey placeholder is used."),
+    ("colour.invalidFile", "The file is not a palette file, or is damaged; nothing was imported."),
+    ("colour.unsupportedVersion", "The palette file was written by a newer version of the application."),
+    ("colour.invalidPath", "The export location is empty, malformed or its folder does not exist."),
+    ("colour.fileExists", "A file of that name exists; choose Replace to overwrite it."),
+    (
+        "colour.writeFailed",
+        "The palette file could not be written; the message gives the reason. No partial file is left.",
+    ),
+    ("colour.nothingToExport", "Choose at least one palette to export."),
+    ("colour.needsConfirmation", "Deleting a palette removes all its styles; confirm to go on."),
 ];
 
 fn not_found(code: &str, what: &str, id: &str, pointer: &str) -> CommandError {

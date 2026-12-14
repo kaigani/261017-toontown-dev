@@ -1,8 +1,7 @@
 //! Ruling E-29 (`reviews/M5-design-handler-panics.md`): a handler that panics is contained at the invocation boundary;
 //! a panic outside an invocation degrades the engine; a stopped engine's answer names the way out.
 //!
-//! A dev-only registry replaces one not-implemented spec A action (`colour.palette.create`, owned by a later milestone)
-//! with a handler that panics at a point the call names, beside every real command (the device of `c12_never_block`).
+//! A dev-only registry replaces one spec A action (`colour.palette.create`; a declared stub until M7 C7.1a) with a handler that panics at a point the call names, beside every real command (the device of `c12_never_block`).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -102,9 +101,10 @@ fn panics(cx: &mut Cx, p: PanicParams) -> Result<Value, CommandError> {
     std::panic::panic_any(format!("test: the handler panics after `{}`", p.at));
 }
 
-/// The real registry with the test handler in place of `colour.palette.create`'s stub.
+/// The real registry with the test handler in place of `colour.palette.create`.
 fn registry() -> Result<&'static Registry, String> {
-    let mut all: Vec<&'static tt_registry::Command> = crate::commands::ALL.to_vec();
+    let mut all: Vec<&'static tt_registry::Command> =
+        crate::commands::ALL.iter().copied().filter(|c| c.decl.id != "colour.palette.create").collect();
     all.extend(tt_registry::declared::DECLARED.iter().filter(|c| c.decl.id != "colour.palette.create"));
     all.push(&PANICS);
     Ok(Box::leak(Box::new(Registry::assemble(&all).map_err(why)?)))
@@ -136,6 +136,7 @@ fn state(core: &Core) -> Result<Vec<(&'static str, String)>, String> {
         ("editOptions", format!("{:?}", s.edit_options)),
         ("agents", format!("{:?}", (&s.agents.sessions, &s.agents.limits, s.agents.server_enabled, s.agents.ttl))),
         ("timeline", format!("{:?}", s.timeline)),
+        ("colourUi", format!("{:?}", s.colour_ui)),
         ("events", format!("{:?}", s.events)),
     ])
 }
@@ -153,6 +154,7 @@ fn every_session_field_is_classified_against_the_rollback() {
         edit_options: _,
         agents: _, // sessions, limits, policy restored; confirmation requests and the activity log kept on purpose
         timeline: _,
+        colour_ui: _,
         events: _, // truncated to its length before the call
         // The open project: the staged document is never committed by a failed call (it lives in the call's `Cx`
         // until `accept`); its checkpoints are restored; history, log and store change only in `accept`.

@@ -818,7 +818,8 @@ export function CanvasView({
         }
         if (event.name === 'colour.current.changed') {
           const c = (event.payload as Record<string, unknown> | null)?.['colourId'];
-          if (typeof c === 'string') currentColour = c;
+          // `colourId` is null when the current palette has no colour left (M7 design note 1, the index rule).
+          currentColour = typeof c === 'string' ? c : null;
           refreshStyle();
         }
         if (event.name === 'shell.view') {
