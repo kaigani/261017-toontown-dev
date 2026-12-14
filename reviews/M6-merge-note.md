@@ -5,9 +5,13 @@ Plans, each with its ruling ledger: `reviews/M6-C6.1-plan.md` (from F-1), `revie
 to F-109), `reviews/M6-C6.3-plan.md` (C6.3a and C6.3b, from F-110; the last F-148). Design notes:
 `reviews/M6-design-*.md` (fourteen).
 
-**Final (rulings F-136, F-144, F-148).** Every section is complete for the whole of M6: C6.3b passed with F-148, and
-M6 with it. The branch's final run and `main`'s run of the merge follow this note's commit; they are in the merge's
-report to the orchestrator (§7's last row).
+**Final (rulings F-136, F-144, F-148, F-149).** Every section is complete for the whole of M6: C6.3b passed with F-148,
+and M6 with it. **Two merge commits on `main`:** the first, `5c73bc54` ("Merge M6: staging and animation", the branch at
+`b2d09528`, run 49234217807 42 of 42), whose `main` run 49250029106 was red on `cargo deny` alone (serde 1.0.229 yanked
+after the branch's run; §6); and the second, "Merge M6: serde 1.0.230 after the yank of 1.0.229" (F-149), the branch
+with the lockfile's three serde entries at 1.0.230. **The tag `m6` is on the second.** `5c73bc54` stays on `main` as it
+is. The second merge's runs follow this note's commit; they are in the merge's report to the orchestrator (§7's last
+row).
 
 ## 1. Checkpoints and closures
 
@@ -267,6 +271,8 @@ SI-234 was withdrawn (C6.1a: the scene had its camera). No spec issue was raised
 | `desktop/src/ipc/boundary.lint.test.ts` "the committed source tree is clean and no deeper than the per-depth rules cover" (`lint (macos-latest)`): timed out at its 120 s bound (the file took 152 s) | 49129521391 (on `971572d8`, a design note commit) | **a margin, not a defect: not rerun, not changed.** `desktop/src` was unchanged since the green run 49107230475 (`f3b9c9ea`), where the same test took 92.4 s on the macOS runner; after it 102.6 s (49141459812) and 37.9 s (49155504967); on Windows in the red run itself 53.4 s. It lints the whole committed tree in one test; proposed for M11 C11.1 (§3 item 13): split it by directory or raise its bound with a measured margin. No product commit during C6.3b's round 2 (F-136) |
 | the reviewer's `c63a_r2_skin` case 12 (`check`, both systems: the exact `4 * n` fill vertex count); the builder's byte gate's scene click (`drawing byte gate`, both systems: one command expected); the D-39 Timeline row "sheet: a click on a cell selects it and makes it current" (`timing gui (macos-latest)`: no `xsheet.grid` after 5 s) | 49178353744 (on `3556bc77`, C6.3b round 2's fix pass) | **the fix pass's own changes met two pins, and one margin:** the fill grid adds fill vertices, so case 12's count was extended to "every ring sample is a fill vertex, every fill vertex in the square" (F-141, one expectation); F-138 item 2's click sends three commands, now the gate's expectation (`dea98a2d`). The sheet's wait is 20 s (`timingCheck.ts`); its cause is not established (Windows passed the case in the same run) |
 | the reviewer's `c63b_r2_sparse` case 04/05 (`check properties (macos-latest)`: `powershell.exe` not found) | 49186908799 (on `dea98a2d`, the first run after F-142's split) | **a Windows-only read in a reviewer case that had never run on macOS** (before the split, `check` stopped at an earlier failing binary): its peak memory read and bound run on Windows only (F-143, `153af04d`); every other assertion runs on both systems |
+| `desktop gui (macos-latest)`: the D-39 row "drawingView chrome › sceneBackground" read the control disabled in the window's tree | 49234217807, attempt 1 (on `b2d09528`, the branch's final head) | **a runner timing fault, not the product:** product code unchanged since `2bf7fc65`, where the row passed; the failed job rerun alone (F-148 item 4) passed on attempt 2 |
+| `cargo deny --locked check` (`check`, both systems; every test passed): "detected yanked crate" for `serde`, `serde_core` and `serde_derive` 1.0.229 | 49250029106 (on `main`'s first merge `5c73bc54`) | **yanked after the branch's green run:** the lockfile's three entries moved to 1.0.230 (F-149; no other change, no manifest change); `cargo deny` passes locally; the branch merged into `main` a second time |
 
 ## 7. CI: the long jobs' durations (ruling F-63)
 
