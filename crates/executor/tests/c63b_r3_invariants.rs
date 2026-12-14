@@ -339,3 +339,246 @@ fn case13_payload_union_matches_export() {
         }
     }
 }
+#[test]
+fn case14_rest_matches_deformation_disabled() {
+    let mut failures = vec![];
+    for kind in ["bar", "ring", "ellipse", "two", "mirror", "skew", "alpha"] {
+        for q in ["medium", "highest"] {
+            let (h, e, s, _) = setup(
+                if ["two", "mirror", "skew", "alpha"].contains(&kind) { "bar" } else { kind },
+                q,
+                kind == "alpha",
+            );
+            if kind == "mirror" {
+                ok(&h, "anim.transform.set", json!({"nodeIds":[s],"frame":1,"scale":{"x":-1,"y":1}}));
+            }
+            if kind == "skew" {
+                ok(&h, "anim.transform.set", json!({"nodeIds":[s],"frame":1,"skew":20}));
+            }
+            if kind == "two" {
+                let dark = h.snapshot().unwrap().unwrap().palettes().find(|p| p.name() == "Main").unwrap().swatches()
+                    [4]
+                .colour_id()
+                .as_str()
+                .to_owned();
+                ok(
+                    &h,
+                    "draw.rectangle.add",
+                    json!({"drawingId":drawing(&h,&e),"from":{"x":-180,"y":-20},"to":{"x":180,"y":60},"layer":"new","thickness":0.1}),
+                );
+                ok(
+                    &h,
+                    "colour.paint.apply",
+                    json!({"drawingId":drawing(&h,&e),"points":[{"x":0,"y":50}],"colourId":dark}),
+                );
+            }
+            let rest = render(&h);
+            ok(&h, "anim.skeleton.set", json!({"skeletonId":s,"deformationEnabled":false}));
+            let off = render(&h);
+            let max = rest.px.iter().zip(&off.px).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+            let pixels = rest
+                .px
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(off.px.as_chunks::<4>().0)
+                .filter(|(a, b)| a.iter().zip(*b).any(|(a, b)| a.abs_diff(*b) > 1))
+                .count();
+            println!("case14 {kind} {q}: pixels over 1 level {pixels}, max channel error {max}");
+            if max > 1 {
+                failures.push((kind, q, pixels, max));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "rest/off raster differences {failures:?}");
+}
+#[test]
+fn case15_skin_remove_preserves_unskinned_pixels() {
+    for kind in ["bar", "ring", "ellipse"] {
+        let h = tint(fixture(), "#2050A0FF");
+        let e = shape(&h, kind);
+        let before = render(&h);
+        let (s, bs) = rig(&h, &e, "highest");
+        pose(&h, &bs[1], 60.0);
+        payload(&h, &e);
+        ok(&h, "anim.skeleton.skin.remove", json!({"skeletonId":s,"elementIds":[e]}));
+        let after = render(&h);
+        assert_eq!(before.px, after.px, "{kind}");
+        println!("case15 {kind}: pixel differences 0");
+    }
+}
+#[test]
+fn case16_winding_thin_fill_is_bounded() {
+    let start = std::time::Instant::now();
+    let h = tint(fixture(), "#2050A0FF");
+    let e = ok(&h, "element.create", json!({"type":"drawing","name":"Thin winding band"}))["elementIds"][0].clone();
+    let n = 400;
+    let mut ps = vec![];
+    for i in 0..n {
+        let t = f64::from(i) / f64::from(n - 1);
+        ps.push(json!({"x":-300.0+600.0*t,"y":40.0*(23.0*t).sin()+2.0}));
+    }
+    for i in (0..n).rev() {
+        let t = f64::from(i) / f64::from(n - 1);
+        ps.push(json!({"x":-300.0+600.0*t,"y":40.0*(23.0*t).sin()-2.0}));
+    }
+    ok(
+        &h,
+        "draw.stroke.add",
+        json!({"elementId":e,"frame":1,"kind":"invisible","points":ps,"fit":false,"closed":true,"layer":"new"}),
+    );
+    direct_fill(&h, &e, &colour(&h));
+    let (s, bs) = rig(&h, &e, "highest");
+    pose(&h, &bs[1], 60.0);
+    let p = tt_render::skin::decode_skin(&payload(&h, &e)).unwrap();
+    let vertices = tt_render::skin::positions(&p.records).len();
+    let sampled: usize = paths(&h, &e).iter().map(|p| sample(p, 32, Some(600.0 / 64.0)).len()).sum();
+    let bound = 65 * 65 + sampled;
+    let img = render(&h);
+    let ink = img.px.as_chunks::<4>().0.iter().filter(|p| p[0] < 144).count();
+    println!(
+        "case16 vertices {vertices}, sampled boundary+crossings {sampled}, grid+boundary bound {bound}, weights {}, ink {ink}, elapsed {:?}",
+        p.weights.len(),
+        start.elapsed()
+    );
+    assert!(vertices > 1000 && vertices <= bound && ink > 100);
+    assert!(start.elapsed().as_secs_f64() < 120.0);
+    // The documented >2^14-cell fallback cannot be reached by a fill inside its
+    // skin's own <=64-division bounds: even offset bounds cover at most 65^2 cells.
+    let _ = s;
+}
+#[test]
+fn case17_export_and_payload_are_deterministic() {
+    for kind in ["bar", "ring", "ellipse"] {
+        let (h, e, _, bs) = setup(kind, "highest", false);
+        pose(&h, &bs[1], 60.0);
+        let a = payload(&h, &e);
+        let b = payload(&h, &e);
+        assert_eq!(a, b);
+        let a = render(&h);
+        let b = render(&h);
+        assert_eq!(a.encoded, b.encoded);
+        assert_eq!(a.px, b.px);
+        println!("case17 {kind}: payload and PNG bytes equal");
+    }
+}
+#[test]
+fn case09b_gradient_seam_figure() {
+    for (q, n) in [("medium", 8), ("highest", 32)] {
+        let h = fixture();
+        let e = ok(&h, "element.create", json!({"type":"drawing","name":"Gradient square"}))["elementIds"][0].clone();
+        ok(
+            &h,
+            "draw.rectangle.add",
+            json!({"elementId":e,"frame":1,"from":{"x":-100,"y":-100},"to":{"x":100,"y":100},"layer":"new"}),
+        );
+        let glow = h
+            .snapshot()
+            .unwrap()
+            .unwrap()
+            .palettes()
+            .flat_map(|p| p.swatches())
+            .find(|s| s.name() == "Glow")
+            .unwrap()
+            .colour_id()
+            .as_str()
+            .to_owned();
+        direct_fill(&h, &e, &glow);
+        let s = ok(&h, "anim.skeleton.create", json!({"skinIds":[e]}))["skeletonId"].clone();
+        let a = ok(&h, "anim.bone.create", json!({"skeletonId":s,"root":{"x":0,"y":-1},"tip":{"x":0,"y":0}}))["boneId"]
+            .clone();
+        let b =
+            ok(&h, "anim.bone.create", json!({"skeletonId":s,"parentBoneId":a,"tip":{"x":0,"y":1}}))["boneId"].clone();
+        for bone in [&a, &b] {
+            ok(
+                &h,
+                "anim.bone.influence.set",
+                json!({"boneId":bone,"type":"elliptical","lengthRadius":1.6,"widthRadius":1.6}),
+            );
+        }
+        ok(&h, "anim.skeleton.set", json!({"skeletonId":s,"vectorQuality":q}));
+        let worst = |img: Image, ring: Vec<Point>| {
+            let mut worst = 0;
+            for y in 1..img.h - 1 {
+                for x in 1..img.w - 1 {
+                    let p = [x as f64 + 0.5, y as f64 + 0.5];
+                    if winding(&ring, p) == 0 || distance(&ring, p) <= 3.0 {
+                        continue;
+                    }
+                    for c in 0..3 {
+                        let at = |x: usize, y: usize| i32::from(img.px[(y * img.w + x) * 4 + c]);
+                        let mean = at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1);
+                        worst = worst.max((4 * at(x, y) - mean).abs() / 4);
+                    }
+                }
+            }
+            worst
+        };
+        let rest = sample(&paths(&h, &e)[0], n, Some(200.0 / f64::from(2 * n)));
+        let base = worst(render(&h), deform(&h, &s, &rest));
+        pose(&h, &b, 30.0);
+        let bent = worst(render(&h), deform(&h, &s, &rest));
+        println!("case09b {q}: gradient neighbour residual rest {base}, bent {bent} levels at 80 px/field");
+        assert!(bent <= base + 2);
+    }
+}
+#[test]
+fn case18_recompute_square_expectation() {
+    for (q, n) in [("low", 4u32), ("medium", 8), ("high", 16), ("highest", 32)] {
+        let h = tint(fixture(), "#2050A0FF");
+        let e =
+            ok(&h, "element.create", json!({"type":"drawing","name":"Expectation square"}))["elementIds"][0].clone();
+        ok(
+            &h,
+            "draw.rectangle.add",
+            json!({"elementId":e,"frame":1,"from":{"x":-75,"y":-75},"to":{"x":75,"y":75},"layer":"new"}),
+        );
+        ok(
+            &h,
+            "colour.paint.apply",
+            json!({"drawingId":drawing(&h,&e),"points":[{"x":0,"y":0}],"colourId":colour(&h)}),
+        );
+        rig(&h, &e, q);
+        let p = tt_render::skin::decode_skin(&payload(&h, &e)).unwrap();
+        let vs: Vec<Point> = p
+            .records
+            .iter()
+            .flat_map(|r| match r {
+                Record::Solid { vertices, .. } => vertices
+                    .iter()
+                    .filter(|v| v.flags & VERTEX_STROKE == 0)
+                    .map(|v| [f64::from(v.x), f64::from(v.y)])
+                    .collect::<Vec<_>>(),
+                _ => vec![],
+            })
+            .collect();
+        let cell = 150.0 / f64::from(2 * n);
+        let mut missing = 0;
+        for i in 0..=2 * n {
+            for j in 0..=2 * n {
+                let p = [-75.0 + f64::from(i) * cell, -75.0 + f64::from(j) * cell];
+                if !vs.iter().any(|v| (v[0] - p[0]).hypot(v[1] - p[1]) < 1e-3) {
+                    missing += 1;
+                }
+            }
+        }
+        // F-141 defines this particular expectation as linear side t=k/n,
+        // not the parameter of the source stroke's cubic representation.
+        let corners = [[-75.0, -75.0], [75.0, -75.0], [75.0, 75.0], [-75.0, 75.0]];
+        for (i, a) in corners.iter().enumerate() {
+            let b = corners[(i + 1) % 4];
+            for k in 0..n {
+                let t = f64::from(k) / f64::from(n);
+                let p = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+                assert!(vs.iter().any(|v| (v[0] - p[0]).hypot(v[1] - p[1]) < 1e-3));
+            }
+        }
+        assert!(vs.iter().all(|v| v[0].abs() <= 75.001 && v[1].abs() <= 75.001));
+        assert_eq!(missing, 0);
+        println!(
+            "case18 {q}: {} fill vertices, {} required grid points, all F-141 linear side samples present",
+            vs.len(),
+            (2 * n + 1).pow(2)
+        );
+    }
+}

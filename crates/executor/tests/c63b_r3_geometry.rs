@@ -36,7 +36,7 @@ fn run(
     let n = if quality == "medium" { 8 } else { 32 };
     let rs = rings(&h, &e, &s, n);
     let img = render(&h);
-    let result = check(&img, &rs, None, angle >= 130.0);
+    let result = check(&img, &rs, None, false);
     println!(
         "{kind} {quality} angle {angle} joint {joint} stretch {stretch}: inside/outside/wrong/channel/distance {result:?}"
     );
@@ -70,7 +70,20 @@ fn case01_bar_polygon_and_dense_chord_error() {
             sum_error = sum_error.max((q[0] - 480.0 - 80.0 * ex[0]).hypot(q[1] - 270.0 + 80.0 * ex[1]));
         }
         assert!(sum_error < 1e-7, "independent sum error {sum_error}");
-        let dense = deform(&h, &s, &sample(&path, 300, None));
+        let mut dense_rest = vec![];
+        for i in 0..300 {
+            dense_rest.push([-300.0 + 2.0 * f64::from(i), -30.0]);
+        }
+        for i in 0..30 {
+            dense_rest.push([300.0, -30.0 + 2.0 * f64::from(i)]);
+        }
+        for i in 0..300 {
+            dense_rest.push([300.0 - 2.0 * f64::from(i), 30.0]);
+        }
+        for i in 0..30 {
+            dense_rest.push([-300.0, 30.0 - 2.0 * f64::from(i)]);
+        }
+        let dense = deform(&h, &s, &dense_rest);
         let mut haus = dense.iter().map(|p| distance(&rs, *p)).fold(0.0, f64::max);
         for (i, a) in rs.iter().enumerate() {
             let b = rs[(i + 1) % rs.len()];
@@ -138,7 +151,9 @@ fn case06_two_fills_painter_order() {
     let rs = rings(&h, &e, &s, 32);
     let refp = deform(&h, &s, &[[0.0, 50.0]])[0];
     let idx = (refp[1] as usize * img.w + refp[0] as usize) * 4;
-    let expected = &img.px[idx..idx + 3];
+    // The sample document active Night Ink swatch is #101010FF.
+    let expected: &[u8] = &[16, 16, 16];
+    assert_eq!(&img.px[idx..idx + 3], expected);
     assert_ne!(expected, &[32, 80, 160]);
     let ps: Vec<_> = (-12..=12).flat_map(|x| [-10.0, 0.0, 10.0].map(move |y| [f64::from(x) * 10.0, y])).collect();
     let mut judged = 0;
