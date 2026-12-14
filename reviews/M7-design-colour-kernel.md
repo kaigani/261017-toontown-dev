@@ -366,15 +366,22 @@ and, for a bound, `limit`, `maximum` and `actual`:
 - **Stored form.** A texture is stored as a PNG in the project's blob store: compressed, at most 256 MB a file. It is
   decoded only to draw it.
 - **The final renderer.** Decoded textures are held only during one render, in `draw_render::Builder`'s texture map,
-  keyed by entry path. A decoded texture is at most 4,096 × 4,096 × 4 bytes (64 MB) under the intake bound. The map
-  gains a byte bound of 256 MB per render: past it, the least recently used decoded texture is dropped and decoded
-  again if a later object needs it. Everything is dropped when the render ends.
+  keyed by entry path; a texture used by many objects is decoded once. A decoded texture is at most 4,096 × 4,096 × 4
+  bytes (64 MB) under the intake bound.
+- **Correction made while building (not a stop, F-69).** The LRU eviction first proposed here cannot work: the renderer
+  rasterises after the last item, and every image paint holds its pixels until then, so a dropped map entry frees
+  nothing and a second decode would hold the bytes twice. The bound is therefore on what one render holds: at most
+  **1 GiB** of decoded textures (`MAX_HELD_TEXTURE_BYTES`, sixteen textures at the 4,096 side). Past it the render is
+  refused with `limit.exceeded` (`limit`, `held`, `next`), never drawn from a reduced image, so the final renderer
+  stays the reference picture. Bitmap nodes keep M3's own bound and are not counted. Everything is dropped when the
+  render ends.
 - **The window's draw** (TTRD kind 3 bitmap records and texture slots) holds textures in the GPU texture cache of the
   canvas back ends. Design note 3 states that cache's bound and eviction, and G-7 (a): a texture past the device's
   largest texture side (read from the device) is drawn downscaled in the view, with the tolerance stated in its
   row; the final renderer uses the full image.
-- **A test** renders a frame using five 4,096-square textures, with the bound lowered through the test hook. Eviction
-  happens, the pixels equal those of an unbounded render, and the held bytes never pass the bound.
+- **A test** renders five 4,096-square textures with the bound lowered through the test hook
+  (`hooks::set_held_texture_bound`): at exactly the five textures' bytes the picture equals the unbounded render, and
+  one byte less refuses with `limit.exceeded` and nothing drawn.
 
 ## 7. Enablement and prechecks
 
@@ -401,6 +408,14 @@ c41 availability matrix gains the C7.1 rows:
   - The canvas scene's colour table gains the same entries (the recovery value or the grey) for every unknown colour
     a drawing in the answer uses.
   - Gradient and texture recovery copies are drawn as their copy (a texture copy whose image is gone is grey).
+- **As built.** `draw_render::recovered` resolves a copy from the walked drawing's **own** recovery list (10 §4.11:
+  it holds every colour the drawing uses), so the final renderer and the canvas read the same copy. The canvas
+  table adds the solid copies of the drawings it shows (`canvas::recovered_colours`); gradient and texture copies
+  are in the drawing's payload, which the same walk builds.
+- **The window part (C7.1b).** A solid slot whose id the table lacks is drawn grey by both back ends. That comes
+  with a reload of a drawing whose solid slots the table no longer holds: today only drawings with gradient or
+  texture slots reload when the palette stamp changes, and a swatch converted from solid to a gradient would
+  otherwise show grey until the drawing changes.
 - **The search rule.** Before the change, every reviewer test naming `render.colourMissing`, `colourMissing` or the
   missing-colour fixtures is run. Any golden that changes is named with its reason and changed-pixel count in the
   handoff. The canvas corpus is checked for missing colours (none expected).

@@ -1215,7 +1215,8 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
             entries.extend(entry(&id, "staticOver", 1.0, None, aids.light_table_shade.stat, false));
         }
     }
-    let (colours, palette_stamp) = colours_of(doc, None);
+    let (mut colours, palette_stamp) = colours_of(doc, None);
+    recovered_colours(doc, &entries, None, &mut colours);
     Ok(Scene {
         scene_form: SCENE_FORM.to_owned(),
         document_rev: doc.document_rev(),
@@ -1278,6 +1279,39 @@ fn colours_of(
     }
     // Within 2^53, so it crosses JSON as an exact number.
     (colours, stamp & ((1 << 53) - 1))
+}
+
+/// Entries for the colours no palette defines that the shown drawings' recovery lists hold, as the final renderer
+/// draws them (M7 design note 1 §8, `draw_render::recovered`): a solid copy's value in the style `styles` gives its
+/// palette, else its first value. A colour without a copy has no entry, and the window draws its solid slots in the
+/// fallback grey; a gradient or texture copy is in the drawing's payload.
+fn recovered_colours(
+    doc: &Document,
+    entries: &[SceneEntry],
+    styles: Option<&std::collections::BTreeMap<Id, Id>>,
+    colours: &mut std::collections::BTreeMap<String, [u8; 4]>,
+) {
+    let mut defined: Option<std::collections::BTreeSet<&str>> = None;
+    for e in entries {
+        let Some(d) = Id::parse(&e.drawing_id).ok().and_then(|id| doc.drawing(&id)) else { continue };
+        for r in d.colour_recovery() {
+            let colour = r.colour_id.as_str();
+            if colours.contains_key(colour) {
+                continue;
+            }
+            let defined = defined.get_or_insert_with(|| {
+                doc.palettes().flat_map(|p| p.swatches().iter().map(|s| s.colour_id().as_str())).collect()
+            });
+            if defined.contains(colour) {
+                continue;
+            }
+            let found =
+                crate::commands::draw_render::recovered(doc, d, colour, |p| styles.and_then(|m| m.get(p).cloned()));
+            if let Some((_, tt_model::entities::palette::SwatchValue::Solid(c))) = found {
+                colours.insert(colour.to_owned(), c.rgba.channels());
+            }
+        }
+    }
 }
 
 /// The opacity of an unselected occurrence when box highlighting is off (SI-153).
@@ -1536,6 +1570,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         staging.furniture = Some(f);
     }
     out.staging = Some(staging);
+    recovered_colours(doc, &out.entries, styles.as_ref(), &mut out.colours);
     Ok(out)
 }
 

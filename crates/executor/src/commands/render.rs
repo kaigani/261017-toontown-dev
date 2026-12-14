@@ -880,7 +880,7 @@ fn drawing_space(cx: &mut Cx, p: &FrameParams, doc: &Document, frame: u32) -> Re
         crate::planar::drawing_zones(&cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
     let mut builder =
         super::draw_render::Builder::in_drawing_units(doc, blobs, styles, u64::from(w) * u64::from(h) / 1024);
-    builder.nodes(d.nodes(), &zones)?;
+    builder.drawing(d, &zones)?;
     let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
     let warnings = std::mem::take(&mut builder.warnings);
     let pixels = rasterise(&Scene { width: w, height: h, background: bg, items }, &|| false)?;
@@ -936,7 +936,7 @@ pub(crate) fn xsheet_pixels(
         observe_cancel()?;
         let zones: std::collections::BTreeMap<String, crate::planar::LayerZones> =
             crate::planar::drawing_zones(cache, d)?.into_iter().map(|lz| (lz.layer.id.clone(), lz)).collect();
-        builder.nodes(d.nodes(), &zones)?;
+        builder.drawing(d, &zones)?;
     }
     let items = vec![tt_render::Item::Layer { transform: d2p, items: builder.take_items() }];
     let warnings = std::mem::take(&mut builder.warnings);

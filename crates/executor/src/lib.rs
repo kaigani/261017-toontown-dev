@@ -1460,6 +1460,19 @@ pub mod hooks {
         THUMBNAIL_DELAY_MS.store(ms, Ordering::Release);
     }
 
+    static HELD_TEXTURES: AtomicU64 = AtomicU64::new(0);
+
+    /// The decoded-texture bytes one render may hold, from now on (0: the product's 1 GiB; M7 design note 1 §6.1):
+    /// the test of the bound renders full-size textures against a small bound.
+    pub fn set_held_texture_bound(bytes: u64) {
+        HELD_TEXTURES.store(bytes, Ordering::Release);
+    }
+
+    pub(crate) fn held_texture_bound() -> Option<usize> {
+        let b = HELD_TEXTURES.load(Ordering::Acquire);
+        (b > 0).then(|| usize::try_from(b).unwrap_or(usize::MAX))
+    }
+
     static THUMBNAIL_BOUND: AtomicU64 = AtomicU64::new(0);
 
     /// The thumbnail cache's bound in bytes from now on (0: the product's; E-56's test of the bound).

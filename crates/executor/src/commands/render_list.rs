@@ -502,7 +502,7 @@ pub(crate) fn items(
                 if en.skin.is_some() {
                     b.tags = Some(Vec::new());
                 }
-                b.nodes(d.nodes(), &zones)?;
+                b.drawing(d, &zones)?;
                 let items = b.take_items();
                 let tags = b.tags.take().unwrap_or_default();
                 if items.is_empty() {
@@ -528,7 +528,7 @@ pub(crate) fn items(
                         if g.too_large().is_some() {
                             // Past the bound: its items went into the geometry, so walk the drawing again (once; the
                             // kept geometry says so from now on), and draw it undeformed with the warning.
-                            b.nodes(d.nodes(), &zones)?;
+                            b.drawing(d, &zones)?;
                             let items = b.take_items();
                             undeformed(&mut b, en.id.as_str(), g.too_large());
                             out.push(Item::Layer { transform: m.0, items });
