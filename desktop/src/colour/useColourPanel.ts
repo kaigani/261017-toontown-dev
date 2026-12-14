@@ -56,7 +56,8 @@ export function useColourPanel(): ColourPanelState {
   // Whether the shown palette held a texture at its last read: then the next read asks for thumbnails.
   const textures = useRef(false);
 
-  const query = useCallback(
+  // Named `run` so each read is a literal call site the parity gate reads (D-35).
+  const run = useCallback(
     async (command: string, params: Record<string, unknown>): Promise<unknown> => {
       const env = await engine.run(command, params).done;
       return env.status === 'ok' ? env.result : undefined;
@@ -70,17 +71,17 @@ export function useColourPanel(): ColourPanelState {
         const live = gates[kind]();
         switch (kind) {
           case 'palettes': {
-            const v = parsePaletteList(await query('colour.palette.list', {}));
+            const v = parsePaletteList(await run('colour.palette.list', {}));
             if (live()) setPalettes(v);
             return;
           }
           case 'current': {
-            const v = parseCurrent(await query('colour.current.get', {}));
+            const v = parseCurrent(await run('colour.current.get', {}));
             if (live()) setCurrent(v);
             return;
           }
           case 'sceneStyles': {
-            const v = parseSceneStyles(await query('colour.sceneStyles.get', {}));
+            const v = parseSceneStyles(await run('colour.sceneStyles.get', {}));
             if (live()) setSceneStyles(v);
             return;
           }
@@ -88,7 +89,7 @@ export function useColourPanel(): ColourPanelState {
             // The current palette's id comes from its own read when none is known yet.
             let id = shown.current;
             if (id === null) {
-              const list = parsePaletteList(await query('colour.palette.list', {}));
+              const list = parsePaletteList(await run('colour.palette.list', {}));
               id = list?.currentPaletteId ?? null;
             }
             if (id === null) {
@@ -96,7 +97,7 @@ export function useColourPanel(): ColourPanelState {
               return;
             }
             const ask = (thumbnails: boolean) =>
-              query('colour.palette.get', {
+              run('colour.palette.get', {
                 paletteId: id,
                 ...(thumbnails ? { thumbnails: true, thumbnailSize: THUMBNAIL_SIZE } : {}),
               });
@@ -111,7 +112,7 @@ export function useColourPanel(): ColourPanelState {
         }
       });
     },
-    [gates, queues, query],
+    [gates, queues, run],
   );
 
   const reader = useRef(read);

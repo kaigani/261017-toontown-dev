@@ -4,6 +4,7 @@
 // commands that would discard the open project apply the unsaved-changes rule (01 §3.5); jobs show a progress window
 // with Cancel (`job.cancel`); a long action shows Cancel for its request (request cancellation, ADR-0020 decision 8),
 // which never cancels a job.
+import { colourFlow } from '../colour/colourFlows';
 import type { Envelope } from '../ipc';
 import type { ShellServices } from '../state/context';
 import type { AppState } from '../state/types';
@@ -324,6 +325,9 @@ export function makeActions(
         command === 'view.transform.reset' ||
         command === 'view.rotation.set' ||
         command === 'view.pan.set');
+    // The colour commands that collect a value first (M7 design note 3 §3.4).
+    const colour = colourFlow(command, p, { services, dialogs, messages, run, sendTyped });
+    if (colour) return colour;
     if (generic && actedSurface() === 'functionEditor') return plotView(command, p);
     if (
       generic &&

@@ -71,6 +71,66 @@ const SESSIONS = {
 
 /** A host whose answers show every conditional part of a surface: an agent connected, history entries, a recovery
  *  entry, keymap bindings that can clash. */
+const COLOUR_LIST = {
+  palettes: [
+    {
+      id: 'pal_1',
+      name: 'Main',
+      hidden: false,
+      styles: [
+        { id: 'sty_day', name: 'Day' },
+        { id: 'sty_night', name: 'Night' },
+      ],
+      swatchCount: 3,
+    },
+    {
+      id: 'pal_2',
+      name: 'Effects',
+      hidden: false,
+      styles: [{ id: 'sty_fx', name: 'Default' }],
+      swatchCount: 0,
+    },
+  ],
+  currentPaletteId: 'pal_1',
+};
+const COLOUR_PALETTE = {
+  id: 'pal_1',
+  name: 'Main',
+  styles: COLOUR_LIST.palettes[0]?.styles ?? [],
+  swatches: [
+    {
+      colourId: 'col_skin',
+      name: 'Skin',
+      kind: 'solid',
+      deformable: false,
+      values: { sty_day: { rgba: '#F2D3B4FF' } },
+    },
+    {
+      colourId: 'col_sky',
+      name: 'Sky',
+      kind: 'linearGradient',
+      deformable: false,
+      values: {
+        sty_day: {
+          stops: [
+            { position: 0, rgba: '#FFFFFFFF' },
+            { position: 1, rgba: '#0000FFFF' },
+          ],
+        },
+      },
+    },
+    {
+      colourId: 'col_wood',
+      name: 'Wood',
+      kind: 'texture',
+      deformable: false,
+      values: { sty_day: { image: 'img_1', tile: true, width: 4, height: 4 } },
+      thumbnail: 'iVBORw0KGgo=',
+    },
+  ],
+  hidden: false,
+};
+
 function host(project: boolean): ScriptedHost {
   return createScriptedHost({
     'app.state.get': () => ok(project ? PROJECT_STATE : NO_PROJECT_STATE),
@@ -159,6 +219,14 @@ function host(project: boolean): ScriptedHost {
         ],
       }),
     'anim.camera.current.get': () => ok({ cameraId: 'cam_1' }),
+    // The Colour panel (M7 C7.1b, design note 3 §3): two palettes, the current one with a solid, a gradient and a texture.
+    'colour.palette.list': () => ok(COLOUR_LIST),
+    'colour.palette.get': () => ok(COLOUR_PALETTE),
+    'colour.current.get': () =>
+      ok({ paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day', swatch: null }),
+    'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
+    'colour.missing.list': () =>
+      ok({ missing: [{ colourId: 'col_gone', drawingIds: ['dr_1'], recoverable: true }] }),
     // The toolbar customisation sheet (M4 C4.4a): the main toolbar's items and the items it allows.
     'window.toolbar.list': () =>
       ok([
@@ -1520,6 +1588,49 @@ async function surfaces(): Promise<Surface[]> {
       throw new Error('no recording options yet');
   });
   out.push(await settled('float:motionRecording', document.body));
+  cleanup();
+
+  // M7 C7.1b (design note 3 §3): the Colour panel in a floating window, its context menu, and the dialogs of the
+  // colour commands that collect a value first (§3.4).
+  const colour = host(true);
+  mark(colour);
+  mount(colour, 'colour');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="colour.swatch.col_wood"]')) throw new Error('no swatches yet');
+  });
+  out.push(await settled('float:colour', document.body));
+  const openColourMenu = async () => {
+    act(() => {
+      document.querySelector<HTMLElement>('[data-tt-id="colour.menuButton"]')?.click();
+    });
+    return screen.findByRole('menu');
+  };
+  mark(colour);
+  out.push(await settled('colourContextMenu', await openColourMenu()));
+  // Each item that opens a dialog: the dialog as it settles.
+  const colourDialogs: [string, string][] = [
+    ['newPalette', 'New Palette'],
+    ['renamePalette', 'Rename Palette'],
+    ['renameStyle', 'Rename Style'],
+    ['exportPalette', 'Export Palette'],
+    ['replaceUses', 'Replace Uses of a Colour'],
+    ['missing', 'Missing Colours'],
+  ];
+  for (const [item, title] of colourDialogs) {
+    if (!screen.queryByRole('menu')) await openColourMenu();
+    mark(colour);
+    act(() => {
+      document.querySelector<HTMLElement>(`[data-tt-id="colour.contextMenu.${item}"]`)?.click();
+    });
+    const dialog = await screen.findByRole('dialog', { name: title });
+    out.push(await settled(`dialog:${title}`, dialog));
+    act(() => {
+      dialog.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+    });
+    await waitFor(() => {
+      if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+    });
+  }
   cleanup();
   return out;
 }

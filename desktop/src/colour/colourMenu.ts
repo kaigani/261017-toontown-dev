@@ -16,37 +16,37 @@ export function colourMenu(
       label: 'Colour',
       items: [
         {
-          id: 'colour.menu.addColour',
+          id: 'addColour',
           label: 'Add Colour',
           command: 'colour.swatch.create',
           params: { ...p, kind: 'solid' },
         },
         {
-          id: 'colour.menu.addTexture',
+          id: 'addTexture',
           label: 'Add Texture…',
           command: 'colour.swatch.create',
           params: { ...p, kind: 'texture' },
         },
         {
-          id: 'colour.menu.editColour',
+          id: 'editColour',
           label: 'Edit Colour…',
           command: 'colour.editor.open',
           params: colourId ? { colourId } : {},
         },
         {
-          id: 'colour.menu.deleteColour',
+          id: 'deleteColour',
           label: 'Delete Colour',
           command: 'colour.swatch.delete',
           params: colourId ? { colourId } : {},
         },
         {
-          id: 'colour.menu.replaceUses',
+          id: 'replaceUses',
           label: 'Replace Uses of This Colour With…',
           command: 'colour.recolour.apply',
           params: colourId ? { fromColourId: colourId } : {},
         },
         {
-          id: 'colour.menu.showNames',
+          id: 'showNames',
           label: 'Show Colour Names',
           command: 'colour.swatchNames.set',
           params: {},
@@ -56,39 +56,39 @@ export function colourMenu(
     {
       label: 'Palette',
       items: [
-        { id: 'colour.menu.newPalette', label: 'New Palette…', command: 'colour.palette.create', params: {} },
+        { id: 'newPalette', label: 'New Palette…', command: 'colour.palette.create', params: {} },
         {
-          id: 'colour.menu.duplicatePalette',
+          id: 'duplicatePalette',
           label: 'Duplicate Palette',
           command: 'colour.palette.duplicate',
           params: p,
         },
         {
-          id: 'colour.menu.renamePalette',
+          id: 'renamePalette',
           label: 'Rename Palette…',
           command: 'colour.palette.rename',
           params: p,
         },
         {
-          id: 'colour.menu.deletePalette',
+          id: 'deletePalette',
           label: 'Delete Palette…',
           command: 'colour.palette.delete',
           params: p,
         },
         {
-          id: 'colour.menu.importPalette',
+          id: 'importPalette',
           label: 'Import Palette…',
           command: 'colour.palette.import',
           params: {},
         },
         {
-          id: 'colour.menu.exportPalette',
+          id: 'exportPalette',
           label: 'Export Palette…',
           command: 'colour.palette.export',
           params: {},
         },
         {
-          id: 'colour.menu.autoUpdate',
+          id: 'autoUpdate',
           label: 'Auto Colour Update',
           command: 'colour.autoColourUpdate.set',
           params: {},
@@ -99,31 +99,31 @@ export function colourMenu(
       label: 'Style',
       items: [
         {
-          id: 'colour.menu.duplicateStyle',
+          id: 'duplicateStyle',
           label: 'Duplicate Style',
           command: 'colour.style.duplicate',
           params: { ...p, ...(styleId ? { styleId } : {}) },
         },
         {
-          id: 'colour.menu.renameStyle',
+          id: 'renameStyle',
           label: 'Rename Style…',
           command: 'colour.style.rename',
           params: { ...p, ...(styleId ? { styleId } : {}) },
         },
         {
-          id: 'colour.menu.deleteStyle',
+          id: 'deleteStyle',
           label: 'Delete Style',
           command: 'colour.style.delete',
           params: { ...p, ...(styleId ? { styleId } : {}) },
         },
         {
-          id: 'colour.menu.tintOffset',
+          id: 'tintOffset',
           label: 'Tint Offset…',
           command: 'colour.tintDialog.open',
           params: { mode: 'offset' },
         },
         {
-          id: 'colour.menu.tintBlend',
+          id: 'tintBlend',
           label: 'Tint Blend…',
           command: 'colour.tintDialog.open',
           params: { mode: 'blend' },
@@ -134,13 +134,13 @@ export function colourMenu(
       label: 'Missing colours',
       items: [
         {
-          id: 'colour.menu.missing',
+          id: 'missing',
           label: 'List Missing Colours',
           command: 'colour.missing.list',
           params: {},
         },
         {
-          id: 'colour.menu.recover',
+          id: 'recover',
           label: 'Recover Colours',
           command: 'colour.recovery.run',
           params: { all: true },

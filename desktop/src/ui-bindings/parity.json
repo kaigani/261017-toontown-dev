@@ -104,7 +104,15 @@
     "float:properties:bone",
     "float:properties:skeleton",
     "float:properties:motionPoint",
-    "float:motionRecording"
+    "float:motionRecording",
+    "float:colour",
+    "colourContextMenu",
+    "dialog:New Palette",
+    "dialog:Rename Palette",
+    "dialog:Rename Style",
+    "dialog:Export Palette",
+    "dialog:Replace Uses of a Colour",
+    "dialog:Missing Colours"
   ],
   "dom": [
     {
@@ -139,6 +147,179 @@
       "commands": [
         "agent.session.disconnect"
       ]
+    },
+    {
+      "id": "colour.contextMenu.addColour",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colour.contextMenu.addTexture",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "texture"
+      }
+    },
+    {
+      "id": "colour.contextMenu.autoUpdate",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.autoColourUpdate.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.contextMenu.deleteColour",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.swatch.delete"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.contextMenu.deletePalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.delete"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.contextMenu.deleteStyle",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.style.delete"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicatePalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.duplicate"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.contextMenu.duplicateStyle",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.style.duplicate"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.contextMenu.editColour",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.editor.open"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.contextMenu.exportPalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.export"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.contextMenu.importPalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.import"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.contextMenu.missing",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.missing.list"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.contextMenu.newPalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.contextMenu.recover",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.recovery.run"
+      ],
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "id": "colour.contextMenu.renamePalette",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.palette.rename"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.contextMenu.renameStyle",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.style.rename"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.contextMenu.replaceUses",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.recolour.apply"
+      ],
+      "params": {
+        "fromColourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.contextMenu.showNames",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.swatchNames.set"
+      ],
+      "params": {}
     },
     {
       "id": "confirmSheet.accept",
@@ -251,6 +432,13 @@
       ]
     },
     {
+      "id": "colour.export.submit",
+      "surface": "dialog:Export Palette",
+      "commands": [
+        "colour.palette.export"
+      ]
+    },
+    {
       "id": "timelineExtendChildren.submit",
       "surface": "dialog:Extend Children Exposure",
       "commands": [
@@ -276,6 +464,20 @@
       "surface": "dialog:Marker Colour",
       "commands": [
         "element.colour.set"
+      ]
+    },
+    {
+      "id": "colour.missing.submit",
+      "surface": "dialog:Missing Colours",
+      "commands": [
+        "colour.recovery.run"
+      ]
+    },
+    {
+      "id": "colour.newPalette.submit",
+      "surface": "dialog:New Palette",
+      "commands": [
+        "colour.palette.create"
       ]
     },
     {
@@ -348,10 +550,31 @@
       ]
     },
     {
+      "id": "colour.renamePalette.submit",
+      "surface": "dialog:Rename Palette",
+      "commands": [
+        "colour.palette.rename"
+      ]
+    },
+    {
+      "id": "colour.renameStyle.submit",
+      "surface": "dialog:Rename Style",
+      "commands": [
+        "colour.style.rename"
+      ]
+    },
+    {
       "id": "workspaceRename.submit",
       "surface": "dialog:Rename Workspace",
       "commands": [
         "workspace.rename"
+      ]
+    },
+    {
+      "id": "colour.replace.submit",
+      "surface": "dialog:Replace Uses of a Colour",
+      "commands": [
+        "colour.recolour.apply"
       ]
     },
     {
@@ -803,6 +1026,142 @@
         ],
         "from": 1,
         "to": 4
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "surface": "float:colour",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "surface": "float:colour",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "texture"
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "surface": "float:colour",
+      "commands": [
+        "colour.swatch.delete"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "surface": "float:colour",
+      "commands": [
+        "colour.editor.open"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.palette",
+      "surface": "float:colour",
+      "commands": [
+        "colour.palette.select"
+      ]
+    },
+    {
+      "id": "colour.palette.pal_1",
+      "surface": "float:colour",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.palette.pal_2",
+      "surface": "float:colour",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_2"
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "surface": "float:colour",
+      "commands": [
+        "colour.swatchNames.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.style",
+      "surface": "float:colour",
+      "commands": [
+        "colour.style.select"
+      ]
+    },
+    {
+      "id": "colour.style.sty_day",
+      "surface": "float:colour",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.style.sty_night",
+      "surface": "float:colour",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_night"
+      }
+    },
+    {
+      "id": "colour.swatch.col_skin",
+      "surface": "float:colour",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.swatch.col_sky",
+      "surface": "float:colour",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_sky"
+      }
+    },
+    {
+      "id": "colour.swatch.col_wood",
+      "surface": "float:colour",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_wood"
       }
     },
     {
@@ -4716,6 +5075,7 @@
         "colour.swatch.create"
       ],
       "params": {
+        "paletteId": "pal_1",
         "kind": "solid"
       }
     },
@@ -4726,6 +5086,7 @@
         "colour.swatch.create"
       ],
       "params": {
+        "paletteId": "pal_1",
         "kind": "texture"
       }
     },
@@ -4735,7 +5096,9 @@
       "commands": [
         "colour.swatch.delete"
       ],
-      "params": {}
+      "params": {
+        "colourId": "col_skin"
+      }
     },
     {
       "id": "colour.editColour",
@@ -4743,7 +5106,9 @@
       "commands": [
         "colour.editor.open"
       ],
-      "params": {}
+      "params": {
+        "colourId": "col_skin"
+      }
     },
     {
       "id": "colour.palette",
@@ -4751,6 +5116,26 @@
       "commands": [
         "colour.palette.select"
       ]
+    },
+    {
+      "id": "colour.palette.pal_1",
+      "surface": "main",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.palette.pal_2",
+      "surface": "main",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_2"
+      }
     },
     {
       "id": "colour.showNames",
@@ -4766,6 +5151,58 @@
       "commands": [
         "colour.style.select"
       ]
+    },
+    {
+      "id": "colour.style.sty_day",
+      "surface": "main",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.style.sty_night",
+      "surface": "main",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_night"
+      }
+    },
+    {
+      "id": "colour.swatch.col_skin",
+      "surface": "main",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.swatch.col_sky",
+      "surface": "main",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_sky"
+      }
+    },
+    {
+      "id": "colour.swatch.col_wood",
+      "surface": "main",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_wood"
+      }
     },
     {
       "id": "drawingTools.brush",
@@ -11807,6 +12244,16 @@
   ],
   "guiOnly": [
     {
+      "id": "colour.contextMenu.tintBlend",
+      "surface": "colourContextMenu",
+      "reason": "placeholder"
+    },
+    {
+      "id": "colour.contextMenu.tintOffset",
+      "surface": "colourContextMenu",
+      "reason": "placeholder"
+    },
+    {
       "id": "about.cancel",
       "surface": "dialog:About Toontown",
       "reason": "dismiss"
@@ -12132,6 +12579,31 @@
       "reason": "typing"
     },
     {
+      "id": "colour.export.all",
+      "surface": "dialog:Export Palette",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.export.cancel",
+      "surface": "dialog:Export Palette",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.export.none",
+      "surface": "dialog:Export Palette",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.export.pal_1",
+      "surface": "dialog:Export Palette",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.export.pal_2",
+      "surface": "dialog:Export Palette",
+      "reason": "typing"
+    },
+    {
       "id": "timelineExtendChildren.cancel",
       "surface": "dialog:Extend Children Exposure",
       "reason": "dismiss"
@@ -12194,6 +12666,21 @@
     {
       "id": "timelineMarkerColour.value",
       "surface": "dialog:Marker Colour",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.missing.cancel",
+      "surface": "dialog:Missing Colours",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.newPalette.cancel",
+      "surface": "dialog:New Palette",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.newPalette.value",
+      "surface": "dialog:New Palette",
       "reason": "typing"
     },
     {
@@ -12407,6 +12894,26 @@
       "reason": "typing"
     },
     {
+      "id": "colour.renamePalette.cancel",
+      "surface": "dialog:Rename Palette",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.renamePalette.value",
+      "surface": "dialog:Rename Palette",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.renameStyle.cancel",
+      "surface": "dialog:Rename Style",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.renameStyle.value",
+      "surface": "dialog:Rename Style",
+      "reason": "typing"
+    },
+    {
       "id": "workspaceRename.cancel",
       "surface": "dialog:Rename Workspace",
       "reason": "dismiss"
@@ -12414,6 +12921,16 @@
     {
       "id": "workspaceRename.name",
       "surface": "dialog:Rename Workspace",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.replace.cancel",
+      "surface": "dialog:Replace Uses of a Colour",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.replace.to",
+      "surface": "dialog:Replace Uses of a Colour",
       "reason": "typing"
     },
     {
@@ -12564,6 +13081,11 @@
     {
       "id": "cells.showPreview",
       "surface": "float:cells",
+      "reason": "disclose"
+    },
+    {
+      "id": "colour.menuButton",
+      "surface": "float:colour",
       "reason": "disclose"
     },
     {
@@ -28646,6 +29168,20 @@
       "commands": [
         "anim.function.key.duplicate"
       ]
+    },
+    {
+      "id": "colour:swatchRecolour",
+      "surface": "colour",
+      "commands": [
+        "colour.selection.apply"
+      ]
+    },
+    {
+      "id": "colour:swatchMove",
+      "surface": "colour",
+      "commands": [
+        "colour.swatch.move"
+      ]
     }
   ],
   "callSites": [
@@ -28918,6 +29454,10 @@
       "file": "desktop/src/xsheet/ExposureSheetPanel.tsx"
     },
     {
+      "command": "colour.current.get",
+      "file": "desktop/src/colour/useColourPanel.ts"
+    },
+    {
       "command": "colour.current.set",
       "file": "desktop/src/colour/ColourPanel.tsx"
     },
@@ -28928,6 +29468,34 @@
     {
       "command": "colour.gapClosing.get",
       "file": "desktop/src/panels/ToolOptionsPage.tsx"
+    },
+    {
+      "command": "colour.missing.list",
+      "file": "desktop/src/colour/colourFlows.tsx"
+    },
+    {
+      "command": "colour.palette.get",
+      "file": "desktop/src/colour/colourFlows.tsx"
+    },
+    {
+      "command": "colour.palette.get",
+      "file": "desktop/src/colour/useColourPanel.ts"
+    },
+    {
+      "command": "colour.palette.list",
+      "file": "desktop/src/colour/colourFlows.tsx"
+    },
+    {
+      "command": "colour.palette.list",
+      "file": "desktop/src/colour/useColourPanel.ts"
+    },
+    {
+      "command": "colour.recovery.run",
+      "file": "desktop/src/colour/colourDialogs.tsx"
+    },
+    {
+      "command": "colour.sceneStyles.get",
+      "file": "desktop/src/colour/useColourPanel.ts"
     },
     {
       "command": "colour.selection.apply",
@@ -29632,12 +30200,20 @@
       "query": "timeline.transferOptions.get"
     },
     {
+      "surface": "dialog:Export Palette",
+      "query": "colour.palette.list"
+    },
+    {
       "surface": "dialog:Help",
       "query": "ui.help.get"
     },
     {
       "surface": "dialog:Marker Colour",
       "query": "element.get"
+    },
+    {
+      "surface": "dialog:Missing Colours",
+      "query": "colour.missing.list"
     },
     {
       "surface": "dialog:Open Backup",
@@ -29666,6 +30242,22 @@
     {
       "surface": "dialog:Project Properties",
       "query": "project.properties.get"
+    },
+    {
+      "surface": "dialog:Rename Palette",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "dialog:Rename Style",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "dialog:Replace Uses of a Colour",
+      "query": "colour.palette.get"
+    },
+    {
+      "surface": "dialog:Replace Uses of a Colour",
+      "query": "colour.palette.list"
     },
     {
       "surface": "dialog:Update Element Note",
@@ -29810,6 +30402,82 @@
     {
       "surface": "float:cells",
       "query": "xsheet.exposures.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "float:colour",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "colour.current.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "colour.palette.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "colour.palette.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "colour.sceneStyles.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "float:colour",
+      "query": "workspace.list"
     },
     {
       "surface": "float:functionEditor",
@@ -31137,6 +31805,10 @@
     },
     {
       "surface": "loadReport",
+      "query": "colour.palette.get"
+    },
+    {
+      "surface": "loadReport",
       "query": "colour.palette.list"
     },
     {
@@ -31254,6 +31926,10 @@
     {
       "surface": "main",
       "query": "colour.gapClosing.get"
+    },
+    {
+      "surface": "main",
+      "query": "colour.palette.get"
     },
     {
       "surface": "main",
@@ -31426,6 +32102,10 @@
     {
       "surface": "startScreen",
       "query": "colour.gapClosing.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "colour.palette.get"
     },
     {
       "surface": "startScreen",
@@ -32739,6 +33419,12 @@
       ]
     },
     {
+      "command": "colour.deletePalette",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
+      ]
+    },
+    {
       "command": "colour.editColour",
       "files": [
         "desktop/src/colour/ColourPanel.tsx"
@@ -32749,6 +33435,36 @@
       "files": [
         "desktop/src/colour/ColourPanel.tsx",
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.export",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.export.all",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.export.none",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.exporting",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
+      ]
+    },
+    {
+      "command": "colour.fileExists",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
       ]
     },
     {
@@ -32764,123 +33480,9 @@
       ]
     },
     {
-      "command": "colour.menu.addColour",
+      "command": "colour.import",
       "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.addTexture",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.autoUpdate",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.deleteColour",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.deletePalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.deleteStyle",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.duplicatePalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.duplicateStyle",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.editColour",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.exportPalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.importPalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.missing",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.newPalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.recover",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.renamePalette",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.renameStyle",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.replaceUses",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.showNames",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.tintBlend",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
-      ]
-    },
-    {
-      "command": "colour.menu.tintOffset",
-      "files": [
-        "desktop/src/colour/colourMenu.ts"
+        "desktop/src/colour/colourFlows.tsx"
       ]
     },
     {
@@ -32890,9 +33492,29 @@
       ]
     },
     {
+      "command": "colour.missing",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
       "command": "colour.missing.list",
       "files": [
+        "desktop/src/colour/colourDialogs.tsx",
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.missing.none",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.newPalette",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
       ]
     },
     {
@@ -32911,12 +33533,14 @@
     {
       "command": "colour.palette.create",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
       "command": "colour.palette.delete",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
@@ -32929,30 +33553,36 @@
     {
       "command": "colour.palette.export",
       "files": [
+        "desktop/src/colour/colourDialogs.tsx",
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
       "command": "colour.palette.get",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/useColourPanel.ts"
       ]
     },
     {
       "command": "colour.palette.import",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
       "command": "colour.palette.list",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/useColourPanel.ts"
       ]
     },
     {
       "command": "colour.palette.rename",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
@@ -32965,13 +33595,34 @@
     {
       "command": "colour.recolour.apply",
       "files": [
+        "desktop/src/colour/colourDialogs.tsx",
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
     {
       "command": "colour.recovery.run",
       "files": [
+        "desktop/src/colour/colourDialogs.tsx",
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.replace",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.replace.refusal",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
+      ]
+    },
+    {
+      "command": "colour.replace.to",
+      "files": [
+        "desktop/src/colour/colourDialogs.tsx"
       ]
     },
     {
@@ -33026,6 +33677,7 @@
     {
       "command": "colour.style.rename",
       "files": [
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
@@ -33046,6 +33698,7 @@
       "command": "colour.swatch.create",
       "files": [
         "desktop/src/colour/ColourPanel.tsx",
+        "desktop/src/colour/colourFlows.tsx",
         "desktop/src/colour/colourMenu.ts"
       ]
     },
@@ -36621,6 +37274,12 @@
       "command": "toolOptions.thicknessSource",
       "files": [
         "desktop/src/panels/ToolOptionsPage.tsx"
+      ]
+    },
+    {
+      "command": "tt.colour.textureFolder",
+      "files": [
+        "desktop/src/colour/colourFlows.tsx"
       ]
     },
     {

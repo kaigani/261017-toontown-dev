@@ -19,7 +19,11 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -94,7 +98,11 @@
         "anim.tool.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/shell/Toolbars.tsx"],
         "anim.view.get": ["desktop/src/panels/ViewChrome.tsx"],
         "app.state.get": ["desktop/src/canvas/CanvasView.tsx", "desktop/src/state/store.ts"],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -578,7 +586,11 @@
           "desktop/src/timeline/TimelinePanel.tsx",
           "desktop/src/xsheet/ExposureSheetPanel.tsx"
         ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.gapClosing.get": ["desktop/src/panels/ToolOptionsPage.tsx"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -1061,6 +1073,63 @@
         "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
         "workspace.get": ["desktop/src/state/store.ts"],
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:colour": {
+      "description": "the Colour panel in a floating window (03 §2; M7 C7.1b, design note 3 §3): the palette list, the current palette with its swatches, the current colour and the scene's styles, and the store's slices",
+      "reads": {
+        "agent.server.status": [
+          "desktop/src/panels/ActivityPanel.tsx",
+          "desktop/src/prefs/AgentAccessPage.tsx",
+          "desktop/src/shell/ConfirmationSheet.tsx",
+          "desktop/src/state/store.ts"
+        ],
+        "colour.current.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "edit.history.get": ["desktop/src/state/store.ts"],
+        "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
+        "prefs.list": ["desktop/src/state/store.ts"],
+        "project.presets.list": ["desktop/src/state/store.ts"],
+        "project.recovery.list": ["desktop/src/state/store.ts"],
+        "ui.statusBar.get": ["desktop/src/state/store.ts"],
+        "ui.theme.list": ["desktop/src/state/store.ts"],
+        "ui.tips.list": ["desktop/src/state/store.ts"],
+        "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
+        "workspace.get": ["desktop/src/state/store.ts"],
+        "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "dialog:Rename Palette": {
+      "description": "the Rename Palette dialog (03 §3.3; M7 C7.1b), from the Colour panel's menu: the palette list for the current name",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Rename Style": {
+      "description": "the Rename Style dialog (03 §4.3; M7 C7.1b), from the Colour panel's menu: the palette list for the style's current name",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Export Palette": {
+      "description": "the Export Palette chooser (03 §3.7; M7 C7.1b), from the Colour panel's menu: the palette list it offers",
+      "reads": {
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Replace Uses of a Colour": {
+      "description": "the Replace Uses dialog (03 §16.3; M7 C7.1b), from the Colour panel's menu: the current palette's swatches to pick from",
+      "reads": {
+        "colour.palette.get": ["desktop/src/colour/colourFlows.tsx"],
+        "colour.palette.list": ["desktop/src/colour/colourFlows.tsx"]
+      }
+    },
+    "dialog:Missing Colours": {
+      "description": "the Missing Colours dialog (03 §16.3; M7 C7.1b), from the Colour panel's menu: the colours drawings use that no palette holds",
+      "reads": {
+        "colour.missing.list": ["desktop/src/colour/colourFlows.tsx"]
       }
     }
   },
