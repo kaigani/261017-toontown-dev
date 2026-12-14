@@ -900,8 +900,8 @@ struct ColourPreview {
     value: Value,
 }
 
-/// The relay's checked text: the request as it is sent on, or `arg.invalid`.
-fn colour_preview_text(json: &str) -> Result<String, String> {
+/// The relay's checked request and its text as it is sent on, or `arg.invalid`.
+fn colour_preview_checked(json: &str) -> Result<(String, ColourPreview), String> {
     let refuse = |message: String, details: Value| {
         error_json(&tt_engine::ErrorInfo { code: "arg.invalid".into(), message, details })
     };
@@ -923,7 +923,8 @@ fn colour_preview_text(json: &str) -> Result<String, String> {
             ));
         }
     }
-    to_wire_json(&p).map_err(|e| error_json(&e))
+    let text = to_wire_json(&p).map_err(|e| error_json(&e))?;
+    Ok((text, p))
 }
 
 /// The colour editor's preview relay (M7 design note 3 §2, §4.2; ruling G-5's reduced form): the editor's pending
@@ -936,8 +937,32 @@ fn colour_preview_text(json: &str) -> Result<String, String> {
 #[tauri::command]
 pub fn colour_preview(app: AppHandle, json: String) -> Result<Response, String> {
     use tauri::Emitter;
-    let text = colour_preview_text(&json)?;
+    let (text, p) = colour_preview_checked(&json)?;
+    // The editor window's host share: a preview it leaves when it goes is cleared everywhere.
+    crate::colour_editor::relayed(&p.colour_id, &p.style_id, &p.value);
     app.emit(COLOUR_PREVIEW_EVENT, text).map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
+/// The colour editor's target as the kernel last told it (`shell.colourEditor`; M7 design note 3 §4.1):
+/// `{paletteId, colourId, styleId}`, or `null` when the editor is closed. The editor window reads it once it has
+/// subscribed to the engine events, so a re-target between its opening and its subscription is not lost.
+///
+/// # Errors
+/// Never in practice (the answer's serialisation).
+#[tauri::command]
+pub fn colour_editor_target() -> Result<Response, String> {
+    respond(&crate::colour_editor::target())
+}
+
+/// The editor window committed or dropped its pending value and relayed `null` after `{open: false}`: the host closes
+/// the window, unless the editor was opened again meanwhile (design note 3 §4.2).
+///
+/// # Errors
+/// Never in practice (the answer's serialisation).
+#[tauri::command]
+pub fn colour_editor_done(app: AppHandle) -> Result<Response, String> {
+    crate::colour_editor::done(&app);
     respond(&json!({}))
 }
 
@@ -1210,6 +1235,11 @@ mod tests {
             .err()
             .and_then(|e| serde_json::from_str::<Value>(e).ok())
             .and_then(|v| v["code"].as_str().map(str::to_owned))
+    }
+
+    /// The relay's checked text: the request as it is sent on, or `arg.invalid`.
+    fn colour_preview_text(json: &str) -> Result<String, String> {
+        colour_preview_checked(json).map(|(text, _)| text)
     }
 
     /// M7 design note 3 §2: the colour preview relay sends a well-formed request on unchanged, and refuses a malformed

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions of the main window and of the floating-panel windows (float-*; the same set, no wider: ruling O-2). App commands need no plugin permission; only core event listening is granted.",
-  "windows": ["main", "float-*"],
+  "description": "Permissions of the main window, of the floating-panel windows (float-*) and of the colour editor window (colour-editor; M7 design note 3 §4.1): the same set, no wider (ruling O-2). App commands need no plugin permission; only core event listening is granted.",
+  "windows": ["main", "float-*", "colour-editor"],
   "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
 }

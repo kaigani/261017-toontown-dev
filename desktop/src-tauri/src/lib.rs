@@ -14,6 +14,7 @@
 pub mod attached;
 pub mod bindings;
 pub mod capture;
+pub mod colour_editor;
 pub mod degrade_hook;
 pub mod delay_hooks;
 pub mod diagnostics;
@@ -86,6 +87,8 @@ command_registry![
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
+    ipc::colour_editor_target,
+    ipc::colour_editor_done,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -124,6 +127,8 @@ command_registry![
     ipc::record_dots,
     ipc::motion_points,
     ipc::colour_preview,
+    ipc::colour_editor_target,
+    ipc::colour_editor_done,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -368,7 +373,10 @@ mod tests {
                 "record_dots",
                 "motion_points",
                 // M7 C7.1b (design note 3 §2): the colour editor's preview relay to every window.
-                "colour_preview"
+                "colour_preview",
+                // M7 C7.1b (design note 3 §4.1): the colour editor window's target and its close.
+                "colour_editor_target",
+                "colour_editor_done"
             ]
         );
         for path in COMMANDS {
@@ -429,6 +437,8 @@ mod tests {
             "record_dots",
             "motion_points",
             "colour_preview",
+            "colour_editor_target",
+            "colour_editor_done",
         ];
         assert_eq!(&names[..product.len()], product);
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));

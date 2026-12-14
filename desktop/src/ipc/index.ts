@@ -5,6 +5,7 @@ import { createTauriTransport, isTauriRuntime } from './tauriTransport';
 
 export { createHostApi, HostError, MENU_COMMAND_EVENT, toHostError, type HostApi } from './hostApi';
 export {
+  colourEditorTargetOf,
   createEngineApi,
   ENGINE_EVENT,
   GENERATION_EVENT,
@@ -14,6 +15,7 @@ export {
   paramProblems,
   type AgentContextMenu,
   type AgentInput,
+  type ColourEditorTarget,
   type CommandFailure,
   type EngineApi,
   type EngineEvent,

@@ -14,6 +14,7 @@ import { LoadReportWindow } from './shell/LoadReportWindow';
 import { ConfirmationSheet } from './shell/ConfirmationSheet';
 import { panelTitle } from './panels/catalogue';
 import { PanelBody } from './panels/PanelBody';
+import { ColourEditor } from './colour/ColourEditor';
 import { PreferencesDialog } from './prefs/PreferencesDialog';
 import { ActionsProvider } from './shell/actions';
 import { useActions } from './shell/actionsApi';
@@ -61,7 +62,11 @@ const CanvasSpike = __TT_M0_DIAGNOSTICS__
 /** Start-up runs once per application, even when React mounts the shell twice (development). */
 const startupDone = { value: false };
 
-export function App({ floatPanel }: { floatPanel?: string } = {}) {
+/** A window other than the main window and the floats: the colour editor (`?surface=colourEditor`; M7 design note 3
+ *  §4.1). */
+export type Surface = 'colourEditor';
+
+export function App({ floatPanel, surface }: { floatPanel?: string; surface?: Surface } = {}) {
   const host = useHost();
   const [spike, setSpike] = useState<SpikeMode | null>(null);
   useEffect(() => {
@@ -105,12 +110,12 @@ export function App({ floatPanel }: { floatPanel?: string } = {}) {
   }
   return (
     <ShellProvider services={services}>
-      <Shell floatPanel={floatPanel} />
+      <Shell floatPanel={floatPanel} surface={surface} />
     </ShellProvider>
   );
 }
 
-function Shell({ floatPanel }: { floatPanel?: string | undefined }) {
+function Shell({ floatPanel, surface }: { floatPanel?: string | undefined; surface?: Surface | undefined }) {
   const services = useShell();
   const tips = useSlice('tips') as readonly Tip[] | undefined;
   const suppressed = useMemo(
@@ -120,18 +125,76 @@ function Shell({ floatPanel }: { floatPanel?: string | undefined }) {
   return (
     <MessageHost engine={services.engine} suppressed={suppressed}>
       <DialogHost>
-        <ShellWithActions floatPanel={floatPanel} />
+        <ShellWithActions floatPanel={floatPanel} surface={surface} />
       </DialogHost>
     </MessageHost>
   );
 }
 
-function ShellWithActions({ floatPanel }: { floatPanel?: string | undefined }) {
+function ShellWithActions({
+  floatPanel,
+  surface,
+}: {
+  floatPanel?: string | undefined;
+  surface?: Surface | undefined;
+}) {
   const services = useShell();
   return (
     <ActionsProvider services={services}>
-      {floatPanel ? <FloatWindow panelId={floatPanel} /> : <Window />}
+      {surface === 'colourEditor' ? (
+        <ColourEditorWindow />
+      ) : floatPanel ? (
+        <FloatWindow panelId={floatPanel} />
+      ) : (
+        <Window />
+      )}
     </ActionsProvider>
+  );
+}
+
+/**
+ * A window beside the main one (a float, the colour editor): the shared mirror store, shortcuts, sensors, UI tree and
+ * theme, under the window tree node `nodeId`, titled `title`.
+ */
+function useSubWindow(nodeId: string, title: string) {
+  const host = useHost();
+  const services = useShell();
+  const actions = useActions();
+  const prefsSlice = useSlice('prefs') as readonly PrefEntry[] | undefined;
+  const themesSlice = useSlice('themes') as readonly Theme[] | undefined;
+  const keymapSlice = useSlice('keymap') as readonly Binding[] | undefined;
+  const prefs = prefsSlice ?? [];
+  const themes = useMemo(() => themesSlice ?? [], [themesSlice]);
+  const keymap = useMemo(() => keymapSlice ?? [], [keymapSlice]);
+  useEngineMirror(services, false);
+  useEngineStatusMirror(host);
+  useShortcuts(services, actions, keymap, isMac());
+  useTextFocusReport(services);
+  useActedSurface(useStoreValue(focusedPanel));
+  usePageReady(services);
+  useNoBrowserMenus();
+  const node = useCallback((): UiNode => ({ role: 'window', id: nodeId, label: title }), [nodeId, title]);
+  useTreeReporter(services, node);
+  const themeId = prefs.find((p) => p.key === 'interface.theme')?.value;
+  useEffect(() => {
+    applyTheme(typeof themeId === 'string' ? themeId : 'system', themes);
+  }, [themeId, themes]);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+}
+
+/** The colour editor's own window (03 §6.3: floating and modeless; M7 design note 3 §4.1). The host opens and closes it
+ *  as the kernel's editor state says; the body owns the pending value. */
+function ColourEditorWindow() {
+  useRenderProbe('ColourEditorWindow');
+  useSubWindow('colour-editor', 'Colour Editor');
+  return (
+    <div className="float-window colour-editor-window" data-tt-role="group" data-tt-id="colourEditorWindow">
+      <div className="float-body">
+        <ColourEditor />
+      </div>
+    </div>
   );
 }
 
@@ -141,38 +204,12 @@ function ShellWithActions({ floatPanel }: { floatPanel?: string | undefined }) {
  * into `window.panel.set`; nothing here owns state.
  */
 function FloatWindow({ panelId }: { panelId: string }) {
-  const host = useHost();
-  const services = useShell();
   const actions = useActions();
   // Each slice read narrowly (ruling E-84 item 3): a playback frame renders nothing of the float's shell.
   useRenderProbe('FloatWindow');
-  const prefsSlice = useSlice('prefs') as readonly PrefEntry[] | undefined;
-  const themesSlice = useSlice('themes') as readonly Theme[] | undefined;
-  const keymapSlice = useSlice('keymap') as readonly Binding[] | undefined;
-  const prefs = prefsSlice ?? [];
-  const themes = useMemo(() => themesSlice ?? [], [themesSlice]);
-  const keymap = useMemo(() => keymapSlice ?? [], [keymapSlice]);
   // The window's title: the panel's, with the current scene for the Exposure Sheet (04 line 805; E-82 item 6).
   const title = panelTitle(panelId, useStoreValue(sceneName));
-  useEngineMirror(services, false);
-  useEngineStatusMirror(host);
-  useShortcuts(services, actions, keymap, isMac());
-  useTextFocusReport(services);
-  useActedSurface(useStoreValue(focusedPanel));
-  usePageReady(services);
-  useNoBrowserMenus();
-  const node = useCallback(
-    (): UiNode => ({ role: 'window', id: `float-${panelId}`, label: title }),
-    [panelId, title],
-  );
-  useTreeReporter(services, node);
-  const themeId = prefs.find((p) => p.key === 'interface.theme')?.value;
-  useEffect(() => {
-    applyTheme(typeof themeId === 'string' ? themeId : 'system', themes);
-  }, [themeId, themes]);
-  useEffect(() => {
-    document.title = title;
-  }, [title]);
+  useSubWindow(`float-${panelId}`, title);
   return (
     <div className="float-window" data-tt-role="group" data-tt-id={`float.${panelId}`}>
       <div

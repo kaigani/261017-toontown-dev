@@ -112,7 +112,8 @@
     "dialog:Rename Style",
     "dialog:Export Palette",
     "dialog:Replace Uses of a Colour",
-    "dialog:Missing Colours"
+    "dialog:Missing Colours",
+    "colourEditor"
   ],
   "dom": [
     {
@@ -320,6 +321,74 @@
         "colour.swatchNames.set"
       ],
       "params": {}
+    },
+    {
+      "id": "colourEditor.cancel",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.editor.close"
+      ]
+    },
+    {
+      "id": "colourEditor.deformable",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.kind",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.kind.linearGradient",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "kind": "linearGradient"
+      }
+    },
+    {
+      "id": "colourEditor.kind.radialGradient",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "kind": "radialGradient"
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_skin",
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.ok",
+      "surface": "colourEditor",
+      "commands": [
+        "colour.editor.close"
+      ]
     },
     {
       "id": "confirmSheet.accept",
@@ -12252,6 +12321,76 @@
       "id": "colour.contextMenu.tintOffset",
       "surface": "colourContextMenu",
       "reason": "placeholder"
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.h",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "surface": "colourEditor",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.slider",
+      "surface": "colourEditor",
+      "reason": "typing"
     },
     {
       "id": "about.cancel",
@@ -29462,8 +29601,20 @@
       "file": "desktop/src/colour/ColourPanel.tsx"
     },
     {
+      "command": "colour.editor.close",
+      "file": "desktop/src-tauri/src/colour_editor.rs"
+    },
+    {
+      "command": "colour.editor.close",
+      "file": "desktop/src/colour/ColourEditor.tsx"
+    },
+    {
       "command": "colour.editor.open",
       "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
+      "command": "colour.editor.open",
+      "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
       "command": "colour.gapClosing.get",
@@ -29502,8 +29653,20 @@
       "file": "desktop/src/colour/ColourPanel.tsx"
     },
     {
+      "command": "colour.swatch.get",
+      "file": "desktop/src/colour/useColourEditor.ts"
+    },
+    {
       "command": "colour.swatch.move",
       "file": "desktop/src/colour/ColourPanel.tsx"
+    },
+    {
+      "command": "colour.swatch.set",
+      "file": "desktop/src/colour/ColourEditor.tsx"
+    },
+    {
+      "command": "colour.swatch.set",
+      "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
       "command": "doc.loadReport.get",
@@ -30162,6 +30325,70 @@
     {
       "surface": "agentPopover",
       "query": "agent.activity.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "colour.swatch.get"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "colourEditor",
+      "query": "workspace.list"
     },
     {
       "surface": "confirmSheet",
@@ -33069,6 +33296,7 @@
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourEditor.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
         "desktop/src/panels/ElementPage.tsx",
@@ -33431,10 +33659,24 @@
       ]
     },
     {
+      "command": "colour.editor.close",
+      "files": [
+        "desktop/src-tauri/src/colour_editor.rs",
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
       "command": "colour.editor.open",
       "files": [
         "desktop/src/colour/ColourPanel.tsx",
-        "desktop/src/colour/colourMenu.ts"
+        "desktop/src/colour/colourMenu.ts",
+        "desktop/src/colour/useColourEditor.ts"
+      ]
+    },
+    {
+      "command": "colour.editorFailed",
+      "files": [
+        "desktop/src-tauri/src/colour_editor.rs"
       ]
     },
     {
@@ -33527,6 +33769,7 @@
       "command": "colour.palette.changed",
       "files": [
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
       ]
     },
@@ -33628,7 +33871,8 @@
     {
       "command": "colour.sceneStyle.changed",
       "files": [
-        "desktop/src/colour/colourModel.ts"
+        "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourEditor.ts"
       ]
     },
     {
@@ -33659,6 +33903,7 @@
       "command": "colour.style.changed",
       "files": [
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
       ]
     },
@@ -33691,6 +33936,7 @@
       "command": "colour.swatch.changed",
       "files": [
         "desktop/src/colour/colourModel.ts",
+        "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
       ]
     },
@@ -33710,9 +33956,22 @@
       ]
     },
     {
+      "command": "colour.swatch.get",
+      "files": [
+        "desktop/src/colour/useColourEditor.ts"
+      ]
+    },
+    {
       "command": "colour.swatch.move",
       "files": [
         "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.swatch.set",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx",
+        "desktop/src/colour/useColourEditor.ts"
       ]
     },
     {
@@ -33732,6 +33991,90 @@
       "command": "colour.tintDialog.open",
       "files": [
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colourEditor.area",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.axis",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.cancel",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.deformable",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.field.a",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.kind",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.line",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.model",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.name",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.newChip",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.ok",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.previousChip",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.slider",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.stops",
+      "files": [
+        "desktop/src/colour/ColourEditor.tsx"
       ]
     },
     {
@@ -35879,6 +36222,13 @@
       "files": [
         "desktop/src-tauri/src/shell.rs",
         "desktop/src/prefs/AgentAccessPage.tsx"
+      ]
+    },
+    {
+      "command": "shell.colourEditor",
+      "files": [
+        "desktop/src-tauri/src/shell.rs",
+        "desktop/src/colour/useColourEditor.ts"
       ]
     },
     {

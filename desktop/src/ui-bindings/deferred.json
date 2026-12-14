@@ -1,11 +1,6 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
-    "colour.editor.close": {
-      "owner": "M7 C7.1",
-      "section": "03 §6.3 (Live editing and undo)",
-      "location": "the colour editor's close button"
-    },
     "colour.fillMapping.get": {
       "owner": "M7 C7.1",
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
@@ -21,20 +16,10 @@
       "section": "03 §2.2 (Contents)",
       "location": "Colour panel: the style selector"
     },
-    "colour.swatch.get": {
-      "owner": "M7 C7.1",
-      "section": "03 §6.2 (Controls), §6.6 (Texture properties)",
-      "location": "the colour editor and the texture properties"
-    },
     "colour.swatch.list": {
       "owner": "M7 C7.1",
       "section": "03 §2.3 (Swatch list behaviour)",
       "location": "Colour panel: the swatch list"
-    },
-    "colour.swatch.set": {
-      "owner": "M7 C7.1",
-      "section": "03 §5.3 (Edit Colour), §6.3 (Live editing and undo)",
-      "location": "the colour editor and the texture properties"
     },
     "colour.tintBlend.apply": {
       "owner": "M7 C7.1",

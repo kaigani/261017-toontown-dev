@@ -227,6 +227,13 @@ function host(project: boolean): ScriptedHost {
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
     'colour.missing.list': () =>
       ok({ missing: [{ colourId: 'col_gone', drawingIds: ['dr_1'], recoverable: true }] }),
+    'colour.swatch.get': () =>
+      ok({
+        paletteId: 'pal_1',
+        index: 0,
+        swatch: COLOUR_PALETTE.swatches[0],
+        resolved: { rgba: '#F2D3B4FF' },
+      }),
     // The toolbar customisation sheet (M4 C4.4a): the main toolbar's items and the items it allows.
     'window.toolbar.list': () =>
       ok([
@@ -337,10 +344,10 @@ const TOOL_OPTIONS: Record<string, Record<string, unknown>> = {
   },
 };
 
-function mount(h: ScriptedHost, floatPanel?: string) {
+function mount(h: ScriptedHost, floatPanel?: string, surface?: 'colourEditor') {
   render(
     <HostProvider api={createHostApi(h)}>
-      <App {...(floatPanel ? { floatPanel } : {})} />
+      <App {...(floatPanel ? { floatPanel } : {})} {...(surface ? { surface } : {})} />
     </HostProvider>,
   );
 }
@@ -1631,6 +1638,21 @@ async function surfaces(): Promise<Surface[]> {
       if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
     });
   }
+  cleanup();
+
+  // M7 C7.1b (design note 3 §4): the colour editor's own window, on the current colour.
+  const colourEditor = host(true);
+  colourEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day' };
+  mark(colourEditor);
+  mount(colourEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (
+      (document.querySelector('[data-tt-id="colourEditor.name"]') as HTMLInputElement | null)?.value !==
+      'Skin'
+    )
+      throw new Error('the editor has not read its swatch');
+  });
+  out.push(await settled('colourEditor', document.body));
   cleanup();
   return out;
 }

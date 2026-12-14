@@ -150,6 +150,12 @@ export interface EngineApi {
   colourPreview?(preview: ColourPreview): Promise<void>;
   /** The relay's messages (`colour-preview`), from this window's editor or another's. */
   onColourPreview?(handler: (preview: ColourPreview) => void): Promise<Unlisten>;
+  /** The colour editor's target as the kernel last told the host (`colour_editor_target`; design note 3 §4.1), or
+   *  `null` when the editor is closed: the editor window reads it once it has subscribed. */
+  colourEditorTarget?(): Promise<ColourEditorTarget | null>;
+  /** The editor window committed or dropped its value after `{open: false}` and relayed `null`: the host closes it
+   *  (`colour_editor_done`), unless the editor was opened again meanwhile. */
+  colourEditorDone?(): Promise<void>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -358,6 +364,23 @@ export interface ColourPreview {
   value: Record<string, unknown> | null;
 }
 
+/** The swatch the colour editor edits, in the style it edits (`shell.colourEditor`, `colour_editor_target`). */
+export interface ColourEditorTarget {
+  paletteId: string;
+  colourId: string;
+  styleId: string;
+}
+
+/** A target from the host's answer or a notice's payload, or `null`. */
+export function colourEditorTargetOf(v: unknown): ColourEditorTarget | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const o = v as Record<string, unknown>;
+  const [p, c, s] = [o['paletteId'], o['colourId'], o['styleId']];
+  return typeof p === 'string' && typeof c === 'string' && typeof s === 'string'
+    ? { paletteId: p, colourId: c, styleId: s }
+    : null;
+}
+
 export interface AgentInput {
   requestId: number;
   viewId: string;
@@ -540,6 +563,12 @@ export function createEngineApi(transport: HostTransport): EngineApi {
           // A malformed message can only come from a version mismatch; it is dropped (the committed value is drawn).
         }
       });
+    },
+    async colourEditorTarget() {
+      return colourEditorTargetOf(decode(await invoke('colour_editor_target', {})));
+    },
+    async colourEditorDone() {
+      await invoke('colour_editor_done', {});
     },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);

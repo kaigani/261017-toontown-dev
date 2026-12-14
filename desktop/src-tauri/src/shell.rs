@@ -135,6 +135,8 @@ pub fn start_event_pump(app: &AppHandle) {
                     let (a, p) = (app.clone(), e.payload.clone());
                     let _ = app.run_on_main_thread(move || apply_window(&a, &p));
                 }
+                // M7 design note 3 §4.1: the colour editor's window follows the kernel's editor state.
+                "shell.colourEditor" => crate::colour_editor::on_notice(&app, &e.payload),
                 "shell.raiseAll" => {
                     let a = app.clone();
                     let _ = app.run_on_main_thread(move || raise_all(&a));
@@ -246,6 +248,10 @@ fn apply_agent_server(app: &AppHandle, enabled: bool) {
 pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
     if window.label().starts_with(crate::floats::PREFIX) {
         crate::floats::on_window_event(window, event);
+        return;
+    }
+    if window.label() == crate::colour_editor::LABEL {
+        crate::colour_editor::on_window_event(window, event);
         return;
     }
     if window.label() != "main" {
