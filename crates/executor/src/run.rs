@@ -1376,6 +1376,9 @@ impl Core {
                 let payload = crate::commands::colour_swatch::current_changed_payload(&s.app);
                 s.emit("colour.current.changed", payload);
             }
+            // Ruling G-5 condition 3: the colour editor's target, its style or its palette deleted by anyone closes
+            // the editor; the window drops its pending edit and says why.
+            crate::commands::colour_ui::repair(s, &doc);
         }
         // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
         crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());

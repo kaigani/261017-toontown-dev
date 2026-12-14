@@ -389,6 +389,9 @@ impl ExecutorHandle {
         // The playback rate chosen at the last run (09 line 161; SI-209).
         session.timeline.playback.rate =
             commands::playback::rate_of(session.env.settings.last_used.get(commands::playback::RATE_SETTING));
+        // Swatch names shown or chips only, as at the last run (03 §5.6).
+        session.colour_ui.names_visible =
+            commands::colour_ui::names_of(session.env.settings.last_used.get(commands::colour_ui::NAMES_SETTING));
         // The saved agent policy defaults and limits (`agent.policy.defaults.set`; C14-R1-06).
         if let Some(saved) = session.env.pref("agent.policy.defaults")
             && let Ok(limits) = serde_json::from_value::<agents::Limits>(saved)

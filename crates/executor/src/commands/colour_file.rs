@@ -1,0 +1,637 @@
+//! The palette exchange file (03 §3.6, §12; M7 C7.1a, design note 1 §6): `colour.palette.export` and
+//! `colour.palette.import`.
+//!
+//! The file is an archive in the project package's container form (`mimetype` first and stored, `palettes.json`
+//! deflated, `textures/<name>.png` stored) or, on import only, a bare JSON manifest. The reader is the project
+//! container's, with its limits and path rules; on top of it every hostile input of ruling G-9 is refused with a
+//! declared code before anything is staged, so an import is never partial.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::Cursor;
+use std::path::{Path, PathBuf};
+
+use indexmap::IndexMap;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
+use tt_colour::value::{self as cv, PaletteIn};
+use tt_model::document::EntryKey;
+use tt_model::entities::palette::SwatchValue;
+use tt_model::{Id, ObjectType};
+use tt_persist::zip::{self as pz, Method};
+use tt_registry::{CommandError, command};
+
+use super::colour_model::{self as m, invalid_value, palette_ref};
+use super::colour_swatch::{self as sw, set_current};
+use super::draw::{err, op};
+use crate::cx::Cx;
+
+/// The archive's media type (03 §12.1).
+pub(crate) const MIMETYPE: &str = "application/x-animpal+zip";
+/// The manifest's `format`.
+pub(crate) const FORMAT: &str = "animpal";
+/// The newest `formatVersion` read and the one written.
+pub(crate) const FORMAT_VERSION: u64 = 1;
+/// The largest `palettes.json` read, in bytes.
+pub(crate) const MAX_MANIFEST_BYTES: u64 = 64 << 20;
+/// The most entries an archive may declare: the manifest, the mimetype and one texture per swatch value at most.
+pub(crate) const MAX_ENTRIES: usize = 70_000;
+/// The most bytes an archive's entries may declare in all (a decompression bound).
+pub(crate) const MAX_TOTAL_BYTES: u64 = 4 << 30;
+/// The value given a texture the file names but lacks (03 §3.6 item 3: "Deleted texture", mid-grey).
+pub(crate) const PLACEHOLDER_GREY: [u8; 4] = [0x80, 0x80, 0x80, 0xFF];
+
+fn invalid_file(message: impl Into<String>, details: Value) -> CommandError {
+    err("colour.invalidFile", message, details)
+}
+
+/// A container refusal of the project reader, as `colour.invalidFile` with its reason.
+fn container_error(path: &Path, e: &tt_model::error::ModelError) -> CommandError {
+    invalid_file(
+        format!("`{}` is not a readable palette file: {}", path.display(), e.message()),
+        json!({ "path": path.to_string_lossy(), "reason": e.details().get("reason").cloned().unwrap_or(Value::Null),
+                "entry": e.details().get("entry").cloned().unwrap_or(Value::Null) }),
+    )
+}
+
+// ----- colour.palette.export ----------------------------------------------------------------------------------------
+
+/// `colour.palette.export` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ExportParams {
+    /// The palettes, in the order written.
+    #[schemars(length(max = 1024))]
+    palette_ids: Vec<String>,
+    /// The file (`.animpal` is added when the name has no extension).
+    #[schemars(length(min = 1, max = 4096))]
+    path: String,
+    /// Replace an existing file.
+    #[serde(default)]
+    overwrite: bool,
+}
+
+/// `{path, paletteCount, textureCount}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ExportResult {
+    /// The file written.
+    path: String,
+    /// Palettes written.
+    palette_count: u32,
+    /// Texture images written.
+    texture_count: u32,
+}
+
+/// A palette as the exchange object of 03 §12.3 (no stored-form members).
+pub(crate) fn exchange_object(p: &tt_model::entities::palette::Palette) -> Value {
+    let styles: Vec<Value> = p.styles().iter().map(|s| json!({ "id": s.id().as_str(), "name": s.name() })).collect();
+    let swatches: Vec<Value> = p
+        .swatches()
+        .iter()
+        .map(|s| {
+            let values: Map<String, Value> =
+                s.values().iter().map(|(k, v)| (k.as_str().to_owned(), cv::value_json(v))).collect();
+            json!({ "colourId": s.colour_id().as_str(), "name": s.name(), "kind": cv::kind_name(*s.kind()),
+                    "deformable": s.deformable(), "values": values })
+        })
+        .collect();
+    json!({ "id": p.id().as_str(), "name": p.name(), "styles": styles, "swatches": swatches })
+}
+
+fn export_path(cx: &Cx, given: &str) -> Result<PathBuf, CommandError> {
+    if given.trim().is_empty() {
+        return Err(err("colour.invalidPath", "the export path is empty", json!({ "pointer": "/path" })));
+    }
+    let mut p = crate::persistence::path_param(cx, given, "/path")?;
+    if p.extension().is_none() {
+        p.set_extension("animpal");
+    }
+    let parent_ok = p.parent().is_some_and(Path::is_dir);
+    if !parent_ok || p.file_name().is_none() || p.is_dir() {
+        return Err(err(
+            "colour.invalidPath",
+            format!("`{}` is not a file in an existing folder", p.display()),
+            json!({ "pointer": "/path", "path": p.to_string_lossy() }),
+        ));
+    }
+    Ok(p)
+}
+
+#[command(
+    id = "colour.palette.export",
+    kind = action,
+    label = "Export Palette",
+    scopes = [ui, files_write],
+    needs_project,
+    example(title = "Write Main to a palette file", params = r#"{"paletteIds": ["palette:\"Main\""], "path": "/tmp/main.animpal", "overwrite": true}"#),
+    gui = "Colour panel menu: Export Palette… (M7 C7.1)",
+)]
+pub(crate) fn colour_palette_export(cx: &mut Cx, p: ExportParams) -> Result<ExportResult, CommandError> {
+    if p.palette_ids.is_empty() {
+        return Err(err("colour.nothingToExport", "give at least one palette", json!({ "pointer": "/paletteIds" })));
+    }
+    let mut ids: Vec<Id> = Vec::new();
+    for (i, r) in p.palette_ids.iter().enumerate() {
+        let id = palette_ref(cx, r, &format!("/paletteIds/{i}"))?;
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    let doc = cx.document()?.clone();
+    let mut palettes = Vec::new();
+    let mut textures: BTreeSet<String> = BTreeSet::new();
+    for (i, id) in ids.iter().enumerate() {
+        let pal = m::editable(&doc, id, &format!("/paletteIds/{i}"))?;
+        for s in pal.swatches() {
+            for v in s.values().values() {
+                if let SwatchValue::Texture(t) = v {
+                    textures.insert(t.image.clone());
+                }
+            }
+        }
+        palettes.push(exchange_object(pal));
+    }
+    let path = export_path(cx, &p.path)?;
+    if path.exists() && !p.overwrite {
+        return Err(err(
+            "colour.fileExists",
+            format!("`{}` exists", path.display()),
+            json!({ "pointer": "/path", "path": path.to_string_lossy() }),
+        )
+        .hint("pass overwrite: true to replace it"));
+    }
+    let text = |k: &str| cx.pref(k).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
+    let manifest = json!({
+        "format": FORMAT, "formatVersion": FORMAT_VERSION, "author": text("user.name"),
+        "copyright": text("user.copyright"), "palettes": palettes,
+    });
+    let write_failed = |why: String| {
+        err(
+            "colour.writeFailed",
+            format!("`{}` cannot be written: {why}", path.display()),
+            json!({ "pointer": "/path" }),
+        )
+    };
+    let mut z = pz::ZipWriter::new(Cursor::new(Vec::new()));
+    z.add_bytes("mimetype", MIMETYPE.as_bytes(), Method::Stored).map_err(|e| write_failed(e.to_string()))?;
+    let body = serde_json::to_vec_pretty(&manifest).map_err(|e| write_failed(e.to_string()))?;
+    z.add_bytes("palettes.json", &body, Method::Deflate).map_err(|e| write_failed(e.to_string()))?;
+    let mut written = 0u32;
+    {
+        let project = cx.project()?;
+        for t in &textures {
+            // A texture the project lacks is left out; the reader gives it the placeholder (03 §3.6 item 3).
+            if let Ok(bytes) = project.store.blobs.read(t, super::colour_texture::MAX_FILE_BYTES) {
+                z.add_bytes(t, &bytes, Method::Stored).map_err(|e| write_failed(e.to_string()))?;
+                written = written.saturating_add(1);
+            }
+        }
+    }
+    let bytes = z.finish().map_err(|e| write_failed(e.to_string()))?.into_inner();
+    tt_persist::fsx::write_atomic(&path, &bytes, |e, _, what| {
+        tt_model::error::ModelError::new("colour.writeFailed", format!("{what}: {e}"))
+    })
+    .map_err(|e| write_failed(e.message().to_owned()))?;
+    Ok(ExportResult {
+        path: path.to_string_lossy().into_owned(),
+        palette_count: u32::try_from(palettes.len()).unwrap_or(u32::MAX),
+        texture_count: written,
+    })
+}
+
+// ----- colour.palette.import ----------------------------------------------------------------------------------------
+
+/// What happens to a palette whose id the project already has (03 §3.6 item 4).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum OnIdConflict {
+    /// Import it as a copy with new ids.
+    #[default]
+    Copy,
+    /// Replace the project's palette in place.
+    Replace,
+    /// Leave it out.
+    Skip,
+}
+
+/// `colour.palette.import` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct ImportParams {
+    /// The palette file (archive or bare JSON).
+    #[schemars(length(min = 1, max = 4096))]
+    path: String,
+    /// Id conflict policy.
+    #[serde(default)]
+    on_id_conflict: OnIdConflict,
+    /// Only the palettes of these names.
+    #[serde(default)]
+    #[schemars(length(max = 1024))]
+    palette_names: Option<Vec<String>>,
+}
+
+/// A palette renamed on import.
+#[derive(Debug, Serialize, JsonSchema)]
+pub(crate) struct Renamed {
+    /// The name in the file.
+    from: String,
+    /// The name given.
+    to: String,
+}
+
+/// `{paletteIds, renamed, reIdentified, missingTextures}`.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ImportResult {
+    /// The palettes imported, in file order.
+    palette_ids: Vec<String>,
+    /// Palettes renamed to stay unique.
+    renamed: Vec<Renamed>,
+    /// Colour ids of the file given new ids.
+    re_identified: Vec<String>,
+    /// Texture paths the file names but lacks (each drawn with the placeholder).
+    missing_textures: Vec<String>,
+}
+
+/// The file's content: the manifest and, for an archive, the archive.
+struct Source {
+    manifest: Value,
+    archive: Option<pz::ZipArchive>,
+}
+
+fn read_source(path: &Path) -> Result<Source, CommandError> {
+    let meta = std::fs::metadata(path).map_err(|e| {
+        err(
+            "colour.invalidPath",
+            format!("`{}` cannot be read: {e}", path.display()),
+            json!({ "pointer": "/path", "path": path.to_string_lossy() }),
+        )
+    })?;
+    if !meta.is_file() {
+        return Err(err(
+            "colour.invalidPath",
+            format!("`{}` is not a file", path.display()),
+            json!({ "pointer": "/path", "path": path.to_string_lossy() }),
+        ));
+    }
+    let head = {
+        use std::io::Read;
+        let mut buf = [0u8; 64];
+        let n = std::fs::File::open(path).and_then(|mut f| f.read(&mut buf)).unwrap_or(0);
+        buf[..n].iter().copied().find(|b| !b.is_ascii_whitespace())
+    };
+    let parse = |bytes: &[u8]| -> Result<Value, CommandError> {
+        serde_json::from_slice(bytes).map_err(|e| {
+            invalid_file(format!("the manifest is not JSON: {e}"), json!({ "path": path.to_string_lossy() }))
+        })
+    };
+    if head == Some(b'{') {
+        if meta.len() > MAX_MANIFEST_BYTES {
+            return Err(invalid_file(
+                format!("the manifest is larger than {MAX_MANIFEST_BYTES} bytes"),
+                json!({ "limit": "manifestBytes", "maximum": MAX_MANIFEST_BYTES, "actual": meta.len() }),
+            ));
+        }
+        let bytes = std::fs::read(path).map_err(|e| invalid_file(e.to_string(), json!({})))?;
+        return Ok(Source { manifest: parse(&bytes)?, archive: None });
+    }
+    let limits = pz::Limits { max_entries: MAX_ENTRIES, max_total: MAX_TOTAL_BYTES };
+    let z = pz::ZipArchive::open(path, Some(MIMETYPE), limits).map_err(|e| container_error(path, &e))?;
+    if z.entry("palettes.json").is_none() {
+        return Err(invalid_file("the archive has no palettes.json", json!({ "path": path.to_string_lossy() })));
+    }
+    let bytes = z.read("palettes.json", MAX_MANIFEST_BYTES).map_err(|e| container_error(path, &e))?;
+    Ok(Source { manifest: parse(&bytes)?, archive: Some(z) })
+}
+
+/// The manifest's palettes, read and checked (format, version, bounds, ids unique in the file).
+fn read_manifest(v: &Value) -> Result<Vec<PaletteIn>, CommandError> {
+    let Some(o) = v.as_object() else {
+        return Err(invalid_file("the manifest is not an object", json!({ "pointer": "" })));
+    };
+    if o.get("format").and_then(Value::as_str) != Some(FORMAT) {
+        return Err(invalid_file(
+            "this is not a palette file (format is not `animpal`)",
+            json!({ "pointer": "/format" }),
+        ));
+    }
+    let version = match o.get("formatVersion") {
+        Some(Value::Number(n)) => n.as_u64().filter(|v| *v >= 1),
+        _ => None,
+    }
+    .ok_or_else(|| {
+        invalid_file("formatVersion is not a whole number from 1", json!({ "pointer": "/formatVersion" }))
+    })?;
+    if version > FORMAT_VERSION {
+        return Err(err(
+            "colour.unsupportedVersion",
+            format!("the file's format version {version} is newer than {FORMAT_VERSION}"),
+            json!({ "pointer": "/formatVersion", "formatVersion": version, "supported": FORMAT_VERSION }),
+        ));
+    }
+    let list = o
+        .get("palettes")
+        .and_then(Value::as_array)
+        .ok_or_else(|| invalid_file("palettes is not a list", json!({ "pointer": "/palettes" })))?;
+    if list.len() > cv::MAX_PALETTES {
+        let e = cv::Invalid::bound("/palettes", "palettes", cv::MAX_PALETTES as u64, list.len() as u64);
+        return Err(invalid_value(&e, ""));
+    }
+    let mut out = Vec::with_capacity(list.len());
+    let mut colours: BTreeSet<String> = BTreeSet::new();
+    let mut palette_ids: BTreeSet<String> = BTreeSet::new();
+    for (i, p) in list.iter().enumerate() {
+        let ptr = format!("/palettes/{i}");
+        let pal = cv::palette(p, &ptr).map_err(|e| invalid_value(&e, ""))?;
+        if let Some(id) = &pal.id
+            && !palette_ids.insert(id.clone())
+        {
+            return Err(invalid_file(
+                format!("two palettes have the id `{id}`"),
+                json!({ "pointer": format!("{ptr}/id") }),
+            ));
+        }
+        for (j, s) in pal.swatches.iter().enumerate() {
+            if let Some(c) = &s.colour_id
+                && !colours.insert(c.clone())
+            {
+                return Err(invalid_file(
+                    format!("two swatches have the colour id `{c}`"),
+                    json!({ "pointer": format!("{ptr}/swatches/{j}/colourId"), "rule": "duplicate" }),
+                ));
+            }
+            for (k, v) in &s.values {
+                if let SwatchValue::Texture(t) = v
+                    && !(t.image.starts_with("textures/") && pz::safe_name(&t.image))
+                {
+                    return Err(invalid_file(
+                        format!("the texture path `{}` is outside textures/", t.image),
+                        json!({ "pointer": format!("{ptr}/swatches/{j}/values/{}/image", tt_model::pointer::escape(k)) }),
+                    ));
+                }
+            }
+        }
+        out.push(pal);
+    }
+    Ok(out)
+}
+
+/// An id from the file kept when it is valid and unused, else a new one.
+fn keep_or_new(cx: &mut Cx, given: Option<&str>, used: &BTreeSet<String>, ty: ObjectType) -> Result<Id, CommandError> {
+    if let Some(g) = given
+        && !used.contains(g)
+        && let Ok(id) = Id::parse(g)
+        && id.as_str().starts_with(&format!("{}_", ty.id_prefix()))
+    {
+        return Ok(id);
+    }
+    m::new_id(cx, ty)
+}
+
+#[command(
+    id = "colour.palette.import",
+    kind = action,
+    label = "Import Palette",
+    scopes = [edit, files_read],
+    undo = "Import Palette",
+    needs_project,
+    example(title = "Import a palette file as copies", params = r#"{"path": "/tmp/main.animpal"}"#),
+    gui = "Colour panel menu: Import Palette… (M7 C7.1)",
+)]
+pub(crate) fn colour_palette_import(cx: &mut Cx, p: ImportParams) -> Result<ImportResult, CommandError> {
+    let path = crate::persistence::path_param(cx, &p.path, "/path")?;
+    let src = read_source(&path)?;
+    let mut palettes = read_manifest(&src.manifest)?;
+    if let Some(names) = &p.palette_names {
+        palettes.retain(|x| x.name.as_ref().is_some_and(|n| names.contains(n)));
+    }
+    let doc = cx.document()?.clone();
+    // Every id in use in the project, by kind.
+    let mut used: BTreeSet<String> = BTreeSet::new();
+    for pal in doc.palettes() {
+        used.insert(pal.id().as_str().to_owned());
+        used.extend(pal.styles().iter().map(|s| s.id().as_str().to_owned()));
+        used.extend(pal.swatches().iter().map(|s| s.colour_id().as_str().to_owned()));
+    }
+    let mut names: BTreeSet<String> = m::palette_names(&doc).into_iter().collect();
+    // Textures: decoded and checked before anything is staged (G-9: a non-image refuses the import).
+    let mut stored: BTreeMap<String, (String, u32, u32)> = BTreeMap::new();
+    let mut missing: Vec<String> = Vec::new();
+    for pal in &palettes {
+        for s in &pal.swatches {
+            for v in s.values.values() {
+                let SwatchValue::Texture(t) = v else { continue };
+                if stored.contains_key(&t.image) || missing.contains(&t.image) {
+                    continue;
+                }
+                let present = src.archive.as_ref().and_then(|z| z.entry(&t.image).map(|_| z));
+                match present {
+                    Some(z) => {
+                        let bytes = z
+                            .read(&t.image, super::colour_texture::MAX_FILE_BYTES)
+                            .map_err(|e| container_error(&path, &e))?;
+                        let r = super::colour_texture::intake_bytes(cx, &bytes, &t.image, "/path")?;
+                        stored.insert(t.image.clone(), r);
+                    }
+                    None => missing.push(t.image.clone()),
+                }
+            }
+        }
+    }
+    let placeholder = if missing.is_empty() {
+        None
+    } else {
+        let img = tt_io::image::Rgba { width: 1, height: 1, pixels: PLACEHOLDER_GREY.to_vec() };
+        Some(super::colour_texture::store(cx, &img, "/path")?)
+    };
+    let mut result = ImportResult {
+        palette_ids: Vec::new(),
+        renamed: Vec::new(),
+        re_identified: Vec::new(),
+        missing_textures: missing,
+    };
+    let mut changes: Vec<(EntryKey, Vec<tt_model::change::PatchOp>)> = Vec::new();
+    let mut project_ops = Vec::new();
+    let mut events: Vec<Id> = Vec::new();
+    let mut first: Option<(Id, Option<Id>)> = None;
+    for (pi, pal) in palettes.iter().enumerate() {
+        let file_name = pal.name.clone().unwrap_or_else(|| format!("Palette {}", pi + 1));
+        let conflict = pal.id.as_deref().and_then(|g| Id::parse(g).ok()).filter(|id| doc.palette(id).is_some());
+        if conflict.is_some() && p.on_id_conflict == OnIdConflict::Skip {
+            continue;
+        }
+        let replacing = conflict.clone().filter(|_| p.on_id_conflict == OnIdConflict::Replace);
+        if let Some(r) = &replacing
+            && doc.palette(r).is_some_and(|x| *x.hidden())
+        {
+            return Err(m::hidden(
+                doc.palette(r).ok_or_else(|| m::not_found("palette", r.as_str(), "/path"))?,
+                "/path",
+            ));
+        }
+        // The ids of a replaced palette are its own again; everything else keeps the file's id when unused.
+        let own: BTreeSet<String> = replacing
+            .as_ref()
+            .and_then(|r| doc.palette(r))
+            .map(|x| {
+                std::iter::once(x.id().as_str().to_owned())
+                    .chain(x.styles().iter().map(|s| s.id().as_str().to_owned()))
+                    .chain(x.swatches().iter().map(|s| s.colour_id().as_str().to_owned()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let free: BTreeSet<String> = used.difference(&own).cloned().collect();
+        let copy = conflict.is_some() && p.on_id_conflict == OnIdConflict::Copy;
+        let pid = match &replacing {
+            Some(r) => r.clone(),
+            None if copy => m::new_id(cx, ObjectType::Palette)?,
+            None => keep_or_new(cx, pal.id.as_deref(), &free, ObjectType::Palette)?,
+        };
+        used.insert(pid.as_str().to_owned());
+        // Name: unique among the other palettes.
+        if let Some(r) = &replacing
+            && let Some(x) = doc.palette(r)
+        {
+            names.remove(x.name());
+        }
+        let base = m::name(&file_name, ObjectType::Palette, &format!("/palettes/{pi}/name"))?;
+        let name = m::unique(names.iter().map(String::as_str), &base);
+        if name != file_name {
+            result.renamed.push(Renamed { from: file_name.clone(), to: name.clone() });
+        }
+        names.insert(name.clone());
+        // Styles.
+        let mut style_key: BTreeMap<String, Id> = BTreeMap::new();
+        let mut styles = Vec::new();
+        for s in &pal.styles {
+            let id = if copy {
+                m::new_id(cx, ObjectType::PaletteStyle)?
+            } else {
+                keep_or_new(cx, s.id.as_deref(), &free, ObjectType::PaletteStyle)?
+            };
+            used.insert(id.as_str().to_owned());
+            let n = m::name(&s.name, ObjectType::PaletteStyle, &format!("/palettes/{pi}/styles"))?;
+            styles.push(json!({ "id": id.as_str(), "type": "paletteStyle", "rev": 0, "name": n }));
+            style_key.insert(s.id.clone().unwrap_or_else(|| s.name.clone()), id);
+        }
+        // Swatches.
+        let mut swatches = Vec::new();
+        let mut new_names = super::colour_palette::NewNames::default();
+        new_names.used.extend(pal.swatches.iter().filter_map(|s| s.name.clone()));
+        let mut first_colour = None;
+        for s in &pal.swatches {
+            let id = if copy {
+                m::new_id(cx, ObjectType::Swatch)?
+            } else {
+                let id = keep_or_new(cx, s.colour_id.as_deref(), &free, ObjectType::Swatch)?;
+                if s.colour_id.as_deref().is_some_and(|c| c != id.as_str()) {
+                    result.re_identified.push(s.colour_id.clone().unwrap_or_default());
+                }
+                id
+            };
+            used.insert(id.as_str().to_owned());
+            let mut values: IndexMap<Id, SwatchValue> = IndexMap::new();
+            for (k, v) in &s.values {
+                let Some(sid) = style_key.get(k) else { continue };
+                let mut v = v.clone();
+                if let SwatchValue::Texture(t) = &mut v {
+                    let (entry, w, h) = stored
+                        .get(&t.image)
+                        .cloned()
+                        .or_else(|| placeholder.clone())
+                        .ok_or_else(|| invalid_file("a texture could not be read", json!({ "image": t.image })))?;
+                    t.image = entry;
+                    t.width = Some(w);
+                    t.height = Some(h);
+                }
+                values.insert(sid.clone(), v);
+            }
+            let name = match &s.name {
+                Some(n) => m::name(n, ObjectType::Swatch, &format!("/palettes/{pi}/swatches"))?,
+                None => new_names.next("New"),
+            };
+            if first_colour.is_none() {
+                first_colour = Some(id.clone());
+            }
+            swatches.push(sw::new_swatch_json(&id, &name, s.kind, s.deformable.unwrap_or(false), &values));
+        }
+        let obj = json!({ "id": pid.as_str(), "type": "palette", "rev": 0, "name": name, "styles": styles,
+                          "swatches": swatches, "hidden": false });
+        let first_style =
+            style_key.values().next().cloned().ok_or_else(|| {
+                invalid_file("a palette has no style", json!({ "pointer": format!("/palettes/{pi}") }))
+            })?;
+        let first_style = pal
+            .styles
+            .first()
+            .and_then(|s| style_key.get(&s.id.clone().unwrap_or_else(|| s.name.clone())))
+            .cloned()
+            .unwrap_or(first_style);
+        match &replacing {
+            Some(r) => {
+                changes.push((EntryKey::Palette(r.clone()), vec![op("replace", "", Some(obj))]));
+                // Scenes whose style is gone take the first style.
+                let kept: BTreeSet<&Id> = style_key.values().collect();
+                changes.extend(m::scene_maps(&doc, |sc| match sc.palette_styles().get(r) {
+                    Some(st) if !kept.contains(st) => {
+                        vec![op("replace", &m::map_pointer(r), Some(json!(first_style.as_str())))]
+                    }
+                    _ => Vec::new(),
+                }));
+            }
+            None => {
+                project_ops.push(op("add", "/palettes/-", Some(json!({ "id": pid.as_str(), "type": "palette" }))));
+                changes.push((EntryKey::Palette(pid.clone()), vec![op("add", "", Some(obj))]));
+                changes.extend(m::scene_maps(&doc, |_| {
+                    vec![op("add", &m::map_pointer(&pid), Some(json!(first_style.as_str())))]
+                }));
+            }
+        }
+        if first.is_none() {
+            first = Some((pid.clone(), first_colour));
+        }
+        result.palette_ids.push(pid.as_str().to_owned());
+        events.push(pid);
+    }
+    if doc.palettes().count() + project_ops.len() > cv::MAX_PALETTES {
+        let e = cv::Invalid::bound(
+            "/palettes",
+            "palettes",
+            cv::MAX_PALETTES as u64,
+            (doc.palettes().count() + project_ops.len()) as u64,
+        );
+        return Err(invalid_value(&e, ""));
+    }
+    if !project_ops.is_empty() {
+        changes.insert(0, (EntryKey::Project, project_ops));
+    }
+    if changes.is_empty() {
+        return Ok(result);
+    }
+    cx.patch_entries(merge(changes))?;
+    cx.set_label("Import Palette");
+    for id in &events {
+        m::palette_changed(cx, id, "imported");
+    }
+    for t in &result.missing_textures {
+        cx.warn(
+            "colour.textureMissing",
+            format!("the file names `{t}` but lacks it; a grey placeholder is used"),
+            vec![],
+        );
+    }
+    if let Some((pid, colour)) = first {
+        set_current(cx, &pid, colour.as_ref().map(|c| (c, 0)));
+    }
+    Ok(result)
+}
+
+/// Joins the ops of one entry into one change (several imported palettes patch each scene), keeping first-seen order.
+fn merge(changes: Vec<(EntryKey, Vec<tt_model::change::PatchOp>)>) -> Vec<(EntryKey, Vec<tt_model::change::PatchOp>)> {
+    let mut out: IndexMap<EntryKey, Vec<tt_model::change::PatchOp>> = IndexMap::new();
+    for (k, ops) in changes {
+        out.entry(k).or_default().extend(ops);
+    }
+    out.into_iter().collect()
+}

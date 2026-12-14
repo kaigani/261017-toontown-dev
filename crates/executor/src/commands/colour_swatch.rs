@@ -505,7 +505,8 @@ pub(crate) fn new_swatch_json(
 ) -> Value {
     let vals: Map<String, Value> = values.iter().map(|(k, v)| (k.as_str().to_owned(), cv::value_json(v))).collect();
     json!({
-        "colourId": id.as_str(), "name": name, "kind": cv::kind_name(kind), "deformable": deformable, "values": vals,
+        "colourId": id.as_str(), "type": "swatch", "rev": 0, "name": name, "kind": cv::kind_name(kind),
+        "deformable": deformable, "values": vals,
     })
 }
 

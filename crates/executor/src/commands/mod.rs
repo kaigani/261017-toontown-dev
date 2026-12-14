@@ -26,10 +26,14 @@ pub(crate) mod cell;
 pub(crate) mod checkpoint;
 pub(crate) mod colour;
 pub(crate) mod colour_edit;
+pub(crate) mod colour_file;
 pub(crate) mod colour_model;
+pub(crate) mod colour_palette;
 pub(crate) mod colour_recovery;
 pub(crate) mod colour_swatch;
 pub(crate) mod colour_texture;
+pub(crate) mod colour_tint;
+pub(crate) mod colour_ui;
 pub(crate) mod common;
 pub(crate) mod derived;
 pub(crate) mod doc;
@@ -375,6 +379,27 @@ pub(crate) static ALL: &[&Command] = &[
     &colour_recovery::COLOUR_MISSING_LIST,
     &colour_recovery::COLOUR_RECOVERY_RUN,
     &colour_recovery::COLOUR_RECOVERY_PERFORMED,
+    &colour_palette::COLOUR_PALETTE_LIST,
+    &colour_palette::COLOUR_PALETTE_GET,
+    &colour_palette::COLOUR_PALETTE_CREATE,
+    &colour_palette::COLOUR_PALETTE_SET,
+    &colour_palette::COLOUR_PALETTE_DUPLICATE,
+    &colour_palette::COLOUR_PALETTE_RENAME,
+    &colour_palette::COLOUR_PALETTE_DELETE,
+    &colour_palette::COLOUR_PALETTE_SELECT,
+    &colour_palette::COLOUR_STYLE_LIST,
+    &colour_palette::COLOUR_STYLE_DUPLICATE,
+    &colour_palette::COLOUR_STYLE_RENAME,
+    &colour_palette::COLOUR_STYLE_DELETE,
+    &colour_palette::COLOUR_STYLE_SELECT,
+    &colour_file::COLOUR_PALETTE_IMPORT,
+    &colour_file::COLOUR_PALETTE_EXPORT,
+    &colour_tint::COLOUR_TINT_OFFSET_APPLY,
+    &colour_tint::COLOUR_TINT_BLEND_APPLY,
+    &colour_ui::COLOUR_EDITOR_OPEN,
+    &colour_ui::COLOUR_EDITOR_CLOSE,
+    &colour_ui::COLOUR_TINT_DIALOG_OPEN,
+    &colour_ui::COLOUR_SWATCH_NAMES_SET,
     &colour_swatch::COLOUR_SWATCH_LIST,
     &colour_swatch::COLOUR_SWATCH_GET,
     &colour_swatch::COLOUR_SWATCH_CREATE,

@@ -1,0 +1,221 @@
+//! The colour panel's window commands (03 §2.3, §5.6, §6, §4.5–§4.6, §16.3; M7 C7.1a, design note 1 §4.7, §4.8):
+//! `colour.editor.open`, `colour.editor.close`, `colour.tintDialog.open` and `colour.swatchNames.set`.
+//!
+//! The kernel holds whether the colour editor is open and its target, fixed by id at the open (ruling G-5, the
+//! reduced form); the pending value lives in the window. The window is told through host-only `shell.*` notices,
+//! never forwarded to an MCP client (ADR-0021), as `ui.preferences.open` does.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use tt_model::Id;
+use tt_registry::{CommandError, command};
+
+use super::colour_model::{self as m, colour_ref, editable, palette_or_current, style_or_current};
+use super::common::Empty;
+use crate::cx::{Cx, Effect, SettingsChange};
+
+/// The settings key of the swatch-names preference (03 §5.6 "persisted view preference").
+pub(crate) const NAMES_SETTING: &str = "colour.swatchNames.visible";
+
+/// The colour panel's kernel state (not document content).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ColourUi {
+    /// The colour editor's target `(palette, colour, style)` while it is open.
+    pub editor: Option<(Id, Id, Id)>,
+    /// The tint dialog's `(mode, palette, style)` while it is open.
+    pub tint_dialog: Option<(String, Id, Id)>,
+    /// Swatch names shown (list mode) or chips only.
+    pub names_visible: bool,
+}
+
+impl Default for ColourUi {
+    fn default() -> Self {
+        Self { editor: None, tint_dialog: None, names_visible: true }
+    }
+}
+
+/// The swatch-names preference stored at the last run (03 §5.6), default shown.
+pub(crate) fn names_of(stored: Option<&Value>) -> bool {
+    stored.and_then(Value::as_bool).unwrap_or(true)
+}
+
+/// After a transaction: an editor or tint dialog whose target, style or palette no longer exists is closed, with a
+/// host notice the window shows as a line (ruling G-5 condition 3). Edits of a target that still exists are told by
+/// `colour.swatch.changed`, which the window watches.
+pub(crate) fn repair(s: &mut crate::session::Session, doc: &tt_model::document::Document) {
+    let alive = |p: &Id, c: Option<&Id>, st: &Id| {
+        doc.palette(p).is_some_and(|pal| {
+            pal.styles().iter().any(|x| x.id() == st)
+                && c.is_none_or(|c| pal.swatches().iter().any(|x| x.colour_id() == c))
+        })
+    };
+    if let Some((p, c, st)) = &s.colour_ui.editor
+        && !alive(p, Some(c), st)
+    {
+        let colour = c.as_str().to_owned();
+        s.colour_ui.editor = None;
+        s.emit("shell.colourEditor", json!({ "open": false, "commit": false, "deleted": colour }));
+    }
+    if let Some((_, p, st)) = &s.colour_ui.tint_dialog
+        && !alive(p, None, st)
+    {
+        s.colour_ui.tint_dialog = None;
+        s.emit("shell.tintDialog", json!({ "open": false }));
+    }
+}
+
+// ----- colour.editor.open -------------------------------------------------------------------------------------------
+
+/// `colour.editor.open` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct EditorOpenParams {
+    /// The swatch to edit (default: the current colour).
+    #[serde(default)]
+    colour_id: Option<String>,
+}
+
+#[command(
+    id = "colour.editor.open",
+    kind = ui,
+    label = "Edit Colour…",
+    scopes = [ui],
+    needs_project,
+    example(title = "Open the editor on the current colour", params = "{}"),
+    example(title = "Open the editor on Skin", params = r#"{"colourId": "palette:\"Main\"/swatch:\"Skin\""}"#),
+    gui = "Colour panel: Edit Colour, a swatch's double-click (M7 C7.1)",
+)]
+pub(crate) fn colour_editor_open(cx: &mut Cx, p: EditorOpenParams) -> Result<Empty, CommandError> {
+    let (pid, _, colour) = match &p.colour_id {
+        Some(c) => colour_ref(cx, c, "/colourId")?,
+        None => {
+            let doc = cx.document()?;
+            match crate::app::current_colour_of(cx.app(), doc) {
+                (Some(pal), Some((c, i))) => (pal, i, c),
+                _ => return Err(m::not_found("colour", "@current", "/colourId")),
+            }
+        }
+    };
+    let doc = cx.document()?.clone();
+    let pal = editable(&doc, &pid, "/colourId")?;
+    let style = style_or_current(cx, pal, None, "/colourId")?;
+    cx.session_mut().colour_ui.editor = Some((pid.clone(), colour.clone(), style.clone()));
+    cx.emit(
+        "shell.colourEditor",
+        json!({ "open": true, "paletteId": pid.as_str(), "colourId": colour.as_str(), "styleId": style.as_str() }),
+    );
+    Ok(Empty {})
+}
+
+// ----- colour.editor.close ------------------------------------------------------------------------------------------
+
+/// `colour.editor.close` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct EditorCloseParams {
+    /// Commit the pending edit (else drop it).
+    #[serde(default = "yes")]
+    commit: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[command(
+    id = "colour.editor.close",
+    kind = ui,
+    label = "Close the colour editor",
+    scopes = [ui],
+    needs_project,
+    example(title = "Close the editor, keeping the edit", params = "{}"),
+    example(title = "Close the editor, dropping the edit", params = r#"{"commit": false}"#),
+    gui = "the colour editor's close button and Escape (M7 C7.1)",
+)]
+pub(crate) fn colour_editor_close(cx: &mut Cx, p: EditorCloseParams) -> Result<Empty, CommandError> {
+    // Headless there is no pending value: closing commits nothing (design note 1 §4.8).
+    if cx.session_mut().colour_ui.editor.take().is_some() {
+        cx.emit("shell.colourEditor", json!({ "open": false, "commit": p.commit }));
+    }
+    Ok(Empty {})
+}
+
+// ----- colour.tintDialog.open ---------------------------------------------------------------------------------------
+
+/// Which tint dialog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum TintMode {
+    /// Tint Offset (03 §4.5).
+    Offset,
+    /// Tint Blend (03 §4.6).
+    Blend,
+}
+
+/// `colour.tintDialog.open` parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct TintDialogParams {
+    /// Which dialog.
+    mode: TintMode,
+    /// The palette (default: current).
+    #[serde(default)]
+    palette_id: Option<String>,
+    /// The style (default: the current scene's).
+    #[serde(default)]
+    style_id: Option<String>,
+}
+
+#[command(
+    id = "colour.tintDialog.open",
+    kind = ui,
+    label = "Tint…",
+    scopes = [ui],
+    needs_project,
+    example(title = "Open Tint Offset on the current style", params = r#"{"mode": "offset"}"#),
+    gui = "Colour panel menu: Tint Offset… and Tint Blend… (M7 C7.1)",
+)]
+pub(crate) fn colour_tint_dialog_open(cx: &mut Cx, p: TintDialogParams) -> Result<Empty, CommandError> {
+    let pid = palette_or_current(cx, p.palette_id.as_deref(), "/paletteId")?;
+    let doc = cx.document()?.clone();
+    let pal = editable(&doc, &pid, "/paletteId")?;
+    let style = style_or_current(cx, pal, p.style_id.as_deref(), "/styleId")?;
+    let mode = match p.mode {
+        TintMode::Offset => "offset",
+        TintMode::Blend => "blend",
+    };
+    cx.session_mut().colour_ui.tint_dialog = Some((mode.to_owned(), pid.clone(), style.clone()));
+    cx.emit(
+        "shell.tintDialog",
+        json!({ "open": true, "mode": mode, "paletteId": pid.as_str(), "styleId": style.as_str() }),
+    );
+    Ok(Empty {})
+}
+
+// ----- colour.swatchNames.set ---------------------------------------------------------------------------------------
+
+/// `{visible}`.
+#[derive(Debug, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct VisibleParams {
+    /// Show the names (list mode) or chips only.
+    visible: bool,
+}
+
+#[command(
+    id = "colour.swatchNames.set",
+    kind = toggle,
+    label = "Show Colour Names",
+    scopes = [ui],
+    example(title = "Show swatch chips only", params = r#"{"visible": false}"#),
+    gui = "Colour panel: Show/Hide Colour Names (M7 C7.1)",
+)]
+pub(crate) fn colour_swatch_names_set(cx: &mut Cx, p: VisibleParams) -> Result<VisibleParams, CommandError> {
+    if cx.session().colour_ui.names_visible != p.visible {
+        cx.session_mut().colour_ui.names_visible = p.visible;
+        cx.defer(Effect::Settings(SettingsChange::LastUsed(NAMES_SETTING.to_owned(), json!(p.visible))));
+        cx.emit("shell.colourNames", json!({ "visible": p.visible }));
+    }
+    Ok(VisibleParams { visible: p.visible })
+}

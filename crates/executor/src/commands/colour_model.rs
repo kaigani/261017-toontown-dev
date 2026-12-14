@@ -163,15 +163,17 @@ pub(crate) fn name_exists(what: &str, name: &str, pointer: &str) -> CommandError
     err("colour.nameExists", format!("another {what} is named `{name}`"), json!({ "pointer": pointer, "name": name }))
 }
 
-/// `base` if unused, else `base 2`, `base 3`, … (03 §1.2 "appending a space and the next free number").
-pub(crate) fn unique<'a>(used: impl Iterator<Item = &'a str> + Clone, base: &str) -> String {
-    if !used.clone().any(|u| u == base) {
+/// `base` if unused, else `base 2`, `base 3`, … (03 §1.2 "appending a space and the next free number"). The names are
+/// gathered into a set first, so a 65,536-swatch palette is not scanned once per candidate (SI-251).
+pub(crate) fn unique<'a>(used: impl Iterator<Item = &'a str>, base: &str) -> String {
+    let used: std::collections::BTreeSet<&str> = used.collect();
+    if !used.contains(base) {
         return base.to_owned();
     }
     let mut n: u64 = 2;
     loop {
         let candidate = format!("{base} {n}");
-        if !used.clone().any(|u| u == candidate) {
+        if !used.contains(candidate.as_str()) {
             return candidate;
         }
         n = n.saturating_add(1);
@@ -179,11 +181,12 @@ pub(crate) fn unique<'a>(used: impl Iterator<Item = &'a str> + Clone, base: &str
 }
 
 /// `<prefix> N` with the smallest N ≥ 1 not in use (03 §1.9: `New N`, `Style N`, `Palette N`).
-pub(crate) fn numbered<'a>(used: impl Iterator<Item = &'a str> + Clone, prefix: &str) -> String {
+pub(crate) fn numbered<'a>(used: impl Iterator<Item = &'a str>, prefix: &str) -> String {
+    let used: std::collections::BTreeSet<&str> = used.collect();
     let mut n: u64 = 1;
     loop {
         let candidate = format!("{prefix} {n}");
-        if !used.clone().any(|u| u == candidate) {
+        if !used.contains(candidate.as_str()) {
             return candidate;
         }
         n = n.saturating_add(1);
