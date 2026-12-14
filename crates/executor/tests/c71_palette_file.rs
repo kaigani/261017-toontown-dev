@@ -13,19 +13,7 @@ mod support;
 #[path = "c71/file/support.rs"]
 mod file_support;
 
-mod c71a_file {
-    use crate::file_support as support;
-
-    #[path = "../c71/file/hostile.rs"]
-    mod hostile;
-    #[path = "../c71/file/measure.rs"]
-    mod measure;
-    #[path = "../c71/file/policy.rs"]
-    mod policy;
-    #[path = "../c71/file/refusals.rs"]
-    mod refusals;
-    #[path = "../c71/file/round_trip.rs"]
-    mod round_trip;
-    #[path = "../c71/file/textures.rs"]
-    mod textures;
-}
+// A `mod.rs` holds the modules: a path through the folder an inline module names (`c71a_file/../`) resolves on
+// Windows only.
+#[path = "c71/file/mod.rs"]
+mod c71a_file;

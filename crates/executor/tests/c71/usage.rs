@@ -77,3 +77,42 @@ fn the_auto_colour_update_flag_is_one_undoable_step() {
     let project = ok(&h, "doc.object.find", json!({ "type": "project", "limit": 1 }))["items"][0]["id"].clone();
     assert_eq!(get(&h, project.as_str().unwrap())["autoColourUpdate"], false);
 }
+
+/// Plan §6: the uses are kept per drawing allocation. Every change of a drawing (a paint, its undo and redo) and a
+/// reopened project give the counts of a fresh count, never a kept one of the drawing's earlier content.
+#[test]
+fn kept_uses_follow_every_change_of_a_drawing() {
+    let dir = crate::c13_support::tmp();
+    let h = fixture();
+    ok(&h, "app.context.set", json!({ "elementId": "scene:\"Intro\"/element:\"Bob\"", "frame": 1 }));
+    let ink = colour_id(&h, &sw("Ink"));
+    let count = |h: &tt_executor::ExecutorHandle| {
+        ok(h, "colour.usage.list", json!({ "colourId": ink }))["uses"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(total)
+            .sum::<u64>()
+    };
+    let r = ok(&h, "draw.rectangle.add", json!({ "from": {"x": 0, "y": 0}, "to": {"x": 50, "y": 50}, "layer": "new" }));
+    let drawn = count(&h);
+    ok(&h, "colour.paint.apply", json!({ "objectIds": [r["zoneIds"][0]], "colourId": ink }));
+    assert_eq!(count(&h), drawn + 1, "the painted zone is counted");
+    ok(&h, "edit.undo", json!({}));
+    assert_eq!(count(&h), drawn, "undo");
+    ok(&h, "edit.redo", json!({}));
+    assert_eq!(count(&h), drawn + 1, "redo");
+    let all = ok(&h, "colour.usage.list", json!({ "includeObjectIds": true }));
+    let package = dir.join("kept.animpkg");
+    crate::c13_support::job_ok(&h, "project.saveAs", json!({ "path": package.to_string_lossy() }));
+    // The same session reopens it (a new allocation of every drawing, the same revisions), and a fresh session counts it.
+    ok(&h, "project.close", json!({ "onUnsaved": "fail" }));
+    crate::c13_support::job_ok(&h, "project.open", json!({ "path": package.to_string_lossy() }));
+    assert_eq!(ok(&h, "colour.usage.list", json!({ "includeObjectIds": true })), all, "reopened");
+    drop(h);
+    let fresh = crate::c13_support::spawn(&dir.join("prefs"));
+    crate::c13_support::job_ok(&fresh, "project.open", json!({ "path": package.to_string_lossy() }));
+    assert_eq!(ok(&fresh, "colour.usage.list", json!({ "includeObjectIds": true })), all, "a fresh count");
+    drop(fresh);
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -11,11 +11,7 @@ mod common;
 #[path = "c71/gesture/support.rs"]
 mod support;
 
-mod c71a_edit_texture {
-    #[path = "../c71/gesture/formula.rs"]
-    mod formula;
-    #[path = "../c71/gesture/rules.rs"]
-    mod rules;
-    #[path = "../c71/gesture/three_way.rs"]
-    mod three_way;
-}
+// A `mod.rs` holds the modules: a path through the folder an inline module names (`c71a_edit_texture/../`) resolves on
+// Windows only.
+#[path = "c71/gesture/mod.rs"]
+mod c71a_edit_texture;

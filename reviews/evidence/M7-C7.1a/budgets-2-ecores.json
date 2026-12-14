@@ -1,0 +1,95 @@
+{
+  "tool": "c71_budgets",
+  "profile": "release",
+  "cores": "ecores",
+  "tint": {
+    "swatches": 1000,
+    "styles": 1,
+    "results": {
+      "tintOffset": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 42.1874,
+          "p95Ms": 45.8368,
+          "maxMs": 46.8359,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "preview": {
+          "samples": 30,
+          "p50Ms": 2.9918,
+          "p95Ms": 3.3408,
+          "maxMs": 3.6998,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      },
+      "tintBlend": {
+        "commit": {
+          "samples": 30,
+          "p50Ms": 41.4374,
+          "p95Ms": 45.645199999999996,
+          "maxMs": 49.357600000000005,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "preview": {
+          "samples": 30,
+          "p50Ms": 2.8348,
+          "p95Ms": 2.9385000000000003,
+          "maxMs": 2.9663,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    }
+  },
+  "usage": {
+    "scene": {
+      "elements": 1000,
+      "paintedZones": 10000,
+      "colours": 20,
+      "buildSeconds": 346.0452077,
+      "results": {
+        "uses": 10500,
+        "firstCallMs": 261.8645,
+        "wholeScene": {
+          "samples": 30,
+          "p50Ms": 20.4792,
+          "p95Ms": 22.1527,
+          "maxMs": 22.446399999999997,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        },
+        "oneColour": {
+          "samples": 30,
+          "p50Ms": 5.153,
+          "p95Ms": 5.5126,
+          "maxMs": 5.6428,
+          "boundP95Ms": 100.0,
+          "withinBound": true
+        }
+      }
+    },
+    "sampleFixture": {
+      "uses": 2,
+      "firstCallMs": 0.5630000000000001,
+      "wholeScene": {
+        "samples": 30,
+        "p50Ms": 0.5431,
+        "p95Ms": 0.8162999999999999,
+        "maxMs": 0.8262999999999999,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      },
+      "oneColour": {
+        "samples": 30,
+        "p50Ms": 0.5448999999999999,
+        "p95Ms": 0.8334,
+        "maxMs": 0.9128,
+        "boundP95Ms": 100.0,
+        "withinBound": true
+      }
+    }
+  }
+}

@@ -1112,6 +1112,46 @@ pub(crate) struct UsageResult {
 /// One drawing's uses: colour → ([zones, lines, brush strokes, texts], object ids).
 type Counts = BTreeMap<String, ([u64; 4], Vec<String>)>;
 
+/// Most drawings whose uses are kept (per thread; the document thread answers the queries). Past it, the entries of
+/// drawings no longer held by any document go first, then every entry: the cache never changes an answer, only its
+/// cost.
+const KEPT_USES: usize = 100_000;
+
+/// A drawing's kept uses: the drawing they were counted from (a revision repeats across a reopen; the drawing's
+/// allocation does not while it is held: `Document::drawing_shared`) and the counts.
+type KeptUses = (std::sync::Weak<Drawing>, std::sync::Arc<Counts>);
+
+thread_local! {
+    static USES: std::cell::RefCell<BTreeMap<Id, KeptUses>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+/// The uses of a drawing as the document holds it: kept per drawing allocation, so a repeated query (the Colour
+/// panel's counts, a palette's usage) counts only the drawings changed since (plan §6: `colour.usage.list` over the
+/// plan's scale).
+fn drawing_uses(cx: &Cx, d: &std::sync::Arc<Drawing>) -> Result<std::sync::Arc<Counts>, CommandError> {
+    let kept = USES.with(|u| {
+        u.borrow()
+            .get(d.id())
+            .filter(|(w, _)| std::ptr::eq(w.as_ptr(), std::sync::Arc::as_ptr(d)))
+            .map(|(_, c)| c.clone())
+    });
+    if let Some(c) = kept {
+        return Ok(c);
+    }
+    let counts = std::sync::Arc::new(drawing_counts(cx, d)?);
+    USES.with(|u| {
+        let mut all = u.borrow_mut();
+        if all.len() >= KEPT_USES {
+            all.retain(|_, (w, _)| w.strong_count() > 0);
+            if all.len() >= KEPT_USES {
+                all.clear();
+            }
+        }
+        all.insert(d.id().clone(), (std::sync::Arc::downgrade(d), counts.clone()));
+    });
+    Ok(counts)
+}
+
 /// Every colour use of one drawing: strokes and text nodes from the content, painted zones from the planar maps (the
 /// same sources as `colour.recolour.apply`).
 fn drawing_counts(cx: &Cx, d: &Drawing) -> Result<Counts, CommandError> {
@@ -1162,8 +1202,9 @@ fn drawing_counts(cx: &Cx, d: &Drawing) -> Result<Counts, CommandError> {
 pub(crate) fn usage_counts(cx: &Cx, doc: &Document) -> Result<BTreeMap<String, u64>, CommandError> {
     let mut out: BTreeMap<String, u64> = BTreeMap::new();
     for d in doc.drawings() {
-        for (c, (n, _)) in drawing_counts(cx, d)? {
-            *out.entry(c).or_default() += n.iter().sum::<u64>();
+        let Some(d) = doc.drawing_shared(d.id()) else { continue };
+        for (c, (n, _)) in drawing_uses(cx, d)?.iter() {
+            *out.entry(c.clone()).or_default() += n.iter().sum::<u64>();
         }
     }
     Ok(out)
@@ -1221,21 +1262,20 @@ pub(crate) fn colour_usage_list(cx: &mut Cx, p: UsageParams) -> Result<UsageResu
     }
     let mut uses = Vec::new();
     let mut total = 0u64;
-    let mut seen: Vec<&Id> = Vec::new();
+    let mut seen: std::collections::BTreeSet<&Id> = std::collections::BTreeSet::new();
     for did in &drawings {
-        if seen.contains(&did) {
+        if !seen.insert(did) {
             continue;
         }
-        seen.push(did);
-        let Some(d) = doc.drawing(did) else { continue };
+        let Some(d) = doc.drawing_shared(did) else { continue };
         let own = doc.bank_of(did).and_then(|b| owner.get(b));
-        for (c, (n, ids)) in drawing_counts(cx, d)? {
-            if !wanted(&c) {
+        for (c, (n, ids)) in drawing_uses(cx, d)?.iter() {
+            if !wanted(c) {
                 continue;
             }
             total = total.saturating_add(n.iter().sum::<u64>());
             uses.push(Use {
-                colour_id: c,
+                colour_id: c.clone(),
                 element_id: own.map(|o| o.0.clone()),
                 drawing_id: did.as_str().to_owned(),
                 scene_ids: own.map(|o| o.1.clone()).unwrap_or_default(),
@@ -1243,7 +1283,7 @@ pub(crate) fn colour_usage_list(cx: &mut Cx, p: UsageParams) -> Result<UsageResu
                 lines: n[1],
                 brush_strokes: n[2],
                 texts: n[3],
-                object_ids: p.include_object_ids.then_some(ids),
+                object_ids: p.include_object_ids.then(|| ids.clone()),
             });
         }
     }

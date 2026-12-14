@@ -1,0 +1,169 @@
+//! M7 C7.1a, plan §6: the colour kernel's budgets on the workstation (30 samples each), printed as one JSON receipt;
+//! run pinned both ways (`scripts/pinned-receipt.ps1`, F-39), the worse compared.
+//!
+//! - **Tint offset and tint blend** on a palette of 1,000 solid swatches in one style (bound p95 <= 100 ms, else a job,
+//!   F-134): the commit, each sample undone before the next, and the dialog's preview (`dryRun`);
+//! - **`colour.usage.list`** over a scene of the plan's size (bound p95 <= 100 ms, else a job): 1,000 drawing elements,
+//!   each with one drawing of 10 rectangles painted from 20 colours (10,000 painted zones and their 10,000 lines), the
+//!   whole scene and one colour's uses, each after the first call (reported on its own: it counts every drawing, later
+//!   calls only those changed since); and the sample fixture beside it.
+//!
+//! The palette file's import and export are measured by `c71_palette_file::c71a_file::measure` (SI-256).
+//!
+//! Run: `cargo run --release -p tt-executor --example c71_budgets > c71-budgets.json`.
+#![allow(
+    clippy::print_stdout,
+    clippy::print_stderr,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    missing_docs,
+    reason = "measurement tool"
+)]
+
+use std::time::Instant;
+
+use serde_json::{Value, json};
+use tt_executor::{ExecutorConfig, ExecutorHandle, Invocation};
+
+const SAMPLES: usize = 30;
+const SWATCHES: usize = 1_000;
+const ELEMENTS: usize = 1_000;
+const RECTS: usize = 10;
+const COLOURS: usize = 20;
+
+fn ok(h: &ExecutorHandle, command: &str, params: Value) -> Value {
+    let env = h.invoke(Invocation::user(command, params.clone()));
+    assert!(env.error.is_none(), "{command} {params}: {:?}", env.error);
+    env.result.unwrap_or(Value::Null)
+}
+
+fn summary(mut ms: Vec<f64>, bound: f64) -> Value {
+    ms.sort_by(f64::total_cmp);
+    let at = |q: f64| ms[((ms.len() as f64 - 1.0) * q).round() as usize];
+    let p95 = at(0.95);
+    json!({ "samples": ms.len(), "p50Ms": at(0.5), "p95Ms": p95, "maxMs": ms[ms.len() - 1], "boundP95Ms": bound,
+            "withinBound": p95 <= bound })
+}
+
+fn time(f: impl FnOnce()) -> f64 {
+    let t = Instant::now();
+    f();
+    t.elapsed().as_secs_f64() * 1e3
+}
+
+fn session() -> ExecutorHandle {
+    let h = ExecutorHandle::spawn(ExecutorConfig { budget: std::time::Duration::from_secs(600) }).unwrap();
+    ok(&h, "project.create", json!({"name": "Budgets"}));
+    h
+}
+
+/// A palette of `n` solid swatches in one style, distinct colours; answers its id and its colour ids.
+fn palette(h: &ExecutorHandle, n: usize) -> (String, Vec<String>) {
+    let swatches: Vec<Value> = (0..n)
+        .map(|i| {
+            let rgba = format!("#{:02X}{:02X}{:02X}FF", (i * 37) % 256, (i * 91) % 256, (i * 53) % 256);
+            json!({ "value": { "rgba": rgba } })
+        })
+        .collect();
+    let r = ok(h, "colour.palette.create", json!({ "styles": ["S"], "swatches": swatches }));
+    let ids = r["colourIds"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_owned()).collect();
+    (r["paletteId"].as_str().unwrap().to_owned(), ids)
+}
+
+fn tint(h: &ExecutorHandle, pid: &str) -> Value {
+    let offset = json!({ "paletteId": pid, "mode": "hsb", "hue": 40, "saturation": -20, "brightness": 10,
+                         "blending": 75 });
+    let blend = json!({ "paletteId": pid, "colour": "#3366CCFF", "blending": 40 });
+    let mut out = serde_json::Map::new();
+    for (name, command, params) in
+        [("tintOffset", "colour.tintOffset.apply", offset), ("tintBlend", "colour.tintBlend.apply", blend)]
+    {
+        let (mut commit, mut preview) = (Vec::new(), Vec::new());
+        for _ in 0..SAMPLES {
+            let mut dry = params.clone();
+            dry["dryRun"] = json!(true);
+            preview.push(time(|| {
+                ok(h, command, dry);
+            }));
+            commit.push(time(|| {
+                ok(h, command, params.clone());
+            }));
+            ok(h, "edit.undo", json!({}));
+        }
+        out.insert(name.to_owned(), json!({ "commit": summary(commit, 100.0), "preview": summary(preview, 100.0) }));
+    }
+    Value::Object(out)
+}
+
+fn usage(h: &ExecutorHandle, colour: &str) -> Value {
+    // The first call counts every drawing; later calls count only the drawings changed since (the kept uses).
+    let first = time(|| {
+        ok(h, "colour.usage.list", json!({}));
+    });
+    let (mut all, mut one) = (Vec::new(), Vec::new());
+    let mut uses = 0;
+    for _ in 0..SAMPLES {
+        all.push(time(|| {
+            uses = ok(h, "colour.usage.list", json!({}))["uses"].as_array().map_or(0, Vec::len);
+        }));
+        one.push(time(|| {
+            ok(h, "colour.usage.list", json!({ "colourId": colour }));
+        }));
+    }
+    json!({ "uses": uses, "firstCallMs": first, "wholeScene": summary(all, 100.0), "oneColour": summary(one, 100.0) })
+}
+
+fn main() {
+    let built = Instant::now();
+    let h = session();
+    let (pid, _) = palette(&h, SWATCHES);
+    let tinted = tint(&h, &pid);
+
+    // The usage scene: 1,000 drawing elements, each with one drawing of 10 painted rectangles.
+    let (_, colours) = palette(&h, COLOURS);
+    let mut elements = Vec::new();
+    while elements.len() < ELEMENTS {
+        let n = (ELEMENTS - elements.len()).min(99);
+        let made =
+            ok(&h, "element.create", json!({"type": "drawing", "count": n, "name": format!("D{}", elements.len())}));
+        elements.extend(made["elementIds"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_owned()));
+    }
+    for (i, el) in elements.iter().enumerate() {
+        let d = ok(&h, "element.drawing.create", json!({"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 1}));
+        let did = d["drawingId"].as_str().unwrap().to_owned();
+        for r in 0..RECTS {
+            let x = -500.0 + 100.0 * r as f64;
+            let rect = ok(
+                &h,
+                "draw.rectangle.add",
+                json!({"drawingId": did, "from": {"x": x, "y": 0}, "to": {"x": x + 80.0, "y": 60}, "layer": "auto"}),
+            );
+            let colour = &colours[(i * RECTS + r) % COLOURS];
+            ok(&h, "colour.paint.apply", json!({"drawingId": did, "objectIds": rect["zoneIds"], "colourId": colour}));
+        }
+        if i % 100 == 99 {
+            eprintln!("stage: {} elements painted at {:.0} s", i + 1, built.elapsed().as_secs_f64());
+        }
+    }
+    let build_s = built.elapsed().as_secs_f64();
+    let scene = usage(&h, &colours[0]);
+
+    let sample = ExecutorHandle::spawn(ExecutorConfig { budget: std::time::Duration::from_secs(600) }).unwrap();
+    assert!(sample.open_document(tt_model::fixture::sample_document(1).unwrap(), None, false).is_ok());
+    let first = ok(&sample, "colour.usage.list", json!({}))["uses"][0]["colourId"].as_str().unwrap().to_owned();
+    let fixture = usage(&sample, &first);
+
+    let out = json!({
+        "tool": "c71_budgets",
+        "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+        // The core type the run was pinned to (ruling F-39: `scripts/pinned-receipt.ps1` sets it), else `unpinned`.
+        "cores": std::env::var("TT_CORES").unwrap_or_else(|_| "unpinned".to_owned()),
+        "tint": { "swatches": SWATCHES, "styles": 1, "results": tinted },
+        "usage": {
+            "scene": { "elements": ELEMENTS, "paintedZones": ELEMENTS * RECTS, "colours": COLOURS,
+                       "buildSeconds": build_s, "results": scene },
+            "sampleFixture": fixture,
+        },
+    });
+    println!("{}", serde_json::to_string_pretty(&out).unwrap());
+}

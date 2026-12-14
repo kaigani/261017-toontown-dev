@@ -3325,6 +3325,21 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   if it does not, they wait for the user and the interim is to leave them out.
 - **Question:** add them to spec A?
 
+## SI-262 — `colour.usage.list`'s first call over a large project passes 100 ms (M7 C7.1a; interim)
+
+- **Sections:** spec A row `colour.usage.list` (kind `query`); 03 §16.1 item 7; ruling F-134 (work that can pass
+  100 ms on the plan's largest fixture is a job, with progress and a Cancel); plan §6's budget (100 ms p95, else a job).
+- **Measured** (`examples/c71_budgets.rs`, release, pinned both ways; `reviews/evidence/M7-C7.1a/budgets-2-*.json`):
+  over 1,000 drawings with 10,000 painted zones, the first call takes 157 ms on the performance cores and 262 ms on
+  the efficiency cores. It builds every drawing's zones. Later calls count only the drawings changed since, from the
+  uses kept per drawing: 12.7 ms and 22.2 ms p95 for the whole scene, 3.4 ms and 5.5 ms for one colour.
+- **Problem:** the first call after a project opens passes 100 ms, but spec A declares the command a query. A job is a
+  different kind with a different result, and only the user edits spec A (D-57).
+- **Interim decision (not a stop):** a query, as declared. Later calls are within the budget. The Colour panel asks for
+  usage only when a person asks to see it (a tooltip, Delete Colour, Remove Palette). Until then, a first call on a
+  large project holds the window for up to about a quarter of a second, and the panel shows its busy line while it waits (C7.1b).
+- **Question:** keep it a query, or add a job form (for example `colour.usage.list` with `async: true`) to spec A?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
