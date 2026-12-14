@@ -8,6 +8,12 @@ mod common;
 
 #[path = "c71/support.rs"]
 mod support;
+// The package helpers (temporary folders, executors with known user folders, jobs): the contract's saved projects.
+#[path = "c13_support/mod.rs"]
+mod c13_support;
+
+#[path = "c71/contract.rs"]
+mod c71a_contract;
 
 #[path = "c71/current.rs"]
 mod c71a_current;
