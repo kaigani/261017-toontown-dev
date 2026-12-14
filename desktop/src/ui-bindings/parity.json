@@ -29646,6 +29646,10 @@
     },
     {
       "command": "colour.sceneStyles.get",
+      "file": "desktop/src/canvas/colourPreview.ts"
+    },
+    {
+      "command": "colour.sceneStyles.get",
       "file": "desktop/src/colour/useColourPanel.ts"
     },
     {
@@ -33295,6 +33299,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src-tauri/src/shell.rs",
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
         "desktop/src/functionEditor/FunctionEditorPanel.tsx",
@@ -33871,6 +33876,7 @@
     {
       "command": "colour.sceneStyle.changed",
       "files": [
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts"
       ]
@@ -33878,6 +33884,7 @@
     {
       "command": "colour.sceneStyles.get",
       "files": [
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/useColourPanel.ts"
       ]
     },
@@ -33902,6 +33909,7 @@
     {
       "command": "colour.style.changed",
       "files": [
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
@@ -35884,6 +35892,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CellsPage.tsx",
@@ -35958,6 +35967,7 @@
       "files": [
         "desktop/src-tauri/src/menu.rs",
         "desktop/src/App.tsx",
+        "desktop/src/canvas/colourPreview.ts",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/panels/ActivityPanel.tsx",
         "desktop/src/panels/CameraFields.tsx",

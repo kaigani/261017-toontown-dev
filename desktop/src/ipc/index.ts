@@ -16,6 +16,7 @@ export {
   type AgentContextMenu,
   type AgentInput,
   type ColourEditorTarget,
+  type ColourPreview,
   type CommandFailure,
   type EngineApi,
   type EngineEvent,

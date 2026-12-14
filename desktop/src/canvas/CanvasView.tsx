@@ -117,6 +117,7 @@ import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
 import { mappingReader } from './mappingRead';
+import { previewSourceOf, withSolidPreviews } from './colourPreview';
 import { useRenderProbe } from '../state/renderProbe';
 
 export interface CanvasHandle {
@@ -265,6 +266,11 @@ export function CanvasView({
     let selection: SelectionOverlay = selectionOverlay(null, null, '', IDENTITY);
     let selectionKey = '';
     let lastColours: unknown = null;
+    // The colour editor's preview (M7 design note 3 §4.2): the relayed pending values drawn in place of the committed
+    // ones; a change of the previews redraws the static layer once.
+    const colourPreviews = previewSourceOf(engine);
+    let lastPreviews = -1;
+    let previewRedraw = false;
     // The Camera view (camera-view note §6): the scene tool and family (SI-148, SI-152: a new session runs the scene
     // tools, Select), the active view for click-to-activate (V9), the drawing mapping asked again per scene revision.
     let sceneTool = 'select';
@@ -893,9 +899,11 @@ export function CanvasView({
         { settledVersion: model.settledVersion, settledDocumentRev: model.settledDocumentRev },
         performance.now(),
       );
-      if (scene && scene.colours !== lastColours) {
-        renderer.setColours(scene.colours);
+      if (scene && (scene.colours !== lastColours || colourPreviews.version !== lastPreviews)) {
+        renderer.setColours(withSolidPreviews(scene.colours, colourPreviews.applying()));
+        if (colourPreviews.version !== lastPreviews) previewRedraw = true;
         lastColours = scene.colours;
+        lastPreviews = colourPreviews.version;
       }
       const camera = scene?.viewType === 'camera' ? scene : null;
       // D-53: the gesture's preview and overlay, as drawn in this view now (none under another view type or mapping).
@@ -1016,7 +1024,8 @@ export function CanvasView({
           }
         }
       }
-      const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView;
+      const staticDirty = model.version !== drawnVersion || viewVersion !== drawnView || previewRedraw;
+      previewRedraw = false;
       if (staticDirty || collector.active || playing) lastActivity = performance.now();
       if (staticDirty) {
         grid = null;
