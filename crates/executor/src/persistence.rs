@@ -133,6 +133,7 @@ pub(crate) fn session_json(
         "currentBrushPenId": app.pens.brush.as_ref().map(|p| p.as_str()),
         "currentEraserPenId": app.pens.eraser.as_ref().map(|p| p.as_str()),
         "currentColourId": app.colour.as_ref().map(|(c, _)| c.as_str()),
+        "currentPaletteId": app.palette.as_ref().map(|p| p.as_str()),
     })
 }
 
@@ -232,6 +233,8 @@ pub(crate) fn restore_session(
     app.colour = id("currentColourId").and_then(|c| {
         doc.palettes().find(|p| p.swatches().iter().any(|s| *s.colour_id() == c)).map(|p| (c.clone(), p.id().clone()))
     });
+    app.palette = id("currentPaletteId").filter(|p| doc.palette(p).is_some());
+    app.repair_colour(doc);
 }
 
 /// A save snapshot (SAVE-04).

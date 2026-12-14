@@ -492,7 +492,7 @@ pub(crate) enum Scope {
     Drawing,
 }
 
-fn scoped(
+pub(crate) fn scoped(
     cx: &mut Cx,
     scope: Scope,
     scene: Option<&str>,

@@ -2046,7 +2046,9 @@ pub(crate) struct CurrentColour {
 pub(crate) fn colour_current_set(cx: &mut Cx, p: CurrentSetParams) -> Result<CurrentColour, CommandError> {
     let c = super::draw_stroke::swatch_colour(cx, &p.colour_id);
     let doc = cx.document()?;
-    let Some(pal) = doc.palettes().find(|pal| pal.swatches().iter().any(|s| s.colour_id().as_str() == c)) else {
+    let Some(pal) =
+        doc.palettes().find(|pal| !*pal.hidden() && pal.swatches().iter().any(|s| s.colour_id().as_str() == c))
+    else {
         return Err(err(
             "colour.notFound",
             format!("colour `{}` is not in any palette", p.colour_id),
@@ -2054,13 +2056,11 @@ pub(crate) fn colour_current_set(cx: &mut Cx, p: CurrentSetParams) -> Result<Cur
         ));
     };
     let palette = pal.id().clone();
+    let index = pal.swatches().iter().position(|s| s.colour_id().as_str() == c).unwrap_or(0);
     let colour = Id::parse(&c)?;
-    let next = Some((colour.clone(), palette.clone()));
-    // An event only for an effective change (the C4.1 change-event rule).
-    if cx.app().colour != next {
-        cx.app_mut().colour = next;
-        cx.emit("colour.current.changed", json!({ "paletteId": palette.as_str(), "colourId": colour.as_str() }));
-    }
+    // An event only for an effective change (the C4.1 change-event rule); the palette follows the colour (M7 design
+    // note 1 §3).
+    super::colour_swatch::set_current(cx, &palette, Some((&colour, index)));
     Ok(CurrentColour { palette_id: palette.as_str().to_owned(), colour_id: colour.as_str().to_owned() })
 }
 
@@ -2070,8 +2070,8 @@ pub(crate) fn colour_current_set(cx: &mut Cx, p: CurrentSetParams) -> Result<Cur
 pub(crate) struct CurrentChanged {
     /// The current palette.
     palette_id: String,
-    /// The current colour.
-    colour_id: String,
+    /// The current colour (`null` when the current palette is empty, 03 §2.4; M7 design note 1 §3).
+    colour_id: Option<String>,
 }
 
 #[command(

@@ -1367,8 +1367,15 @@ impl Core {
                     && before.len() == now.len()
                     && before.iter().zip(&now).all(|(a, b)| std::sync::Arc::ptr_eq(a, b))
             });
+            let colour_before = (s.app.colour.clone(), s.app.palette.clone());
             s.app.repair_checked(&doc, Some(&zones), !unchanged);
             s.selection_checked = Some((key.0, key.1, lists(&s.app)));
+            // 03 §2.4 (M7 design note 1 §3): a current colour or palette the document moved is announced like one
+            // `colour.current.set` changed (a handler that sets them emits its own event before this point).
+            if (s.app.colour.clone(), s.app.palette.clone()) != colour_before {
+                let payload = crate::commands::colour_swatch::current_changed_payload(&s.app);
+                s.emit("colour.current.changed", payload);
+            }
         }
         // The function editor's selected frames follow its selection and, with Sync on, the current frame (F-67).
         crate::commands::function_editor::follow(s, before.cells.3, before.editor_selection.as_ref());

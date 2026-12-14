@@ -60,6 +60,12 @@ pub(crate) struct AppContext {
     pub pens: CurrentPens,
     /// The current colour and its palette (03 §2.4; `colour.current.set`, ruling D-11; saved in `session.json`).
     pub colour: Option<(Id, Id)>,
+    /// The current palette (03 §1.2; M7 design note 1 §3): the palette of `colour` when there is one, and alone when
+    /// the current palette is empty. Saved in `session.json` (`currentPaletteId`).
+    pub palette: Option<Id>,
+    /// The current swatch's index in its palette when last repaired: a deleted current swatch is followed by the
+    /// swatch now at this index, else the last one (03 §2.4 "moves to the next swatch, or the previous one").
+    pub colour_index: usize,
     /// The Text tool's edit session (M4 C4.4b, design note 5 §2): transient, one per application.
     pub text_edit: Option<crate::text_edit::TextEdit>,
 }
@@ -71,6 +77,38 @@ pub struct CurrentPens {
     pub brush: Option<Id>,
     /// Current eraser pen.
     pub eraser: Option<Id>,
+}
+
+/// The current palette and colour (with its index) the rule of 03 §1.2 and §2.4 gives for `app` in `doc` (M7 design
+/// note 1 §3). One function serves the repair after every transaction, `colour.current.get` and every tool that
+/// draws with the current colour, so they cannot disagree.
+///
+/// - The current colour, when it is a swatch of a visible palette, stays (and that palette is current).
+/// - Otherwise the current palette is kept when it exists and is visible, else the first visible palette is
+///   current; the swatch at the remembered index (else the last) becomes current, or none when it is empty.
+#[must_use]
+pub fn current_colour_of(app: &AppContext, doc: &Document) -> (Option<Id>, Option<(Id, usize)>) {
+    if let Some((c, _)) = &app.colour {
+        for p in doc.palettes().filter(|p| !*p.hidden()) {
+            if let Some(i) = p.swatches().iter().position(|s| s.colour_id() == c) {
+                return (Some(p.id().clone()), Some((c.clone(), i)));
+            }
+        }
+    }
+    let palette = app
+        .palette
+        .as_ref()
+        .and_then(|p| doc.palette(p))
+        .filter(|p| !*p.hidden())
+        .or_else(|| doc.palettes().find(|p| !*p.hidden()));
+    let Some(p) = palette else { return (None, None) };
+    let n = p.swatches().len();
+    if n == 0 {
+        return (Some(p.id().clone()), None);
+    }
+    let i = app.colour_index.min(n - 1);
+    let colour = p.swatches().get(i).map(|s| (s.colour_id().clone(), i));
+    (Some(p.id().clone()), colour)
 }
 
 /// Every prefix of the keys that ends before a `/` (`<drawingId>` of `<drawingId>/<localId>`, whatever the IDs
@@ -99,6 +137,8 @@ impl Default for AppContext {
             tool_memory: std::collections::BTreeMap::new(),
             pens: CurrentPens::default(),
             colour: None,
+            palette: None,
+            colour_index: 0,
             text_edit: None,
         }
     }
@@ -353,6 +393,8 @@ impl AppContext {
             tool_memory: self.tool_memory.clone(),
             pens: self.pens.clone(),
             colour: self.colour.clone(),
+            palette: self.palette.clone(),
+            colour_index: self.colour_index,
             text_edit: self.text_edit.clone(),
         }
     }
@@ -511,7 +553,18 @@ impl AppContext {
         if self.points.len() != before.points.len() {
             self.point_drawings = prefixes(self.points.iter().map(|(k, _)| k.as_str()));
         }
+        self.repair_colour(doc);
         *self != before
+    }
+
+    /// The current palette and colour follow the document (03 §1.2, §2.4; M7 design note 1 §3).
+    pub fn repair_colour(&mut self, doc: &Document) {
+        let (palette, colour) = current_colour_of(self, doc);
+        self.colour = colour.as_ref().map(|(c, _)| (c.clone(), palette.clone().unwrap_or_else(|| c.clone())));
+        if let Some((_, i)) = colour {
+            self.colour_index = i;
+        }
+        self.palette = palette;
     }
 
     fn drawing_belongs(&self, doc: &Document, drawing: &Id) -> bool {

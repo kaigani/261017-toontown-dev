@@ -293,17 +293,11 @@ pub(crate) fn swatch_colour(cx: &Cx, given: &str) -> String {
     cx.resolve_as(given, ObjectType::Swatch).unwrap_or_else(|_| given.to_owned())
 }
 
-/// The current colour (03 §2.4): the one `colour.current.set` chose (ruling D-11) while a swatch still has it, else
-/// the first swatch of the first visible palette.
+/// The current colour (03 §2.4; M7 design note 1 §3): the one `colour.current.set` chose (ruling D-11) while a
+/// visible palette holds it, else the current palette's swatch at the remembered index (the last when the palette is
+/// shorter), and none when the current palette is empty.
 pub(crate) fn current_colour(app: &crate::app::AppContext, doc: &Document) -> Option<String> {
-    if let Some((c, _)) = &app.colour
-        && doc.palettes().any(|p| p.swatches().iter().any(|s| s.colour_id() == c))
-    {
-        return Some(c.as_str().to_owned());
-    }
-    doc.palettes()
-        .filter(|p| !*p.hidden())
-        .find_map(|p| p.swatches().first().map(|s| s.colour_id().as_str().to_owned()))
+    crate::app::current_colour_of(app, doc).1.map(|(c, _)| c.as_str().to_owned())
 }
 
 /// Resolves a given colour (must exist: `colour.notFound`) or the default.

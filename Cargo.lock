@@ -4770,6 +4770,8 @@ dependencies = [
 name = "tt-colour"
 version = "0.0.1"
 dependencies = [
+ "indexmap 2.14.2",
+ "serde_json",
  "tt-model",
 ]
 
@@ -4827,6 +4829,7 @@ dependencies = [
 name = "tt-executor"
 version = "0.0.1"
 dependencies = [
+ "indexmap 2.14.2",
  "jsonschema",
  "num-bigint",
  "num-rational",
@@ -4840,6 +4843,7 @@ dependencies = [
  "stats_alloc",
  "trybuild",
  "tt-anim",
+ "tt-colour",
  "tt-io",
  "tt-model",
  "tt-persist",

@@ -3254,14 +3254,10 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   `colour.swatchNames.get` (query, `{visible}`).
 - **Question:** add the query, or let `colour.palette.list` report it?
 
-## SI-255 — Add Texture from a PSD file (M7 design note 1 §6; interim)
+## SI-255 — withdrawn (M7 C7.1a): Add Texture from a PSD file
 
-- **Sections:** 03 §5.2 item 1 ("at least PNG, JPEG, TIFF, BMP, TGA and PSD (flattened)").
-- **Problem:** the image decoder built so far reads PNG, JPEG, BMP, GIF, TIFF and TGA; no PSD reader exists before
-  M10's import work.
-- **Interim decision:** a PSD is refused with `colour.imageLoadFailed` and a reason naming the format; the owner of the
-  PSD reader (M10 C10.2, bitmap import) makes it available to texture intake too.
-- **Question:** none; recorded so the gap is visible in the C7.1 handoff's requirement table.
+- **Withdrawn on checking.** The premise was wrong: `tt-io`'s bounded decoder already reads a flattened PSD (its
+  composite image; M2 C2.4), so texture intake accepts every format 03 §5.2 item 1 lists.
 
 ## Spec A additions proposed by M4, for the user
 

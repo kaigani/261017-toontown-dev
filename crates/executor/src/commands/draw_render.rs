@@ -43,7 +43,7 @@ const RENDER_WORK_BUDGET: u64 = 200_000_000;
 /// Wall-clock limit of one render (under the executor's watchdog budget).
 const RENDER_TIME_LIMIT: std::time::Duration = std::time::Duration::from_secs(45);
 /// Largest texture side decoded.
-const MAX_TEXTURE_SIDE: u32 = 4096;
+pub(crate) const MAX_TEXTURE_SIDE: u32 = 4096;
 
 /// A named region.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]

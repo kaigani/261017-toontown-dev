@@ -26,7 +26,10 @@ pub(crate) mod cell;
 pub(crate) mod checkpoint;
 pub(crate) mod colour;
 pub(crate) mod colour_edit;
+pub(crate) mod colour_model;
 pub(crate) mod colour_recovery;
+pub(crate) mod colour_swatch;
+pub(crate) mod colour_texture;
 pub(crate) mod common;
 pub(crate) mod derived;
 pub(crate) mod doc;
@@ -372,6 +375,20 @@ pub(crate) static ALL: &[&Command] = &[
     &colour_recovery::COLOUR_MISSING_LIST,
     &colour_recovery::COLOUR_RECOVERY_RUN,
     &colour_recovery::COLOUR_RECOVERY_PERFORMED,
+    &colour_swatch::COLOUR_SWATCH_LIST,
+    &colour_swatch::COLOUR_SWATCH_GET,
+    &colour_swatch::COLOUR_SWATCH_CREATE,
+    &colour_swatch::COLOUR_SWATCH_SET,
+    &colour_swatch::COLOUR_SWATCH_DELETE,
+    &colour_swatch::COLOUR_SWATCH_MOVE,
+    &colour_swatch::COLOUR_CURRENT_GET,
+    &colour_swatch::COLOUR_SCENE_STYLES_GET,
+    &colour_swatch::COLOUR_USAGE_LIST,
+    &colour_swatch::COLOUR_AUTO_COLOUR_UPDATE_SET,
+    &colour_swatch::COLOUR_PALETTE_CHANGED,
+    &colour_swatch::COLOUR_STYLE_CHANGED,
+    &colour_swatch::COLOUR_SWATCH_CHANGED,
+    &colour_swatch::COLOUR_SCENE_STYLE_CHANGED,
     &draw_stroke::DRAW_STROKE_ADD,
     &draw_stroke::DRAW_STROKE_SET,
     &draw_stroke::DRAW_CONTENT_ADD,

@@ -353,8 +353,8 @@ and, for a bound, `limit`, `maximum` and `actual`:
   - and §8.1's: a newer version, a path outside `textures/`, a compression ratio past the container's bound, a
     corrupt archive.
 - **Texture intake.** One function serves Add Texture, `swatch.set {image}`, import and vectorization's texture:
-  - decode with `tt-io`'s bounded decoder (PNG, JPEG, BMP, GIF, TIFF, TGA; PSD is SI-255: `tt-io` has no PSD reader,
-    so a PSD is refused with `colour.imageLoadFailed` until M10's image import supplies one);
+  - decode with `tt-io`'s bounded decoder (PNG, JPEG, BMP, GIF, TIFF, TGA and flattened PSD: every format 03 §5.2
+    lists; SI-255 withdrawn);
   - check the 4,096-side bound;
   - premultiply, then encode as PNG (`tt_render::encode_png`, straight alpha in the file);
   - store under `textures/<sha256 prefix>.png` in the project's blob store, content-addressed, as vectorization

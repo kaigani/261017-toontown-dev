@@ -795,6 +795,25 @@ pub(crate) struct RecolourParams {
     respect_protected: bool,
 }
 
+impl RecolourParams {
+    /// Every use of `from` across the project, pens included, replaced by `to` (`colour.swatch.delete
+    /// {replaceWith}`, 03 §5.4).
+    pub(crate) fn replace(from: &str, to: &str) -> Self {
+        Self {
+            from_colour_id: Some(from.to_owned()),
+            to_colour_id: Some(to.to_owned()),
+            map: None,
+            scope: RecolourScope::Project,
+            scene_id: None,
+            element_ids: None,
+            drawing_ids: None,
+            targets: all_targets(),
+            include_pens: true,
+            respect_protected: true,
+        }
+    }
+}
+
 /// References changed in one drawing.
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

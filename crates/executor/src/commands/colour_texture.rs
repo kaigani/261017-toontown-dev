@@ -1,0 +1,192 @@
+//! Texture intake and swatch thumbnails (03 §5.2, §16.3; M7 C7.1a, design note 1 §4.1, §6).
+//!
+//! One function, [`intake`], serves Add Texture, `colour.swatch.set {image}` and `colour.swatch.create`: the image is
+//! decoded with `tt-io`'s bounded decoder, held to the final renderer's texture side (4,096, SI-251), premultiplied
+//! and encoded as PNG, and stored content-addressed under `textures/` in the project's blob store. [`thumbnail`] draws
+//! a value over the checker with the final renderer, so a thumbnail is the export's pixels.
+
+use std::sync::Arc;
+
+use serde_json::json;
+use tt_colour::value::{self as cv, Invalid};
+use tt_model::entities::palette::{SwatchKind, SwatchValue};
+use tt_registry::CommandError;
+use tt_render::{El, Item, Paint, Rule, Scene};
+
+use super::colour_model::invalid_value;
+use super::draw::err;
+use crate::cx::Cx;
+
+/// The largest texture file read, in bytes (SI-251).
+pub(crate) const MAX_FILE_BYTES: u64 = 256 << 20;
+
+/// The checker of the swatch display (03 §2.3): two greys in squares of this many pixels.
+const CHECKER: u32 = 4;
+const CHECKER_LIGHT: [u8; 4] = [0xFF, 0xFF, 0xFF, 0xFF];
+const CHECKER_DARK: [u8; 4] = [0xCC, 0xCC, 0xCC, 0xFF];
+
+/// `colour.imageLoadFailed`.
+fn load_failed(path: &str, pointer: &str, why: &str) -> CommandError {
+    err(
+        "colour.imageLoadFailed",
+        format!("the texture image `{path}` cannot be read: {why}"),
+        json!({ "pointer": pointer, "path": path, "reason": why }),
+    )
+}
+
+/// Whether `image` already names a texture entry of the open project (a value copied from a read).
+pub(crate) fn is_project_texture(cx: &Cx, image: &str) -> bool {
+    image.starts_with("textures/") && cx.project().is_ok_and(|p| p.store.blobs.contains(image))
+}
+
+/// Decoded straight-alpha pixels checked against the texture bound.
+///
+/// # Errors
+/// `colour.invalidValue` past 4,096 pixels a side.
+pub(crate) fn check_side(img: &tt_io::image::Rgba, pointer: &str) -> Result<(), CommandError> {
+    for (side, v) in [("width", img.width), ("height", img.height)] {
+        if v > cv::MAX_TEXTURE_SIDE {
+            let e = Invalid::bound(
+                "",
+                if side == "width" { "textureWidth" } else { "textureHeight" },
+                u64::from(cv::MAX_TEXTURE_SIDE),
+                u64::from(v),
+            );
+            return Err(invalid_value(&e, pointer));
+        }
+    }
+    Ok(())
+}
+
+/// Stores decoded pixels as a project texture: `(entry, width, height)`.
+///
+/// # Errors
+/// `colour.invalidValue` past the side bound; `colour.imageLoadFailed` when the PNG cannot be written.
+pub(crate) fn store(cx: &mut Cx, img: &tt_io::image::Rgba, pointer: &str) -> Result<(String, u32, u32), CommandError> {
+    check_side(img, pointer)?;
+    let mut premul = img.pixels.clone();
+    for px in premul.as_chunks_mut::<4>().0 {
+        let a = u16::from(px[3]);
+        for c in &mut px[..3] {
+            *c = u8::try_from((u16::from(*c) * a + 127) / 255).unwrap_or(255);
+        }
+    }
+    let png =
+        tt_render::encode_png(&premul, img.width, img.height).map_err(|e| load_failed("", pointer, &e.to_string()))?;
+    let hash = tt_persist::fsx::sha256(&png);
+    let entry = format!("textures/{}.png", &hash[..16]);
+    if !cx.dry_run()
+        && let Ok(p) = cx.project_mut()
+    {
+        // Content-addressed: storing it again is harmless; an entry no swatch references is dropped at the next save.
+        p.store.blobs.insert(entry.clone(), tt_persist::container::BlobData::Bytes(Arc::new(png)));
+    }
+    Ok((entry, img.width, img.height))
+}
+
+/// Reads, decodes and stores a texture image from a file path (Add Texture, 03 §5.2).
+///
+/// # Errors
+/// `fs.outsideRoots`, `colour.imageLoadFailed`, `colour.invalidValue` past the side bound.
+pub(crate) fn intake(cx: &mut Cx, path: &str, pointer: &str) -> Result<(String, u32, u32), CommandError> {
+    if path.len() > cv::MAX_IMAGE_PATH {
+        let e = Invalid::bound("", "imagePath", cv::MAX_IMAGE_PATH as u64, path.len() as u64);
+        return Err(invalid_value(&e, pointer));
+    }
+    let p = crate::persistence::path_param(cx, path, pointer)?;
+    let meta = std::fs::metadata(&p).map_err(|e| load_failed(path, pointer, &e.to_string()))?;
+    if meta.len() > MAX_FILE_BYTES {
+        let e = Invalid::bound("", "imageBytes", MAX_FILE_BYTES, meta.len());
+        return Err(invalid_value(&e, pointer));
+    }
+    let bytes = std::fs::read(&p).map_err(|e| load_failed(path, pointer, &e.to_string()))?;
+    let ext = p.extension().and_then(|e| e.to_str()).map(str::to_owned);
+    let img = tt_io::image::decode(&bytes, ext.as_deref(), &tt_io::image::LIMITS)
+        .map_err(|e| load_failed(path, pointer, &e.message()))?;
+    store(cx, &img, pointer)
+}
+
+/// Decodes bytes already in memory (a palette file's entry) and stores them.
+///
+/// # Errors
+/// As [`store`]; `colour.imageLoadFailed` when the bytes are not an image.
+pub(crate) fn intake_bytes(
+    cx: &mut Cx,
+    bytes: &[u8],
+    name: &str,
+    pointer: &str,
+) -> Result<(String, u32, u32), CommandError> {
+    let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).map(str::to_owned);
+    let img = tt_io::image::decode(bytes, ext.as_deref(), &tt_io::image::LIMITS)
+        .map_err(|e| load_failed(name, pointer, &e.message()))?;
+    store(cx, &img, pointer)
+}
+
+fn rect(w: f64, h: f64) -> Vec<El> {
+    vec![El::MoveTo(0.0, 0.0), El::LineTo(w, 0.0), El::LineTo(w, h), El::LineTo(0.0, h), El::Close]
+}
+
+/// The paint of a value over a `side`-pixel square (a texture scaled to fit, keeping its aspect).
+fn paint(cx: &Cx, kind: SwatchKind, v: &SwatchValue, side: f64) -> Option<Paint> {
+    match v {
+        SwatchValue::Solid(s) => Some(Paint::Solid(s.rgba.channels())),
+        SwatchValue::Gradient(g) => {
+            let stops: Vec<(f32, [u8; 4])> = g.stops.iter().map(|s| (s.position as f32, s.rgba.channels())).collect();
+            let unit_to_pixel = [side, 0.0, 0.0, side, 0.0, 0.0];
+            Some(match kind {
+                SwatchKind::RadialGradient => Paint::Radial { stops, unit_to_pixel },
+                _ => Paint::Linear { stops, unit_to_pixel },
+            })
+        }
+        SwatchValue::Texture(t) => {
+            let bytes = cx.project().ok()?.store.blobs.read(&t.image, 64 << 20).ok()?;
+            let (w, h, rgba) = tt_render::decode_png(&bytes, super::draw_render::MAX_TEXTURE_SIDE)?;
+            let scale = side / f64::from(w.max(h).max(1));
+            let (sw, sh) = (f64::from(w) * scale, f64::from(h) * scale);
+            Some(Paint::Image {
+                rgba: Arc::new(rgba),
+                width: w,
+                height: h,
+                unit_to_pixel: [sw, 0.0, 0.0, sh, (side - sw) / 2.0, (side - sh) / 2.0],
+                repeat: false,
+            })
+        }
+    }
+}
+
+/// A base64 PNG of a value, `size` pixels square, over the checker (03 §2.3), drawn by the final renderer.
+///
+/// # Errors
+/// `render.failed`.
+pub(crate) fn thumbnail(cx: &Cx, kind: SwatchKind, v: &SwatchValue, size: u32) -> Result<String, CommandError> {
+    let side = f64::from(size);
+    let mut items = Vec::new();
+    let cells = size.div_ceil(CHECKER);
+    for y in 0..cells {
+        for x in 0..cells {
+            if (x + y) % 2 == 1 {
+                let (x0, y0) = (f64::from(x * CHECKER), f64::from(y * CHECKER));
+                let c = f64::from(CHECKER);
+                items.push(Item::Fill {
+                    path: vec![
+                        El::MoveTo(x0, y0),
+                        El::LineTo(x0 + c, y0),
+                        El::LineTo(x0 + c, y0 + c),
+                        El::LineTo(x0, y0 + c),
+                        El::Close,
+                    ],
+                    rule: Rule::NonZero,
+                    paint: Paint::Solid(CHECKER_DARK),
+                });
+            }
+        }
+    }
+    if let Some(p) = paint(cx, kind, v, side) {
+        items.push(Item::Fill { path: rect(side, side), rule: Rule::NonZero, paint: p });
+    }
+    let scene = Scene { width: size, height: size, background: CHECKER_LIGHT, items };
+    let premul =
+        tt_render::render(&scene, &mut |_| Ok(())).map_err(|e| err("render.failed", e.to_string(), json!({})))?;
+    let png = tt_render::encode_png(&premul, size, size).map_err(|e| err("render.failed", e.to_string(), json!({})))?;
+    Ok(tt_persist::b64::encode(&png))
+}
