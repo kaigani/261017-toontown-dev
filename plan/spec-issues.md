@@ -3201,17 +3201,11 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   Should a skin whose bones are all at rest be drawn undeformed exactly, at the cost of a visible change when a bone
   first moves? **Interim:** as built (dates from C6.3a). Design note 12 §13, known limits.
 
-## SI-250 — One current colour or three (M7 C7.1 plan §11; interim, not a stop)
+## SI-250 — withdrawn (M7 C7.1 plan): one current colour or three
 
-- **Sections:** 03 line 206 (a swatch click makes it "the **current colour** for brush, pencil, line, rectangle,
-  ellipse, polyline, text and the paint tools"); line 216 (§2.4: "exactly one current colour ID per open project").
-- **Problem:** the M7 brief's interface conventions speak of three current colours (line, pencil, fill) with a link
-  toggle, built in M4. 03 has one current colour, and M2/M4 built one (`colour.current.set`, the session's current
-  colour, persisted as `currentColourId`); no link toggle exists in the code or in spec A.
-- **Interim decision (built on the proposal, ruling F-69):** one current colour, as 03 and the code have it. The Colour
-  panel and the colour editor read and set that one state; there is no second copy.
-- **Question:** is a three-colour model with a link toggle wanted? If so it needs spec A commands (or new parameters
-  on `colour.current.set` / `colour.current.get`) that the user would add.
+- **Withdrawn by ruling G-2.** The premise was the brief's interface convention of three current colours (line,
+  pencil, fill) with a link toggle; the orchestrator withdrew that convention. 03 line 216 (one current colour ID per
+  project) stands, as M2 and M4 built it, and C7.1 builds to it.
 
 ## SI-251 — Sizes 03 leaves unbounded (M7 C7.1 plan §7; interim)
 
@@ -3221,7 +3215,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   with a code. 03 states none of these.
 - **Interim decision:**
   - gradient stops: 2 to 256 per value;
-  - texture images: the bitmap import limits already in force (16,384 pixels a side, 64 megapixels, 256 MB a file);
+  - texture images: at most 4,096 pixels a side (the final renderer's texture bound, so every accepted texture
+    renders) and 256 MB a file;
   - at most 65,536 swatches carried by one `colour.palette.set` or one imported palette;
   - at most 1,024 palettes in one import.
   Each is refused with `colour.invalidValue`, and its details name the limit, the maximum and the actual value. A
@@ -3235,11 +3230,38 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   `commit: bool = true`).
 - **Problem:** an agent can close the editor and choose to commit or discard, so the pending edit must be state the
   kernel can reach; yet the agent cannot change the pending value itself.
-- **Interim decision:** the kernel keeps the editor's target and its pending value as window state (not document
-  state, no undo). The window reports the pending value while the person drags. `colour.editor.close` commits it with
-  one `colour.swatch.set` ("Edit Colour") or discards it, by whichever client it is sent. Design note
-  `reviews/M7-design-colour-kernel.md`.
+- **Interim decision (revised in design note 1 §4.7):** the kernel keeps the editor's target as window state (not
+  document state, no undo); the pending value is a preview the window holds, since no declared command could set a
+  kernel copy. `colour.editor.close` from any client sends the window a host-only notice, and the window commits the
+  pending value with one `colour.swatch.set` ("Edit Colour") or drops it. Headless, there is no pending value.
 - **Question:** none unless the user wants agents unable to commit a person's pending edit.
+
+## SI-253 — Undo labels 03 does not name (M7 design note 1 §4.1, §4.6; interim)
+
+- **Sections:** 03 §15.2 (the labels); §16.3 (`colour.palette.set` and `colour.autoColourUpdate.set` are undoable).
+- **Problem:** neither command has a label in §15.2.
+- **Interim decision:** "Edit Palette" and "Auto Colour Update".
+- **Question:** the wording (§15.2 says final wording is a UX-writing task).
+
+## SI-254 — No query reads the swatch-names state (M7 design note 1 §4.7; interim)
+
+- **Sections:** 03 §2.3 (names on or off is "a persisted view preference"), §5.6; §16.1 item 1 ("every piece of state
+  shown in the colour palette view MUST be readable through queries"); §16.3 (`colour.swatchNames.set` answers
+  `{visible}`; no `get`).
+- **Problem:** an agent can set the state and cannot read it, and the window needs it when the panel mounts.
+- **Interim decision:** kept in the persisted window state; the window reads it as design note 3 settles (a declared
+  query that already carries panel state, else a host-only notice at startup). Proposed for the user's spec A list:
+  `colour.swatchNames.get` (query, `{visible}`).
+- **Question:** add the query, or let `colour.palette.list` report it?
+
+## SI-255 — Add Texture from a PSD file (M7 design note 1 §6; interim)
+
+- **Sections:** 03 §5.2 item 1 ("at least PNG, JPEG, TIFF, BMP, TGA and PSD (flattened)").
+- **Problem:** the image decoder built so far reads PNG, JPEG, BMP, GIF, TIFF and TGA; no PSD reader exists before
+  M10's import work.
+- **Interim decision:** a PSD is refused with `colour.imageLoadFailed` and a reason naming the format; the owner of the
+  PSD reader (M10 C10.2, bitmap import) makes it available to texture intake too.
+- **Question:** none; recorded so the gap is visible in the C7.1 handoff's requirement table.
 
 ## Spec A additions proposed by M4, for the user
 
@@ -3275,3 +3297,12 @@ Ruling D-57 as above: none is built.
 | Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
 |---|---|---|
 | `anim.node.get` result member `pathDisplay: bool` (and `timeline.rows.list` row member `pathDisplay`) | read back the per-node motion-path switch `anim.node.pathDisplay.set` sets (SI-229) | the scene answer draws the paths; an agent sees the switch only by the paths a render of the view shows |
+
+## Spec A additions proposed by M7, for the user
+
+Ruling D-57 as above: none is built.
+
+| Proposed row (A's columns: id, kind, label, parameters, result, undo) | Why | Without it |
+|---|---|---|
+| `colour.editor.get` \| query \| The colour editor's state and pending edit \| — \| `{open: bool, colourId?, styleId?, pending: value\|null}` \| n/a | an agent can close the editor and commit or discard a person's pending edit (`colour.editor.close {commit}`) but cannot see what it would commit (ruling G-5; M7 design note 1 §4.8) | the pending value lives in the window and is committed by it; an agent sees the result only after the commit (`colour.swatch.changed`) |
+| `colour.swatchNames.get` \| query \| Whether swatch names are shown \| — \| `{visible}` \| n/a | 03 §16.1 item 1 asks every piece of the palette view's state to be readable; `colour.swatchNames.set` has no read (SI-254) | the state is kept in the persisted window state and the window reads it as design note 3 settles; an agent cannot read it |
