@@ -1,0 +1,2468 @@
+{
+ "step": 4,
+ "checks": [
+  {
+   "label": "initial",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 83342432,
+    "lastError": null
+   },
+   "tool": {
+    "tool": "select"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BFWSM5WR0VENKY7A"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.211Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.253Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.276Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.313Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.323Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.358Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.363Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.367Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.392Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.403Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:04.490Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:05.012Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 12,
+    "cleanPosition": 0,
+    "total": 12
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD6P2FD3VZGWD9ZW5844BS",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD6P2FD3VZGWD9ZW5844FX",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN8000WZ7QA2ESACDKMB1",
+     "name": "Background",
+     "type": "drawing"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "timeline",
+     "ids": [
+      "el_01K7JJN8000WZ7QA2ESACDKMB1"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-0cc0ed",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-0cc0ed",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent acting: mcp (Get selection)",
+   "rig": {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneGroupId": "el_01K7JJN8014YW50PR8G74GZQYT",
+    "skinGroupId": "el_01K7JJN802ADNF0Q85R0BDCZ3C",
+    "skinIds": [
+     "el_01K7JJN800852RQP1GPVJB00C3"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 3.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "after held outline",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#outline:el_01K7JJN800852RQP1GPVJB00C3@1b258cc06475a9ac",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 1,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 1,
+     "boxes": 1,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneManipulate",
+     "box": [
+      660,
+      225.75513029889726,
+      798.4224002344023,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       798.4224002344022,
+       225.75513029889729
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "root": [
+       798.4224002344022,
+       225.75513029889729
+      ],
+      "tip": [
+       936.8448004688044,
+       145.51026059779457
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       798.4224002344023,
+       225.75513029889726
+      ]
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465116,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "boneManipulate",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.8000000000000005,
+      0,
+      0,
+      -0.7999999999999999,
+      660,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 729,
+       "y": 266,
+       "modifiers": [],
+       "dt": 80,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 41,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "anim.bone.pose.set",
+       "params": {
+        "frame": 12,
+        "bones": [
+         {
+          "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+          "rotation": 30.1013045655997
+         }
+        ],
+        "rotationSpace": "skeleton"
+       }
+      }
+     ]
+    }
+   },
+   "tool": {
+    "tool": "boneManipulate"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BFWSM5WR0VENKY7A",
+     "el_01K7JJN800852RQP1GPVJB00C3"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.211Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.253Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.276Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.313Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.323Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.358Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.363Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.367Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.392Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.403Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:04.490Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:05.012Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD6P2FD3VZGWD9ZW5844BS",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD6P2FD3VZGWD9ZW5844FX",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN800BFWSM5WR0VENKY7A",
+     "name": "Hand",
+     "type": "bone"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "staging",
+     "ids": [
+      "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "el_01K7JJN800852RQP1GPVJB00C3"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-0cc0ed",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-0cc0ed",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nHand\nStart\n1\nDuration\n48\n\nAt frame 12\n\nLength (fields) \nRotation (\u00b0) \nInfluence\nType\nInfinite\nElliptical\nLength radius (fields) \nWidth radius (fields) \nRegion\nNone\nClear\nFunction editor\u2026\nProperties opened\nScene-1 \u00b7 frame 12\n2 selected\nAgent acting: mcp (Get selection)",
+   "rig": {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneGroupId": "el_01K7JJN8014YW50PR8G74GZQYT",
+    "skinGroupId": "el_01K7JJN802ADNF0Q85R0BDCZ3C",
+    "skinIds": [
+     "el_01K7JJN800852RQP1GPVJB00C3"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 30.1013045655997,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.730280002930028,
+        "y": 1.0030608712637843
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 0.730280002930028,
+        "y": 1.0030608712637843
+       },
+       "tipWorld": {
+        "x": 2.460560005860056,
+        "y": 2.0061217425275686
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      },
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "final",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#outline:el_01K7JJN800852RQP1GPVJB00C3@1b258cc06475a9ac",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 1,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 1,
+     "boxes": 1,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneManipulate",
+     "box": [
+      660,
+      225.75513029889726,
+      798.4224002344023,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       798.4224002344022,
+       225.75513029889729
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "root": [
+       798.4224002344022,
+       225.75513029889729
+      ],
+      "tip": [
+       936.8448004688044,
+       145.51026059779457
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       798.4224002344023,
+       225.75513029889726
+      ]
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101465116,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "boneManipulate",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.8000000000000005,
+      0,
+      0,
+      -0.7999999999999999,
+      660,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 729,
+       "y": 266,
+       "modifiers": [],
+       "dt": 80,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 41,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "anim.bone.pose.set",
+       "params": {
+        "frame": 12,
+        "bones": [
+         {
+          "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+          "rotation": 30.1013045655997
+         }
+        ],
+        "rotationSpace": "skeleton"
+       }
+      }
+     ]
+    }
+   },
+   "tool": {
+    "tool": "boneManipulate"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800BFWSM5WR0VENKY7A",
+     "el_01K7JJN800852RQP1GPVJB00C3"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.211Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.253Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.276Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.313Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.323Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.358Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.363Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.367Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.392Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:03.403Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:04.490Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-0cc0ed",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:33:05.012Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 13,
+    "cleanPosition": 0,
+    "total": 13
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD6P2FD3VZGWD9ZW5844BS",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD6P2FD3VZGWD9ZW5844FX",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN800BFWSM5WR0VENKY7A",
+     "name": "Hand",
+     "type": "bone"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "staging",
+     "ids": [
+      "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "el_01K7JJN800852RQP1GPVJB00C3"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-0cc0ed",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-0cc0ed",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nHand\nStart\n1\nDuration\n48\n\nAt frame 12\n\nLength (fields) \nRotation (\u00b0) \nInfluence\nType\nInfinite\nElliptical\nLength radius (fields) \nWidth radius (fields) \nRegion\nNone\nClear\nFunction editor\u2026\nProperties opened\nScene-1 \u00b7 frame 12\n2 selected\nAgent acting: mcp (List keyframes)",
+   "rig": {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneGroupId": "el_01K7JJN8014YW50PR8G74GZQYT",
+    "skinGroupId": "el_01K7JJN802ADNF0Q85R0BDCZ3C",
+    "skinIds": [
+     "el_01K7JJN800852RQP1GPVJB00C3"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 30.1013045655997,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.730280002930028,
+        "y": 1.0030608712637843
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 0.730280002930028,
+        "y": 1.0030608712637843
+       },
+       "tipWorld": {
+        "x": 2.460560005860056,
+        "y": 2.0061217425275686
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      },
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "assertions": [
+  {
+   "check": "tool boneManipulate",
+   "pass": true,
+   "detail": {
+    "tool": "boneManipulate"
+   }
+  }
+ ],
+ "dpr": 1,
+ "windowDpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN800852RQP1GPVJB00C3",
+  "sk": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+  "Arm": "el_01K7JJN8004E35MQQ7EQTEAP15",
+  "Hand": "el_01K7JJN800BFWSM5WR0VENKY7A",
+  "Finger": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+  "Leg": "el_01K7JJN800WTQA87NY2CDH0GWP",
+  "Background": "el_01K7JJN8000WZ7QA2ESACDKMB1"
+ },
+ "gestures": [
+  {
+   "from": [
+    740.0,
+    306.0
+   ],
+   "to": [
+    740.0,
+    306.0
+   ],
+   "sentFrom": [
+    740.0,
+    306.0
+   ],
+   "sentTo": [
+    740.0,
+    306.0
+   ],
+   "modifier": null,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 1,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneManipulate",
+     "box": [
+      660,
+      306,
+      820,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       820,
+       306
+      ]
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 101457632,
+    "lastError": null
+   }
+  },
+  {
+   "from": [
+    740.0,
+    306.0
+   ],
+   "to": [
+    729.282032302755,
+    266.0
+   ],
+   "sentFrom": [
+    740.0,
+    306.0
+   ],
+   "sentTo": [
+    729.0,
+    266.0
+   ],
+   "modifier": null,
+   "view": "cameraView",
+   "before": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+      "rev": 6,
+      "bucket": 0
+     },
+     {
+      "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#outline:el_01K7JJN800852RQP1GPVJB00C3@c41194c743cae74c",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [],
+    "gesture": {
+     "status": "ok"
+    },
+    "selection": {
+     "objects": 0,
+     "handles": 1,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 1,
+     "boxes": 1,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "furniture": {
+     "tool": "scene:boneManipulate",
+     "box": [
+      660,
+      306,
+      820,
+      306
+     ]
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+      "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "boneHandles": [
+     {
+      "kind": "boneTip",
+      "index": 0,
+      "at": [
+       820,
+       306
+      ]
+     }
+    ],
+    "drawn": 2,
+    "residentDrawings": 2,
+    "residentBytes": 101461180,
+    "lastError": null,
+    "lastGesture": {
+     "origin": "user",
+     "tool": "boneManipulate",
+     "view": "cameraView",
+     "pointerType": "mouse",
+     "drawingToView": [
+      0.7999999999999999,
+      0,
+      0,
+      -0.7999999999999999,
+      740,
+      306
+     ],
+     "events": [
+      {
+       "type": "down",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 0,
+       "pressure": 1,
+       "button": "left"
+      },
+      {
+       "type": "up",
+       "x": 740,
+       "y": 306,
+       "modifiers": [],
+       "dt": 7,
+       "pressure": 1
+      }
+     ],
+     "eventCount": 39,
+     "status": "ok",
+     "code": null,
+     "commands": [
+      {
+       "commandId": "element.select",
+       "params": {
+        "elementIds": [
+         "el_01K7JJN800BFWSM5WR0VENKY7A"
+        ],
+        "mode": "replace"
+       }
+      },
+      {
+       "commandId": "element.current.set",
+       "params": {
+        "elementId": "el_01K7JJN800BFWSM5WR0VENKY7A"
+       }
+      },
+      {
+       "commandId": "edit.selection.set",
+       "params": {
+        "context": "staging",
+        "ids": [
+         "el_01K7JJN800BFWSM5WR0VENKY7A"
+        ],
+        "mode": "replace"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "captures": [
+  "step4-outline-before.png",
+  "step4-outline-held.png",
+  "step4-outline-released.png"
+ ],
+ "outlineHeld": {
+  "backend": "webgl2",
+  "generation": 0,
+  "drawings": [
+   {
+    "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+    "rev": 6,
+    "bucket": 0
+   },
+   {
+    "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#outline:el_01K7JJN800852RQP1GPVJB00C3@c41194c743cae74c",
+    "rev": 6,
+    "bucket": 0
+   }
+  ],
+  "failures": [],
+  "gesture": {
+   "status": "ok"
+  },
+  "selection": {
+   "objects": 0,
+   "handles": 1,
+   "points": 0,
+   "pivot": false
+  },
+  "viewType": "camera",
+  "overlay": false,
+  "camera": {
+   "frame": true,
+   "pivots": 1,
+   "boxes": 1,
+   "otherCameras": 0,
+   "handles": 0
+  },
+  "furniture": {
+   "tool": "scene:boneManipulate",
+   "box": [
+    660,
+    306,
+    820,
+    306
+   ]
+  },
+  "cameraFrame": [
+   [
+    260.00000000000006,
+    36.00000000000006
+   ],
+   [
+    1220,
+    576
+   ]
+  ],
+  "bones": [
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+    "root": [
+     500,
+     306
+    ],
+    "tip": [
+     660,
+     306
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+    "root": [
+     660,
+     306
+    ],
+    "tip": [
+     820,
+     306
+    ],
+    "selected": true
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+    "root": [
+     820,
+     306
+    ],
+    "tip": [
+     980,
+     306
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+    "root": [
+     740,
+     410
+    ],
+    "tip": [
+     740,
+     346
+    ],
+    "selected": false
+   }
+  ],
+  "boneHandles": [
+   {
+    "kind": "boneTip",
+    "index": 0,
+    "at": [
+     820,
+     306
+    ]
+   }
+  ],
+  "drawn": 2,
+  "residentDrawings": 2,
+  "residentBytes": 101461180,
+  "lastError": null,
+  "lastGesture": {
+   "origin": "user",
+   "tool": "boneManipulate",
+   "view": "cameraView",
+   "pointerType": "mouse",
+   "drawingToView": [
+    0.7999999999999999,
+    0,
+    0,
+    -0.7999999999999999,
+    740,
+    306
+   ],
+   "events": [
+    {
+     "type": "down",
+     "x": 740,
+     "y": 306,
+     "modifiers": [],
+     "dt": 0,
+     "pressure": 1,
+     "button": "left"
+    },
+    {
+     "type": "up",
+     "x": 740,
+     "y": 306,
+     "modifiers": [],
+     "dt": 7,
+     "pressure": 1
+    }
+   ],
+   "eventCount": 39,
+   "status": "ok",
+   "code": null,
+   "commands": [
+    {
+     "commandId": "element.select",
+     "params": {
+      "elementIds": [
+       "el_01K7JJN800BFWSM5WR0VENKY7A"
+      ],
+      "mode": "replace"
+     }
+    },
+    {
+     "commandId": "element.current.set",
+     "params": {
+      "elementId": "el_01K7JJN800BFWSM5WR0VENKY7A"
+     }
+    },
+    {
+     "commandId": "edit.selection.set",
+     "params": {
+      "context": "staging",
+      "ids": [
+       "el_01K7JJN800BFWSM5WR0VENKY7A"
+      ],
+      "mode": "replace"
+     }
+    }
+   ]
+  }
+ },
+ "outlineReleased": {
+  "backend": "webgl2",
+  "generation": 0,
+  "drawings": [
+   {
+    "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#skin:el_01K7JJN800852RQP1GPVJB00C3",
+    "rev": 6,
+    "bucket": 0
+   },
+   {
+    "id": "dr_01K7JJN800Z8XGYBP1X64CQH9Z#outline:el_01K7JJN800852RQP1GPVJB00C3@1b258cc06475a9ac",
+    "rev": 6,
+    "bucket": 0
+   }
+  ],
+  "failures": [],
+  "gesture": {
+   "status": "ok"
+  },
+  "selection": {
+   "objects": 0,
+   "handles": 1,
+   "points": 0,
+   "pivot": false
+  },
+  "viewType": "camera",
+  "overlay": false,
+  "camera": {
+   "frame": true,
+   "pivots": 1,
+   "boxes": 1,
+   "otherCameras": 0,
+   "handles": 0
+  },
+  "furniture": {
+   "tool": "scene:boneManipulate",
+   "box": [
+    660,
+    225.75513029889726,
+    798.4224002344023,
+    306
+   ]
+  },
+  "cameraFrame": [
+   [
+    260.00000000000006,
+    36.00000000000006
+   ],
+   [
+    1220,
+    576
+   ]
+  ],
+  "bones": [
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN8004E35MQQ7EQTEAP15",
+    "root": [
+     500,
+     306
+    ],
+    "tip": [
+     660,
+     306
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+    "root": [
+     660,
+     306
+    ],
+    "tip": [
+     798.4224002344022,
+     225.75513029889729
+    ],
+    "selected": true
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800GCNK4BNQJ5NZ3M24",
+    "root": [
+     798.4224002344022,
+     225.75513029889729
+    ],
+    "tip": [
+     936.8448004688044,
+     145.51026059779457
+    ],
+    "selected": false
+   },
+   {
+    "skeletonId": "el_01K7JJN800ES7G5DZRKVS0B3DV",
+    "boneId": "el_01K7JJN800WTQA87NY2CDH0GWP",
+    "root": [
+     740,
+     410
+    ],
+    "tip": [
+     740,
+     346
+    ],
+    "selected": false
+   }
+  ],
+  "boneHandles": [
+   {
+    "kind": "boneTip",
+    "index": 0,
+    "at": [
+     798.4224002344023,
+     225.75513029889726
+    ]
+   }
+  ],
+  "drawn": 2,
+  "residentDrawings": 2,
+  "residentBytes": 101465116,
+  "lastError": null,
+  "lastGesture": {
+   "origin": "user",
+   "tool": "boneManipulate",
+   "view": "cameraView",
+   "pointerType": "mouse",
+   "drawingToView": [
+    0.8000000000000005,
+    0,
+    0,
+    -0.7999999999999999,
+    660,
+    306
+   ],
+   "events": [
+    {
+     "type": "down",
+     "x": 740,
+     "y": 306,
+     "modifiers": [],
+     "dt": 0,
+     "pressure": 1,
+     "button": "left"
+    },
+    {
+     "type": "up",
+     "x": 729,
+     "y": 266,
+     "modifiers": [],
+     "dt": 80,
+     "pressure": 1
+    }
+   ],
+   "eventCount": 41,
+   "status": "ok",
+   "code": null,
+   "commands": [
+    {
+     "commandId": "anim.bone.pose.set",
+     "params": {
+      "frame": 12,
+      "bones": [
+       {
+        "boneId": "el_01K7JJN800BFWSM5WR0VENKY7A",
+        "rotation": 30.1013045655997
+       }
+      ],
+      "rotationSpace": "skeleton"
+     }
+    }
+   ]
+  }
+ },
+ "outlineDifference": {
+  "changedPixels": 5672,
+  "max": 255
+ }
+}
