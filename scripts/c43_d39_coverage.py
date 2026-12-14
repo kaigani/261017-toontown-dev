@@ -540,6 +540,8 @@ COVERAGE: dict[str, dict] = {
     "colourEditor.*": {"reason": C71B},
     "textureProperties.*": {"reason": C71B},
     "properties.skeleton.boneColour": {"reason": C71B},
+    # The Edit Texture tool's Copy and Paste Fill Mapping (design note 3 §6), in either view's Drawing family menu.
+    "*.drawingMenu.fillMapping.*": {"reason": C71B},
 }
 
 

@@ -36,4 +36,28 @@ describe("the animation window's reads", () => {
     ]);
     expect(sent[0]?.request['width']).toBe(200);
   });
+
+  it("the Edit Texture tool's press and preview name the generation (M7 design note 3 §6)", async () => {
+    const sent: { command: string; request: Record<string, unknown> }[] = [];
+    const t: HostTransport = {
+      kind: 'mock',
+      invoke: (command, args) => {
+        sent.push({
+          command,
+          request: JSON.parse((args as { json: string }).json) as Record<string, unknown>,
+        });
+        return Promise.resolve(JSON.stringify({ read: command }));
+      },
+      listen: () => Promise.resolve(() => undefined),
+    };
+    const engine = createEngineApi(t);
+    engine.setGeneration(5);
+    expect(await engine.fillPress?.({ view: 'drawingView', x: 1, y: 2 })).toEqual({ read: 'fill_press' });
+    expect(await engine.fillPreview?.({ grabId: 4, x: 3, y: 4 })).toEqual({ read: 'fill_preview' });
+    expect(sent.map((s) => [s.command, s.request['generation']])).toEqual([
+      ['fill_press', 5],
+      ['fill_preview', 5],
+    ]);
+    expect(sent[1]?.request['grabId']).toBe(4);
+  });
 });

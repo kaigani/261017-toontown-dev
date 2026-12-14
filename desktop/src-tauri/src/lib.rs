@@ -93,6 +93,8 @@ command_registry![
     ipc::colour_preview,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
+    ipc::fill_press,
+    ipc::fill_preview,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -133,6 +135,8 @@ command_registry![
     ipc::colour_preview,
     ipc::colour_editor_target,
     ipc::colour_editor_done,
+    ipc::fill_press,
+    ipc::fill_preview,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -380,7 +384,10 @@ mod tests {
                 "colour_preview",
                 // M7 C7.1b (design note 3 §4.1): the colour editor window's target and its close.
                 "colour_editor_target",
-                "colour_editor_done"
+                "colour_editor_done",
+                // M7 C7.1b (design note 3 §6): the Edit Texture tool's press and drag preview.
+                "fill_press",
+                "fill_preview"
             ]
         );
         for path in COMMANDS {
@@ -443,6 +450,8 @@ mod tests {
             "colour_preview",
             "colour_editor_target",
             "colour_editor_done",
+            "fill_press",
+            "fill_preview",
         ];
         assert_eq!(&names[..product.len()], product);
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));

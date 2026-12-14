@@ -88,6 +88,44 @@ export const DRAWING_MENU: readonly MenuGroup[] = [
   { items: [{ id: 'breakApart', label: 'Break Text Apart', command: 'draw.breakApart.apply' }] },
 ];
 
+/** The Fill Mapping items' reason when the tool manipulates nothing (03 §8.7: the tool acts on the object it selected). */
+export const NO_FILL_TARGET = 'select a gradient or texture fill with the Edit Texture tool';
+
+/**
+ * The Edit Texture tool's items (03 §8.7; M7 design note 3 §6), first in the Drawing family's menu while the tool is
+ * active: Copy Fill Mapping copies the manipulated object's mapping (`colour.fillMapping.get {toClipboard: true}`);
+ * Paste Fill Mapping applies the copied one to it (`colour.fillMapping.set {mapping: "clipboard"}`). The object is the
+ * one this tool selected, as the scene answer names it (`fillMapping`); without one both items are disabled with
+ * `NO_FILL_TARGET` and nothing is asked of the kernel.
+ */
+export function fillMappingItems(
+  target: { readonly drawingId: string; readonly objectId: string } | null,
+): MenuGroup {
+  return {
+    label: 'Fill Mapping',
+    items: [
+      {
+        id: 'fillMapping.copy',
+        label: 'Copy Fill Mapping',
+        command: 'colour.fillMapping.get',
+        params: target
+          ? { drawingId: target.drawingId, objectId: target.objectId, toClipboard: true }
+          : { toClipboard: true },
+        ...(target ? {} : { unavailable: NO_FILL_TARGET }),
+      },
+      {
+        id: 'fillMapping.paste',
+        label: 'Paste Fill Mapping',
+        command: 'colour.fillMapping.set',
+        params: target
+          ? { drawingId: target.drawingId, objectIds: [target.objectId], mapping: 'clipboard' }
+          : { objectIds: [], mapping: 'clipboard' },
+        ...(target ? {} : { unavailable: NO_FILL_TARGET }),
+      },
+    ],
+  };
+}
+
 /** The display options of 05 §4 in its order, as View › Staging Display has them (`menu.json`): toggles with the
  *  kernel's mark. Effects in Views is `fx.allEffects.set` (05 line 1428), M7's: shown disabled with its owner until
  *  then (SI-226; ruling F-47 item 1, C61B-R1B-02). */

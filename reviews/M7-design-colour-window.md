@@ -290,6 +290,28 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
 - **Validation:** rule R29 (`docs/canvas-format.md` §20.3) in `parseSceneAnswer`, and the form-1.10 golden corpus.
 - **Three-way window rows** (D-32, E-85): every handle of design note 2's table through the real window, its states
   equal to the headless replay and to the direct command (the kernel legs are `c71_gesture::three_way`).
+- **As built (step 5).** Three changes from the text above (where the manipulator lives, Paste's target, the items'
+  reason), each built on the proposal, not a stop:
+  - The manipulator lives in `canvas/fillMapping.ts` (`fillOverlay`), not `overlayBuilder.ts`. It is added to the
+    selection's triangles in `CanvasView.tsx`, as the Perspective tool's box is. Its handles are the kernel's own unit
+    points (a Vitest reads `CORNERS` and `SIDES` from `fill_gesture.rs`), mapped through the answer's matrix. During a
+    drag it is drawn through the last `fill_preview` matrix. The release asks once more at its own point. That matrix is
+    held until the committed answer draws (D-53), so the held manipulator is the released one (tested on the
+    triangles).
+  - Paste Fill Mapping applies to the manipulated object, the one the scene answer names. With this tool the selection
+    is that object (03 §8.7).
+  - With nothing manipulated, both items are disabled with the window's reason (`NO_FILL_TARGET`). This uses a new
+    `unavailable` member of a menu item: the item keeps its command for parity and is never asked of the kernel. The
+    reason is needed because a reference with a missing parameter would be completed by a dialog, not refused.
+  - The tool acts in the Drawing view and in a Camera view running the drawing tools.
+  - The press goes to `fill_press` and the commit carries its grab id. A press with no grab is a plain
+    `pointer_in_window` commit, which selects.
+  - R29 is in `scene.ts` (`fillMappingOf`). The form-1.10 corpus is
+    `testdata/scene/valid/drawing-1.10-{linear,radial,texture}.json`. These files are written by the kernel
+    (`c71_gesture::corpus`, `TT_UPDATE_GOLDEN=1`) and kept equal to its answers in kind, matrix, lock and members.
+  - Each test has a control that fails: R29's form check removed, the held matrix ignored, the lock colour ignored,
+    the texture handles reordered, a corpus matrix changed, the items without their reason, the reason asked of the
+    kernel.
 
 ## 7. Rows, tests and budgets
 

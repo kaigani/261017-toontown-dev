@@ -511,6 +511,30 @@ async function surfaces(): Promise<Surface[]> {
       fireEvent.keyDown(menu, { key: 'Escape' });
     });
   }
+  // M7 C7.1b (03 §8.7; design note 3 §6): with the Edit Texture tool active, the Drawing family's menu leads with Copy and
+  // Paste Fill Mapping.
+  h.handlers['tool.active.get'] = () => ok({ toolId: 'editTexture' });
+  act(() => {
+    h.event('tool.active.changed', { toolId: 'editTexture' });
+  });
+  // The canvas reads the active tool on the event; the menu is collected once that read has answered.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  mark(h);
+  act(() => {
+    fireEvent.contextMenu(view, { clientX: 40, clientY: 40 });
+  });
+  const fillMenu = await waitFor(() => {
+    const m = document.querySelector('[data-tt-id="cameraView.drawingMenu"]');
+    if (!m?.querySelector('[data-tt-command="colour.fillMapping.get"]'))
+      throw new Error('no Edit Texture menu');
+    return m;
+  });
+  out.push(await settled('viewContextMenu:editTexture', fillMenu));
+  act(() => {
+    fireEvent.keyDown(fillMenu, { key: 'Escape' });
+  });
 
   // The Timeline's context menus (M5 C5.1b; view note §5): a row's, the cells' and the ruler's, each with the dialogs
   // its items open (view note §7).

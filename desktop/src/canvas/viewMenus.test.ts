@@ -4,7 +4,7 @@
 // Timeline's selected rows, was the target); without a selection they leave the target to the command.
 import { describe, expect, it } from 'vitest';
 
-import { sceneMenu } from './viewMenus';
+import { fillMappingItems, NO_FILL_TARGET, sceneMenu } from './viewMenus';
 
 const params = (ids: readonly string[], id: string) =>
   sceneMenu(ids)
@@ -27,5 +27,29 @@ describe('the scene menu', () => {
   it("without a selection leaves the target to the command's default", () => {
     expect(params([], 'lock')).toEqual({ locked: true });
     expect(params([], 'detach')).toEqual({});
+  });
+});
+
+describe("the Edit Texture tool's Fill Mapping items (03 §8.7; design note 3 §6)", () => {
+  it('name the manipulated object, as the scene answer names it, and nothing else', () => {
+    const [copy, paste] = fillMappingItems({ drawingId: 'dr_1', objectId: 'zn_1' }).items;
+    expect([copy?.command, copy?.params, copy?.unavailable]).toEqual([
+      'colour.fillMapping.get',
+      { drawingId: 'dr_1', objectId: 'zn_1', toClipboard: true },
+      undefined,
+    ]);
+    expect([paste?.command, paste?.params, paste?.unavailable]).toEqual([
+      'colour.fillMapping.set',
+      { drawingId: 'dr_1', objectIds: ['zn_1'], mapping: 'clipboard' },
+      undefined,
+    ]);
+  });
+
+  it('without a manipulated object both keep their command and carry the reason', () => {
+    const items = fillMappingItems(null).items;
+    expect(items.map((i) => [i.command, i.unavailable])).toEqual([
+      ['colour.fillMapping.get', NO_FILL_TARGET],
+      ['colour.fillMapping.set', NO_FILL_TARGET],
+    ]);
   });
 });

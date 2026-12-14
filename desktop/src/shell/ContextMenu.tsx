@@ -105,7 +105,10 @@ function OpenMenu({
 }) {
   const actions = useActions();
   // An owner-only item (no command yet) is never asked of the kernel.
-  const refs = useMemo(() => groups.flatMap((g) => g.items.filter((i) => !i.owner).map(refOf)), [groups]);
+  const refs = useMemo(
+    () => groups.flatMap((g) => g.items.filter((i) => !i.owner && i.unavailable === undefined).map(refOf)),
+    [groups],
+  );
   const availability = useAvailability(refs);
   // While the engine is not responding every item is disabled and says so (ruling E-50 item 3): its availability cannot
   // be read, and a command would be refused.
@@ -333,10 +336,11 @@ function OpenMenu({
               </div>
             )}
             {g.items.map((item) => {
-              const facts = item.owner ? undefined : availability(refOf(item));
-              const reason = engineDown ? ENGINE_DOWN_REASON : facts?.reason;
+              const known = item.unavailable;
+              const facts = item.owner || known !== undefined ? undefined : availability(refOf(item));
+              const reason = engineDown ? ENGINE_DOWN_REASON : (known ?? facts?.reason);
               const owner = item.owner ?? DEFERRED[item.command]?.owner;
-              const enabled = !owner && !engineDown && enabledIn(facts);
+              const enabled = !owner && known === undefined && !engineDown && enabledIn(facts);
               // While the engine is not responding every item gives that reason, a later owner's too (E-52).
               const ownerShown = engineDown ? undefined : owner;
               // The parameters as the kernel completes them now (a toggle's next state; O-10).

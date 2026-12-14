@@ -850,6 +850,29 @@ pub async fn scene_path_preview(app: AppHandle, json: String) -> Result<Response
     window_read(app, json, |h, r| h.scene_path_preview(r)).await
 }
 
+/// The Edit Texture tool's press in a Drawing or Camera view (M7 design note 3 §6; docs/canvas-format.md §20.2):
+/// `{generation, view, x, y, modifiers?}` records the manipulated object, its matrix and the handle under the press
+/// and answers `{grabId, handle, objectId}`. The release is `gesture_commit` with the grab id; `scene_gesture` with
+/// `phase: "abort"` drops it.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, the press's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fill_press(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.fill_press(r)).await
+}
+
+/// The Edit Texture tool's drag preview (canvas-format §20.2): `{generation, grabId, x, y, samples?}` answers
+/// `{commandId, matrix}`, the command a release at the point would send and the object's matrix after it, from that
+/// command's dry run. Nothing is committed.
+///
+/// # Errors
+/// The JSON text of `arg.invalid`, `gesture.targetChanged`, the previewed command's refusals, or of a stale generation.
+#[tauri::command]
+pub async fn fill_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    window_read(app, json, |h, r| h.fill_preview(r)).await
+}
+
 /// A bone tool's drag preview (ruling F-131 item 1; design note 13 §11): `{generation, view, grabId, x, y, modifiers}`
 /// answers the bone overlay, the bone furniture, the skins' stamps and the skeletons' matrices as a release there would
 /// show them. Nothing is committed.

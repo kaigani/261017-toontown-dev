@@ -42,6 +42,7 @@ import { canvasLaunch } from './launch';
 import { cameraGridMatrix, cameraOverlay } from './cameraOverlay';
 import { OrthoOverlayBuilder, type OrthoBuilt } from './overlayBuilder';
 import { overlayToView, stagingTris } from './sceneOverlay';
+import { fillOverlay, fillPreviewOf } from './fillMapping';
 import { isMotionPointGrab, LatestAsk, motionPreviewTris } from './motionPreview';
 import {
   BoneFeed,
@@ -84,7 +85,7 @@ import { drawingPreview, grabberPreview } from './preview';
 import { sceneDragPreview } from './sceneDragPreview';
 import { CanvasMetrics } from './metrics';
 import { CanvasModel } from './model';
-import { skinNotice } from './scene';
+import { skinNotice, type Matrix } from './scene';
 import { ContextMenu } from '../shell/ContextMenu';
 import { MessagesContext } from '../shell/messagesApi';
 import { useActions } from '../shell/actionsApi';
@@ -92,7 +93,7 @@ import { isTextEntry } from '../shell/windowHooks';
 import { menuAt, type MenuAt } from '../shell/contextMenuModel';
 import { isMac } from '../keys/sequence';
 import { sceneFamilyChosen } from './toolFamily';
-import { DRAWING_MENU, sceneMenu } from './viewMenus';
+import { DRAWING_MENU, fillMappingItems, sceneMenu } from './viewMenus';
 import { selectionCursor, selectionOverlay, type SelectionOverlay } from './selection';
 import {
   CLICK_SLOP_PX,
@@ -191,6 +192,8 @@ export function CanvasView({
     family: 'drawing' | 'scene';
     /** The scene view's selection when the menu opened: the scene items' targets (M6 C6.1b). */
     ids: readonly string[];
+    /** The Edit Texture tool was active when the menu opened: its object, as the scene answer named it (or null). */
+    fill?: { readonly drawingId: string; readonly objectId: string } | null;
   } | null>(null);
   const openMenu = useRef(setMenu);
   // The Text tool's editor (design note 5 §4): the session's caret place in this view, set from the frame loop.
@@ -244,6 +247,12 @@ export function CanvasView({
     // preview (Escape restores the answer's state; a release keeps it until the committed answer is drawn).
     let bonePreview: BonePreview | null = null;
     let boneAsk: LatestAsk<BoneAskAt, unknown> | null = null;
+    // The Edit Texture tool's drag (M7 design note 3 §6): the manipulator follows the pointer through `fill_preview`,
+    // the release's own command as a dry run, one read in flight, the newest point wins. The held matrix is drawn until
+    // the committed answer is (Escape restores the answer's); the release asks once more at its own point, so the held
+    // manipulator is the released one.
+    let fillHeld: Matrix | null = null;
+    let fillAsk: LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown> | null = null;
     // Ruling F-102 item 3 (05 line 1049: "the current frame advances as frames are captured"): while a recording is held
     // the current frame follows the dots read's newest frame (view state, `timeline.currentFrame.set`, no step; the
     // press keeps its own start frame for the dots and the release). `start` is the press's frame (the first dot's);
@@ -297,7 +306,8 @@ export function CanvasView({
     // The temporary-pan key (Space) held (01 line 831: holding Space gives the temporary pan tool, in every view, 05 line
     // 304); not while typing in a field.
     let spaceHeld = false;
-    let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | null = null;
+    let previewKind: 'scene' | 'drawing' | 'grab' | 'contour' | 'envelope' | 'reposition' | 'fill' | null =
+      null;
     // Perspective and Reposition All (design note 4 §2, §6): the press on the scene answer's `toolBox`, the press
     // mapping, and the drag's map in drawing units.
     let toolPress: (ToolPress & { d2v: Affine; locked: boolean }) | null = null;
@@ -451,6 +461,11 @@ export function CanvasView({
       return { viewType: sc?.viewType ?? null, mapping: d2v };
     };
     const actingTool = () => (model?.scene?.viewType === 'camera' && sceneFamily ? sceneTool : style.tool);
+    /** The Edit Texture tool acts in a Drawing view and in a Camera view running the drawing tools (design note 3 §6). */
+    const editTextureActive = () => {
+      const vt = model?.scene?.viewType ?? windowType.current;
+      return style.tool === 'editTexture' && (vt === 'drawing' || (vt === 'camera' && !sceneFamily));
+    };
     const reportGesture = (on: boolean) => {
       order.report(on ? { kind: 'gesture', title: actingTool() } : null);
     };
@@ -488,6 +503,10 @@ export function CanvasView({
         model?.previewSkins(null);
         viewVersion++;
       }
+      fillAsk?.stop();
+      fillAsk = null;
+      if (fillHeld) viewVersion++;
+      fillHeld = null;
     };
     /** Perspective or Reposition All runs in this view now (in the Camera view, the drawing family). */
     const boxTool = (): 'perspective' | 'repositionAll' | null =>
@@ -986,6 +1005,14 @@ export function CanvasView({
           selection = { ...selection, tris: combine(selection.tris, handles) };
           overlayParts = { frame: overlayParts.frame, selection: selection.tris };
         }
+        // The Edit Texture tool's manipulator (design note 3 §6), from the kernel's matrix; during a drag, the matrix
+        // the release's dry run answered.
+        const fm = editTextureActive() ? (scene?.fillMapping ?? null) : null;
+        if (fm) {
+          const handles = fillOverlay(fm, d2v, here ? fillHeld : null);
+          selection = { ...selection, tris: combine(selection.tris, handles) };
+          overlayParts = { frame: overlayParts.frame, selection: selection.tris };
+        }
         // The Text tool (design note 5 §4): the highlight, caret, frame and handles of the session over the selection.
         if (style.tool === 'text' && !(camera && sceneFamily)) {
           selection = {
@@ -1349,6 +1376,17 @@ export function CanvasView({
       // Nor a bone preview answer: the drawn preview stays until the committed answer is drawn.
       boneAsk?.stop();
       boneAsk = null;
+      // The Edit Texture tool's last ask is the release's own point: the held manipulator is the released one until the
+      // committed answer is drawn (D-53).
+      const released = req.events[req.events.length - 1];
+      if (previewKind === 'fill' && grab && released) {
+        fillAsk ??= fillAsker(grab);
+        fillAsk.ask({
+          x: released.x,
+          y: released.y,
+          samples: req.events.map((q): [number, number] => [q.x, q.y]),
+        });
+      }
       const request = grab ? grab.then((grabId) => (grabId === null ? req : { ...req, grabId })) : req;
       void order.commitThenEnd(request).then((env) => {
         // A recording's release: committed, the kernel made the current frame F0 + N (design note 7 §2 step 6); refused,
@@ -1509,7 +1547,24 @@ export function CanvasView({
       if (navPan) previewKind = 'grab';
       else if (navZoom) previewKind = null;
       else if ((inCamera && sceneFamily) || vt === 'top' || vt === 'side') previewKind = 'scene';
-      else if (boxTool()) {
+      else if (editTextureActive() && engine.fillPress) {
+        // The Edit Texture tool (design note 3 §6): the kernel records the manipulated object and the handle under the
+        // press (`fill_press`); the release's commit carries the grab id, as a scene press's does.
+        const modifiers = [
+          ...(e.shiftKey ? ['shift'] : []),
+          ...(e.altKey ? ['alt'] : []),
+          ...(e.ctrlKey ? ['ctrl'] : []),
+          ...(e.metaKey ? ['meta'] : []),
+        ];
+        scenePress = engine
+          .fillPress({ view: viewId, x: s.x, y: s.y, modifiers })
+          .then((a) => {
+            const g = typeof a === 'object' && a !== null ? (a as Record<string, unknown>)['grabId'] : null;
+            return typeof g === 'number' ? g : null;
+          })
+          .catch(() => null);
+        previewKind = 'fill';
+      } else if (boxTool()) {
         // Perspective and Reposition All (design note 4 §5): the press is classified on the kernel's box; the release's
         // command is the kernel's. A refused command (grey handles) draws no preview.
         const tool = boxTool() ?? 'perspective';
@@ -1573,6 +1628,28 @@ export function CanvasView({
       if (motionOverlay) viewVersion++;
       motionOverlay = null;
     };
+    /** The Edit Texture tool's drag preview for the press `pressed` (its grab id): each answer's matrix replaces the
+     *  held one; a refused or malformed answer keeps the last good one (the release reports a refusal). */
+    const fillAsker = (pressed: Promise<number | null>) =>
+      new LatestAsk<{ x: number; y: number; samples: [number, number][] }, unknown>(
+        async ({ x, y, samples }) => {
+          const grabId = await pressed;
+          if (grabId === null || !engine.fillPreview) return null;
+          return engine.fillPreview({ view: viewId, grabId, x, y, samples });
+        },
+        (a) => {
+          if (a === null) return;
+          let next: Matrix | null;
+          try {
+            next = fillPreviewOf(a).matrix;
+          } catch {
+            return;
+          }
+          if (!next) return;
+          fillHeld = next;
+          viewVersion++;
+        },
+      );
     const motionAsker = (pressed: Promise<number | null>) =>
       new LatestAsk<[number, number], unknown>(
         async ([x, y]) => {
@@ -1763,6 +1840,12 @@ export function CanvasView({
         } else if (contourPress?.target) {
           overlay = null;
         }
+      } else if (previewKind === 'fill') {
+        const s = sample(e);
+        if (scenePress) {
+          fillAsk ??= fillAsker(scenePress);
+          fillAsk.ask({ x: s.x, y: s.y, samples: collector.points.map(([x, y]) => [x, y]) });
+        }
       } else if (previewKind) {
         const s = sample(e);
         if (
@@ -1820,10 +1903,14 @@ export function CanvasView({
       // The Top and Side views show no drawing plane: their menu is always the scene family's (M6 C6.1).
       const family =
         type === 'top' || type === 'side' || (type === 'camera' && sceneFamily) ? 'scene' : 'drawing';
+      const fm = model?.scene?.fillMapping ?? null;
       openMenu.current({
         at: menuAt({ clientX: e.clientX, clientY: e.clientY, currentTarget: el }),
         family,
         ids: [...selectedIds],
+        ...(family === 'drawing' && editTextureActive()
+          ? { fill: fm ? { drawingId: fm.drawingId, objectId: fm.objectId } : null }
+          : {}),
       });
     };
     // The pointer's last position over this canvas, for View › Centre on Pointer (01 line 595; C61C-R1-01): at most every
@@ -2100,7 +2187,13 @@ export function CanvasView({
           id={`${viewId}.${menu.family}Menu`}
           label={menu.family === 'scene' ? 'Scene' : 'Drawing'}
           at={menu.at}
-          groups={menu.family === 'scene' ? sceneMenu(menu.ids) : DRAWING_MENU}
+          groups={
+            menu.family === 'scene'
+              ? sceneMenu(menu.ids)
+              : menu.fill !== undefined
+                ? [fillMappingItems(menu.fill), ...DRAWING_MENU]
+                : DRAWING_MENU
+          }
           onClose={() => {
             setMenu(null);
           }}

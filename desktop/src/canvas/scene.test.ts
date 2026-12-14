@@ -280,6 +280,89 @@ describe('the scene answer, forms 1.4 and 1.5: cut down to what changed (§13), 
     expect(() => parseSceneAnswer(older)).toThrow('kind: unknown boneRoot');
   });
 
+  it("form 1.10 names the Edit Texture tool's manipulated object (§20.3, R29), one corpus answer per kind", () => {
+    const kinds = { linear: 'linearGradient', radial: 'radialGradient', texture: 'texture' } as const;
+    for (const [file, kind] of Object.entries(kinds)) {
+      const s = parseSceneAnswer(load('valid', `drawing-1.10-${file}.json`)).scene;
+      expect(s.sceneForm).toBe('1.10');
+      expect(s.fillMapping?.kind).toBe(kind);
+      expect(s.fillMapping?.locked).toBe(false);
+      expect(s.fillMapping?.drawingId).toMatch(/^dr_/);
+      expect(s.fillMapping?.objectId).toMatch(/^zn_/);
+    }
+    expect(parseSceneAnswer(load('valid', 'drawing-1.10-texture.json')).scene.fillMapping?.matrix).toEqual([
+      64, 0, 0, -64, 700, 360,
+    ]);
+    // Absent or null: no manipulator.
+    expect(parseSceneAnswer(load('valid', 'drawing-1.1.json')).scene.fillMapping).toBeNull();
+  });
+
+  it('R29 refuses a manipulator in an older form, in a Top view, and each member it cannot draw', () => {
+    const raw = load('valid', 'drawing-1.10-texture.json') as { scene: Record<string, unknown> };
+    const variant = (edit: (s: Record<string, unknown>, fm: Record<string, unknown>) => void) => {
+      const v = JSON.parse(JSON.stringify(raw)) as { scene: Record<string, unknown> };
+      edit(v.scene, v.scene['fillMapping'] as Record<string, unknown>);
+      return v;
+    };
+    const cases: [ReturnType<typeof variant>, string][] = [
+      [
+        variant((s) => {
+          s['sceneForm'] = '1.9';
+        }),
+        'fillMapping: only in a Drawing or Camera view answer of form 1.10 or later',
+      ],
+      [
+        variant((s) => {
+          s['fillMapping'] = [];
+        }),
+        'fillMapping: not an object',
+      ],
+      [
+        variant((_, fm) => {
+          fm['objectId'] = '';
+        }),
+        'fillMapping: an empty id',
+      ],
+      [
+        variant((_, fm) => {
+          delete fm['drawingId'];
+        }),
+        'fillMapping.drawingId: not a string',
+      ],
+      [
+        variant((_, fm) => {
+          fm['kind'] = 'solid';
+        }),
+        'fillMapping.kind: unknown solid',
+      ],
+      [
+        variant((_, fm) => {
+          fm['matrix'] = [1, 2, 2, 4, 0, 0];
+        }),
+        'fillMapping.matrix: a singular matrix',
+      ],
+      [
+        variant((_, fm) => {
+          fm['matrix'] = [1, 0, 0, 1, 0];
+        }),
+        'fillMapping.matrix: not a matrix',
+      ],
+      [
+        variant((_, fm) => {
+          fm['locked'] = 'no';
+        }),
+        'fillMapping.locked: not a boolean',
+      ],
+    ];
+    for (const [v, message] of cases) expect(() => parseSceneAnswer(v), message).toThrow(message);
+    const top = JSON.parse(JSON.stringify(load('valid', 'top-1.7.json'))) as {
+      scene: Record<string, unknown>;
+    };
+    top.scene['sceneForm'] = '1.10';
+    top.scene['fillMapping'] = raw.scene['fillMapping'];
+    expect(() => parseSceneAnswer(top)).toThrow('fillMapping: only in a Drawing or Camera view answer');
+  });
+
   it('form 1.7 carries the build sequence (§16); an older form has none; 1.7 requires it', () => {
     const raw = load('valid', 'top-1.7.json');
     expect(parseSceneAnswer(raw).scene.buildSeq).toBe(42n);

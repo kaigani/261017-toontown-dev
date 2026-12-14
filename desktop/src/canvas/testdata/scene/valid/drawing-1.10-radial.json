@@ -1,0 +1,93 @@
+{
+  "generation": 1,
+  "scene": {
+    "sceneForm": "1.10",
+    "documentRev": 9,
+    "viewId": "drawingView",
+    "viewType": "drawing",
+    "background": [
+      240,
+      240,
+      240,
+      255
+    ],
+    "grid": {
+      "visible": false,
+      "type": "normal",
+      "overlay": false
+    },
+    "entries": [
+      {
+        "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+        "rev": 9,
+        "role": "current",
+        "opacity": 1.0,
+        "tint": null,
+        "shade": false,
+        "outline": false
+      }
+    ],
+    "colours": {
+      "col_01K742SG059XGSNZ6M9MACZ2ZY": [
+        242,
+        211,
+        180,
+        255
+      ],
+      "col_01K742SG09H7QE4RRR6XSYYS88": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "col_01K742SG0CQ6FGRGT0FQ0QFDQQ": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    "paletteStamp": 846949229999325,
+    "drawingPivot": [
+      0.0,
+      -50.0
+    ],
+    "selection": {
+      "objects": [
+        [
+          500.0,
+          300.0,
+          600.0,
+          360.0
+        ]
+      ],
+      "bounds": [
+        500.0,
+        300.0,
+        600.0,
+        360.0
+      ],
+      "pivot": [
+        550.0,
+        330.0
+      ],
+      "points": []
+    },
+    "fillMapping": {
+      "drawingId": "dr_01K742SG0KKMCAP9X1E6Z5P4SW",
+      "objectId": "zn_BP6WFR7THQT7T0S50RS9W31S9S",
+      "kind": "radialGradient",
+      "matrix": [
+        116.61903789690601,
+        0.0,
+        0.0,
+        116.61903789690601,
+        491.690481051547,
+        271.690481051547
+      ],
+      "locked": false
+    },
+    "currentColour": "col_01K742SG059XGSNZ6M9MACZ2ZY",
+    "buildSeq": 2
+  }
+}

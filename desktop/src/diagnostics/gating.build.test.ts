@@ -104,6 +104,9 @@ describe('M0 diagnostics gating (C0.4)', () => {
       'colour_preview',
       'colour_editor_target',
       'colour_editor_done',
+      // M7 C7.1b (design note 3 §6): the Edit Texture tool's press and drag preview.
+      'fill_press',
+      'fill_preview',
     ]);
     expect(DIAGNOSTIC).toContain('bench_plan');
     expect(DIAGNOSTIC).toContain('spike_canvas_scene');

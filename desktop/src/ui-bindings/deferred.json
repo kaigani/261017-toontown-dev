@@ -1,16 +1,6 @@
 {
   "$comment": "The commands whose GUI location belongs to a checkpoint that has not passed (rulings D-30, D-31): the owner checkpoint, the spec section that defines the location, and the location. The parity gate (crates/executor/tests/c43/parity.rs) requires every implemented command to be bound in parity.json, declared agent-only, or listed here, and exactly one of the three; an owner must not have passed.",
   "deferred": {
-    "colour.fillMapping.get": {
-      "owner": "M7 C7.1",
-      "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
-      "location": "the Edit Texture tool"
-    },
-    "colour.fillMapping.set": {
-      "owner": "M7 C7.1",
-      "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
-      "location": "the Edit Texture tool"
-    },
     "doc.asset.embed": {
       "owner": "M8 C8.3",
       "section": "10 §10.2 (Command table)",

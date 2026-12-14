@@ -142,6 +142,8 @@ export interface Scene {
   contours: SceneContours | null;
   /** Form 1.2, both view types: the Perspective or Reposition All tool's box (§11.9); `null` when absent. */
   toolBox: SceneToolBox | null;
+  /** Form 1.10, Drawing and Camera views: the Edit Texture tool's manipulated object (§20); `null` when absent. */
+  fillMapping?: SceneFillMapping | null;
   /** Form 1.2: the Text tool's edit session (§11.10); `null` without one. */
   textEdit: SceneTextEdit | null;
   /** Form 1.2: the current drawing's text boxes while the Text tool is active (§11.10); `null` otherwise. */
@@ -198,6 +200,18 @@ export interface SceneToolBox {
   locked: boolean;
   /** Perspective: the `mapping` option its gestures send. */
   mapping: 'auto' | 'projective' | 'bilinear';
+}
+
+/** Form 1.10 (§20): the Edit Texture tool's manipulated object, drawing units. */
+export interface SceneFillMapping {
+  drawingId: string;
+  /** The object's local id (a zone, a brush stroke or a pencil line). */
+  objectId: string;
+  kind: 'linearGradient' | 'radialGradient' | 'texture';
+  /** Unit space to drawing units (`colour.fillMapping.get`'s `matrix`). */
+  matrix: Matrix;
+  /** The drawing is locked: the manipulator is grey and a handle drag is refused. */
+  locked: boolean;
 }
 
 export interface SceneAnswer {
@@ -382,6 +396,29 @@ function contoursOf(v: unknown): SceneContours | null {
     };
   });
   return { drawingId, locked: bool(o['locked'], 'contours.locked'), strokes };
+}
+
+/** R29 (§20.3): `fillMapping`, in a Drawing or Camera view answer of form 1.10 or later: non-empty `drawingId` and
+ *  `objectId`, a `kind` of the three, a `matrix` of six finite numbers, a boolean `locked`. */
+export function fillMappingOf(v: unknown, orthographic: boolean, minor: number): SceneFillMapping | null {
+  if (v === undefined || v === null) return null;
+  if (orthographic || minor < 10)
+    throw new TypeError('fillMapping: only in a Drawing or Camera view answer of form 1.10 or later');
+  const o = obj(v);
+  if (!o) throw new TypeError('fillMapping: not an object');
+  const drawingId = str(o['drawingId'], 'fillMapping.drawingId');
+  const objectId = str(o['objectId'], 'fillMapping.objectId');
+  if (drawingId === '' || objectId === '') throw new TypeError('fillMapping: an empty id');
+  const kind = str(o['kind'], 'fillMapping.kind');
+  if (kind !== 'linearGradient' && kind !== 'radialGradient' && kind !== 'texture')
+    throw new TypeError(`fillMapping.kind: unknown ${kind}`);
+  return {
+    drawingId,
+    objectId,
+    kind,
+    matrix: matrixOf(o['matrix'], 'fillMapping.matrix'),
+    locked: bool(o['locked'], 'fillMapping.locked'),
+  };
 }
 
 /** R9: the Perspective and Reposition All tools' box (§11.9). */
@@ -687,6 +724,7 @@ export function parseSceneAnswer(v: unknown): SceneAnswer {
       overlays,
       contours: contoursOf(s['contours']),
       toolBox: toolBoxOf(s['toolBox']),
+      fillMapping: fillMappingOf(s['fillMapping'], orthographic, formMinor(sceneForm)),
       textEdit: textEditOf(s['textEdit']),
       textBoxes: textBoxesOf(s['textBoxes']),
       currentColour: typeof s['currentColour'] === 'string' ? s['currentColour'] : null,

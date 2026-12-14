@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
 import { createHostApi, HostProvider } from '../ipc';
+import { NO_FILL_TARGET } from '../canvas/viewMenus';
 import { createScriptedHost, NO_PROJECT_STATE, ok, type ScriptedHost } from '../test-support/scriptedHost';
 
 afterEach(cleanup);
@@ -278,6 +279,43 @@ describe("the views' context menus (02 §4.4; D-40 answers 11, 12)", () => {
     });
     expect(sent(h, 'draw.group.create')).toEqual([]);
     expect(screen.getByRole('menu', { name: 'Drawing' })).toBeTruthy();
+  });
+
+  it("the Edit Texture tool with nothing manipulated: Fill Mapping is disabled with the window's reason, asked of no one", async () => {
+    const asked: string[] = [];
+    const h = await app((host) => {
+      host.handlers['tool.active.get'] = () => ok({ toolId: 'editTexture' });
+      host.available = (ref) => {
+        asked.push(ref.commandId);
+        return { enabled: true };
+      };
+    });
+    const view = await waitFor(() => el('cameraView.canvas'));
+    act(() => {
+      h.event('tool.active.changed', { toolId: 'editTexture' });
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    act(() => {
+      fireEvent.contextMenu(view, { clientX: 50, clientY: 50 });
+    });
+    await screen.findByRole('menu', { name: 'Drawing' });
+    expect(screen.getByRole('group', { name: 'Fill Mapping' })).toBeTruthy();
+    for (const id of [
+      'cameraView.drawingMenu.fillMapping.copy',
+      'cameraView.drawingMenu.fillMapping.paste',
+    ]) {
+      expect(el(id).getAttribute('aria-disabled')).toBe('true');
+      expect(el(id).textContent).toContain(NO_FILL_TARGET);
+      act(() => {
+        fireEvent.click(el(id));
+      });
+    }
+    // The rest of the menu is asked; the Fill Mapping items never are, and a click sends nothing.
+    await waitFor(() => {
+      expect(asked).toContain('edit.selectAll');
+    });
+    expect(asked.filter((c) => c.startsWith('colour.fillMapping'))).toEqual([]);
+    expect([...sent(h, 'colour.fillMapping.get'), ...sent(h, 'colour.fillMapping.set')]).toEqual([]);
   });
 
   it('a secondary press is never a tool gesture, and a dragged one opens no menu', async () => {

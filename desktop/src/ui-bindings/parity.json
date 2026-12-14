@@ -9,6 +9,7 @@
     "dockTabContextMenu",
     "viewContextMenu:scene",
     "viewContextMenu:drawing",
+    "viewContextMenu:editTexture",
     "timelineContextMenu:row",
     "dialog:Marker Colour",
     "dialog:Background Colour",
@@ -10836,6 +10837,231 @@
     {
       "id": "cameraView.drawingMenu.ungroup",
       "surface": "viewContextMenu:drawing",
+      "commands": [
+        "draw.group.delete"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.arrange.back",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.arrange.apply"
+      ],
+      "params": {
+        "to": "back"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.arrange.backward",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.arrange.apply"
+      ],
+      "params": {
+        "to": "backward"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.arrange.forward",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.arrange.apply"
+      ],
+      "params": {
+        "to": "forward"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.arrange.front",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.arrange.apply"
+      ],
+      "params": {
+        "to": "front"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.breakApart",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.breakApart.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.centreLine",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.centreLine.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.copy",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "edit.copy"
+      ],
+      "params": {
+        "context": "drawing"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.cut",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "edit.cut"
+      ],
+      "params": {
+        "context": "drawing"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.deselectAll",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "edit.deselectAll"
+      ],
+      "params": {
+        "context": "drawing"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.fillMapping.copy",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "colour.fillMapping.get"
+      ],
+      "params": {
+        "toClipboard": true
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.fillMapping.paste",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "colour.fillMapping.set"
+      ],
+      "params": {
+        "objectIds": [],
+        "mapping": "clipboard"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.flatten",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.flatten.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.flip.horizontal",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.flip.apply"
+      ],
+      "params": {
+        "axis": "horizontal"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.flip.vertical",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.flip.apply"
+      ],
+      "params": {
+        "axis": "vertical"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.group",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.group.create"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.linesToBrush",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.linesToBrush.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.optimize",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.optimize.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.paste",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "edit.paste"
+      ],
+      "params": {
+        "context": "drawing"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.rotate.180",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.rotate.apply"
+      ],
+      "params": {
+        "by": "180"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.rotate.90ccw",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.rotate.apply"
+      ],
+      "params": {
+        "by": "90ccw"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.rotate.90cw",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.rotate.apply"
+      ],
+      "params": {
+        "by": "90cw"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.selectAll",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "edit.selectAll"
+      ],
+      "params": {
+        "context": "drawing"
+      }
+    },
+    {
+      "id": "cameraView.drawingMenu.smooth",
+      "surface": "viewContextMenu:editTexture",
+      "commands": [
+        "draw.smooth.apply"
+      ],
+      "params": {}
+    },
+    {
+      "id": "cameraView.drawingMenu.ungroup",
+      "surface": "viewContextMenu:editTexture",
       "commands": [
         "draw.group.delete"
       ],
@@ -34429,6 +34655,18 @@
       ]
     },
     {
+      "command": "colour.fillMapping.get",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "colour.fillMapping.set",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
       "command": "colour.gapClosing.get",
       "files": [
         "desktop/src/panels/ToolOptionsPage.tsx"
@@ -35818,6 +36056,48 @@
       "command": "files.write",
       "files": [
         "desktop/src/panels/ActivityPanel.tsx"
+      ]
+    },
+    {
+      "command": "fillMapping.copy",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.drawingId",
+      "files": [
+        "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.kind",
+      "files": [
+        "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.locked",
+      "files": [
+        "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.matrix",
+      "files": [
+        "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.objectId",
+      "files": [
+        "desktop/src/canvas/scene.ts"
+      ]
+    },
+    {
+      "command": "fillMapping.paste",
+      "files": [
+        "desktop/src/canvas/viewMenus.ts"
       ]
     },
     {

@@ -143,6 +143,12 @@ export interface EngineApi {
   sceneBonePreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion recording's dots for the samples so far (`record_dots`). */
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Edit Texture tool's press (`fill_press`; M7 design note 3 §6): `{view, x, y, modifiers}` answers
+   *  `{grabId, handle, objectId}`; the release sends the gesture with the grab id. */
+  fillPress?(request: Record<string, unknown>): Promise<unknown>;
+  /** The Edit Texture tool's drag preview (`fill_preview`): `{grabId, x, y, samples}` answers `{commandId, matrix}`,
+   *  the matrix a release at the point would commit (its command's dry run). */
+  fillPreview?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
   motionPoints?(request: Record<string, unknown>): Promise<unknown>;
   /** The colour editor's preview relay (`colour_preview`; M7 design note 3 §2, §4.2): the pending value of one colour
@@ -538,6 +544,12 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async recordDots(request) {
       return decode(await invoke('record_dots', { ...request, generation }));
+    },
+    async fillPress(request) {
+      return decode(await invoke('fill_press', { ...request, generation }));
+    },
+    async fillPreview(request) {
+      return decode(await invoke('fill_preview', { ...request, generation }));
     },
     async motionPoints(request) {
       return decode(await invoke('motion_points', { ...request, generation }));

@@ -378,7 +378,9 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
         case 'function_plot':
         case 'scene_path_preview':
         case 'record_dots':
-        case 'motion_points': {
+        case 'motion_points':
+        case 'fill_press':
+        case 'fill_preview': {
           // The animation window's host reads (design note 10 §2): recorded in `sent`, answered by a test's handler
           // (else refused, as a read the test did not script).
           const sent: Sent = { command, params: json, dryRun: false, token: null };

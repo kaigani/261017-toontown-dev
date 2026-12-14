@@ -11,6 +11,9 @@ export interface MenuCommand {
    *  keyframe"): shown disabled, "arrives with <owner>", never performed or asked of the kernel (`command` is empty).
    *  An item whose command exists takes its owner from the deferred list or the kernel instead. */
   readonly owner?: string;
+  /** A reason the window knows before asking (the Edit Texture tool's Fill Mapping items with no manipulated object):
+   *  shown disabled with it, never performed or asked of the kernel. The item keeps its command (its parity binding). */
+  readonly unavailable?: string;
   /** An item that collects a value first (a dialog): chosen, it runs this instead of performing the reference, which
    *  stays its availability and its parity binding (the dialog completes it). */
   readonly onSelect?: () => void;
