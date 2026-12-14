@@ -113,6 +113,11 @@ VIEW = "cameraView"
 TOLERANCE_PX = 2
 COLOUR_TOLERANCE = 2
 OUTLINE_DIFF = 32
+# The filled-outline case's outline pixels (`on` against `off`, the same deterministic render but for the outline): 16
+# levels. Where the outline runs over the drawing's own blue-grey line its difference is 20 to 30 levels, and 32 left
+# short runs of it undetected (6 to 7 pixels judged "far" from an outline that is there); fewer than 10 of about 800
+# differing pixels differ by less than 8.
+OUTLINE_PIXEL_DIFF = 16
 OUTLINE_EDGE_SHARE = 0.9
 LINE_DU = 6
 BAR_LINE_DU = 2
@@ -362,13 +367,13 @@ def compare_filled_outline(on_png: bytes, off_png: bytes, none_png: bytes, kerne
         return {"error": f"sizes differ: on {aw} x {ah}, off {bw} x {bh}, none {nw} x {nh}, kernel {kw} x {kh}",
                 "pass": False}
 
-    def differ(a: list[bytes], b: list[bytes]) -> list[tuple[int, int]]:
+    def differ(a: list[bytes], b: list[bytes], level: int) -> list[tuple[int, int]]:
         return [(x, y) for y in range(1, kh - 1) for x in range(1, kw - 1)
-                if max(abs(a[y][4 * x + c] - b[y][4 * x + c]) for c in range(3)) > OUTLINE_DIFF]
+                if max(abs(a[y][4 * x + c] - b[y][4 * x + c]) for c in range(3)) > level]
 
     far = 10 ** 6
-    outline = differ(arows, brows)
-    marks = differ(brows, nrows)
+    outline = differ(arows, brows, OUTLINE_PIXEL_DIFF)
+    marks = differ(brows, nrows, OUTLINE_DIFF)
     near_mark = distance_from(kw, kh, marks) if marks else [[far] * kw for _ in range(kh)]
     # The skin: every pixel more than OUTLINE_DIFF from the background in a channel (`coverage`'s half-the-furthest
     # threshold would leave a grey fill out beside a black line).

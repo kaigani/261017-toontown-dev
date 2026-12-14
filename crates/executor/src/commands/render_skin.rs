@@ -418,7 +418,7 @@ impl SkinPlacement {
 
     /// A stroke's outline pieces (round caps and joins at the quality's rate) with every point through `map`, each piece
     /// counter-clockwise after the map so a fold cannot cancel the non-zero union.
-    fn pieces(&self, path: &[El], w: f64, acc: &Affine, map: impl Fn(P) -> P) -> Vec<Vec<P>> {
+    fn pieces(&self, path: &[El], w: f64, acc: &Affine, cell: f64, map: impl Fn(P) -> P) -> Vec<Vec<P>> {
         if !(w.is_finite() && w > 0.0) {
             return Vec::new();
         }
@@ -427,6 +427,7 @@ impl SkinPlacement {
         let tol = (w / 2.0) * (1.0 - tt_anim::num::cos_deg(90.0 / n as f64));
         let mut out = Vec::new();
         for (line, closed) in self.sampled(path, acc) {
+            let line = self.on_grid(line, closed, cell);
             for piece in tt_render::canvas::stroke_outline(&line, closed, w, tol.max(1e-9)) {
                 let mut q: Vec<P> = piece.into_iter().map(&map).collect();
                 if tt_vector::geom::signed_area(&q) < 0.0 {
@@ -436,6 +437,49 @@ impl SkinPlacement {
                     out.push(q);
                 }
             }
+        }
+        out
+    }
+
+    /// A sampled line of a path (drawing units) with a point added wherever its rest place crosses a line of the skin's
+    /// fill grid (`cell`; design note 12 §13), a closed one with its closing segment sampled as a fill's ring is: a
+    /// stroke's centre line and the outline then pass through the deformed points a fill's edge has. The rest map is
+    /// affine, so a crossing's parameter along the rest segment places it on the drawing's. No grid: the line as is.
+    fn on_grid(&self, line: Vec<P>, closed: bool, cell: f64) -> Vec<P> {
+        if !(cell.is_finite() && cell > 0.0) {
+            return line;
+        }
+        let line = with_closing_samples(line, closed, self.pose.samples.max(1));
+        let next = line.iter().skip(1).chain(line.first().filter(|_| closed));
+        let mut out: Vec<P> = Vec::with_capacity(line.len() * 2);
+        let mut cuts: Vec<f64> = Vec::new();
+        for (&a, &b) in line.iter().zip(next) {
+            push_new(&mut out, a);
+            let (ra, rb) = (self.rest_point(a), self.rest_point(b));
+            cuts.clear();
+            for (lo, hi) in [(ra.x, rb.x), (ra.y, rb.y)] {
+                let (min, max) = (lo.min(hi), lo.max(hi));
+                if max.partial_cmp(&min) != Some(std::cmp::Ordering::Greater) {
+                    continue;
+                }
+                let (k0, k1) = ((min / cell).floor() as i64 + 1, (max / cell).ceil() as i64 - 1);
+                if k1.saturating_sub(k0) > MAX_GRID_CELLS {
+                    continue;
+                }
+                for m in k0..=k1 {
+                    let v = m as f64 * cell;
+                    if v > min && v < max {
+                        cuts.push((v - lo) / (hi - lo));
+                    }
+                }
+            }
+            cuts.sort_by(f64::total_cmp);
+            for &t in &cuts {
+                push_new(&mut out, P::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
+            }
+        }
+        if !closed && let Some(&last) = line.last() {
+            push_new(&mut out, last);
         }
         out
     }
@@ -593,7 +637,7 @@ impl SkinPlacement {
             }
             Item::Stroke { path, width, paint } => {
                 let w = width * acc.det().abs().sqrt();
-                let path = rings_path(self.pieces(&path, w, acc, |p| self.rest_point(p)));
+                let path = rings_path(self.pieces(&path, w, acc, cell, |p| self.rest_point(p)));
                 if !path.is_empty() {
                     tessellate(
                         vec![Item::Fill { path, rule: tt_render::Rule::NonZero, paint: self.paint(paint, acc) }],
@@ -682,25 +726,27 @@ impl SkinPlacement {
     /// in the skeleton's drawing units, stroked `width` wide (those units).
     pub(crate) fn deformed_outline(&self, items: Vec<(Item, u16)>, width: f64) -> Vec<(Item, u16)> {
         let mut out = Vec::new();
+        // On the skin's fill grid, as its fills' edges are (design note 12 §13).
+        let cell = self.grid_cell(items.iter().map(|(i, _)| i));
         for (item, slot) in items {
-            self.outline_item(item, slot, &Affine::IDENTITY, width, &mut out);
+            self.outline_item(item, slot, &Affine::IDENTITY, width, cell, &mut out);
         }
         out
     }
 
-    fn outline_item(&self, item: Item, slot: u16, acc: &Affine, width: f64, out: &mut Vec<(Item, u16)>) {
+    fn outline_item(&self, item: Item, slot: u16, acc: &Affine, width: f64, cell: f64, out: &mut Vec<(Item, u16)>) {
         match item {
             Item::Layer { transform, items } => {
                 let inner = acc.then_after(&Affine(transform));
                 for i in items {
-                    self.outline_item(i, slot, &inner, width, out);
+                    self.outline_item(i, slot, &inner, width, cell, out);
                 }
             }
             Item::Fill { rule: tt_render::Rule::EvenOdd, .. } => {}
             Item::Fill { path, paint, .. } | Item::Stroke { path, paint, .. } => {
                 let mut els = Vec::new();
                 for (line, closed) in self.sampled(&path, acc) {
-                    let mut pts = line.into_iter().map(|p| self.point(p));
+                    let mut pts = self.on_grid(line, closed, cell).into_iter().map(|p| self.point(p));
                     let Some(first) = pts.next() else { continue };
                     els.push(El::MoveTo(first.x, first.y));
                     els.extend(pts.map(|q| El::LineTo(q.x, q.y)));
@@ -988,7 +1034,7 @@ impl SkinPlacement {
                 Item::Stroke { path, width, paint } => {
                     let w = width * acc.det().abs().sqrt();
                     let pieces = self
-                        .pieces(&path, w, acc, |q| q)
+                        .pieces(&path, w, acc, cell, |q| q)
                         .into_iter()
                         .map(|piece| piece.into_iter().map(|q| self.geo_add(g, q)).collect())
                         .collect();

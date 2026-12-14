@@ -213,3 +213,57 @@ fn the_payload_s_fill_triangles_fit_in_a_grid_cell() {
     assert!(triangles >= 2 * 16 * 2, "the bar is cut into its cells: {triangles} triangles");
     assert!(widest <= cell * std::f64::consts::SQRT_2 + 1e-3, "a fill triangle {widest} units wide (cell {cell})");
 }
+
+/// The line and the outline on the grid (design note 12 §13): the fill's edge has a vertex wherever it crosses a grid
+/// line, so the outline (and the line) must too, or they cut across what the fill's edge follows. On the review's rig the
+/// free Leg holds the bottom edge back below the bar's middle while Hand turns the rest: the exactly deformed edge has a
+/// dent there that the path's own samples (8 a side at medium, every 75 units) skip. The outline payload at frame 12
+/// (the finest bucket, lines 0.0039 units wide) has a vertex at the deformed place of every crossing of the bar's long
+/// sides with a grid line (every 37.5 units at medium), within 0.01 unit; before, half of them had none.
+#[test]
+fn the_outline_passes_through_the_fill_s_grid_crossings() {
+    let h = fixture();
+    let (el, sk) = bar(&h, "medium");
+    ok(&h, "app.context.set", json!({"elementId": el, "frame": 12}));
+    ok(&h, "edit.selection.set", json!({"context": "staging", "ids": [el]}));
+    ok(&h, "drawAid.selectionDisplay.set", json!({"outlineOnSelection": true, "boxHighlighting": true}));
+    let sc = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
+    let entry = sc["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["elementId"] == el.as_str() && e["outline"] == true)
+        .unwrap_or_else(|| panic!("no outline entry: {sc}"))
+        .clone();
+    let pose = entry["skinOutline"]["pose"].as_str().unwrap().to_owned();
+    let d = tt_render::canvas::decode(&h.canvas_skin_outline("cameraView", &el, &pose, 8, 0).unwrap()).unwrap();
+    let mut vertices = Vec::new();
+    for r in &d.records {
+        if let tt_render::canvas::Record::Solid { vertices: v, .. } = r {
+            vertices.extend(v.iter().map(|q| [f64::from(q.x), f64::from(q.y)]));
+        }
+    }
+    let cell = 600.0 / 16.0;
+    let crossings: Vec<[f64; 2]> =
+        (-7..=7).flat_map(|k| [[f64::from(k) * cell / 100.0, -0.3], [f64::from(k) * cell / 100.0, 0.3]]).collect();
+    let points: Vec<Value> = crossings.iter().map(|p| json!({"x": p[0], "y": p[1]})).collect();
+    let exact = ok(&h, "anim.skeleton.deform.get", json!({"skeletonId": sk, "frame": 12, "points": points}))["points"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|q| [100.0 * q["x"].as_f64().unwrap(), 100.0 * q["y"].as_f64().unwrap()])
+        .collect::<Vec<_>>();
+    let missing: Vec<_> = crossings
+        .iter()
+        .zip(&exact)
+        .filter(|(_, p)| !vertices.iter().any(|v| (v[0] - p[0]).hypot(v[1] - p[1]) < 0.01))
+        .map(|(rest, p)| (*rest, *p))
+        .collect();
+    assert!(vertices.len() > 100, "{} vertices", vertices.len());
+    assert!(
+        missing.is_empty(),
+        "{} of {} crossings have no outline vertex: {missing:?}",
+        missing.len(),
+        crossings.len()
+    );
+}
