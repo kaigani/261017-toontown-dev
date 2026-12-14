@@ -58,7 +58,7 @@ fn case12_square_payload_samples() {
         let stamp = err.details["stamp"].as_str().unwrap();
         let data = h.canvas_skin("cameraView", el.as_str().unwrap(), stamp, 0).unwrap();
         let payload = tt_render::skin::decode_skin(&data).unwrap();
-        let count: usize = payload
+        let fill: Vec<[f64; 2]> = payload
             .records
             .iter()
             .filter_map(|r| match r {
@@ -66,12 +66,30 @@ fn case12_square_payload_samples() {
                 | tt_render::canvas::Record::Gradient { vertices, .. }
                     if vertices.iter().all(|v| v.flags & tt_render::canvas::VERTEX_STROKE == 0) =>
                 {
-                    Some(vertices.len())
+                    Some(vertices.iter().map(|v| [f64::from(v.x), f64::from(v.y)]).collect::<Vec<_>>())
                 }
                 _ => None,
             })
-            .sum();
-        assert_eq!(count, 4 * n, "{quality}: four rectangle sides including close");
+            .flatten()
+            .collect();
+        // Ruling F-141: every ring sample (each side's t = k / n) is a fill vertex, and every fill vertex lies inside
+        // the square or on its sides (the fill grid adds its cells' vertices).
+        let corners = [[-75.0, -75.0], [75.0, -75.0], [75.0, 75.0], [-75.0, 75.0]];
+        for (i, a) in corners.iter().enumerate() {
+            let b: [f64; 2] = corners[(i + 1) % 4];
+            for k in 0..n {
+                let t = k as f64 / n as f64;
+                let q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+                assert!(
+                    fill.iter().any(|v| (v[0] - q[0]).hypot(v[1] - q[1]) < 1e-3),
+                    "{quality}: the ring sample {q:?} is a fill vertex"
+                );
+            }
+        }
+        assert!(
+            fill.iter().all(|v| v[0].abs() <= 75.0 + 1e-3 && v[1].abs() <= 75.0 + 1e-3),
+            "{quality}: every fill vertex inside the square or on its sides"
+        );
     }
 }
 #[test]

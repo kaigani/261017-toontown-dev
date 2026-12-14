@@ -196,7 +196,11 @@ fn check_outline(filled: bool, samples: u32) {
     let path = tt_vector::path::Path::from_points(stroke.points(), *stroke.closed());
     let mut rest = vec![];
     let mut expected = vec![];
+    // Ruling F-141 (case 09b): a filled skin's outline also passes through the rest ring's crossings of the fill grid's
+    // lines (the multiples of the larger side of the fill's rest bounds over 2 x samples), in order along the ring.
+    let cell = 600.0 / f64::from(2 * samples);
     for c in path.segments() {
+        let mut last: Option<[f64; 2]> = None;
         for i in 0..=samples {
             let t = f64::from(i) / f64::from(samples);
             let u = 1.0 - t;
@@ -204,6 +208,27 @@ fn check_outline(filled: bool, samples: u32) {
                 u * u * u * c.p0.x + 3.0 * u * u * t * c.p1.x + 3.0 * u * t * t * c.p2.x + t * t * t * c.p3.x,
                 u * u * u * c.p0.y + 3.0 * u * u * t * c.p1.y + 3.0 * u * t * t * c.p2.y + t * t * t * c.p3.y,
             ];
+            if let Some(a) = last.filter(|_| filled) {
+                let mut ts = vec![];
+                for k in 0..2 {
+                    let mut m = (a[k].min(p[k]) / cell).ceil();
+                    while m * cell <= a[k].max(p[k]) {
+                        let t = (m * cell - a[k]) / (p[k] - a[k]);
+                        if t > 1e-9 && t < 1.0 - 1e-9 {
+                            ts.push(t);
+                        }
+                        m += 1.0;
+                    }
+                }
+                ts.sort_by(f64::total_cmp);
+                for t in ts {
+                    let x = [a[0] + (p[0] - a[0]) * t, a[1] + (p[1] - a[1]) * t];
+                    rest.push(json!({"x":x[0]/100.0,"y":x[1]/100.0}));
+                    let q = rectangle_point([x[0] / 100.0, x[1] / 100.0]);
+                    expected.push([100.0 * q[0], 100.0 * q[1]]);
+                }
+            }
+            last = Some(p);
             rest.push(json!({"x":p[0]/100.0,"y":p[1]/100.0}));
             let q = rectangle_point([p[0] / 100.0, p[1] / 100.0]);
             expected.push([100.0 * q[0], 100.0 * q[1]]);
