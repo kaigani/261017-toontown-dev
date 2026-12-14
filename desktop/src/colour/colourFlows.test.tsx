@@ -67,6 +67,23 @@ function mount(overrides: Record<string, (p: Record<string, unknown>) => unknown
         ],
         hidden: false,
       }),
+    // The panel's list queries (design note 3 §3.6).
+    'colour.swatch.list': () =>
+      ok({
+        paletteId: 'pal_1',
+        styleId: 'sty_day',
+        swatches: [
+          {
+            colourId: 'col_0',
+            name: 'Skin',
+            kind: 'solid',
+            index: 0,
+            deformable: false,
+            value: { rgba: '#FF0000FF' },
+          },
+        ],
+      }),
+    'colour.style.list': () => ok({ styles: [{ id: 'sty_day', name: 'Day', index: 0, sceneIds: ['sc_1'] }] }),
     'colour.current.get': () =>
       ok({ paletteId: 'pal_1', colourId: 'col_0', styleId: 'sty_day', swatch: null }),
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day' } }),

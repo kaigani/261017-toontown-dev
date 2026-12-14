@@ -2,7 +2,8 @@
 // 10,000-swatch palette mounts in the time of its visible rows. Names shown: rows of chip and name. Names hidden: a
 // wrapping grid of chips, the name as a tooltip. A click makes the swatch current; a double-click edits it; a drag
 // moves it, sent once at the drop (`colour.swatch.move`); a drop on its own place is a click, as the Exposure Sheet's
-// element list decides. Arrows move the current swatch, Enter edits.
+// element list decides. Arrows move the current swatch, Enter edits. The swatch under the pointer is reported for its
+// usage line (design note 3 §3.6).
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import type { Swatch } from './colourModel';
@@ -16,6 +17,8 @@ export interface SwatchListProps {
   readonly onChoose: (s: Swatch) => void;
   readonly onEdit: (s: Swatch) => void;
   readonly onMove: (s: Swatch, index: number) => void;
+  /** The swatch the pointer entered, or null when it left one. */
+  readonly onHover?: (s: Swatch | null) => void;
 }
 
 export function SwatchList(props: SwatchListProps) {
@@ -126,6 +129,12 @@ export function SwatchList(props: SwatchListProps) {
         }}
         onDoubleClick={() => {
           props.onEdit(s);
+        }}
+        onPointerEnter={() => {
+          props.onHover?.(s);
+        }}
+        onPointerLeave={() => {
+          props.onHover?.(null);
         }}
       >
         <span className="chip" style={chipStyle(props.background(s))} />

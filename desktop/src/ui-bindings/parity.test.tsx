@@ -222,6 +222,33 @@ function host(project: boolean): ScriptedHost {
     // The Colour panel (M7 C7.1b, design note 3 §3): two palettes, the current one with a solid, a gradient and a texture.
     'colour.palette.list': () => ok(COLOUR_LIST),
     'colour.palette.get': () => ok(COLOUR_PALETTE),
+    // The list queries (design note 3 §3.6): the swatches in the scene's style, the styles with their scenes, a use.
+    'colour.swatch.list': () =>
+      ok({
+        paletteId: 'pal_1',
+        styleId: 'sty_day',
+        swatches: COLOUR_PALETTE.swatches.map((s, index) => ({
+          colourId: s.colourId,
+          name: s.name,
+          kind: s.kind,
+          index,
+          deformable: s.deformable,
+          value: s.values.sty_day,
+        })),
+      }),
+    'colour.style.list': () =>
+      ok({
+        styles: [
+          { id: 'sty_day', name: 'Day', index: 0, sceneIds: ['sc_1'] },
+          { id: 'sty_night', name: 'Night', index: 1, sceneIds: [] },
+        ],
+      }),
+    'colour.usage.list': (p) =>
+      ok({
+        uses: [{ colourId: p['colourId'], drawingId: 'dr_1', zones: 1, lines: 0, brushStrokes: 0, texts: 0 }],
+        pens: [],
+        total: 1,
+      }),
     'colour.current.get': () =>
       ok({ paletteId: 'pal_1', colourId: 'col_skin', styleId: 'sty_day', swatch: null }),
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
@@ -1624,6 +1651,19 @@ async function surfaces(): Promise<Surface[]> {
     if (!document.querySelector('[data-tt-id="colour.swatch.col_wood"]')) throw new Error('no swatches yet');
   });
   out.push(await settled('float:colour', document.body));
+  // A pointer resting on a swatch counts its uses (design note 3 §3.6).
+  mark(colour);
+  const skin = document.querySelector('[data-tt-id="colour.swatch.col_skin"]');
+  if (skin) fireEvent.pointerEnter(skin);
+  await waitFor(
+    () => {
+      if (document.querySelector('[data-tt-id="colour.usage"]')?.textContent !== 'Skin: 1 use in 1 drawing')
+        throw new Error('no usage line yet');
+    },
+    { timeout: 3000 },
+  );
+  out.push(await settled('float:colour:usage', document.body));
+  if (skin) fireEvent.pointerLeave(skin);
   const openColourMenu = async () => {
     act(() => {
       document.querySelector<HTMLElement>('[data-tt-id="colour.menuButton"]')?.click();

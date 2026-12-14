@@ -1,7 +1,9 @@
 // The Colour panel (03 §2; M7 design note 3 §3): the palette, style and swatches read from the kernel; a click makes a
 // swatch current, then recolours the drawing selection when it holds objects (two commands); a double-click opens the
 // editor; a drag sends one move at the drop, a drop on its own place is a click; the names toggle sends the kernel's
-// completed state; an event re-reads only what it changed; a 10,000-swatch palette mounts only its visible rows.
+// completed state; an event re-reads only what it changed; a 10,000-swatch palette mounts only its visible rows. The
+// list queries (design note 3 §3.6): the chips draw the style the swatch list answers, the style options name their
+// scenes, a rested pointer counts a swatch's uses.
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -59,6 +61,27 @@ function palette(count = 3) {
 
 let swatchCount = 3;
 let state: typeof STATE = STATE;
+/** The style `colour.swatch.list` answers for the current scene. */
+let listStyle = 'sty_day';
+/** `colour.usage.list`'s answer for a colour. */
+let usage: (colourId: string) => unknown = () => ok({ uses: [], pens: [], total: 0 });
+
+/** `colour.swatch.list`'s answer: the palette's swatches with their values in `listStyle`. */
+function swatchList(count: number) {
+  const p = palette(count);
+  return {
+    paletteId: p.id,
+    styleId: listStyle,
+    swatches: p.swatches.map((s, index) => ({
+      colourId: s.colourId,
+      name: s.name,
+      kind: s.kind,
+      index,
+      deformable: s.deformable,
+      value: s.values[listStyle as 'sty_day'],
+    })),
+  };
+}
 
 function mount(): ScriptedHost {
   const h = createScriptedHost({
@@ -87,6 +110,15 @@ function mount(): ScriptedHost {
         currentPaletteId: 'pal_1',
       }),
     'colour.palette.get': () => ok(palette(swatchCount)),
+    'colour.swatch.list': () => ok(swatchList(swatchCount)),
+    'colour.style.list': () =>
+      ok({
+        styles: [
+          { id: 'sty_day', name: 'Day', index: 0, sceneIds: ['sc_1'] },
+          { id: 'sty_night', name: 'Night', index: 1, sceneIds: [] },
+        ],
+      }),
+    'colour.usage.list': (p) => usage(String(p['colourId'])),
     'colour.current.get': () =>
       ok({ paletteId: 'pal_1', colourId: 'col_0', styleId: 'sty_day', swatch: null }),
     'colour.sceneStyles.get': () => ok({ sceneId: 'sc_1', styles: { pal_1: 'sty_day', pal_2: 'sty_fx' } }),
@@ -191,14 +223,14 @@ describe('the Colour panel (03 §2)', () => {
     await new Promise((r) => setTimeout(r, 20));
     const [list, pal, cur] = [
       reads(h, 'colour.palette.list'),
-      reads(h, 'colour.palette.get'),
+      reads(h, 'colour.swatch.list'),
       reads(h, 'colour.current.get'),
     ];
     act(() => {
       h.event('colour.swatch.changed', { paletteId: 'pal_1', colourId: 'col_1', change: 'edited' });
     });
     await waitFor(() => {
-      expect(reads(h, 'colour.palette.get')).toBe(pal + 1);
+      expect(reads(h, 'colour.swatch.list')).toBe(pal + 1);
     });
     expect(reads(h, 'colour.palette.list')).toBe(list);
     expect(reads(h, 'colour.current.get')).toBe(cur);
@@ -208,7 +240,107 @@ describe('the Colour panel (03 §2)', () => {
     await waitFor(() => {
       expect(reads(h, 'colour.palette.list')).toBe(list + 1);
     });
-    expect(reads(h, 'colour.palette.get')).toBe(pal + 1);
+    expect(reads(h, 'colour.swatch.list')).toBe(pal + 1);
+    // No texture in the palette: no thumbnails are asked for.
+    expect(reads(h, 'colour.palette.get')).toBe(0);
+  });
+
+  it('draws the style the swatch list answers, not one the window joins itself (design note 3 §3.6)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    // The scene-style read says Day; the kernel's list resolves Night (an agent's style change it has not yet seen).
+    listStyle = 'sty_night';
+    try {
+      mount();
+      await waitFor(() => {
+        expect(swatchEl('col_0').querySelector<HTMLElement>('.chip')?.style.background).toContain(
+          'rgba(0, 0, 0',
+        );
+      });
+      expect(swatchEl('col_0').querySelector<HTMLElement>('.chip')?.style.background).not.toContain(
+        'rgba(255, 0, 0',
+      );
+    } finally {
+      listStyle = 'sty_day';
+    }
+  });
+
+  it('each style option names how many scenes use it (colour.style.list)', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const h = mount();
+    await waitFor(() => {
+      expect([...selectEl('colour.style').options].map((o) => o.title)).toEqual([
+        'Used by 1 scene',
+        'Not used by a scene',
+      ]);
+    });
+    expect(h.sent.find((x) => x.command === 'colour.style.list')?.params).toEqual({ paletteId: 'pal_1' });
+  });
+
+  it('a pointer resting on a swatch counts its uses; leaving drops the line and a late answer', async () => {
+    swatchCount = 3;
+    state = STATE;
+    const held: ((v: unknown) => void)[] = [];
+    usage = (colourId) =>
+      new Promise((resolve) => {
+        held.push(() => {
+          resolve(
+            colourId === 'col_1'
+              ? ok({
+                  uses: [
+                    { colourId, drawingId: 'dr_1', zones: 2, lines: 0, brushStrokes: 0, texts: 0 },
+                    { colourId, drawingId: 'dr_2', zones: 1, lines: 0, brushStrokes: 0, texts: 0 },
+                  ],
+                  pens: [],
+                  total: 3,
+                })
+              : ok({ uses: [], pens: [], total: 0 }),
+          );
+        });
+      });
+    try {
+      const h = mount();
+      await waitFor(() => swatchEl('col_2'));
+      const line = () => document.querySelector('[data-tt-id="colour.usage"]')?.textContent ?? '';
+      act(() => {
+        fireEvent.pointerEnter(swatchEl('col_1'));
+      });
+      // Nothing is asked before the pointer has rested.
+      await new Promise((r) => setTimeout(r, 300));
+      expect(reads(h, 'colour.usage.list')).toBe(0);
+      await waitFor(() => {
+        expect(line()).toBe('Counting uses of Ink…');
+      });
+      expect(sent(h, 'colour.usage.list')).toEqual([{ colourId: 'col_1' }]);
+      act(() => {
+        held.shift()?.(null);
+      });
+      await waitFor(() => {
+        expect(line()).toBe('Ink: 3 uses in 2 drawings');
+      });
+
+      // Another swatch: its count runs, the pointer leaves, and its late answer is dropped.
+      act(() => {
+        fireEvent.pointerLeave(swatchEl('col_1'));
+        fireEvent.pointerEnter(swatchEl('col_2'));
+      });
+      expect(line()).toBe('');
+      await waitFor(() => {
+        expect(line()).toBe('Counting uses of Sky…');
+      });
+      act(() => {
+        fireEvent.pointerLeave(swatchEl('col_2'));
+      });
+      expect(line()).toBe('');
+      await act(async () => {
+        held.shift()?.(null);
+        await new Promise((r) => setTimeout(r, 20));
+      });
+      expect(line()).toBe('');
+    } finally {
+      usage = () => ok({ uses: [], pens: [], total: 0 });
+    }
   });
 
   it('mounts only the visible rows of a 10,000-swatch palette (G-6)', async () => {

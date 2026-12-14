@@ -24,6 +24,8 @@
         "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
         "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -103,6 +105,8 @@
         "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
         "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "draw.viewMapping.get": ["desktop/src/canvas/CanvasView.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -591,6 +595,8 @@
         "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
         "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "doc.loadReport.get": ["desktop/src/shell/LoadReportWindow.tsx"],
         "drawAid.state.get": ["desktop/src/panels/ViewChrome.tsx", "desktop/src/shell/toolbarGroups.tsx"],
         "edit.history.get": ["desktop/src/state/store.ts"],
@@ -1088,6 +1094,8 @@
         "colour.palette.get": ["desktop/src/colour/useColourPanel.ts"],
         "colour.palette.list": ["desktop/src/colour/useColourPanel.ts"],
         "colour.sceneStyles.get": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.style.list": ["desktop/src/colour/useColourPanel.ts"],
+        "colour.swatch.list": ["desktop/src/colour/useColourPanel.ts"],
         "edit.history.get": ["desktop/src/state/store.ts"],
         "keymap.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"],
         "prefs.list": ["desktop/src/state/store.ts"],
@@ -1202,6 +1210,12 @@
         "window.toolbar.list": ["desktop/src/shell/toolbarSheet.tsx", "desktop/src/state/store.ts"],
         "workspace.get": ["desktop/src/state/store.ts"],
         "workspace.list": ["desktop/src-tauri/src/menu.rs", "desktop/src/state/store.ts"]
+      }
+    },
+    "float:colour:usage": {
+      "description": "the Colour panel in a floating window with the pointer resting on a swatch (design note 3 §3.6): its uses counted for the usage line",
+      "reads": {
+        "colour.usage.list": ["desktop/src/colour/useSwatchUsage.ts"]
       }
     }
   },

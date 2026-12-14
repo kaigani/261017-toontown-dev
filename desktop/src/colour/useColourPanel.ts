@@ -1,5 +1,6 @@
-// The Colour panel's reads (M7 design note 3 §3.2): the palette list, the current palette, the current colour and the
-// current scene's styles, each read when the panel mounts and again when an engine event says it changed, nothing
+// The Colour panel's reads (M7 design note 3 §3.2, §3.6): the palette list, the shown palette (its swatches in the
+// current scene's style, `colour.swatch.list`, and its styles, `colour.style.list`), the current colour and the current
+// scene's styles, each read when the panel mounts and again when an engine event says it changed, nothing
 // else (memory: one-command engine queues re-reads). Each read kind has its own gate (answers out of order apply only
 // when newest) and its own queue (at most one more read in flight). The panel subscribes before it reads (D-86 item 2).
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -11,17 +12,20 @@ import {
   parsePalette,
   parsePaletteList,
   parseSceneStyles,
+  parseStyleList,
+  parseSwatchList,
   readsFor,
   type ColourRead,
   type CurrentColour,
-  type Palette,
   type PaletteList,
+  type ShownPalette,
 } from './colourModel';
 
 export interface ColourPanelState {
   readonly palettes: PaletteList | null;
-  /** The current palette, as `colour.palette.get` answers it (with thumbnails when it holds a texture). */
-  readonly palette: Palette | null;
+  /** The shown palette (design note 3 §3.6): `colour.swatch.list` and `colour.style.list`, with the thumbnails of
+   *  `colour.palette.get` when it holds a texture. */
+  readonly palette: ShownPalette | null;
   readonly current: CurrentColour | null;
   readonly sceneStyles: Readonly<Record<string, string>> | null;
 }
@@ -32,7 +36,7 @@ export const THUMBNAIL_SIZE = 40;
 export function useColourPanel(): ColourPanelState {
   const { engine } = useShell();
   const [palettes, setPalettes] = useState<PaletteList | null>(null);
-  const [palette, setPalette] = useState<Palette | null>(null);
+  const [palette, setPalette] = useState<ShownPalette | null>(null);
   const [current, setCurrent] = useState<CurrentColour | null>(null);
   const [sceneStyles, setSceneStyles] = useState<Readonly<Record<string, string>> | null>(null);
   const [gates] = useState(() => ({
@@ -53,8 +57,11 @@ export function useColourPanel(): ColourPanelState {
   useEffect(() => {
     shown.current = shownId;
   });
-  // Whether the shown palette held a texture at its last read: then the next read asks for thumbnails.
-  const textures = useRef(false);
+  // The palette list as last read: the shown palette's name and whether it is hidden.
+  const listed = useRef<PaletteList | null>(palettes);
+  useEffect(() => {
+    listed.current = palettes;
+  });
 
   // Named `run` so each read is a literal call site the parity gate reads (D-35).
   const run = useCallback(
@@ -96,17 +103,40 @@ export function useColourPanel(): ColourPanelState {
               if (live()) setPalette(null);
               return;
             }
-            const ask = (thumbnails: boolean) =>
-              run('colour.palette.get', {
-                paletteId: id,
-                ...(thumbnails ? { thumbnails: true, thumbnailSize: THUMBNAIL_SIZE } : {}),
+            // The swatches in the style the kernel resolves for the current scene, and the styles with their scenes.
+            const list = parseSwatchList(await run('colour.swatch.list', { paletteId: id }));
+            const styles = parseStyleList(await run('colour.style.list', { paletteId: id }));
+            if (!list || !styles) {
+              if (live()) setPalette(null);
+              return;
+            }
+            let swatches = list.swatches;
+            // A texture's chip is the kernel's thumbnail: asked for only while the palette holds a texture, as the
+            // kernel renders one for every swatch it is asked for.
+            if (swatches.some((s) => s.kind === 'texture')) {
+              const thumbs = parsePalette(
+                await run('colour.palette.get', {
+                  paletteId: id,
+                  thumbnails: true,
+                  thumbnailSize: THUMBNAIL_SIZE,
+                }),
+              );
+              const by = new Map((thumbs?.swatches ?? []).map((s) => [s.colourId, s.thumbnail]));
+              swatches = swatches.map((s) => {
+                const t = by.get(s.colourId);
+                return t === undefined ? s : { ...s, thumbnail: t };
               });
-            let v = parsePalette(await ask(textures.current));
-            const held = v?.swatches.some((s) => s.kind === 'texture') ?? false;
-            // A texture appeared since the last read: ask once more, with its thumbnail.
-            if (held && !textures.current && live()) v = parsePalette(await ask(true));
-            textures.current = held;
-            if (live()) setPalette(v);
+            }
+            const ref = listed.current?.palettes.find((x) => x.id === list.paletteId);
+            if (live())
+              setPalette({
+                id: list.paletteId,
+                name: ref?.name ?? '',
+                hidden: ref?.hidden ?? false,
+                styleId: list.styleId,
+                styles,
+                swatches,
+              });
             return;
           }
         }

@@ -108,6 +108,7 @@
     "float:properties:motionPoint",
     "float:motionRecording",
     "float:colour",
+    "float:colour:usage",
     "colourContextMenu",
     "dialog:New Palette",
     "dialog:Rename Palette",
@@ -1346,6 +1347,142 @@
     {
       "id": "colour.swatch.col_wood",
       "surface": "float:colour",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_wood"
+      }
+    },
+    {
+      "id": "colour.addColour",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colour.addTexture",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.swatch.create"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "kind": "texture"
+      }
+    },
+    {
+      "id": "colour.deleteColour",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.swatch.delete"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.editColour",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.editor.open"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.palette",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.palette.select"
+      ]
+    },
+    {
+      "id": "colour.palette.pal_1",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_1"
+      }
+    },
+    {
+      "id": "colour.palette.pal_2",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.palette.select"
+      ],
+      "params": {
+        "paletteId": "pal_2"
+      }
+    },
+    {
+      "id": "colour.showNames",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.swatchNames.set"
+      ],
+      "params": {}
+    },
+    {
+      "id": "colour.style",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.style.select"
+      ]
+    },
+    {
+      "id": "colour.style.sty_day",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_day"
+      }
+    },
+    {
+      "id": "colour.style.sty_night",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.style.select"
+      ],
+      "params": {
+        "paletteId": "pal_1",
+        "styleId": "sty_night"
+      }
+    },
+    {
+      "id": "colour.swatch.col_skin",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_skin"
+      }
+    },
+    {
+      "id": "colour.swatch.col_sky",
+      "surface": "float:colour:usage",
+      "commands": [
+        "colour.current.set"
+      ],
+      "params": {
+        "colourId": "col_sky"
+      }
+    },
+    {
+      "id": "colour.swatch.col_wood",
+      "surface": "float:colour:usage",
       "commands": [
         "colour.current.set"
       ],
@@ -13600,6 +13737,11 @@
     {
       "id": "colour.menuButton",
       "surface": "float:colour",
+      "reason": "disclose"
+    },
+    {
+      "id": "colour.menuButton",
+      "surface": "float:colour:usage",
       "reason": "disclose"
     },
     {
@@ -30036,12 +30178,20 @@
       "file": "desktop/src/colour/ColourPanel.tsx"
     },
     {
+      "command": "colour.style.list",
+      "file": "desktop/src/colour/useColourPanel.ts"
+    },
+    {
       "command": "colour.swatch.get",
       "file": "desktop/src/colour/TextureProperties.tsx"
     },
     {
       "command": "colour.swatch.get",
       "file": "desktop/src/colour/useColourEditor.ts"
+    },
+    {
+      "command": "colour.swatch.list",
+      "file": "desktop/src/colour/useColourPanel.ts"
     },
     {
       "command": "colour.swatch.move",
@@ -30066,6 +30216,10 @@
     {
       "command": "colour.tintOffset.apply",
       "file": "desktop/src/colour/TintDialog.tsx"
+    },
+    {
+      "command": "colour.usage.list",
+      "file": "desktop/src/colour/useSwatchUsage.ts"
     },
     {
       "command": "doc.loadReport.get",
@@ -31183,6 +31337,14 @@
     },
     {
       "surface": "float:colour",
+      "query": "colour.style.list"
+    },
+    {
+      "surface": "float:colour",
+      "query": "colour.swatch.list"
+    },
+    {
+      "surface": "float:colour",
       "query": "edit.history.get"
     },
     {
@@ -31232,6 +31394,10 @@
     {
       "surface": "float:colour",
       "query": "workspace.list"
+    },
+    {
+      "surface": "float:colour:usage",
+      "query": "colour.usage.list"
     },
     {
       "surface": "float:functionEditor",
@@ -32571,6 +32737,14 @@
     },
     {
       "surface": "loadReport",
+      "query": "colour.style.list"
+    },
+    {
+      "surface": "loadReport",
+      "query": "colour.swatch.list"
+    },
+    {
+      "surface": "loadReport",
       "query": "doc.loadReport.get"
     },
     {
@@ -32692,6 +32866,14 @@
     {
       "surface": "main",
       "query": "colour.sceneStyles.get"
+    },
+    {
+      "surface": "main",
+      "query": "colour.style.list"
+    },
+    {
+      "surface": "main",
+      "query": "colour.swatch.list"
     },
     {
       "surface": "main",
@@ -32868,6 +33050,14 @@
     {
       "surface": "startScreen",
       "query": "colour.sceneStyles.get"
+    },
+    {
+      "surface": "startScreen",
+      "query": "colour.style.list"
+    },
+    {
+      "surface": "startScreen",
+      "query": "colour.swatch.list"
     },
     {
       "surface": "startScreen",
@@ -34454,6 +34644,12 @@
       ]
     },
     {
+      "command": "colour.style.list",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
+      ]
+    },
+    {
       "command": "colour.style.rename",
       "files": [
         "desktop/src/colour/colourFlows.tsx",
@@ -34495,6 +34691,12 @@
       "files": [
         "desktop/src/colour/TextureProperties.tsx",
         "desktop/src/colour/useColourEditor.ts"
+      ]
+    },
+    {
+      "command": "colour.swatch.list",
+      "files": [
+        "desktop/src/colour/useColourPanel.ts"
       ]
     },
     {
@@ -34590,6 +34792,18 @@
       "command": "colour.tintOffset.mode",
       "files": [
         "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.usage",
+      "files": [
+        "desktop/src/colour/ColourPanel.tsx"
+      ]
+    },
+    {
+      "command": "colour.usage.list",
+      "files": [
+        "desktop/src/colour/useSwatchUsage.ts"
       ]
     },
     {

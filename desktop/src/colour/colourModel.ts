@@ -148,6 +148,64 @@ export function parsePalette(v: unknown): Palette | null {
   return { id: v['id'], name: v['name'], hidden: v['hidden'] === true, styles: st, swatches };
 }
 
+/** A style as `colour.style.list` answers it: with the scenes whose map selects it. */
+export interface ListedStyle extends StyleRef {
+  readonly sceneIds: readonly string[];
+}
+
+/** The palette the panel shows (design note 3 §3.6): its swatches with the values of `styleId`, the style the kernel
+ *  resolved for the current scene (`colour.swatch.list`), and its styles (`colour.style.list`). */
+export interface ShownPalette extends Palette {
+  readonly styleId: string;
+  readonly styles: readonly ListedStyle[];
+}
+
+/** `colour.swatch.list`'s answer: the palette, the style its values are of, and the swatches (each with the one
+ *  value, none when the swatch has no value in that style), or null when it is malformed. */
+export function parseSwatchList(
+  v: unknown,
+): { readonly paletteId: string; readonly styleId: string; readonly swatches: readonly Swatch[] } | null {
+  if (!isObj(v) || !str(v['paletteId']) || !str(v['styleId']) || !Array.isArray(v['swatches'])) return null;
+  const styleId = v['styleId'];
+  const swatches: Swatch[] = [];
+  for (const s of v['swatches']) {
+    if (!isObj(s)) return null;
+    const raw = s['value'];
+    const parsed = swatch({ ...s, values: raw === null || raw === undefined ? {} : { [styleId]: raw } });
+    if (!parsed) return null;
+    swatches.push(parsed);
+  }
+  return { paletteId: v['paletteId'], styleId, swatches };
+}
+
+/** `colour.style.list`'s answer, or null when it is malformed. */
+export function parseStyleList(v: unknown): ListedStyle[] | null {
+  if (!isObj(v) || !Array.isArray(v['styles'])) return null;
+  const out: ListedStyle[] = [];
+  for (const s of v['styles']) {
+    if (!isObj(s) || !str(s['id']) || !str(s['name']) || !Array.isArray(s['sceneIds'])) return null;
+    out.push({ id: s['id'], name: s['name'], sceneIds: s['sceneIds'].filter(str) });
+  }
+  return out;
+}
+
+/** A style option's tooltip: how many scenes use it. */
+export function styleUseText(s: ListedStyle): string {
+  const n = s.sceneIds.length;
+  return n === 0 ? 'Not used by a scene' : `Used by ${String(n)} scene${n === 1 ? '' : 's'}`;
+}
+
+/** `colour.usage.list {colourId}`'s answer as the usage line (design note 3 §3.6), or null when it is malformed. */
+export function usageText(name: string, v: unknown): string | null {
+  if (!isObj(v) || typeof v['total'] !== 'number' || !Array.isArray(v['uses'])) return null;
+  const drawings = new Set<string>();
+  for (const u of v['uses']) if (isObj(u) && str(u['drawingId'])) drawings.add(u['drawingId']);
+  const total = v['total'];
+  if (total === 0) return `${name}: not used`;
+  const d = drawings.size;
+  return `${name}: ${String(total)} use${total === 1 ? '' : 's'} in ${String(d)} drawing${d === 1 ? '' : 's'}`;
+}
+
 /** `colour.current.get`'s answer, or null when it is malformed or names no palette. */
 export function parseCurrent(v: unknown): CurrentColour | null {
   if (!isObj(v) || !str(v['paletteId']) || !str(v['styleId'])) return null;

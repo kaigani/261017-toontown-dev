@@ -11,21 +11,6 @@
       "section": "03 §6.6, §8.7 (texture properties, the edit texture tool)",
       "location": "the Edit Texture tool"
     },
-    "colour.style.list": {
-      "owner": "M7 C7.1",
-      "section": "03 §2.2 (Contents)",
-      "location": "Colour panel: the style selector"
-    },
-    "colour.swatch.list": {
-      "owner": "M7 C7.1",
-      "section": "03 §2.3 (Swatch list behaviour)",
-      "location": "Colour panel: the swatch list"
-    },
-    "colour.usage.list": {
-      "owner": "M7 C7.1",
-      "section": "03 §5.4 (Delete Colour)",
-      "location": "Colour panel: a swatch's usage tooltip and Delete Colour's count"
-    },
     "doc.asset.embed": {
       "owner": "M8 C8.3",
       "section": "10 §10.2 (Command table)",

@@ -1167,3 +1167,67 @@ select:focus-visible {
   border: 1px solid var(--tt-border);
   box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
 }
+
+/* The Colour panel (M7 design note 3 §3): the selectors and buttons on top, the swatch list filling the rest (it
+   scrolls; only its visible rows are mounted), and the usage line under it (§3.6). */
+.colour-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.colour-header,
+.colour-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.swatch-list {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--tt-border);
+}
+
+.swatch-list .swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 2px;
+  user-select: none;
+}
+
+.swatch-list .swatch .chip {
+  flex: none;
+  width: 20px;
+  height: 18px;
+  border: 1px solid var(--tt-border);
+}
+
+.swatch-list.grid .swatch .chip {
+  width: 22px;
+  height: 22px;
+}
+
+.swatch-list .swatch.current {
+  outline: 2px solid var(--tt-focus);
+  outline-offset: -2px;
+  background: var(--tt-selection);
+}
+
+.swatch-list .swatch.drop-target {
+  box-shadow: inset 0 2px 0 var(--tt-accent);
+}
+
+.colour-usage {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 12px;
+}

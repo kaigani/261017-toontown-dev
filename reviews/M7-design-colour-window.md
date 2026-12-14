@@ -139,6 +139,13 @@ panel's reads change as follows.
   fails); the style options carry the scene counts; the rest of the hover row: the count, the busy line, a late
   answer dropped, no read before 600 ms. The panel's re-read tests count `colour.swatch.list` where they counted
   `colour.palette.get`.
+- **As built (step 4a).** `useColourPanel.ts` reads the list queries; `useSwatchUsage.ts` holds the usage line
+  (`colour.usage`, a `status` paragraph under the list). The parity collector adds the surface `float:colour:usage`
+  (the pointer resting on a swatch), whose one read is `colour.usage.list`. The three deferred entries are gone; two
+  of C7.1 remain (`colour.fillMapping.get` and `.set`, the Edit Texture tool, §6). The panel also gained its
+  stylesheet rules (the list scrolls inside the panel; the current swatch is outlined). Four controls each failed one
+  test: chips joined to the scene-style read, no read gate on the usage answer, no rest delay, and options without
+  their scene counts.
 
 ## 4. The colour editor
 

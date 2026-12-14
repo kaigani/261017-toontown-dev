@@ -15,9 +15,10 @@ import { useRenderProbe } from '../state/renderProbe';
 import type { StoreState } from '../state/store';
 import type { AppState } from '../state/types';
 import { colourMenu } from './colourMenu';
-import { chipBackground, type Swatch } from './colourModel';
+import { chipBackground, styleUseText, type Swatch } from './colourModel';
 import { SwatchList } from './SwatchList';
 import { useColourPanel } from './useColourPanel';
+import { useSwatchUsage } from './useSwatchUsage';
 
 /** Objects are selected in the drawing (03 §2.3: a click on a swatch then recolours them). */
 const objectsSelected = (s: StoreState): boolean => {
@@ -31,6 +32,7 @@ export function ColourPanel() {
   const { palettes, palette, current, sceneStyles } = useColourPanel();
   const selected = useStoreValue(objectsSelected);
   const [menu, setMenu] = useState<MenuAt | null>(null);
+  const usage = useSwatchUsage();
   const visible = useMemo(() => palettes?.palettes.filter((p) => !p.hidden) ?? [], [palettes]);
   const paletteId = palette?.id ?? null;
   const styleId = (paletteId && sceneStyles?.[paletteId]) ?? current?.styleId ?? null;
@@ -138,6 +140,7 @@ export function ColourPanel() {
             <option
               key={s.id}
               value={s.id}
+              title={styleUseText(s)}
               {...optionRef('colour.style', s.id, s.name, 'colour.style.select', {
                 paletteId: palette?.id,
                 styleId: s.id,
@@ -169,12 +172,14 @@ export function ColourPanel() {
         {button('del', 'colour.deleteColour', 'Delete Colour')}
         {button('names', 'colour.showNames', namesShown ? 'Hide Names' : 'Show Names')}
       </div>
-      {palette && styleId && (
+      {palette && (
         <SwatchList
           swatches={palette.swatches}
           currentId={colourId}
           namesShown={namesShown}
-          background={(s) => chipBackground(s, styleId)}
+          // The values are of the style the kernel resolved for the current scene (design note 3 §3.6).
+          background={(s) => chipBackground(s, palette.styleId)}
+          onHover={usage.hover}
           onChoose={choose}
           onEdit={(s) => {
             void actions.run('colour.editor.open', { colourId: s.colourId });
@@ -184,6 +189,9 @@ export function ColourPanel() {
           }}
         />
       )}
+      <p className="colour-usage" role="status" data-tt-id="colour.usage">
+        {usage.line ?? ''}
+      </p>
       {menu && (
         <ContextMenu
           id="colour.contextMenu"
