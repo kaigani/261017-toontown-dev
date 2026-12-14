@@ -1,0 +1,12 @@
+{
+ "headTested": "382ae7a0",
+ "productCode": "153af04d",
+ "frontend": "passed",
+ "release": "passed",
+ "releaseDuration": "4m49s",
+ "applicationSha256": "abfd1b36088da724424743d33d528a187d21af246e0ff6f9ac608d1bf40fb12f",
+ "applicationBytes": 72883712,
+ "scalingPercent": 100,
+ "dpi": 96,
+ "dpr": 1
+}

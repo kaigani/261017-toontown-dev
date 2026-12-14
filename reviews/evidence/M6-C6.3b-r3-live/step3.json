@@ -1,0 +1,2076 @@
+{
+ "step": 3,
+ "checks": [
+  {
+   "label": "initial",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800PSZKZ646WMP2Q1CX#skin:el_01K7JJN800GSND3APFG7R0HEGW",
+      "rev": 6,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800PSZKZ646WMP2Q1CX#skin:el_01K7JJN800GSND3APFG7R0HEGW: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN800GSND3APFG7R0HEGW` is now at stamp 6b75ca4608f32246\",\"details\":{\"elementId\":\"el_01K7JJN800GSND3APFG7R0HEGW\",\"stamp\":\"6b75ca4608f32246\"}}"
+    ],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      260.00000000000006,
+      36.00000000000006
+     ],
+     [
+      1220,
+      576
+     ]
+    ],
+    "bones": [
+     {
+      "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+      "boneId": "el_01K7JJN800WSC254PHJ7W864MS",
+      "root": [
+       500,
+       306
+      ],
+      "tip": [
+       660,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+      "boneId": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+      "root": [
+       660,
+       306
+      ],
+      "tip": [
+       820,
+       306
+      ],
+      "selected": true
+     },
+     {
+      "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+      "boneId": "el_01K7JJN8000WMPXVJ8FP6YBEPW",
+      "root": [
+       820,
+       306
+      ],
+      "tip": [
+       980,
+       306
+      ],
+      "selected": false
+     },
+     {
+      "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+      "boneId": "el_01K7JJN8001T89XBDH9P8NRS3A",
+      "root": [
+       740,
+       410
+      ],
+      "tip": [
+       740,
+       346
+      ],
+      "selected": false
+     }
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 83342432,
+    "lastError": null
+   },
+   "tool": {
+    "tool": "select"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [
+     "el_01K7JJN800PRH3SRRZFHVCF0HX"
+    ],
+    "kinds": [
+     "element"
+    ]
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Delete Elements",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.210Z",
+      "objectCount": 4
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.257Z",
+      "objectCount": 4
+     },
+     {
+      "index": 3,
+      "stepId": "u-3",
+      "label": "Create Drawing",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.279Z",
+      "objectCount": 3
+     },
+     {
+      "index": 4,
+      "stepId": "u-4",
+      "label": "Rectangle Tool",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.300Z",
+      "objectCount": 3
+     },
+     {
+      "index": 5,
+      "stepId": "u-5",
+      "label": "Paint",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.326Z",
+      "objectCount": 2
+     },
+     {
+      "index": 6,
+      "stepId": "u-6",
+      "label": "Add Skeleton",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.344Z",
+      "objectCount": 5
+     },
+     {
+      "index": 7,
+      "stepId": "u-7",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.351Z",
+      "objectCount": 2
+     },
+     {
+      "index": 8,
+      "stepId": "u-8",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.372Z",
+      "objectCount": 2
+     },
+     {
+      "index": 9,
+      "stepId": "u-9",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.386Z",
+      "objectCount": 2
+     },
+     {
+      "index": 10,
+      "stepId": "u-10",
+      "label": "Create Bone",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:09.392Z",
+      "objectCount": 2
+     },
+     {
+      "index": 11,
+      "stepId": "u-11",
+      "label": "Apply Rest Pose",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:10.465Z",
+      "objectCount": 28
+     },
+     {
+      "index": 12,
+      "stepId": "u-12",
+      "label": "New Elements",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:10.987Z",
+      "objectCount": 4
+     }
+    ],
+    "position": 12,
+    "cleanPosition": 0,
+    "total": 12
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD36R5D2HV8J5ZW5YYEXB2",
+     "name": "Live A",
+     "path": null,
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD36R5D2HV8J5ZW5YYEXF6",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN800A8QYGTCWRMW8FYY1",
+     "name": "Background",
+     "type": "drawing"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "timeline",
+     "ids": [
+      "el_01K7JJN800A8QYGTCWRMW8FYY1"
+     ],
+     "kinds": [
+      "element"
+     ]
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-2701ec",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-2701ec",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n50%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\n1 selected\nAgent acting: mcp (Get selection)",
+   "rig": {
+    "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+    "boneGroupId": "el_01K7JJN801DHE29N6ZEZ5WFQZG",
+    "skinGroupId": "el_01K7JJN8023VJSFX0ZD688PGZW",
+    "skinIds": [
+     "el_01K7JJN800GSND3APFG7R0HEGW"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": true,
+    "showBones": true,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800WSC254PHJ7W864MS",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800WSC254PHJ7W864MS",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8000WMPXVJ8FP6YBEPW",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 3.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8001T89XBDH9P8NRS3A",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "final",
+   "canvas": {
+    "backend": "webgl2",
+    "generation": 0,
+    "drawings": [
+     {
+      "id": "dr_01K7JJN800PSZKZ646WMP2Q1CX#skin:el_01K7JJN800GSND3APFG7R0HEGW",
+      "rev": 17,
+      "bucket": 0
+     }
+    ],
+    "failures": [
+     "load dr_01K7JJN800PSZKZ646WMP2Q1CX#skin:el_01K7JJN800GSND3APFG7R0HEGW: {\"code\":\"canvas.stale\",\"message\":\"the skin of `el_01K7JJN800GSND3APFG7R0HEGW` is now at stamp 6b75ca4608f32246\",\"details\":{\"elementId\":\"el_01K7JJN800GSND3APFG7R0HEGW\",\"stamp\":\"6b75ca4608f32246\"}}",
+     "scene: {\"code\":\"project.none\",\"message\":\"no project is open\",\"details\":{}}"
+    ],
+    "gesture": null,
+    "selection": {
+     "objects": 0,
+     "handles": 0,
+     "points": 0,
+     "pivot": false
+    },
+    "viewType": "camera",
+    "overlay": false,
+    "camera": {
+     "frame": true,
+     "pivots": 0,
+     "boxes": 0,
+     "otherCameras": 0,
+     "handles": 0
+    },
+    "cameraFrame": [
+     [
+      -219.9999999999999,
+      -233.9999999999999
+     ],
+     [
+      1700,
+      845.9999999999999
+     ]
+    ],
+    "drawn": 1,
+    "residentDrawings": 1,
+    "residentBytes": 83342432,
+    "lastError": null
+   },
+   "tool": {
+    "tool": "select"
+   },
+   "selection": {
+    "context": "staging",
+    "ids": [],
+    "kinds": []
+   },
+   "history": {
+    "entries": [
+     {
+      "index": 1,
+      "stepId": "u-1",
+      "label": "Pose Bones",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:54.786Z",
+      "objectCount": 1
+     },
+     {
+      "index": 2,
+      "stepId": "u-2",
+      "label": "Pose Bones",
+      "source": "agent",
+      "agentSessionId": "s1-2701ec",
+      "agentName": "mcp",
+      "time": "2026-12-14T04:31:58.532Z",
+      "objectCount": 1
+     }
+    ],
+    "position": 2,
+    "cleanPosition": 0,
+    "total": 2
+   },
+   "app": {
+    "project": {
+     "id": "pr_01M9SD36R5D2HV8J5ZW5YYEXB2",
+     "name": "Live A",
+     "path": "C:\\Users\\kaiga\\work\\review\\m6-c63b-r1\\source\\review-c63b-r3\\runtime\\c52b-r1b-qgmvklir\\Alpha.animpkg",
+     "dirty": true,
+     "globalLibraryDirty": false,
+     "readOnly": false
+    },
+    "scene": {
+     "id": "sc_01M9SD36R5D2HV8J5ZW5YYEXF6",
+     "name": "Scene-1",
+     "frameCount": 48
+    },
+    "frame": 12,
+    "element": {
+     "id": "el_01K7JJN800A8QYGTCWRMW8FYY1",
+     "name": "Background",
+     "type": "drawing"
+    },
+    "drawing": null,
+    "mode": "staging",
+    "activeView": {
+     "viewId": "cameraView",
+     "panelId": "cameraView",
+     "type": "camera"
+    },
+    "focusedPanel": "cameraView",
+    "activeTool": null,
+    "selection": {
+     "context": "staging",
+     "ids": [],
+     "kinds": []
+    },
+    "workspace": {
+     "name": "Default",
+     "modified": true
+    },
+    "playback": {
+     "playing": false
+    },
+    "startScreenVisible": false,
+    "modal": null,
+    "agentSessions": [
+     {
+      "sessionId": "s1-2701ec",
+      "name": "mcp",
+      "acting": false
+     }
+    ],
+    "fullScreen": false,
+    "agent": {
+     "sessionId": "s1-2701ec",
+     "client": "mcp",
+     "policy": "autonomous",
+     "scopes": [
+      "read",
+      "edit",
+      "ui",
+      "input",
+      "files.read",
+      "files.write",
+      "prefs",
+      "library.global"
+     ],
+     "paused": false,
+     "limits": {
+      "policy": "autonomous",
+      "maxJobs": 2,
+      "maxBatchSteps": 1000,
+      "maxInlineImagePx": 2048,
+      "maxInlineBytes": 52428800,
+      "askInApp": true,
+      "letAgentMoveView": true,
+      "highlightAgentChanges": true
+     }
+    }
+   },
+   "text": "Play\nA\nSelect\nTransform\nMotion recording\nRotate\nSkew\nScale\nMotion\nBone creator\nBone setup\nBone manipulator\nNatural movement (inverse)\nNatural movement (forward)\nBone influence\nBone parent\nPeg-only\nCamera view\n\u00d7\nDrawing\nCamera\nSide\nTop\n100%\nSlot A\nGrid\nOnion skin\nPrevious drawings\nNext drawings\nOnion skin outlines\nAuto light table\nShade light tables\nShow strokes\nCurrent drawing on top\nBox highlighting\nOutline on selection\nSelection always visible\nUse the scene background colour\nSymmetry\nFocus\nTimeline\n\u00d7\nAddParent PegSoloShow AllDrag OptionsZoom\no\n.\nBackground\n-\no\n.\nRig\n-\no\nRig-bones\n-\no\nArm\n-\no\nHand\no\nFinger\no\nLeg\n-\no\nRig-skin\no\n.\nBob\n-\no\n.\nCamera Peg\no\n.\nCamera\nProperties\n\u00d7\nTool optionsPenDrawingElementCellsMotion point\nName\nBackground\nStart\n1\nDuration\n0\nVelocity\u2026\nType\nNormal\nForeground\nBackground\nEnvelope\nDeformable\nTransformation\nOffset EW (fields) \nf(x)\nOffset NS (fields) \nf(x)\nOffset FB (fields) \nf(x)\nRotation (\u00b0) \nf(x)\nSkew (\u00b0) \nf(x)\nScale EW \nf(x)\nScale NS \nf(x)\nControls\nKeep proportions\nUse rotation pivot\nOrient to path\nRotation pivot EW (fields) \nRotation pivot NS (fields) \nScale pivot EW (fields) \nScale pivot NS (fields) \nProperties opened\nScene-1 \u00b7 frame 12\nAgent acting: mcp (Get selection)",
+   "rig": {
+    "skeletonId": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+    "boneGroupId": "el_01K7JJN801DHE29N6ZEZ5WFQZG",
+    "skinGroupId": "el_01K7JJN8023VJSFX0ZD688PGZW",
+    "skinIds": [
+     "el_01K7JJN800GSND3APFG7R0HEGW"
+    ],
+    "boneColour": null,
+    "showTrack": false,
+    "showRoot": false,
+    "showBones": false,
+    "showInfluence": false,
+    "vectorQuality": "medium",
+    "deformationEnabled": true,
+    "bones": [
+     {
+      "id": "el_01K7JJN800WSC254PHJ7W864MS",
+      "name": "Arm",
+      "parentBoneId": null,
+      "rest": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": -3.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -3.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": -1.0,
+        "y": 0.0
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+      "name": "Hand",
+      "parentBoneId": "el_01K7JJN800WSC254PHJ7W864MS",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 30.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": -1.0,
+        "y": 0.0
+       },
+       "tipWorld": {
+        "x": 0.7320508075688774,
+        "y": 0.9999999999999999
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8000WMPXVJ8FP6YBEPW",
+      "name": "Finger",
+      "parentBoneId": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+      "rest": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0
+      },
+      "current": {
+       "x": 0.0,
+       "y": 0.0,
+       "rotation": 0.0,
+       "length": 2.0,
+       "rootWorld": {
+        "x": 0.7320508075688774,
+        "y": 0.9999999999999999
+       },
+       "tipWorld": {
+        "x": 2.464101615137755,
+        "y": 1.9999999999999998
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 1.5,
+       "widthRadius": 0.7,
+       "region": null
+      }
+     },
+     {
+      "id": "el_01K7JJN8001T89XBDH9P8NRS3A",
+      "name": "Leg",
+      "parentBoneId": null,
+      "rest": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8
+      },
+      "current": {
+       "x": 0.0,
+       "y": -1.3,
+       "rotation": 90.0,
+       "length": 0.8,
+       "rootWorld": {
+        "x": 0.0,
+        "y": -1.3
+       },
+       "tipWorld": {
+        "x": 0.0,
+        "y": -0.5
+       }
+      },
+      "influence": {
+       "type": "infinite",
+       "lengthRadius": 0.6000000000000001,
+       "widthRadius": 0.27999999999999997,
+       "region": null
+      }
+     }
+    ]
+   },
+   "keys": {
+    "Arm": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Hand": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      },
+      {
+       "frame": 12.0,
+       "channels": [
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Finger": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    },
+    "Leg": {
+     "keys": [
+      {
+       "frame": 1.0,
+       "channels": [
+        "bone.length",
+        "bone.x",
+        "bone.y",
+        "rotation"
+       ],
+       "constant": [],
+       "descendantKeyed": false
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "assertions": [],
+ "dpr": 1,
+ "windowDpi": 96,
+ "ids": {
+  "Bob": "el_01K7JJN800GSND3APFG7R0HEGW",
+  "sk": "el_01K7JJN8003RK0PPMH5JCXRZBA",
+  "Arm": "el_01K7JJN800WSC254PHJ7W864MS",
+  "Hand": "el_01K7JJN800PRH3SRRZFHVCF0HX",
+  "Finger": "el_01K7JJN8000WMPXVJ8FP6YBEPW",
+  "Leg": "el_01K7JJN8001T89XBDH9P8NRS3A",
+  "Background": "el_01K7JJN800A8QYGTCWRMW8FYY1"
+ },
+ "captures": [
+  "step3-rest.png",
+  "step3-rest-export.png",
+  "step3-bend.png",
+  "step3-bend-export.png",
+  "step3-alpha-rest.png",
+  "step3-alpha-rest-export.png",
+  "step3-alpha-bend.png",
+  "step3-alpha-bend-export.png"
+ ],
+ "restMeasure": {
+  "view": {
+   "insidePixels": 85860,
+   "outsideGrey": 0,
+   "insidePaper": 0,
+   "insideNotFill": 0,
+   "worstInteriorDifference": 0,
+   "colour": [
+    147,
+    147,
+    147
+   ],
+   "paperSamples": []
+  },
+  "boundaryPoints": 660,
+  "size": [
+   1480,
+   612
+  ],
+  "frameSize": [
+   1920,
+   1080
+  ],
+  "cameraFrame": [
+   [
+    -219.9999999999999,
+    -233.9999999999999
+   ],
+   [
+    1700,
+    845.9999999999999
+   ]
+  ],
+  "export": {
+   "insidePixels": 85860,
+   "outsideGrey": 0,
+   "insidePaper": 0,
+   "insideNotFill": 0,
+   "worstInteriorDifference": 0,
+   "colour": [
+    147,
+    147,
+    147
+   ],
+   "paperSamples": []
+  }
+ },
+ "bendMeasure": {
+  "view": {
+   "insidePixels": 67372,
+   "outsideGrey": 6,
+   "insidePaper": 225,
+   "insideNotFill": 1470,
+   "worstInteriorDifference": 147,
+   "colour": [
+    147,
+    147,
+    147
+   ],
+   "paperSamples": [
+    {
+     "at": [
+      743,
+      245
+     ],
+     "distance": 3.6598005872231525,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      246
+     ],
+     "distance": 3.686655417055055,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      247
+     ],
+     "distance": 3.7135149208890725,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      248
+     ],
+     "distance": 3.7377216550423786,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      249
+     ],
+     "distance": 3.7557302826528267,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      250
+     ],
+     "distance": 3.773740096122983,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      251
+     ],
+     "distance": 3.7917510785552873,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      252
+     ],
+     "distance": 3.8097458798165675,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      253
+     ],
+     "distance": 3.8276987931109736,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      254
+     ],
+     "distance": 3.845653391086622,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      742,
+      255
+     ],
+     "distance": 4.863377356322681,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      255
+     ],
+     "distance": 3.863609650256619,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      742,
+      256
+     ],
+     "distance": 4.881379611424652,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      256
+     ],
+     "distance": 3.8815675475668563,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      742,
+      257
+     ],
+     "distance": 4.899382826771191,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      257
+     ],
+     "distance": 3.899527060385702,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      742,
+      258
+     ],
+     "distance": 4.914470395974107,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      258
+     ],
+     "distance": 3.9145018636578146,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      742,
+      259
+     ],
+     "distance": 4.917499218365228,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      743,
+      259
+     ],
+     "distance": 3.917532190627447,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  "boundaryPoints": 660,
+  "size": [
+   1480,
+   612
+  ],
+  "frameSize": [
+   1920,
+   1080
+  ],
+  "cameraFrame": [
+   [
+    -219.9999999999999,
+    -233.9999999999999
+   ],
+   [
+    1700,
+    845.9999999999999
+   ]
+  ],
+  "export": {
+   "insidePixels": 91537,
+   "outsideGrey": 6,
+   "insidePaper": 220,
+   "insideNotFill": 1517,
+   "worstInteriorDifference": 147,
+   "colour": [
+    147,
+    147,
+    147
+   ],
+   "paperSamples": [
+    {
+     "at": [
+      963,
+      480
+     ],
+     "distance": 3.686655417055055,
+     "rgb": [
+      254,
+      254,
+      254
+     ]
+    },
+    {
+     "at": [
+      963,
+      481
+     ],
+     "distance": 3.7135149208890725,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      482
+     ],
+     "distance": 3.7377216550423786,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      483
+     ],
+     "distance": 3.7557302826528276,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      484
+     ],
+     "distance": 3.773740096122983,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      485
+     ],
+     "distance": 3.7917510785552886,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      486
+     ],
+     "distance": 3.809745879816568,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      487
+     ],
+     "distance": 3.8276987931109736,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      488
+     ],
+     "distance": 3.8456533910866226,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      489
+     ],
+     "distance": 4.863377356322681,
+     "rgb": [
+      250,
+      250,
+      250
+     ]
+    },
+    {
+     "at": [
+      963,
+      489
+     ],
+     "distance": 3.863609650256619,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      490
+     ],
+     "distance": 4.881379611424652,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      490
+     ],
+     "distance": 3.8815675475668563,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      491
+     ],
+     "distance": 4.899382826771191,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      491
+     ],
+     "distance": 3.899527060385702,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      492
+     ],
+     "distance": 4.914470395974107,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      492
+     ],
+     "distance": 3.9145018636578146,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      493
+     ],
+     "distance": 4.917499218365228,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      963,
+      493
+     ],
+     "distance": 3.917532190627447,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      962,
+      494
+     ],
+     "distance": 4.9205281791465,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  }
+ },
+ "alphaSeed": {
+  "swatch": "Colour 14",
+  "rgba": [
+   "#93939380"
+  ]
+ },
+ "alpha-restMeasure": {
+  "view": {
+   "insidePixels": 85860,
+   "outsideGrey": 0,
+   "insidePaper": 0,
+   "insideNotFill": 0,
+   "worstInteriorDifference": 0,
+   "colour": [
+    201,
+    201,
+    201
+   ],
+   "paperSamples": []
+  },
+  "boundaryPoints": 660,
+  "size": [
+   1480,
+   612
+  ],
+  "frameSize": [
+   1920,
+   1080
+  ],
+  "cameraFrame": [
+   [
+    -219.9999999999999,
+    -233.9999999999999
+   ],
+   [
+    1700,
+    845.9999999999999
+   ]
+  ],
+  "export": {
+   "insidePixels": 85860,
+   "outsideGrey": 0,
+   "insidePaper": 0,
+   "insideNotFill": 0,
+   "worstInteriorDifference": 0,
+   "colour": [
+    201,
+    201,
+    201
+   ],
+   "paperSamples": []
+  }
+ },
+ "alpha-bendMeasure": {
+  "view": {
+   "insidePixels": 87756,
+   "outsideGrey": 0,
+   "insidePaper": 53,
+   "insideNotFill": 727,
+   "worstInteriorDifference": 201,
+   "colour": [
+    201,
+    201,
+    201
+   ],
+   "paperSamples": [
+    {
+     "at": [
+      770,
+      302
+     ],
+     "distance": 3.1524894113444173,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      769,
+      303
+     ],
+     "distance": 3.555943712621509,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      769,
+      304
+     ],
+     "distance": 3.0800472673951025,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      768,
+      305
+     ],
+     "distance": 3.483764531429707,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      767,
+      306
+     ],
+     "distance": 3.868157364120026,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      768,
+      306
+     ],
+     "distance": 3.0024054046236603,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      767,
+      307
+     ],
+     "distance": 3.3675494302500564,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      766,
+      308
+     ],
+     "distance": 3.7330509418543136,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      765,
+      309
+     ],
+     "distance": 4.0987567499228375,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      766,
+      309
+     ],
+     "distance": 3.232995996943821,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      764,
+      310
+     ],
+     "distance": 4.463983409808171,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      765,
+      310
+     ],
+     "distance": 3.59816116222349,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      764,
+      311
+     ],
+     "distance": 3.9336096582485762,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      765,
+      311
+     ],
+     "distance": 3.0881763590620417,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      763,
+      312
+     ],
+     "distance": 4.244341259751233,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      764,
+      312
+     ],
+     "distance": 3.3990846157835377,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      762,
+      313
+     ],
+     "distance": 4.555172070667203,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      763,
+      313
+     ],
+     "distance": 3.7100850804586547,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      761,
+      314
+     ],
+     "distance": 4.8660830794331,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      762,
+      314
+     ],
+     "distance": 4.021064385550174,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  "boundaryPoints": 660,
+  "size": [
+   1480,
+   612
+  ],
+  "frameSize": [
+   1920,
+   1080
+  ],
+  "cameraFrame": [
+   [
+    -219.9999999999999,
+    -233.9999999999999
+   ],
+   [
+    1700,
+    845.9999999999999
+   ]
+  ],
+  "export": {
+   "insidePixels": 90808,
+   "outsideGrey": 2,
+   "insidePaper": 48,
+   "insideNotFill": 767,
+   "worstInteriorDifference": 201,
+   "colour": [
+    201,
+    201,
+    201
+   ],
+   "paperSamples": [
+    {
+     "at": [
+      990,
+      536
+     ],
+     "distance": 3.1524894113443906,
+     "rgb": [
+      252,
+      252,
+      252
+     ]
+    },
+    {
+     "at": [
+      989,
+      538
+     ],
+     "distance": 3.0800472673950754,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      988,
+      539
+     ],
+     "distance": 3.483764531429707,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      987,
+      540
+     ],
+     "distance": 3.868157364119998,
+     "rgb": [
+      251,
+      251,
+      251
+     ]
+    },
+    {
+     "at": [
+      988,
+      540
+     ],
+     "distance": 3.0024054046236603,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      987,
+      541
+     ],
+     "distance": 3.3675494302500564,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      986,
+      542
+     ],
+     "distance": 3.7330509418543425,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      985,
+      543
+     ],
+     "distance": 4.098756749922866,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      986,
+      543
+     ],
+     "distance": 3.2329959969438486,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      984,
+      544
+     ],
+     "distance": 4.4639834098082,
+     "rgb": [
+      250,
+      250,
+      250
+     ]
+    },
+    {
+     "at": [
+      985,
+      544
+     ],
+     "distance": 3.5981611622235468,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      984,
+      545
+     ],
+     "distance": 3.9336096582485762,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      985,
+      545
+     ],
+     "distance": 3.0881763590620723,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      983,
+      546
+     ],
+     "distance": 4.244341259751233,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      984,
+      546
+     ],
+     "distance": 3.3990846157835684,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      982,
+      547
+     ],
+     "distance": 4.555172070667203,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      983,
+      547
+     ],
+     "distance": 3.7100850804586853,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      982,
+      548
+     ],
+     "distance": 4.021064385550204,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      983,
+      548
+     ],
+     "distance": 3.175570511697534,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "at": [
+      981,
+      549
+     ],
+     "distance": 4.313660024148205,
+     "rgb": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  }
+ }
+}

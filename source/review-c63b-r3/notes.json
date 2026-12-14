@@ -1,0 +1,14 @@
+{
+ "1":"DONE - Hand at 60 degrees, bones hidden, Grabber, zoom 0.25, Bob box and outline shown. At the same ten edge columns used in round 2, the corrected export edge and nearest outline pixel coincide (maximum distance zero).",
+ "2":"DONE - C63B-R3L-01: at zoom 0.5 the view has 10 paper pixels and the export 8 more than three pixels inside the independently deformed boundary. No grey pixel beyond the outer tolerance. Maximum view paper distance 3.67 pixels.",
+ "3":"DONE - Rest interiors are uniform: opaque RGB 147 and alpha-128 RGB 201, zero difference. Bent opaque and translucent cases retain boundary-local gaps (C63B-R3L-01); 225 and 53 visible paper pixels beyond the three-pixel boundary band. No internal grid lattice observed.",
+ "4":"DONE - C63B-R3L-02: held fill and bone follow the 30-degree drag, but Bob's blue outline and box remain straight at the original pose. Release bends the outline and updates the box: 5,672 changed pixels.",
+ "5":"DONE - Real Bone setup clicks on Arm and Hand sync rows, current element and Properties. Select clicks Background, adds Bob by extend click and toggles Bob out again; staging and rows are read after each.",
+ "6":"DONE - Manipulator click Arm then extend-click Hand selects both; Hand is current and its frame-12 Properties page is shown. Empty click clears selected rows/staging; Hand remains current with the same Properties page. No undo step.",
+ "7":"DONE - Alt alone baseline wakes native menu; Escape closes it. Alt creator drag makes a freestanding bone and leaves menu asleep; next Alt alone wakes it. Shift+R reaches Rotate.",
+ "8":"DONE - Hand Scale tip follows the 80-pixel drag to pointer (900,306), on the bone end. Held/released captures are identical; released tip coordinates agree. Base summary coordinates during hold are not preview coordinates.",
+ "9":"DONE - First 60-pixel movement completed in 15.51 ms, then held still for one second. Bone and bar reach the expected pointer pose without another move; held/released captures are identical.",
+ "10":"DONE - Two-pixel Arm root movement leaves held/before captures, keys and history identical; Arm stays selected. Moving 30 pixels out then back to two pixels previews and commits that two-pixel translation with one undo step; held/released captures match.",
+ "11":"NOT DONE - One page debugging attempt could not intercept one canvas_skin payload rejection. Builder coverage: desktop/src/canvas/skinModel.test.ts.",
+ "12":"DONE - Regression pass: creator and inverse held redraw, Escape restoration, keyed filled playback, save/reopen at frame 12, mixed skeleton/Background deletion and one Undo, visible long-fixture progress and pointer Cancel."
+}
