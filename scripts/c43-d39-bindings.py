@@ -4140,6 +4140,21 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # a real drag from inside Ann's box in the Camera view (a recording acts there only: the Top and Side views refuse
     # it, `orthographicView`), about 0.75 s long: the release records one anim.record.run (one step, "Record Motion"),
     # a key on each recorded frame.
+    async def camera_unsqueezed():
+        # Ruling F-147 (handoff r4 §11): a recording row sets the layout it needs. A row before can leave the Camera view
+        # docked in the right area beside a shown Top view (a strip of 330 x 66 pixels on this layout), where Ann's box
+        # does not fit and the rotation handle above it lies outside the canvas. The Camera view goes back to the central
+        # area, current and active, and the Top view is hidden.
+        panels = {p.get("panelId"): p for p in (await cmd("window.panel.list", {})) or []}
+        camera = panels.get("cameraView") or {}
+        if camera.get("area") != "central" or camera.get("floating"):
+            await cmd("window.panel.move", {"panelId": "cameraView", "area": "central", "position": "tab"})
+        if (panels.get("topView") or {}).get("visible"):
+            await cmd("window.panel.set", {"panelId": "topView", "visible": False})
+        await cmd("window.panel.set", {"panelId": "cameraView", "visible": True, "focus": True})
+        await cmd("view.active.set", {"viewId": "cameraView"})
+        await asyncio.sleep(0.6)
+
     async def record_tool_chosen():
         await cmd("window.toolbar.set", {"toolbarId": "animationTools", "visible": True})
         await asyncio.sleep(0.6)
@@ -4183,7 +4198,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": f"05 §14.3; {spec_line('anim.record.run')}; design note 10 §6",
                  "action": ("gesture", "cameraView", "record", record_drag, []),
                  "expect": ("anim.record.run", {}), "sentMatch": recorded_once("translate"), "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": record_state,
                  "effect": lambda b, a, k: (b["tool"] == "record" and a["keys"] > b["keys"] + 3
                                             and a["rev"] == (b["rev"] or 0) + 1),
@@ -4195,13 +4210,18 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     # kernel's furniture (form 1.8; the Camera view's summary carries it as drawn); a real drag from it around the box
     # records rotation: the keys it adds are rotation keys only.
     async def rotate_handle_at():
+        size = [0, 0]
         for _ in range(40):
             at = ((camera_summary().get("furniture") or {}).get("rotate"))
-            if at:
+            size = t.cdp.js("(() => { const b = document.querySelector('[data-tt-id=\"cameraView.canvas\"]')"
+                            "?.getBoundingClientRect(); return b ? [b.width, b.height] : null; })()") or [0, 0]
+            if at and 0 <= at[0] <= size[0] and 0 <= at[1] <= size[1]:
                 hand["rotate"] = (at[0], at[1])
                 return
             await asyncio.sleep(0.25)
-        raise RuntimeError(f"the Camera view draws no rotation handle: {camera_summary().get('furniture')}")
+        # A press outside the canvas reaches nothing: say so rather than fail later with an empty send.
+        raise RuntimeError(f"the rotation handle lies outside the Camera view ({size[0]} x {size[1]} pixels): "
+                           f"{camera_summary().get('furniture')}")
 
     async def rotate_drag():
         x, y = hand["rotate"]
@@ -4222,7 +4242,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": "05 §14.3 lines 1045, 1047; docs/canvas-format.md §17; ruling F-102 item 2",
                  "action": ("gesture", "cameraView", "record", rotate_drag, []),
                  "expect": ("anim.record.run", {}), "sentMatch": recorded_once("rotate"), "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen,
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen,
                                      rotate_handle_at),
                  "state": added_channels, "effect": rotation_only,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
@@ -4346,7 +4366,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
     rows.append({"name": "Camera view › keys pressed during a held recording do not run; the release records once",
                  "spec": "05 line 1056; ruling F-90", "action": ("none",), "custom": held_record_flow(False),
                  "expect": ("anim.record.run", {}), "sentMatch": only_record, "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": held_state,
                  "effect": lambda b, a, k: (a["tool"] == "record" and a["keys"] > b["keys"] + 3
                                             and a["rev"] == (b["rev"] or 0) + 1),
@@ -4360,7 +4380,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                                                     and not any(c.get("command") in ("xsheet.currentCell.set",
                                                                                      "app.frame.move") for c in sent)),
                  "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": held_state,
                  "effect": lambda b, a, k: a["keys"] > b["keys"] + 3 and a["rev"] == (b["rev"] or 0) + 1,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
@@ -4375,7 +4395,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                                                     and not any(c.get("command") in ("edit.undo", "edit.redo")
                                                                 for c in sent)),
                  "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": held_state,
                  "effect": lambda b, a, k: a["keys"] > b["keys"] + 3 and a["rev"] == (b["rev"] or 0) + 1,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
@@ -4387,7 +4407,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                                                     and len(frame_steps(sent)) >= 2
                                                     and frame_steps(sent)[-1] == before.get("frame")),
                  "label": None,
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": held_state,
                  "effect": lambda b, a, k: a == b,
                  "after": record_after, "disabled": None, "family": "scene", "osOnly": True,
@@ -4437,7 +4457,7 @@ async def build_and_run(t: Table, only: set, share: str = "all") -> None:
                  "spec": "05 line 1049; design note 7 §2 step 6; ruling F-102 item 3", "action": ("none",),
                  "custom": advancing_flow, "expect": ("anim.record.run", {}), "sentMatch": recorded_once("translate"),
                  "label": "Record Motion",
-                 "setup": tree_setup(plain_display, detach_ann, ann_square, ann_box_centre, record_tool_chosen),
+                 "setup": tree_setup(plain_display, detach_ann, ann_square, camera_unsqueezed, ann_box_centre, record_tool_chosen),
                  "state": advancing_state,
                  "effect": lambda b, a, k: (a["mid"] is not None and b["frame"] is not None and a["mid"] > b["frame"]
                                             and a["lastKey"] is not None and a["frame"] >= a["lastKey"] > a["mid"] - 1),

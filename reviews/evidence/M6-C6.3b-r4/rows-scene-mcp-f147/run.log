@@ -1,0 +1,24 @@
+ok   D-39 Top view › a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: runs in the OS form only (the drag is the window's real input; an agent sets the field of view with anim.camera.set (c62a_wedge's three-way row))
+ok   D-39 Top view › after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): runs in the OS form only (the pan, the zoom and the drag are the person's real input on the panned view; an agent moves an element with anim.transform.set)
+ok   D-39 Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: runs in the OS form only (the status line is the window's: an agent's press answers the refusal to the agent)
+ok   D-39 Camera view › the Record tool (a real click on the palette) records a real drag from inside the box (one step): runs in the OS form only (a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples)
+ok   D-39 Camera view › the Record tool's rotation handle (drawn) records rotation keys only: runs in the OS form only (a recording is the person's real drag in real time; an agent records rotation with anim.record.run {kind: rotate})
+ok   D-39 Camera view › keys pressed during a held recording do not run; the release records once: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))
+ok   D-39 Camera view › arrow keys left with the Timeline during a held recording move nothing: runs in the OS form only (the held press and the keys are the person's real input)
+ok   D-39 Camera view › the menu's accelerators during a held recording run nothing; the release records once: runs in the OS form only (the held press and the accelerators are the person's real input)
+ok   D-39 Camera view › Escape during a held recording cancels it; nothing is committed: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))
+ok   D-39 Top view › a Motion tool click on a motion point shows its Properties page: runs in the OS form only (the page shown is the window's answer to the person's own click; an agent's selection changes no page (F-101 item 2))
+ok   D-39 Top view › two motion points selected by clicks (the extend modifier): Tension changes both: runs in the OS form only (the clicks are the person's; an agent names the points in anim.path.point.select)
+ok   D-39 Top view › two motion points selected by clicks: Delete removes both: runs in the OS form only (the clicks and the key are the person's; an agent names the points)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the window tree's Open Recent entry names its full path (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "mcp",
+ "share": "all",
+ "seconds": 47.8,
+ "rows": 15,
+ "failed": [],
+ "failures": []
+}

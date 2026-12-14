@@ -1,0 +1,121 @@
+[
+  {
+    "check": "D-39 Top view \u203a a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: runs in the OS form only (the drag is the window's real input; an agent sets the field of view with anim.camera.set (c62a_wedge's three-way row))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): runs in the OS form only (the pan, the zoom and the drag are the person's real input on the panned view; an agent moves an element with anim.transform.set)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: runs in the OS form only (the status line is the window's: an agent's press answers the refusal to the agent)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool (a real click on the palette) records a real drag from inside the box (one step): runs in the OS form only (a recording is the person's real drag in real time (its samples' times); an agent records with anim.record.run and its samples)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only: runs in the OS form only (a recording is the person's real drag in real time; an agent records rotation with anim.record.run {kind: rotate})",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a keys pressed during a held recording do not run; the release records once: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a arrow keys left with the Timeline during a held recording move nothing: runs in the OS form only (the held press and the keys are the person's real input)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a the menu's accelerators during a held recording run nothing; the release records once: runs in the OS form only (the held press and the accelerators are the person's real input)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Camera view \u203a Escape during a held recording cancels it; nothing is committed: runs in the OS form only (the held press and the keys are the person's real input; an agent's change waits for the gesture (D-12))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a a Motion tool click on a motion point shows its Properties page: runs in the OS form only (the page shown is the window's answer to the person's own click; an agent's selection changes no page (F-101 item 2))",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks (the extend modifier): Tension changes both: runs in the OS form only (the clicks are the person's; an agent names the points in anim.path.point.select)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 Top view \u203a two motion points selected by clicks: Delete removes both: runs in the OS form only (the clicks and the key are the person's; an agent names the points)",
+    "ok": true,
+    "detail": null
+  },
+  {
+    "check": "D-39 status bar \u203a jobs: a running job shows and goes when it ends (01 \u00a79.1)",
+    "ok": true,
+    "detail": {
+      "name": "status bar \u203a jobs",
+      "spec": "spec/11_agent_interface_mcp.md:636; 01 \u00a79.1 (status bar: running jobs)",
+      "runningPerKernel": [
+        1
+      ],
+      "runningAfterWait": 0,
+      "jobId": "job-2",
+      "shownWhileRunning": [
+        "1 job running"
+      ],
+      "afterEnd": "",
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 File \u203a Open Recent \u203a an entry's full path: the window tree's Open Recent entry names its full path (01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\"))",
+    "ok": true,
+    "detail": {
+      "name": "File \u203a Open Recent \u203a an entry's full path",
+      "spec": "01 \u00a73.3 line 190 (\"the full path is shown in the status bar or tooltip\")",
+      "form": "mcp",
+      "expected": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-tbt3xhva\\D39-recent.animpkg",
+      "node": {
+        "id": "dyn:recent:0",
+        "label": "D39",
+        "hint": "C:\\Users\\<user>\\AppData\\Local\\Temp\\tt-d39-tbt3xhva\\D39-recent.animpkg"
+      },
+      "ok": true
+    }
+  },
+  {
+    "check": "D-39 View \u203a a highlighted item's description: the window tree names the commands and the reason the descriptions show; the kernel's description is empty (01 \u00a79.1 (the description segment); rulings F-55 to F-57)",
+    "ok": true,
+    "detail": {
+      "name": "View \u203a a highlighted item's description",
+      "spec": "01 \u00a79.1 (the description segment); rulings F-55 to F-57",
+      "form": "mcp",
+      "statusItem": {
+        "label": "Status Bar",
+        "commandId": "ui.statusBar.set"
+      },
+      "effectsItem": {
+        "label": "Effects in Views",
+        "commandId": "fx.allEffects.set",
+        "enabled": false,
+        "reason": "arrives with M7 C7.2"
+      },
+      "expected": [
+        "Status Bar",
+        "Enable or disable effect display in interactive views \u2014 arrives with M7 C7.2"
+      ],
+      "kernelQuiet": "",
+      "ok": true
+    }
+  }
+]
