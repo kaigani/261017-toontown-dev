@@ -42,19 +42,26 @@ async def run(env):
   a=np.array(Image.open(io.BytesIO(raw)).convert('RGBA')).astype(float)
   return np.rint(a[:,:,:3]*a[:,:,3:]/255+255*(1-a[:,:,3:]/255)).astype(np.int16)
  async def raster(label,colour=None,export=True):
-  raw=await s.shot(label,True);im=pixels(raw);h,w=im.shape[:2]
-  points=await dense();poly=np.array([(w/2+p['x']*w/12,h/2-p['y']*w/12) for p in points])
-  # Independent polygon fill and Euclidean distance to a densely sampled edge.
-  mask=Image.new('1',(w,h));ImageDraw.Draw(mask).polygon([tuple(p) for p in poly],fill=1)
-  inside=np.array(mask,dtype=bool);yy,xx=np.indices((h,w));distance=cKDTree(poly).query(np.c_[xx.ravel()+.5,yy.ravel()+.5])[0].reshape(h,w)
-  core=inside&(distance>3);outside=(~inside)&(distance>3)
+  raw=await s.shot(label);im=pixels(raw);h,w=im.shape[:2]
+  points=await dense();cf=s.canvas()['cameraFrame'];fw=round(cf[1][0]-cf[0][0]);fh=round(cf[1][1]-cf[0][1]);scale=fw/12
+  (s.OUT/f'step{n}-{label}-boundary.json').write_text(json.dumps({'points':points,'cameraFrame':cf,'frameSize':[fw,fh]},separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
+  def regions(shape,centre):
+   hh,ww=shape[:2];poly=np.array([(centre[0]+p['x']*scale,centre[1]-p['y']*scale) for p in points])
+   mask=Image.new('1',(ww,hh));ImageDraw.Draw(mask).polygon([tuple(p) for p in poly],fill=1)
+   edge=[]
+   for a,b in zip(poly,np.roll(poly,-1,axis=0)):
+    count=max(1,math.ceil(np.linalg.norm(b-a)/.1));edge.extend(a+(b-a)*j/count for j in range(count))
+   inside=np.array(mask,dtype=bool);yy,xx=np.indices((hh,ww));distance=cKDTree(edge).query(np.c_[xx.ravel()+.5,yy.ravel()+.5])[0].reshape(hh,ww)
+   return inside&(distance>3),(~inside)&(distance>3),distance
+  centre=[(cf[0][0]+cf[1][0])/2,(cf[0][1]+cf[1][1])/2];core,outside,dist=regions(im.shape,centre)
   if colour is None:colour=np.median(im[core],axis=0).astype(int)
-  def judge(a):
+  def judge(a,core,outside,dist):
    diff=np.max(abs(a-colour),axis=2);grey=diff<=2;paper=np.min(a,axis=2)>=250
-   return {'insidePixels':int(core.sum()),'outsideGrey':int((outside&grey).sum()),'insidePaper':int((core&paper).sum()),'insideNotFill':int((core&(diff>2)).sum()),'worstInteriorDifference':int(diff[core].max()),'colour':colour.tolist()}
-  result={'view':judge(im),'boundaryPoints':len(points),'size':[w,h]}
+   yy,xx=np.where(core&paper)
+   return {'insidePixels':int(core.sum()),'outsideGrey':int((outside&grey).sum()),'insidePaper':int((core&paper).sum()),'insideNotFill':int((core&(diff>2)).sum()),'worstInteriorDifference':int(diff[core].max()),'colour':colour.tolist(),'paperSamples':[{'at':[int(x),int(y)],'distance':float(dist[y,x]),'rgb':a[y,x].tolist()} for y,x in list(zip(yy,xx))[:20]]}
+  result={'view':judge(im,core,outside,dist),'boundaryPoints':len(points),'size':[w,h],'frameSize':[fw,fh],'cameraFrame':cf}
   if export:
-   ans=await c('render.frame.run',{'frame':12,'width':w,'height':h,'output':'inline'});raw2=base64.b64decode(ans['data']);(s.OUT/f'step{n}-{label}-export.png').write_bytes(raw2);s.out.setdefault('captures',[]).append(f'step{n}-{label}-export.png');result['export']=judge(pixels(raw2))
+   ans=await c('render.frame.run',{'frame':12,'width':fw,'height':fh,'output':'inline'});raw2=base64.b64decode(ans['data']);(s.OUT/f'step{n}-{label}-export.png').write_bytes(raw2);s.out.setdefault('captures',[]).append(f'step{n}-{label}-export.png');a=pixels(raw2);core,outside,dist=regions(a.shape,[fw/2,fh/2]);result['export']=judge(a,core,outside,dist)
   rec(label+'Measure',result);return colour
  async def held(a,b,label,escape=False,arc=None):
   await s.shot(label+'-before')

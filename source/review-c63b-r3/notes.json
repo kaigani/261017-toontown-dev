@@ -1,6 +1,6 @@
 {
  "1":"DONE - Repeated the six-field rectangle, Hand at 60 degrees, hidden bones, Grabber, zoom 0.25 and selected outline. Independent measurements at the same ten edge columns are recorded.",
- "2":"DONE - At zoom 0.5 compared view and export to a boundary deformed at every 0.02 field. Counts beyond the three-pixel boundary band are recorded independently.",
+ "2":"DONE - C63B-R3L-01: at zoom 0.5 the view has 10 paper pixels and the export 8 more than three pixels inside the independently deformed boundary. No grey pixel beyond the outer tolerance. Maximum view paper distance 3.67 pixels.",
  "3":"DONE - At zoom 1 checked every visible interior pixel beyond three pixels from the independently deformed boundary, at rest and 60 degrees. Repeated with alpha 128 at rest and 30 degrees.",
  "4":"DONE - Held Hand body drag through about 30 degrees with Bob selected, outline and box shown. Recorded held geometry and exact pixel comparison after release.",
  "5":"DONE - Real Bone setup clicks on Arm and Hand sync rows, current element and Properties. Select clicks Background, adds Bob by extend click and toggles Bob out again; staging and rows are read after each.",

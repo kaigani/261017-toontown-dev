@@ -15,6 +15,7 @@ async def test(t, n):
     def check(label, passed, detail=None):
         out['assertions'].append({'check': label, 'pass': bool(passed), 'detail': detail})
     try:
+        D.u32.ShowWindow(D.front(),3)
         await c('project.create', {'name': 'Live A', 'onUnsaved': 'discard'})
         for e in (await c('element.list',{}))['elements']:
             if e['type']=='drawing':await c('element.delete',{'elementIds':[e['id']]})
