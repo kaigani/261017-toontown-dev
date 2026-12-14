@@ -1,0 +1,225 @@
+# M7 design note 3: the colour window (C7.1b)
+
+Status: written before C7.1b code. No approval needed (plan §10). It builds on design note 1 (the colour kernel,
+`reviews/M7-design-colour-kernel.md`) and design note 2 (the Edit Texture tool, `reviews/M7-design-edit-texture.md`).
+Rulings G-1 to G-9 are in `reviews/M7-C7.1-plan.md` §13. Spec references are to `spec/03_colour.md` unless named.
+
+## 1. What the spec asks of the window
+
+| Spec | Lines | Requirement |
+|---|---|---|
+| §2.1, §2.2 | 179-197 | A dockable Colour view. It has a palette selector, a style selector, the swatch commands, the swatch list, and a context menu with every colour, palette and style command, reached by right-click and by a menu button. |
+| §2.3 | 199-212 | Chips drawn over a checker. Rows with names, or a wrapping grid with tooltips. A click makes the swatch current and recolours a selection. A double-click edits. A drag reorders. One current swatch. Live updates by any path. |
+| §2.5 | 224-240 | Enablement, with disabled commands answering their codes. |
+| §3.1-§3.4, §3.6, §3.7 | 247-310 | The name prompts stay open on `colour.nameEmpty` / `colour.nameExists`. A confirmation for Delete Palette. The import file choice. The export chooser: check boxes, select-all and clear-all, the overwrite question. |
+| §4.5, §4.6 | 338-396 | The tint dialogs: sliders kept in step with numeric fields, typed values clamped, a live preview on the artwork, OK commits one step, Cancel reverts. |
+| §5.2 | 409-417 | Add Texture's file choice, with the last folder remembered. |
+| §6 | 453-524 | The colour editor: a floating, modeless window that re-targets to the selected swatch. Re-targeting and closing commit. Live changes to the artwork. The gradient bar's gestures. The one chooser for every colour field. Texture properties. |
+| §8.7 | 659-676 | The Edit Texture handles in the views; Copy and Paste Fill Mapping in the canvas context menu. |
+| 01 §5 | — | Docking, floating and workspaces, as every panel (M4). |
+
+## 2. Kernel additions in C7.1b
+
+- **SI-254 settled.** `colour.swatchNames.set` joins the host's toggle reader (`host.rs` `toggle_fill`, `("visible",
+  !names_visible)`). Its menu item and button then carry the check mark that every toggle carries, from the same
+  availability answer. That answer is the one an attached agent reads in `inspect_ui`. The `shell.colourNames` notice
+  stays, so a window updates without a re-read. No spec A addition is needed for the window. The query for a headless
+  agent stays on the user's list (SI-254).
+- **The colour preview relay** (§4.2): a host call `colour_preview {colourId, styleId, value | null}`. It stores
+  nothing in the kernel and emits the window event `colour-preview` to every window. It is a host relay, as the agent
+  input events are (`attached.rs`), not a command: it changes no state that an agent reads, so condition 1 of G-5
+  holds by construction.
+- Nothing else. Every panel action is an existing C7.1a command.
+
+## 3. The Colour panel (`desktop/src/colour/ColourPanel.tsx`)
+
+### 3.1 Layout
+
+From the top:
+- a header row: the palette selector, the style selector, and the menu button (⋯), which opens the panel's context
+  menu;
+- a button row: Add Colour, Add Texture, Edit Colour, Delete Colour, Show/Hide Names;
+- the swatch list.
+
+Every control is **disabled, never hidden**, when its command is unavailable (the availability answer, with its reason
+as the tooltip; §2.5's rules are the kernel's prechecks).
+
+### 3.2 Reads (one state, one answer)
+
+- **Narrow store slices** (`state/`):
+  - `usePalettes`: `colour.palette.list` (visible palettes in order);
+  - `useCurrentPalette`: `colour.palette.get {paletteId, includeThumbnails}` of the current palette only;
+  - `useCurrentColour`: `colour.current.get`;
+  - `useSceneStyles`: `colour.sceneStyles.get`.
+- **Re-reads by event, only what changed** (memory rule: one-command engine queues re-reads):
+  - `colour.palette.changed` re-reads the list, and the current palette when it is named;
+  - `colour.swatch.changed` and `colour.style.changed` re-read the current palette when they name it;
+  - `colour.sceneStyle.changed` re-reads the scene styles;
+  - `colour.current.changed` updates the current colour from the event itself.
+  - Undo, redo, tints, imports and agents all arrive as these events (§2.3 "live updates").
+- No second copy: the selected swatch **is** the current colour (§2.3 "one current swatch").
+
+### 3.3 The swatch list
+
+- **Virtualised from the start** (ruling G-6). Only the rows or grid cells in view are mounted. A 10,000-swatch
+  palette mounts in the time of its visible rows. C7.1b reports the mount, a scroll and a commit as figures (G-6).
+- **Chips** (`SwatchChip.tsx`), drawn over a checker pattern:
+  - solid: a filled rectangle;
+  - linear: a left-to-right gradient of the stops;
+  - radial: rings from the centre;
+  - texture: the thumbnail from `colour.palette.get`'s thumbnails.
+  Each chip shows the value of the current scene's style.
+- **Names shown:** rows of chip and name. **Names hidden:** a wrapping grid, the name as a tooltip.
+- **Click:** `colour.current.set {colourId}`. When the drawing selection holds objects, it is followed by
+  `colour.selection.apply {colourId}`: two commands, as 03 §16.1 item 9 states, and one undo step (the recolour;
+  setting the current colour is not undoable).
+- **Double-click:** `colour.editor.open {colourId}`.
+- **Drag:** reorders. The drop sends one `colour.swatch.move {colourId, index}` ("Move Colour"). Click versus drag is
+  the list control's shared threshold (`shell/listControl.ts`, as the Timeline's row drag uses). Dragging out of the
+  list cancels the move.
+- **Keyboard:** arrows move the current swatch; Enter edits; Delete deletes (through the same commands).
+
+### 3.4 Selectors, prompts and dialogs
+
+| Action | Command | Dialog |
+|---|---|---|
+| Choose a palette | `colour.palette.select` | — |
+| Choose a style | `colour.style.select` ("Style Change") | — |
+| New / Rename Palette, Duplicate / Rename Style | `colour.palette.create` / `.rename`, `colour.style.duplicate` / `.rename` | The name prompt. It stays open on `colour.nameEmpty` / `colour.nameExists`, with the refusal shown under the field (`FieldRefusal`). |
+| Delete Palette | `colour.palette.delete {confirm}` | The confirmation sheet. It names the palette, its styles and the usage summary from the `needs_confirmation` answer. Cancel is the default (D-49). |
+| Delete Style | `colour.style.delete` | none (03 §4.4: undoable) |
+| Import Palette | `colour.palette.import {path, onIdConflict: "copy"}` | The system file choice (`.animpal`). The id policy is the GUI default "copy" (§3.6 item 4). A dialog asks about the policy only when the file holds a palette id the project has. |
+| Export Palette | `colour.palette.export {paletteIds, path, overwrite}` | The chooser: every visible palette with a check box, the current one checked, Select all and Clear all, OK disabled with none checked. Then the save choice, with `.animpal` appended. On `colour.fileExists`, the overwrite question: No returns to the chooser. |
+| Add Texture | `colour.swatch.create {kind: "texture", image}` | The system file choice. The last folder is remembered in the window state. |
+
+The import and export dialogs follow Q4's interim (SI-256): the dialog stays open with an indeterminate progress line
+and no Cancel while the call runs, and cannot be dismissed meanwhile.
+
+### 3.5 The context menu
+
+It goes through the one context-menu component (`shell/ContextMenu.tsx`) and its model. It holds every command of
+§3.4, Edit / Add / Delete Colour, Tint Offset, Tint Blend, Import, Export, and Show Colour Names (checked from the
+toggle, §2). The same menu opens from the menu button.
+
+## 4. The colour editor
+
+### 4.1 Where it lives
+
+The editor is a separate OS window, labelled `colour-editor`, as 03 §6.3 says ("a floating, modeless window"). It is
+the floating-window mechanism of M4 (design note "floating panels as separate windows"): the same bundle loads with
+`?surface=colourEditor`, and the geometry is remembered in the window state. The kernel decides whether it is open
+(`colour.editor.open` / `close`; `shell.colourEditor`) and the host reconciles the OS window, as it does for floats.
+
+### 4.2 The pending value and the preview (ruling G-5, the reduced form)
+
+- **One owner.** The editor's webview holds the pending value `(colourId, styleId, value)`. Each change (a drag move,
+  a typed number, a stop move) updates it and calls the relay `colour_preview` (§2). Every window applies the relayed
+  value to its canvases, the editor's own chips included.
+- **Substitution in a canvas** (`canvas/colourPreview.ts`):
+  - a solid replaces the scene answer's `colours[colourId]` entry for drawing;
+  - a gradient replaces the stops of every gradient record whose slot names the colour;
+  - the substitution is a map the renderer reads before the scene answer. A `null` relay clears it.
+- **Condition 1 (never in the document):** the relay writes nothing to the kernel. Reads, renders, export and save
+  answer the committed value (tested in the kernel in C7.1a; C7.1b adds a row that drags, then reads `colour.swatch.get`
+  and a final-renderer frame).
+- **Condition 2 (an agent's close commits what is shown):** on `shell.colourEditor {open: false, commit: true}` the
+  owner sends one `colour.swatch.set` with the value it holds, then relays `null`. `commit: false` relays `null` only.
+  Re-targeting, closing the window, and OK commit the same way. Cancel restores the value at the last re-target:
+  it relays `null` and sends nothing.
+- **Condition 3 (a change by anyone drops it):** the owner subscribes to `colour.swatch.changed`, `colour.style.changed`
+  and `colour.palette.changed`. An event naming the target's colour, style or palette drops the pending edit. It
+  relays `null` and shows the line "The colour was changed elsewhere; your edit was dropped". A deletion closes the
+  editor with "The colour was deleted".
+- **Condition 4 (undo and redo):** undo and redo are document changes. They drop the pending edit only through
+  condition 3.
+- **No pending edit after a crash of the editor's webview:** the host relays `null` when the window closes.
+
+### 4.3 Controls (03 §6.2)
+
+- Name, Kind (Solid / Gradient), Shape (Linear / Radial), the gradient bar, the colour area and its slider, the model
+  panel (RGB and HSV, each component with an axis selector and a numeric field), Alpha, the new and previous chips,
+  Deformable, OK and Cancel.
+- Ranges: R, G, B and alpha 0-255; H 0-359; S and V 0-100. Typed values outside a range are clamped. The numeric
+  fields are the shared `NumericField`.
+- **The gradient bar** (`GradientBar.tsx`, 03 §6.4):
+  - a click on a stop selects it; the colour controls then edit that stop;
+  - a click just below the bar adds a stop with the gradient's colour there, and selects it;
+  - a sideways drag moves the stop, clamped to 0-1, with the list kept sorted;
+  - a drag away from the bar removes the stop, unless only two remain.
+  The selected stop is tracked by the stable stop index (03 §1.4; design note 1 §5.5) across re-sorting. Every gesture
+  changes the pending value only.
+- **Kind switches** follow 03 §6.4 through `colour.swatch.set {kind}`. The kernel converts every style (design note 1
+  §4.4). A kind switch commits the pending edit first, because it changes all styles at once.
+
+### 4.4 The chooser for colour fields
+
+`ColourChooser.tsx` is the editor's colour area, slider, model panel and alpha, without the swatch controls (03 §6.1).
+Every colour field uses it: preferences colours, onion-skin colours, scene background, element marker colours, the
+bone colour. It opens as a popover of the field. It holds a draft and sends the field's own command once, at OK or
+when it closes. It previews nothing in the document; the field shows the draft.
+
+### 4.5 Texture properties
+
+`TextureProperties.tsx` (03 §6.6) is a dialog with: Name; Width and Height (read-only); Tile; Deformable by bones; the
+preview thumbnail; Replace image (a file choice); OK and Cancel. OK sends one `colour.swatch.set` ("Edit Texture") with
+every changed field. It has no live preview. 03 asks for none, and Tile applies only to zones painted afterwards.
+
+## 5. The tint dialogs (`TintDialog.tsx`, 03 §4.5, §4.6)
+
+- Opened by `colour.tintDialog.open {mode}` (UI state and the `shell.tintDialog` notice).
+- **Controls:** the mode (RGB / HSB); the offsets, or the blend colour and alpha; Blending. Each is a slider kept in step
+  with a `NumericField`; typed values are clamped.
+- **The preview:** each change sends the command with `dryRun: true`. The answer's before and after values are applied
+  as substitutions (§4.2) for every changed swatch of the target style, through the same relay. Offsets apply to the
+  values the style had when the dialog opened, so a dry run against the document (unchanged until OK) is exact
+  (03 §4.5).
+- **OK** sends the command once (one step, "Offset Style" or "Blend Style") and relays `null`. **Cancel** relays `null`.
+- **Condition 3** holds here too: a change to the target style or palette while the dialog is open drops the preview
+  and re-runs the dry run on the new values.
+- The budget: Tint on 1,000 swatches previews in 3.3 ms p95 and commits in 45.8 ms on the efficiency cores (C7.1a
+  handoff §6).
+
+## 6. The Edit Texture tool in the views (design note 2 §8)
+
+- **Handles** are drawn from the scene answer's `fillMapping` (form 1.10): the linear, radial and texture sets. They
+  are drawn as an overlay by `canvas/overlayBuilder.ts`, at the view's scale, with no geometry of the window's own.
+- **A drag:**
+  - the press goes to `fill_press` (the grab and the handle);
+  - each move goes to `fill_preview`, whose matrix the canvas draws as the held mapping (the preview is the release's
+    dry run: one state, one answer);
+  - the release goes through `pointer_in_window_grab`, which sends the release's commands;
+  - a refusal (`gesture.targetChanged`, a locked drawing) shows the refusal line and draws the committed mapping.
+- **The context menu** while the tool is active: Copy Fill Mapping (`colour.fillMapping.get {toClipboard: true}`) and
+  Paste Fill Mapping (`colour.fillMapping.set {mapping: "clipboard"}` on the selected objects).
+- **Validation:** rule R29 (`docs/canvas-format.md` §20.3) in `parseSceneAnswer`, and the form-1.10 golden corpus.
+- **Three-way window rows** (D-32, E-85): every handle of design note 2's table through the real window, its states
+  equal to the headless replay and to the direct command (the kernel legs are `c71_gesture::three_way`).
+
+## 7. Rows, tests and budgets
+
+- **The 36 deferred entries owned by "M7 C7.1"** are bound, each with a D-39 row in both forms (OS and MCP). `deferred.json`
+  keeps none owned by C7.1.
+- **D-44 flows:** Delete Palette (Cancel default, OK); the export overwrite question (No returns, Yes writes); the
+  import id-policy question; the name prompts' refusals; texture properties OK and Cancel; the tint dialogs' OK and
+  Cancel; the editor's OK, Cancel and close.
+- **The colour gui job** (G-4) carries the colour share of the GUI rows on both systems; a green run is 44 of 44 from
+  the push that adds it.
+- **Vitest:** the store slices and their re-reads; the chips; the virtualised list; G-5's conditions 2 to 4; the
+  gradient bar's gestures; the chooser's single send; the tint preview's exactness against the commit; R29.
+- **Picture judgements** (F-135, F-138): the editor's preview against the committed render judges filled zones,
+  strokes and a translucent swatch, with a control case that must fail.
+- **Budgets** (plan §6, pinned both ways): the editor's drag move to a drawn frame (16.7 ms p95) on a drawing using the
+  swatch in 2,000 zones; a swatch commit to frame (50 ms p95, sample scene); an Edit Texture drag move (16.7 ms p95);
+  G-6's figures for a 10,000-swatch palette.
+- **Manual checks** (plan §9): the colour area's feel, the chips' checker at high DPI, and the editor window's place
+  across two screens.
+
+## 8. Order of work
+
+1. §2's two kernel additions, with tests.
+2. The store slices and the panel (§3), and its rows.
+3. The preview substitution and the relay (§4.2), then the editor (§4.3), the chooser (§4.4) and texture properties
+   (§4.5).
+4. The tint dialogs (§5).
+5. The Edit Texture handles and menu (§6).
+6. The colour gui job, the budgets, and the OS-form run of every row before the handoff.

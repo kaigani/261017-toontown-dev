@@ -51,6 +51,27 @@ fn palette_file_durations() {
         (0..4096u32 * 4096).flat_map(|i| [(i % 251) as u8, (i % 241) as u8, (i % 239) as u8, 255]).collect();
     archive(&tex, &m, &[("textures/big.png", &tt_render::encode_png(&noise, 4096, 4096).unwrap())]);
     cases.push(("one 4,096-square texture".into(), tex));
+    // Ruling G-11: where the import's time goes. The parse and the value checks need no document; the rest (ids, names,
+    // the staged patch and the commit) does.
+    for n in [10_000usize] {
+        let text = serde_json::to_vec(&big(n)).unwrap();
+        let (mut parse, mut check) = (Vec::new(), Vec::new());
+        for _ in 0..5 {
+            let t = Instant::now();
+            let v: Value = serde_json::from_slice(&text).unwrap();
+            parse.push(t.elapsed().as_secs_f64() * 1e3);
+            let t = Instant::now();
+            for (i, p) in v["palettes"].as_array().unwrap().iter().enumerate() {
+                tt_colour::value::palette(p, &format!("/palettes/{i}")).unwrap();
+            }
+            check.push(t.elapsed().as_secs_f64() * 1e3);
+        }
+        println!(
+            "measure: {n} swatches: parse median {:.1} ms, value checks median {:.1} ms",
+            median(parse),
+            median(check)
+        );
+    }
     for (name, file) in &cases {
         let (mut imports, mut exports) = (Vec::new(), Vec::new());
         for _ in 0..5 {

@@ -3264,6 +3264,8 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   (E-53). Proposed for the user's spec A list: both as `job`. The import's texture work goes to M11 C11.1's
   performance list.
 - **Question:** make them jobs in spec A, or keep them as actions with this window form?
+- **Ruled (G-11):** atomic actions; the document-free work must not hold the document (Q6 asks what it takes);
+  both go to the user's spec A list as `job`.
 
 ## SI-257 — Depth sorting against compositing effect scopes (M7 C7.2a design note 3; interim)
 
@@ -3339,6 +3341,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   usage only when a person asks to see it (a tooltip, Delete Colour, Remove Palette). Until then, a first call on a
   large project holds the window for up to about a quarter of a second, and the panel shows its busy line while it waits (C7.1b).
 - **Question:** keep it a query, or add a job form (for example `colour.usage.list` with `async: true`) to spec A?
+- **Ruled (G-12):** a query; no background warming; the first call's time goes to the M11 list with its fixture.
 
 ## Spec A additions proposed by M4, for the user
 
