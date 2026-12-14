@@ -76,11 +76,14 @@ pub fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
     if v.is_nan() { lo } else { v.clamp(lo, hi) }
 }
 
-/// A real channel value rounded to the nearest integer (ties away from zero) and clamped to 0–255.
+/// A real channel value rounded to the nearest integer (ties away from zero) and clamped to 0–255. The value is
+/// first snapped to a multiple of 10⁻⁶, so a value whose exact form is a tie is not decided by floating-point error:
+/// grey 128 at brightness −50 is exactly 0.5 and gives 1, whichever way the last bit of `0.49999…` fell.
 #[must_use]
 pub fn channel(v: f64) -> u8 {
+    let snapped = (clamp(v, 0.0, 255.0) * 1e6).round() / 1e6;
     // In 0..=255 after the clamp and integral after the rounding, so the conversion is exact (and `as` saturates).
-    clamp(v, 0.0, 255.0).round() as u8
+    snapped.round() as u8
 }
 
 #[cfg(test)]
@@ -118,6 +121,11 @@ mod tests {
     fn channel_rounds_half_away_and_clamps() {
         assert_eq!(channel(0.5), 1);
         assert_eq!(channel(254.5), 255);
+        // A tie computed a bit short is still a tie; a value clearly below it is not.
+        assert_eq!(channel(0.499_999_999_999_999_9), 1);
+        assert_eq!(channel(0.499_99), 0);
+        let (r, g, b) = from_hsb(0.0, 0.0, to_hsb(128, 128, 128).2 - 50.0);
+        assert_eq!((r, g, b), (1, 1, 1), "grey 128 at brightness -50 is exactly 0.5");
         assert_eq!(channel(-3.0), 0);
         assert_eq!(channel(f64::NAN), 0);
         assert_eq!(channel(f64::INFINITY), 255);

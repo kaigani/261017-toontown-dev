@@ -491,6 +491,7 @@ Drawing view window switched to the Top view type; M4 C4.3a). A JSON object afte
 | `cell.select` | `element.notFound` | parameter | an element the caller names does not exist (selected and current elements always exist: the context is repaired) |  |
 | `colour.current.get` | `colour.notFound` | unreachable | a project always has a visible palette with a style: the last visible palette and a palette's only style are never deleted |  |
 | `colour.current.set` | `colour.notFound` | parameter | the colour the caller names is in no palette |  |
+| `colour.current.set` | `colour.paletteHidden` | parameter | the colour the caller names is in a hidden internal palette |  |
 | `colour.editor.open` | `colour.notFound` | precheck | no colour given and the current palette is empty (or a colour the caller names does not exist) | untestable: the sweep has no state with an empty palette; c71_colour::prechecks builds it and checks the precheck and the handler agree |
 | `colour.editor.open` | `colour.paletteHidden` | parameter | the palette the caller names is a hidden internal palette |  |
 | `colour.fillMapping.get` | `colour.notMappable` | parameter | the object the caller names has no texture mapping |  |

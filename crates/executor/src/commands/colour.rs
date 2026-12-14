@@ -2046,15 +2046,17 @@ pub(crate) struct CurrentColour {
 pub(crate) fn colour_current_set(cx: &mut Cx, p: CurrentSetParams) -> Result<CurrentColour, CommandError> {
     let c = super::draw_stroke::swatch_colour(cx, &p.colour_id);
     let doc = cx.document()?;
-    let Some(pal) =
-        doc.palettes().find(|pal| !*pal.hidden() && pal.swatches().iter().any(|s| s.colour_id().as_str() == c))
-    else {
+    let Some(pal) = doc.palettes().find(|pal| pal.swatches().iter().any(|s| s.colour_id().as_str() == c)) else {
         return Err(err(
             "colour.notFound",
             format!("colour `{}` is not in any palette", p.colour_id),
             json!({ "pointer": "/colourId", "colourId": p.colour_id }),
         ));
     };
+    // A hidden palette never becomes current (03 §1.2; design note 1 §3).
+    if *pal.hidden() {
+        return Err(super::colour_model::hidden(pal, "/colourId"));
+    }
     let palette = pal.id().clone();
     let index = pal.swatches().iter().position(|s| s.colour_id().as_str() == c).unwrap_or(0);
     let colour = Id::parse(&c)?;

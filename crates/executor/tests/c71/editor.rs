@@ -1,0 +1,100 @@
+//! Design note 1 §4.7 and G-5 condition 1 in the kernel: the window commands' state and notices; an editor or tint
+//! dialog whose target is deleted is closed by the settle pass; none of them is an undo step.
+
+use serde_json::json;
+
+use crate::common::*;
+use crate::support::*;
+
+#[test]
+fn opening_and_closing_the_editor_notifies_the_window_and_adds_no_step() {
+    let h = fixture();
+    let steps = history(&h);
+    let ev = events(&h, || {
+        ok(&h, "colour.editor.open", json!({ "colourId": sw("Sky") }));
+    });
+    let open = named(&ev, "shell.colourEditor");
+    assert_eq!(open.len(), 1);
+    assert_eq!(open[0]["open"], true);
+    assert_eq!(open[0]["colourId"], json!(colour_id(&h, &sw("Sky"))));
+    assert_eq!(open[0]["styleId"], json!(style_id(&h, MAIN, "Night")), "the current scene's style");
+    let ev = events(&h, || {
+        ok(&h, "colour.editor.close", json!({ "commit": false }));
+    });
+    assert_eq!(named(&ev, "shell.colourEditor"), [&json!({ "open": false, "commit": false })]);
+    // Closing a closed editor says nothing.
+    let ev = events(&h, || {
+        ok(&h, "colour.editor.close", json!({}));
+    });
+    assert!(named(&ev, "shell.colourEditor").is_empty(), "{ev:?}");
+    assert_eq!(history(&h), steps);
+}
+
+#[test]
+fn deleting_the_edited_colour_closes_the_editor_without_committing() {
+    let h = fixture();
+    ok(&h, "colour.editor.open", json!({ "colourId": sw("Glow") }));
+    let glow = colour_id(&h, &sw("Glow"));
+    let ev = events(&h, || {
+        ok(&h, "colour.swatch.delete", json!({ "colourId": sw("Glow") }));
+    });
+    assert_eq!(named(&ev, "shell.colourEditor"), [&json!({ "open": false, "commit": false, "deleted": glow })]);
+    // Its palette going closes it too.
+    ok(&h, "colour.editor.open", json!({ "colourId": "palette:\"Effects\"/swatch:\"White\"" }));
+    let ev = events(&h, || {
+        ok(&h, "colour.palette.delete", json!({ "paletteId": EFFECTS, "confirm": true }));
+    });
+    assert_eq!(named(&ev, "shell.colourEditor").len(), 1, "{ev:?}");
+    assert_eq!(named(&ev, "shell.colourEditor")[0]["open"], false);
+}
+
+#[test]
+fn the_tint_dialog_follows_its_style() {
+    let h = fixture();
+    let ev = events(&h, || {
+        ok(&h, "colour.tintDialog.open", json!({ "mode": "blend" }));
+    });
+    let n = named(&ev, "shell.tintDialog");
+    assert_eq!(n.len(), 1);
+    assert_eq!((&n[0]["open"], &n[0]["mode"]), (&json!(true), &json!("blend")));
+    assert_eq!(n[0]["styleId"], json!(style_id(&h, MAIN, "Night")));
+    let night = style_id(&h, MAIN, "Night");
+    let ev = events(&h, || {
+        ok(&h, "colour.style.delete", json!({ "paletteId": MAIN, "styleId": night }));
+    });
+    assert_eq!(named(&ev, "shell.tintDialog"), [&json!({ "open": false })]);
+}
+
+#[test]
+fn swatch_names_are_a_setting_not_a_step() {
+    let h = fixture();
+    let steps = history(&h);
+    let ev = events(&h, || {
+        assert_eq!(ok(&h, "colour.swatchNames.set", json!({ "visible": false })), json!({ "visible": false }));
+    });
+    assert_eq!(named(&ev, "shell.colourNames"), [&json!({ "visible": false })]);
+    let ev = events(&h, || {
+        ok(&h, "colour.swatchNames.set", json!({ "visible": false }));
+    });
+    assert!(named(&ev, "shell.colourNames").is_empty(), "no notice without a change");
+    assert_eq!(history(&h), steps);
+}
+
+#[test]
+fn a_failed_call_leaves_the_editor_as_it_was() {
+    let h = fixture();
+    ok(&h, "colour.editor.open", json!({ "colourId": sw("Sky") }));
+    // An atomic batch whose second step fails rolls the first step's deletion back, and with it the closing.
+    let env = batch(
+        &h,
+        json!({ "label": "Fails", "atomic": true, "steps": [
+            { "id": "colour.swatch.delete", "params": { "colourId": sw("Sky") } },
+            { "id": "colour.swatch.move", "params": { "colourId": sw("Ink"), "index": 99 } }
+        ] }),
+    );
+    assert!(env.error.is_some());
+    let ev = events(&h, || {
+        ok(&h, "colour.editor.close", json!({ "commit": false }));
+    });
+    assert_eq!(named(&ev, "shell.colourEditor").len(), 1, "the editor was still open: {ev:?}");
+}

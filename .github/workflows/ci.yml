@@ -137,6 +137,7 @@ jobs:
         run: |
           cargo test --workspace --locked -- --skip ten_thousand_history_operations_match_independent_content_oracle_and_replay \
             --skip stroke_add_matches_the_oracle \
+            --skip c71a_ \
             --skip stroke_set_and_delete_match_the_oracle \
             --skip segment_cut_matches_the_oracle \
             --skip region_erase_matches_the_oracle \
@@ -352,11 +353,12 @@ jobs:
       # that `check` still ran as well are skipped there by exact name (nothing dropped: this step runs them).
       # Ruling F-147 (Windows `check` at 54.3 minutes warm on a slow runner): `tt-executor`'s `c42`, `c42b_r1_review` and
       # `c12_r1_contracts` too, the longest binaries left in `check`, moved whole (the same names in other crates stay).
+      # M7 C7.1a, ruling G-8: the C7.1a builder binaries run here from the start (`check` skips their `c71a_` modules).
       - name: Builder binaries moved out of check (debug)
         # Ruling D-46 item 4 (D-45): their timing figures, uploaded below.
         env:
           TT_TIMING_DIR: ${{ github.workspace }}/target/evidence/timing
-        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts
+        run: cargo test --locked -p tt-executor --test c32_round3 --test c12_kernel_state --test c63a_argument_sweep --test c63a_prechecks --test c63a_skin_jobs --test c63a_skin_render --test c63a_structure --test c63a_bones --test c63a_bone_tools --test c63a_kinematics --test c63a_fixes --test c63a_locks --test c63b_bone_click --test c63b_bone_preview --test c63b_influence_zone --test c63b_skeleton_delete --test c63b_skeleton_place --test c63b_skin_bound --test c63b_skin_fold --test c63b_skin_outline --test c63b_skin_prepare --test c63b_window_fixtures --test c63b_fill_grid --test c63b_r2_sparse --test c63b_r2_surfaces --test c63b_r2_structure --test c63b_r3_geometry --test c63b_r3_invariants --test c42 --test c42b_r1_review --test c12_r1_contracts --test c71_colour
 
       # M5 C5.2a, ruling E-51: the undo history's memory bound through the commands, with the dev-only hook that sets a
       # small bound (the unit tests of the bound run in `check`); ruling E-56: the window's thumbnails off the document

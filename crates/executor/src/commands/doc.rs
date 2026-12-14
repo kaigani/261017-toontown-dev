@@ -855,7 +855,9 @@ fn classify(ty: ObjectType, pointer: &str, at: &str, test: bool) -> Result<(), C
 }
 
 /// The `x-command` properties a patch applies itself, with the command's rules (AG-02: "patching an element's
-/// `name` ≡ `element.rename`"): implemented in M3 C3.1, applied by the owning handlers ([`apply_delegated`]).
+/// `name` ≡ `element.rename`"): implemented in M3 C3.1, applied by the owning handlers ([`apply_delegated`]). The
+/// colour properties joined in M7 C7.1a: palette, style and swatch names, a swatch's kind and values, and a scene's
+/// palette styles.
 fn delegated(command: &str) -> bool {
     matches!(
         command,
@@ -869,6 +871,10 @@ fn delegated(command: &str) -> bool {
             | "anim.transform.set"
             | "anim.camera.set"
             | "anim.camera.current.set"
+            | "colour.palette.rename"
+            | "colour.style.rename"
+            | "colour.swatch.set"
+            | "colour.style.select"
     )
 }
 
@@ -934,9 +940,31 @@ fn delegated_op(ty: ObjectType, key: &str, o: &PatchOp) -> Option<Delegated> {
         (ObjectType::Scene, "/currentCameraId", _) if set && v.is_string() => {
             ("anim.camera.current.set", json!({ "cameraId": v }))
         }
+        (ObjectType::Palette, "/name", _) if set => ("colour.palette.rename", json!({ "paletteId": key, "name": v })),
+        // The style's palette is found when it is applied ([`apply_delegated`]).
+        (ObjectType::PaletteStyle, "/name", _) if set => ("colour.style.rename", json!({ "styleId": key, "name": v })),
+        (ObjectType::Swatch, "/name", _) if set => ("colour.swatch.set", json!({ "colourId": key, "name": v })),
+        (ObjectType::Swatch, "/kind", _) if set => {
+            ("colour.swatch.set", json!({ "colourId": key, "kind": v, "styleId": "all" }))
+        }
+        (ObjectType::Swatch, "/values", _) if set => ("colour.swatch.set", json!({ "colourId": key, "values": v })),
+        (ObjectType::Swatch, path, _) if set && one_key(path, "/values/").is_some() => {
+            let style = one_key(path, "/values/").unwrap_or_default();
+            ("colour.swatch.set", json!({ "colourId": key, "values": { style: v } }))
+        }
+        (ObjectType::Scene, path, _) if set && one_key(path, "/paletteStyles/").is_some() => {
+            let palette = one_key(path, "/paletteStyles/").unwrap_or_default();
+            ("colour.style.select", json!({ "sceneId": key, "paletteId": palette, "styleId": v }))
+        }
         _ => return None,
     };
     Some(Delegated { command, params })
+}
+
+/// The one map key of a pointer `<prefix><key>` (unescaped), or `None` when the pointer goes deeper.
+fn one_key(path: &str, prefix: &str) -> Option<String> {
+    let rest = path.strip_prefix(prefix)?;
+    (!rest.is_empty() && !rest.contains('/')).then(|| rest.replace("~1", "/").replace("~0", "~"))
 }
 
 fn delegated_params<T: serde::de::DeserializeOwned>(d: &Delegated) -> Result<T, CommandError> {
@@ -962,6 +990,17 @@ fn apply_delegated(cx: &mut Cx, d: &Delegated) -> Result<(), CommandError> {
         "anim.transform.set" => super::anim_transform::anim_transform_set(cx, delegated_params(d)?).map(drop),
         "anim.camera.set" => super::anim_camera::anim_camera_set(cx, delegated_params(d)?).map(drop),
         "anim.camera.current.set" => super::anim_camera::anim_camera_current_set(cx, delegated_params(d)?).map(drop),
+        "colour.palette.rename" => super::colour_palette::colour_palette_rename(cx, delegated_params(d)?).map(drop),
+        "colour.style.rename" => {
+            let style = d.params["styleId"].as_str().unwrap_or_default();
+            let palette = cx.document()?.locate(style).and_then(|l| l.parent.clone()).unwrap_or_default();
+            let mut params = d.params.clone();
+            params["paletteId"] = json!(palette);
+            let d = Delegated { command: d.command, params };
+            super::colour_palette::colour_style_rename(cx, delegated_params(&d)?).map(drop)
+        }
+        "colour.swatch.set" => super::colour_swatch::colour_swatch_set(cx, delegated_params(d)?).map(drop),
+        "colour.style.select" => super::colour_palette::colour_style_select(cx, delegated_params(d)?).map(drop),
         other => Err(CommandError::internal(format!("`{other}` is not a delegated command"))),
     }
 }
@@ -1004,14 +1043,14 @@ fn delegated_steps(cx: &Cx, ty: ObjectType, key: &str, o: PatchOp) -> Result<Vec
 /// Whether a write replaces a whole value object holding delegated properties (10 AG-02: "anywhere inside the replaced
 /// value"): the transform block or the camera block of an element.
 fn whole_block(ty: ObjectType, o: &PatchOp) -> bool {
-    ty == ObjectType::Element
-        && matches!(o.path.as_str(), "/transform" | "/camera")
+    (ty == ObjectType::Element && matches!(o.path.as_str(), "/transform" | "/camera")
+        || ty == ObjectType::Scene && o.path == "/paletteStyles")
         && matches!(o.op, "add" | "replace")
         && o.value.as_ref().is_some_and(Value::is_object)
 }
 
-/// One operation as steps: a whole transform or camera block is written field by field, each field through its owner
-/// when it is delegated.
+/// One operation as steps: a whole transform or camera block, or a scene's whole palette-style map, is written field by
+/// field, each field through its owner when it is delegated.
 fn routed(ty: ObjectType, key: &str, o: PatchOp) -> Vec<Step> {
     if whole_block(ty, &o) {
         let fields = o.value.as_ref().and_then(Value::as_object).cloned().unwrap_or_default();
