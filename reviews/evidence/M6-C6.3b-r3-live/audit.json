@@ -1,0 +1,60 @@
+{
+ "clickBeforeHeld": {
+  "changedPixels": 0,
+  "max": 0
+ },
+ "returnHeldReleased": {
+  "changedPixels": 0,
+  "max": 0
+ },
+ "clickKeysEqual": true,
+ "clickHistoryEqual": true,
+ "boneClickHistory": [
+  12,
+  12
+ ],
+ "drawingClickHistory": [
+  14,
+  14,
+  14
+ ],
+ "boneHistoryStart": 12,
+ "drawingHistoryStart": 14,
+ "sync Arm": true,
+ "sync Hand": true,
+ "sync Background": true,
+ "sync Both drawings": true,
+ "sync Background only": true,
+ "scale": {
+  "pointer": [
+   900,
+   306
+  ],
+  "heldHandle": [
+   {
+    "kind": "boneTip",
+    "index": 0,
+    "at": [
+     820,
+     306
+    ]
+   }
+  ],
+  "releasedHandle": [
+   {
+    "kind": "boneTip",
+    "index": 0,
+    "at": [
+     900,
+     306
+    ]
+   }
+  ]
+ },
+ "fastHeldReleased": {
+  "changedPixels": 0,
+  "max": 0
+ },
+ "evidenceFiles": 50,
+ "oversized": []
+}
