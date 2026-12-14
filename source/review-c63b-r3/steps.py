@@ -22,7 +22,7 @@ async def run(env):
    s.click(a[0])
  async def selection(label):
   expand()
-  rec(label,{'state':await c('app.state.get',{}),'staging':await c('edit.selection.get',{'context':'staging'}),'rows':s.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("timeline.row.")&&e.getAttribute("aria-selected")!==null).map(e=>({id:e.dataset.ttId,selected:e.getAttribute("aria-selected"),className:e.className}))'),'properties':s.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("properties.")).map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent,value:e.value}))')})
+  rec(label,{'state':await c('app.state.get',{}),'staging':await c('edit.selection.get',{'context':'staging'}),'history':await c('edit.history.get',{'limit':1}),'rows':s.js('[...document.querySelectorAll(".timeline-row[data-tt-id]")].map(e=>({id:e.dataset.ttId,selected:String(e.classList.contains("selected")),current:e.classList.contains("current"),className:e.className}))'),'properties':s.js('[...document.querySelectorAll("[data-tt-id]")].filter(e=>e.dataset.ttId.startsWith("properties.")).map(e=>({id:e.dataset.ttId,text:e.children.length?null:e.textContent,value:e.value}))')})
   await s.shot(label)
  async def pose(angle):
   await c('anim.bone.pose.set',{'frame':12,'bones':[{'boneId':ids['Hand'],'rotation':angle}]});await asyncio.sleep(.7)
@@ -113,6 +113,7 @@ async def run(env):
   for name in ('Arm','Hand'):await s.select(name);await selection(name)
   await c('element.drawing.create',{'elementId':ids['Background'],'name':'1','exposeFrom':1,'exposeTo':48})
   await c('draw.rectangle.add',{'elementId':ids['Background'],'frame':1,'from':{'x':-80,'y':-150},'to':{'x':80,'y':-110},'layer':'new','thickness':10,'colourId':'palette:"Default"/swatch:"Colour 2"'})
+  rec('drawingClickHistoryStart',(await c('edit.history.get',{'limit':1}))['position'])
   await s.tool('select');await asyncio.sleep(.4);q=s.canvas();r=s.rect('cameraView.canvas');p=[r['width']/2,r['height']/2+88];await s.drag(p,p);await selection('Background')
   # Add Bob using the extend modifier, then toggle Bob out again.
   p=[r['width']/2-160,r['height']/2]
