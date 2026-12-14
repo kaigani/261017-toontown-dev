@@ -1,8 +1,10 @@
 # M7 design note 3: the render pipeline with effects (C7.2a)
 
-Status: **sent for approval before code** (brief: "the render pipeline of C7.2 ... needs its note approved before
-code"; plan §10, ruling G-1). C7.2a builds what this note fixes; C7.2b's window note (`M7-design-effects-window.md`)
-builds on §9. Nothing here is built yet. Spec issues SI-257 to SI-261 are raised with it (§12).
+Status: **approved for code in C7.2a by ruling G-10, with nine conditions, amended here before any code** (brief:
+"the render pipeline of C7.2 ... needs its note approved before code"; plan §10, ruling G-1). C7.2a builds what this
+note fixes; C7.2b's window note (`M7-design-effects-window.md`) builds on §9. Spec issues SI-257 to SI-261 are raised
+with it (§12). §14 lists each G-10 condition, the section that meets it and its test; the C7.2a handoff names the
+tests again with their results.
 
 ## 1. What the spec asks
 
@@ -119,7 +121,7 @@ transform without flatten needs no layer, because it is applied to paints (§5).
 followed by its children. A flatten scope is the plan's `Group`.
 
 `bounds` is the scope's pixel box (`[x0, y0, x1, y1]`, integers) intersected with the frame grown by the scope's
-reach (blur radius; nothing for the others), computed by the compositor from its members' pixel boxes. Each scope is
+reach (the blur's reach, §4.4; nothing for the others), computed by the compositor from its members' pixel boxes. Each scope is
 rendered as follows, all in one thread, in a fixed order:
 
 1. A child render context of the size of `bounds` draws `items` (translated by `-x0, -y0`) into a transparent
@@ -133,10 +135,30 @@ rendered as follows, all in one thread, in a fixed order:
 
 A scope with an empty `bounds` draws nothing and costs nothing.
 
+**Why a scope is this crate's own pass and not the rasteriser's own layer** (G-10 condition 8). `Item::Mosaic` uses the
+rasteriser's layer with a clip path and a copy blend. That layer offers a clip path, an opacity, a blend mode and a
+mask image, but it records its commands and draws them at the flush, so a layer's pixels cannot be read between its
+push and its pop. Flatten (a clamp on straight colour), blur and the silhouette all need those pixels. A clip could use
+the layer, but a clip under a flatten or a blur would then be drawn by a different path from the same clip alone. So all
+four kinds use this one pass, with one byte bound and arithmetic this crate fixes.
+
+**The integer-offset step** (G-10 condition 3). Step 1 relies on the rasteriser giving the same pixels for content drawn
+at an integer offset as for the same content drawn in place. C7.2a tests that directly before any scope uses it
+(`c72_render::an_integer_offset_draws_the_same_pixels`). It covers a fill, a stroke, a linear and a radial gradient, a
+texture and a mosaic, each at offsets (0, 0), (1, 0), (0, 1), (-37, 53) and (4,095, -2,048), compared pixel by pixel
+with the direct render. **Result:** this note records the result as an amendment before the C7.2a handoff: identical,
+or the largest difference in levels and the paints and pixels where it occurs. If a paint is not identical, its scope
+content gets the sub-pixel-free form that is (the paint's transform composed with the offset before the paint is
+made). If no form is identical, the difference goes to the orchestrator before any golden is cut.
+
 ### 4.2 Clip
 
-The mask items are drawn into a second pixmap of the same bounds; the content's every channel is multiplied by the
-mask's alpha `m / 255` (inverted: `(255 - m) / 255`), rounded half up. Partial mask coverage gives proportional
+The mask items are drawn after the content into an **8-bit alpha buffer** of the same bounds, one byte a pixel
+(G-10 condition 4). Each mask item writes its coverage times its paint's alpha, and a bitmap or texture paint writes its
+sampled alpha. A scope inside the mask, such as a blurred mask (a feathered clip), holds its own RGBA pixmap like any
+scope and is counted the same way. Its alpha is then composited into the buffer. The content's every channel is
+multiplied by the mask's alpha `m / 255` (inverted: `(255 - m) / 255`), rounded half up. The buffer is freed when the
+multiply is done. Partial mask coverage gives proportional
 visibility (06 §3.3 line 325). An empty mask (no mask element, or no coverage at the frame) is all zero: the clipped
 content is invisible, or fully visible when inverted (line 327). Nested clips multiply.
 
@@ -162,8 +184,17 @@ The clamp here is the "clamping applied ... where a flatten scope forces an inte
   bounds are transparent.
 - `radius_px` is the stored radius times `render width / scene output width` (06 §3.5 line 378). Zero: the scope draws
   its content unprocessed (no intermediate image).
-- The bounds grow by `ceil(radius_px)` on each side before the intersection with the grown frame, so content just
-  outside the frame bleeds in as it should.
+- **Padding is the kernel's real reach, not the radius** (G-10 condition 1). A radial blur's bounds grow on each side
+  by the sum of its three passes' half-widths, the fractional end taps included, rounded up. That sum is how far one
+  pixel's colour can travel, so the blurred image reaches alpha 0 inside its bounds on every side and nothing is cut.
+  The three-box fit's reach is not exactly the radius, so the padding can be larger than 06 line 374's "padded by the
+  radius" (SI-259 says so). A motion blur grows by its own reach along each axis: `ceil(radius_px x |cos a|) + 1` in x
+  and `ceil(radius_px x |sin a|) + 1` in y, on both sides; the 1 covers the bilinear taps. The grown box is then
+  intersected with the frame grown by the same reach, so content just outside the frame bleeds in as it should.
+- Test: `c72_render::a_blurred_square_fades_to_zero_inside_its_bounds`. An opaque square is blurred at radius 4.5 and
+  100, and by a motion blur at 0, 30 and 90 degrees. The outermost row and column of the scope's pixmap on every side
+  have alpha exactly 0. One pixel nearer the content has alpha above 0, so the padding is not oversized either. A
+  control with the padding set to `ceil(radius_px)` fails.
 
 ### 4.5 Silhouette (the Drop Shadow's pass)
 
@@ -175,12 +206,30 @@ alpha shape is kept and overlaps do not accumulate, because the pass is one comp
 | Size | Bound | Refusal |
 |---|---|---|
 | Nesting of scopes | 32 deep | `limit.exceeded` `{limit: "effectNesting", max: 32, actual}` from the compositor, before any pixel |
-| Offscreen pixels held at once in one render (each scope holds its pixmap, and a clip its mask, until it is composited) | 268,435,456 bytes (256 MiB; the frame itself at 8,192 x 8,192 is 256 MiB) | `limit.exceeded` `{limit: "offscreenBytes", max, held, next}`, as the held-texture bound (design note 1 §6.1) |
+| Offscreen bytes held at once in one render: each open scope's RGBA pixmap, 4 bytes a pixel, plus a clip's 8-bit mask, 1 byte a pixel, while it is applied. A pixmap is freed when it is composited. The frame's own pixmap is not counted. | 805,306,368 bytes (768 MiB; G-10 condition 4) | `limit.exceeded` `{limit: "offscreenBytes", max, held, next, effectId}`, as the held-texture bound (design note 1 §6.1) |
 | Blur radius | 0 to 100 output pixels (06 §3.5) | the parameter commands' `fx.valueAboveMaximum` |
 | Work | the existing render work budget, charged per offscreen pixel and per blur pass | `limit.exceeded` as today |
 
 Each bound is tested at the bound and one past it, with a test hook that lowers the byte bound (the C7.1a pattern),
 so the tests stay small.
+
+**The offscreen bound** (G-10 condition 4) is a bound, not an allocation: bytes are counted as pixmaps open and
+close, and nothing is reserved. A full-frame scope at 8,192 x 8,192 (10 line 339's largest camera) holds 256 MiB and
+its mask 64 MiB. So two nested full-frame scopes and a mask (576 MiB) fit, and so do three nested full-frame scopes
+with no mask open (768 MiB, at the bound). A render or an export that would pass the bound is refused with the code
+and the `effectId` of the scope whose pixmap or mask would pass it. It never returns a picture without the effect. By
+the arithmetic, the deepest nesting of full-frame scopes that fits is:
+
+| Frame | One pixmap | Deepest full-frame nesting (no clip open) | With the innermost a clip |
+|---|---|---|---|
+| 1920 x 1080 | 7.9 MiB | 32 (the nesting bound) | 32 |
+| 3840 x 2160 | 31.6 MiB | 24 | 24 |
+| 8,192 x 8,192 | 256 MiB | 3 | 2 |
+
+The C7.2a handoff gives the same table measured by
+`c72_render::the_deepest_full_frame_nesting_fits_and_one_more_is_refused`, which runs at each frame size with the real
+bound.
+- M11 item: render in bands of rows, pixel-identical to the whole frame, to lift the bound (merge note).
 
 ## 5. Colour transform without flatten, per drawable (06 §3.2, §6.5)
 
@@ -202,7 +251,11 @@ The context is applied to the paint the builder makes, per fragment colour as 06
   interpolated alpha is below `addA`, and SI-260 asks the user whether that is acceptable.
 - **Textures and bitmaps:** the texels are transformed once per (image, transform) pair and kept in the texture cache
   with the held-texture bound of design note 1 §6.1. Sampling then interpolates transformed texels, which differs from
-  transforming sampled colour only where the clamp is reached between two texels (SI-260).
+  transforming sampled colour only where the clamp is reached between two texels (SI-260). An animated transform makes
+  a new entry every frame, so entries are evicted oldest first when the bound is reached (G-10 condition 6). Test:
+  `c72_render::an_animated_transform_keeps_the_texel_cache_within_its_bound`. With the bound lowered by the test hook,
+  100 frames of an animated transform over one texture never hold more than the bound, the evictions are oldest first,
+  and every frame's pixels equal those of a run with an unlimited bound.
 - **Wash, fade** (light table, onion skin) are window-only (06 §6.10: overlays are never drawn in final renders) and stay
   in the window's draw.
 
@@ -252,10 +305,10 @@ Hit results match the visible picture:
 | Clip | an offscreen mask texture, sampled per fragment (antialiased) | M4's drawing tolerance plus 1/255 per channel |
 | Flatten | an offscreen render target, then the §4.3 formula in a fragment shader | M4's drawing tolerance plus 2/255 per channel (8-bit round trips) |
 | Silhouette | an offscreen render target, recoloured | as Flatten |
-| Blur | the same three-box (or motion) passes in shaders on an offscreen target | 2/255 per channel, or the final renderer's picture of the scope with the label "Blur shown from the final render" where a back end cannot hold the target |
+| Blur | the same three-box (or motion) passes in shaders on an offscreen target | 2/255 per channel, or the final renderer's picture of the scope with the label "Blur shown from the final render" where a back end cannot hold the target. The label is drawn in the view itself, at the scope, not only on the status line (G-10 condition 9). |
 
-The scene answer carries the scopes and each entry's context in a new form (documented by C7.2b in
-`docs/canvas-format.md`). A row that compares pictures judges filled shapes, strokes and translucent areas, with a
+These tolerances are approved in principle (G-10 condition 9); C7.2b's rows prove them on both back ends. The scene
+answer carries the scopes and each entry's context in a new form (documented by C7.2b in `docs/canvas-format.md`). A row that compares pictures judges filled shapes, strokes and translucent areas, with a
 control case that must fail (F-135, F-138).
 
 ## 10. Determinism (06 §6.7)
@@ -267,6 +320,18 @@ control case that must fail (F-135, F-138).
   4.5 and 100, motion blur at 30 degrees, drop shadow in each parent mode, shake at a keyframe and three frames later)
   and one with every scope nested. Each judges fills, strokes and translucent areas, and a control case fails. Same bytes
   on a second run and after a restart; across systems within the M3 rule.
+- Goldens added by G-10 condition 7:
+  - a clip whose mask is under a blur (a feathered clip);
+  - a clip partly outside the frame;
+  - a blur at the frame's edge, with content just outside the frame bleeding in;
+  - a scope with empty bounds, which draws nothing and equals the frame without it;
+  - nesting at 32, which renders, and at 33, which is refused with `effectNesting` and no picture.
+- **The 8-bit worst case** (G-10 condition 5). Intermediates are premultiplied RGBA8, and the identity round trip is
+  exact. One golden takes what should be the worst case: a flatten with an alpha multiplier of 4 over an antialiased
+  edge and a soft gradient. At an edge pixel of premultiplied alpha `A`, the straight colour is known to `255 / A`.
+  After `x 4` the error shows at four times the alpha, so the expected error is about 2 levels a channel. The golden
+  reports the largest step between neighbouring pixels along the gradient and the edge, against an f64 reference of
+  the same formula. If the step bands visibly, I tell the orchestrator before the C7.2a handoff.
 - Golden update rule: as plan §8.3 (a changed golden is named in the handoff with its changed-pixel count).
 
 ## 11. Budgets (measured in C7.2a before they are stated)
@@ -286,17 +351,39 @@ passes 100 ms on the plan's largest fixture, I measure it and tell you at once (
 |---|---|---|
 | SI-257 | Depth sorting (05 §2.8) against compositing scopes (06 §2.4) | §3.2: members sorted inside; the scope at the effect element's tier, Z and rank |
 | SI-258 | The Drop Shadow's parent mode under a flattening Colour Transform | §5.3: ignored there, reported by `fx.params.get` |
-| SI-259 | "Gaussian-like" blur: the kernel, sigma and the motion blur's sampling | §4.4: three boxes, sigma = radius / 3; motion box with fractional ends |
+| SI-259 | "Gaussian-like" blur: the kernel, sigma and the motion blur's sampling | §4.4: three boxes, sigma = radius / 3; motion box with fractional ends; padding by the kernel's real reach, which can be larger than 06 line 374's "padded by the radius" (G-10) |
 | SI-260 | Per-drawable colour transform of gradients and textures, and the zero-alpha rule between stops or texels | §5.2: transformed stops with clamp crossings; texels transformed once |
 | SI-261 | Additions to spec A's shapes: `role: "mask"` in `fx.renderList.get` items; the warning `fx.shadowDegenerate`; `parentColourTransformModeApplies` | as §3.4, §5.3, §6 |
+
+G-10 condition 9 accepts the interims as written. SI-257's alternatives go to the user as listed.
 
 ## 13. Tests (C7.2a; at most four builder binaries, ruling G-8)
 
 - `c72_render` (`check properties`): each scope's operation against hand-worked pixels (a 4 x 4 premultiplied patch
   through clip, inverted clip, flatten, silhouette, box and motion blur); the composite at an integer offset equals
   drawing the content directly when the operation is identity; the bounds at and one past each limit; nesting.
+- **A scope's box is conservative** (G-10 condition 2): `c72_render::a_scope_around_a_golden_draws_it_unchanged`. The
+  content of every M3 to M6 golden scene is wrapped in a clip with a full-frame opaque mask, and separately in a
+  flatten with the identity transform. Each must equal the direct render within 1 level at every pixel. Fixtures added
+  for the box's edge cases: wide strokes with round caps and mitre joins, a textured pencil line, a rotated bitmap, a
+  deformed skin, and content partly outside the frame. A control that computes the box from the geometry without the
+  stroke's reach fails.
 - `c72_compositor`: the render tree for every effect kind, spans and loops, parameter elements never drawn, the
   all-effects switch on draft only, SI-257's order (a member deeper than an outside element), the colour-transform
   nesting formula, the parent modes; `fx.renderList.get` against hand-written lists; hit tests through clips and
   shakes; a scene without effects gives today's list and today's bytes for every M3 to M6 golden.
 - The goldens of §10 in `raster determinism`, and `c72_argument_sweep` for every C7.2 command.
+
+## 14. Ruling G-10: each condition, where it is met, its test
+
+| Condition | Section | Test (C7.2a; named again in its handoff with the result) |
+|---|---|---|
+| 1. Blur padding by the kernel's real reach | §4.4, SI-259 | `c72_render::a_blurred_square_fades_to_zero_inside_its_bounds` |
+| 2. A scope's box is conservative | §13 | `c72_render::a_scope_around_a_golden_draws_it_unchanged` |
+| 3. The same pixels at an integer offset | §4.1 | `c72_render::an_integer_offset_draws_the_same_pixels`; the result is recorded in §4.1 |
+| 4. 8-bit masks, pixmaps freed when composited, a 768 MiB bound, refused with the effect named | §4.2, §4.6 | `c72_render::the_deepest_full_frame_nesting_fits_and_one_more_is_refused`, and the bound at and one past it with the lowered bound |
+| 5. The 8-bit worst case | §10 | the flatten x4 golden, with its largest step reported |
+| 6. The transformed-texel cache under an animated transform | §5.2 | `c72_render::an_animated_transform_keeps_the_texel_cache_within_its_bound` |
+| 7. Five more goldens | §10 | the goldens in `raster determinism` |
+| 8. Why a scope is this crate's own pass | §4.1 | — |
+| 9. Interims accepted; window tolerances for C7.2b; the fallback label in the view | §9, §12 | C7.2b's rows |

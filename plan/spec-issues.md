@@ -3279,6 +3279,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   compositing scope is sorted as today, so a scene without effects keeps its order and its goldens
   (`reviews/M7-design-render-pipeline.md` §3.2).
 - **Question:** is the effect element's own depth the scope's depth, or should the scope sort at its members' nearest Z?
+- **Ruled (G-10, condition 9):** the interim is accepted as written; the alternatives go to the user as listed.
 
 ## SI-258 — The Drop Shadow's parent colour transform mode under a flattening parent (M7 C7.2a; interim)
 
@@ -3291,6 +3292,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   §5.3).
 - **Question:** ignore it there, or render the two passes into two flatten images and apply the parent to the chosen
   ones?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
 
 ## SI-259 — The blur kernel (M7 C7.2a; interim)
 
@@ -3300,8 +3302,12 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   the final renderer's picture is the reference every view is tested against.
 - **Interim decision (not a stop):** radial: three box passes per axis fitted to a Gaussian of sigma = radius / 3,
   fractional widths weighting the end taps; motion: a box of length = radius along the angle, bilinear samples at unit
-  steps with fractional ends; padding = ceil(radius) (design note 3 §4.4).
+  steps with fractional ends (design note 3 §4.4).
+- **Padding (ruling G-10, condition 1):** the intermediate image is padded by the kernel's real reach, not by the radius:
+  the sum of the three passes' half-widths, rounded up (the motion blur by its own reach along each axis). This can be
+  larger than 06 line 374's "padded by the radius", which would cut the blur's tail at the image's edge.
 - **Question:** is sigma = radius / 3 the look wanted, or should the radius be the sigma?
+- **Ruled (G-10, condition 9):** the interim is accepted as written; the padding as above.
 
 ## SI-260 — The per-drawable colour transform on gradients and textures, and zero alpha (M7 C7.2a; interim)
 
@@ -3314,6 +3320,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   so the clamp is exact; a stop of alpha 0 stays 0. Texels are transformed once and then sampled. The difference is
   limited to the band whose alpha is below the additive alpha (design note 3 §5.2).
 - **Question:** is this acceptable, or must the final renderer transform each fragment (a per-pixel pass, slower)?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
 
 ## SI-261 — Additions to spec A's shapes for effects (M7 C7.2a; interim)
 
@@ -3326,6 +3333,7 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   list. C7.2a checks before building them that the registry's result checks accept an extra member and a warning code;
   if it does not, they wait for the user and the interim is to leave them out.
 - **Question:** add them to spec A?
+- **Ruled (G-10, condition 9):** the interim is accepted as written.
 
 ## SI-262 — `colour.usage.list`'s first call over a large project passes 100 ms (M7 C7.1a; interim)
 
