@@ -116,6 +116,30 @@ It goes through the one context-menu component (`shell/ContextMenu.tsx`) and its
 Colours, Auto Colour Update and Show Colour Names (both checked from the toggle reader, §2). The same menu opens from
 the menu button.
 
+### 3.6 The list queries (step 4a, written before its code)
+
+Three queries of C7.1a are still deferred to the panel. Each gets the place its declaration names (`gui`), and the
+panel's reads change as follows.
+
+- **The swatch list reads `colour.swatch.list {paletteId}`** (03 §2.2: "shown with the values of the current scene's
+  style"). The kernel resolves the scene's style and names it in the answer (`styleId`); the chips draw that style's
+  value. The window no longer joins the scene styles to a palette's values itself, so the list and an agent's call
+  cannot disagree about which style is shown. `colour.palette.get` stays only for the thumbnails, read with them
+  only while the palette holds a texture (§3.2's rule), and merged by colour id; the palette list gives the name.
+- **The style selector reads `colour.style.list {paletteId}`**: the styles in order, each option's tooltip naming
+  how many scenes use it ("Used by 2 scenes", "Not used by a scene"). It is read with the shown palette, on the same
+  events (§3.2: a style or scene-style change naming the palette, a scene change, an open or close).
+- **A swatch's usage tooltip reads `colour.usage.list {colourId}`**. A pointer that rests on a swatch for 600 ms
+  asks once; the line under the list says "Counting uses of <name>..." while the call runs (G-12: the first call over
+  a large project may take a few hundred milliseconds; it stays a query) and then "<name>: N uses in M drawings" or
+  "<name>: not used". Leaving the swatch, or another swatch, drops the line; a late answer for a swatch the pointer
+  left is dropped by its read gate. The line is a `status` region, so a reader announces it. Hover is GUI-only
+  (`hover`); the read is the query itself, so `reads.json` names it under the panel.
+- **Tests (Vitest):** the list draws the answer's style, not the scene-style read's (a control that joins them
+  fails); the style options carry the scene counts; the rest of the hover row: the count, the busy line, a late
+  answer dropped, no read before 600 ms. The panel's re-read tests count `colour.swatch.list` where they counted
+  `colour.palette.get`.
+
 ## 4. The colour editor
 
 ### 4.1 Where it lives
