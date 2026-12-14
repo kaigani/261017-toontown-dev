@@ -35,6 +35,13 @@ export interface SceneContours {
 
 /** The kernel's click slop in view pixels (`gesture.rs` `CLICK_SLOP_PX`): a press that stays within it is a click. */
 export const CLICK_SLOP_PX = 3;
+
+/** The kernel's `gesture::is_click_path`: a press whose every point stays within the click slop of the first. */
+export function isClickPath(points: readonly (readonly [number, number])[]): boolean {
+  const a = points[0];
+  if (!a) return true;
+  return points.every((p) => Math.hypot(p[0] - a[0], p[1] - a[1]) <= CLICK_SLOP_PX);
+}
 /** Hit radii in view pixels (SI-184; the kernel's `ANCHOR_PX`, `HANDLE_PX`, `SEGMENT_PX`). */
 export const ANCHOR_PX = 6;
 export const HANDLE_PX = 5;

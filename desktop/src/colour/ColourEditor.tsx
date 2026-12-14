@@ -27,6 +27,7 @@ import {
   type Hsv,
   type Rgba,
 } from './editorModel';
+import { GradientBar } from './GradientBar';
 import { chipStyle } from './swatchLayout';
 import { useColourEditor } from './useColourEditor';
 
@@ -181,23 +182,16 @@ export function ColourEditor() {
         </label>
       )}
       {shown?.kind === 'gradient' && (
-        <div className="colour-editor-stops" data-tt-role="group" data-tt-id="colourEditor.stops">
-          {shown.stops.map((s) => (
-            <button
-              key={s.index}
-              type="button"
-              data-tt-role="button"
-              data-tt-id={`colourEditor.stop.${String(s.index)}`}
-              data-tt-gui-only="typing"
-              aria-pressed={(stop ?? shown.stops[0]?.index) === s.index}
-              title={`Stop at ${String(Math.round(s.position * 100))}%`}
-              style={{ background: css(s.rgba) }}
-              onClick={() => {
-                setStop(s.index);
-              }}
-            />
-          ))}
-        </div>
+        <GradientBar
+          value={shown}
+          selected={stop}
+          disabled={disabled}
+          onSelect={setStop}
+          onChange={(v) => {
+            setHeld(null);
+            ed.edit(v);
+          }}
+        />
       )}
       <div className="colour-editor-pickers">
         <ColourArea

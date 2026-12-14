@@ -1654,6 +1654,38 @@ async function surfaces(): Promise<Surface[]> {
   });
   out.push(await settled('colourEditor', document.body));
   cleanup();
+
+  // The same window on a gradient: the gradient bar, its add row and its stops (design note 3 §4.3).
+  const gradientEditor = host(true);
+  gradientEditor.handlers['colour.swatch.get'] = () =>
+    ok({
+      paletteId: 'pal_1',
+      index: 1,
+      swatch: {
+        colourId: 'col_sky',
+        name: 'Sky',
+        kind: 'linearGradient',
+        deformable: false,
+        values: {
+          sty_day: {
+            stops: [
+              { position: 0, rgba: '#000000FF' },
+              { position: 1, rgba: '#FFFFFFFF' },
+            ],
+          },
+        },
+      },
+      resolved: {},
+    });
+  gradientEditor.editorTarget = { paletteId: 'pal_1', colourId: 'col_sky', styleId: 'sty_day' };
+  mark(gradientEditor);
+  mount(gradientEditor, undefined, 'colourEditor');
+  await waitFor(() => {
+    if (!document.querySelector('[data-tt-id="colourEditor.stop.1"]'))
+      throw new Error('the bar has not drawn');
+  });
+  out.push(await settled('colourEditor:gradient', document.body));
+  cleanup();
   return out;
 }
 

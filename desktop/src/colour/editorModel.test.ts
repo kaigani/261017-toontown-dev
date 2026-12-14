@@ -4,10 +4,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  addStop,
   areaAxes,
   areaPoint,
+  barPosition,
   clampTo,
+  colourAt,
   editValueOf,
+  keepIndices,
+  MAX_GRADIENT_STOPS,
+  moveStop,
+  removeStop,
   fromHsv,
   parseHex,
   sameValue,
@@ -16,6 +23,8 @@ import {
   wireValue,
   withColour,
   type Axis,
+  type EditValue,
+  type Stop,
 } from './editorModel';
 
 describe('the colour editor model', () => {
@@ -107,5 +116,78 @@ describe('the colour editor model', () => {
         { position: 0.8, rgba: '#0000FFFF' },
       ],
     });
+  });
+});
+
+describe('the gradient bar arithmetic (design note 3 §4.3)', () => {
+  const K = { r: 0, g: 0, b: 0, a: 255 };
+  const W = { r: 255, g: 255, b: 255, a: 255 };
+  const grad = (stops: Stop[]): EditValue => ({ kind: 'gradient', stops });
+  const two = grad([
+    { index: 0, position: 0, rgba: K },
+    { index: 1, position: 1, rgba: W },
+  ]);
+
+  it('reads the colour at a position as the canvas draws it: linear between neighbours, the ends held', () => {
+    const s: Stop[] = [
+      { index: 0, position: 0.2, rgba: K },
+      { index: 1, position: 0.6, rgba: { r: 200, g: 100, b: 0, a: 55 } },
+    ];
+    expect(colourAt(s, 0)).toEqual(K);
+    expect(colourAt(s, 0.4)).toEqual({ r: 100, g: 50, b: 0, a: 155 });
+    expect(colourAt(s, 1)).toEqual({ r: 200, g: 100, b: 0, a: 55 });
+    expect(barPosition(-3)).toBe(0);
+    expect(barPosition(0.12345)).toBe(0.123);
+    expect(barPosition(Number.NaN)).toBe(0);
+  });
+
+  it("adds a stop with a new identity, up to the kernel's bound and not one past it", () => {
+    const r = addStop(two, 0.25);
+    expect(r?.index).toBe(2);
+    expect(r?.value).toEqual(
+      grad([
+        { index: 0, position: 0, rgba: K },
+        { index: 2, position: 0.25, rgba: { r: 64, g: 64, b: 64, a: 255 } },
+        { index: 1, position: 1, rgba: W },
+      ]),
+    );
+    const many = (n: number) =>
+      grad(Array.from({ length: n }, (_, i) => ({ index: i, position: i / n, rgba: K })));
+    expect(addStop(many(MAX_GRADIENT_STOPS - 1), 0.5)?.value).toMatchObject({
+      stops: { length: MAX_GRADIENT_STOPS },
+    });
+    expect(addStop(many(MAX_GRADIENT_STOPS), 0.5)).toBeNull();
+    expect(addStop({ kind: 'solid', rgba: K }, 0.5)).toBeNull();
+  });
+
+  it('moves a stop clamped and sorted; removes one only while more than two remain', () => {
+    expect(moveStop(two, 0, 1.5)).toEqual(
+      grad([
+        { index: 0, position: 1, rgba: K },
+        { index: 1, position: 1, rgba: W },
+      ]),
+    );
+    expect(moveStop(two, 9, 0.5)).toBe(two);
+    expect(removeStop(two, 0)).toBeNull();
+    const three = addStop(two, 0.5)?.value ?? two;
+    expect(removeStop(three, 2)).toEqual(two);
+    expect(removeStop(three, 9)).toBeNull();
+  });
+
+  it("keeps the editor's stop identities across the kernel's answer of the same value, and only then", () => {
+    // The editor added stop 2 at 0.25; the kernel answers the stops numbered in position order.
+    const sent = addStop(two, 0.25)?.value ?? two;
+    const answered = editValueOf(wireValue(sent));
+    expect(answered?.kind === 'gradient' && answered.stops.map((s) => s.index)).toEqual([0, 1, 2]);
+    const kept = keepIndices(answered, sent);
+    expect(kept?.kind === 'gradient' && kept.stops.map((s) => s.index)).toEqual([0, 2, 1]);
+    const other = editValueOf({
+      stops: [
+        { position: 0, rgba: '#000000FF' },
+        { position: 0.3, rgba: '#404040FF' },
+        { position: 1, rgba: '#FFFFFFFF' },
+      ],
+    });
+    expect(keepIndices(other, sent)).toBe(other);
   });
 });

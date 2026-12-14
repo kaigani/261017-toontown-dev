@@ -1092,3 +1092,49 @@ select:focus-visible {
   margin: 0;
   padding-left: 18px;
 }
+
+/* The colour editor's gradient bar (M7 design note 3 §4.3): the strip, and below it the stops placed by position; a
+   click on the stop row adds a stop. */
+.gradient-bar {
+  display: flex;
+  flex-direction: column;
+  margin: 6px 8px;
+}
+
+.gradient-bar-strip {
+  height: 20px;
+  border: 1px solid var(--tt-border);
+  background-color: var(--tt-surfaceAlt);
+}
+
+.gradient-bar-stops {
+  position: relative;
+  height: 16px;
+  cursor: copy;
+}
+
+.gradient-bar-stops[aria-disabled='true'] {
+  cursor: default;
+}
+
+.gradient-bar-stop {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 12px;
+  margin-left: -5px;
+  padding: 0;
+  border: 1px solid var(--tt-text);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.gradient-bar-stop[data-tt-removed='true'] {
+  opacity: 0.35;
+  border-style: dashed;
+}
+
+.gradient-bar-stop[aria-pressed='true'] {
+  outline: 2px solid var(--tt-focus);
+  outline-offset: 1px;
+}

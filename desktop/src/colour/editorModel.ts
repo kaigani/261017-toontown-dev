@@ -255,3 +255,75 @@ export function withColour(v: EditValue, stop: number | null, c: Rgba): EditValu
 export function css(c: Rgba): string {
   return `rgba(${String(c.r)}, ${String(c.g)}, ${String(c.b)}, ${String(Math.round((c.a / 255) * 1000) / 1000)})`;
 }
+
+/** The kernel's bound on a gradient's stops (`colour.swatch.set`; the colour crate's `MAX_STOPS`). */
+export const MAX_GRADIENT_STOPS = 256;
+
+/** A position as the gradient bar sets it: clamped to 0-1, to a thousandth (finer than a bar's pixel). */
+export function barPosition(t: number): number {
+  if (!Number.isFinite(t)) return 0;
+  return Math.round(Math.min(1, Math.max(0, t)) * 1000) / 1000;
+}
+
+/** The gradient's colour at `t`: the stops interpolated linearly between neighbours in position order, the first
+ *  stop's colour before it and the last's after it, as the canvas draws a gradient (docs/canvas-format.md §4.3). */
+export function colourAt(stops: readonly Stop[], t: number): Rgba {
+  const s = sortStops(stops);
+  let prev = s[0];
+  if (!prev) return { r: 0, g: 0, b: 0, a: 255 };
+  if (t <= prev.position) return prev.rgba;
+  for (const next of s.slice(1)) {
+    if (t <= next.position) {
+      const k = Math.min(1, Math.max(0, (t - prev.position) / Math.max(next.position - prev.position, 1e-6)));
+      const mix = (a: number, b: number) => Math.round(a + (b - a) * k);
+      const [a, b] = [prev.rgba, next.rgba];
+      return { r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: mix(a.a, b.a) };
+    }
+    prev = next;
+  }
+  return prev.rgba;
+}
+
+/** A stop added at `t` with the gradient's colour there, and its index (a new stable identity); `null` for a solid
+ *  or at the kernel's bound. */
+export function addStop(v: EditValue, t: number): { value: EditValue; index: number } | null {
+  if (v.kind !== 'gradient' || v.stops.length >= MAX_GRADIENT_STOPS) return null;
+  const position = barPosition(t);
+  const index = v.stops.reduce((m, s) => Math.max(m, s.index), -1) + 1;
+  const stop: Stop = { index, position, rgba: colourAt(v.stops, position) };
+  return { value: { kind: 'gradient', stops: sortStops([...v.stops, stop]) }, index };
+}
+
+/** The stop `index` moved to `t` (clamped), the list sorted again; the value itself when there is no such stop. */
+export function moveStop(v: EditValue, index: number, t: number): EditValue {
+  if (v.kind !== 'gradient' || !v.stops.some((s) => s.index === index)) return v;
+  const position = barPosition(t);
+  return {
+    kind: 'gradient',
+    stops: sortStops(v.stops.map((s) => (s.index === index ? { ...s, position } : s))),
+  };
+}
+
+/** The value without the stop `index`, or `null` when it cannot go (a gradient keeps two stops; no such stop). */
+export function removeStop(v: EditValue, index: number): EditValue | null {
+  if (v.kind !== 'gradient' || v.stops.length <= 2 || !v.stops.some((s) => s.index === index)) return null;
+  return { kind: 'gradient', stops: v.stops.filter((s) => s.index !== index) };
+}
+
+/** `next` with the stop identities of `prior` when both are the same value: the kernel answers stops numbered in
+ *  position order, and a stop added or moved in the editor keeps its identity (and stays selected) across its
+ *  commit. */
+export function keepIndices(next: EditValue | null, prior: EditValue | null): EditValue | null {
+  if (next?.kind !== 'gradient' || prior?.kind !== 'gradient' || !sameValue(next, prior)) return next;
+  const order = sortStops(prior.stops);
+  return {
+    kind: 'gradient',
+    stops: sortStops(next.stops).map((s, i) => ({ ...s, index: order[i]?.index ?? s.index })),
+  };
+}
+
+/** The CSS background of the bar: the stops in position order. */
+export function barBackground(stops: readonly Stop[]): string {
+  const s = sortStops(stops);
+  return `linear-gradient(to right, ${s.map((x) => `${css(x.rgba)} ${String(x.position * 100)}%`).join(', ')})`;
+}

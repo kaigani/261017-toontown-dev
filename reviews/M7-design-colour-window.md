@@ -166,6 +166,19 @@ the floating-window mechanism of M4 (design note "floating panels as separate wi
   - a drag away from the bar removes the stop, unless only two remain.
   The selected stop is tracked by the stable stop index (03 §1.4; design note 1 §5.5) across re-sorting. Every gesture
   changes the pending value only.
+  As built (C7.1b step 3c):
+  - The stop is fixed at the press. Click or drag is the kernel's click path (3 pixels).
+  - Each move derives the value from the value at the press, so a held drag shows what its release leaves.
+  - A stop dragged away stays drawn, marked removed, until the release, because its button holds the pointer. Buttons
+    are in index order, placed by position, so passing another stop moves no node.
+  - Escape during a drag, or a lost pointer, restores the value at the press. Escape is caught before the editor's
+    Cancel.
+  - Keys on a stop: Left and Right move it by 0.01 (Shift: 0.1). Delete removes it.
+  - Adding stops past the kernel's 256 is refused at the add row, with the reason in its tooltip.
+  - Positions are kept to a thousandth.
+  - A change back to the committed value leaves no pending edit, so it makes no step.
+  - The kernel answers stops numbered in position order. The editor keeps its own numbering when the answer is the
+    value it sent, so the selected stop stays selected across a commit.
 - **Kind switches** follow 03 §6.4 through `colour.swatch.set {kind}`. The kernel converts every style (design note 1
   §4.4). A kind switch commits the pending edit first, because it changes all styles at once.
 

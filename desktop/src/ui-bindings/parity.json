@@ -113,7 +113,8 @@
     "dialog:Export Palette",
     "dialog:Replace Uses of a Colour",
     "dialog:Missing Colours",
-    "colourEditor"
+    "colourEditor",
+    "colourEditor:gradient"
   ],
   "dom": [
     {
@@ -386,6 +387,74 @@
     {
       "id": "colourEditor.ok",
       "surface": "colourEditor",
+      "commands": [
+        "colour.editor.close"
+      ]
+    },
+    {
+      "id": "colourEditor.cancel",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.editor.close"
+      ]
+    },
+    {
+      "id": "colourEditor.deformable",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.kind",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.kind.linearGradient",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "kind": "linearGradient"
+      }
+    },
+    {
+      "id": "colourEditor.kind.radialGradient",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "kind": "radialGradient"
+      }
+    },
+    {
+      "id": "colourEditor.kind.solid",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ],
+      "params": {
+        "colourId": "col_sky",
+        "kind": "solid"
+      }
+    },
+    {
+      "id": "colourEditor.name",
+      "surface": "colourEditor:gradient",
+      "commands": [
+        "colour.swatch.set"
+      ]
+    },
+    {
+      "id": "colourEditor.ok",
+      "surface": "colourEditor:gradient",
       "commands": [
         "colour.editor.close"
       ]
@@ -12391,6 +12460,91 @@
       "id": "colourEditor.slider",
       "surface": "colourEditor",
       "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.b",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.g",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.h",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.r",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.s",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.axis.v",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.a",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.b",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.g",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.h",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.r",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.s",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.field.v",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.gradientBar.add",
+      "surface": "colourEditor:gradient",
+      "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.slider",
+      "surface": "colourEditor:gradient",
+      "reason": "typing"
+    },
+    {
+      "id": "colourEditor.stop.0",
+      "surface": "colourEditor:gradient",
+      "reason": "geometry"
+    },
+    {
+      "id": "colourEditor.stop.1",
+      "surface": "colourEditor:gradient",
+      "reason": "geometry"
     },
     {
       "id": "about.cancel",
@@ -30395,6 +30549,70 @@
       "query": "workspace.list"
     },
     {
+      "surface": "colourEditor:gradient",
+      "query": "agent.server.status"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "app.state.get"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "colour.swatch.get"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "edit.history.get"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "keymap.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "prefs.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "project.presets.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "project.recent.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "project.recovery.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "ui.statusBar.get"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "ui.theme.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "ui.tips.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "window.panel.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "window.toolbar.list"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "workspace.get"
+    },
+    {
+      "surface": "colourEditor:gradient",
+      "query": "workspace.list"
+    },
+    {
       "surface": "confirmSheet",
       "query": "agent.server.status"
     },
@@ -34032,6 +34250,24 @@
       ]
     },
     {
+      "command": "colourEditor.gradientBar",
+      "files": [
+        "desktop/src/colour/GradientBar.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.gradientBar.add",
+      "files": [
+        "desktop/src/colour/GradientBar.tsx"
+      ]
+    },
+    {
+      "command": "colourEditor.gradientBar.strip",
+      "files": [
+        "desktop/src/colour/GradientBar.tsx"
+      ]
+    },
+    {
       "command": "colourEditor.kind",
       "files": [
         "desktop/src/colour/ColourEditor.tsx"
@@ -34075,12 +34311,6 @@
     },
     {
       "command": "colourEditor.slider",
-      "files": [
-        "desktop/src/colour/ColourEditor.tsx"
-      ]
-    },
-    {
-      "command": "colourEditor.stops",
       "files": [
         "desktop/src/colour/ColourEditor.tsx"
       ]

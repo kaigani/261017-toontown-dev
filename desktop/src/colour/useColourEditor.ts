@@ -21,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { colourEditorTargetOf, type ColourEditorTarget } from '../ipc';
 import { useActions } from '../shell/actionsApi';
 import { useShell } from '../state/context';
-import { editValueOf, sameValue, wireValue, type EditValue } from './editorModel';
+import { editValueOf, keepIndices, sameValue, wireValue, type EditValue } from './editorModel';
 
 export interface EditedSwatch {
   readonly colourId: string;
@@ -120,7 +120,7 @@ export function useColourEditor(): ColourEditorApi {
     if (!sameTarget(t, st.current.target) || env.status !== 'ok') return;
     const s = swatchOf(env.result);
     if (!s) return;
-    const value = editValueOf(s.values[t.styleId]);
+    const value = keepIndices(editValueOf(s.values[t.styleId]), st.current.base);
     const swatch: EditedSwatch = {
       colourId: s.colourId,
       name: s.name,
@@ -147,7 +147,7 @@ export function useColourEditor(): ColourEditorApi {
     const still = st.current.pending === sent;
     if (env.status === 'ok') {
       const s = swatchOf(env.result);
-      const base = s ? editValueOf(s.values[t.styleId]) : st.current.base;
+      const base = s ? keepIndices(editValueOf(s.values[t.styleId]), sent) : st.current.base;
       set(still ? { base, pending: null } : { base });
     } else if (still) {
       // Refused (the message is shown by `run`): the committed value is drawn again.
@@ -239,6 +239,14 @@ export function useColourEditor(): ColourEditorApi {
   const edit = useCallback(
     (v: EditValue) => {
       if (!st.current.target) return;
+      if (sameValue(v, st.current.base)) {
+        // Back to the committed value (a stop dragged back, a cancelled gesture): no edit is left to commit, so a
+        // change that comes to nothing makes no step.
+        const shown = st.current.pending !== null || frame.current.id !== null;
+        set({ pending: null, line: null });
+        if (shown) void relayNow(null);
+        return;
+      }
       set({ pending: v, line: null });
       frame.current.value = v;
       frame.current.id ??= requestAnimationFrame(() => {
