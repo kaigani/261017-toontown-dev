@@ -16,7 +16,7 @@ if (E/'step5.json').exists():
  for k in ('Arm','Hand','Background','Both drawings','Background only'):
   out['sync '+k]=sorted(q[k]['staging']['ids'])==sorted(r['id'][len('timeline.row.'):] for r in q[k]['rows'] if r['selected']=='true')
 if (E/'step8.json').exists():
- q=get(8);out['scale']={'pointer':q['pointer'],'heldHandle':q['scaleHeld']['boneHandles'],'releasedHandle':q['scaleReleased']['boneHandles']}
+ q=get(8);out['scale']={'pointer':q['pointer'],'heldCaptureEqualsRelease':q['scaleDifference']['changedPixels']==0,'baseSceneHandleDuringHold':q['scaleHeld']['boneHandles'],'releasedHandle':q['scaleReleased']['boneHandles'],'note':'The canvas summary describes the base scene during a held preview. The held image shows the preview handle at the pointer and equals the released image.'}
 if (E/'step9.json').exists():out['fastHeldReleased']=diff('step9-fast-held.png','step9-fast-released.png')
 if (E/'step12.json').exists():
  q=get(12);out['escapeBeforeRestored']=diff('step12-escape-before.png','step12-escape-escaped.png');out['saveReopen']=diff('step12-saved-camera.png','step12-reopened-camera.png');out['mixedDeleteRestores']=q['beforeDelete']==q['undoRestored']
