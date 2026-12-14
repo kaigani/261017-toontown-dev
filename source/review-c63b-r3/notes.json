@@ -1,7 +1,7 @@
 {
  "1":"DONE - Repeated the six-field rectangle, Hand at 60 degrees, hidden bones, Grabber, zoom 0.25 and selected outline. Independent measurements at the same ten edge columns are recorded.",
  "2":"DONE - C63B-R3L-01: at zoom 0.5 the view has 10 paper pixels and the export 8 more than three pixels inside the independently deformed boundary. No grey pixel beyond the outer tolerance. Maximum view paper distance 3.67 pixels.",
- "3":"DONE - At zoom 1 checked every visible interior pixel beyond three pixels from the independently deformed boundary, at rest and 60 degrees. Repeated with alpha 128 at rest and 30 degrees.",
+ "3":"DONE - Rest interiors are uniform: opaque RGB 147 and alpha-128 RGB 201, zero difference. Bent opaque and translucent cases retain boundary-local gaps (C63B-R3L-01); 225 and 53 visible paper pixels beyond the three-pixel boundary band. No internal grid lattice observed.",
  "4":"DONE - Held Hand body drag through about 30 degrees with Bob selected, outline and box shown. Recorded held geometry and exact pixel comparison after release.",
  "5":"DONE - Real Bone setup clicks on Arm and Hand sync rows, current element and Properties. Select clicks Background, adds Bob by extend click and toggles Bob out again; staging and rows are read after each.",
  "6":"DONE - Manipulator click Arm and extend-click Hand, then empty click. Selected/current rows and Properties contents are recorded for both states.",
