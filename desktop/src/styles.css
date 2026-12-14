@@ -1138,3 +1138,32 @@ select:focus-visible {
   outline: 2px solid var(--tt-focus);
   outline-offset: 1px;
 }
+
+/* The colour chooser (M7 design note 3 §4.4): a field's chip, and the popover under it. */
+.colour-chooser {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.colour-chooser-chip {
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--tt-border);
+}
+
+.colour-chooser-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  padding: 8px;
+  background: var(--tt-surface);
+  border: 1px solid var(--tt-border);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+}

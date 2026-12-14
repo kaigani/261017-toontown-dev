@@ -189,6 +189,20 @@ Every colour field uses it: preferences colours, onion-skin colours, scene backg
 bone colour. It opens as a popover of the field. It holds a draft and sends the field's own command once, at OK or
 when it closes. It previews nothing in the document; the field shows the draft.
 
+As built (C7.1b step 3d):
+- The editor's controls are one component, `ColourPickers`, shared by the editor and the chooser.
+- The chooser is a chip, `<field>.chooser` or the field itself. It hands its field one colour: at OK, or at a close by
+  a press outside, when the draft differs. Cancel and Escape hand nothing, and Escape closes only the chooser, not a
+  dialog around it.
+- Staged fields keep their text and get the chip beside it; the chooser fills the text, and the dialog's OK sends it.
+  These are the preference colours (the onion-skin tints and the element marker defaults among them), Element Colours,
+  and the Marker and Background Colour dialogs.
+- The bone colour sends at once: the chooser replaces the operating system's colour input under the same id and sends
+  one `anim.skeleton.set` (ruling F-132 item 3 still holds; its three tests now drive the chooser).
+- A field without alpha shows no Alpha and gets `#RRGGBB`.
+- The scene background has no field in the window yet. Its command, `storyline.scene.set`, is the storyline view's,
+  and its field takes the chooser when that view is built.
+
 ### 4.5 Texture properties
 
 `TextureProperties.tsx` (03 §6.6) is a dialog with: Name; Width and Height (read-only); Tile; Deformable by bones; the

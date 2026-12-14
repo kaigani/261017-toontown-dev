@@ -9,6 +9,7 @@
 //   (`anim.skeleton.set`), and Copy Rest Pose to Current Frame / to All Keyframes (`anim.skeleton.restPose.apply`).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { ColourChooserButton } from '../colour/ColourChooser';
 import type { Envelope } from '../ipc';
 import { useActions } from '../shell/actionsApi';
 import type { CommandRef } from '../shell/availability';
@@ -262,13 +263,11 @@ export function BoneFields({ boneId, frame }: { boneId: string; frame: number })
 }
 
 /** `#RRGGBB` of a `#RRGGBBAA` (the colour input's form). */
-const rgbOf = (c: string | null) => (c ?? '#7FA3C8FF').slice(0, 7).toLowerCase();
-
-/** The Bone colour swatch (ruling F-132 item 3, C63B-R1B-01; 01 lines 494-495: "A multi-step interaction ... is
- *  recorded as one step"). The picker's changes while it is open are a draft the swatch shows; the visit's end, the
- *  native `change` when the picker closes or the swatch losing focus, sends one `anim.skeleton.set` with the colour the
- *  swatch holds, unless it is the colour already set or already sent. The draft stays until the skeleton is read again
- *  with another colour, or the command is refused. */
+/** The Bone colour chip (ruling F-132 item 3, C63B-R1B-01; 01 lines 494-495: "A multi-step interaction ... is recorded
+ *  as one step"), the colour chooser's field (M7 design note 3 §4.4). The chooser's changes while it is open are its
+ *  draft; its OK, or its close by a press outside, sends one `anim.skeleton.set` with the draft, unless it is the colour
+ *  the chip shows; Cancel and Escape send nothing. The chip shows the colour sent until the skeleton is read again with
+ *  another colour, or the command is refused. */
 function BoneColourField(props: {
   colour: string | null;
   disabled: boolean;
@@ -277,52 +276,23 @@ function BoneColourField(props: {
   onCommit: (rgb: string) => Promise<Envelope | null>;
 }) {
   const { colour, disabled, id, command, onCommit } = props;
-  const current = rgbOf(colour);
-  // The draft and what was sent hold the colour read when they were made: a new read with another colour ends both.
-  const [draft, setDraft] = useState<{ base: string; value: string } | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const sentRef = useRef<{ base: string; value: string } | null>(null);
-  const latest = useRef({ current, onCommit });
-  useEffect(() => {
-    latest.current = { current, onCommit };
-  });
-  const commit = useCallback(() => {
-    const el = input.current;
-    if (!el) return;
-    const v = el.value.toLowerCase();
-    const { current: now, onCommit: send } = latest.current;
-    const sent = sentRef.current;
-    if (v === now || (sent?.base === now && sent.value === v)) return;
-    sentRef.current = { base: now, value: v };
-    void send(v.toUpperCase()).then((env) => {
-      if (env?.status !== 'ok') {
-        sentRef.current = null;
-        setDraft(null);
-      }
-    });
-  }, []);
-  useEffect(() => {
-    const el = input.current;
-    if (!el) return;
-    el.addEventListener('change', commit);
-    return () => {
-      el.removeEventListener('change', commit);
-    };
-  }, [commit]);
+  const current = (colour ?? '#7FA3C8FF').slice(0, 7).toUpperCase();
+  // The colour sent holds the colour read when it was sent: a new read with another colour ends it.
+  const [sent, setSent] = useState<{ base: string; value: string } | null>(null);
   return (
-    <input
-      ref={input}
-      type="color"
-      aria-label="Bone colour"
-      value={draft?.base === current ? draft.value : current}
+    <ColourChooserButton
+      id={id}
+      value={sent?.base === current ? sent.value : current}
+      alpha={false}
+      label="Bone colour"
       disabled={disabled}
-      data-tt-role="field"
-      data-tt-id={id}
-      data-tt-command={command}
-      onChange={(e) => {
-        setDraft({ base: current, value: e.currentTarget.value.toLowerCase() });
+      command={command}
+      onPick={(v) => {
+        setSent({ base: current, value: v });
+        void onCommit(v).then((env) => {
+          if (env?.status !== 'ok') setSent(null);
+        });
       }}
-      onBlur={commit}
     />
   );
 }

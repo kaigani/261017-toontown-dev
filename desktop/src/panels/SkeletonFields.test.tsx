@@ -277,54 +277,78 @@ describe('the skeleton page (05 §13.6)', () => {
     });
   });
 
-  // Ruling F-132 item 3 (C63B-R1B-01; 01 lines 494-495): one visit to the picker is one step. Its changes while open
-  // (input events, as the picker's hex typing and dragging give) send nothing; the picker's close (change) sends one
-  // command with the last colour; a blur afterwards sends nothing more.
-  it('one visit to the Bone colour picker sends one anim.skeleton.set, with the last colour', async () => {
-    const h = await page('el_rig');
-    const swatch = await waitFor(() => {
-      const s = el('properties.skeleton.boneColour', HTMLInputElement);
+  // Ruling F-132 item 3 (C63B-R1B-01; 01 lines 494-495): one visit to the picker is one step. Since M7 C7.1b the picker
+  // is the colour chooser (design note 3 §4.4): its changes while open are its draft and send nothing; its OK, or its
+  // close by a press outside, sends one command with the last colour; Cancel and Escape send nothing.
+  const chooser = async () => {
+    const chip = await waitFor(() => {
+      const s = el('properties.skeleton.boneColour', HTMLButtonElement);
       if (s.disabled) throw new Error('disabled');
       return s;
     });
-    swatch.focus();
-    for (const v of ['#f00000', '#ff0000', '#ff00aa', '#0ff000', '#ff0000']) {
-      fireEvent.input(swatch, { target: { value: v } });
-    }
-    expect(swatch.value).toBe('#ff0000');
+    fireEvent.click(chip);
+    return chip;
+  };
+  const component = (axis: string, value: number) => {
+    const f = el(`colourChooser.field.${axis}`, HTMLElement);
+    const input = f instanceof HTMLInputElement ? f : f.querySelector('input');
+    if (!input) throw new Error(`no field ${axis}`);
+    fireEvent.change(input, { target: { value: String(value) } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+  };
+
+  it('one visit to the Bone colour chooser sends one anim.skeleton.set, with the last colour', async () => {
+    const h = await page('el_rig');
+    await chooser();
+    for (const [axis, v] of [
+      ['r', 240],
+      ['r', 255],
+      ['g', 0],
+      ['b', 170],
+      ['b', 0],
+    ] as const)
+      component(axis, v);
     expect(sent(h, 'anim.skeleton.set')).toEqual([]);
-    fireEvent.change(swatch, { target: { value: '#ff0000' } });
-    fireEvent.blur(swatch);
+    // A field without alpha shows none.
+    expect(document.querySelector('[data-tt-id="colourChooser.field.a"]')).toBeNull();
+    fireEvent.click(el('colourChooser.ok', HTMLButtonElement));
     await waitFor(() => {
       expect(sent(h, 'anim.skeleton.set')).toEqual([{ skeletonId: 'el_rig', boneColour: '#FF0000' }]);
     });
+    expect(document.querySelector('[data-tt-id="colourChooser"]')).toBeNull();
+    // The chip shows the colour sent.
+    expect(el('properties.skeleton.boneColour', HTMLButtonElement).title).toBe('Bone colour: #FF0000');
   });
 
-  it('a visit that ends on the colour already set sends nothing; a blur alone ends a visit', async () => {
+  it('a visit that ends on the colour already set, Cancel or Escape sends nothing; a press outside sends the draft', async () => {
     const h2 = await page('el_rig');
-    const s2 = await waitFor(() => {
-      const s = el('properties.skeleton.boneColour', HTMLInputElement);
-      if (s.disabled) throw new Error('disabled');
-      return s;
-    });
-    fireEvent.input(s2, { target: { value: '#123456' } });
-    fireEvent.input(s2, { target: { value: '#7fa3c8' } });
-    fireEvent.blur(s2);
-    fireEvent.input(s2, { target: { value: '#00ff00' } });
-    fireEvent.blur(s2);
+    await chooser();
+    component('g', 0);
+    component('g', 163);
+    fireEvent.click(el('colourChooser.ok', HTMLButtonElement));
+    await chooser();
+    component('g', 0);
+    fireEvent.click(el('colourChooser.cancel', HTMLButtonElement));
+    await chooser();
+    component('g', 0);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('[data-tt-id="colourChooser"]')).toBeNull();
+    expect(sent(h2, 'anim.skeleton.set')).toEqual([]);
+    await chooser();
+    component('g', 255);
+    fireEvent.pointerDown(document.body);
     await waitFor(() => {
-      expect(sent(h2, 'anim.skeleton.set')).toEqual([{ skeletonId: 'el_rig', boneColour: '#00FF00' }]);
+      expect(sent(h2, 'anim.skeleton.set')).toEqual([{ skeletonId: 'el_rig', boneColour: '#7FFFC8' }]);
     });
   });
 
   it('sends the chosen bone colour, upper-case', async () => {
     const h = await page('el_rig');
-    await waitFor(() => {
-      expect(el('properties.skeleton.boneColour', HTMLInputElement).disabled).toBe(false);
-    });
-    fireEvent.change(el('properties.skeleton.boneColour', HTMLInputElement), {
-      target: { value: '#12ab9f' },
-    });
+    await chooser();
+    component('r', 0x12);
+    component('g', 0xab);
+    component('b', 0x9f);
+    fireEvent.click(el('colourChooser.ok', HTMLButtonElement));
     await waitFor(() => {
       expect(sent(h, 'anim.skeleton.set')).toContainEqual({ skeletonId: 'el_rig', boneColour: '#12AB9F' });
     });

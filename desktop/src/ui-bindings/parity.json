@@ -12557,6 +12557,11 @@
       "reason": "dismiss"
     },
     {
+      "id": "timelineBackgroundColour.chooser",
+      "surface": "dialog:Background Colour",
+      "reason": "disclose"
+    },
+    {
       "id": "timelineBackgroundColour.value",
       "surface": "dialog:Background Colour",
       "reason": "typing"
@@ -12955,6 +12960,11 @@
       "id": "timelineMarkerColour.cancel",
       "surface": "dialog:Marker Colour",
       "reason": "dismiss"
+    },
+    {
+      "id": "timelineMarkerColour.chooser",
+      "surface": "dialog:Marker Colour",
+      "reason": "disclose"
     },
     {
       "id": "timelineMarkerColour.value",
@@ -34220,15 +34230,27 @@
       ]
     },
     {
-      "command": "colourEditor.area",
+      "command": "colourChooser.cancel",
       "files": [
-        "desktop/src/colour/ColourEditor.tsx"
+        "desktop/src/colour/ColourChooser.tsx"
       ]
     },
     {
-      "command": "colourEditor.axis",
+      "command": "colourChooser.newChip",
       "files": [
-        "desktop/src/colour/ColourEditor.tsx"
+        "desktop/src/colour/ColourChooser.tsx"
+      ]
+    },
+    {
+      "command": "colourChooser.ok",
+      "files": [
+        "desktop/src/colour/ColourChooser.tsx"
+      ]
+    },
+    {
+      "command": "colourChooser.previousChip",
+      "files": [
+        "desktop/src/colour/ColourChooser.tsx"
       ]
     },
     {
@@ -34239,12 +34261,6 @@
     },
     {
       "command": "colourEditor.deformable",
-      "files": [
-        "desktop/src/colour/ColourEditor.tsx"
-      ]
-    },
-    {
-      "command": "colourEditor.field.a",
       "files": [
         "desktop/src/colour/ColourEditor.tsx"
       ]
@@ -34280,12 +34296,6 @@
       ]
     },
     {
-      "command": "colourEditor.model",
-      "files": [
-        "desktop/src/colour/ColourEditor.tsx"
-      ]
-    },
-    {
       "command": "colourEditor.name",
       "files": [
         "desktop/src/colour/ColourEditor.tsx"
@@ -34305,12 +34315,6 @@
     },
     {
       "command": "colourEditor.previousChip",
-      "files": [
-        "desktop/src/colour/ColourEditor.tsx"
-      ]
-    },
-    {
-      "command": "colourEditor.slider",
       "files": [
         "desktop/src/colour/ColourEditor.tsx"
       ]
@@ -37557,7 +37561,19 @@
       ]
     },
     {
+      "command": "timelineColours.background.chooser",
+      "files": [
+        "desktop/src/timeline/dialogs.tsx"
+      ]
+    },
+    {
       "command": "timelineColours.marker",
+      "files": [
+        "desktop/src/timeline/dialogs.tsx"
+      ]
+    },
+    {
+      "command": "timelineColours.marker.chooser",
       "files": [
         "desktop/src/timeline/dialogs.tsx"
       ]

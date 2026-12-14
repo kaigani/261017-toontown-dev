@@ -3,6 +3,7 @@
 // and nothing is sent. Every choice of every dialog is a D-44 row.
 import { useEffect, useRef, useState } from 'react';
 
+import { ColourChooserButton } from '../colour/ColourChooser';
 import { Dialog } from '../shell/dialogs';
 import { NumericField } from '../shell/NumericField';
 import { FieldRefusal as Refusal } from '../shell/FieldRefusal';
@@ -89,6 +90,8 @@ export function TextDialog(props: {
   initial: string;
   command: string;
   multiline?: boolean;
+  /** A colour field: the colour chooser beside it fills the text (M7 design note 3 §4.4). */
+  colour?: boolean;
   submit: (t: string) => Promise<string | null>;
   onDone: (t: string | null) => void;
 }) {
@@ -142,6 +145,15 @@ export function TextDialog(props: {
           />
         )}
       </label>
+      {props.colour && (
+        <ColourChooserButton
+          id={`${props.id}.chooser`}
+          value={text.trim()}
+          alpha={false}
+          label={props.label}
+          onPick={setText}
+        />
+      )}
       <Refusal id={props.id} text={typed.refusal} />
     </Dialog>
   );
@@ -289,6 +301,13 @@ export function ColoursDialog(props: {
           }}
         />
       </label>
+      <ColourChooserButton
+        id="timelineColours.marker.chooser"
+        value={marker.trim()}
+        alpha={false}
+        label="Marker colour"
+        onPick={setMarker}
+      />
       <label>
         Background colour{' '}
         <input
@@ -301,6 +320,13 @@ export function ColoursDialog(props: {
           }}
         />
       </label>
+      <ColourChooserButton
+        id="timelineColours.background.chooser"
+        value={background.trim()}
+        alpha={false}
+        label="Background colour"
+        onPick={setBackground}
+      />
       <Refusal id="timelineColours" text={typed.refusal} />
     </Dialog>
   );

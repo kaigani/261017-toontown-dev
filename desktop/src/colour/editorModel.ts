@@ -327,3 +327,9 @@ export function barBackground(stops: readonly Stop[]): string {
   const s = sortStops(stops);
   return `linear-gradient(to right, ${s.map((x) => `${css(x.rgba)} ${String(x.position * 100)}%`).join(', ')})`;
 }
+
+/** The field's text as the chooser hands it: `#RRGGBBAA`, or `#RRGGBB` for a field without alpha. */
+export function chooserText(c: Rgba, alpha: boolean): string {
+  const hex = toHex(c);
+  return alpha ? hex : hex.slice(0, 7);
+}

@@ -484,11 +484,6 @@ COVERAGE: dict[str, dict] = {
                         ("restPoseFrame", "Copy Rest Pose to Current Frame"),
                         ("restPoseAll", "Copy Rest Pose to All Keyframes"))},
     "properties.skeleton.vectorQuality*": {"rows": ["Properties › Skeleton page Vector quality"]},
-    "properties.skeleton.boneColour": {"reason": "a colour input: the choice is made in the operating system's colour "
-                                                 "chooser, which the table's real input does not drive; Vitest "
-                                                 "(SkeletonFields.test.tsx) checks the field sends anim.skeleton.set "
-                                                 "with the colour, and the manual script (C6.3b-bones-and-skin.md step "
-                                                 "7) the chooser"},
     **{f"properties.skeleton.{f}": {"reason": "the peg page's own field, rendered on the skeleton page by the same "
                                               "component (05 §13.1: the skeleton transforms like a peg); its rows are "
                                               "the Peg page's"}

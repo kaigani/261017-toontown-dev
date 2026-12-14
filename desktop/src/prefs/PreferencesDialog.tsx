@@ -4,6 +4,7 @@
 // executor refuses keeps the window open and focuses the field. Theme and colour changes preview live (01 §13.8).
 import { useMemo, useRef, useState } from 'react';
 
+import { ColourChooserButton } from '../colour/ColourChooser';
 import { COMMAND_INDEX } from '../ipc/generated/commands';
 import { isMac, nativeNotation, sequenceOf } from '../keys/sequence';
 import { Dialog } from '../shell/dialogs';
@@ -375,6 +376,31 @@ function PrefField({
               {k}
             </label>
           ))}
+        </span>
+      );
+      break;
+    case 'colour':
+      // The text as typed (#RRGGBBAA), and the colour chooser beside it (M7 design note 3 §4.4), which fills the staged
+      // value; the dialog's OK sends it as any other field.
+      input = (
+        <span className="pref-colour">
+          <input
+            {...common}
+            ref={register}
+            value={typeof value === 'string' ? value : ''}
+            onChange={(e) => {
+              onChange(e.target.value);
+            }}
+          />
+          <ColourChooserButton
+            id={`${id}.chooser`}
+            value={typeof value === 'string' ? value : ''}
+            alpha
+            label={pref.key}
+            onPick={(text) => {
+              onChange(text);
+            }}
+          />
         </span>
       );
       break;

@@ -65,6 +65,7 @@ function textDialog(
   options: {
     initial?: string;
     multiline?: boolean;
+    colour?: boolean;
   },
   complete: (t: string) => CompletedRef,
   submit: SubmitTyped,
@@ -78,6 +79,7 @@ function textDialog(
         initial={options.initial ?? ''}
         command={command}
         {...(options.multiline ? { multiline: true } : {})}
+        {...(options.colour ? { colour: true } : {})}
         submit={(t) => submit(complete(t))}
         onDone={() => {
           close(null);
@@ -170,7 +172,7 @@ export function openTimelineDialog(
         'Colour (#RRGGBB; empty reverts to the default)',
         'element.colour.set',
         // The element's own colour, or empty while it shows the default (OK without typing keeps either).
-        { initial: shown?.ownMarkerColour ?? '' },
+        { initial: shown?.ownMarkerColour ?? '', colour: true },
         colour('marker'),
         submit,
       );
@@ -182,7 +184,7 @@ export function openTimelineDialog(
         'Background Colour',
         'Colour (#RRGGBB; empty reverts to the default)',
         'element.colour.set',
-        { initial: shown?.backgroundColour ?? '' },
+        { initial: shown?.backgroundColour ?? '', colour: true },
         colour('background'),
         submit,
       );
