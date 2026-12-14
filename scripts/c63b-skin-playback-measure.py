@@ -1,12 +1,18 @@
 """M6 C6.3b: skinned playback in the Camera view (design note 13 §8; plan §12; rulings D-33, F-39, F-96).
 
 Usage: python scripts/c63b-skin-playback-measure.py <toontown binary> <out dir> [--bounds workstation|ci] [--seconds N]
+       [--filled] [--quality medium|highest]
 
 Launches the product with `--canvas-metrics` and, over attached mode, builds C6.3a's receipt character
 (`crates/executor/examples/c63_budgets.rs`): a pencil line of 480 points (about 10,000 skin vertices) on a drawing
 element in a skeleton of 30 freestanding bones along it, posed in a 48-frame cycle (every bone keyed at frames 1, 13,
 25, 37 and 48, a travelling wave). The skin's payload is loaded once (its job ends before the measurement). Then the
 scene plays at 24 fps, looping frames 1 to 48, for N seconds (default 15: more than the canvas's 300-frame rings at 24 fps, so they hold playback frames only) in the Camera view, the active view.
+
+`--filled` (ruling F-140 item 3, a target, F-96): the skin is instead the filled receipt of
+`crates/executor/examples/c63b_filled_budgets.rs`, a closed pencil band of 2 x 240 points along the same centre line,
+80 units thick, painted inside (its fill cut by the skin's fill grid, design note 12 §13), at `--quality` (default
+medium); the same 30 bones and wave.
 
 Each frame's work is the canvas's own measurement (desktop/src/canvas/metrics.ts): from the frame callback's start to
 its end, which includes the scene answer applied and the skin deformed on the CPU (`Σ w_i · D_i · p`, design note 13
@@ -55,6 +61,7 @@ BOUNDS = {
 }
 VIEW = "cameraView"
 LINE = 480
+SIDE = 240
 BONES = 30
 KEYS = (1, 13, 25, 37, 48)
 
@@ -63,7 +70,7 @@ async def summary(session) -> dict:
     return await cam.canvas_summary(session, VIEW)
 
 
-async def measure(url, token, run, record: dict, seconds: float) -> None:
+async def measure(url, token, run, record: dict, seconds: float, filled: bool = False, quality: str = "medium") -> None:
     from contextlib import AsyncExitStack
 
     async with AsyncExitStack() as stack:
@@ -102,14 +109,29 @@ async def measure(url, token, run, record: dict, seconds: float) -> None:
         await cmd("project.create", {"name": "SkinPlayback", "onUnsaved": "fail"})
         el = (await cmd("element.create", {"type": "drawing", "name": "Skin"}))["elementIds"][0]
         await cmd("element.drawing.create", {"elementId": el, "name": "1", "exposeFrom": 1, "exposeTo": 48})
-        points = [{"x": -300.0 + 600.0 * (i / (LINE - 1)), "y": 80.0 * math.sin(23.0 * i / (LINE - 1))}
-                  for i in range(LINE)]
-        await cmd("draw.stroke.add", {"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": False,
-                                      "thickness": 8,
-                                      # Black, the default palette's second swatch: the first (a new project's current colour) is
-                                      # transparent, so the line would be drawn unseen.
-                                      "colourId": 'palette:"Default"/swatch:"Colour 2"'})
+        if filled:
+            def centre(t: float) -> tuple:
+                return -300.0 + 600.0 * t, 80.0 * math.sin(23.0 * t)
+            top_ = [centre(i / (SIDE - 1)) for i in range(SIDE)]
+            points = ([{"x": x, "y": y + 40.0} for x, y in top_]
+                      + [{"x": x, "y": y - 40.0} for x, y in reversed(top_)])
+            made = await cmd("draw.stroke.add", {"elementId": el, "frame": 1, "kind": "pencil", "points": points,
+                                                 "closed": True, "fit": False, "thickness": 2,
+                                                 "colourId": 'palette:"Default"/swatch:"Colour 2"'})
+            x, y = centre(0.5)
+            await cmd("colour.paint.apply", {"drawingId": made["drawingId"], "points": [{"x": x, "y": y}],
+                                             "colourId": 'palette:"Default"/swatch:"Colour 14"'})
+        else:
+            points = [{"x": -300.0 + 600.0 * (i / (LINE - 1)), "y": 80.0 * math.sin(23.0 * i / (LINE - 1))}
+                      for i in range(LINE)]
+            await cmd("draw.stroke.add", {"elementId": el, "frame": 1, "kind": "pencil", "points": points, "fit": False,
+                                          "thickness": 8,
+                                          # Black, the default palette's second swatch: the first (a new project's
+                                          # current colour) is transparent, so the line would be drawn unseen.
+                                          "colourId": 'palette:"Default"/swatch:"Colour 2"'})
         sk = (await cmd("anim.skeleton.create", {"name": "Body", "skinIds": [el]}))["skeletonId"]
+        if filled:
+            await cmd("anim.skeleton.set", {"skeletonId": sk, "vectorQuality": quality})
         bones = []
         for i in range(BONES):
             x = -3.0 + 0.2 * i
@@ -151,7 +173,8 @@ async def measure(url, token, run, record: dict, seconds: float) -> None:
         record["playedMs"] = round((time.monotonic() - t0) * 1000, 1)
         await cmd("playback.stop", {})
         record["playback"] = top.phase(m, "idleWork", "frameIntervals")
-        record["skin"] = {"line": LINE, "bones": BONES, "keys": list(KEYS)}
+        record["skin"] = ({"filledBand": 2 * SIDE, "quality": quality, "bones": BONES, "keys": list(KEYS)} if filled
+                          else {"line": LINE, "bones": BONES, "keys": list(KEYS)})
 
 
 def assess(record: dict, bounds: dict, run) -> None:
@@ -182,6 +205,8 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--bounds", choices=["workstation", "ci"], default="ci")
     ap.add_argument("--seconds", type=float, default=15.0)
+    ap.add_argument("--filled", action="store_true")
+    ap.add_argument("--quality", choices=["medium", "highest"], default="medium")
     a = ap.parse_args()
     out = Path(a.out)
     if os.environ.get("TT_CORES"):
@@ -203,7 +228,7 @@ def main() -> int:
         e2e.APP_PID["pid"] = proc.pid
         try:
             d = e2e.wait_discovery(discovery, proc)
-            asyncio.run(measure(d["endpoint"], d["token"], run, record, a.seconds))
+            asyncio.run(measure(d["endpoint"], d["token"], run, record, a.seconds, a.filled, a.quality))
         finally:
             e2e.stop(proc)
         assess(record, BOUNDS[a.bounds], run)

@@ -54,6 +54,13 @@ test. Reported beside it: the colour difference with the line's band included (`
 run judged that figure and failed every bend on the line alone, 34 to 49 levels, as C6.3b's reported opaque bends did,
 43 to 51).
 
+No seams (ruling F-140 item 2): the vector skins' fills are cut by the skin's fill grid (design note 12 §13; 25
+drawing units a cell at medium, 6.25 at highest, so its lines cross every part of the skin). In each `vector` and
+`translucent` case, every pixel judged for colour above (inside both masks, outside the edge and line bands) has its
+image's own fill colour within the colour tolerance, in the view and in the kernel's export alike (`seams`,
+`seamPass`): an opaque fill has no paper pixel along a grid line, a translucent one has one colour across them, at rest,
+bent and stretched.
+
 The outline case (ruling F-126; canvas-format §19.7), on the `vector` skin at each quality and pose: the skin is
 selected with "Show outline on selection" (`drawAid.selectionDisplay.set`, box highlighting on), captured once the
 deformed outline is resident (the summary's drawings name one `#outline:` entry; the previous case's was dropped when
@@ -277,8 +284,10 @@ def compare(view_png: bytes, kernel_png: bytes, lines: bool = False) -> dict:
         # compressed below a pixel near the joint, where the two rasterisers cover it differently. Colour is judged
         # outside the 2-pixel band around the kernel's skin edge and either image's line; the line itself is judged on
         # position, as the coverage is: every line pixel of either image within 2 pixels of one of the other's.
-        kl = line_mask(kw, kh, krows, fill_colour(kw, kh, krows, km, dist), kbg)
-        vl = line_mask(vw, vh, vrows, fill_colour(vw, vh, vrows, vm, edge_distance(vm)), vbg)
+        kfill = fill_colour(kw, kh, krows, km, dist)
+        vfill = fill_colour(vw, vh, vrows, vm, edge_distance(vm))
+        kl = line_mask(kw, kh, krows, kfill, kbg)
+        vl = line_mask(vw, vh, vrows, vfill, vbg)
         kpts = [(x, y) for y in range(kh) for x in range(kw) if kl[y][x]]
         vpts = [(x, y) for y in range(kh) for x in range(kw) if vl[y][x]]
         far = 10 ** 6
@@ -291,6 +300,20 @@ def compare(view_png: bytes, kernel_png: bytes, lines: bool = False) -> dict:
                     "colourOver8": sum(1 for x, y in judged if cdiff(x, y) > 8), "colourJudgedPixels": len(judged),
                     "linePixels": {"view": len(vpts), "kernel": len(kpts)}, "lineWorstPx": line_worst,
                     "linePass": bool(kpts) and bool(vpts) and line_worst <= TOLERANCE_PX})
+
+        # F-140 item 2: the fill grid's cells never show. Every judged pixel (inside the skin, outside the edge and
+        # line bands; the grid's lines cross all of it) has the image's own fill colour within the colour tolerance,
+        # in the view and in the kernel's export alike: no paper along a grid line in an opaque fill, one colour
+        # across them in a translucent one.
+        def off_fill(rows: list[bytes], fill: tuple) -> list[int]:
+            return [max(abs(rows[y][4 * x + c] - fill[c]) for c in range(3)) for x, y in judged]
+
+        voff, koff = off_fill(vrows, vfill), off_fill(krows, kfill)
+        out["seams"] = {"view": {"fill": list(vfill), "maxDiff": max(voff, default=0),
+                                 "over": sum(1 for d in voff if d > COLOUR_TOLERANCE)},
+                        "kernel": {"fill": list(kfill), "maxDiff": max(koff, default=0),
+                                   "over": sum(1 for d in koff if d > COLOUR_TOLERANCE)}}
+        out["seamPass"] = bool(judged) and out["seams"]["view"]["over"] == 0 and out["seams"]["kernel"]["over"] == 0
     return out
 
 
@@ -609,7 +632,8 @@ async def run(app: str, project: str, fixture: dict, out: Path, backend: str) ->
                             # F-125: colour judged too, outside the edge band (the skin's edge and its pencil line);
                             # the line judged on position.
                             result["colourPass"] = result["colourMaxDiff"] <= COLOUR_TOLERANCE
-                            result["pass"] = result["pass"] and result["colourPass"] and result["linePass"]
+                            result["pass"] = (result["pass"] and result["colourPass"] and result["linePass"]
+                                              and result["seamPass"])
                         cases.append({"backend": backend, "skin": kind, "quality": quality, "pose": pose, "clip": clip,
                                       **result})
                         print(json.dumps(cases[-1]), flush=True)

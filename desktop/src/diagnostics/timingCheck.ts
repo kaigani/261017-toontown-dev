@@ -723,11 +723,12 @@ export async function maybeRunTimingCheck(host: HostApi): Promise<boolean> {
       for (const [command, params] of c.setup?.(ids) ?? []) await run(command, params);
       if (!sheetCase) await run('timeline.view.set', { zoomLevel: ZOOM, firstFrame: 1 });
       // The panel shows the view and the rows (a wait for a state; the bound guards a hang). The sheet: its grid has
-      // drawn the document's present revision and Bob's header is shown.
+      // drawn the document's present revision and Bob's header is shown. The bound is 20 s: on the macOS runner the
+      // sheet's first case once found no grid after 5 s (run 49178353744), the panel opened for the first time.
       const rev = sheetCase
         ? (((await run('doc.state.get', {}))['documentRev'] as number | undefined) ?? 0)
         : 0;
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 400; i++) {
         if (sheetCase) {
           const grid = el('xsheet.grid');
           if (Number(grid?.dataset['ttValue'] ?? -1) >= rev && el(`xsheet.header.${ids['Bob'] ?? ''}`)) break;
