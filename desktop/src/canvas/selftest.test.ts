@@ -25,6 +25,7 @@ function fakeRenderer(
       held.delete(id);
     },
     setColours: () => undefined,
+    setGradientStops: () => undefined,
     setAntialias: () => undefined,
     setSmoothOverlays: () => undefined,
     frame() {

@@ -78,6 +78,11 @@ export interface Renderer extends ResidentSink {
   readonly kind: BackendKind;
   /** Solid colour values from the scene (06 §6.3): slots of these ids take the new value without geometry. */
   setColours(colours: Record<string, [number, number, number, number]>): void;
+  /** The colour editor's gradient previews (M7 design note 3 §4.2): colour id → stops (position, RGBA), drawn in
+   *  place of the stops of that colour's gradient records; an empty map draws every record's own. */
+  setGradientStops(
+    stops: ReadonlyMap<string, readonly (readonly [number, [number, number, number, number]])[]>,
+  ): void;
   /** Draws one frame. */
   frame(input: FrameInput): void;
   /** `display.antiAliasing` (01 §7.2, 06 §6.9; live): multisampled drawing layers on or off. */

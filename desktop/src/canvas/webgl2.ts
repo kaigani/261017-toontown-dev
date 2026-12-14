@@ -9,6 +9,15 @@
 
 import { drawFrame, entryToView, mappedEntry, type LayerOps } from './layers';
 import { VERTEX_LEN, type DecodedDrawing, type Rgba as FormatRgba } from './format';
+import {
+  packPreviews as packPreviewsOf,
+  NO_STOPS,
+  packStops,
+  recordColour,
+  showStops,
+  slotValueOf,
+  type PackedStops,
+} from './gradientStops';
 import { compose, IDENTITY, type Affine, type AnchorTris, type ViewTris } from './geometry';
 import { BackendUnavailable, type BackendStats, type FrameInput, type Renderer } from './renderer';
 import { entryMatrix, residentKey, type SceneEntry } from './scene';
@@ -145,6 +154,9 @@ interface GpuMesh {
   stopPos: Float32Array;
   stopCol: Float32Array;
   stopCount: number;
+  /** A gradient's colour (its first vertex's slot), else null; its own stops (the preview's when one applies). */
+  colourId: string | null;
+  own: PackedStops;
   /** 0 for a skin's rigid gradient (its unit map reads the deformed point), else 1. */
   gradRest: number;
   /** A skin's solid record or rigid gradient (design note 12 §10; ruling F-125): drawn once per sample, its union, by a
@@ -160,6 +172,8 @@ interface GpuDrawing {
   slotIds: string[];
   slotKinds: string[];
   slotValues: Uint8Array;
+  /** The slot values as uploaded (a gradient slot's own first stop). */
+  slotOwn: Uint8Array;
   bytes: number;
 }
 
@@ -400,6 +414,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   } | null = null;
   const drawings = new Map<string, GpuDrawing>();
   let colours: Record<string, FormatRgba> = {};
+  let gradients: ReadonlyMap<string, PackedStops> = new Map();
   const counters = { drawn: 0, staticRedraws: 0, staticReuses: 0 };
   let lastError: string | null = null;
   let errorReadAt = -Infinity;
@@ -419,7 +434,7 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
   const applyColours = (d: GpuDrawing) => {
     let changed = false;
     for (const [i, id] of d.slotIds.entries()) {
-      const c = d.slotKinds[i] === 'solid' ? colours[id] : undefined;
+      const c = slotValueOf(d.slotKinds[i], id, d.slotOwn.subarray(i * 4, i * 4 + 4), colours, gradients);
       if (!c) continue;
       for (let k = 0; k < 4; k++) {
         if (d.slotValues[i * 4 + k] !== c[k]) {
@@ -436,7 +451,10 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     indices: Uint32Array,
     count: number,
     def: { buf: WebGLBuffer; offset: number } | null = null,
-  ): Omit<GpuMesh, 'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'gradRest' | 'once'> => {
+  ): Omit<
+    GpuMesh,
+    'mode' | 'd2u' | 'stopPos' | 'stopCol' | 'stopCount' | 'colourId' | 'own' | 'gradRest' | 'once'
+  > => {
     const vao = gl.createVertexArray();
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
@@ -476,14 +494,17 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     dd.slots.forEach((s, i) => {
       slotValues.set(s.rgba, i * 4);
     });
+    const slotIds = dd.slots.map((s) => s.id);
     const meshes: GpuMesh[] = [];
     let bytes = slotValues.byteLength;
     const none = {
       mode: 0 as const,
       d2u: null,
-      stopPos: new Float32Array(16),
-      stopCol: new Float32Array(64),
+      stopPos: NO_STOPS.pos,
+      stopCol: NO_STOPS.col,
       stopCount: 0,
+      colourId: null,
+      own: NO_STOPS,
       gradRest: 1,
       once: false,
     };
@@ -515,25 +536,16 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
         bytes += r.vertices.byteLength + r.indices.byteLength;
       } else if (r.kind === 'gradient') {
         if (r.indices.length === 0) continue;
-        const stopPos = new Float32Array(16);
-        const stopCol = new Float32Array(64);
-        const n = Math.min(16, r.stops.length);
-        for (let i = 0; i < n; i++) {
-          const s = r.stops[i];
-          if (!s) continue;
-          stopPos[i] = s[0];
-          stopCol.set(
-            s[1].map((c) => c / 255),
-            i * 4,
-          );
-        }
+        const own = packStops(r.stops);
         meshes.push({
           ...meshOf(r.vertices, r.indices, r.indices.length, defOf(i)),
           mode: r.radial ? 2 : 1,
           d2u: r.drawingToUnit,
-          stopPos,
-          stopCol,
-          stopCount: n,
+          stopPos: own.pos,
+          stopCol: own.col,
+          stopCount: own.count,
+          colourId: recordColour(r.vertices, slotIds),
+          own,
           gradRest: dd.skin?.rigid[i] ? 0 : 1,
           once: dd.skin?.rigid[i] === true,
         });
@@ -554,11 +566,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
       meshes,
       def,
       slots,
-      slotIds: dd.slots.map((s) => s.id),
+      slotIds,
       slotKinds: dd.slots.map((s) => s.kind),
       slotValues,
+      slotOwn: slotValues.slice(),
       bytes,
     };
+    for (const m of meshes) showStops(m, gradients);
     slotTexture(d);
     applyColours(d);
     drawings.set(id, d);
@@ -670,6 +684,13 @@ export function createWebGL2(canvas: HTMLCanvasElement, opts: WebGL2Options = {}
     setColours(next) {
       colours = next;
       for (const d of drawings.values()) applyColours(d);
+    },
+    setGradientStops(next) {
+      gradients = packPreviewsOf(next);
+      for (const d of drawings.values()) {
+        for (const m of d.meshes) showStops(m, gradients);
+        applyColours(d);
+      }
     },
     setAntialias(on) {
       scene.samples = on ? maxSamples : 0;

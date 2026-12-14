@@ -117,7 +117,7 @@ import { editorPlace, textCursor, textOverlay } from './text';
 import { TextEditor, type EditorSession } from './TextEditor';
 import type { Renderer } from './renderer';
 import { mappingReader } from './mappingRead';
-import { previewSourceOf, withSolidPreviews } from './colourPreview';
+import { gradientPreviews, previewSourceOf, withSolidPreviews } from './colourPreview';
 import { useRenderProbe } from '../state/renderProbe';
 
 export interface CanvasHandle {
@@ -900,8 +900,12 @@ export function CanvasView({
         performance.now(),
       );
       if (scene && (scene.colours !== lastColours || colourPreviews.version !== lastPreviews)) {
-        renderer.setColours(withSolidPreviews(scene.colours, colourPreviews.applying()));
-        if (colourPreviews.version !== lastPreviews) previewRedraw = true;
+        const applying = colourPreviews.applying();
+        if (colourPreviews.version !== lastPreviews) {
+          renderer.setGradientStops(gradientPreviews(applying));
+          previewRedraw = true;
+        }
+        renderer.setColours(withSolidPreviews(scene.colours, applying));
         lastColours = scene.colours;
         lastPreviews = colourPreviews.version;
       }
