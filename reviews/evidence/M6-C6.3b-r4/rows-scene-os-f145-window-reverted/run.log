@@ -1,0 +1,29 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Top view › a drag of the camera's field-of-view handle: the wedge changes, no refusal on the status line: the window sends exactly the command, changes the state and makes the spec's undo steps (05 §12.4 (line 903), §19.1 item 1 (lines 1174-1177); ruling F-3; design note 9)
+ok   D-39 Top view › after a real pan and zoom, a Select drag from inside the box moves the picked element (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 §5.1, §3.1; ruling F-81 item 3 (round 1's step 3))
+ok   D-39 Camera view › a press with Peg-Only Mode on, on an element with no parent peg: refused, the status line says why: the window sends exactly the command, changes the state and makes the spec's undo steps (05 lines 472-476 (peg-only mode); ruling F-46 item 1 (C61B-R1A-01); F-47 (by real input))
+ok   D-39 Camera view › the Record tool (a real click on the palette) records a real drag from inside the box (one step): the window sends exactly the command, changes the state and makes the spec's undo steps (05 §14.3; spec/05_scene_planning.md:1304; design note 10 §6)
+FAIL D-39 Camera view › the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 §14.3 lines 1045, 1047; docs/canvas-format.md §17; ruling F-102 item 2)
+ok   D-39 Camera view › keys pressed during a held recording do not run; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; ruling F-90)
+ok   D-39 Camera view › arrow keys left with the Timeline during a held recording move nothing: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)
+ok   D-39 Camera view › the menu's accelerators during a held recording run nothing; the release records once: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056; rulings F-90, F-105 item 3)
+ok   D-39 Camera view › Escape during a held recording cancels it; nothing is committed: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 1056, line 399; ruling F-90)
+ok   D-39 Top view › a Motion tool click on a motion point shows its Properties page: the window sends exactly the command, changes the state and makes the spec's undo steps (05 line 449; spec/05_scene_planning.md:1254; ruling F-101 item 2)
+ok   D-39 Top view › two motion points selected by clicks (the extend modifier): Tension changes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1252; 05 line 702, line 397; SI-245; ruling F-107 item 1)
+ok   D-39 Top view › two motion points selected by clicks: Delete removes both: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/01_application_shell.md:1098; 05 line 457; SI-245; ruling F-107 item 1)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "all",
+ "seconds": 135.2,
+ "rows": 15,
+ "failed": [
+  "Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only"
+ ],
+ "failures": [
+  "D-39 Camera view \u203a the Record tool's rotation handle (drawn) records rotation keys only: the window sends exactly the command, changes the state and makes the spec's undo steps (05 \u00a714.3 lines 1045, 1047; docs/canvas-format.md \u00a717; ruling F-102 item 2): [{\"expected\": {\"command\": \"anim.record.run\", \"params\": {}}, \"sent\": [], \"effect\": false, \"steps\": [], \"expectedSteps\": [[\"Record Motion\", \"user\"]]}]"
+ ]
+}

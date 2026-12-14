@@ -1,0 +1,51 @@
+ok   the IPC recorder sees the page's commands
+ok   D-39 Camera view context menu (scene tool) › Bone Envelopes: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1226; 05 §3.2 lines 326-328; design note 4 §3.5)
+ok   D-39 Camera view context menu (scene tool) › Select Skeleton Root: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1293; 05 §13.1; design note 13 §7)
+ok   D-39 Camera view › Bone creator: a drag chains a new bone to the selected one: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone creator with Alt (the new-chain modifier, SI-246): a freestanding bone at the press: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1295; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone setup: the tip handle's drag sets the rest length and rotation: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1297; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone manipulator: the body's drag keys the rotation at the current frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Natural movement (inverse): the tip's drag turns the chain: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Natural movement (forward): the body's drag turns the bone and its child: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1299; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone influence: the zone's length handle's drag sets the length radius: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › Bone parent: a drag from Leg onto Arm chains Leg to Arm: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1301; 05 §13.4; design note 13 §8)
+ok   D-39 Camera view › after an Alt drag with the Bone creator the next key reaches the view (Shift+R chooses Rotate; the menu bar stays asleep): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1217; 05 §13.4 (the new-chain modifier); rulings F-113, SI-246; design note 13 §2)
+ok   D-39 Camera view › a bone tool's click selects the bone in the Timeline, makes it current and shows its page (F-138 item 2): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1396; 05 line 396; ruling F-138 item 2; design note 2 §6)
+ok   D-39 Camera view › Bone manipulator on a locked bone: the press grabs nothing (F-120): the window sends exactly the command, changes the state and makes the spec's undo steps (04 line 72; 05 §13.4; ruling F-120 items 1 and 4; design note 13 §8)
+ok   D-39 Camera view › Bone setup on a locked bone: the press grabs nothing (F-120): the window sends exactly the command, changes the state and makes the spec's undo steps (04 line 72; 05 §13.4; ruling F-120 items 1 and 4; design note 13 §8)
+ok   D-39 Camera view › the arrow nudge of a locked selected element does nothing (F-120): the window sends exactly the command, changes the state and makes the spec's undo steps (04 line 72; 05 line 350; ruling F-120 item 3; design note 13 §8)
+ok   D-39 Animation › Select Skeleton Root (from the current bone): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1293; 05 §13.1; design note 13 §7)
+ok   D-39 Animation › Copy Rest Pose to Current Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.5; design note 13 §7)
+ok   D-39 Animation › Copy Rest Pose to All Keyframes: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.5; design note 13 §7)
+ok   D-39 Timeline row menu › Add Skeleton: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1381; 04 lines 704-706; 09 line 85)
+ok   D-39 Timeline row menu › Select Skeleton Root: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/04_timeline_xsheet.md:1395; 04 lines 704-706; 09 line 85)
+ok   D-39 Properties › Bone page Rotation (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Length (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page X (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Y (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1298; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Rotation under Bone setup (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1297; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Length radius (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Width radius (typed): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Zone type: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Clear (the zone's region): the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1300; 05 §13.5; design note 13 §5)
+ok   D-39 Properties › Bone page Function editor…: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1273; 05 §10.3, §13.5; design note 13 §5)
+ok   D-39 Properties › Skeleton page Show track: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Show root: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Show bones: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Show influence: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Deformation: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Vector quality: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1289; 05 §13.3 item 5, §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Copy Rest Pose to Current Frame: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.2, §13.6; design note 13 §5)
+ok   D-39 Properties › Skeleton page Copy Rest Pose to All Keyframes: the window sends exactly the command, changes the state and makes the spec's undo steps (spec/05_scene_planning.md:1292; 05 §13.2, §13.6; design note 13 §5)
+ok   D-39 status bar › jobs: a running job shows and goes when it ends (01 §9.1)
+ok   D-39 File › Open Recent › an entry's full path: the status bar shows the highlighted entry's full path, then its line again; no command (01 §3.3 line 190 ("the full path is shown in the status bar or tooltip"))
+ok   D-39 View › a highlighted item's description: the status bar and the kernel show the highlighted item's registry label, a disabled item's with its reason, then nothing again; no command (01 §9.1 (the description segment); rulings F-55 to F-57)
+{
+ "kind": "toontown.c43b.d39-bindings",
+ "mode": "os",
+ "share": "all",
+ "seconds": 217.0,
+ "rows": 41,
+ "failed": [],
+ "failures": []
+}
