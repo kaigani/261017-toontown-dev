@@ -62,6 +62,11 @@ scene answer.
     collapses;
   - arithmetic saturates;
   - a non-finite result is refused with `arg.invalid` before anything is sent.
+- **As built (C7.1a).** The window's press is recorded by the host call `fill_press {view, x, y, modifiers?}`
+  (`{grabId, handle, objectId}`), kept with the scene presses' numbering (the newest eight), and sent with the release
+  through `pointer_in_window_grab`; `scene_abort` drops it. A headless `pointer` call takes the press at its first
+  sample. The refusal of a changed target carries `reason: "captureLost"`, and an unknown grab `reason: "unknownGrab"`,
+  as the scene tools' do. A click selects what was under the press.
 
 ## 4. Handles and the matrix after a drag
 
@@ -73,7 +78,9 @@ are `X = (a, b)` and `Y = (c, d)`, and its origin is `O = (e, f)`. The unit conv
 - texture: the image fills the unit square, row 0 at `v = 0`.
 
 `p` is the drag's release point in drawing space and `q` the press point. Constrain is Shift; alternate is Alt or
-Option. Both are held at the press.
+Option. Both are held at the press. A handle moves by the drag `p − q`, not to `p`: a press anywhere within the hit
+radius does not make the handle jump to the pointer. A drag that ends where it began gives the stored matrix itself, so
+nothing is sent (built in C7.1a; the table's "to `p`" reads "by `p − q`").
 
 | Kind | Handle (drawing point) | Drag | New matrix |
 |---|---|---|---|
@@ -135,10 +142,13 @@ never from a formula of its own.
   - the object's matrix is changed by an agent between the press and the release: the same refusal.
 - **One step:** a drag is one step "Edit Fill Mapping". A drag back to the start sends nothing, so there is no step.
 - **Locked:** a handle drag on a locked drawing is refused with `drawing.locked` and changes nothing.
-- **Bounds:** coordinates at `MAX_COORD` and one past it, and a non-finite sample, are refused at the pointer call's
-  validation. A result axis held at `MIN_SCALE` is reported.
+- **Bounds:** coordinates at `MAX_COORD` are accepted and one past it refused, at the pointer call's, the press's and
+  the preview's validation (JSON has no non-finite number). A result axis is held at `MIN_SCALE` (the formula tests).
 - **The preview equals the release:** the dry run of the commands at a mid-drag point gives the matrix the release
-  at that point commits.
+  at that point commits. The preview is the host call `fill_preview {grabId, x, y, samples?}` (`{commandId, matrix}`).
+
+**As built (C7.1a):** `crates/executor/tests/c71_gesture.rs`, module `c71a_edit_texture`: `formula` (5 tests),
+`three_way` (13 rows), `rules` (7 tests). The overlay record is `docs/canvas-format.md` §20 (form 1.10).
 
 **Window, C7.1b:**
 - D-39 rows in the OS and MCP forms for every handle;

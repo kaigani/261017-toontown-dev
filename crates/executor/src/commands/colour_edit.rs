@@ -90,7 +90,17 @@ fn protected(doc: &Document, colour: &str) -> bool {
     super::colour::swatch_info(doc, colour).is_some_and(|(_, p)| p)
 }
 
-fn kind_name(k: SwatchKind) -> &'static str {
+/// The fill mapping of object `id` of drawing `d` when its colour is a gradient or a texture (the Edit Texture tool's
+/// manipulated object, design note M7-design-edit-texture §2): its local id, colour, kind and matrix, as
+/// `colour.fillMapping.get` reads them. `None` for a solid, unpainted, invisible or unknown object.
+pub(crate) fn mapped_object(cx: &Cx, d: &Drawing, id: &str) -> Option<(String, String, SwatchKind, [f64; 6])> {
+    let doc = cx.document().ok()?;
+    let (local, t) = find(cx, d, id, "").ok()?;
+    let (colour, kind, m) = mapping_of(doc, &t, false).ok()?;
+    Some((local, colour, kind, m.map(|v| v + 0.0)))
+}
+
+pub(crate) fn kind_name(k: SwatchKind) -> &'static str {
     match k {
         SwatchKind::Solid => "solid",
         SwatchKind::LinearGradient => "linearGradient",

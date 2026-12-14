@@ -36,6 +36,7 @@ mod contour_gesture;
 mod cx;
 mod drawing;
 mod envelope_gesture;
+pub mod fill_gesture;
 mod fonts_gate;
 pub mod gesture;
 mod heap;

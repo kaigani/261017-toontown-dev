@@ -869,6 +869,9 @@ pub(crate) struct TimelineState {
     /// The scene views' presses awaiting their release, by grab id (design note 2 §7; M6 C6.1).
     pub scene_grabs: BTreeMap<u64, crate::scene_gesture::Press>,
     pub scene_grab_seq: u64,
+    /// The Edit Texture tool's presses awaiting their release, by grab id (numbered with the scene presses; M7 C7.1,
+    /// design note M7-design-edit-texture §3).
+    pub fill_grabs: BTreeMap<u64, crate::fill_gesture::FillPress>,
 }
 
 // ----- cell notes (04 §7.2; SI-093) ------------------------------------------------------------------------------------

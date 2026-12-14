@@ -272,7 +272,8 @@ pub struct Gesture {
     pub scene_grab: Option<u64>,
 }
 
-/// The tools whose gestures C4.2 builds (design note 3 §2); the others answer `command.notImplemented` (SI-129).
+/// The tools whose gestures are built (C4.2, design note 3 §2; every tool since M7 C7.1a built Edit Texture's); a tool
+/// not listed answers `command.notImplemented` (SI-129).
 pub const COVERED: &[&str] = &[
     "select",
     "brush",
@@ -296,6 +297,7 @@ pub const COVERED: &[&str] = &[
     crate::envelope_gesture::PERSPECTIVE,
     crate::envelope_gesture::REPOSITION,
     crate::text_edit::TOOL,
+    crate::fill_gesture::TOOL,
 ];
 
 /// The tool a gesture uses after the temporary overrides of 02 §5.2 held at the press.
@@ -337,23 +339,17 @@ fn pt(p: Point) -> Value {
     json!({ "x": p.x, "y": p.y })
 }
 
-/// A tool whose gestures are not built (SI-129; C4.3 plan answer 5): Edit Texture's are M7 C7.1's (its row names the
-/// edit-texture tool); no milestone row names the Contour Editor, Perspective, Reposition All Drawings or Text tools,
-/// so they have no owner and M4's merge note lists them for the spec owner to assign.
+/// A tool whose gestures are not built (SI-129). Since M7 C7.1a built the Edit Texture tool's, every tool of
+/// `tool.active.set` has its gestures; the refusal stays for a tool a later spec adds.
 fn not_built(tool: &str) -> CommandError {
-    let owner = if tool == "editTexture" { Some("M7 C7.1") } else { None };
-    let why = owner.map_or_else(
-        || "no milestone names them yet: listed in M4's merge note for the spec owner".to_owned(),
-        |o| format!("owner {o}"),
-    );
     CommandError::with_details(
         codes::COMMAND_NOT_IMPLEMENTED,
-        format!("gestures of the {tool} tool are not built ({why}; SI-129); use its structured command"),
-        json!({ "toolId": tool, "owner": owner }),
+        format!("gestures of the {tool} tool are not built (SI-129); use its structured command"),
+        json!({ "toolId": tool, "owner": Value::Null }),
     )
 }
 
-fn empty() -> CommandError {
+pub(crate) fn empty() -> CommandError {
     CommandError::with_details(codes::ARG_INVALID, "the gesture has no samples", json!({ "pointer": "/events" }))
 }
 
@@ -536,6 +532,9 @@ fn commands_of(cx: &Cx, g: &Gesture) -> Result<Vec<(String, Value)>, CommandErro
     if g.tool == crate::text_edit::TOOL {
         return crate::text_edit::commands(cx, g);
     }
+    if g.tool == crate::fill_gesture::TOOL {
+        return crate::fill_gesture::commands(cx, g);
+    }
     if g.tool == "zoom"
         && let Some(st) = g.strokes.first()
         && !st.is_click()
@@ -581,6 +580,9 @@ pub fn to_command(cx: &Cx, g: &Gesture) -> Result<Option<(String, Value)>, Comma
     }
     if !COVERED.contains(&tool) {
         return Err(not_built(tool));
+    }
+    if tool == crate::fill_gesture::TOOL {
+        return Ok(crate::fill_gesture::commands(cx, g)?.into_iter().next());
     }
     if tool == "polyline" {
         return Ok(polyline(cx, g));
@@ -1299,7 +1301,11 @@ pub(crate) fn run(
                         let tool = new_tool.unwrap_or_default();
                         // A scene tool's press record (design note 2 §7): the window's grab when it made one at the
                         // real press, else taken now; kept in the session until the release.
-                        let scene_grab = if crate::scene_gesture::is_scene(&tool) {
+                        let scene_grab = if tool == crate::fill_gesture::TOOL {
+                            // The Edit Texture tool's press record is the window's grab when it made one at the real
+                            // press; a headless call takes it at its first sample (design note M7-design-edit-texture §3).
+                            grab
+                        } else if crate::scene_gesture::is_scene(&tool) {
                             match grab {
                                 Some(id) => Some(id),
                                 None => {
@@ -1522,6 +1528,7 @@ fn finish(core: &mut crate::run::Core, origin: &Origin, g: &Gesture, out: &mut P
         && let Some(s) = core.session_mut()
     {
         s.timeline.scene_grabs.remove(&id);
+        s.timeline.fill_grabs.remove(&id);
     }
     match built {
         // A scene gesture's several commands (a move of nodes under different parents) are one undo step: one atomic

@@ -1310,6 +1310,117 @@ impl ExecutorHandle {
         })?
     }
 
+    /// A press of the Edit Texture tool in a Drawing or Camera view (design note M7-design-edit-texture §3): `{view, x,
+    /// y, modifiers?}` in view pixels. The kernel records the manipulated object, its colour, kind and matrix, the
+    /// handle under the press and what a click there selects, and answers `{grabId, handle, objectId}` (`handle` and
+    /// `objectId` `null` off the manipulator); the window sends the gesture at its release with the grab id
+    /// (`pointer_in_window_grab`). `scene_abort` drops it. Never blocks past the budget.
+    ///
+    /// # Errors
+    /// `arg.invalid` for a malformed request; `project.none`; the view's refusals; `command.timeout`.
+    pub fn fill_press(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let view =
+            request.get("view").and_then(Value::as_str).ok_or_else(|| bad("`view` is required".into()))?.to_owned();
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the press must be within ±10,000,000 view pixels".into()));
+        }
+        let mods: Vec<crate::gesture::Modifier> = match request.get("modifiers") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(m) => serde_json::from_value(m.clone()).map_err(|e| {
+                CommandError::with_details(
+                    tt_registry::codes::ARG_INVALID,
+                    format!("`modifiers`: {e}"),
+                    json!({ "pointer": "/modifiers" }),
+                )
+            })?,
+        };
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let mods = crate::gesture::Mods::of(&mods);
+            let at = crate::shell::Point { x, y };
+            let rec = core
+                .with_lent_session(|cx| crate::fill_gesture::press_in_view(cx, &view, at, mods))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let handle = rec.handle.map_or(Value::Null, crate::fill_gesture::FillHandle::to_json);
+            let object = rec.shown.as_ref().filter(|_| rec.handle.is_some()).map(|s| s.object.clone());
+            let s = core.session_mut().ok_or_else(crate::cx::no_project)?;
+            let t = &mut s.timeline;
+            t.scene_grab_seq = t.scene_grab_seq.wrapping_add(1);
+            let id = t.scene_grab_seq;
+            t.fill_grabs.insert(id, rec);
+            while t.fill_grabs.len() > crate::fill_gesture::MAX_GRABS {
+                let Some(oldest) = t.fill_grabs.keys().next().copied() else { break };
+                t.fill_grabs.remove(&oldest);
+            }
+            Ok(json!({ "grabId": id, "handle": handle, "objectId": object }))
+        })?
+    }
+
+    /// The Edit Texture tool's drag preview (design note M7-design-edit-texture §2; rulings F-62, F-131): `{view, grabId,
+    /// x, y, samples?}` answers `{commandId, matrix}`: the command a release at `{x, y}` would send (`null` for none)
+    /// and the manipulated object's matrix after it. The release's own command runs as a dry run and the matrix is read
+    /// from its staged document, so the committed matrix equals the last preview; nothing is committed. `samples` are
+    /// the stroke's view points since the press, for the click rule (ruling F-137 item 4). An unknown grab or a changed
+    /// target refuses `gesture.targetChanged`, as a release would.
+    ///
+    /// # Errors
+    /// `arg.invalid`, `gesture.targetChanged`, the command's own refusals, `command.timeout`.
+    pub fn fill_preview(&self, request: Value) -> Result<Value, CommandError> {
+        let bad = |m: String| CommandError::with_details(tt_registry::codes::ARG_INVALID, m, json!({ "pointer": "" }));
+        let grab = request.get("grabId").and_then(Value::as_u64).ok_or_else(|| bad("`grabId` is required".into()))?;
+        let x = request.get("x").and_then(Value::as_f64).ok_or_else(|| bad("`x` is required".into()))?;
+        let y = request.get("y").and_then(Value::as_f64).ok_or_else(|| bad("`y` is required".into()))?;
+        if !(x.is_finite()
+            && y.is_finite()
+            && x.abs() <= crate::gesture::MAX_COORD
+            && y.abs() <= crate::gesture::MAX_COORD)
+        {
+            return Err(bad("the point must be within ±10,000,000 view pixels".into()));
+        }
+        let samples = preview_samples(request.get("samples"))?;
+        crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            let to = crate::shell::Point { x, y };
+            let press = core
+                .with_lent_session(|cx| crate::fill_gesture::grab(cx, grab))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let click = crate::gesture::is_click_path(
+                std::iter::once(press.at).chain(samples.iter().copied()).chain(std::iter::once(to)),
+            );
+            let built = core
+                .with_lent_session(|cx| crate::fill_gesture::release(cx, &press, to, click))
+                .unwrap_or_else(|| Err(crate::cx::no_project()))?;
+            let shown = press.shown.clone();
+            let held = shown.as_ref().map_or(Value::Null, |s| json!(s.matrix));
+            let Some((command, params)) = built.filter(|(c, _)| c == "colour.fillMapping.set") else {
+                return Ok(json!({ "commandId": Value::Null, "matrix": held }));
+            };
+            let entry = core
+                .registry()
+                .get(&command)
+                .copied()
+                .ok_or_else(|| CommandError::internal(format!("unregistered command `{command}`")))?;
+            let env = core.run_staged(&crate::types::Origin::User, &command, entry.id(), "preview", true, |cx| {
+                crate::run::run_step(cx, &entry, params, &crate::types::InvokeOptions::default())?;
+                let m = shown.as_ref().and_then(|s| {
+                    let doc = cx.document().ok()?;
+                    let d = doc.drawing(&s.drawing)?;
+                    crate::commands::colour_edit::mapped_object(cx, d, &s.object).map(|o| o.3)
+                });
+                Ok(json!({ "commandId": command, "matrix": m }))
+            });
+            match env.error {
+                Some(e) => Err(e),
+                None => Ok(env.result.unwrap_or(Value::Null)),
+            }
+        })?
+    }
+
     /// The Motion tool's drag preview (ruling F-62; design note 6 §2): `{view, grabId, x, y}` answers `{path}`, the
     /// dragged motion point's node's path as the scene answer would draw it after a release at `{x, y}`. The release's
     /// own command runs as a dry run and the path is drawn from its staged document, so the committed path equals the
@@ -1645,6 +1756,7 @@ impl ExecutorHandle {
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
             if let Some(s) = core.session_mut() {
                 s.timeline.scene_grabs.remove(&grab);
+                s.timeline.fill_grabs.remove(&grab);
             }
         })
     }
@@ -1656,6 +1768,9 @@ impl ExecutorHandle {
     /// `gesture.targetChanged` when a target changed since the press; `command.timeout`.
     pub fn scene_abort_checked(&self, grab: u64) -> Result<(), CommandError> {
         crate::Poster(self.tx.clone()).run(self.config.budget, move |core| {
+            if let Some(fill) = core.session_mut().and_then(|s| s.timeline.fill_grabs.remove(&grab)) {
+                return core.with_lent_session(|cx| crate::fill_gesture::still_current(cx, &fill)).unwrap_or(Ok(()));
+            }
             let Some(press) = core.session_mut().and_then(|s| s.timeline.scene_grabs.remove(&grab)) else {
                 return Ok(());
             };

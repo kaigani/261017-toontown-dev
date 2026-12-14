@@ -1257,6 +1257,7 @@ impl Core {
                         // visibility the ink follows; an element the view does not draw shows none.
                         if crate::canvas::shows_current(&scene) {
                             scene.contours = crate::contour_gesture::scene_contours(cx);
+                            scene.fill_mapping = crate::fill_gesture::scene_fill_mapping(cx);
                             scene.tool_box = crate::envelope_gesture::scene_tool_box(cx);
                             (scene.text_edit, scene.text_boxes) = crate::text_edit::scene_text(cx);
                         }
@@ -1277,6 +1278,7 @@ impl Core {
         // The selection walk needs a context: the session is lent to a read-only one (nothing staged or emitted).
         scene.selection = self.with_lent_session(crate::canvas::selection).transpose()?.flatten();
         scene.contours = self.with_lent_session(crate::contour_gesture::scene_contours).flatten();
+        scene.fill_mapping = self.with_lent_session(crate::fill_gesture::scene_fill_mapping).flatten();
         scene.tool_box = self.with_lent_session(crate::envelope_gesture::scene_tool_box).flatten();
         if let Some((edit, boxes)) = self.with_lent_session(crate::text_edit::scene_text) {
             (scene.text_edit, scene.text_boxes) = (edit, boxes);

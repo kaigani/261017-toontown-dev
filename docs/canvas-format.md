@@ -916,3 +916,38 @@ One valid Camera answer of form 1.9 with a ready skin entry and its skeleton (`c
 pending entry (`camera-1.9-skin-pending.json`), one with a too-large entry (`camera-1.9-skin-too-large.json`). One with the bone overlay and a bone tool's furniture
 (`camera-1.9-bones.json`). One with an outline entry's deformed outline (`camera-1.9-skin-outline.json`, §19.7). One
 corrupt answer per rule R24-R28.
+
+## 20. Form 1.10: the Edit Texture tool's manipulated object (M7 C7.1a; design note M7-design-edit-texture §5)
+
+`sceneForm` is `"1.10"` from M7 C7.1a. 03 §8.7 shows a manipulator on the gradient- or texture-filled object the Edit
+Texture tool selected. The kernel holds which object it is (the front-most such object of the drawing selection) and
+its matrix; this form carries both, so the window draws the handles from the kernel's state and keeps no copy.
+
+### 20.1 Member added
+
+| Member | Type | Meaning |
+|---|---|---|
+| `fillMapping` | object | Drawing and Camera views, while Edit Texture is the active tool and the current drawing's selection holds an object whose fill is a linear gradient, a radial gradient or a texture; else absent. `{drawingId: string, objectId: string, kind: "linearGradient"\|"radialGradient"\|"texture", matrix: matrix, locked: bool}`. `objectId` is the object's local id (a zone, a brush stroke or a pencil line). `matrix` maps unit space to drawing units, as `colour.fillMapping.get` answers it. `locked`: the drawing is locked. |
+
+### 20.2 Meaning for the window (C7.1b)
+
+- **Handles.** The handle points are unit points through `matrix` (design note §4): linear `(0, 0.5)` and `(1, 0.5)`;
+  radial `(0.5, 0.5)`, `(1, 0.5)` and `(0.5, 1)`; texture the four corners and four side midpoints of the unit
+  square. The window draws them and the frame; it computes no matrix of its own. A Camera view maps drawing units to
+  view pixels as it maps the drawing's ink.
+- **Locked.** The manipulator is drawn grey; a handle drag is refused at the release with `drawing.locked`.
+- **A press.** The window records it with the host call `fill_press {view, x, y, modifiers?}`, which answers `{grabId,
+  handle, objectId}` (`handle` is `{handle, index?}` or null). It sends the gesture at the release with the grab id
+  (`pointer_in_window_grab`); `scene_abort` drops a press (Escape, a lost capture).
+- **The preview.** `fill_preview {grabId, x, y, samples?}` answers `{commandId, matrix}`: the command a release at the
+  point would send (null for none) and the object's matrix after it, from a dry run of that command. The window draws
+  the handles of that matrix while the pointer is down; the released matrix is the last previewed one.
+- **Unchanged.** The fill itself is drawn by the gradient and texture slots (§3), with their stated tolerance.
+
+### 20.3 Validation (the window's `parseSceneAnswer`, C7.1b)
+
+- **R29** `fillMapping`, when present: non-empty `drawingId` and `objectId`, a `kind` of the three, a `matrix` of six
+  finite numbers, a boolean `locked`; the form is 1.10 or later.
+
+Form 1.10 changes the form: a 1.9 reader would show no manipulator for a selected gradient. The window reads the
+member from C7.1b; until then it ignores it (R1). The golden corpus gains one Drawing answer with each kind in C7.1b.

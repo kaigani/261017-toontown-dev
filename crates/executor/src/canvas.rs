@@ -769,6 +769,11 @@ pub struct Scene {
     /// drawing that has one (§11.9; design note 4 §2); absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_box: Option<SceneToolBox>,
+    /// Form 1.10, the Drawing and Camera views: the Edit Texture tool's manipulated object while it is the active tool
+    /// and the selection holds a gradient- or texture-filled object (§20; design note M7-design-edit-texture §5);
+    /// absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fill_mapping: Option<SceneFillMapping>,
     /// Form 1.2, both view types: the Text tool's edit session (§11.10; design note 5 §5); absent without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text_edit: Option<SceneTextEdit>,
@@ -860,8 +865,9 @@ pub struct SceneToolBox {
     pub mapping: Option<String>,
 }
 
-/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17).
-pub const SCENE_FORM: &str = "1.9";
+/// The scene answer's form (`docs/canvas-format.md` §11.2; 1.8: the Record tool's rotation handle, §17; 1.10: the
+/// Edit Texture tool's manipulated object, §20).
+pub const SCENE_FORM: &str = "1.10";
 
 /// The engine-wide counter of scene answers built (form 1.7, §16).
 static BUILD_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -1027,6 +1033,23 @@ pub fn cut_answer(scene: &mut Value, known: Option<&Value>) {
             scene["segmentsStamp"] = json!(s);
         }
     }
+}
+
+/// The Edit Texture tool's manipulated object (form 1.10, §20; design note M7-design-edit-texture §5): the window draws
+/// the handles from `matrix` and never from a formula of its own.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneFillMapping {
+    /// The drawing.
+    pub drawing_id: String,
+    /// The object: a painted zone, a brush stroke or a pencil line (local id).
+    pub object_id: String,
+    /// `linearGradient`, `radialGradient` or `texture`.
+    pub kind: String,
+    /// Unit space -> drawing space (`colour.fillMapping.get`'s `matrix`).
+    pub matrix: [f64; 6],
+    /// The drawing is locked: the manipulator is drawn grey and a handle drag is refused.
+    pub locked: bool,
 }
 
 /// The Contour Editor's overlay (§11.8), in drawing units.
@@ -1238,6 +1261,7 @@ pub(crate) fn scene(s: &crate::session::Session, view_id: &str) -> Result<Scene,
         staging: None,
         skeletons: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,
@@ -1371,6 +1395,7 @@ pub(crate) fn camera_scene(cx: &crate::cx::Cx, view_id: &str) -> Result<Scene, C
         drawing_pivot: None,
         selection: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,
@@ -1625,6 +1650,7 @@ pub(crate) fn ortho_composition(
         camera: None,
         overlays: None,
         contours: None,
+        fill_mapping: None,
         tool_box: None,
         text_edit: None,
         text_boxes: None,

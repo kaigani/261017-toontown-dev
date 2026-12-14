@@ -716,7 +716,7 @@ fn the_scene_answer_names_a_skin_entry_and_its_skeleton() {
     ok(&h, "anim.bone.pose.set", json!({"frame": 1, "bones": [{"boneId": bone, "length": 4}]}));
     ok(&h, "app.context.set", json!({"frame": 1}));
     let scene = serde_json::to_value(h.canvas_scene("cameraView").unwrap()).unwrap();
-    assert_eq!(scene["sceneForm"], "1.9");
+    assert_eq!(scene["sceneForm"], "1.10", "1.9 since C6.3, 1.10 since M7 C7.1a (the members of 1.9 are kept)");
     let entry = scene["entries"].as_array().unwrap().iter().find(|e| e["elementId"] == sq).unwrap().clone();
     assert_eq!(entry["skin"]["skeletonId"], sk, "{entry}");
     assert_eq!(entry["skin"]["state"], "ready", "{entry}");
