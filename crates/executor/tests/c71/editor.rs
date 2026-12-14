@@ -80,6 +80,26 @@ fn swatch_names_are_a_setting_not_a_step() {
     assert_eq!(history(&h), steps);
 }
 
+/// Design note 3 §2 (SI-254): Show / Hide Names is a toggle of the host's reader. A reference that leaves `visible` open
+/// completes to the next state, and its check mark is the names' state, the answer an attached agent reads too.
+#[test]
+fn show_names_completes_to_its_next_state_and_is_checked_when_shown() {
+    let h = fixture();
+    let facts = |params: serde_json::Value| {
+        let p = params.as_object().cloned().unwrap_or_default();
+        h.availability(vec![("colour.swatchNames.set".to_owned(), p)]).unwrap().remove(0)
+    };
+    let shown = facts(json!({}));
+    assert_eq!(shown.checked, Some(true), "names are shown by default");
+    assert_eq!(shown.params["visible"], false, "the next state hides them");
+    ok(&h, "colour.swatchNames.set", json!({ "visible": false }));
+    let hidden = facts(json!({}));
+    assert_eq!(hidden.checked, Some(false));
+    assert_eq!(hidden.params["visible"], true, "the next state shows them");
+    // A reference that names the state keeps it.
+    assert_eq!(facts(json!({ "visible": false })).params["visible"], false);
+}
+
 #[test]
 fn a_failed_call_leaves_the_editor_as_it_was() {
     let h = fixture();

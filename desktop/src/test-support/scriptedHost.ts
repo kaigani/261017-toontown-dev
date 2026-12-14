@@ -381,6 +381,13 @@ export function createScriptedHost(overrides: Record<string, Handler> = {}): Scr
           const h = host.handlers[command];
           return h ? Promise.resolve(h(json, sent)) : Promise.reject(new Error(`no handler for ${command}`));
         }
+        case 'colour_preview': {
+          // The colour preview relay (M7 design note 3 §2): recorded in `sent`, then sent on to every listener, as the
+          // host emits it to every window.
+          host.sent.push({ command, params: json, dryRun: false, token: null });
+          for (const h of listeners.get('colour-preview') ?? []) h(JSON.stringify(json));
+          return Promise.resolve({});
+        }
         case 'restart_engine':
           host.restarts += 1;
           host.generation += 1;

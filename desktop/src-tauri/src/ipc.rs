@@ -881,6 +881,66 @@ pub async fn motion_points(app: AppHandle, json: String) -> Result<Response, Str
     window_read(app, json, |h, r| h.motion_points(r)).await
 }
 
+/// Event name of the colour preview relay (M7 design note 3 §2, §4.2).
+pub const COLOUR_PREVIEW_EVENT: &str = "colour-preview";
+
+/// The largest relay text: a gradient at spec A's stop bound (100,000 stops) with its ids fits.
+const COLOUR_PREVIEW_MAX: usize = 8 << 20;
+
+/// The longest colour or style id a relay names.
+const COLOUR_PREVIEW_ID_MAX: usize = 256;
+
+/// `colour_preview` request: the pending value of one colour in one style, or `null` to clear it.
+#[derive(Debug, Deserialize, serde::Serialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ColourPreview {
+    colour_id: String,
+    style_id: String,
+    /// Required: the value, an object, or `null` to clear.
+    value: Value,
+}
+
+/// The relay's checked text: the request as it is sent on, or `arg.invalid`.
+fn colour_preview_text(json: &str) -> Result<String, String> {
+    let refuse = |message: String, details: Value| {
+        error_json(&tt_engine::ErrorInfo { code: "arg.invalid".into(), message, details })
+    };
+    if json.len() > COLOUR_PREVIEW_MAX {
+        return Err(refuse(
+            format!("a colour preview is at most {COLOUR_PREVIEW_MAX} bytes"),
+            json!({ "pointer": "", "max": COLOUR_PREVIEW_MAX }),
+        ));
+    }
+    let p: ColourPreview = parse(json)?;
+    if !(p.value.is_null() || p.value.is_object()) {
+        return Err(refuse("`/value` is an object or null".into(), json!({ "pointer": "/value" })));
+    }
+    for (id, pointer) in [(&p.colour_id, "/colourId"), (&p.style_id, "/styleId")] {
+        if id.is_empty() || id.len() > COLOUR_PREVIEW_ID_MAX {
+            return Err(refuse(
+                format!("`{pointer}` is 1 to {COLOUR_PREVIEW_ID_MAX} bytes"),
+                json!({ "pointer": pointer, "max": COLOUR_PREVIEW_ID_MAX }),
+            ));
+        }
+    }
+    to_wire_json(&p).map_err(|e| error_json(&e))
+}
+
+/// The colour editor's preview relay (M7 design note 3 §2, §4.2; ruling G-5's reduced form): the editor's pending
+/// value, sent on to every window as [`COLOUR_PREVIEW_EVENT`], where each canvas draws it in place of the committed
+/// value; `value: null` clears it. It stores nothing: the kernel, its reads, renders, export and save see the committed
+/// value only (G-5 condition 1), so it is a host relay, as the agent input events are, and not a command.
+///
+/// # Errors
+/// The JSON text of `arg.invalid` for a malformed or oversized request.
+#[tauri::command]
+pub fn colour_preview(app: AppHandle, json: String) -> Result<Response, String> {
+    use tauri::Emitter;
+    let text = colour_preview_text(&json)?;
+    app.emit(COLOUR_PREVIEW_EVENT, text).map_err(|e| internal(e.to_string()))?;
+    respond(&json!({}))
+}
+
 /// A user press during an agent gesture the window was playing (P2; SI-135): the agent's call answers `ui.busy` with
 /// `reason: "userInput"`; nothing is committed.
 ///
@@ -1150,6 +1210,40 @@ mod tests {
             .err()
             .and_then(|e| serde_json::from_str::<Value>(e).ok())
             .and_then(|v| v["code"].as_str().map(str::to_owned))
+    }
+
+    /// M7 design note 3 §2: the colour preview relay sends a well-formed request on unchanged, and refuses a malformed
+    /// or oversized one with `arg.invalid`, at its bounds and one past them.
+    #[test]
+    fn the_colour_preview_relay_checks_its_request() {
+        let solid =
+            json!({ "colourId": "c1", "styleId": "s1", "value": { "kind": "solid", "colour": [1, 2, 3, 255] } });
+        let sent: Value = serde_json::from_str(&colour_preview_text(&solid.to_string()).unwrap()).unwrap();
+        assert_eq!(sent, solid);
+        let clear = json!({ "colourId": "c1", "styleId": "s1", "value": null });
+        let sent: Value = serde_json::from_str(&colour_preview_text(&clear.to_string()).unwrap()).unwrap();
+        assert_eq!(sent, clear);
+        let at = "x".repeat(COLOUR_PREVIEW_ID_MAX);
+        assert!(colour_preview_text(&json!({ "colourId": at, "styleId": "s", "value": null }).to_string()).is_ok());
+        let past = "x".repeat(COLOUR_PREVIEW_ID_MAX + 1);
+        for bad in [
+            json!({ "colourId": past, "styleId": "s", "value": null }),
+            json!({ "colourId": "c", "styleId": "", "value": null }),
+            json!({ "colourId": "c", "styleId": "s" }),
+            json!({ "colourId": "c", "styleId": "s", "value": 3 }),
+            json!({ "colourId": "c", "styleId": "s", "value": null, "x": 1 }),
+            json!({ "colourId": 1, "styleId": "s", "value": null }),
+        ] {
+            assert_eq!(code(&colour_preview_text(&bad.to_string())).as_deref(), Some("arg.invalid"), "{bad}");
+        }
+        // The text bound: a request of exactly the bound passes, one byte more is refused.
+        let head = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "" } }).to_string();
+        let fill = COLOUR_PREVIEW_MAX - head.len();
+        let at = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "y".repeat(fill) } }).to_string();
+        assert_eq!(at.len(), COLOUR_PREVIEW_MAX);
+        assert!(colour_preview_text(&at).is_ok());
+        let past = json!({ "colourId": "c", "styleId": "s", "value": { "pad": "y".repeat(fill + 1) } }).to_string();
+        assert_eq!(code(&colour_preview_text(&past)).as_deref(), Some("arg.invalid"));
     }
 
     /// D-7e: every field of every new message, in every state (absent, null, a value, an empty value), through the real

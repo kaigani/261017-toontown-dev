@@ -145,6 +145,11 @@ export interface EngineApi {
   recordDots?(request: Record<string, unknown>): Promise<unknown>;
   /** The motion point page's points (`motion_points`): the selected motion points with their node and values. */
   motionPoints?(request: Record<string, unknown>): Promise<unknown>;
+  /** The colour editor's preview relay (`colour_preview`; M7 design note 3 §2, §4.2): the pending value of one colour
+   *  in one style, or `null` to clear it, sent on to every window. It stores nothing in the kernel. */
+  colourPreview?(preview: ColourPreview): Promise<void>;
+  /** The relay's messages (`colour-preview`), from this window's editor or another's. */
+  onColourPreview?(handler: (preview: ColourPreview) => void): Promise<Unlisten>;
   cancel(token: string): Promise<void>;
   dispatchKey(keys: string): Promise<KeyOutcome>;
   report(report: ShellReport): Promise<void>;
@@ -345,6 +350,14 @@ export interface AgentContextMenu {
   budgetMs: number | null;
 }
 
+/** One colour preview relay message (M7 design note 3 §4.2): `value` is the swatch value as `colour.swatch.get`
+ *  answers it (decoded by `canvas/colourPreview.ts`), or `null` to clear the colour's preview. */
+export interface ColourPreview {
+  colourId: string;
+  styleId: string;
+  value: Record<string, unknown> | null;
+}
+
 export interface AgentInput {
   requestId: number;
   viewId: string;
@@ -505,6 +518,28 @@ export function createEngineApi(transport: HostTransport): EngineApi {
     },
     async motionPoints(request) {
       return decode(await invoke('motion_points', { ...request, generation }));
+    },
+    async colourPreview(preview) {
+      await invoke('colour_preview', { ...preview });
+    },
+    onColourPreview(handler) {
+      return transport.listen('colour-preview', (payload) => {
+        try {
+          const v = decode(payload);
+          if (typeof v !== 'object' || v === null) return;
+          const o = v as Record<string, unknown>;
+          const value = o['value'];
+          if (typeof o['colourId'] !== 'string' || typeof o['styleId'] !== 'string') return;
+          if (value !== null && (typeof value !== 'object' || Array.isArray(value))) return;
+          handler({
+            colourId: o['colourId'],
+            styleId: o['styleId'],
+            value: value as Record<string, unknown> | null,
+          });
+        } catch {
+          // A malformed message can only come from a version mismatch; it is dropped (the committed value is drawn).
+        }
+      });
     },
     registerSceneView(viewId, view) {
       sceneViews.set(viewId, view);

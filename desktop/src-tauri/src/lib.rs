@@ -85,6 +85,7 @@ command_registry![
     ipc::scene_bone_preview,
     ipc::record_dots,
     ipc::motion_points,
+    ipc::colour_preview,
 ];
 
 #[cfg(feature = "m0-diagnostics")]
@@ -122,6 +123,7 @@ command_registry![
     ipc::scene_bone_preview,
     ipc::record_dots,
     ipc::motion_points,
+    ipc::colour_preview,
     diagnostics::bench_plan,
     diagnostics::bench_report,
     timing_check::timing_check_plan,
@@ -364,7 +366,9 @@ mod tests {
                 // M6 C6.3 fix pass (ruling F-131 item 1): a bone drag's live preview.
                 "scene_bone_preview",
                 "record_dots",
-                "motion_points"
+                "motion_points",
+                // M7 C7.1b (design note 3 §2): the colour editor's preview relay to every window.
+                "colour_preview"
             ]
         );
         for path in COMMANDS {
@@ -424,6 +428,7 @@ mod tests {
             "scene_bone_preview",
             "record_dots",
             "motion_points",
+            "colour_preview",
         ];
         assert_eq!(&names[..product.len()], product);
         assert!(names.contains(&"bench_plan") && names.contains(&"bench_report"));
