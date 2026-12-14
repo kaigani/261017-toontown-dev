@@ -3265,6 +3265,66 @@ Reserved by the M0 closure for "measured deterministic-format incompatibility" (
   performance list.
 - **Question:** make them jobs in spec A, or keep them as actions with this window form?
 
+## SI-257 — Depth sorting against compositing effect scopes (M7 C7.2a design note 3; interim)
+
+- **Sections:** 05 §2.8 (composite back to front by world Z, ties by Timeline order); 06 §2.4 (an effect applies to its
+  whole sub-tree, whose result is one child of the parent effect); 06 §6.2.
+- **Problem:** a member of a Clipping, Blur, flattening Colour Transform or Drop Shadow sub-tree can have a world Z
+  between two elements outside it. A global sort would split the scope's one image, and 06 §2.4 forbids that, but
+  neither section says where the scope sits among its siblings.
+- **Interim decision (not a stop):** members are sorted among themselves by today's rule; the scope is placed among its
+  siblings as one node at the effect element's own tier, world Z of its origin and Timeline rank. Content outside every
+  compositing scope is sorted as today, so a scene without effects keeps its order and its goldens
+  (`reviews/M7-design-render-pipeline.md` §3.2).
+- **Question:** is the effect element's own depth the scope's depth, or should the scope sort at its members' nearest Z?
+
+## SI-258 — The Drop Shadow's parent colour transform mode under a flattening parent (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.4 render model item 3 (the inherited parent Colour Transform goes to the drawings and/or the
+  shadow by *parent colour transform mode*); 06 §3.2 (flatten on transforms the composite).
+- **Problem:** a parent Colour Transform with flatten on transforms the image that already holds both passes, so it
+  cannot reach one pass and not the other.
+- **Interim decision (not a stop):** the mode applies to the context of non-flattening parents only; under a flattening
+  parent it is ignored, and `fx.params.get` reports `parentColourTransformModeApplies: false` (SI-261) (design note 3
+  §5.3).
+- **Question:** ignore it there, or render the two passes into two flatten images and apply the parent to the chosen
+  ones?
+
+## SI-259 — The blur kernel (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.5 (a Gaussian-like separable blur of the given radius on premultiplied colour; a directional blur
+  with length = radius; the radius in output pixels).
+- **Problem:** the kernel's shape, its spread for a given radius and the directional blur's sampling are not fixed, and
+  the final renderer's picture is the reference every view is tested against.
+- **Interim decision (not a stop):** radial: three box passes per axis fitted to a Gaussian of sigma = radius / 3,
+  fractional widths weighting the end taps; motion: a box of length = radius along the angle, bilinear samples at unit
+  steps with fractional ends; padding = ceil(radius) (design note 3 §4.4).
+- **Question:** is sigma = radius / 3 the look wanted, or should the radius be the sigma?
+
+## SI-260 — The per-drawable colour transform on gradients and textures, and zero alpha (M7 C7.2a; interim)
+
+- **Sections:** 06 §3.2 (the formula; zero-alpha pixels unchanged; flatten off transforms each drawable); 06 §6.5 (the
+  evaluation order per fragment); 06 §6.7 (gradient and texture fills, each with the colour transforms).
+- **Problem:** applied per fragment, a gradient between a stop of alpha 0 and an opaque stop gets the additive alpha on
+  every fragment of non-zero alpha, which no gradient of transformed stops reproduces; textures sampled between texels
+  differ where the clamp is reached between them.
+- **Interim decision (not a stop):** the stops are transformed, with stops inserted where a channel crosses 0 or 255,
+  so the clamp is exact; a stop of alpha 0 stays 0. Texels are transformed once and then sampled. The difference is
+  limited to the band whose alpha is below the additive alpha (design note 3 §5.2).
+- **Question:** is this acceptable, or must the final renderer transform each fragment (a per-pixel pass, slower)?
+
+## SI-261 — Additions to spec A's shapes for effects (M7 C7.2a; interim)
+
+- **Sections:** spec A `fx.renderList.get`, `fx.params.get`; 06 §3.4.
+- **Problem:** the render list item has no way to tell mask items from content; a singular shadow transform and a
+  parent mode that does not apply have no answer.
+- **Interim decision (not a stop):** an extra member `role: "mask"` on mask items; the warning
+  `fx.shadowDegenerate` when a shadow transform has zero determinant (no silhouette is drawn); the member
+  `parentColourTransformModeApplies` in `fx.params.get` for a Drop Shadow. Each is listed below for the user's spec A
+  list. C7.2a checks before building them that the registry's result checks accept an extra member and a warning code;
+  if it does not, they wait for the user and the interim is to leave them out.
+- **Question:** add them to spec A?
+
 ## Spec A additions proposed by M4, for the user
 
 Ruling D-57: spec A is edited by the user only, and the registry refuses a command or event it does not declare. Each row
@@ -3309,3 +3369,6 @@ Ruling D-57 as above: none is built.
 | `colour.editor.get` \| query \| The colour editor's state and pending edit \| — \| `{open: bool, colourId?, styleId?, pending: value\|null}` \| n/a | an agent can close the editor and commit or discard a person's pending edit (`colour.editor.close {commit}`) but cannot see what it would commit (ruling G-5; M7 design note 1 §4.8) | the pending value lives in the window and is committed by it; an agent sees the result only after the commit (`colour.swatch.changed`) |
 | `colour.swatchNames.get` \| query \| Whether swatch names are shown \| — \| `{visible}` \| n/a | 03 §16.1 item 1 asks every piece of the palette view's state to be readable; `colour.swatchNames.set` has no read (SI-254) | the state is kept in the persisted window state and the window reads it as design note 3 settles; an agent cannot read it |
 | `colour.palette.import` and `colour.palette.export` as kind `job` (parameters unchanged; result `{jobId}`, the record's result as today's) | a palette file of G-6's 10,000 swatches takes 506 ms to import, and the 65,536 bound takes 3.6 s; one 4,096-square texture takes 531 ms (SI-256). F-134 asks for a job with a Cancel | atomic actions; the dialog shows an indeterminate progress with no Cancel |
+| `fx.renderList.get` item member `role?: enum "mask"` | tells a Clipping's mask items from its content in the list (SI-261; design note 3 §3.4) | the mask items come first inside the clip scope, and an agent tells them apart by their element's parent |
+| warning `fx.shadowDegenerate` (on renders and `fx.renderList.get`) | a Drop Shadow whose shadow transform has zero determinant draws no silhouette (SI-261) | nothing is drawn and nothing says why |
+| `fx.params.get` result member `parentColourTransformModeApplies: bool` (Drop Shadow) | the parent mode cannot apply under a flattening parent (SI-258) | the mode is ignored there without notice |
