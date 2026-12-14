@@ -46,16 +46,27 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 
 ### 3.2 Reads (one state, one answer)
 
-- **Narrow store slices** (`state/`):
-  - `usePalettes`: `colour.palette.list` (visible palettes in order);
-  - `useCurrentPalette`: `colour.palette.get {paletteId, includeThumbnails}` of the current palette only;
-  - `useCurrentColour`: `colour.current.get`;
-  - `useSceneStyles`: `colour.sceneStyles.get`.
-- **Re-reads by event, only what changed** (memory rule: one-command engine queues re-reads):
-  - `colour.palette.changed` re-reads the list, and the current palette when it is named;
-  - `colour.swatch.changed` and `colour.style.changed` re-read the current palette when they name it;
-  - `colour.sceneStyle.changed` re-reads the scene styles;
-  - `colour.current.changed` updates the current colour from the event itself.
+- **Four reads, in the panel's own hook** (`colour/useColourPanel.ts`; built in step 2a). The panel is their only
+  reader, so they are not store slices:
+  - the palette list: `colour.palette.list` (visible palettes in order);
+  - the shown palette: `colour.palette.get {paletteId}` of the current palette only. It asks for thumbnails
+    (`thumbnails: true, thumbnailSize: 40`) only when the palette holds a texture: the kernel renders a thumbnail for
+    every swatch it is asked for, solids included;
+  - the current colour: `colour.current.get`;
+  - the scene's styles: `colour.sceneStyles.get`.
+  Each read kind has its own read gate (an answer applies only when newest) and its own queue (at most one more read
+  in flight). The panel subscribes, reads, and reads again once subscribed.
+- **Re-reads by event, only what changed** (memory rule: one-command engine queues re-reads; `colourModel.readsFor`):
+  - `colour.palette.changed` re-reads the list and the current colour, and the shown palette when it is named;
+  - `colour.swatch.changed` re-reads the shown palette when it names it (an edit or a move: that palette only; a
+    creation or deletion: the list's count and the current colour too); another palette's creation or deletion
+    re-reads the list only;
+  - `colour.style.changed` re-reads the list and the scene styles, and the shown palette and the current colour when it
+    names the shown palette;
+  - `colour.sceneStyle.changed` re-reads the scene styles, and the current colour and the shown palette when it names it;
+  - `colour.current.changed` re-reads the current colour, and the palette and list when it names another palette;
+  - a change of the current scene (`app.state.changed` naming `scene`) re-reads the scene styles, the current colour and
+    the shown palette; `project.opened` and `project.closed` re-read all four.
   - Undo, redo, tints, imports and agents all arrive as these events (§2.3 "live updates").
 - No second copy: the selected swatch **is** the current colour (§2.3 "one current swatch").
 
@@ -63,11 +74,11 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 
 - **Virtualised from the start** (ruling G-6). Only the rows or grid cells in view are mounted. A 10,000-swatch
   palette mounts in the time of its visible rows. C7.1b reports the mount, a scroll and a commit as figures (G-6).
-- **Chips** (`SwatchChip.tsx`), drawn over a checker pattern:
+- **Chips**, drawn by the window from the swatch's value (`colourModel.chipBackground`), over a checker pattern:
   - solid: a filled rectangle;
   - linear: a left-to-right gradient of the stops;
   - radial: rings from the centre;
-  - texture: the thumbnail from `colour.palette.get`'s thumbnails.
+  - texture: the thumbnail from `colour.palette.get`'s thumbnails (the only chip the kernel draws).
   Each chip shows the value of the current scene's style.
 - **Names shown:** rows of chip and name. **Names hidden:** a wrapping grid, the name as a tooltip.
 - **Click:** `colour.current.set {colourId}`. When the drawing selection holds objects, it is followed by
@@ -75,8 +86,9 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
   setting the current colour is not undoable).
 - **Double-click:** `colour.editor.open {colourId}`.
 - **Drag:** reorders. The drop sends one `colour.swatch.move {colourId, index}` ("Move Colour"). Click versus drag is
-  the list control's shared threshold (`shell/listControl.ts`, as the Timeline's row drag uses). Dragging out of the
-  list cancels the move.
+  decided as the Exposure Sheet's element list decides it: a drop on the swatch's own place is a click, and a drop on
+  another place is a move. Dragging out of the list cancels the move. Both gestures are rows of
+  `window-gestures.json` (`colour:swatchMove`, `colour:swatchRecolour`).
 - **Keyboard:** arrows move the current swatch; Enter edits; Delete deletes (through the same commands).
 
 ### 3.4 Selectors, prompts and dialogs
@@ -86,20 +98,23 @@ as the tooltip; §2.5's rules are the kernel's prechecks).
 | Choose a palette | `colour.palette.select` | — |
 | Choose a style | `colour.style.select` ("Style Change") | — |
 | New / Rename Palette, Duplicate / Rename Style | `colour.palette.create` / `.rename`, `colour.style.duplicate` / `.rename` | The name prompt. It stays open on `colour.nameEmpty` / `colour.nameExists`, with the refusal shown under the field (`FieldRefusal`). |
-| Delete Palette | `colour.palette.delete {confirm}` | The confirmation sheet. It names the palette, its styles and the usage summary from the `needs_confirmation` answer. Cancel is the default (D-49). |
+| Delete Palette | `colour.palette.delete {confirm}` | Sent without `confirm` first: the kernel's `needs_confirmation` answer names the palette, its styles and the uses left. The question shows that summary, with Cancel the default (D-49); Delete sends the call again with `confirm: true`. |
 | Delete Style | `colour.style.delete` | none (03 §4.4: undoable) |
-| Import Palette | `colour.palette.import {path, onIdConflict: "copy"}` | The system file choice (`.animpal`). The id policy is the GUI default "copy" (§3.6 item 4). A dialog asks about the policy only when the file holds a palette id the project has. |
+| Import Palette | `colour.palette.import {path, onIdConflict: "copy"}` | The system file choice (`.animpal`). The window always imports as copies (03 §3.6 item 4); no dialog asks about the id policy, which stays an agent's parameter. |
 | Export Palette | `colour.palette.export {paletteIds, path, overwrite}` | The chooser: every visible palette with a check box, the current one checked, Select all and Clear all, OK disabled with none checked. Then the save choice, with `.animpal` appended. On `colour.fileExists`, the overwrite question: No returns to the chooser. |
-| Add Texture | `colour.swatch.create {kind: "texture", image}` | The system file choice. The last folder is remembered in the window state. |
+| Add Texture | `colour.swatch.create {kind: "texture", image}` | The system file choice, starting in the last folder used. The folder is kept in the window's local storage (`tt.colour.textureFolder`): it is a preference of this machine, not of the document or the workspace. |
+| Replace Uses of a Colour | `colour.recolour.apply {fromColourId, toColourId}` | Pick the colour that replaces the current one from the shown palette. |
+| Missing Colours | `colour.missing.list`, then `colour.recovery.run {all: true}` | The colours that drawings use and no palette holds, with Recover Colours. |
 
-The import and export dialogs follow Q4's interim (SI-256): the dialog stays open with an indeterminate progress line
-and no Cancel while the call runs, and cannot be dismissed meanwhile.
+The import and export dialogs follow ruling G-11 (SI-256): both commands stay atomic actions, so the dialog stays open
+with an indeterminate busy line and no Cancel while the call runs, and cannot be dismissed meanwhile.
 
 ### 3.5 The context menu
 
 It goes through the one context-menu component (`shell/ContextMenu.tsx`) and its model. It holds every command of
-§3.4, Edit / Add / Delete Colour, Tint Offset, Tint Blend, Import, Export, and Show Colour Names (checked from the
-toggle, §2). The same menu opens from the menu button.
+§3.4, Edit / Add / Delete Colour, Tint Offset, Tint Blend, Import, Export, Replace Uses, Missing Colours and Recover
+Colours, Auto Colour Update and Show Colour Names (both checked from the toggle reader, §2). The same menu opens from
+the menu button.
 
 ## 4. The colour editor
 
@@ -130,6 +145,9 @@ the floating-window mechanism of M4 (design note "floating panels as separate wi
   and `colour.palette.changed`. An event naming the target's colour, style or palette drops the pending edit. It
   relays `null` and shows the line "The colour was changed elsewhere; your edit was dropped". A deletion closes the
   editor with "The colour was deleted".
+- **A change of the target's style in the scene** (`colour.sceneStyle.changed` naming the target's palette, or a change
+  of scene): the pending value belongs to the style it was made in. The owner commits it to that style, as a re-target
+  does, then follows the new style; a pending edit is never moved to another style.
 - **Condition 4 (undo and redo):** undo and redo are document changes. They drop the pending edit only through
   condition 3.
 - **No pending edit after a crash of the editor's webview:** the host relays `null` when the window closes.
@@ -200,7 +218,7 @@ every changed field. It has no live preview. 03 asks for none, and Tile applies 
 - **The 36 deferred entries owned by "M7 C7.1"** are bound, each with a D-39 row in both forms (OS and MCP). `deferred.json`
   keeps none owned by C7.1.
 - **D-44 flows:** Delete Palette (Cancel default, OK); the export overwrite question (No returns, Yes writes); the
-  import id-policy question; the name prompts' refusals; texture properties OK and Cancel; the tint dialogs' OK and
+  import's busy line; the name prompts' refusals; texture properties OK and Cancel; the tint dialogs' OK and
   Cancel; the editor's OK, Cancel and close.
 - **The colour gui job** (G-4) carries the colour share of the GUI rows on both systems; a green run is 44 of 44 from
   the push that adds it.
