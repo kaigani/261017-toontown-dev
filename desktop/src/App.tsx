@@ -15,6 +15,8 @@ import { ConfirmationSheet } from './shell/ConfirmationSheet';
 import { panelTitle } from './panels/catalogue';
 import { PanelBody } from './panels/PanelBody';
 import { ColourEditor } from './colour/ColourEditor';
+import { TintDialog } from './colour/TintDialog';
+import type { TintTarget } from './colour/tintModel';
 import { PreferencesDialog } from './prefs/PreferencesDialog';
 import { ActionsProvider } from './shell/actions';
 import { useActions } from './shell/actionsApi';
@@ -343,10 +345,46 @@ function Window() {
     },
     [dialogs, services],
   );
+  // The tint dialogs (M7 design note 3 §5), opened and closed by the kernel's `shell.tintDialog` notice: one at a time.
+  const tintClose = useRef<(() => void) | null>(null);
+  const openTint = useCallback(
+    async (target: TintTarget) => {
+      tintClose.current?.();
+      const render = (close: (v: null) => void) => {
+        tintClose.current = () => {
+          close(null);
+        };
+        return (
+          <TintDialog
+            target={target}
+            submit={(command, params) => actions.submitTyped(command, params)}
+            close={() => {
+              close(null);
+            }}
+          />
+        );
+      };
+      await (target.mode === 'offset'
+        ? dialogs.open<null>('Tint Offset', render)
+        : dialogs.open<null>('Tint Blend', render));
+      tintClose.current = null;
+    },
+    [actions, dialogs],
+  );
   useEffect(
     () =>
       services.store.onEvent((e) => {
         const p = (e.payload ?? {}) as Record<string, unknown>;
+        if (e.name === 'shell.tintDialog') {
+          if (
+            p['open'] === true &&
+            (p['mode'] === 'offset' || p['mode'] === 'blend') &&
+            typeof p['paletteId'] === 'string' &&
+            typeof p['styleId'] === 'string'
+          )
+            void openTint({ mode: p['mode'], paletteId: p['paletteId'], styleId: p['styleId'] });
+          else if (p['open'] === false) tintClose.current?.();
+        }
         if (e.name === 'shell.preferences')
           void openPreferences(typeof p['category'] === 'string' ? p['category'] : undefined);
         if (e.name === 'shell.help') void openHelp(typeof p['topic'] === 'string' ? p['topic'] : undefined);
@@ -364,7 +402,7 @@ function Window() {
           });
         }
       }),
-    [messages, openHelp, openPreferences, services],
+    [messages, openHelp, openPreferences, openTint, services],
   );
 
   // Notices of the host (for example the agent server could not start): shown, non-modal.

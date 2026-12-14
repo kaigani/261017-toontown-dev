@@ -42,6 +42,8 @@
     "dialog:Rename Workspace",
     "dialog:Customize Toolbar",
     "dialog:Help",
+    "dialog:Tint Offset",
+    "dialog:Tint Blend",
     "dialog:Opening project",
     "messageBox",
     "preferences:general",
@@ -323,6 +325,26 @@
         "colour.swatchNames.set"
       ],
       "params": {}
+    },
+    {
+      "id": "colour.contextMenu.tintBlend",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.tintDialog.open"
+      ],
+      "params": {
+        "mode": "blend"
+      }
+    },
+    {
+      "id": "colour.contextMenu.tintOffset",
+      "surface": "colourContextMenu",
+      "commands": [
+        "colour.tintDialog.open"
+      ],
+      "params": {
+        "mode": "offset"
+      }
     },
     {
       "id": "colourEditor.cancel",
@@ -763,6 +785,20 @@
       "surface": "dialog:Set Playback Start Frame",
       "commands": [
         "timeline.playbackRange.set"
+      ]
+    },
+    {
+      "id": "colour.tintBlend.submit",
+      "surface": "dialog:Tint Blend",
+      "commands": [
+        "colour.tintBlend.apply"
+      ]
+    },
+    {
+      "id": "colour.tintOffset.submit",
+      "surface": "dialog:Tint Offset",
+      "commands": [
+        "colour.tintOffset.apply"
       ]
     },
     {
@@ -12397,16 +12433,6 @@
   ],
   "guiOnly": [
     {
-      "id": "colour.contextMenu.tintBlend",
-      "surface": "colourContextMenu",
-      "reason": "placeholder"
-    },
-    {
-      "id": "colour.contextMenu.tintOffset",
-      "surface": "colourContextMenu",
-      "reason": "placeholder"
-    },
-    {
       "id": "colourEditor.axis.b",
       "surface": "colourEditor",
       "reason": "typing"
@@ -13319,6 +13345,156 @@
     {
       "id": "timelineRangeStart.value",
       "surface": "dialog:Set Playback Start Frame",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.blending",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.blending.slider",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.cancel",
+      "surface": "dialog:Tint Blend",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.b",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.g",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.h",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.r",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.s",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.axis.v",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.a",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.b",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.g",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.h",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.r",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.s",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.field.v",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintBlend.colour.slider",
+      "surface": "dialog:Tint Blend",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.alpha",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.alpha.slider",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.blending",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.blending.slider",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.blue",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.blue.slider",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.cancel",
+      "surface": "dialog:Tint Offset",
+      "reason": "dismiss"
+    },
+    {
+      "id": "colour.tintOffset.green",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.green.slider",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.mode.hsb",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.mode.rgb",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.red",
+      "surface": "dialog:Tint Offset",
+      "reason": "typing"
+    },
+    {
+      "id": "colour.tintOffset.red.slider",
+      "surface": "dialog:Tint Offset",
       "reason": "typing"
     },
     {
@@ -29884,6 +30060,14 @@
       "file": "desktop/src/colour/useColourEditor.ts"
     },
     {
+      "command": "colour.tintBlend.apply",
+      "file": "desktop/src/colour/TintDialog.tsx"
+    },
+    {
+      "command": "colour.tintOffset.apply",
+      "file": "desktop/src/colour/TintDialog.tsx"
+    },
+    {
       "command": "doc.loadReport.get",
       "file": "desktop/src/shell/LoadReportWindow.tsx"
     },
@@ -34113,6 +34297,7 @@
     {
       "command": "colour.palette.changed",
       "files": [
+        "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
@@ -34250,6 +34435,7 @@
       "command": "colour.style.changed",
       "files": [
         "desktop/src/canvas/colourPreview.ts",
+        "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
@@ -34283,6 +34469,7 @@
     {
       "command": "colour.swatch.changed",
       "files": [
+        "desktop/src/colour/TintDialog.tsx",
         "desktop/src/colour/colourModel.ts",
         "desktop/src/colour/useColourEditor.ts",
         "desktop/src/state/store.ts"
@@ -34338,9 +34525,71 @@
       ]
     },
     {
+      "command": "colour.tintBlend",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintBlend.apply",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx",
+        "desktop/src/colour/tintModel.ts"
+      ]
+    },
+    {
+      "command": "colour.tintBlend.blending",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintBlend.chip",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintBlend.colour",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
       "command": "colour.tintDialog.open",
       "files": [
         "desktop/src/colour/colourMenu.ts"
+      ]
+    },
+    {
+      "command": "colour.tintOffset",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintOffset.alpha",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintOffset.apply",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx",
+        "desktop/src/colour/tintModel.ts"
+      ]
+    },
+    {
+      "command": "colour.tintOffset.blending",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
+      ]
+    },
+    {
+      "command": "colour.tintOffset.mode",
+      "files": [
+        "desktop/src/colour/TintDialog.tsx"
       ]
     },
     {
@@ -36645,6 +36894,12 @@
       "command": "shell.timelineView",
       "files": [
         "desktop/src/timeline/TimelinePanel.tsx"
+      ]
+    },
+    {
+      "command": "shell.tintDialog",
+      "files": [
+        "desktop/src/App.tsx"
       ]
     },
     {

@@ -21,21 +21,6 @@
       "section": "03 §2.3 (Swatch list behaviour)",
       "location": "Colour panel: the swatch list"
     },
-    "colour.tintBlend.apply": {
-      "owner": "M7 C7.1",
-      "section": "03 §4.6 (Tint Blend)",
-      "location": "the Tint Blend dialog's OK"
-    },
-    "colour.tintDialog.open": {
-      "owner": "M7 C7.1",
-      "section": "03 §4.5 (Tint Offset), §4.6 (Tint Blend)",
-      "location": "Colour panel menu: Tint Offset and Tint Blend"
-    },
-    "colour.tintOffset.apply": {
-      "owner": "M7 C7.1",
-      "section": "03 §4.5 (Tint Offset)",
-      "location": "the Tint Offset dialog's OK"
-    },
     "colour.usage.list": {
       "owner": "M7 C7.1",
       "section": "03 §5.4 (Delete Colour)",

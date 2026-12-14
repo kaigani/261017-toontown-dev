@@ -761,6 +761,24 @@ async function surfaces(): Promise<Surface[]> {
   act(() => {
     help.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
   });
+  // The tint dialogs (M7 C7.1b, design note 3 §5), opened by the kernel's notice.
+  for (const [mode, title] of [
+    ['offset', 'Tint Offset'],
+    ['blend', 'Tint Blend'],
+  ] as const) {
+    mark(h);
+    act(() => {
+      h.event('shell.tintDialog', { open: true, mode, paletteId: 'pal_1', styleId: 'sty_day' });
+    });
+    const tint = await screen.findByRole('dialog', { name: title });
+    out.push(await settled(`dialog:${title}`, tint));
+    act(() => {
+      tint.querySelector<HTMLElement>('[data-tt-id$=".cancel"]')?.click();
+    });
+    await waitFor(() => {
+      if (screen.queryByRole('dialog', { name: title })) throw new Error(`${title} still open`);
+    });
+  }
   // A job's progress window (Cancel).
   mark(h);
   act(() => {

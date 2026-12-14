@@ -232,6 +232,17 @@ As built (C7.1b step 3e; built on the proposal, not a stop):
   and re-runs the dry run on the new values.
 - The budget: Tint on 1,000 swatches previews in 3.3 ms p95 and commits in 45.8 ms on the efficiency cores (C7.1a
   handoff §6).
+- As built (C7.1b step 3f):
+  - The main window opens the dialog on `shell.tintDialog {open: true, mode, paletteId, styleId}`, one at a time, and
+    closes it on `{open: false}` (the kernel's notice when its palette or style goes).
+  - The dry run is the command's own `dryRun` parameter. A dialog asks for its starting settings at open. For Tint
+    Blend that is 50% black, so its preview starts at once.
+  - While a dry run is in flight only the newest change is asked next, and an answer superseded meanwhile is not drawn.
+  - A swatch that the newest answer no longer changes is relayed `null`.
+  - OK and Cancel clear every preview. So does a dialog that goes some other way, which clears them on unmount.
+  - Tint Blend's colour uses the shared pickers (`ColourPickers`): its RGB and HSV fields are shown together, so there
+    is no separate mode switch. The chip shows the blend colour.
+  - The dialog renders outside the window's actions, so its submit is the main window's typed submit, passed in.
 
 ## 6. The Edit Texture tool in the views (design note 2 §8)
 
